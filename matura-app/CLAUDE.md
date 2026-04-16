@@ -1,0 +1,191 @@
+@AGENTS.md
+
+# Matura App
+
+## What This Is
+
+Next.js web app for matura matematyka exam prep. Part of the `matura` monorepo.
+Consumes structured JSON task data produced by the sibling `matura-scraper/` directory.
+Students browse tasks, solve on paper, photograph solutions, and get AI-powered grading
+using official CKE rubrics.
+
+**Current phase:** Phase 1A (task browser) is DONE. Phase 2 (AI grading flow) is implemented in an
+initial form and still being refined.
+
+## Monorepo context
+
+```
+matura/                          ← git root
+├── matura-scraper/              # Python pipeline (upstream data source)
+│   └── data/processed/matura/   # 22 JSON files, 541 tasks
+└── matura-app/                  # THIS directory — Next.js frontend
+    └── src/data/tasks/          # synced copies (gitignored)
+```
+
+- **Root CLAUDE.md:** `../CLAUDE.md` — timeline, priorities, business context
+- **Scraper CLAUDE.md:** `../matura-scraper/CLAUDE.md` — pipeline, schema, data contract
+- **Full plan:** `../matura-scraper/docs/APP_PLAN.md` — all phases in detail
+- **Data contract:** `src/lib/types.ts` mirrors `../matura-scraper/src/matura_scraper/schemas.py`
+
+## Detailed docs (in matura-app/docs/)
+
+- **[docs/GRADING_FLOW.md](docs/GRADING_FLOW.md)** — AI grading architecture: two-step Gemini
+  flow, OpenAI fallback, prompt construction, response normalization, edge cases
+- **[docs/ALGORITHMS.md](docs/ALGORITHMS.md)** — Elo rating system, adaptive task selection,
+  progress tracking, state management, localStorage schema
+
+## Commands
+
+```bash
+npm run sync-data    # copy task JSON from scraper (run after scraper changes)
+npm run dev          # dev server on localhost:3000
+npm run build        # production build (auto-syncs data first)
+npm run lint         # eslint
+npx tsc --noEmit     # type check
+```
+
+**Always verify before finishing work:**
+```bash
+npx tsc --noEmit && npm run lint && npm run build
+```
+
+## Tech Stack
+
+- Next.js 16, App Router, React 19
+- TypeScript (strict mode + noUncheckedIndexedAccess)
+- Tailwind CSS v4
+- No UI component library — just Tailwind utility classes
+- No state management library — React state + URL params for filters
+- No database — localStorage for grading results, JSON files for task data
+
+## Preferred Codex skills
+
+- `next-best-practices` for App Router, route handlers, server/client boundaries, metadata, and
+  build/debug work
+- `vercel-react-best-practices` for React 19 component patterns and performance-sensitive changes
+- `frontend-design` for meaningful UI work; do not ship generic Tailwind layouts
+- `playwright` or `webapp-testing` for browser verification; prefer `webapp-testing` when a local
+  dev server needs to be started and managed inside the workflow
+- `web-design-guidelines` for accessibility and UI-review passes
+- `openai-docs` only if the grading flow is implemented with OpenAI APIs
+- `next-cache-components` only after enabling `cacheComponents` in `next.config.ts`. It is
+  currently off.
+
+## Commits
+
+Do NOT include `Co-Authored-By: Claude` or any AI attribution in commit messages.
+
+## Data Shape (key fields for UI)
+
+Every task has:
+
+| Field | Type | UI use |
+|-------|------|--------|
+| `id` | `string` | Unique key, URL param: `"matura_pp_2025_01"` |
+| `number` | `string` | Display: `"1"`, `"12.1"` (dotted allowed) |
+| `source_year` | `number` | Filter/display: 2015-2025 |
+| `source_level` | `"PP" \| "PR"` | Filter: basic vs extended |
+| `task_type` | `"closed_abcd" \| "closed_tf" \| "open"` | Filter/display |
+| `max_points` | `number` | Display/sort |
+| `mega_tag` | `string` | Filter: 4 categories (Algebra, Funkcje_i_Ciągi, Geometria, Dyskretna) |
+| `sub_tag` | `string` | Filter: 25 topic tags |
+| `difficulty_rating` | `number` | Sort: higher = harder (~800-2200) |
+| `cke_percent` | `number` | Sort/display: official solve rate 0-100 |
+| `grading_rubric` | `string` | AI grading input (Phase 2) — full CKE rubric text |
+| `answer_key` | `string` | Reveal after solving (may be empty for open tasks) |
+| `pdf_urls.arkusz` | `string` | Link to exam PDF |
+| `arkusz_pdf_page` | `number` | Page in exam PDF (1-indexed) |
+
+Full types in `src/lib/types.ts`. There are 541 tasks across 22 files (PP+PR 2015-2025).
+
+## Coding Conventions
+
+- **Server components by default.** Only add `"use client"` for interactive parts (filters,
+  sorting, modals). Data loading happens in server components.
+- **Path alias:** Use `@/` for imports from `src/` (e.g., `import { Task } from "@/lib/types"`).
+- **Polish language** in user-facing text (labels, headings, descriptions). Code/comments in English.
+- **Mobile-first responsive.** Students use phones. Test at 375px width.
+- **No premature abstraction.** Don't create component libraries, design systems, or utility
+  wrappers. Build what's needed for the current page.
+- **Filters via URL search params** where possible — shareable/bookmarkable, survives refresh.
+
+## Current File Structure
+
+```
+src/
+├── app/
+│   ├── layout.tsx              # root layout
+│   ├── page.tsx                # home: progress summary + task browser
+│   ├── api/grade/
+│   │   └── route.ts            # POST grading endpoint (Phase 2)
+│   ├── task/[id]/
+│   │   └── page.tsx            # task detail + previous attempts
+│   └── solve/[id]/
+│       └── page.tsx            # grading flow entry point
+├── components/
+│   ├── task-browser/
+│   │   └── task-browser.tsx    # client: filters, sorting, pagination, attempt badges
+│   ├── task-detail/
+│   │   ├── task-detail-actions.tsx  # client: nav buttons
+│   │   └── task-attempts.tsx   # client: previous attempts (useSyncExternalStore)
+│   ├── solve/
+│   │   └── solve-task-shell.tsx # client: photo upload, grade display, attempt save
+│   └── progress/
+│       └── progress-summary.tsx # client: per-tag stats, worst topics
+├── lib/
+│   ├── types.ts                # TypeScript data contract (mirrors scraper schema)
+│   ├── tasks.ts                # data loader with filtering/query helpers
+│   ├── task-presentation.ts    # display labels, difficulty tiers, formatting
+│   ├── grading.ts              # AI grading: prompt, Gemini/OpenAI calls, parsing
+│   └── attempts.ts             # localStorage attempt persistence + cross-tab sync
+├── data/
+│   └── tasks/                  # synced JSON files (gitignored)
+scripts/
+└── sync-data.sh                # data sync script
+```
+
+## What's Done (Phase 1A)
+
+- Task browser with full filtering (mega_tag, sub_tag, level, year, task_type, difficulty band)
+- Client-side sorting (year, difficulty, solve rate, points) with direction toggle
+- Pagination (24 per page)
+- Sub-tag search
+- Filter state persisted in URL search params
+- Responsive: mobile card view + desktop table view
+- Task detail page with all metadata, PDF links, collapsible answer/rubric, and study guidance
+- Solve page with photo upload, optional student text, AI grading, and localStorage history
+- Static generation: 1086 pages (541 tasks × 2 routes + home + 404)
+
+## What's Done (Phase 2 + Phase 3-lite)
+
+- API route (`src/app/api/grade/route.ts`): multipart/JSON, Gemini (preferred) + OpenAI fallback
+- Grading logic (`src/lib/grading.ts`): dual-provider, 2-step Gemini (extract → grade), structured output
+- Solve page (`src/components/solve/solve-task-shell.tsx`): photo upload, optional text, result display
+- Attempt persistence (`src/lib/attempts.ts`): localStorage with cross-tab sync, custom events
+- Progress summary (`src/components/progress/progress-summary.tsx`): per-tag stats on home page
+- Task attempts (`src/components/task-detail/task-attempts.tsx`): history on task detail page
+- Task browser: attempt badges, "attempted/not attempted" filter, "worst score" sort
+
+## What Remains (pre-exam)
+
+- **E2E browser verification:** Test grading flow with a real Gemini or OpenAI API key
+- **Phase 1B (nice-to-have):** Task page images rendered from PDFs (NOT on critical path)
+
+## Build & Static Generation
+
+- `dynamicParams = false` on task and solve routes → 404 for unknown task IDs
+- 541 tasks × 2 routes (`/task/[id]`, `/solve/[id]`) plus home and 404 — see "What's Done"
+  for the static page total
+- `npm run sync-data` copies JSON from scraper before build (prebuild hook)
+- Task data cached in memory via `tasks.ts` singleton — loaded once, never invalidates
+- Next.js runtime: `nodejs` (not Edge) for grading API route
+
+## Key Edge Cases
+
+- **Task browser filters against `tag_refs`** (all tags), not just primary `mega_tag`/`sub_tag`.
+  Tasks with multiple tags appear in multiple filter results.
+- **Search normalizes with `toLocaleLowerCase("pl-PL")`** — handles Polish characters correctly.
+- **`extractScore()` returns `null` for zero `max_points`** — these attempts are silently
+  excluded from statistics.
+- **Truncated titles** (ending with `...`) show a hint to open the PDF for the full task text.
+- **File input uses `capture="environment"`** — enables camera on mobile devices.

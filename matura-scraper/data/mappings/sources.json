@@ -1,0 +1,398 @@
+{
+  "pp_2025": {
+    "source": "matura_pp_2025",
+    "year": 2025,
+    "level": "PP",
+    "formula": "F2023",
+    "expected_task_count": 35,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2025/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2505-arkusz.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2025/zasady_oceniania/MMAP-P0-100-2505-zasady.pdf",
+      "sprawozdanie": "https://www.oke.waw.pl/wp-content/uploads/2025/09/sprawozdanie_matura2025_matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2025.pdf",
+      "zasady": "zasady_pp_2025.pdf",
+      "sprawozdanie": "sprawozdanie_2025.pdf"
+    }
+  },
+  "pr_2025": {
+    "source": "matura_pr_2025",
+    "year": 2025,
+    "level": "PR",
+    "formula": "F2023",
+    "expected_task_count": 13,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2025/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2505-arkusz.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2025/zasady_oceniania/MMAP-R0-100-2505-zasady.pdf",
+      "sprawozdanie": "https://www.oke.waw.pl/wp-content/uploads/2025/09/sprawozdanie_matura2025_matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2025.pdf",
+      "zasady": "zasady_pr_2025.pdf",
+      "sprawozdanie": "sprawozdanie_2025.pdf"
+    }
+  },
+  "pp_2024": {
+    "source": "matura_pp_2024",
+    "year": 2024,
+    "level": "PP",
+    "formula": "F2023",
+    "expected_task_count": 35,
+    "expected_total_points": 46,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2024.pdf",
+      "zasady": "zasady_pp_2024.pdf",
+      "sprawozdanie": "sprawozdanie_2024.pdf"
+    }
+  },
+  "pr_2024": {
+    "source": "matura_pr_2024",
+    "year": 2024,
+    "level": "PR",
+    "formula": "F2023",
+    "expected_task_count": 14,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2024.pdf",
+      "zasady": "zasady_pr_2024.pdf",
+      "sprawozdanie": "sprawozdanie_2024.pdf"
+    }
+  },
+  "pp_2023": {
+    "source": "matura_pp_2023",
+    "year": 2023,
+    "level": "PP",
+    "formula": "F2023",
+    "expected_task_count": 34,
+    "expected_total_points": 46,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_podstawowy/MMAP-P0-100-2305.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_podstawowy/MMAP-P0-100-2305-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2023.pdf",
+      "zasady": "zasady_pp_2023.pdf",
+      "sprawozdanie": "sprawozdanie_2023.pdf"
+    }
+  },
+  "pr_2023": {
+    "source": "matura_pr_2023",
+    "year": 2023,
+    "level": "PR",
+    "formula": "F2023",
+    "expected_task_count": 14,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2023.pdf",
+      "zasady": "zasady_pr_2023.pdf",
+      "sprawozdanie": "sprawozdanie_2023.pdf"
+    }
+  },
+  "pp_2022": {
+    "source": "matura_pp_2022",
+    "year": 2022,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 35,
+    "expected_total_points": 45,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2022.pdf",
+      "zasady": "zasady_pp_2022.pdf",
+      "sprawozdanie": "sprawozdanie_2022.pdf"
+    }
+  },
+  "pr_2022": {
+    "source": "matura_pr_2022",
+    "year": 2022,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 15,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_rozszerzony/EMAP-R0-100-2205.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-R0-100-2205-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2022.pdf",
+      "zasady": "zasady_pr_2022.pdf",
+      "sprawozdanie": "sprawozdanie_2022.pdf"
+    }
+  },
+  "pp_2021": {
+    "source": "matura_pp_2021",
+    "year": 2021,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 35,
+    "expected_total_points": 45,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2021.pdf",
+      "zasady": "zasady_pp_2021.pdf",
+      "sprawozdanie": "sprawozdanie_2021.pdf"
+    }
+  },
+  "pr_2021": {
+    "source": "matura_pr_2021",
+    "year": 2021,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 15,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2021.pdf",
+      "zasady": "zasady_pr_2021.pdf",
+      "sprawozdanie": "sprawozdanie_2021.pdf"
+    }
+  },
+  "pp_2020": {
+    "source": "matura_pp_2020",
+    "year": 2020,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 34,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2020.pdf",
+      "zasady": "zasady_pp_2020.pdf",
+      "sprawozdanie": "sprawozdanie_2020.pdf"
+    }
+  },
+  "pr_2020": {
+    "source": "matura_pr_2020",
+    "year": 2020,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 15,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2020.pdf",
+      "zasady": "zasady_pr_2020.pdf",
+      "sprawozdanie": "sprawozdanie_2020.pdf"
+    }
+  },
+  "pp_2019": {
+    "source": "matura_pp_2019",
+    "year": 2019,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 34,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-P1_1P-192.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-P1_1P-192_model.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2019.pdf",
+      "zasady": "zasady_pp_2019.pdf",
+      "sprawozdanie": "sprawozdanie_2019.pdf"
+    }
+  },
+  "pr_2019": {
+    "source": "matura_pr_2019",
+    "year": 2019,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 15,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2019.pdf",
+      "zasady": "zasady_pr_2019.pdf",
+      "sprawozdanie": "sprawozdanie_2019.pdf"
+    }
+  },
+  "pp_2018": {
+    "source": "matura_pp_2018",
+    "year": 2018,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 34,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2018.pdf",
+      "zasady": "zasady_pp_2018.pdf",
+      "sprawozdanie": "sprawozdanie_2018.pdf"
+    }
+  },
+  "pr_2018": {
+    "source": "matura_pr_2018",
+    "year": 2018,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 15,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-R1_1P-182.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-R1_1P-182_zasady_oceniania.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2018.pdf",
+      "zasady": "zasady_pr_2018.pdf",
+      "sprawozdanie": "sprawozdanie_2018.pdf"
+    }
+  },
+  "pp_2017": {
+    "source": "matura_pp_2017",
+    "year": 2017,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 34,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2017/formula_od_2015/matematyka/MMA-P1_1P-172.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2017/formula_od_2015/zasady_oceniania/MMA-P1-N.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2017/sprawozdanie/Sprawozdanie%202017%20-%20Matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2017.pdf",
+      "zasady": "zasady_pp_2017.pdf",
+      "sprawozdanie": "sprawozdanie_2017.pdf"
+    }
+  },
+  "pr_2017": {
+    "source": "matura_pr_2017",
+    "year": 2017,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 15,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2017/formula_od_2015/matematyka/MMA-R1_1P-172.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2017/formula_od_2015/zasady_oceniania/MMA-R1-N.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2017/sprawozdanie/Sprawozdanie%202017%20-%20Matematyka.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2017.pdf",
+      "zasady": "zasady_pr_2017.pdf",
+      "sprawozdanie": "sprawozdanie_2017.pdf"
+    }
+  },
+  "pp_2016": {
+    "source": "matura_pp_2016",
+    "year": 2016,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 34,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2016/formula_od_2015/MMA-P1_1P-162.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2016/formula_od_2015/zasady_oceniania/MMA-P1-N.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2016/sprawozdanie/Sprawozdanie_matematyka_2016.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2016.pdf",
+      "zasady": "zasady_pp_2016.pdf",
+      "sprawozdanie": "sprawozdanie_2016.pdf"
+    }
+  },
+  "pr_2016": {
+    "source": "matura_pr_2016",
+    "year": 2016,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 16,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2016/formula_od_2015/MMA-R1_1P-162.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2016/formula_od_2015/zasady_oceniania/MMA-R1-N.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2016/sprawozdanie/Sprawozdanie_matematyka_2016.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2016.pdf",
+      "zasady": "zasady_pr_2016.pdf",
+      "sprawozdanie": "sprawozdanie_2016.pdf"
+    }
+  },
+  "pp_2015": {
+    "source": "matura_pp_2015",
+    "year": 2015,
+    "level": "PP",
+    "formula": "F2015",
+    "expected_task_count": 34,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2015/formula_od_2015/MMA-P1_1P-152.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2015/formula_od_2015/odpowiedzi/MMA-P1-N.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2015/sprawozdanie/Sprawozdanie_matematyka_2015.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pp_2015.pdf",
+      "zasady": "zasady_pp_2015.pdf",
+      "sprawozdanie": "sprawozdanie_2015.pdf"
+    }
+  },
+  "pr_2015": {
+    "source": "matura_pr_2015",
+    "year": 2015,
+    "level": "PR",
+    "formula": "F2015",
+    "expected_task_count": 16,
+    "expected_total_points": 50,
+    "pdf_urls": {
+      "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2015/formula_od_2015/MMA-R1_1P-152.pdf",
+      "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2015/formula_od_2015/odpowiedzi/MMA-R1-N.pdf",
+      "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2015/sprawozdanie/Sprawozdanie_matematyka_2015.pdf"
+    },
+    "filenames": {
+      "arkusz": "arkusz_pr_2015.pdf",
+      "zasady": "zasady_pr_2015.pdf",
+      "sprawozdanie": "sprawozdanie_2015.pdf"
+    }
+  }
+}

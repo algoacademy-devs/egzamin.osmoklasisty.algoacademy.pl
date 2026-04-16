@@ -1,0 +1,717 @@
+{
+  "source": "matura_pr_2023",
+  "year": 2023,
+  "level": "PR",
+  "formula": "F2023",
+  "total_points": 50,
+  "task_count": 14,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pr_2023_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–2) W chwili początkowej (𝑡 = 0) masa substancji jest równa 4 gr...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 48.0,
+      "difficulty_rating": 1514,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_wykładnicze_logarytmiczne",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_wykładnicze_logarytmiczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.13) (P) posługuje się funkcjami wykładniczą i logarytmiczną, w tym ich wykresami, do opisu i interpretacji zagadnień związanych z zastosowaniami praktycznymi.",
+      "cke_requirement_code": "V.13",
+      "cke_requirement_codes": [
+        "V.13"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 1. (0–2)\nWymagania egzaminacyjne 2023 i 20241\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.13) posługuje się funkcjami wykładniczą\ninformacjami przedstawionymi w tekście, i logarytmiczną, w tym ich wykresami, do\nzarówno matematycznym, jak opisu i interpretacji zagadnień związanych\ni popularnonaukowym, a także w formie z zastosowaniami praktycznymi.\nwykresów, diagramów, tabel.\nZasady oceniania\n2 pkt – zapisanie wzoru funkcji 𝑚: 𝑚(𝑡) = 4⋅0,81𝑡 oraz obliczenie liczby pełnych dni/dób,\npo których masa substancji będzie mniejsza od 1,5 grama: 5 dób.\n1 pkt – zapisanie wzoru funkcji 𝑚: 𝑚(𝑡) = 4⋅0,81𝑡\nALBO\n– obliczenie liczby dób, po których masa substancji będzie mniejsza od 1,5 grama:\n5 dób.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwaga:\nJeżeli jedynym błędem zdającego jest ustalenie niepoprawnego wzoru funkcji w postaci\n𝑚(𝑡) = 4⋅0,81𝑡−1 i zdający konsekwentnie do popełnionego błędu oblicza liczbę dób, to\notrzymuje 1 punkt za całe rozwiązanie.\nPrzykładowe pełne rozwiązanie\nOznaczmy:\n𝑡 – czas (w dobach), licząc od chwili początkowej,\n𝑚(𝑡) – masa substancji po 𝑡 dobach, licząc od chwili początkowej.\nLiczby 𝑚(0), 𝑚(1), 𝑚(2) itd. są kolejnymi wyrazami ciągu geometrycznego\no ilorazie 0,81. Zatem\n1Rozporządzenie Ministra Edukacji i Nauki z dnia 10 czerwca 2022 r. w sprawie wymagań egzaminacyjnych dla\negzaminu maturalnego przeprowadzanego w roku szkolnym 2022/2023 i 2023/2024 (Dz.U. poz. 1246).\nStrona 2 z 49",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-1",
+        "page_image_path": "data/assets/matura/pr/2023/task-1/page-004.png",
+        "crop_path": "data/assets/matura/pr/2023/task-1/crop-004.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-1/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–3) Tomek i Romek postanowili rozegrać między sobą pięć partii s...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 67.0,
+      "difficulty_rating": 1377,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: XII.2) stosuje schemat Bernoullego.",
+      "cke_requirement_code": "XII.2",
+      "cke_requirement_codes": [
+        "XII.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 2. (0–3)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. XII.R2) stosuje schemat Bernoullego.\n2. Dobieranie i tworzenie modeli\nmatematycznych przy rozwiązywaniu\nproblemów praktycznych i teoretycznych.\nZasady oceniania\n1\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: .\n64\n2 pkt – zapisanie poprawnego prawdopodobieństwa uzyskania co najmniej czterech\n5 1 4 3 1 5 1 5\nsukcesów w pięciu próbach Bernoullego, np. 𝑃 = ( )⋅( ) ⋅( ) +( )⋅( ) ,\n4 4 4 5 4\n1 4 3 1 5\n𝑃 = 5⋅( ) ⋅ +( ) ,\n4 4 4\n5 1 0 3 5 5 1 1 3 4 5 1 2 3 3 5 1 3 3 1\n𝑃 =1−[( )⋅( ) ⋅( ) +( )⋅( ) ⋅( ) +( )⋅( ) ⋅( ) +( )⋅( ) ⋅( ) ]\n0 4 4 1 4 4 2 4 4 3 4 4\n1 pkt – zapisanie prawdopodobieństwa odniesienia sukcesu (𝑝) i porażki (𝑞) w pojedynczej\n1 3\npartii: 𝑝 = , 𝑞 =\n4 4\nALBO\n– zapisanie prawdopodobieństwa w postaci 𝑝5 +5𝑝4 ⋅𝑞, gdzie 𝑝 jest\nprawdopodobieństwem odniesienia sukcesu, 𝑞 – porażki,\nALBO\n– przedstawienie fragmentu drzewa zawierającego wszystkie istotne gałęzie\nodpowiadające pięciu wygranym i czterem wygranym,\nALBO\n– przedstawienie fragmentu drzewa zawierającego gałąź odpowiadającą czterem\nwygranym i jednej przegranej oraz określenie na każdym odcinku gałęzi\nprawdopodobieństwa sukcesu i porażki.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n5 1 4 3 1\n1. Jeżeli zdający zapisze poprawne prawdopodobieństwa 𝑃(𝑆4) = ( )⋅( ) ⋅( ) oraz\n5 4 4 4\n5 1 5\n𝑃(𝑆5) = ( )⋅( ) , ale z dalszego rozwiązania nie wynika, że 𝑃 = 𝑃(𝑆4)+𝑃(𝑆5), to\n5 5 4 5 5\notrzymuje co najwyżej 1 punkt za całe rozwiązanie.\n2. Jeżeli zdający określa błędnie prawdopodobieństwo porażki i konsekwentnie rozwiąże\nzadanie do końca, to otrzymuje 1 punkt za całe rozwiązanie.\nStrona 4 z 49",
+      "arkusz_pdf_page": 5,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 5,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-2",
+        "page_image_path": "data/assets/matura/pr/2023/task-2/page-005.png",
+        "crop_path": "data/assets/matura/pr/2023/task-2/crop-005.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-2/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–3) 3𝑥2−2𝑥 Funkcja 𝑓 jest określona wzorem 𝑓(𝑥) = dla każdej lic...",
+      "task_type": "closed_abcd",
+      "max_points": 3,
+      "cke_percent": 60.0,
+      "difficulty_rating": 1430,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "rachunek_różniczkowy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "rachunek_różniczkowy"
+        ]
+      ],
+      "cke_requirement": "Zdający: XIII.2) stosuje definicję pochodnej funkcji, podaje interpretację geometryczną pochodnej; XIII.3) oblicza pochodną funkcji potęgowej o wykładniku rzeczywistym oraz oblicza pochodną, korzystając z twierdzeń o pochodnej sumy, różnicy, iloczynu i ilorazu.",
+      "cke_requirement_code": "XIII.2",
+      "cke_requirement_codes": [
+        "XIII.2",
+        "XIII.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 3. (0–3)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n3. Dobieranie argumentów do uzasadnienia XIII.R2) stosuje definicję pochodnej funkcji,\npoprawności rozwiązywania problemów, podaje interpretację geometryczną\ntworzenie ciągu argumentów, pochodnej;\ngwarantujących poprawność rozwiązania XIII.R3) oblicza pochodną funkcji potęgowej\ni skuteczność w poszukiwaniu rozwiązań o wykładniku rzeczywistym oraz oblicza\nzagadnienia. pochodną, korzystając z twierdzeń\no pochodnej sumy, różnicy, iloczynu\ni ilorazu.\nZasady oceniania\n8 9\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑥 = −3 oraz 𝑦 = − 𝑥 +\n0 11 11\n8\n(lub 𝑦 = − (𝑥+3)+3).\n11\n2 pkt – obliczenie odciętej punktu 𝑃 i wyznaczenie pochodnej funkcji 𝑓: 𝑥 = −3 oraz\n0\n(6𝑥−2)⋅(𝑥2+2𝑥+8)−(3𝑥2−2𝑥)⋅(2𝑥+2)\n𝑓′(𝑥) = .\n2\n(𝑥2+2𝑥+8)\n1 pkt – obliczenie odciętej punktu 𝑃: 𝑥 = −3\n0\nALBO\n(6𝑥−2)⋅(𝑥2+2𝑥+8)−(3𝑥2−2𝑥)⋅(2𝑥+2)\n– wyznaczenie pochodnej funkcji 𝑓: 𝑓′(𝑥) = .\n2\n(𝑥2+2𝑥+8)\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwaga:\nJeżeli zdający błędnie stosuje wzór na pochodną ilorazu funkcji, to może otrzymać co\nnajwyżej 1 punkt za całe rozwiązanie.\nPrzykładowe pełne rozwiązanie\nObliczamy odciętą 𝑥 punktu 𝑃:\n0\n3𝑥2 −2𝑥\n0 0\n3 =\n𝑥2 +2𝑥 +8\n0 0\n3𝑥 2 +6𝑥 +24 = 3𝑥 2 −2𝑥\n0 0 0 0\n𝑥 = −3\n0\nWyznaczamy pochodną funkcji 𝑓:\n(6𝑥−2)(𝑥2 +2𝑥 +8)−(3𝑥2 −2𝑥)(2𝑥+2)\n𝑓′(𝑥) =\n(𝑥2 +2𝑥 +8)2\nStrona 8 z 49",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-3",
+        "page_image_path": "data/assets/matura/pr/2023/task-3/page-006.png",
+        "crop_path": "data/assets/matura/pr/2023/task-3/crop-006.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-3/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–3) Liczby rzeczywiste 𝑥 oraz 𝑦 spełniają jednocześnie równanie...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 67.0,
+      "difficulty_rating": 1377,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: II.3) korzysta ze wzorów na: (𝑎+𝑏)3, (𝑎−𝑏)3, 𝑎3+𝑏3 i 𝑎3−𝑏3.",
+      "cke_requirement_code": "II.3",
+      "cke_requirement_codes": [
+        "II.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 4. (0–3)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także II.R3) korzysta ze wzorów na: (𝑎+𝑏)3,\nkilkuetapowych, podawanie argumentów (𝑎−𝑏)3, 𝑎3 +𝑏3 i 𝑎3 −𝑏3.\nuzasadniających poprawność rozumowania,\nodróżnianie dowodu od przykładu.\nZasady oceniania\n3 pkt – przeprowadzenie pełnego rozumowania, tj. przekształcenie nierówności\n𝑥3 −𝑥2𝑦 ≤ 𝑥𝑦2 −𝑦3 do postaci, z której można bezpośrednio wnioskować\no równości liczb 𝑥 i 𝑦 (lub do postaci, z której można bezpośrednio wnioskować, że\njedna z liczb: 𝑥, 𝑦, jest równa 2) oraz obliczenie tych liczb: 𝑥 = 2 oraz 𝑦 = 2.\n2 pkt – zastosowanie wzoru na sześcian różnicy oraz kwadrat różnicy, wykorzystanie\nzałożenia i zapisanie nierówności kwadratowej z jedną niewiadomą 𝑥 (lub 𝑦)\nw postaci 𝑎𝑥2 +𝑏𝑥 +𝑐 ≥ 0 lub 𝑎𝑥2 +𝑏𝑥+𝑐 ≤ 0, np. 16𝑥2 −64𝑥 +64 ≤ 0\nALBO\n– wykorzystanie założenia 𝑥 +𝑦 = 4 i zapisanie nierówności w postaci\n4(𝑥−𝑦)2 ≤ 0 (lub 4(4−2𝑦)2 ≤ 0, lub 4(2𝑥−4)2 ≤ 0),\nALBO\n– przekształcenie nierówności do postaci (𝑥−𝑦)2 ⋅(𝑥+𝑦) ≤ 0 oraz poprawne\nokreślenie znaku jednego z czynników iloczynu (𝑥−𝑦)2⋅(𝑥+𝑦),\nALBO\n– zastosowanie nierówności między średnią arytmetyczną a geometryczną, zapisanie\nobu przypadków i przeprowadzenie poprawnego rozumowania dla jednego z tych\nprzypadków.\n1 pkt – wykorzystanie zależności 𝑥+𝑦 = 4 i zapisanie nierówności z jedną niewiadomą,\nnp. 𝑥3 −𝑥2(4−𝑥) ≤ 𝑥(4−𝑥)2 −(4−𝑥)3\nALBO\n– przekształcenie nierówności 𝑥3 −𝑥2𝑦 ≤ 𝑥𝑦2 −𝑦3 do postaci\n(𝑥−𝑦)(𝑥2 −𝑦2) ≤ 0,\nALBO\n– przekształcenie nierówności 𝑥3 −𝑥2𝑦 ≤ 𝑥𝑦2 −𝑦3 do postaci 𝑥 ⋅𝑦 ≥ 4.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwaga:\nJeżeli zdający podstawia do związków 𝑥+𝑦 = 4 oraz 𝑥3 −𝑥2𝑦 ≤ 𝑥𝑦2 −𝑦3 konkretne\nwartości liczbowe i na tym opiera swoją argumentację, to otrzymuje 0 punktów za całe\nrozwiązanie.\nStrona 10 z 49",
+      "arkusz_pdf_page": 7,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 7,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-4",
+        "page_image_path": "data/assets/matura/pr/2023/task-4/page-007.png",
+        "crop_path": "data/assets/matura/pr/2023/task-4/crop-007.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-4/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–3) Dany jest trójkąt prostokątny 𝐴𝐵𝐶, w którym |∡𝐴𝐵𝐶| = 90° ora...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 36.0,
+      "difficulty_rating": 1600,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VIII.3) przeprowadza dowody geometryczne.",
+      "cke_requirement_code": "VIII.3",
+      "cke_requirement_codes": [
+        "VIII.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 5. (0–3)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także VIII.R3) przeprowadza dowody\nkilkuetapowych, podawanie argumentów geometryczne.\nuzasadniających poprawność rozumowania,\nodróżnianie dowodu od przykładu.\nZasady oceniania\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: |𝑁𝐷| = √3+1.\n2 pkt – obliczenie długości odcinka 𝐵𝑁: √3−1\nALBO\n– obliczenie długości odcinka 𝐵𝐷: |𝐵𝐷| = 2√3 i zapisanie równania z jedną\nniewiadomą 𝑥 (długością odcinka 𝐵𝑁),\nALBO\n𝑥 2+√3\n– zapisanie równania = z niewiadomą 𝑥 = |𝐷𝑁| (otrzymanego\n2√3−𝑥 1\nz podobieństwa trójkątów 𝐵𝐿𝑁 i 𝐷𝐸𝑁, sposób VII),\nALBO\n1 √3\n– obliczenie współrzędnych punktu 𝑁: 𝑁 = ( , ) i obliczenie długości\n√3+1 √3+1\nodcinka 𝐵𝐷: |𝐵𝐷| = 2√3 (sposób V),\nALBO\n1 √3\n– obliczenie współrzędnych punktów 𝑁 i 𝐷: 𝑁 = ( , ) i 𝐷 = (√3,3)\n√3+1 √3+1\n(sposób V),\nALBO\n1 √3\n– obliczenie współrzędnych punktu 𝑁: 𝑁 = ( , ) i zapisanie długości |𝐷𝑁|\n√3+1 √3+1\n|−√3\n⋅\n1\n− 1 ⋅\n√3\n+ 4|\n3 √3+1 √3+1\nw postaci (sposób V).\n2\n√(−√3\n) +(−1)\n2\n3\n1 pkt – zapisanie równania z jedną niewiadomą 𝑥 = |𝐵𝑁|, np.\n1 1 1\n∙1∙𝑥∙sin60°+ ∙𝑥 ∙1∙sin30° = (z sumy pól trójkątów 𝐵𝐿𝑁 oraz 𝐾𝐵𝑁),\n2 2 2\n1 𝑥\n= (z twierdzenia sinusów dla trójkąta 𝐵𝑁𝐾),\nsin105° sin45°\n1 𝑥\n= (z twierdzenia sinusów dla trójkąta 𝐵𝑁𝐿),\nsin75° sin45°\n1 𝑥⋅√3\n1− ∙𝑥 = (ze związków miarowych w trójkątach 𝐵𝐸𝑁 i 𝐸𝐿𝑁),\n2 2\nALBO\n– obliczenie długości odcinka 𝐵𝐷 i zapisanie |𝐵𝐷| = 2√3,\nALBO\nStrona 12 z 49",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-5",
+        "page_image_path": "data/assets/matura/pr/2023/task-5/page-008.png",
+        "crop_path": "data/assets/matura/pr/2023/task-5/crop-008.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-5/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_06",
+      "number": "6",
+      "title": "6. Zadanie 6. (0–3) 0–1– Rozwiąż równanie 2–3 𝟒𝐬𝐢𝐧(𝟒𝒙)𝐜𝐨𝐬(𝟔𝒙) = 𝟐𝐬𝐢𝐧(𝟏𝟎𝒙)+𝟏 Z...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 45.0,
+      "difficulty_rating": 1535,
+      "mega_tag": "Geometria",
+      "sub_tag": "równania_trygonometryczne",
+      "tag_refs": [
+        [
+          "Geometria",
+          "równania_trygonometryczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: VII.6) rozwiązuje równania trygonometryczne o stopniu trudności nie większym niż w przykładzie 4cos2𝑥cos5𝑥 =2cos7𝑥+1.",
+      "cke_requirement_code": "VII.6",
+      "cke_requirement_codes": [
+        "VII.6"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 6. (0–3)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy VII.R6) rozwiązuje równania\nrozwiązywaniu zadań, również w sytuacjach trygonometryczne o stopniu trudności nie\nnietypowych. większym niż w przykładzie\n4cos2𝑥cos5𝑥 = 2cos7𝑥+1.\nZasady oceniania\n7 11\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝜋+𝑘𝜋 oraz 𝜋+𝑘𝜋,\n12 12\ngdzie 𝑘 ∈ ℤ .\n1 1\n2 pkt – przekształcenie równania do postaci sin(2𝑥) = − lub sin(−2𝑥) = .\n2 2\n1 pkt – zastosowanie wzoru na sinus sumy kątów i zapisanie sin(10𝑥) jako\nsin(6𝑥)cos(4𝑥)+cos(6𝑥)sin(4𝑥)\nALBO\n– zastosowanie wzoru na sumę/różnicę sinusów i zapisanie wyrażenia\n2sin(4𝑥)cos(6𝑥) jako sin(10𝑥)−sin(2𝑥) lub sin(10𝑥)+sin(−2𝑥),\nALBO\n– zastosowanie wzorów na sinus różnicy i cosinus sumy kątów i zapisanie\n4sin(4𝑥)cos(6𝑥) jako [sin(5𝑥)cos𝑥−cos(5𝑥)sin𝑥]⋅[cos(5𝑥)cos𝑥−sin(5𝑥)sin𝑥].\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający popełnia błąd rachunkowy, w wyniku którego otrzymuje jedną serię\nrozwiązań, to otrzymuje co najwyżej 1 punkt za całe rozwiązanie.\n2. Jeżeli zdający popełnia jednokrotnie błąd polegający na:\n– niepoprawnym zastosowaniu wzorów trygonometrycznych na: sinus sumy/różnicy lub\nsumy/różnicy sinusów, lub iloczyn sinusa i cosinusa\nALBO\n– błędnym zastosowaniu nieparzystości/parzystości funkcji trygonometrycznej\ni konsekwentnie rozwiąże zadanie do końca, i otrzyma co najmniej jedną serię rozwiązań,\nto może otrzymać co najwyżej 1 punkt za całe rozwiązanie.\nPrzykładowe pełne rozwiązania\nSposób I\nStosujemy wzory na sinus sumy oraz różnicy kątów i przekształcamy równanie równoważnie,\notrzymując:\n4sin(4𝑥)cos(6𝑥) = 2sin(10𝑥)+1\n4sin(4𝑥)cos(6𝑥) = 2sin(6𝑥+4𝑥)+1\n4sin(4𝑥)cos(6𝑥) = 2sin(6𝑥)cos(4𝑥)+2cos(6𝑥)sin(4𝑥)+1\nStrona 20 z 49",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-6",
+        "page_image_path": "data/assets/matura/pr/2023/task-6/page-010.png",
+        "crop_path": "data/assets/matura/pr/2023/task-6/crop-010.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-6/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–4) Dany jest sześcian 𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻 o krawędzi długości 6. Punkt 𝑆 j...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 49.0,
+      "difficulty_rating": 1507,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: X.1) (P) rozpoznaje wzajemne położenie prostych w przestrzeni, w szczególności proste prostopadłe nieprzecinające się. X.5) wyznacza przekroje sześcianu […].",
+      "cke_requirement_code": "X.1",
+      "cke_requirement_codes": [
+        "X.1",
+        "X.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 7. (0–4)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy X.1) rozpoznaje wzajemne położenie\nrozwiązywaniu zadań, również w sytuacjach prostych w przestrzeni, w szczególności\nnietypowych. proste prostopadłe nieprzecinające się.\nX.R5) wyznacza przekroje sześcianu […].\nZasady oceniania\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: √6.\n3 pkt – zapisanie równania z jedną niewiadomą (długością odcinka 𝑆𝑃), np.:\n|𝑆𝑃| 3√2\n= (z podobieństwa trójkątów 𝑃𝐻𝑆 i 𝐴𝐻𝐵, sposób I),\n6 6√3\n1 1\n18√2 = ⋅3√2⋅6+ ⋅6√3⋅|𝑆𝑃| (z równości pól 𝑃 = 𝑃 +𝑃 ),\n2 2 𝐻𝐴𝐵 𝐵𝐴𝑆 𝐻𝑆𝐵\n1 1 1\n9√2 = ⋅6√3⋅|𝑆𝑃| (z równości 𝑃 = ⋅|𝐻𝑆|⋅|𝐴𝐵| = ⋅|𝐻𝐵|⋅|𝑆𝑃|,\n2 𝐻𝑆𝐵 2 2\nsposób II),\nALBO\n9√2\n– obliczenie pola trójkąta 𝐻𝑆𝑅 oraz długości odcinka 𝐻𝑅: 𝑃 = oraz\n∆𝐻𝑆𝑅 2\n|𝐻𝑅| = 3√3,\nALBO\n– obliczenie długości odcinków 𝐻𝑃 i 𝐻𝑆: |𝐻𝑃| = 2√3 i |𝐻𝑆| = 3√2,\nALBO\n– obliczenie długości odcinków 𝐻𝑃 oraz cosinusa/tangensa kąta 𝑆𝐻𝑃: |𝐻𝑃| = 2√3\n√6 √2\ni cos∡𝑆𝐻𝑃 = (tg∡𝑆𝐻𝑃 = ),\n3 2\nALBO\n– obliczenie długości 𝐴𝐾: 𝐴𝐾 = 2√6.\n2 pkt – obliczenie długości boków trójkąta 𝐻𝑆𝐵: |𝐻𝑆| = 3√2, |𝐻𝐵| = 6√3, |𝑆𝐵| = 3√6\nALBO\n– zapisanie proporcji wynikającej z podobieństwa dwóch trójkątów prostokątnych, przy\nczym jednym z nich jest trójkąt 𝐻𝑆𝑃,\nALBO\n– obliczenie/zapisanie długości odcinków 𝐵𝐻 oraz 𝑆𝑅: |𝐵𝐻| = 6√3 oraz |𝑆𝑅| = 3,\nALBO\n√6\n– obliczenie wartości funkcji trygonometrycznej kąta 𝑆𝐻𝑅: np. cos∡𝑆𝐻𝑅 = ,\n3\n√3 √2\nsin∡𝑆𝐻𝑅 = , tg ∡𝑆𝐻𝑅 = ,\n3 2\nALBO\n– obliczenie pola trójkąta 𝐻𝐴𝐵: 𝑃 = 18√2,\n𝛥𝐻𝐴𝐵\nALBO\nStrona 23 z 49",
+      "arkusz_pdf_page": 11,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 11,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-7",
+        "page_image_path": "data/assets/matura/pr/2023/task-7/page-011.png",
+        "crop_path": "data/assets/matura/pr/2023/task-7/crop-011.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-7/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–4) Czworokąt 𝐴𝐵𝐶𝐷, w którym |𝐵𝐶| = 4 i |𝐶𝐷| = 5, jest opisany n...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 42.0,
+      "difficulty_rating": 1556,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VIII.1) stosuje własności czworokątów wpisanych w okrąg i opisanych na okręgu.",
+      "cke_requirement_code": "VIII.1",
+      "cke_requirement_codes": [
+        "VIII.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 8. (0–4)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VIII.R1) stosuje własności czworokątów\n1. Stosowanie obiektów matematycznych wpisanych w okrąg i opisanych na okręgu.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: 16√3+10.\n3 pkt – obliczenie długości boku 𝐴𝐵: |𝐴𝐵| = 8√3 i zapisanie 𝑂𝑏 = 2⋅(|𝐴𝐵|+|𝐶𝐷|)\n𝐴𝐵𝐶𝐷\nALBO\n– obliczenie długości boku 𝐴𝐵: |𝐴𝐵| = 8√3 i zapisanie równania\n8√3+5 = 4+|𝐴𝐷|.\n2 pkt – obliczenie długości boku 𝐴𝐵: 8√3\nALBO\n– zapisanie równości 1) i 3) określonych w kryterium oceniania za 1 punkt,\nALBO\n– zapisanie równości 2) i 3) określonych w kryterium oceniania za 1 punkt,\nALBO\n– zapisanie równości 1) i 4) określonych w kryterium oceniania za 1 punkt.\n1 pkt – zapisanie jednej z poniższych równości 1)- 4):\n|𝐴𝐵| 4 1 2√3\n1) = lub = ,\n√3 1 4 |𝐴𝐵|\n2 4\n1 √3 1 1\n2) ⋅4⋅|𝐴𝐶|⋅ = ⋅|𝐴𝐶|⋅|𝐴𝐵|⋅ ,\n2 2 2 4\n3) 𝑂𝑏 = 2⋅(|𝐴𝐵|+|𝐶𝐷|),\n𝐴𝐵𝐶𝐷\n4) |𝐴𝐵|+5 = 4+|𝐴𝐷|\nALBO\n– zapisanie równania z jedną niewiadomą 𝑥 (długością boku 𝐴𝐵), np.\n2\n𝑥√15 𝑥√15\n𝑥2 = 16+(2+ ) −4(2+ ),\n4 4\n2\n√15 √15 √15\n16 = (2+ 𝑥) +𝑥2 − ⋅(2+ 𝑥)𝑥\n4 2 4\n(z twierdzenia cosinusów dla trójkąta 𝐴𝐵𝐶 i dwóch kątów tego trójkąta).\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nStrona 28 z 49",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-8",
+        "page_image_path": "data/assets/matura/pr/2023/task-8/page-012.png",
+        "crop_path": "data/assets/matura/pr/2023/task-8/crop-012.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-8/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_09",
+      "number": "9",
+      "title": "9. Zadanie 9. (0–4) 0–1– Rozwiąż nierówność 2–3–4 𝟐𝟓 √𝒙𝟐 +𝟒𝒙+𝟒 < −√𝒙𝟐 −𝟔𝒙+𝟗 𝟑...",
+      "task_type": "closed_abcd",
+      "max_points": 4,
+      "cke_percent": 52.0,
+      "difficulty_rating": 1486,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ],
+        [
+          "Algebra",
+          "wartość_bezwzględna_parametry"
+        ]
+      ],
+      "cke_requirement": "Zdający: II.1) (P) stosuje wzory skróconego mnożenia na: (𝑎+𝑏)2, (𝑎−𝑏)2, 𝑎2−𝑏2. III.4) rozwiązuje równania i nierówności z wartością bezwzględną, o stopniu trudności nie większym niż: 2|𝑥+3|+3|𝑥−1|=13, |𝑥+2|+2|𝑥−3|<11.",
+      "cke_requirement_code": "II.1",
+      "cke_requirement_codes": [
+        "II.1",
+        "III.4"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 9. (0–4)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymagania szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. II.1) stosuje wzory skróconego mnożenia\n1. Stosowanie obiektów matematycznych na: (𝑎+𝑏)2, (𝑎−𝑏)2, 𝑎2 −𝑏2.\ni operowanie nimi, interpretowanie pojęć III.R4) rozwiązuje równania i nierówności\nmatematycznych. z wartością bezwzględną, o stopniu\ntrudności nie większym niż:\n2|𝑥+3|+3|𝑥−1| = 13,\n|𝑥+2|+2|𝑥−3| < 11.\nZasady oceniania\n11 14\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑥 ∈ (− , ).\n3 3\n3 pkt – rozwiązanie nierówności w dwóch spośród rozważanych przedziałów/przypadków\n(o ile rozpatruje nierówność w przedziałach/przypadkach, których suma jest równa\nℝ/wyczerpujących zbiór ℝ)\nALBO\n– zapisanie nierówności w postaci równoważnej koniunkcji dwóch nierówności:\n25 25\n𝑥+2 < −|𝑥−3| i 𝑥+2 > −( −|𝑥−3|), a następnie w postaci\n3 3\nrównoważnej koniunkcji nierówności bez użycia symbolu wartości bezwzględnej:\n19 19 31 31\n𝑥−3 < −𝑥 i 𝑥−3 > −( −𝑥) i 𝑥 −3 < 𝑥+ i 𝑥 −3 > −(𝑥 + ),\n3 3 3 3\nALBO\n– odczytanie z wykresów funkcji 𝑓 oraz 𝑔 pierwszych współrzędnych punktów ich\n11 14\nprzecięcia: 𝑥 = − oraz 𝑥 = i sprawdzenie rachunkiem poprawności\n3 3\nodczytanych współrzędnych.\n2 pkt – zastosowanie definicji wartości bezwzględnej lub własności wartości bezwzględnej\ni zapisanie danej nierówności odpowiednio w trzech przedziałach: (−∞,−2),\n[−2,3), [3,+∞), lub w czterech przypadkach: 𝑥 +2 < 0 i 𝑥−3 < 0, 𝑥+2 < 0\ni 𝑥 −3 ≥ 0, 𝑥+2 ≥ 0 i 𝑥−3 < 0, 𝑥 +2 ≥ 0 i 𝑥 −3 ≥ 0 (z dokładnością do\ndomknięcia)\nALBO\n– zapisanie nierówności w postaci równoważnej koniunkcji dwóch nierówności:\n25 25\n𝑥+2 < −|𝑥−3| i 𝑥+2 > −( −|𝑥−3|),\n3 3\nALBO\n25\n– narysowanie wykresów funkcji 𝑓(𝑥) = |𝑥+2| oraz 𝑔(𝑥) = −|𝑥−3|.\n3\n25\n1 pkt – przekształcenie danej nierówności do postaci |𝑥+2| < −|𝑥−3|.\n3\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nStrona 31 z 49",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-9",
+        "page_image_path": "data/assets/matura/pr/2023/task-9/page-014.png",
+        "crop_path": "data/assets/matura/pr/2023/task-9/crop-014.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-9/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–4) Określamy kwadraty 𝐾 , 𝐾 , 𝐾 , … następująco: 1 2 3 • 𝐾 jes...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 39.0,
+      "difficulty_rating": 1578,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: VI.2) rozpoznaje zbieżne szeregi geometryczne i oblicza ich sumę.",
+      "cke_requirement_code": "VI.2",
+      "cke_requirement_codes": [
+        "VI.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 10. (0–4)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.R2) rozpoznaje zbieżne szeregi\n2. Dobieranie i tworzenie modeli geometryczne i oblicza ich sumę.\nmatematycznych przy rozwiązywaniu\nproblemów praktycznych i teoretycznych.\nZasady oceniania\n4𝑎\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝐿 =\n1−√10\n4\n8⋅(4+√10)𝑎\n(lub 𝐿 = ).\n3\n√10 5\n3 pkt – zapisanie: 𝐿 = 4𝑎(1+ + + …).\n4 8\n√10\n2 pkt – obliczenie ilorazu ciągu: 𝑞 = .\n4\n√10\n1 pkt – obliczenie długości boku drugiego kwadratu: 𝑎 = 𝑎.\n2 4\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający obliczy tylko sumę długości boków (po jednym z każdego kwadratu), to\nmoże otrzymać co najwyżej 3 punkty za całe rozwiązanie.\n2. Jeżeli zdający błędnie ustala stosunek podziału długości boku kwadratu i rozwiązuje\nzadanie konsekwentnie do końca, to może otrzymać co najwyżej 2 punkty za całe\nrozwiązanie (za obliczenie ilorazu 𝑞 ciągu, o ile 𝑞 ∈ (0,1), oraz za konsekwentne\nobliczenie sumy obwodów wszystkich kwadratów).\n3. Jeżeli zdający przyjmuje do obliczeń konkretną długość boku kwadratu 𝐾 i rozwiązuje\n1\nzadanie konsekwentnie do końca, to otrzymuje 2 punkty za całe rozwiązanie.\n4. Jeżeli zdający popełni błąd rachunkowy i otrzyma iloraz 𝑞 ciągu, który jest liczbą spoza\nprzedziału (0,1), to może otrzymać co najwyżej 1 punkt za całe rozwiązanie (za\npoprawne obliczenie 𝑎 ).\n2\nPrzykładowe pełne rozwiązanie\nOznaczmy przez 𝑎 długość boku kwadratu 𝐾 , natomiast przez 𝐿 – obwód kwadratu 𝐾\n𝑖 𝑖 𝑖 𝑖\n(dla 𝑖 = 1,2,3,…). Niech 𝐿 oznacza sumę obwodów wszystkich rozważanych kwadratów.\nObliczamy długości boków kolejnych kwadratów:\n𝑎 = 𝑎\n1\n1 2 3 2 √10\n𝑎 = √( 𝑎) +( 𝑎) = 𝑎\n2 4 4 4\nStrona 34 z 49",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-10",
+        "page_image_path": "data/assets/matura/pr/2023/task-10/page-016.png",
+        "crop_path": "data/assets/matura/pr/2023/task-10/crop-016.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-10/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_11",
+      "number": "11",
+      "title": "11. Zadanie 11. (0–5) 0–1– Wyznacz wszystkie wartości parametru 𝒎 ≠ 𝟐, dla kt...",
+      "task_type": "closed_abcd",
+      "max_points": 5,
+      "cke_percent": 45.0,
+      "difficulty_rating": 1535,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: III.3) stosuje wzory Viète’a dla równań kwadratowych; III.5) analizuje równania i nierówności liniowe z parametrami oraz równania i nierówności kwadratowe z parametrami, w szczególności wyznacza liczbę rozwiązań w zależności od parametrów, podaje warunki, przy których rozwiązania mają żądaną własność, i wyznacza rozwiązania w zależności od parametrów.",
+      "cke_requirement_code": "III.3",
+      "cke_requirement_codes": [
+        "III.3",
+        "III.5"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 11. (0–5)\nWymagania egzaminacyjne 2023 i 2024\nWymagania ogólne Wymagania szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. III.R3) stosuje wzory Viète’a dla równań\n2. Dobieranie i tworzenie modeli kwadratowych;\nmatematycznych przy rozwiązywaniu III.R5) analizuje równania i nierówności\nproblemów praktycznych i teoretycznych. liniowe z parametrami oraz równania\n3. Tworzenie pomocniczych obiektów i nierówności kwadratowe z parametrami,\nmatematycznych na podstawie istniejących, w szczególności wyznacza liczbę rozwiązań\nw celu przeprowadzenia argumentacji lub w zależności od parametrów, podaje\nrozwiązania problemu. warunki, przy których rozwiązania mają\nżądaną własność, i wyznacza rozwiązania\nw zależności od parametrów.\nZasady oceniania\nRozwiązanie zadania składa się z trzech etapów.\nPierwszy etap polega na rozwiązaniu nierówności ∆> 0. Za poprawne wykonanie tego\netapu zdający otrzymuje 1 punkt.\n11\n1 pkt – poprawne rozwiązanie nierówności ∆> 0: 𝑚 ∈ (−∞,2)∪( ,+∞).\n5\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwaga:\nJeżeli zdający rozwiązuje warunek ∆≥ 0, to za tę część rozwiązania otrzymuje 0 punktów.\nDrugi etap polega na wyznaczeniu tych wartości parametru 𝑚, dla których jest spełniony\nwarunek 𝑥3 +𝑥3 > −28. Za poprawne wykonanie tego etapu zdający otrzymuje 3 punkty.\n1 2\nPodział punktów za drugi etap rozwiązania:\n3 pkt – rozwiązanie nierówności z jedną niewiadomą 𝑚, wynikającej z warunku\n9\n𝑥3 +𝑥3 > −28: 𝑚 ∈ (2, ).\n1 2 4\n2 pkt – zapisanie nierówności z jedną niewiadomą 𝑚, wynikającej z warunku\n𝑚−3\n𝑥3 +𝑥3 > −28, np. −64−3∙(− )∙(−4) > −28\n1 2 𝑚−2\nALBO\n3 3\n5𝑚−11 5𝑚−11\n– zapisanie nierówności (−2−√ ) +(−2+√ ) > −28 i poprawne\n𝑚−2 𝑚−2\nzastosowanie wzoru skróconego mnożenia na sześcian sumy/różnicy do co najmniej\n3 3\n5𝑚−11 5𝑚−11\njednego ze składników sumy (−2−√ ) +(−2+√ ) .\n𝑚−2 𝑚−2\n1 pkt – przekształcenie nierówności 𝑥3 +𝑥3 > −28 do postaci pozwalającej na\n1 2\nbezpośrednie zastosowanie wzorów Viète’a, np.\n(𝑥 +𝑥 )3 −3𝑥 𝑥 (𝑥 +𝑥 ) > −28\n1 2 1 2 1 2\nALBO\nStrona 36 z 49",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-11",
+        "page_image_path": "data/assets/matura/pr/2023/task-11/page-018.png",
+        "crop_path": "data/assets/matura/pr/2023/task-11/crop-018.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-11/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_12_1",
+      "number": "12.1",
+      "title": "12.1. Zadanie 12.1. (0–2) 0–1–2 Wykaż, że dla każdej liczby dodatniej 𝒙 wyraż...",
+      "task_type": "closed_abcd",
+      "max_points": 2,
+      "cke_percent": 78.0,
+      "difficulty_rating": 1280,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: I.1) stosuje wzór na zamianę podstawy logarytmu. I.9) (P) stosuje związek logarytmowania z potęgowaniem, posługuje się wzorami na logarytm iloczynu, logarytm ilorazu i logarytm potęgi.",
+      "cke_requirement_code": "I.1",
+      "cke_requirement_codes": [
+        "I.1",
+        "I.9"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 12.1. (0–2)\nWymagania egzaminacyjne 2023 i 2024\nWymagania ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także I.R1) stosuje wzór na zamianę podstawy\nkilkuetapowych, podawanie argumentów logarytmu.\nuzasadniających poprawność rozumowania, I.9) stosuje związek logarytmowania\nodróżnianie dowodu od przykładu. z potęgowaniem, posługuje się wzorami na\nI. Sprawność rachunkowa. logarytm iloczynu, logarytm ilorazu\nWykonywanie obliczeń na liczbach i logarytm potęgi.\nrzeczywistych, także przy użyciu\nkalkulatora, stosowanie praw działań\nmatematycznych przy przekształcaniu\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n2 ⋅ log √27 ⋅ log 2\n2 pkt – poprawne przekształcenie wyrażenia 81log3𝑥 + 2 3 ⋅𝑥2 −6𝑥 do\n3\npostaci 𝑥4 +𝑥2 −6𝑥.\n1 pkt – poprawne zastosowanie własności 𝑎log𝑎𝑏 = 𝑏, tj. przekształcenie wyrażenia 3log3𝑥4\n4\n(lub (3log3𝑥) ) do postaci 𝑥4\nALBO\n– poprawne zastosowanie wzoru na zamianę podstawy logarytmu.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nPrzykładowe pełne rozwiązanie\n2 ⋅ log √27 ⋅ log 2\nPrzekształcamy wyrażenie 81log3𝑥 + 2 3 ⋅𝑥2 −6𝑥, korzystając z własności\n3\nlogarytmów:\n3\n2⋅log √27∙log 2 2\n81log3𝑥 + 2 3 ∙𝑥2 −6𝑥 = (34)log3𝑥 + log 3 2 ∙log 2∙𝑥2 −6𝑥 =\n3 3 2 3\n2 3 log 2\n= 34log3𝑥 + ∙ ∙log 3∙log 2∙𝑥2 −6𝑥 = 3log3𝑥4 + log 3∙ 2 ∙𝑥2 −6𝑥 =\n3 2 2 3 2 log 3\n2\n= 𝑥4 +𝑥2 −6𝑥\nStrona 40 z 49",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "12.1",
+        "task_slug": "12_1",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-12_1",
+        "page_image_path": "data/assets/matura/pr/2023/task-12_1/page-020.png",
+        "crop_path": "data/assets/matura/pr/2023/task-12_1/crop-020.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-12_1/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_12_2",
+      "number": "12.2",
+      "title": "Zadanie 12.2. (0–4) 12.2. Oblicz najmniejszą wartość funkcji 𝒇 określonej dla...",
+      "task_type": "closed_abcd",
+      "max_points": 4,
+      "cke_percent": 56.0,
+      "difficulty_rating": 1458,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "rachunek_różniczkowy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "rachunek_różniczkowy"
+        ]
+      ],
+      "cke_requirement": "Zdający: XIII.3) oblicza pochodną funkcji potęgowej o wykładniku rzeczywistym oraz oblicza pochodną, korzystając z twierdzeń o pochodnej sumy, różnicy, iloczynu i ilorazu; XIII.4) stosuje pochodną do badania monotoniczności funkcji.",
+      "cke_requirement_code": "XIII.3",
+      "cke_requirement_codes": [
+        "XIII.3",
+        "XIII.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 12.2. (0–4)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy XIII.R3) oblicza pochodną funkcji potęgowej\nrozwiązywaniu zadań, również w sytuacjach o wykładniku rzeczywistym oraz oblicza\nnietypowych. pochodną, korzystając z twierdzeń\no pochodnej sumy, różnicy, iloczynu\ni ilorazu;\nXIII.R4) stosuje pochodną do badania\nmonotoniczności funkcji.\nZasady oceniania\n4 pkt – uzasadnienie, że funkcja 𝑓 przyjmuje wartość najmniejszą dla 𝑥 = 1 i obliczenie\nwartości najmniejszej funkcji 𝑓: (−4).\n3 pkt – uzasadnienie (np. poprzez badanie monotoniczności funkcji), że funkcja 𝑓 przyjmuje\nwartość najmniejszą dla 𝑥 = 1.\n2 pkt – poprawne rozwiązanie równania 4𝑥3 +2𝑥 −6 = 0: 𝑥 = 1.\n1 pkt – wyznaczenie pochodnej funkcji 𝑓: 𝑓′(𝑥) = 4𝑥3 +2𝑥 −6.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający wyznaczy pochodną funkcji 𝑓 z błędem i wyznaczona pochodna nie jest\nwielomianem stopnia trzeciego, to otrzymuje 0 punktów za całe rozwiązanie.\n2. Za poprawne uzasadnienie, że rozważana funkcja posiada wartość najmniejszą dla\nwyznaczonej wartości 𝑥, przy której pochodna się zeruje, można uznać sytuację, gdy\nzdający bada znak pochodnej oraz:\n– opisuje (słownie lub graficznie - np. przy użyciu strzałek) monotoniczność funkcji 𝑓\nLUB\n– zapisuje, że dla wyznaczonej wartości 𝑥 funkcja 𝑓 ma minimum lokalne i jest to\njednocześnie jej najmniejsza wartość\nLUB\n– zapisuje, że dla wyznaczonej wartości 𝑥 funkcja 𝑓 ma minimum lokalne i jest to\njedyne ekstremum tej funkcji.\n3. Badanie znaku pochodnej zdający może opisać w inny sposób, np. szkicując wykres\nfunkcji, która w ten sam sposób jak pochodna zmienia znak, i zaznaczając na rysunku,\nnp. znakami „+” i „-” znak pochodnej.\n4. Jeżeli zdający przedstawi niepełne uzasadnienie, że dla 𝑥 = 1 funkcja 𝑓 osiąga\nnajmniejszą wartość i obliczy 𝑓(1) = −4, to otrzymuje 3 punkty za całe rozwiązanie.\nJeśli zdający nie przedstawi żadnego uzasadnienia i obliczy 𝑓(1) = −4, to otrzymuje co\nnajwyżej 2 punkty za całe rozwiązanie.\nStrona 41 z 49",
+      "arkusz_pdf_page": 21,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "12.2",
+        "task_slug": "12_2",
+        "page_number": 21,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-12_2",
+        "page_image_path": "data/assets/matura/pr/2023/task-12_2/page-021.png",
+        "crop_path": "data/assets/matura/pr/2023/task-12_2/crop-021.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-12_2/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2023_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–6) W kartezjańskim układzie współrzędnych (𝑥,𝑦) prosta 𝑙 o rów...",
+      "task_type": "open",
+      "max_points": 6,
+      "cke_percent": 42.0,
+      "difficulty_rating": 1556,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ],
+        [
+          "Geometria",
+          "geometria_wektorowa_okręgi"
+        ]
+      ],
+      "cke_requirement": "Zdający: VII.5) korzysta ze wzorów na sinus, cosinus i tangens sumy i różnicy kątów, a także na funkcje trygonometryczne kątów podwojonych. IX.3) znajduje punkty wspólne prostej i okręgu oraz prostej i paraboli będącej wykresem funkcji kwadratowej.",
+      "cke_requirement_code": "VII.5",
+      "cke_requirement_codes": [
+        "VII.5",
+        "IX.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 13. (0–6)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy VII.R5) korzysta ze wzorów na sinus,\nrozwiązywaniu zadań, również w sytuacjach cosinus i tangens sumy i różnicy kątów,\nnietypowych. a także na funkcje trygonometryczne kątów\npodwojonych.\nIX.R3) znajduje punkty wspólne prostej\ni okręgu oraz prostej i paraboli będącej\nwykresem funkcji kwadratowej.\nZasady oceniania\n11 3\n6 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝐶 = ( ,− ).\n10 10\n5 pkt – zapisanie jednego równania stopnia pierwszego i równania stopnia drugiego\nz dwiema niewiadomymi, np.\n1 3\n𝑦= 2(𝑥− )−\n2 2\n{ (pr. 𝐴𝐶 i okrąg 𝒪),\n1\n(𝑥−1)2+(𝑦+1)2 =\n2\n𝑦= 7(𝑥−1)−1\n{ 1 (pr. 𝑆𝐶 i okrąg 𝒪),\n(𝑥−1)2+(𝑦+1)2 =\n2\nALBO\n4\n– wyznaczenie równania prostej 𝐶𝐶 : 𝑦 = −𝑥+ ,\n1 5\nALBO\n– zapisanie układu równań liniowych, np. równań prostych 𝐴𝐶 i 𝐵𝐶.\n4 pkt – zapisanie jednego równania z dwiema niewiadomymi, np.\n1 3\n𝑦 = 2(𝑥 − )− (pr. 𝐴𝐶),\n2 2\n1\n(𝑥−1)2 +(𝑦+1)2 = (okrąg 𝒪),\n2\n𝑦 = 7(𝑥−1)−1 (pr. 𝑆𝐶),\n2 3 2 1 2\n√ = √( −𝑥) +(− −𝑦) (okrąg o środku w punkcie 𝐵 i promieniu 𝐵𝐶),\n10 2 2\n2 1 2 3 2\n3√ = √( −𝑥) +(− −𝑦) (okrąg o środku w punkcie 𝐴 i promieniu 𝐴𝐶),\n10 2 2\n3 2 1 2\n√( −𝑥) +(− −𝑦)\n2 2 1\n= (wykorzystanie zależności między przyprostokątnymi 𝐵𝐶\n3\n1 2 3 2\n√( −𝑥) +(− −𝑦)\n2 2\noraz 𝐴𝐶).\nStrona 43 z 49",
+      "arkusz_pdf_page": 22,
+      "task_asset": {
+        "source_key": "pr_2023",
+        "level": "PR",
+        "year": 2023,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 22,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2023/task-13",
+        "page_image_path": "data/assets/matura/pr/2023/task-13/page-022.png",
+        "crop_path": "data/assets/matura/pr/2023/task-13/crop-022.png",
+        "manifest_path": "data/assets/matura/pr/2023/task-13/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2023,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2023/Matematyka/poziom_rozszerzony/MMAP-R0-100-2305-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2023/sprawozdanie/MMAP_matematyka_sprawozdanie_2023.pdf"
+      }
+    }
+  ]
+}

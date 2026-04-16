@@ -1,0 +1,713 @@
+{
+  "source": "matura_pr_2024",
+  "year": 2024,
+  "level": "PR",
+  "formula": "F2023",
+  "total_points": 50,
+  "task_count": 14,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pr_2024_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–2) W chwili początkowej (𝑡 = 0) filiżanka z gorącą kawą znajduj...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 48.0,
+      "difficulty_rating": 1514,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_wykładnicze_logarytmiczne",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_wykładnicze_logarytmiczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.13) (P) posługuje się funkcjami wykładniczą i logarytmiczną, w tym ich wykresami, do opisu i interpretacji zagadnień związanych z zastosowaniami praktycznymi.",
+      "cke_requirement_code": "V.13",
+      "cke_requirement_codes": [
+        "V.13"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 1. (0–2)\nWymagania egzaminacyjne 20241\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.13) posługuje się funkcjami wykładniczą\ninformacjami przedstawionymi w tekście, i logarytmiczną […] do opisu i interpretacji\nzarówno matematycznym, jak zagadnień związanych z zastosowaniami\ni popularnonaukowym, a także w formie praktycznymi.\nwykresów, diagramów, tabel.\nZasady oceniania\n2 pkt – poprawna metoda obliczenia temperatury kawy po 15 minutach oraz poprawny wynik\nzaokrąglony do jedności: 59 °C.\n45\n1 pkt – obliczenie 𝑘−10: .\n60\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nPrzykładowe pełne rozwiązania\nSposób I\nZ warunków zadania 𝑇(10) = 65, więc 65 = (80−20)⋅𝑘−10 +20 i stąd\n45 3\n𝑘−10 = = . Zatem\n60 4\n𝑇(15) = (80−20)⋅𝑘−15 +20 = 60⋅(𝑘−10)1,5+20 =\n3 1,5 3 √3 45√3\n= 60⋅( ) +20 = 60⋅ ⋅ +20 = +20 ≈ 59\n4 4 2 2\nTemperatura kawy po następnych pięciu minutach była równa 59 °C.\nSposób II\n3\nZ warunków zadania 𝑇(10) = 65, więc 65 = (80−20)⋅𝑘−10 +20 i stąd 𝑘−10 = .\n4\nPrzyjmujemy teraz 𝑇 = 65, 𝑇 = 20 i obliczamy 𝑇(5):\n𝑝 𝑧\n1Rozporządzenie Ministra Edukacji i Nauki z dnia 10 czerwca 2022 r. w sprawie wymagań egzaminacyjnych dla\negzaminu maturalnego przeprowadzanego w roku szkolnym 2022/2023 i 2023/2024 (Dz.U. poz. 1246).\nStrona 2 z 53",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-1",
+        "page_image_path": "data/assets/matura/pr/2024/task-1/page-004.png",
+        "crop_path": "data/assets/matura/pr/2024/task-1/crop-004.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-1/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–2) 2. Oblicz granicę 0–1–2 𝑥3 −8 lim (𝑥−2)2 𝑥→2− Zapisz oblicze...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 31.0,
+      "difficulty_rating": 1639,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "rachunek_różniczkowy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "rachunek_różniczkowy"
+        ]
+      ],
+      "cke_requirement": "Zdający: XIII.1) oblicza granice funkcji (w tym jednostronne).",
+      "cke_requirement_code": "XIII.1",
+      "cke_requirement_codes": [
+        "XIII.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 2. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. XIII.R1) oblicza granice funkcji (w tym\n1. Stosowanie obiektów matematycznych jednostronne).\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n2 pkt – poprawna metoda obliczenia granicy oraz poprawny wynik: (−∞).\n𝑥3−8 𝑥2+2𝑥+4 12\n1 pkt – zapisanie wyrażenia w postaci (lub w postaci 𝑥+4+ )\n2 𝑥−2 𝑥−2\n(𝑥−2)\nALBO\n– zapisanie równości\n𝑥3 −8 3𝑥2\nlim = lim\n(𝑥−2)2 2𝑥 −4\n𝑥→2− 𝑥→2−\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nPrzykładowe pełne rozwiązania\nSposób I\n𝑥3−8\nPrzekształcamy wyrażenie , korzystając ze wzoru na różnicę sześcianów:\n2\n(𝑥−2)\n𝑥3 −8 (𝑥−2)(𝑥2 +2𝑥 +4) 𝑥2 +2𝑥 +4\n= =\n(𝑥−2)2 (𝑥−2)2 𝑥 −2\ndla każdego 𝑥 ≠ 2.\nPonieważ lim (𝑥2 +2𝑥 +4) = 12 oraz lim (𝑥−2) = 0−, więc\n𝑥→2− 𝑥→2−\n𝑥3 −8\nlim = −∞\n(𝑥−2)2\n𝑥→2−\nSposób II\nZauważmy, że lim (𝑥3 −8) = 0 oraz lim (𝑥−2)2 = 0.\n𝑥→2− 𝑥→2−\nStrona 3 z 53",
+      "arkusz_pdf_page": 5,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 5,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-2",
+        "page_image_path": "data/assets/matura/pr/2024/task-2/page-005.png",
+        "crop_path": "data/assets/matura/pr/2024/task-2/crop-005.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-2/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–3) W pewnym zakładzie mleczarskim śmietana produkowana jest w 2...",
+      "task_type": "closed_abcd",
+      "max_points": 3,
+      "cke_percent": 47.0,
+      "difficulty_rating": 1521,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: XII.2) stosuje schemat Bernoullego.",
+      "cke_requirement_code": "XII.2",
+      "cke_requirement_codes": [
+        "XII.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 3. (0–3)\nWymagania egzaminacyjne 2024\nWymagania ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. XII.R2) stosuje schemat Bernoullego.\n2. Dobieranie i tworzenie modeli\nmatematycznych przy rozwiązywaniu\nproblemów praktycznych i teoretycznych.\nI. Sprawność rachunkowa.\nZasady oceniania\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: 0,996.\n2 pkt – zapisanie poprawnego prawdopodobieństwa uzyskania co najwyżej jednego sukcesu\nw dziesięciu próbach Bernoullego, np.\n10 10\n𝑃 = ( )⋅(0,99)10 +( )⋅(0,01)1 ⋅(0,99)9,\n0 1\n𝑃 = (0,99)10 +10⋅0,01⋅(0,99)9\n1 pkt – zapisanie prawdopodobieństwa odniesienia sukcesu (𝑝) i porażki (𝑞) w pojedynczej\npróbie: 𝑝 = 0,01 , 𝑞 = 0,99\nALBO\n– zapisanie prawdopodobieństwa w postaci 𝑞10 +10𝑝⋅𝑞9, gdzie 𝑝 jest\nprawdopodobieństwem odniesienia sukcesu, 𝑞 – porażki,\nALBO\n– przedstawienie fragmentu drzewa zawierającego wszystkie istotne gałęzie\nodpowiadające sytuacji wylosowania dziesięciu opakowań ze śmietaną, która zawiera\nco najmniej 36% tłuszczu oraz odpowiadające sytuacji wylosowania dziesięciu\nopakowań, wśród których będzie dziewięć opakowań ze śmietaną, która zawiera co\nnajmniej 36% tłuszczu i jedno opakowanie ze śmietaną, która zawiera mniej niż 36%\ntłuszczu,\nALBO\n– przedstawienie fragmentu drzewa zawierającego gałąź odpowiadającą wylosowaniu\ndziesięciu opakowań, wśród których będzie dziewięć opakowań ze śmietaną, która\nzawiera co najmniej 36% tłuszczu i jedno opakowanie ze śmietaną, która zawiera\nmniej niż 36% tłuszczu oraz określenie na każdym odcinku gałęzi\nprawdopodobieństwa sukcesu i porażki.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający zapisze poprawne prawdopodobieństwa\n10 10\n𝑃(𝑆0 ) = ( )⋅(0,01)0 ⋅(0,99)10 oraz 𝑃(𝑆1 ) = ( )⋅(0,01)1 ⋅(0,99)9, ale\n10 0 10 1\nz dalszego rozwiązania nie wynika, że 𝑃 = 𝑃(𝑆0 )+𝑃(𝑆1 ), to otrzymuje co najwyżej\n10 10\n1 punkt za całe rozwiązanie.\n2. Jeżeli zdający przyjmuje 𝑝 = 0,1 oraz 𝑞 = 0,9 (albo 𝑝 = 0,01 i 𝑞 = 0,9)\ni konsekwentnie rozwiąże zadanie do końca, to otrzymuje 2 punkty za całe rozwiązanie.\nStrona 5 z 53",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-3",
+        "page_image_path": "data/assets/matura/pr/2024/task-3/page-006.png",
+        "crop_path": "data/assets/matura/pr/2024/task-3/crop-006.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-3/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–3) Funkcja 𝑓 jest określona wzorem 𝑥3 − 3𝑥 + 2 𝑓(𝑥) = 𝑥 dla każ...",
+      "task_type": "closed_abcd",
+      "max_points": 3,
+      "cke_percent": 50.0,
+      "difficulty_rating": 1500,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "rachunek_różniczkowy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "rachunek_różniczkowy"
+        ]
+      ],
+      "cke_requirement": "Zdający: XIII.2) stosuje definicję pochodnej funkcji, podaje interpretację geometryczną pochodnej; XIII.3) oblicza pochodną funkcji potęgowej o wykładniku rzeczywistym oraz oblicza pochodną, korzystając z twierdzeń o pochodnej sumy, różnicy, iloczynu i ilorazu.",
+      "cke_requirement_code": "XIII.2",
+      "cke_requirement_codes": [
+        "XIII.2",
+        "XIII.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 4. (0–3)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. XIII.R2) stosuje definicję pochodnej funkcji,\n1. Stosowanie obiektów matematycznych podaje interpretację geometryczną\ni operowanie nimi, interpretowanie pojęć pochodnej;\nmatematycznych. XIII.R3) oblicza pochodną funkcji potęgowej\no wykładniku rzeczywistym oraz oblicza\npochodną, korzystając z twierdzeń\no pochodnej sumy, różnicy, iloczynu\ni ilorazu.\nZasady oceniania\n7\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑎 = oraz 𝑏 = −5.\n2\n2 pkt – obliczenie współczynnika kierunkowego stycznej do wykresu funkcji 𝑓 w punkcie 𝑃:\n7\n𝑎 = 𝑓′(2) = .\n2\n(3𝑥2−3)⋅𝑥−(𝑥3−3𝑥+2)⋅1\n1 pkt – wyznaczenie pochodnej funkcji 𝑓, np. 𝑓′(𝑥) = ,\n𝑥2\n1\n𝑓′(𝑥) = 2𝑥 +2⋅(− ).\n𝑥2\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nStrona 6 z 53",
+      "arkusz_pdf_page": 7,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 7,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-4",
+        "page_image_path": "data/assets/matura/pr/2024/task-4/page-007.png",
+        "crop_path": "data/assets/matura/pr/2024/task-4/crop-007.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-4/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_05",
+      "number": "5",
+      "title": "5. Zadanie 5. (0–3) 0–1– 𝟐𝒂 + 𝟏 2–3 Wykaż, że jeżeli 𝐥𝐨𝐠 𝟒 = 𝒂 oraz 𝐥𝐨𝐠 𝟑 = 𝒃...",
+      "task_type": "closed_abcd",
+      "max_points": 3,
+      "cke_percent": 62.0,
+      "difficulty_rating": 1415,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: I.9) (P) stosuje związek logarytmowania z potęgowaniem, posługuje się wzorami na logarytm iloczynu, logarytm ilorazu i logarytm potęgi. I.1) stosuje wzór na zamianę podstawy logarytmu.",
+      "cke_requirement_code": "I.9",
+      "cke_requirement_codes": [
+        "I.9",
+        "I.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 5. (0–3)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także I.9) stosuje związek logarytmowania\nkilkuetapowych, podawanie argumentów z potęgowaniem, posługuje się wzorami na\nuzasadniających poprawność rozumowania, logarytm iloczynu, logarytm ilorazu\nodróżnianie dowodu od przykładu. i logarytm potęgi.\nI.R1) stosuje wzór na zamianę podstawy\nlogarytmu.\nZasady oceniania\n3 pkt – przeprowadzenie pełnego rozumowania.\n2log 4 + log 3\n2 pkt – przekształcenie wyrażenia 5 4 lub log 80, lub obydwu tych\nlog\n5\n4 ⋅(1 + log\n4\n3) 12\nwyrażeń do takiej postaci, z której poprzez jednokrotne zastosowanie wzoru na\nlogarytm iloczynu lub wzoru na zamianę podstawy logarytmu, lub logarytmu potęgi\noraz ewentualne kilkukrotne przekształcenie wyrażenia wymiernego można otrzymać\ntezę\nALBO\n– zapisanie jednego równania wymiernego z 𝑎, 𝑏 oraz niewiadomą 𝑥, np.\n1\n𝑏𝑥+𝑥 = +2 (dla sposobu III),\n𝑎\nALBO\n1 1\n𝑎 1+𝑏\n– zapisanie liczby 5 w postaci 4 oraz liczby 4 w postaci 12 (dla sposobu IV).\n1 pkt – zastosowanie wzoru na zamianę podstawy logarytmu lub na logarytm iloczynu, np.\nlog 80 log 80\nlog 80 = 4 , log 80 = 5 , 2⋅log 4+1 = log (4⋅4⋅5),\n12 log 12 12 log 12 5 5\n4 5\n1+log 3 = log (4⋅3)\n4 4\nALBO\n– zapisanie dwóch spośród liczb 3, 4, 5 jako potęgi, której podstawą jest trzecia\n1\nz nich, a wykładnik jest zależny od 𝑎 lub 𝑏, np.: 5 = 4 𝑎 i 3 = 4𝑏 oraz zapisanie\nrównania 12𝑥 = 80 (dla sposobu III),\nALBO\n1\n1+𝑏\n– zapisanie liczby 4 w postaci 12 (dla sposobu IV).\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nPrzykładowe pełne rozwiązania\nSposób I\nPrzekształcamy wyrażenie log 80, stosując wzór na zamianę podstawy logarytmu,\n12\na następnie wzór na logarytm iloczynu:\nStrona 8 z 53",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-5",
+        "page_image_path": "data/assets/matura/pr/2024/task-5/page-008.png",
+        "crop_path": "data/assets/matura/pr/2024/task-5/crop-008.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-5/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–3) Rozważamy wszystkie liczby naturalne, w których zapisie dzie...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 18.0,
+      "difficulty_rating": 1763,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "Zdający: XI.1) oblicza liczbę możliwych sytuacji, spełniających określone kryteria, z wykorzystaniem reguły mnożenia i dodawania (także łącznie) oraz wzorów na liczbę: permutacji, kombinacji i wariacji, również w przypadkach wymagających rozważenia złożonego modelu zliczania elementów.",
+      "cke_requirement_code": "XI.1",
+      "cke_requirement_codes": [
+        "XI.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 6. (0–3)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy XI.R1) oblicza liczbę możliwych sytuacji,\nrozwiązywaniu zadań, również w sytuacjach spełniających określone kryteria,\nnietypowych. z wykorzystaniem reguły mnożenia\ni dodawania (także łącznie) oraz wzorów na\nliczbę: permutacji, kombinacji i wariacji,\nrównież w przypadkach wymagających\nrozważenia złożonego modelu zliczania\nelementów.\nZasady oceniania\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: 11 040.\n2 pkt – zapisanie 𝐿 : (5)⋅(5)⋅5! oraz zapisanie liczby zbiorów czteroelementowych\n1 3 2\nzłożonych z trzech cyfr nieparzystych i jednej cyfry parzystej różnej od zera:\n(5)⋅(4)\n3 1\nALBO\n– zapisanie 𝐿 : (5)⋅(4)⋅4! oraz zapisanie liczby zbiorów pięcioelementowych\n2 3 1\nzłożonych z trzech cyfr nieparzystych i dwóch cyfr parzystych:\n(5)⋅(5),\n3 2\nALBO\n– zapisanie 𝑃 : 4⋅(4)⋅(5)⋅4! oraz zapisanie liczby ciągów pięciowyrazowych\n1 3\nw jednym z przypadków, w których pierwszy wyraz jest cyfrą nieparzystą, np. liczba\nciągów postaci (𝑛,𝑝,𝑛,𝑝,𝑛) jest równa 5⋅5⋅4⋅4⋅3,\nALBO\nStrona 10 z 53",
+      "arkusz_pdf_page": 9,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 9,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-6",
+        "page_image_path": "data/assets/matura/pr/2024/task-6/page-009.png",
+        "crop_path": "data/assets/matura/pr/2024/task-6/crop-009.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-6/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–4) Trzywyrazowy ciąg (𝑥,𝑦,𝑧) jest geometryczny i rosnący. Suma...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 42.0,
+      "difficulty_rating": 1556,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: VI.6) (P) wykorzystuje własności ciągów, w tym arytmetycznych i geometrycznych, do rozwiązywania zadań […].",
+      "cke_requirement_code": "VI.6",
+      "cke_requirement_codes": [
+        "VI.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 7. (0–4)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.6) wykorzystuje własności ciągów, w tym\n2. Dobieranie i tworzenie modeli arytmetycznych i geometrycznych, do\nmatematycznych przy rozwiązywaniu rozwiązywania zadań […].\nproblemów praktycznych i teoretycznych.\nZasady oceniania (dla sposobu I i II)\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑥 = 5, 𝑦 = 20, 𝑧 = 80.\n3 pkt – zapisanie równania z jedną niewiadomą 𝑟, np. (35−𝑟)2 = (35−2𝑟)⋅(35+3𝑟)\nALBO\n– poprawne wyznaczenie 𝑟 w zależności od 𝑥 z równania (𝑥+𝑟)2 = 𝑥(𝑥+5𝑟):\n𝑟 = 3𝑥.\n2 pkt – zapisanie 𝑥, 𝑦 oraz 𝑧 w zależności od 𝑟: 𝑥 = 35−2𝑟, 𝑦 = 35−𝑟, 𝑧 = 35+3𝑟\nALBO\n– zapisanie układu równań\n𝑥+𝑥 +𝑟+𝑥+5𝑟 = 105 i (𝑥+𝑟)2 = 𝑥(𝑥+5𝑟) lub\n2\n𝑥 + 5𝑟 𝑥 + 5𝑟\n𝑥+𝑥 +𝑟+𝑥+5𝑟 = 105 i 𝑥+𝑥 ⋅ +𝑥⋅( ) = 105\n𝑥 + 𝑟 𝑥 + 𝑟\n1 pkt – zapisanie równania 𝑥 +𝑥+𝑟+𝑥 +5𝑟 = 105\nALBO\n– zapisanie równania (𝑥+𝑟)2 = 𝑥(𝑥+5𝑟),\nALBO\n2\n𝑥 + 5𝑟 𝑥 + 5𝑟\n– zapisanie równania 𝑥+𝑥 ⋅ +𝑥⋅( ) = 105.\n𝑥 + 𝑟 𝑥 + 𝑟\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nZasady oceniania (dla sposobu III)\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑥 = 5, 𝑦 = 20, 𝑧 = 80.\n3 pkt – zapisanie równania z jedną niewiadomą 𝑦, np. 𝑦2 = (2𝑦−35)⋅(140−3𝑦).\n2 pkt – zapisanie 𝑥 oraz 𝑧 w zależności od 𝑦: 𝑥 = 2𝑦−35, 𝑧 = 140−3𝑦.\n1 pkt – zapisanie równania 4⋅(𝑦−𝑥) = 𝑧−𝑦 lub 𝑦2 = 𝑥𝑧, lub 5(𝑦−𝑥) = 𝑧−𝑥.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nZasady oceniania (dla sposobu IV)\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑥 = 5, 𝑦 = 20, 𝑧 = 80.\n3 pkt – zapisanie równania 𝑥 +𝑥⋅𝑞 +𝑥⋅𝑞2 = 105 oraz obliczenie 𝑞: 𝑞 = 4\nALBO\n– zapisanie równania 𝑥+𝑥 ⋅𝑞 +𝑥 ⋅𝑞2 = 105 oraz zapisanie, że ciąg (𝑥,𝑦,𝑧) jest\nrosnący, więc 𝑥 ≠ 0, oraz zapisanie równania 𝑞2 −5𝑞 +4 = 0.\n2 pkt – zapisanie równania 4⋅(𝑥⋅𝑞 −𝑥) = 𝑥⋅𝑞2 −𝑥⋅𝑞 oraz zapisanie, że ciąg (𝑥,𝑦,𝑧)\njest rosnący, więc 𝑥 ≠ 0 i 𝑞 ≠ 1, oraz obliczenie 𝑞: 𝑞 = 4\nStrona 14 z 53",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-7",
+        "page_image_path": "data/assets/matura/pr/2024/task-7/page-010.png",
+        "crop_path": "data/assets/matura/pr/2024/task-7/crop-010.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-7/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–4) Dany jest trójkąt 𝐴𝐵𝐶, który nie jest równoramienny. W tym t...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 15.0,
+      "difficulty_rating": 1801,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VIII.3) przeprowadza dowody geometryczne.",
+      "cke_requirement_code": "VIII.3",
+      "cke_requirement_codes": [
+        "VIII.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 8. (0–4)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także VIII.R3) przeprowadza dowody\nkilkuetapowych, podawanie argumentów geometryczne.\nuzasadniających poprawność rozumowania,\nodróżnianie dowodu od przykładu.\nZasady oceniania (dla sposobów I–V)\n4 pkt – przeprowadzenie pełnego rozumowania.\n|𝐴𝐷| 𝑐 𝑥 𝑎\n3 pkt – zapisanie związków = oraz = (dla sposobu I)\n𝑥 𝑎 𝑎 𝑏\nALBO\n𝑏 |𝐸𝐶|\n– zapisanie związku = (dla sposobu II),\n𝑎 𝑏\nALBO\n– zapisanie związków |𝐴𝐹| = 𝑎 = 𝑟 i |𝐴𝐹|⋅𝑐 = |𝐴𝐺|2 oraz zastosowanie\ntwierdzenia Pitagorasa do trójkąta 𝐴𝐶𝐺 (dla sposobu III),\nALBO\n– zapisanie, że w czworokącie wypukłym wpisanym w okrąg iloczyn długości\nprzekątnych czworokąta jest sumą iloczynów długości przeciwległych boków tego\nczworokąta oraz zapisanie związku |𝐶𝐻| = 𝑎 (dla sposobu IV),\nALBO\n𝑐−𝑎 2 𝑐−𝑎 2\n– zapisanie związku 𝑏2 −(𝑎 + ) = 𝑎2 −( ) (dla sposobu V).\n2 2\n|𝐴𝐷| 𝑐\n2 pkt – zapisanie związku = (dla sposobu I)\n𝑥 𝑎\nALBO\n𝑥 𝑎\n– zapisanie związku = (dla sposobu I),\n𝑎 𝑏\nALBO\n– zapisanie, że trójkąty 𝐸𝐴𝐶 i 𝐴𝐵𝐶 są podobne (dla sposobu II),\nALBO\n– zapisanie związków |𝐴𝐹| = 𝑎 = 𝑟 oraz |𝐴𝐹|⋅𝑐 = |𝐴𝐺|2, (dla sposobu III),\nALBO\n– zapisanie, że w czworokącie wypukłym wpisanym w okrąg iloczyn długości\nprzekątnych czworokąta jest sumą iloczynów długości przeciwległych boków tego\nczworokąta (dla sposobu IV),\nALBO\n– zastosowanie twierdzenia Pitagorasa dla trójkątów 𝐴𝐾𝐶 i 𝐵𝐾𝐶 oraz zapisanie\nrówności\n𝑐−𝑎 2 𝑐−𝑎 2\n𝑏2 = (𝑎 + ) +ℎ2 oraz 𝑎2 = ( ) +ℎ2\n2 2\n(dla sposobu V).\n1 pkt – zapisanie, że trójkąty 𝐶𝐴𝐵 i 𝐶𝐵𝐷 są podobne (dla sposobu I)\nALBO\nStrona 18 z 53",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-8",
+        "page_image_path": "data/assets/matura/pr/2024/task-8/page-012.png",
+        "crop_path": "data/assets/matura/pr/2024/task-8/crop-012.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-8/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–4) Dany jest kwadrat 𝐴𝐵𝐶𝐷 o boku długości 𝑎. Punkt 𝐸 jest środk...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 18.0,
+      "difficulty_rating": 1763,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VIII.7) (P) stosuje twierdzenia: Talesa, o dwusiecznej kąta […].",
+      "cke_requirement_code": "VIII.7",
+      "cke_requirement_codes": [
+        "VIII.7"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 9. (0–4)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy VIII.7) stosuje twierdzenia: Talesa,\nrozwiązywaniu zadań, również w sytuacjach o dwusiecznej kąta […].\nnietypowych.\nZasady oceniania\n1 1\n4 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑃 = 𝑎2 i 𝑃 = 𝑎2.\n𝐴𝐺𝐹 12 𝐶𝐸𝐹𝐺 6\n1\n3 pkt – obliczenie pola trójkąta 𝐴𝐺𝐹: 𝑃 = 𝑎2\n𝐴𝐺𝐹 12\nALBO\n1\n– obliczenie pola czworokąta 𝐶𝐸𝐹𝐺: 𝑃 = 𝑎2.\n𝐶𝐸𝐹𝐺 6\n2 pkt – obliczenie długości jednego z odcinków 𝐹𝐺, 𝐷𝐹, 𝐴𝐹, 𝐹𝐸, 𝐵𝐹:\n𝑎√2 𝑎√2 𝑎√5 𝑎√5 2𝑎√2\n|𝐹𝐺| = , |𝐷𝐹| = , |𝐴𝐹| = , |𝐹𝐸| = , |𝐵𝐹| =\n6 3 3 6 3\nALBO\n– zapisanie, że trójkąty 𝐴𝐺𝐹 i 𝐹𝐷𝐸 mają równe pola oraz zapisanie związku między\npolami trójkątów 𝐴𝐹𝐷 i 𝐸𝐹𝐺: 𝑃 = 4⋅𝑃 ,\n𝐴𝐹𝐷 𝐸𝐹𝐺\nALBO\n– zapisanie, że trójkąty 𝐴𝐺𝐹 i 𝐹𝐷𝐸 mają równe pola oraz zapisanie związku między\npolami trójkątów 𝐴𝐷𝐹 i 𝐸𝐷𝐹: 𝑃 = 2⋅𝑃 ,\n𝐴𝐹𝐷 𝐸𝐷𝐹\nALBO\n– zapisanie, że trójkąty 𝐴𝐹𝐷 i 𝐵𝐸𝐹 mają równe pola oraz zapisanie związku między\npolami trójkątów 𝐴𝐵𝐹 i 𝐸𝐷𝐹: 𝑃 = 4⋅𝑃 ,\n𝐴𝐵𝐹 𝐸𝐷𝐹\nALBO\n– zapisanie układu równań pozwalającego obliczyć pole trójkąta 𝐴𝐺𝐹, np.:\n1 1\n𝑥+𝑦 = 𝑎2 oraz 𝑥+4𝑦 = 𝑎2, gdzie 𝑥 = 𝑃 = 𝑃 , 𝑦 = 𝑃 ,\n8 4 𝐴𝐺𝐹 𝐹𝐷𝐸 𝐸𝐹𝐺\nALBO\n1 1 2\n– obliczenie współrzędnych punktów 𝐸 i 𝐹: 𝐸 = ( 𝑎 ,𝑎) oraz 𝐹 = ( 𝑎 , 𝑎),\n2 3 3\nALBO\n– narysowanie kwadratu 𝐴𝐵𝐶𝐷 na siatce kwadratowej 12 x 12 oraz wyznaczenie pól\n1 1\ntrójkątów 𝐴𝐵𝐹 i 𝐴𝐵𝐺: 𝑃 = ⋅12𝑚⋅8𝑚 oraz 𝑃 = ⋅12𝑚⋅6𝑚, gdzie\n𝐴𝐵𝐹 2 𝐴𝐵𝐺 2\n1\n𝑚 = 𝑎.\n12\n1 pkt – zapisanie wraz z uzasadnieniem, że |𝐷𝐹| ∶ |𝐹𝐺| = 2 ∶ 1\nALBO\n– zapisanie wraz z uzasadnieniem, że |𝐴𝐹| ∶ |𝐹𝐸| = 2 ∶ 1,\nALBO\n– zapisanie wraz z uzasadnieniem, że |𝐵𝐹| ∶ |𝐹𝐷| = 2 ∶ 1,\nALBO\nStrona 32 z 53",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-9",
+        "page_image_path": "data/assets/matura/pr/2024/task-9/page-014.png",
+        "crop_path": "data/assets/matura/pr/2024/task-9/crop-014.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-9/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_10",
+      "number": "10",
+      "title": "10. Zadanie 10. (0–5) 0–1– Rozwiąż równanie 2–3– 4–5 𝐬𝐢𝐧(𝟒𝒙)−𝐬𝐢𝐧(𝟐𝒙) = 𝟒𝐜𝐨𝐬𝟐𝒙...",
+      "task_type": "open",
+      "max_points": 5,
+      "cke_percent": 29.0,
+      "difficulty_rating": 1656,
+      "mega_tag": "Geometria",
+      "sub_tag": "równania_trygonometryczne",
+      "tag_refs": [
+        [
+          "Geometria",
+          "równania_trygonometryczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: VII.6) rozwiązuje równania trygonometryczne o stopniu trudności nie większym niż w przykładzie 4cos2𝑥cos5𝑥 =2cos7𝑥+1.",
+      "cke_requirement_code": "VII.6",
+      "cke_requirement_codes": [
+        "VII.6"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 10. (0–5)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy VII.R6) rozwiązuje równania\nrozwiązywaniu zadań, również w sytuacjach trygonometryczne o stopniu trudności nie\nnietypowych. większym niż w przykładzie\n4cos2𝑥cos5𝑥 = 2cos7𝑥+1.\nZasady oceniania\n𝜋 𝜋 5𝜋 7𝜋 5𝜋 11𝜋\n5 pkt – zastosowanie poprawnej metody i poprawny wynik: , , , , , .\n6 4 6 6 4 6\n4 pkt – zapisanie alternatywy równań sin(2𝑥)−1 = 0 lub 2cos(2𝑥)−1 = 0 oraz\nrozwiązanie jednego z równań tej alternatywy w zbiorze [0,2𝜋] (lub obydwu\nw zbiorze ℝ), np.\n𝜋 5𝜋\n, (rozwiązania równania sin(2𝑥)−1 = 0 w zbiorze [0,2𝜋]),\n4 4\n𝜋 7𝜋 5𝜋 11𝜋\n, , , (rozwiązania równania 2cos(2𝑥)−1 = 0 w zbiorze [0,2𝜋]),\n6 6 6 6\n𝜋\n+𝑘𝜋, gdzie 𝑘 ∈ ℤ (rozwiązania równania sin(2𝑥)−1 = 0 w zbiorze ℝ) oraz\n4\n𝜋 𝜋\n+𝑘𝜋 lub − +𝑘𝜋, gdzie 𝑘 ∈ ℤ (rozwiązania równania 2cos(2𝑥)−1 = 0\n6 6\nw zbiorze ℝ)\nALBO\n– zapisanie alternatywy trzech równań\n1 1\nsin(2𝑥)−1 = 0 lub sin𝑥 = lub sin𝑥 = −\n2 2\noraz rozwiązanie jednego z równań tej alternatywy w zbiorze [0,2𝜋] (lub co\nnajmniej dwóch z tych równań w zbiorze ℝ),\nALBO\n– zapisanie alternatywy trzech równań\n√3 √3\nsin(2𝑥)−1 = 0 lub cos𝑥 = lub cos𝑥 = −\n2 2\noraz rozwiązanie jednego z równań tej alternatywy w zbiorze [0,2𝜋] (lub co\nnajmniej dwóch z tych równań w zbiorze ℝ).\n3 pkt – przekształcenie równoważne równania sin(4𝑥)−sin(2𝑥) = 4cos2𝑥−3 do postaci\nalternatywy dwóch równań trygonometrycznych, np.:\nsin(2𝑥)−1 = 0 lub 2cos(2𝑥)−1 = 0,\nsin(2𝑥)−1 = 0 lub 1−4sin2𝑥 = 0,\nsin(2𝑥)−1 = 0 lub 4cos2𝑥−3 = 0\nALBO\n– przekształcenie równoważne równania sin(4𝑥)−sin(2𝑥) = 4cos2𝑥−3 do postaci\n[sin(2𝑥)−1]⋅[2cos(2𝑥)−1] = 0 lub\n[sin(2𝑥)−1]⋅(1−4sin2𝑥)= 0, lub\n(4cos2𝑥−3)⋅[sin(2𝑥)−1]= 0.\nStrona 40 z 53",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-10",
+        "page_image_path": "data/assets/matura/pr/2024/task-10/page-016.png",
+        "crop_path": "data/assets/matura/pr/2024/task-10/crop-016.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-10/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–5) W kartezjańskim układzie współrzędnych (𝑥,𝑦) środek 𝑆 okręg...",
+      "task_type": "open",
+      "max_points": 5,
+      "cke_percent": 18.0,
+      "difficulty_rating": 1763,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_wektorowa_okręgi",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_wektorowa_okręgi"
+        ],
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: IX.3) (P) oblicza odległość dwóch punktów w układzie współrzędnych; IX.5) (P) oblicza odległość punktu od prostej. IX.1) posługuje się równaniem prostej w postaci ogólnej na płaszczyźnie […].",
+      "cke_requirement_code": "IX.3",
+      "cke_requirement_codes": [
+        "IX.3",
+        "IX.5",
+        "IX.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 11. (0–5)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy IX.3) oblicza odległość dwóch punktów\nrozwiązywaniu zadań, również w sytuacjach w układzie współrzędnych;\nnietypowych. IX.5) oblicza odległość punktu od prostej.\nIX.R1) posługuje się równaniem prostej\nw postaci ogólnej na płaszczyźnie […].\nZasady oceniania\n5 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑆 = (6,7) oraz 𝑆 = (−4,−3).\n4 pkt – obliczenie obydwu wartości 𝑥 : 6 oraz (−4)\n𝑆\nALBO\n– obliczenie obydwu współrzędnych punktu 𝑆 tylko dla jednego przypadku: 𝑆 = (6,7)\nalbo 𝑆 = (−4,−3).\n3 pkt – zapisanie równania z jedną niewiadomą (współrzędną punktu 𝑆), np.\n(𝑥 −1)2 +(𝑥 +1−2)2 = 50,\n|2𝑥\n𝑆\n− (𝑥\n𝑆\n+ 1)|\n= √5,\n𝑆 𝑆\n2 2\n√2 + (−1)\n(𝑥 −(−5))2 +(𝑥 +1−(−1))2 = 5,\n𝑆 𝑆\n(𝑥 −(−2))2 +(𝑥 +1−(−4))2 = 5,\n𝑆 𝑆\n(𝑥 −4)2 +(𝑥 +1−8)2 = 5,\n𝑆 𝑆\n(𝑥 −7)2 +(𝑥 +1−5)2 = 5.\n𝑆 𝑆\n2 pkt – obliczenie długości 𝑚 odcinka 𝐴𝐵 (lub 𝐴𝐶) stycznej: 3√5\nALBO\n– obliczenie długości odcinka 𝐴𝑆: |𝐴𝑆| = 5√2.\n1 pkt – zapisanie współrzędnych punktu 𝑆 w zależności od jednej zmiennej, np.\n𝑆 = (𝑥,𝑥 +1)\nALBO\n– zapisanie równania z jedną niewiadomą (długością 𝑚 odcinka 𝐴𝐵 stycznej), np.\n1\n15 = 2⋅ ⋅𝑚⋅√5,\n2\nALBO\n– zapisanie układ trzech równań:\n|𝑧|2 = 𝑚2 +𝑚2−2𝑚 ⋅𝑚⋅cos𝛼 oraz\n|𝑧|2 = (√5)2+(√5)2−2√5⋅√5⋅cos(180°−𝛼) oraz\n1 1 2\n15 = ⋅𝑚2 ⋅sin𝛼 + ⋅(√5) ⋅sin(180°−𝛼),\n2 2\ngdzie 𝑧 = |𝐵𝐶|, 𝑚 = |𝐴𝐵|, 𝛼 = |∡𝐵𝐴𝐶|.\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nStrona 44 z 53",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-11",
+        "page_image_path": "data/assets/matura/pr/2024/task-11/page-018.png",
+        "crop_path": "data/assets/matura/pr/2024/task-11/crop-018.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-11/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_12",
+      "number": "12",
+      "title": "12. Zadanie 12. (0–6) 0–1– Wyznacz wszystkie wartości parametru 𝒎, dla któryc...",
+      "task_type": "closed_abcd",
+      "max_points": 6,
+      "cke_percent": 41.0,
+      "difficulty_rating": 1563,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: III.3) stosuje wzory Viète’a dla równań kwadratowych; III.5) analizuje równania i nierówności liniowe z parametrami oraz równania i nierówności kwadratowe z parametrami, w szczególności wyznacza liczbę rozwiązań w zależności od parametrów, podaje warunki, przy których rozwiązania mają żądaną własność, i wyznacza rozwiązania w zależności od parametrów.",
+      "cke_requirement_code": "III.3",
+      "cke_requirement_codes": [
+        "III.3",
+        "III.5"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 12. (0–6)\nWymagania egzaminacyjne 2024\nWymagania ogólne Wymagania szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. III.R3) stosuje wzory Viète’a dla równań\n2. Dobieranie i tworzenie modeli kwadratowych;\nmatematycznych przy rozwiązywaniu III.R5) analizuje równania i nierówności\nproblemów praktycznych i teoretycznych. liniowe z parametrami oraz równania\n3. Tworzenie pomocniczych obiektów i nierówności kwadratowe z parametrami,\nmatematycznych na podstawie istniejących, w szczególności wyznacza liczbę rozwiązań\nw celu przeprowadzenia argumentacji lub w zależności od parametrów, podaje\nrozwiązania problemu. warunki, przy których rozwiązania mają\nżądaną własność, i wyznacza rozwiązania\nw zależności od parametrów.\nZasady oceniania\nRozwiązanie zadania składa się z trzech etapów.\nPierwszy etap polega na rozwiązaniu nierówności ∆> 0. Za poprawne wykonanie tego\netapu zdający otrzymuje 1 punkt.\n1 pkt – poprawne rozwiązanie nierówności ∆> 0: 𝑚 ∈ (−∞,−3)∪(1,+∞).\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwaga:\nJeżeli zdający rozwiązuje warunek ∆≥ 0, to za tę część rozwiązania otrzymuje 0 punktów.\nDrugi etap polega na wyznaczeniu tych wartości parametru 𝑚, dla których jest spełniony\nwarunek 𝑥3 +𝑥3 +3⋅𝑥 ⋅𝑥 ⋅(𝑥 +𝑥 −3) ≤ 3𝑚−7. Za poprawne wykonanie tego\n1 2 1 2 1 2\netapu zdający otrzymuje 4 punkty.\nPodział punktów za drugi etap rozwiązania:\n4 pkt – rozwiązanie nierówności z jedną niewiadomą 𝑚 równoważnej warunkowi\n1\n𝑥3 +𝑥3 +3⋅𝑥 ⋅𝑥 ⋅(𝑥 +𝑥 −3) ≤ 3𝑚−7: 𝑚 ∈ (−∞, ].\n1 2 1 2 1 2 3\n3 pkt – zapisanie nierówności z jedną niewiadomą 𝑚 równoważnej warunkowi\n𝑥3 +𝑥3 +3⋅𝑥 ⋅𝑥 ⋅(𝑥 +𝑥 −3) ≤ 3𝑚−7 w postaci 𝑊(𝑚) ≤ 0, gdzie 𝑊(𝑚)\n1 2 1 2 1 2\njest iloczynem co najmniej dwóch wielomianów stopni dodatnich, np.\n1 1 2\n(3𝑚−1)(3𝑚+1)2 ≤ 0, (9𝑚2 −1)(3𝑚+1) ≤ 0, 27(𝑚− )(𝑚+ ) ≤ 0\n3 3\nALBO\n– zapisanie nierówności z jedną niewiadomą 𝑚 równoważnej warunkowi\n𝑥3 +𝑥3 +3⋅𝑥 ⋅𝑥 ⋅(𝑥 +𝑥 −3) ≤ 3𝑚−7 w postaci\n1 2 1 2 1 2\n27𝑚3 +9𝑚2 −3𝑚−1 ≤ 0 oraz wyznaczenie jednego z pierwiastków wielomianu\n27𝑚3 +9𝑚2 −3𝑚−1.\n2 pkt – zapisanie nierówności z jedną niewiadomą 𝑚 równoważnej warunkowi\n𝑥3 +𝑥3 +3⋅𝑥 ⋅𝑥 ⋅(𝑥 +𝑥 −3) ≤ 3𝑚−7, np.\n1 2 1 2 1 2\nStrona 48 z 53",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-12",
+        "page_image_path": "data/assets/matura/pr/2024/task-12/page-020.png",
+        "crop_path": "data/assets/matura/pr/2024/task-12/crop-020.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-12/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_13_1",
+      "number": "13.1",
+      "title": "Zadanie 13.1. (0–2) 13.1. Wykaż, że pole 𝑷 powierzchni całkowitej graniastosł...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 47.0,
+      "difficulty_rating": 1521,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: X.4) (P) oblicza objętości i pola powierzchni graniastosłupów […].",
+      "cke_requirement_code": "X.4",
+      "cke_requirement_codes": [
+        "X.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 13.1. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także X.4) oblicza objętości i pola powierzchni\nkilkuetapowych, podawanie argumentów graniastosłupów […].\nuzasadniających poprawność rozumowania,\nodróżnianie dowodu od przykładu.\nZasady oceniania\n2 pkt – przeprowadzenie pełnego rozumowania.\n1 pkt – wyznaczenie wysokości 𝐻 graniastosłupa w zależności od długości krawędzi\n13824\npodstawy, np. 𝐻 = .\n𝑎2√3\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający rozważa inną bryłę niż graniastosłup prawidłowy trójkątny, to otrzymuje\n0 punktów za całe rozwiązanie.\n2. Jeżeli zdający przeprowadzi rozumowanie tylko dla 𝑎 = 8√3, to otrzymuje 0 punktów za\ncałe rozwiązanie.\nPrzykładowe pełne rozwiązanie\nRozpatrzmy dowolny z rozważanych graniastosłupów. Oznaczmy jego wysokość przez 𝐻.\nKorzystamy ze wzoru na objętość graniastosłupa oraz wzoru na pole trójkąta\nrównobocznego i otrzymujemy:\n𝑎2√3\n3456 = ⋅𝐻\n4\n4608√3\n𝐻 =\n𝑎2\nStąd oraz ze wzoru na pole powierzchni całkowitej graniastosłupa dostajemy\n𝑎2√3\n𝑃 = 2⋅ +3𝑎𝐻\n4\n𝑎2√3 4608√3\n𝑃 = +3𝑎⋅\n2 𝑎2\n𝑎2√3 13824√3\n𝑃(𝑎) = +\n2 𝑎\nStrona 51 z 53",
+      "arkusz_pdf_page": 23,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "13.1",
+        "task_slug": "13_1",
+        "page_number": 23,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-13_1",
+        "page_image_path": "data/assets/matura/pr/2024/task-13_1/page-023.png",
+        "crop_path": "data/assets/matura/pr/2024/task-13_1/crop-023.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-13_1/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2024_13_2",
+      "number": "13.2",
+      "title": "Zadanie 13.2. (0–4) Pole 𝑃 powierzchni całkowitej graniastosłupa w zależności...",
+      "task_type": "closed_abcd",
+      "max_points": 4,
+      "cke_percent": 24.0,
+      "difficulty_rating": 1700,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "rachunek_różniczkowy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "rachunek_różniczkowy"
+        ]
+      ],
+      "cke_requirement": "Zdający: XIII.3) oblicza pochodną funkcji potęgowej o wykładniku rzeczywistym oraz oblicza pochodną, korzystając z twierdzeń o pochodnej sumy, różnicy, iloczynu i ilorazu; XIII.4) stosuje pochodną do badania monotoniczności funkcji; XIII.5) rozwiązuje zadania optymalizacyjne z zastosowaniem pochodnej.",
+      "cke_requirement_code": "XIII.3",
+      "cke_requirement_codes": [
+        "XIII.3",
+        "XIII.4",
+        "XIII.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 13.2. (0–4)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy XIII.R3) oblicza pochodną funkcji potęgowej\nrozwiązywaniu zadań, również w sytuacjach o wykładniku rzeczywistym oraz oblicza\nnietypowych. pochodną, korzystając z twierdzeń\no pochodnej sumy, różnicy, iloczynu\ni ilorazu;\nXIII.R4) stosuje pochodną do badania\nmonotoniczności funkcji;\nXIII.R5) rozwiązuje zadania optymalizacyjne\nz zastosowaniem pochodnej.\nZasady oceniania\n4 pkt – uzasadnienie, że funkcja 𝑃 przyjmuje wartość najmniejszą dla 𝑎 = 8√3\ni obliczenie wartości najmniejszej funkcji 𝑃: 96√3+1728.\n3 pkt – uzasadnienie (np. poprzez badanie monotoniczności funkcji), że funkcja 𝑃 przyjmuje\nwartość najmniejszą dla 𝑎 = 8√3\nALBO\n– zapisanie, że dla 𝑎 = 8√3 funkcja 𝑃 osiąga wartość najmniejszą i obliczenie\n𝑃(8√3): 𝑃(8√3) = 96√3+1728.\n13824√3\n2 pkt – poprawne rozwiązanie równania 𝑎√3− = 0: 𝑎 = 24.\n𝑎2\n13824√3\n1 pkt – wyznaczenie pochodnej funkcji 𝑃: 𝑃′(𝑎) = 𝑎√3− .\n𝑎2\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający wyznaczy pochodną funkcji 𝑃 z błędem, ale wyznaczona pochodna ma\n𝐵\npostać 𝐴𝑎 + , gdzie 𝐴 oraz 𝐵 są liczbami niewymiernymi, lub postać ułamka,\n𝑎2\nw którego liczniku jest wielomian stopnia trzeciego, a w mianowniku 𝑚𝑎2,\ni konsekwentnie rozwiąże zadanie do końca, to może otrzymać co najwyżej 3 punkty za\ncałe rozwiązanie (za miejsce zerowe pochodnej, za uzasadnienie istnienia najmniejszej\nwartości funkcji oraz za obliczenie najmniejszej wartości funkcji 𝑃).\nJeżeli natomiast otrzyma inną błędną postać pochodnej, to może otrzymać co najwyżej\n2 punkty za całe rozwiązanie (za miejsce zerowe pochodnej oraz za uzasadnienie\nistnienia najmniejszej wartości funkcji 𝑃).\n2. Badanie znaku pochodnej zdający może opisać w inny sposób, np. szkicując wykres\nfunkcji, która w ten sam sposób jak pochodna zmienia znak, i zaznaczając na rysunku, np.\nznakami „+” i „-” znak pochodnej.\nStrona 52 z 53",
+      "arkusz_pdf_page": 24,
+      "task_asset": {
+        "source_key": "pr_2024",
+        "level": "PR",
+        "year": 2024,
+        "task_number": "13.2",
+        "task_slug": "13_2",
+        "page_number": 24,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2024/task-13_2",
+        "page_image_path": "data/assets/matura/pr/2024/task-13_2/page-024.png",
+        "crop_path": "data/assets/matura/pr/2024/task-13_2/crop-024.png",
+        "manifest_path": "data/assets/matura/pr/2024/task-13_2/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2024,
+      "source_level": "PR",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_rozszerzony/MMAP-R0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    }
+  ]
+}

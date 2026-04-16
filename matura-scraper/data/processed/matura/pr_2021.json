@@ -1,0 +1,763 @@
+{
+  "source": "matura_pr_2021",
+  "year": 2021,
+  "level": "PR",
+  "formula": "F2015",
+  "total_points": 50,
+  "task_count": 15,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pr_2021_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) Różnica cos(cid:2870)165°−sin(cid:2870)165° jest równa (cid:...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 50.0,
+      "difficulty_rating": 1500,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: R6.2) wykorzystuje definicje i wyznacza wartości funkcji sinus, cosinus i tangens dowolnego kąta o mierze wyrażonej w stopniach lub radianach (przez sprowadzenie do przypadku kąta ostrego).",
+      "cke_requirement_code": "R6.2",
+      "cke_requirement_codes": [
+        "R6.2"
+      ],
+      "cke_area": "I",
+      "answer_key": "D",
+      "solution_short": "D",
+      "grading_rubric": "Zadanie 1. (0–1)\nWymagania egzaminacyjne 20211\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\nR6.2) wykorzystuje definicje i wyznacza\nwartości funkcji sinus, cosinus i tangens\ndowolnego kąta o mierze wyrażonej\nw stopniach lub radianach (przez\nsprowadzenie do przypadku kąta ostrego).\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nD",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-1",
+        "page_image_path": "data/assets/matura/pr/2021/task-1/page-002.png",
+        "crop_path": "data/assets/matura/pr/2021/task-1/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-1/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) Na rysunku przedstawiono fragment wykresu funkcji 𝑓 określon...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 28.0,
+      "difficulty_rating": 1664,
+      "mega_tag": "Geometria",
+      "sub_tag": "równania_trygonometryczne",
+      "tag_refs": [
+        [
+          "Geometria",
+          "równania_trygonometryczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: R6.4) posługuje się wykresami funkcji trygonometrycznych.",
+      "cke_requirement_code": "R6.4",
+      "cke_requirement_codes": [
+        "R6.4"
+      ],
+      "cke_area": "III",
+      "answer_key": "C",
+      "solution_short": "C",
+      "grading_rubric": "Zadanie 2. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\nR6.4) posługuje się wykresami funkcji\ntrygonometrycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nC\n1\nZałącznik nr 2 do rozporządzenia Ministra Edukacji Narodowej z dnia 20 marca 2020 r. w sprawie szczególnych\nrozwiązań w okresie czasowego ograniczenia funkcjonowania jednostek systemu oświaty w związku\nz zapobieganiem, przeciwdziałaniem i zwalczaniem COVID-19 (Dz.U. poz. 493, z późn. zm.).\nStrona 2 z 56",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-2",
+        "page_image_path": "data/assets/matura/pr/2021/task-2/page-002.png",
+        "crop_path": "data/assets/matura/pr/2021/task-2/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-2/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–1) Wielomian 𝑊(𝑥) = 𝑥(cid:2872) +81 jest podzielny przez A. 𝑥 −...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 29.0,
+      "difficulty_rating": 1656,
+      "mega_tag": "Algebra",
+      "sub_tag": "wielomiany_wyrażenia_wymierne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wielomiany_wyrażenia_wymierne"
+        ]
+      ],
+      "cke_requirement": "Zdający: R2.6) dzieli wyrażenia wymierne.",
+      "cke_requirement_code": "R2.6",
+      "cke_requirement_codes": [
+        "R2.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "C",
+      "solution_short": "C",
+      "grading_rubric": "Zadanie 3. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. R2.6) dzieli wyrażenia wymierne.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nC",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-3",
+        "page_image_path": "data/assets/matura/pr/2021/task-3/page-002.png",
+        "crop_path": "data/assets/matura/pr/2021/task-3/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-3/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) Liczba różnych pierwiastków równania 3𝑥 +|𝑥 −4| = 0 jest rów...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 37.0,
+      "difficulty_rating": 1592,
+      "mega_tag": "Algebra",
+      "sub_tag": "wartość_bezwzględna_parametry",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wartość_bezwzględna_parametry"
+        ]
+      ],
+      "cke_requirement": "Zdający: R3.8) rozwiązuje równania […] z wartością bezwzględną, o poziomie trudności nie wyższym niż ||𝑥+1|−2|=3, |𝑥+3|+|𝑥−5|>12.",
+      "cke_requirement_code": "R3.8",
+      "cke_requirement_codes": [
+        "R3.8"
+      ],
+      "cke_area": "IV",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 4. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\nR3.8) rozwiązuje równania […] z wartością\nbezwzględną, o poziomie trudności nie\nwyższym niż\n||𝑥+1|−2| = 3, |𝑥+3|+|𝑥−5| > 12.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nB\nZADANIE OTWARTE (KODOWANE)",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-4",
+        "page_image_path": "data/assets/matura/pr/2021/task-4/page-002.png",
+        "crop_path": "data/assets/matura/pr/2021/task-4/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-4/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–2) 2 2 (cid:3435)3𝑛+2(cid:3439) −(cid:3435)1−2𝑛(cid:3439) Oblic...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 67.0,
+      "difficulty_rating": 1377,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "granice_szeregi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "granice_szeregi"
+        ]
+      ],
+      "cke_requirement": "Zdający: R5.1) oblicza granice ciągów, korzystając z granic ciągów typu 1/𝑛, 1/𝑛2 oraz z twierdzeń o działaniach na granicach ciągów.",
+      "cke_requirement_code": "R5.1",
+      "cke_requirement_codes": [
+        "R5.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 5. (0–2)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. R5.1) oblicza granice ciągów, korzystając\nz granic ciągów typu 1/n, 1/n2 oraz\nz twierdzeń o działaniach na granicach\nciągów.\nStrona 3 z 56",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-5",
+        "page_image_path": "data/assets/matura/pr/2021/task-5/page-004.png",
+        "crop_path": "data/assets/matura/pr/2021/task-5/crop-004.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-5/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–3) 4 Niech log 18 = 𝑐. Wykaż, że log 4 = . (cid:2870) (cid:2871...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 52.0,
+      "difficulty_rating": 1486,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: R1.2) stosuje w obliczeniach wzór na logarytm potęgi oraz wzór na zamianę podstawy logarytmu.",
+      "cke_requirement_code": "R1.2",
+      "cke_requirement_codes": [
+        "R1.2"
+      ],
+      "cke_area": "V",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 6. (0–3)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nV. Rozumowanie i argumentacja. Zdający:\nR1.2) stosuje w obliczeniach wzór na\nlogarytm potęgi oraz wzór na zamianę\npodstawy logarytmu.\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\n4\ngdy podczas przekształcenia wyrażenia log 4 lub poprawnie zastosuje wzór na\n3 log 18−1\n2\nzamianę podstaw logarytmu lub logarytm ilorazu/iloczynu, lub logarytm potęgi, np.:\nlog 4 4 4\n2\nlog 4 = , = , log 4 = 2log 2, log 18 = log 2+log 9\n3 log 2 3 log 2 18−1 log 2 18 3 3 2 2 2\n2\nZdający otrzymuje .......................................................................................................... 2 p.\ngdy:\n4\n przekształci wyrażenie log 4 lub lub oba te wyrażenia do takiej postaci,\n3 log 18−1\n2\nz której poprzez jednokrotne zastosowanie wzoru na zamianę podstaw logarytmu lub\nlogarytm ilorazu/iloczynu, lub logarytm potęgi oraz ewentualne kilkukrotne\nprzekształcenie wyrażenia wymiernego uzyskuje się tezę\nStrona 4 z 56",
+      "arkusz_pdf_page": 5,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 5,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-6",
+        "page_image_path": "data/assets/matura/pr/2021/task-6/page-005.png",
+        "crop_path": "data/assets/matura/pr/2021/task-6/crop-005.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-6/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–3) Rozwiąż nierówność: 2𝑥 −1 2+2𝑥 ≤ 1−𝑥 5𝑥 Strona 6 z 27 EMAP-R...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 36.0,
+      "difficulty_rating": 1600,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: R3.7) rozwiązuje proste nierówności wymierne […].",
+      "cke_requirement_code": "R3.7",
+      "cke_requirement_codes": [
+        "R3.7"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 7. (0–3)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. R3.7) rozwiązuje proste nierówności\nwymierne […].\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\ngdy:\n2𝑥−1 2+2𝑥 12𝑥2−5𝑥−2\n przekształci nierówność ≤ do postaci ≤ 0 lub\n1−𝑥 5𝑥 (1−𝑥)⋅5𝑥\n(2𝑥−1)⋅5𝑥−(2+2𝑥)(1−𝑥)\n≤ 0\n(1−𝑥)⋅5𝑥\nALBO\n2𝑥−1 2+2𝑥\n przekształci nierówność ≤ , mnożąc obie strony tej nierówności przez\n1−𝑥 5𝑥\niloczyn (1−𝑥)2(5𝑥)2 , do postaci\n5𝑥 ⋅(1−𝑥)[(2𝑥−1)⋅5𝑥 −(2+2𝑥)⋅(1−𝑥)] ≤ 0, gdzie 𝑥 ≠ 0 i 𝑥 ≠ 1\nALBO\n2𝑥−1 2+2𝑥\n przyjmie, że 𝑥 ∈ (−∞,0)∪(1,+∞) i przekształci nierówność ≤\n1−𝑥 5𝑥\n{mnożąc obie strony nierówności przez iloczyn (1−𝑥)5𝑥 } do postaci\n(2𝑥−1)⋅5𝑥 ≥ (2+2𝑥)(1−𝑥)\nStrona 6 z 56",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-7",
+        "page_image_path": "data/assets/matura/pr/2021/task-7/page-006.png",
+        "crop_path": "data/assets/matura/pr/2021/task-7/crop-006.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-7/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–3) Dany jest trójkąt równoboczny 𝐴𝐵𝐶. Na bokach 𝐴𝐵 i 𝐴𝐶 wybrano...",
+      "task_type": "closed_abcd",
+      "max_points": 3,
+      "cke_percent": 14.0,
+      "difficulty_rating": 1815,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G10.13) stosuje cechy przystawania trójkątów […]. R7.3) rozpoznaje figury podobne […].",
+      "cke_requirement_code": "G10.13",
+      "cke_requirement_codes": [
+        "G10.13",
+        "R7.3"
+      ],
+      "cke_area": "V",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 8. (0–3)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymagania szczegółowe\nV. Rozumowanie i argumentacja Zdający:\nG10.13) stosuje cechy przystawania\ntrójkątów […].\nR7.3) rozpoznaje figury podobne […].\nZasady oceniania\nZdający otrzymuje ........................................................................................................... 1 p.\ngdy:\n zapisze, że trójkąty 𝐴𝐵𝐸 i 𝐵𝐶𝐷 (lub 𝐸𝐵𝐶 i 𝐷𝐶𝐴) są przystające\nALBO\n zapisze, że trójkąty 𝐷𝐵𝑃 i 𝐷𝐶𝐵 (lub 𝐸𝐵𝐴) są podobne lub zapisze odpowiednie\nproporcje wynikające z tego podobieństwa\nALBO\n wyznaczy długość odcinka 𝐶𝐷 w zależności od |𝐷𝐵|: |𝐶𝐷| = |𝐷𝐵|⋅√7\nALBO\n zastosuje twierdzenie o stosunku pól trójkątów o tych samych wysokościach (np.\nw sposobie 8. zapisze, że\n𝑃\n𝐹𝐷𝑃 =\n|𝐹𝐷|\n)\n𝑃\n𝐷𝐺𝑃\n|𝐷𝐺|\nALBO\n umieści trójkąt 𝐴𝐵𝐶 w układzie współrzędnych i wyznaczy współrzędne punktów 𝐷\ni 𝐸 w zależności od długości boku trójkąta 𝐴𝐵𝐶\nALBO\n narysuje odcinek 𝐷𝐹 równoległy do 𝐴𝐶 (sposób 5.) i zapisze, że trójkąty 𝐷𝐺𝑃 i 𝐶𝐸𝑃\n(lub trójkąty 𝐷𝐵𝐺 i 𝐴𝐵𝐸) są podobne\nALBO\n narysuje odcinek 𝐺𝐹 równoległy do 𝐴𝐶 (sposób 7.) i zapisze, że trójkąty 𝐺𝐷𝑃 i 𝐴𝐷𝐶\n(lub trójkąty 𝐺𝐵𝑃 i 𝐴𝐵𝐸) są podobne\nALBO\n narysuje odcinek 𝐸𝐹 równoległy do 𝐴𝐵 (sposób 4.) i zapisze, że trójkąty 𝐴𝐷𝐶 i 𝐸𝐺𝐶\n(lub 𝐷𝐵𝐶 i 𝐺𝐹𝐶, lub trójkąty 𝐷𝐵𝑃 i 𝐺𝐸𝑃) są podobne\nALBO\n zapisze, że trójkąty 𝐷𝐵𝑃 i 𝐷𝐴𝐹 są podobne (sposób 10.) lub zapisze odpowiednie\nproporcje wynikające z tego podobieństwa\nStrona 9 z 56",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-8",
+        "page_image_path": "data/assets/matura/pr/2021/task-8/page-008.png",
+        "crop_path": "data/assets/matura/pr/2021/task-8/crop-008.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-8/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–4) Ze zbioru wszystkich liczb naturalnych czterocyfrowych losuj...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 30.0,
+      "difficulty_rating": 1647,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "prawdopodobieństwo_zaawansowane",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "prawdopodobieństwo_zaawansowane"
+        ]
+      ],
+      "cke_requirement": "Zdający: R10.2) oblicza prawdopodobieństwo warunkowe.",
+      "cke_requirement_code": "R10.2",
+      "cke_requirement_codes": [
+        "R10.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 9. (0–4)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\nR10.2) oblicza prawdopodobieństwo\nwarunkowe.\nZasady oceniania\nZdający otrzymuje ........................................................................................................... 1 p.\ngdy:\n zapisze liczbę wszystkich zdarzeń elementarnych: |Ω| = 9000\nALBO\n zastosuje poprawną metodę zliczania elementów zbioru 𝐵, zawierającego wszystkie\nliczby naturalne czterocyfrowe podzielne przez 18 (np. poprzez wykorzystanie\nwłasności ciągu arytmetycznego, stosowanie cech podzielności liczb całkowitych)\nALBO\n zastosuje poprawną metodę zliczania elementów zbioru 𝐴∩𝐵 (np. poprzez\nwykorzystanie własności ciągu arytmetycznego, stosowanie cech podzielności liczb\ncałkowitych)\nALBO\n zapisze, że jeżeli 𝐴 jest zdarzeniem polegającym na wylosowaniu liczby podzielnej\nprzez 15, to iloczyn zdarzeń 𝐴∩𝐵 oznacza wylosowanie liczby podzielnej przez 90\nZdający otrzymuje ........................................................................................................... 2 p.\ngdy:\n obliczy liczbę zdarzeń elementarnych sprzyjających zdarzeniu 𝐵: |𝐵| = 500\nALBO\n obliczy liczbę zdarzeń elementarnych sprzyjających zdarzeniu 𝐴∩𝐵: |𝐴∩𝐵| = 100\nStrona 21 z 56",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-9",
+        "page_image_path": "data/assets/matura/pr/2021/task-9/page-010.png",
+        "crop_path": "data/assets/matura/pr/2021/task-9/crop-010.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-9/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–4) Prosta przechodząca przez punkty 𝐴 = (8,−6) i 𝐵 = (5,15) je...",
+      "task_type": "closed_abcd",
+      "max_points": 4,
+      "cke_percent": 53.0,
+      "difficulty_rating": 1479,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: P8.1) wyznacza równanie prostej przechodzącej przez dwa dane punkty (w postaci kierunkowej lub ogólnej); R8.1) oblicza odległość punktu od prostej.",
+      "cke_requirement_code": "P8.1",
+      "cke_requirement_codes": [
+        "P8.1",
+        "R8.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 10. (0–4)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\nP8.1) wyznacza równanie prostej\nprzechodzącej przez dwa dane punkty\n(w postaci kierunkowej lub ogólnej);\nR8.1) oblicza odległość punktu od prostej.\nZasady oceniania\nZdający otrzymuje ........................................................................................................... 1 p.\ngdy:\n wyznaczy równanie prostej 𝐴𝐵, np.: 𝑦 = −7𝑥+50\nALBO\n obliczy długość odcinka 𝐴𝐵 oraz pole trójkąta 𝐴𝑂𝐵: |𝐴𝐵| = 15√2, 𝑃 = 75\nΔ𝐴𝑂𝐵\nALBO\n1\n wyznaczy równanie prostej prostopadłej do 𝐴𝐵: 𝑦 = 𝑥\n7\nZdający otrzymuje ........................................................................................................... 2 p.\ngdy:\n1\n𝑦 = 𝑥\n zapisze układ równań złożony z równań dwóch prostych: { 7\n𝑦 = −7𝑥+50\nALBO\n obliczy promień okręgu, korzystając ze wzoru na odległość punktu od prostej lub\nobliczając wysokość trójkąta 𝐴𝑂𝐵: 𝑟 = 5√2\nALBO\nStrona 23 z 56",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-10",
+        "page_image_path": "data/assets/matura/pr/2021/task-10/page-012.png",
+        "crop_path": "data/assets/matura/pr/2021/task-10/crop-012.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-10/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–5) Wyznacz wszystkie wartości parametru 𝑚, dla których trójmia...",
+      "task_type": "closed_abcd",
+      "max_points": 5,
+      "cke_percent": 35.0,
+      "difficulty_rating": 1608,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ],
+        [
+          "Algebra",
+          "wartość_bezwzględna_parametry"
+        ]
+      ],
+      "cke_requirement": "Zdający: R3.1) stosuje wzory Viète’a; R3.2) rozwiązuje równania i nierówności liniowe i kwadratowe z parametrem;",
+      "cke_requirement_code": "R3.1",
+      "cke_requirement_codes": [
+        "R3.1",
+        "R3.2"
+      ],
+      "cke_area": "IV",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 11. (0–5)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\nR3.1) stosuje wzory Viète’a;\nR3.2) rozwiązuje równania i nierówności\nliniowe i kwadratowe z parametrem;\nR3.7) rozwiązuje proste nierówności\nwymierne […].\nZasady oceniania\nRozwiązanie składa się z trzech etapów.\nPierwszy etap polega na rozwiązaniu nierówności Δ > 0: 𝑚 ≠ 1.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 1 punkt.\nUwaga do pierwszego etapu:\nJeżeli zdający rozwiązuje nierówność Δ ≥ 0, to za pierwszy etap otrzymuje 0 punktów.\n1 1\nDrugi etap polega na rozwiązaniu nierówności 𝑥 +𝑥 ≤ + .\n1 2 𝑥 𝑥\n1 2\nZa poprawne rozwiązanie drugiego etapu zdający otrzymuje 3 punkty.\nPodział punktów za drugi etap rozwiązania:\n1 punkt zdający otrzymuje, gdy:\n1 1 𝑥 +𝑥\n przekształci nierówność 𝑥 +𝑥 ≤ + do postaci 𝑥 +𝑥 ≤ 1 2 lub\n1 2 𝑥 𝑥 1 2 𝑥 ⋅𝑥\n1 2 1 2\n(𝑥 +𝑥 )⋅(𝑥 𝑥 )2 ≤ (𝑥 +𝑥 )𝑥 𝑥\n1 2 1 2 1 2 1 2\nALBO\n1 𝑚\n wyznaczy pierwiastki trójmianu 4𝑥2 −2(𝑚+1)𝑥+𝑚: 𝑥 = , 𝑥 = .\n1 2 2 2\n2 punkty zdający otrzymuje, gdy zapisze nierówność z jedną niewiadomą 𝑚:\n2(𝑚+1)\n2(𝑚+1) 1 𝑚 2 2(𝑚+1) 𝑚 2 2(𝑚+1) 𝑚\n≤ 4 lub + ≤ 2+ lub ⋅( ) ≤ ⋅\n4 𝑚 2 2 𝑚 4 4 4 4\n4\n2(𝑚+1)\n2(𝑚+1)\n3 punkty zdający otrzymuje, gdy rozwiąże nierówność ≤ 4 :\n4 𝑚\n4\n𝑚 ∈ (−∞,−1⟩∪(0,4⟩.\nStrona 28 z 56",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-11",
+        "page_image_path": "data/assets/matura/pr/2021/task-11/page-014.png",
+        "crop_path": "data/assets/matura/pr/2021/task-11/crop-014.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-11/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–5) (cid:3493)2 Rozwiąż równanie cos2𝑥 = (cos𝑥 −sin𝑥) w przedzi...",
+      "task_type": "open",
+      "max_points": 5,
+      "cke_percent": 17.0,
+      "difficulty_rating": 1775,
+      "mega_tag": "Geometria",
+      "sub_tag": "równania_trygonometryczne",
+      "tag_refs": [
+        [
+          "Geometria",
+          "równania_trygonometryczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: R6.6) rozwiązuje równania trygonometryczne […].",
+      "cke_requirement_code": "R6.6",
+      "cke_requirement_codes": [
+        "R6.6"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 12. (0–5)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\nR6.6) rozwiązuje równania\ntrygonometryczne […].\nZasady oceniania\nZdający otrzymuje ........................................................................................................... 1 p.\ngdy:\n√2\n zapisze alternatywę równań cos𝑥−sin𝑥 = 0 lub cos𝑥 +sin𝑥 =\n2\nALBO\n zastosuje wzór na cosinus podwojonego argumentu i zapisze równanie\n√2\ncos2𝑥 = (cos𝑥−sin𝑥) w postaci\n2\n√2\n(cos𝑥 −sin𝑥)(cos𝑥+sin𝑥) = (cos𝑥−sin𝑥)\n2\nALBO\n√2\n zapisze równanie cos2𝑥 = (cos𝑥−sin𝑥) w postaci\n2\n𝜋 𝜋 𝜋 𝜋\ncos2𝑥 = cos𝑥 ⋅cos −sin𝑥⋅sin lub cos2𝑥 = cos𝑥 ⋅sin −sin𝑥 ⋅cos\n4 4 4 4\nZdający otrzymuje ........................................................................................................... 2 p.\ngdy:\n√2\n zapisze alternatywę równań cos𝑥−sin𝑥 = 0 lub cos𝑥 +sin𝑥 = i spełni jeden\n2\nz poniższych warunków:\n𝜋\n1) rozwiąże równanie cos𝑥−sin𝑥 = 0: 𝑥 = +𝑘𝜋, gdzie 𝑘 jest liczbą całkowitą,\n4\n𝜋\nlub 𝑥 = ,\n4\n√2 𝜋 1\n2) przekształci równanie cos𝑥 +sin𝑥 = do postaci cos( −𝑥) = ,\n2 4 2\nStrona 31 z 56",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-12",
+        "page_image_path": "data/assets/matura/pr/2021/task-12/page-016.png",
+        "crop_path": "data/assets/matura/pr/2021/task-12/crop-016.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-12/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–4) Dany jest trójkąt prostokątny 𝐴𝐵𝐶. Promień okręgu wpisanego...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 20.0,
+      "difficulty_rating": 1741,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: R7.4) znajduje związki miarowe w figurach płaskich […].",
+      "cke_requirement_code": "R7.4",
+      "cke_requirement_codes": [
+        "R7.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 13. (0–4)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\nR7.4) znajduje związki miarowe w figurach\npłaskich […].\nZasady oceniania\nZdający otrzymuje ........................................................................................................... 1 p.\ngdy:\n zapisze zależność między długościami boków trójkąta 𝐴𝐵𝐶, wykorzystując warunek\n𝑎+𝑏−𝑐 1\ndotyczący promienia, np.: = 𝑐\n2 5\nALBO\n zapisze zależności między długościami boków trójkąta 𝐴𝐵𝐶, długościami dwóch\nodcinków stycznych i promieniem okręgu wpisanego w trójkąt , np. 𝑎 = 𝑥+𝑟, 𝑏 = 𝑦+𝑟,\n5𝑟 = 𝑥 +𝑦\nALBO\n𝛼 𝛽 𝛼 𝑟 𝛽 𝑟\n zapisze tangensy kątów i w zależności od 𝑟, 𝑥 i 𝑦, np.: tg = , tg =\n2 2 2 𝑦 2 𝑥\nZdający otrzymuje ........................................................................................................... 2 p.\ngdy:\n zapisze równanie kwadratowe z dwiema niewiadomymi wynikające z zastosowania\ntwierdzenia Pitagorasa, np.:\n7 2\n𝑎2 +( 𝑐−𝑎) = 𝑐2 lub 𝑎2 +(7𝑟−𝑎)2 = (5𝑟)2\n5\nALBO\n zapisze równanie trygonometryczne prowadzące do wyznaczenia kąta ostrego trójkąta,\nnp.:\n7\nsin𝛼 +cos𝛼 =\n5\nALBO\n zapisze równanie trygonometryczne prowadzące do wyznaczenia kąta ostrego trójkąta,\nnp.:\n𝛼\n1 1+tg\n+ 2 = 5\n𝛼 𝛼\ntg 1−tg\n2 2\nALBO\n zapisze równanie trygonometryczne prowadzące do wyznaczenia kąta ostrego trójkąta,\nnp.:\n25∙sin2𝛼 = 24\nStrona 37 z 56",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-13",
+        "page_image_path": "data/assets/matura/pr/2021/task-13/page-018.png",
+        "crop_path": "data/assets/matura/pr/2021/task-13/crop-018.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-13/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_14",
+      "number": "14",
+      "title": "Zadanie 14. (0–6) Dane są parabola o równaniu 𝑦 = 𝑥(cid:2870) oraz punkty 𝐴 =...",
+      "task_type": "closed_abcd",
+      "max_points": 6,
+      "cke_percent": 19.0,
+      "difficulty_rating": 1752,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ],
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: P4.9) wyznacza wzór funkcji kwadratowej na podstawie pewnych informacji o tej funkcji lub o jej wykresie; R7.4) znajduje związki miarowe w figurach płaskich […].",
+      "cke_requirement_code": "P4.9",
+      "cke_requirement_codes": [
+        "P4.9",
+        "R7.4"
+      ],
+      "cke_area": "III",
+      "answer_key": "D",
+      "solution_short": "D",
+      "grading_rubric": "Zadanie 14. (0–6)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymagania szczegółowe\nIII. Modelowanie matematyczne. Zdający:\nP4.9) wyznacza wzór funkcji kwadratowej\nna podstawie pewnych informacji o tej\nfunkcji lub o jej wykresie;\nR7.4) znajduje związki miarowe w figurach\npłaskich […].\nŁącznie za zadanie zdający może otrzymać 6 punktów: 3 punkty za rozwiązanie podpunktu a)\noraz 3 punkty za rozwiązanie podpunktu b).\nZasady oceniania dla podpunktu a)\nZdający otrzymuje ........................................................................................................... 1 p.\ngdy zapisze współrzędne punktu 𝐶 w zależności od zmiennej 𝑚: 𝐶 = (𝑚,𝑚2).\nZdający otrzymuje ........................................................................................................... 2 p.\ngdy:\n wyznaczy wysokość ℎ trójkąta 𝐴𝐵𝐶 opuszczoną z wierzchołka 𝐶 w zależności\n𝐶\n|𝑚−𝑚2+2|\nod 𝑚: ℎ =\n𝐶\n√2\nALBO\n wyznaczy współrzędne dwóch wektorów zaczepionych w jednym z wierzchołków\ntrójkąta 𝐴𝐵𝐶, rozpinających trójkąt 𝐴𝐵𝐶, np. 𝐴⃗⃗⃗⃗𝐶⃗ = [𝑚,𝑚2 −2], 𝐴⃗⃗⃗⃗𝐵⃗ = [1,1]\nALBO\n wyznaczy długości odcinków 𝐴𝐶 i 𝐵𝐶 w zależności od zmiennej 𝑚 oraz wyznaczy\ndługość odcinka 𝐴𝐵: |𝐴𝐶| = √𝑚2 +(𝑚2−2)2, |𝐵𝐶| = √(𝑚−1)2 +(𝑚2−3)2,\n|𝐴𝐵| = √2\nZdający otrzymuje ........................................................................................................... 3 p.\ngdy zastosuje poprawną metodę i zapisze wzór na pole trójkąta 𝐴𝐵𝐶 w zależności od\nzmiennej 𝑚:\n1\n𝑃(𝑚) = ⋅|𝑚2−𝑚−2| dla 𝑚 ≠ −1 i 𝑚 ≠ 2\n2\nUwagi:\n1. Jeżeli zdający wyznaczy poprawny wzór funkcji 𝑃(𝑚), lecz nie poda dziedziny tej funkcji,\nto może za rozwiązanie podpunktu a) otrzymać 3 punkty.\n2. Jeżeli zdający przyjmuje 𝐶 = (𝑥,𝑥2), konsekwentnie rozwiązuje podpunkt a) zadania do\n1\nkońca, otrzymując 𝑃(𝑥) = ⋅|𝑥2 −𝑥 −2|, to może otrzymać co najwyżej 2 punkty.\n2\nStrona 46 z 56",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "14",
+        "task_slug": "14",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-14",
+        "page_image_path": "data/assets/matura/pr/2021/task-14/page-020.png",
+        "crop_path": "data/assets/matura/pr/2021/task-14/crop-020.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-14/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2021_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–7) Pewien zakład otrzymał zamówienie na wykonanie prostopadłoś...",
+      "task_type": "open",
+      "max_points": 7,
+      "cke_percent": 28.0,
+      "difficulty_rating": 1664,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "optymalizacja",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "optymalizacja"
+        ]
+      ],
+      "cke_requirement": "Zdający: R11.6) stosuje pochodne do rozwiązywania zagadnień optymalizacyjnych.",
+      "cke_requirement_code": "R11.6",
+      "cke_requirement_codes": [
+        "R11.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "zadania optymalizacyjnego składa się z trzech etapów:",
+      "solution_short": "zadania optymalizacyjnego składa się z trzech etapów:",
+      "grading_rubric": "Zadanie 15. (0–7)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\nR11.6) stosuje pochodne do rozwiązywania\nzagadnień optymalizacyjnych.\nZasady oceniania\nRozwiązanie zadania optymalizacyjnego składa się z trzech etapów:\n- zbudowanie modelu opisującego sytuację podaną w zadaniu\n- zbadanie modelu i jego własności\n- przeprowadzenie końcowych obliczeń.\nPierwszy etap składa się z trzech kroków.\nKrok pierwszy: przyjęcie jednego z wymiarów zbiornika (𝑥 – długość krawędzi podstawy\nzbiornika, ℎ – wysokość zbiornika) za zmienną badanej funkcji i obliczenie drugiego wymiaru\nzbiornika:\n144\nℎ =\n𝑥2\nlub\n144\n𝑥 = √\nℎ\nKrok drugi: zapisanie funkcji kosztu wykonania 𝑓 zbiornika za pomocą jednej zmiennej:\n144\n𝑓(𝑥) = 100𝑥2 +4𝑥 ⋅ ⋅75\n𝑥2\nlub\n144 144\n𝑓(ℎ) = 100⋅ +4⋅√ ⋅ℎ⋅75\nℎ ℎ\n16\nKrok trzeci: ustalenie dziedziny funkcji 𝑓: 𝐷 = [4,9] lub 𝐷 = [ ,9].\n𝑥 ℎ 9\nStrona 52 z 56",
+      "arkusz_pdf_page": 24,
+      "task_asset": {
+        "source_key": "pr_2021",
+        "level": "PR",
+        "year": 2021,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 24,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2021/task-15",
+        "page_image_path": "data/assets/matura/pr/2021/task-15/page-024.png",
+        "crop_path": "data/assets/matura/pr/2021/task-15/crop-024.png",
+        "manifest_path": "data/assets/matura/pr/2021/task-15/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2021,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_rozszerzony/EMAP-R0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-R0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    }
+  ]
+}

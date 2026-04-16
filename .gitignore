@@ -1,0 +1,60 @@
+# OS / editor junk
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# AI tooling sentinels and sessions
+.claude/
+.codex/
+.codex
+.playwright-mcp/
+.aider*
+
+# Scratch / notes
+PROBLEMS.md
+NOTES.md
+TODO.md
+
+# Screenshots (local dev only — use PR attachments for sharing)
+*.png
+*.jpg
+*.jpeg
+!matura-app/public/**/*.png
+!matura-app/public/**/*.jpg
+!matura-app/public/**/*.jpeg
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+
+# Python (matura-scraper)
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+**/venv/
+**/dist/
+**/build/
+**/*.egg-info/
+
+# Node / Next.js (matura-app)
+**/node_modules/
+**/.next/
+**/out/
+**/coverage/
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# Playwright
+**/playwright-report/
+**/test-results/
+**/playwright/.cache/
+
+# Logs
+*.log

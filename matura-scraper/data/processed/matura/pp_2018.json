@@ -1,0 +1,1694 @@
+{
+  "source": "matura_pp_2018",
+  "year": 2018,
+  "level": "PP",
+  "formula": "F2015",
+  "total_points": 50,
+  "task_count": 34,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pp_2018_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) Liczba 2log 6−log 4 jest równa 3 3 A. 4 B. 2 C. 2log 2 D. lo...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 73.0,
+      "difficulty_rating": 1327,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający wykorzystuje definicję logarytmu i stosuje w obliczeniach wzory na logarytm iloczynu, logarytm ilorazu i logarytm potęgi o wykładniku naturalnym (1.6).",
+      "cke_requirement_code": "1.6",
+      "cke_requirement_codes": [
+        "1.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / D",
+      "solution_short": "B / D",
+      "grading_rubric": "Zadanie 1. (0−1)\nPoprawna\nWymagania ogólne Wymagania szczegółowe\nodp. (1 p.)\n1. Liczby rzeczywiste. Zdający wykorzystuje\nWersja Wersja\nII. Wykorzystanie definicję logarytmu i stosuje w obliczeniach\nI II\ni interpretowanie wzory na logarytm iloczynu, logarytm ilorazu\nreprezentacji. i logarytm potęgi o wykładniku naturalnym\nB D\n(1.6).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-1",
+        "page_image_path": "data/assets/matura/pp/2018/task-1/page-002.png",
+        "crop_path": "data/assets/matura/pp/2018/task-1/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-1/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) 7 81 Liczba 3 ⋅ 3 jest równa 3 56 3 3 3 9 A. B. C. D. 2 23 2...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający posługuje się w obliczeniach pierwiastkami dowolnego stopnia i stosuje prawa działań na pierwiastkach (1.3).",
+      "cke_requirement_code": "1.3",
+      "cke_requirement_codes": [
+        "1.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / A",
+      "solution_short": "C / A",
+      "grading_rubric": "Zadanie 2. (0−1)\n1. Liczby rzeczywiste. Zdający posługuje\nWersja Wersja\nII. Wykorzystanie\nsię w obliczeniach pierwiastkami dowolnego\nI II\ni interpretowanie\nstopnia i stosuje prawa działań na\nreprezentacji.\npierwiastkach (1.3). C A",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-2",
+        "page_image_path": "data/assets/matura/pp/2018/task-2/page-002.png",
+        "crop_path": "data/assets/matura/pp/2018/task-2/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-2/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–1) a Dane są liczby a=3,6⋅10−12 oraz b=2,4⋅10−20. Wtedy iloraz...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 73.0,
+      "difficulty_rating": 1327,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający oblicza potęgi o wykładnikach wymiernych i stosuje prawa działań na potęgach o wykładnikach wymiernych (1.4).",
+      "cke_requirement_code": "1.4",
+      "cke_requirement_codes": [
+        "1.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 3. (0−1)\n1. Liczby rzeczywiste. Zdający oblicza potęgi Wersja Wersja\nII. Wykorzystanie\no wykładnikach wymiernych i stosuje prawa I II\ni interpretowanie\ndziałań na potęgach o wykładnikach\nreprezentacji.\nwymiernych (1.4). C D",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-3",
+        "page_image_path": "data/assets/matura/pp/2018/task-3/page-002.png",
+        "crop_path": "data/assets/matura/pp/2018/task-3/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-3/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) Cena roweru po obniżce o 15% była równa 850 zł. Przed obniżk...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 87.0,
+      "difficulty_rating": 1170,
+      "mega_tag": "Algebra",
+      "sub_tag": "liczby_rzeczywiste",
+      "tag_refs": [
+        [
+          "Algebra",
+          "liczby_rzeczywiste"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający wykonuje obliczenia procentowe, oblicza podatki, zysk z lokat (1.9).",
+      "cke_requirement_code": "1.9",
+      "cke_requirement_codes": [
+        "1.9"
+      ],
+      "cke_area": "III",
+      "answer_key": "C / A",
+      "solution_short": "C / A",
+      "grading_rubric": "Zadanie 4. (0−1)\nWersja Wersja\n1. Liczby rzeczywiste. Zdający wykonuje\nIII. Modelowanie I II\nobliczenia procentowe, oblicza podatki, zysk\nmatematyczne.\nz lokat (1.9).\nC A",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-4",
+        "page_image_path": "data/assets/matura/pp/2018/task-4/page-002.png",
+        "crop_path": "data/assets/matura/pp/2018/task-4/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-4/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–1) 1−2x 1 Zbiorem wszystkich rozwiązań nierówności > jest przed...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 70.0,
+      "difficulty_rating": 1353,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający rozwiązuje nierówności pierwszego stopnia z jedną niewiadomą (3.3).",
+      "cke_requirement_code": "3.3",
+      "cke_requirement_codes": [
+        "3.3"
+      ],
+      "cke_area": "I",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 5. (0−1)\nWersja Wersja\n3. Równania i nierówności. Zdający\nI. Wykorzystanie I II\nrozwiązuje nierówności pierwszego stopnia\ni tworzenie informacji\nz jedną niewiadomą (3.3).\nA C",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-5",
+        "page_image_path": "data/assets/matura/pp/2018/task-5/page-002.png",
+        "crop_path": "data/assets/matura/pp/2018/task-5/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-5/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–1) Funkcja kwadratowa jest określona wzorem f ( x )=−2 ( x+3 )(...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 80.0,
+      "difficulty_rating": 1259,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający interpretuje współczynniki występujące we wzorze funkcji kwadratowej w postaci kanonicznej, w postaci ogólnej i w postaci iloczynowej (o ile istnieje) (4.10).",
+      "cke_requirement_code": "4.10",
+      "cke_requirement_codes": [
+        "4.10"
+      ],
+      "cke_area": "I",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 6. (0−1)\n4. Funkcje. Zdający interpretuje Wersja Wersja\nwspółczynniki występujące we wzorze funkcji I II\nI. Wykorzystanie\nkwadratowej w postaci kanonicznej, w postaci\ni tworzenie informacji\nogólnej i w postaci iloczynowej (o ile istnieje)\nC D\n(4.10).\nStrona 2 z 25",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-6",
+        "page_image_path": "data/assets/matura/pp/2018/task-6/page-002.png",
+        "crop_path": "data/assets/matura/pp/2018/task-6/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-6/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–1) x2 +2x Równanie =0 x2 −4 A. ma trzy rozwiązania: x =−2 , x =...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 47.0,
+      "difficulty_rating": 1521,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający rozwiązuje proste równania wymierne, prowadzące do równań liniowych lub kwadratowych (3.8).",
+      "cke_requirement_code": "3.8",
+      "cke_requirement_codes": [
+        "3.8"
+      ],
+      "cke_area": "I",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 7. (0−1)\n3. Równania i nierówności. Zdający Wersja Wersja\nI. Wykorzystanie rozwiązuje proste równania wymierne, I II\ni tworzenie informacji prowadzące do równań liniowych lub\nkwadratowych (3.8). D B",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-7",
+        "page_image_path": "data/assets/matura/pp/2018/task-7/page-004.png",
+        "crop_path": "data/assets/matura/pp/2018/task-7/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-7/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–1) 1 Funkcja liniowa f określona jest wzorem f(x) = x−1, dla ws...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający interpretuje współczynniki występujące we wzorze funkcji liniowej (4.7).",
+      "cke_requirement_code": "4.7",
+      "cke_requirement_codes": [
+        "4.7"
+      ],
+      "cke_area": "I",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 8. (0−1)\nWersja Wersja\n4. Funkcje. Zdający interpretuje\nI. Wykorzystanie I II\nwspółczynniki występujące we wzorze funkcji\ni tworzenie informacji.\nliniowej (4.7).\nD B",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-8",
+        "page_image_path": "data/assets/matura/pp/2018/task-8/page-004.png",
+        "crop_path": "data/assets/matura/pp/2018/task-8/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-8/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–1) Wykresem funkcji kwadratowej f ( x )= x2 −6x−3 jest parabola...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 80.0,
+      "difficulty_rating": 1259,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający szkicuje wykres funkcji kwadratowej, korzystając z jej wzoru (4.8).",
+      "cke_requirement_code": "4.8",
+      "cke_requirement_codes": [
+        "4.8"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 9. (0−1)\nWersja Wersja\nII. Wykorzystanie\n4. Funkcje. Zdający szkicuje wykres funkcji I II\ni interpretowanie\nkwadratowej, korzystając z jej wzoru (4.8).\nreprezentacji.\nC D",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-9",
+        "page_image_path": "data/assets/matura/pp/2018/task-9/page-004.png",
+        "crop_path": "data/assets/matura/pp/2018/task-9/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-9/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–1) Liczba 1 jest miejscem zerowym funkcji liniowej f ( x )=ax+...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 66.0,
+      "difficulty_rating": 1385,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający wyznacza wzór funkcji liniowej na podstawie informacji o funkcji lub o jej wykresie (4.6).",
+      "cke_requirement_code": "4.6",
+      "cke_requirement_codes": [
+        "4.6"
+      ],
+      "cke_area": "I",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 10. (0−1)\nWersja Wersja\n4. Funkcje. Zdający wyznacza wzór funkcji\nI. Wykorzystanie I II\nliniowej na podstawie informacji o funkcji lub\ni tworzenie informacji\no jej wykresie (4.6).\nD A",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-10",
+        "page_image_path": "data/assets/matura/pp/2018/task-10/page-004.png",
+        "crop_path": "data/assets/matura/pp/2018/task-10/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-10/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–1) ( ) 5−2n Dany jest ciąg a określony wzorem a = dla n≥1. Cią...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 69.0,
+      "difficulty_rating": 1361,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający bada, czy dany ciąg jest arytmetyczny lub geometryczny (5.2).",
+      "cke_requirement_code": "5.2",
+      "cke_requirement_codes": [
+        "5.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / B",
+      "solution_short": "A / B",
+      "grading_rubric": "Zadanie 11. (0−1)\nWersja Wersja\nIII. Modelowanie 5. Ciągi. Zdający bada, czy dany ciąg jest I II\nmatematyczne. arytmetyczny lub geometryczny (5.2).\nA B",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-11",
+        "page_image_path": "data/assets/matura/pp/2018/task-11/page-004.png",
+        "crop_path": "data/assets/matura/pp/2018/task-11/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-11/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–1) ( ) Dla ciągu arytmetycznego a , określonego dla n≥1, jest...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 86.0,
+      "difficulty_rating": 1185,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę n początkowych wyrazów ciągu arytmetycznego (5.3).",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 12. (0−1)\nWersja Wersja\n5. Ciągi. Zdający stosuje wzór na n-ty wyraz\nIII. Modelowanie I II\ni na sumę n początkowych wyrazów ciągu\nmatematyczne.\narytmetycznego (5.3).\nA C",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-12",
+        "page_image_path": "data/assets/matura/pp/2018/task-12/page-006.png",
+        "crop_path": "data/assets/matura/pp/2018/task-12/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-12/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–1) ( ) Dany jest ciąg geometryczny a , określony dla n≥1, w kt...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 63.0,
+      "difficulty_rating": 1408,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę n początkowych wyrazów ciągu geometrycznego (5.4).",
+      "cke_requirement_code": "5.4",
+      "cke_requirement_codes": [
+        "5.4"
+      ],
+      "cke_area": "III",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 13. (0−1)\nWersja Wersja\n5. Ciągi. Zdający stosuje wzór na n-ty wyraz\nIII. Modelowanie I II\ni na sumę n początkowych wyrazów ciągu\nmatematyczne.\ngeometrycznego (5.4).\nB A\nStrona 3 z 25",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-13",
+        "page_image_path": "data/assets/matura/pp/2018/task-13/page-006.png",
+        "crop_path": "data/assets/matura/pp/2018/task-13/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-13/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_14",
+      "number": "14",
+      "title": "Zadanie 14. (0–1) Przyprostokątna LM trójkąta prostokątnego KLM ma długość 3,...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 70.0,
+      "difficulty_rating": 1353,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "6. Trygonometria. Zdający korzysta z przybliżonych wartości funkcji trygonometrycznych – odczytanych z tablic (6.2).",
+      "cke_requirement_code": "6.2",
+      "cke_requirement_codes": [
+        "6.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 14. (0−1)\n6. Trygonometria. Zdający korzysta Wersja Wersja\nII. Wykorzystanie\nz przybliżonych wartości funkcji I II\ni interpretowanie\ntrygonometrycznych – odczytanych z tablic\nreprezentacji.\n(6.2). C D",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "14",
+        "task_slug": "14",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-14",
+        "page_image_path": "data/assets/matura/pp/2018/task-14/page-006.png",
+        "crop_path": "data/assets/matura/pp/2018/task-14/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-14/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–1) Dany jest trójkąt o bokach długości: 2 5, 3 5, 4 5. Trójkąt...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający rozpoznaje trójkąty podobne i wykorzystuje cechy podobieństwa trójkątów (7.3).",
+      "cke_requirement_code": "7.3",
+      "cke_requirement_codes": [
+        "7.3"
+      ],
+      "cke_area": "I",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 15. (0−1)\nWersja Wersja\n7. Planimetria. Zdający rozpoznaje trójkąty\nI. Wykorzystanie I II\npodobne i wykorzystuje cechy podobieństwa\ni tworzenie informacji.\ntrójkątów (7.3).\nA C",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-15",
+        "page_image_path": "data/assets/matura/pp/2018/task-15/page-006.png",
+        "crop_path": "data/assets/matura/pp/2018/task-15/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-15/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_16",
+      "number": "16",
+      "title": "Zadanie 16. (0–1) Dany jest okrąg o środku S. Punkty K, L i M leżą na tym okr...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 78.0,
+      "difficulty_rating": 1280,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający stosuje zależności między kątem środkowym i kątem wpisanym (7.1).",
+      "cke_requirement_code": "7.1",
+      "cke_requirement_codes": [
+        "7.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A / B",
+      "solution_short": "A / B",
+      "grading_rubric": "Zadanie 16. (0−1)\nWersja Wersja\n7. Planimetria. Zdający stosuje zależności\nIV. Użycie i tworzenie I II\nmiędzy kątem środkowym i kątem wpisanym\nstrategii.\n(7.1).\nA B",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "16",
+        "task_slug": "16",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-16",
+        "page_image_path": "data/assets/matura/pp/2018/task-16/page-008.png",
+        "crop_path": "data/assets/matura/pp/2018/task-16/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-16/manifest.json"
+      },
+      "pdf_page": 6,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_17",
+      "number": "17",
+      "title": "Zadanie 17. (0–1) Dany jest trapez prostokątny KLMN, którego podstawy mają dł...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 72.0,
+      "difficulty_rating": 1336,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający korzysta z własności funkcji trygonometrycznych w łatwych obliczeniach geometrycznych (7.4).",
+      "cke_requirement_code": "7.4",
+      "cke_requirement_codes": [
+        "7.4"
+      ],
+      "cke_area": "III",
+      "answer_key": "B / D",
+      "solution_short": "B / D",
+      "grading_rubric": "Zadanie 17. (0−1)\nWersja Wersja\n7. Planimetria. Zdający korzysta z własności\nIII. Modelowanie I II\nfunkcji trygonometrycznych w łatwych\nmatematyczne.\nobliczeniach geometrycznych (7.4).\nB D",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "17",
+        "task_slug": "17",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-17",
+        "page_image_path": "data/assets/matura/pp/2018/task-17/page-008.png",
+        "crop_path": "data/assets/matura/pp/2018/task-17/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-17/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_18",
+      "number": "18",
+      "title": "Zadanie 18. (0–1) Punkt K =( 2,2 ) jest wierzchołkiem trójkąta równoramienneg...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 63.0,
+      "difficulty_rating": 1408,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający wyznacza współrzędne środka odcinka (8.5).",
+      "cke_requirement_code": "8.5",
+      "cke_requirement_codes": [
+        "8.5"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 18. (0−1)\nWersja Wersja\nII. Wykorzystanie 8. Geometria na płaszczyźnie kartezjańskiej.\nI II\ni interpretowanie Zdający wyznacza współrzędne środka\nreprezentacji. odcinka (8.5).\nB A",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "18",
+        "task_slug": "18",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-18",
+        "page_image_path": "data/assets/matura/pp/2018/task-18/page-008.png",
+        "crop_path": "data/assets/matura/pp/2018/task-18/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-18/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_19",
+      "number": "19",
+      "title": "Zadanie 19. (0–1) Proste o równaniach y=( m+2 ) x+3 oraz y=( 2m−1 ) x−3 są ró...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 82.0,
+      "difficulty_rating": 1237,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający bada równoległość i prostopadłość prostych na podstawie ich równań kierunkowych (8.2).",
+      "cke_requirement_code": "8.2",
+      "cke_requirement_codes": [
+        "8.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 19. (0−1)\n8. Geometria na płaszczyźnie kartezjańskiej. Wersja Wersja\nII. Wykorzystanie\nZdający bada równoległość i prostopadłość I II\ni interpretowanie\nprostych na podstawie ich równań\nreprezentacji.\nkierunkowych (8.2). B C",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "19",
+        "task_slug": "19",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-19",
+        "page_image_path": "data/assets/matura/pp/2018/task-19/page-008.png",
+        "crop_path": "data/assets/matura/pp/2018/task-19/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-19/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_20",
+      "number": "20",
+      "title": "Zadanie 20. (0–1) Podstawą ostrosłupa jest kwadrat KLMN o boku długości 4. Wy...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 60.0,
+      "difficulty_rating": 1430,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "9. Stereometria. Zdający rozpoznaje w graniastosłupach i ostrosłupach kąty między odcinkami (np. krawędziami, krawędziami i przekątnymi, itp.), oblicza miary tych kątów (9.1).",
+      "cke_requirement_code": "9.1",
+      "cke_requirement_codes": [
+        "9.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 20. (0−1)\n9. Stereometria. Zdający rozpoznaje\nWersja Wersja\nII. Wykorzystanie w graniastosłupach i ostrosłupach kąty między\nI II\ni interpretowanie odcinkami (np. krawędziami, krawędziami\nreprezentacji. i przekątnymi, itp.), oblicza miary tych kątów\nD A\n(9.1).\nStrona 4 z 25",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "20",
+        "task_slug": "20",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-20",
+        "page_image_path": "data/assets/matura/pp/2018/task-20/page-010.png",
+        "crop_path": "data/assets/matura/pp/2018/task-20/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-20/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_21",
+      "number": "21",
+      "title": "Zadanie 21. (0–1) Podstawą graniastosłupa prostego jest prostokąt o bokach dł...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 66.0,
+      "difficulty_rating": 1385,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "9. Stereometria. Zdający rozpoznaje w graniastosłupach i ostrosłupach kąt między odcinkami i płaszczyznami (między krawędziami i ścianami, przekątnymi i ścianami), oblicza miary tych kątów (9.2).",
+      "cke_requirement_code": "9.2",
+      "cke_requirement_codes": [
+        "9.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 21. (0−1)\n9. Stereometria. Zdający rozpoznaje\nWersja Wersja\nII. Wykorzystanie w graniastosłupach i ostrosłupach kąt między\nI II\ni interpretowanie odcinkami i płaszczyznami (między\nreprezentacji. krawędziami i ścianami, przekątnymi\nA C\ni ścianami), oblicza miary tych kątów (9.2).",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "21",
+        "task_slug": "21",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-21",
+        "page_image_path": "data/assets/matura/pp/2018/task-21/page-010.png",
+        "crop_path": "data/assets/matura/pp/2018/task-21/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-21/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_22",
+      "number": "22",
+      "title": "Zadanie 22. (0–1) Na rysunku przedstawiono bryłę zbudowaną z walca i półkuli....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 60.0,
+      "difficulty_rating": 1430,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "G11. Bryły. Zdający oblicza pole powierzchni i objętość walca, stożka, kuli (G11.2).",
+      "cke_requirement_code": "G11.2",
+      "cke_requirement_codes": [
+        "G11.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 22. (0−1)\nWersja Wersja\nII. Wykorzystanie\nG11. Bryły. Zdający oblicza pole powierzchni I II\ni interpretowanie\ni objętość walca, stożka, kuli (G11.2).\nreprezentacji.\nA C",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "22",
+        "task_slug": "22",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-22",
+        "page_image_path": "data/assets/matura/pp/2018/task-22/page-010.png",
+        "crop_path": "data/assets/matura/pp/2018/task-22/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-22/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_23",
+      "number": "23",
+      "title": "Zadanie 23. (0–1) W zestawie 2,2,2,...,2,4,4,4,...,4 jest 2m liczb (m≥1), w t...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 33.0,
+      "difficulty_rating": 1623,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający oblicza średnią ważoną i odchylenie standardowe zestawu danych (także w przypadku danych odpowiednio pogrupowanych), interpretuje te parametry dla danych empirycznych (10.1).",
+      "cke_requirement_code": "10.1",
+      "cke_requirement_codes": [
+        "10.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 23. (0−1)\n10. Elementy statystyki opisowej. Teoria\nWersja Wersja\nprawdopodobieństwa i kombinatoryka.\nI II\nII. Wykorzystanie Zdający oblicza średnią ważoną i odchylenie\ni interpretowanie standardowe zestawu danych (także\nreprezentacji. w przypadku danych odpowiednio\nB D\npogrupowanych), interpretuje te parametry dla\ndanych empirycznych (10.1).",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "23",
+        "task_slug": "23",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-23",
+        "page_image_path": "data/assets/matura/pp/2018/task-23/page-012.png",
+        "crop_path": "data/assets/matura/pp/2018/task-23/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-23/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_24",
+      "number": "24",
+      "title": "Zadanie 24. (0–1) Ile jest wszystkich liczb naturalnych czterocyfrowych mniej...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 42.0,
+      "difficulty_rating": 1556,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający zlicza obiekty w prostych sytuacjach kombinatorycznych, niewymagających użycia wzorów kombinatorycznych, stosuje regułę mnożenia i regułę dodawania (10.2).",
+      "cke_requirement_code": "10.2",
+      "cke_requirement_codes": [
+        "10.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 24. (0−1)\n10. Elementy statystyki opisowej. Teoria\nWersja Wersja\nprawdopodobieństwa i kombinatoryka.\nI II\nIII. Modelowanie Zdający zlicza obiekty w prostych sytuacjach\nmatematyczne. kombinatorycznych, niewymagających użycia\nwzorów kombinatorycznych, stosuje regułę D B\nmnożenia i regułę dodawania (10.2).",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "24",
+        "task_slug": "24",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-24",
+        "page_image_path": "data/assets/matura/pp/2018/task-24/page-012.png",
+        "crop_path": "data/assets/matura/pp/2018/task-24/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-24/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_25",
+      "number": "25",
+      "title": "Zadanie 25. (0–1) W pudełku jest 50 kuponów, wśród których jest 15 kuponów pr...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 90.0,
+      "difficulty_rating": 1118,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "prawdopodobieństwo",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "prawdopodobieństwo"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający oblicza prawdopodobieństwa w prostych sytuacjach, stosując klasyczną definicję prawdopodobieństwa (10.3).",
+      "cke_requirement_code": "10.3",
+      "cke_requirement_codes": [
+        "10.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 25. (0−1)\n10. Elementy statystyki opisowej. Teoria Wersja Wersja\nprawdopodobieństwa i kombinatoryka. I II\nIII. Modelowanie\nZdający oblicza prawdopodobieństwa\nmatematyczne.\nw prostych sytuacjach, stosując klasyczną\nD B\ndefinicję prawdopodobieństwa (10.3).\nStrona 5 z 25",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "25",
+        "task_slug": "25",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-25",
+        "page_image_path": "data/assets/matura/pp/2018/task-25/page-012.png",
+        "crop_path": "data/assets/matura/pp/2018/task-25/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-25/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_26",
+      "number": "26",
+      "title": "Zadanie 26. (0–2) Rozwiąż nierówność 2x2 −3x >5. Odpowiedź: ....................",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 73.0,
+      "difficulty_rating": 1327,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający rozwiązuje nierówności kwadratowe z jedną niewiadomą (3.5).",
+      "cke_requirement_code": "3.5",
+      "cke_requirement_codes": [
+        "3.5"
+      ],
+      "cke_area": "II",
+      "answer_key": "nierówności kwadratowej składa się z dwóch etapów.",
+      "solution_short": "nierówności kwadratowej składa się z dwóch etapów.",
+      "grading_rubric": "Zadanie 26. (0–2)\nII. Wykorzystanie\n3. Równania i nierówności. Zdający rozwiązuje nierówności\ni interpretowanie\nkwadratowe z jedną niewiadomą (3.5).\nreprezentacji.\nPrzykładowe rozwiązanie\nRozwiązanie nierówności kwadratowej składa się z dwóch etapów.\nPierwszy etap to wyznaczenie pierwiastków trójmianu kwadratowego 2x2 −3x−5.\nDrugi etap to zapisanie zbioru rozwiązań nierówności kwadratowej.\nPierwszy etap rozwiązania może zostać zrealizowany następująco:\n• zapisujemy nierówność w postaci 2x2 −3x−5 > 0 i obliczamy pierwiastki trójmianu\nkwadratowego 2x2 −3x−5\no obliczamy wyróżnik tego trójmianu:\nΔ =9−4⋅2⋅ ( −5 ) = 49 i stąd x = 3−7 =−1 oraz x = 3+7 = 5\n1 4 2 4 2\nalbo\no stosujemy wzory Viète’a:\nx ⋅x =−5 oraz x +x = 3, stąd x =−1 oraz x = 5 .\n1 2 2 1 2 2 1 2 2\n( )\nDrugi etap rozwiązania: podajemy zbiór rozwiązań nierówności: (−∞,−1 )∪ 5,+∞ lub\n2\n( )\nx∈(−∞,−1 )∪ 5,+∞ .\n2\nSchemat punktowania\nZdający otrzymuje ............................................................................................................. 1 p.\ngdy:\n• zrealizuje pierwszy etap rozwiązania i na tym zakończy lub błędnie zapisze zbiór\nrozwiązań nierówności, np.\no obliczy lub poda pierwiastki trójmianu kwadratowego x =−1 i x = 5\n1 2 2\ni na tym zakończy lub błędnie zapisze zbiór rozwiązań nierówności,\no zaznaczy na wykresie miejsca zerowe funkcji f ( x )=2x2 −3x−5 i na tym\nzakończy lub błędnie zapisze zbiór rozwiązań nierówności\nalbo\n• realizując pierwszy etap popełni błędy, ale otrzyma nierówność, w której po jednej\nstronie występuje pełny trójmian kwadratowy posiadający dwa różne pierwiastki\ni konsekwentnie do popełnionych błędów wyznaczy zbiór rozwiązań nierówności.\nZdający otrzymuje ………………………………………………………………………. 2 p.\ngdy:\n( ) ( )\n• poda zbiór rozwiązań nierówności: (−∞,−1 )∪ 5,+∞ lub x∈(−∞,−1 )∪ 5,+∞ ,\n2 2\nlub\nx<−1∨x> 5\n2\nStrona 6 z 25",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "26",
+        "task_slug": "26",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-26",
+        "page_image_path": "data/assets/matura/pp/2018/task-26/page-014.png",
+        "crop_path": "data/assets/matura/pp/2018/task-26/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-26/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_27",
+      "number": "27",
+      "title": "Zadanie 27. (0–2) ( )( ) Rozwiąż równanie x3 +125 x2 −64 =0. Odpowiedź: ........",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 62.0,
+      "difficulty_rating": 1415,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający korzysta z własności iloczynu przy rozwiązywaniu równań typu x(x + 1)(x – 7) = 0 (3.7).",
+      "cke_requirement_code": "3.7",
+      "cke_requirement_codes": [
+        "3.7"
+      ],
+      "cke_area": "I",
+      "answer_key": "m równania x3 +125=0 jest x= 3 −125 =−5.",
+      "solution_short": "m równania x3 +125=0 jest x= 3 −125 =−5.",
+      "grading_rubric": "Zadanie 27. (0–2)\n3. Równania i nierówności. Zdający korzysta z własności\nI. Wykorzystanie\niloczynu przy rozwiązywaniu równań typu x(x + 1)(x – 7) = 0\ni tworzenie informacji.\n(3.7).\nPrzykładowe rozwiązanie\nLewa strona równania jest iloczynem dwóch czynników x3 +125 oraz x2 −64. Zatem iloczyn\nten jest równy 0, gdy co najmniej jeden z tych czynników jest równy 0, czyli x3 +125=0 lub\nx2 −64=0.\nRozwiązaniem równania x3 +125=0 jest x= 3 −125 =−5.\nRównanie x2 −64=0 doprowadzamy do postaci ( x−8 )⋅( x+8 )=0. Przynajmniej jeden\nz czynników\nx−8\nlub\nx+8\njest równy 0, czyli\nx=8\nlub\nx=−8.\n( )( )\nRównanie x3 +125 x2 −64 =0 ma trzy rozwiązania rzeczywiste:\nx=−5, x=8.x=−8.\nStrona 7 z 25",
+      "arkusz_pdf_page": 15,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "27",
+        "task_slug": "27",
+        "page_number": 15,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-27",
+        "page_image_path": "data/assets/matura/pp/2018/task-27/page-015.png",
+        "crop_path": "data/assets/matura/pp/2018/task-27/crop-015.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-27/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_28",
+      "number": "28",
+      "title": "Zadanie 28. (0–2) Udowodnij, że dla dowolnych liczb dodatnich a, b prawdziwa...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 21.0,
+      "difficulty_rating": 1730,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "2. Wyrażenia algebraiczne. Zdający używa wzorów skróconego mnożenia na (a±b)2 oraz a2−b2 (2.1).",
+      "cke_requirement_code": "2.1",
+      "cke_requirement_codes": [
+        "2.1"
+      ],
+      "cke_area": "V",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 28. (0–2)\n2. Wyrażenia algebraiczne. Zdający używa wzorów skróconego\nV. Rozumowanie\ni argumentacja. mnożenia na ( a±b )2 oraz a2 −b2 (2.1).\nPrzykładowe rozwiązania\nI sposób\nNierówność możemy przekształcić równoważnie\na+b 2\n≥\n.\n2ab a+b\nPonieważ liczby a i b są dodatnie, więc\na+b>0\ni\n2ab>0.\nMnożąc obie strony nierówności\nprzez 2ab ( a+b ) , otrzymujemy\n( a+b )2 ≥4ab,\na 2+2ab+b 2 ≥4ab,\na 2 −2ab+b 2 ≥0,\n( a−b )2 ≥0.\nTa nierówność jest prawdziwa dla dowolnych liczb rzeczywistych a i b, więc w szczególności\nrównież dla liczb dodatnich. To kończy dowód.\nStrona 8 z 25",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "28",
+        "task_slug": "28",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-28",
+        "page_image_path": "data/assets/matura/pp/2018/task-28/page-016.png",
+        "crop_path": "data/assets/matura/pp/2018/task-28/crop-016.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-28/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_29",
+      "number": "29",
+      "title": "Zadanie 29. (0–2) Okręgi o środkach odpowiednio A i B są styczne zewnętrznie...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 20.0,
+      "difficulty_rating": 1741,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający korzysta z własności stycznej do okręgu i własności okręgów stycznych (7.2).",
+      "cke_requirement_code": "7.2",
+      "cke_requirement_codes": [
+        "7.2"
+      ],
+      "cke_area": "V",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 29. (0–4)\nV. Rozumowanie 7. Planimetria. Zdający korzysta z własności stycznej do okręgu\ni argumentacja. i własności okręgów stycznych (7.2).\nPrzykładowe rozwiązania\nI sposób\nPrzyjmijmy oznaczenia jak na rysunku.\nD\n2 A\n2\n2\nE\nB r\nr\nS\nC\nWtedy AS =2 2 oraz AE =2. Zatem\nSE =2 2−2.\nŚrednica okręgu o środku B i promieniu r jest krótsza od odcinka SE, więc\n2r <2 2 −2, czyli r < 2 −1.\nCo kończy dowód.\nII sposób\nPrzyjmijmy oznaczenia jak na rysunku.\nD\n2 A\n2\n2\nE\nG B r\nr\nS F C\nWtedy AS =2 2 , BS =r 2 oraz AE =2.\nPonieważ AS = BS + BE + AE , więc otrzymujemy\n2 2 =r 2+r+2,\n( )\nr 2+1 =2 2−2.\nStrona 10 z 25",
+      "arkusz_pdf_page": 17,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "29",
+        "task_slug": "29",
+        "page_number": 17,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-29",
+        "page_image_path": "data/assets/matura/pp/2018/task-29/page-017.png",
+        "crop_path": "data/assets/matura/pp/2018/task-29/crop-017.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-29/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_30",
+      "number": "30",
+      "title": "Zadanie 30. (0–2) Do wykresu funkcji wykładniczej, określonej dla każdej licz...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 46.0,
+      "difficulty_rating": 1528,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_wykładnicze_logarytmiczne",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_wykładnicze_logarytmiczne"
+        ],
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający szkicuje wykresy funkcji wykładniczych dla różnych podstaw (4.14). Zdający na podstawie wykresu funkcji y = f(x) szkicuje wykresy funkcji y = f(x + a), y = f(x) + a, y = –f(x), y = f(–x) (4.4).",
+      "cke_requirement_code": "4.14",
+      "cke_requirement_codes": [
+        "4.14",
+        "4.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 30. (0–2)\n4. Funkcje. Zdający szkicuje wykresy funkcji wykładniczych dla\nII. Wykorzystanie\nróżnych podstaw (4.14). Zdający na podstawie wykresu funkcji\ni interpretowanie\ny = f(x) szkicuje wykresy funkcji y = f(x + a), y = f(x) + a, y = –f(x),\nreprezentacji.\ny = f(–x) (4.4).\nPrzykładowe rozwiązanie\nPonieważ punkt P leży na wykresie funkcji f, więc możemy zapisać:\n9= a2, gdzie a >0.\nStąd\na=3.\nZbiorem wartości funkcji wykładniczej f jest przedział\n( 0,+∞)\n. Wykres funkcji g powstaje\nprzez przesunięcie wykresu funkcji f o 2 jednostki w dół. Zatem zbiorem wartości funkcji g\njest przedział\n(−2,+∞)\n.\nSchemat punktowania\nZdający otrzymuje .............................................................................................................. 1 p.\ngdy:\n• obliczy a: a=3\nalbo\n• zapisze zbiór wartości funkcji g:\n(−2,+∞)\ni na tym zakończy lub dalej popełni błędy.\nZdający otrzymuje .............................................................................................................. 2 p.\ngdy obliczy a:\na=3\ni zapisze zbiór wartości funkcji g:\n(−2,+∞)\n.\nUwaga\nOpis zbioru wartości uznaje się za poprawny, jeśli zbiór ten jest przedstawiony graficznie\nw sposób jednoznacznie wskazujący, że liczba −2 nie należy do tego zbioru, lub zbiór ten\njest opisany słownie, lub jakąkolwiek poprawną nierównością.\nKryteria uwzględniające specyficzne trudności w uczeniu się matematyki\nJeśli zdający pomyli porządek liczb na osi liczbowej, np. zapisze zbiór wartości funkcji\nw postaci\n(+∞,−2 )\n, to przyznajemy 2 punkty, o ile obliczy a =3.\nStrona 12 z 25",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "30",
+        "task_slug": "30",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-30",
+        "page_image_path": "data/assets/matura/pp/2018/task-30/page-018.png",
+        "crop_path": "data/assets/matura/pp/2018/task-30/crop-018.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-30/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_31",
+      "number": "31",
+      "title": "Zadanie 31. (0–2) ( ) Dwunasty wyraz ciągu arytmetycznego a , określonego dla...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 63.0,
+      "difficulty_rating": 1408,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę n początkowych wyrazów ciągu arytmetycznego (5.3).",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 31. (0–2)\nIII. Modelowanie 5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę n\nmatematyczne. początkowych wyrazów ciągu arytmetycznego (5.3).\nPrzykładowe rozwiązania\nI sposób\nKorzystamy ze wzoru na n-ty wyraz ciągu arytmetycznego i zapisujemy wzór na a :\n12\na =a +(12−1)⋅r.\n12 1\nKorzystamy ze wzoru na sumę n początkowych wyrazów ciągu arytmetycznego i zapisujemy\nwzór na S :\n12\n2a +(12−1)⋅r\nS = 1 ⋅12.\n12 2\nOtrzymujemy układ równań\n30=a +11r i 162=12a +66r.\n1 1\nStąd otrzymujemy\na =−3.\n1\nII sposób\nKorzystamy ze wzoru na sumę n początkowych wyrazów ciągu arytmetycznego i zapisujemy\nwzór na S :\n12\na +a\nS = 1 12 ⋅12.\n12 2\nOtrzymujemy równanie\na +30\n162= 1 ⋅12.\n2\nStąd otrzymujemy\na =−3.\n1\nSchemat punktowania\nZdający otrzymuje .............................................................................................................. 1 p.\ngdy:\n• zapisze dwa równania z niewiadomymi a i r wynikające z zastosowania poprawnych\n1\nwzorów na n-ty wyraz ciągu arytmetycznego i sumę n początkowych wyrazów ciągu\narytmetycznego:\n2a +11⋅r\nnp.: 30=a +11r i 162= 1 ⋅12\n1\n2\nalbo\n• zapisze równanie z jedną niewiadomą a wynikające z zastosowania poprawnego\n1\nwzoru na sumę n początkowych wyrazów ciągu arytmetycznego bez wykorzystywania\nróżnicy ciągu:\na +30\nnp.: 162= 1 ⋅12\n2\ni na tym zakończy lub dalej popełni błędy.\nStrona 13 z 25",
+      "arkusz_pdf_page": 19,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "31",
+        "task_slug": "31",
+        "page_number": 19,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-31",
+        "page_image_path": "data/assets/matura/pp/2018/task-31/page-019.png",
+        "crop_path": "data/assets/matura/pp/2018/task-31/crop-019.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-31/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_32",
+      "number": "32",
+      "title": "Zadanie 32. (0–5) W układzie współrzędnych punkty A= ( 4,3 ) i B=( 10,5 ) są...",
+      "task_type": "open",
+      "max_points": 5,
+      "cke_percent": 29.0,
+      "difficulty_rating": 1656,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający wyznacza równanie prostej przechodzącej przez dwa dane punkty (8.1). Zdający wyznacza równanie prostej, która jest równoległa lub prostopadła do prostej danej w postaci kierunkowej i przechodzi przez dany punkt (8.3). Zdający oblicza współrzędne punktu przecięcia dwóch prostych (8.4).",
+      "cke_requirement_code": "8.1",
+      "cke_requirement_codes": [
+        "8.1",
+        "8.3",
+        "8.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 32. (0–5)\n8. Geometria na płaszczyźnie kartezjańskiej. Zdający wyznacza\nrównanie prostej przechodzącej przez dwa dane punkty (8.1).\nIV. Użycie i tworzenie Zdający wyznacza równanie prostej, która jest równoległa lub\nstrategii. prostopadła do prostej danej w postaci kierunkowej i przechodzi\nprzez dany punkt (8.3). Zdający oblicza współrzędne punktu\nprzecięcia dwóch prostych (8.4).\nPrzykładowe rozwiązania\nI sposób – proste prostopadłe\nObliczamy współczynnik kierunkowy prostej AB\na = 1 .\nAB 3\nPonieważ kąt prosty w trójkącie ABC jest przy wierzchołku B, więc wyznaczamy równanie\nprostej prostopadłej do prostej AB i przechodzącej przez punkt B\ny =−3x+35.\nObliczamy współrzędne punktu C, który jest punktem wspólnym prostych określonych\nrównaniami y = 2x+3 i y =−3x+35:\ny =2x+3\n\ny =−3x+35\nStąd po rozwiązaniu układu równań otrzymujemy parę x= 32 i y= 79 .\n5 5\n( )\nZatem punkt C ma współrzędne. 32 , 79\n5 5\nII sposób – twierdzenie Pitagorasa\nPonieważ wierzchołek C trójkąta prostokątnego ABC leży na prostej o równaniu y = 2x+3,\nwięc jego współrzędne zapisujemy następująco\nC =( x, 2x+3 ) .\nPunkt B jest wierzchołkiem kąta prostego, zatem z twierdzenia Pitagorasa wynika, że\nAC 2 = AB 2 + BC 2 .\nPo podstawieniu współrzędnych punktów A, B i C otrzymujemy równanie\n( x−4 )2 +( 2x+3−3 )2 =( 10−4 )2 +( 5−3 )2 +( x−10 )2 +( 2x+3−5 )2 ,\nStrona 14 z 25",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "32",
+        "task_slug": "32",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-32",
+        "page_image_path": "data/assets/matura/pp/2018/task-32/page-020.png",
+        "crop_path": "data/assets/matura/pp/2018/task-32/crop-020.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-32/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_33",
+      "number": "33",
+      "title": "Zadanie 33. (0–4) Dane są dwa zbiory: A={ 100,200,300,400,500,600,700 } i B={...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 67.0,
+      "difficulty_rating": 1377,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "prawdopodobieństwo",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "prawdopodobieństwo"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający oblicza prawdopodobieństwa w prostych sytuacjach, stosując klasyczną definicję prawdopodobieństwa (10.3).",
+      "cke_requirement_code": "10.3",
+      "cke_requirement_codes": [
+        "10.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 33. (0–2)\n10. Elementy statystyki opisowej. Teoria prawdopodobieństwa\nIII. Modelowanie i kombinatoryka. Zdający oblicza prawdopodobieństwa\nmatematyczne. w prostych sytuacjach, stosując klasyczną definicję\nprawdopodobieństwa (10.3).\nPrzykładowe rozwiązania\nI sposób\nZdarzeniem elementarnym jest uporządkowana para ( x,y ) , gdzie x∈A i y∈B. Zatem zbiór\nwszystkich zdarzeń elementarnych ma postać:\nΩ= {( 100,10 ) , ( 100,11 ) , ( 100,12 ) , ( 100,13 ) , ( 100,14 ) , ( 100,15 ) , ( 100,16 ) ,\n( ) ( ) ( ) ( ) ( ) ( ) ( )\n200,10 , 200,11 , 200,12 , 200,13 , 200,14 , 200,15 , 200,16 ,\n( ) ( ) ( ) ( ) ( ) ( ) ( )\n300,10 , 300,11 , 300,12 , 300,13 , 300,14 , 300,15 , 300,16 ,\n( ) ( ) ( ) ( ) ( ) ( ) ( )\n400,10 , 400,11 , 400,12 , 400,13 , 400,14 , 400,15 , 400,16 ,\n( ) ( ) ( ) ( ) ( ) ( ) ( )\n500,10 , 500,11 , 500,12 , 500,13 , 500,14 , 500,15 , 500,16 ,\n( ) ( ) ( ) ( ) ( ) ( ) ( )\n600,10 , 600,11 , 600,12 , 600,13 , 600,14 , 600,15 , 600,16 ,\n( ) ( ) ( ) ( ) ( ) ( ) ( )}\n700,10 , 700,11 , 700,12 , 700,13 , 700,14 , 700,15 , 700,16 .\nLiczba wszystkich zdarzeń elementarnych jest równa\nΩ =7⋅7=49.\nNiech A oznacza zdarzenie polegające na tym, że suma wylosowanych liczb będzie podzielna\nprzez 3. Z cechy podzielności liczby całkowitej przez 3 wynika, że suma cyfr otrzymanej liczby\nx+y\nmusi być podzielna przez 3. Zbiór A ma postać:\nA= {( 100,11 ) , ( 100,14 ) , ( 200,10 ) , ( 200,13 ) , ( 200,16 ) ,\n( ) ( ) ( ) ( ) ( )\n300,12 , 300,15 , 400,11 , 400,14 , 500,10 ,\n( ) ( ) ( ) ( ) ( ) ( )}\n500,13 , 500,16 , 600,12 , 600,15 , 700,11 , 700,14 .\nZdarzeniu A sprzyja więc 16 zdarzeń elementarnych, czyli A =16.\nPrawdopodobieństwo zdarzenia A jest równe\nP ( A )= A = 16 .\nΩ 49\nOdpowiedź: Prawdopodobieństwo zdarzenia polegającego na tym, że suma wylosowanych\n16\nliczb będzie liczbą podzielną przez 3, jest równe .\n49\nStrona 18 z 25",
+      "arkusz_pdf_page": 22,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "33",
+        "task_slug": "33",
+        "page_number": 22,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-33",
+        "page_image_path": "data/assets/matura/pp/2018/task-33/page-022.png",
+        "crop_path": "data/assets/matura/pp/2018/task-33/crop-022.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-33/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2018_34",
+      "number": "34",
+      "title": "Zadanie 34. (0–4) Dany jest graniastosłup prawidłowy trójkątny (zobacz rysune...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 34.0,
+      "difficulty_rating": 1615,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ],
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "G11. Bryły. Zdający oblicza pole powierzchni i objętość graniastosłupa prostego (G11.2). 3. Równania i nierówności. Zdający rozwiązuje równania kwadratowe z jedną niewiadomą (3.4).",
+      "cke_requirement_code": "G11.2",
+      "cke_requirement_codes": [
+        "G11.2",
+        "3.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 34. (0–4)\nG11. Bryły. Zdający oblicza pole powierzchni i objętość\nIV. Użycie i tworzenie graniastosłupa prostego (G11.2).\nstrategii. 3. Równania i nierówności. Zdający rozwiązuje równania\nkwadratowe z jedną niewiadomą (3.4).\nPrzykładowe rozwiązanie\nPrzyjmijmy oznaczenia jak na rysunku.\nRozważany graniastosłup ma 5 ścian, a każda z nich ma takie samo pole. Obliczamy pole\npodstawy, a zarazem pole jednej ściany bocznej:\n45 3:5=9 3.\nPodstawą graniastosłupa jest trójkąt równoboczny, więc jego pole jest równe\na2 3\nP = .\nABC 4\nStrona 23 z 25",
+      "arkusz_pdf_page": 24,
+      "task_asset": {
+        "source_key": "pp_2018",
+        "level": "PP",
+        "year": 2018,
+        "task_number": "34",
+        "task_slug": "34",
+        "page_number": 24,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2018/task-34",
+        "page_image_path": "data/assets/matura/pp/2018/task-34/page-024.png",
+        "crop_path": "data/assets/matura/pp/2018/task-34/crop-024.png",
+        "manifest_path": "data/assets/matura/pp/2018/task-34/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2018,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/matematyka/MMA-P1_1P-182.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2018/formula_od_2015/Zasady_oceniania/MMA-P1_1P-182_zasady_oceniania.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2018/sprawozdanie/Sprawozdanie%202018%20-%20Matematyka.pdf"
+      }
+    }
+  ]
+}

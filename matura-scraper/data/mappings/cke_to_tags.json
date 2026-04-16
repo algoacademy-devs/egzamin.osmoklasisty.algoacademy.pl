@@ -1,0 +1,766 @@
+{
+  "1.1": [
+    "Algebra",
+    "liczby_rzeczywiste"
+  ],
+  "1.3": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "1.4": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "1.5": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "1.6": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "1.7": [
+    "Algebra",
+    "liczby_rzeczywiste"
+  ],
+  "1.8": [
+    "Algebra",
+    "liczby_rzeczywiste"
+  ],
+  "1.9": [
+    "Algebra",
+    "liczby_rzeczywiste"
+  ],
+  "10.1": [
+    "Dyskretna",
+    "statystyka"
+  ],
+  "10.2": [
+    "Dyskretna",
+    "kombinatoryka"
+  ],
+  "10.3": [
+    "Dyskretna",
+    "prawdopodobieństwo"
+  ],
+  "2.1": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "3.1": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "3.2": [
+    "Algebra",
+    "układy_równań"
+  ],
+  "3.3": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "3.4": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "3.5": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "3.6": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "3.7": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "3.8": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "4.10": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "4.11": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "4.12": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "4.14": [
+    "Funkcje_i_Ciągi",
+    "funkcje_wykładnicze_logarytmiczne"
+  ],
+  "4.2": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "4.3": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "4.4": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "4.6": [
+    "Funkcje_i_Ciągi",
+    "funkcja_liniowa"
+  ],
+  "4.7": [
+    "Funkcje_i_Ciągi",
+    "funkcja_liniowa"
+  ],
+  "4.8": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "4.9": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "5.1": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "5.2": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "5.3": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "5.4": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "6.1": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "6.2": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "6.3": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "6.4": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "6.5": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "7.1": [
+    "Geometria",
+    "planimetria"
+  ],
+  "7.2": [
+    "Geometria",
+    "planimetria"
+  ],
+  "7.3": [
+    "Geometria",
+    "planimetria"
+  ],
+  "7.4": [
+    "Geometria",
+    "planimetria"
+  ],
+  "8.1": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "8.2": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "8.3": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "8.4": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "8.5": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "8.6": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "8.7": [
+    "Geometria",
+    "geometria_wektorowa_okręgi"
+  ],
+  "9.1": [
+    "Geometria",
+    "stereometria"
+  ],
+  "9.2": [
+    "Geometria",
+    "stereometria"
+  ],
+  "9.3": [
+    "Geometria",
+    "stereometria"
+  ],
+  "9.4": [
+    "Geometria",
+    "stereometria"
+  ],
+  "9.5": [
+    "Geometria",
+    "stereometria"
+  ],
+  "9.6": [
+    "Geometria",
+    "stereometria"
+  ],
+  "G1.6": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "G10.13": [
+    "Geometria",
+    "planimetria"
+  ],
+  "G10.3": [
+    "Geometria",
+    "planimetria"
+  ],
+  "G10.6": [
+    "Geometria",
+    "planimetria"
+  ],
+  "G10.7": [
+    "Geometria",
+    "planimetria"
+  ],
+  "G10.8": [
+    "Geometria",
+    "planimetria"
+  ],
+  "G10.9": [
+    "Geometria",
+    "planimetria"
+  ],
+  "G11.2": [
+    "Geometria",
+    "stereometria"
+  ],
+  "G6.4": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "G6.5": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "G7.3": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "G7.6": [
+    "Algebra",
+    "układy_równań"
+  ],
+  "G7.7": [
+    "Algebra",
+    "układy_równań"
+  ],
+  "G8.3": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "G9.3": [
+    "Dyskretna",
+    "statystyka"
+  ],
+  "G9.4": [
+    "Dyskretna",
+    "statystyka"
+  ],
+  "I.1": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "I.2": [
+    "Algebra",
+    "liczby_rzeczywiste"
+  ],
+  "I.3": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "I.4": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "I.6": [
+    "Algebra",
+    "liczby_rzeczywiste"
+  ],
+  "I.7": [
+    "Algebra",
+    "wartość_bezwzględna_parametry"
+  ],
+  "I.9": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "II.1": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "II.2": [
+    "Algebra",
+    "wielomiany_wyrażenia_wymierne"
+  ],
+  "II.3": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "II.4": [
+    "Algebra",
+    "wielomiany_wyrażenia_wymierne"
+  ],
+  "II.5": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "III.3": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "III.4": [
+    "Algebra",
+    "wartość_bezwzględna_parametry"
+  ],
+  "III.5": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "III.6": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "IV.1": [
+    "Algebra",
+    "układy_równań"
+  ],
+  "IV.2": [
+    "Algebra",
+    "układy_równań"
+  ],
+  "IX.1": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "IX.2": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "IX.3": [
+    "Geometria",
+    "geometria_wektorowa_okręgi"
+  ],
+  "IX.4": [
+    "Geometria",
+    "geometria_wektorowa_okręgi"
+  ],
+  "IX.5": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "P4.9": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "P5.3": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "P8.1": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "P8.3": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "P8.6": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "P9.3": [
+    "Geometria",
+    "stereometria"
+  ],
+  "R1.1": [
+    "Algebra",
+    "wartość_bezwzględna_parametry"
+  ],
+  "R1.2": [
+    "Algebra",
+    "potęgi_pierwiastki_logarytmy"
+  ],
+  "R10.1": [
+    "Dyskretna",
+    "kombinatoryka"
+  ],
+  "R10.2": [
+    "Dyskretna",
+    "prawdopodobieństwo_zaawansowane"
+  ],
+  "R10.3": [
+    "Dyskretna",
+    "prawdopodobieństwo_zaawansowane"
+  ],
+  "R11.1": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "R11.2": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "R11.3": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "R11.6": [
+    "Funkcje_i_Ciągi",
+    "optymalizacja"
+  ],
+  "R2.1": [
+    "Algebra",
+    "wyrażenia_algebraiczne"
+  ],
+  "R2.3": [
+    "Algebra",
+    "wielomiany_wyrażenia_wymierne"
+  ],
+  "R2.6": [
+    "Algebra",
+    "wielomiany_wyrażenia_wymierne"
+  ],
+  "R3.1": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "R3.2": [
+    "Algebra",
+    "wartość_bezwzględna_parametry"
+  ],
+  "R3.3": [
+    "Algebra",
+    "układy_równań"
+  ],
+  "R3.4": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "R3.6": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "R3.7": [
+    "Algebra",
+    "równania_nierówności"
+  ],
+  "R3.8": [
+    "Algebra",
+    "wartość_bezwzględna_parametry"
+  ],
+  "R3.9": [
+    "Algebra",
+    "wartość_bezwzględna_parametry"
+  ],
+  "R4.1": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "R4.4": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "R5.1": [
+    "Funkcje_i_Ciągi",
+    "granice_szeregi"
+  ],
+  "R5.2": [
+    "Funkcje_i_Ciągi",
+    "granice_szeregi"
+  ],
+  "R5.3": [
+    "Funkcje_i_Ciągi",
+    "granice_szeregi"
+  ],
+  "R6.2": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "R6.4": [
+    "Geometria",
+    "równania_trygonometryczne"
+  ],
+  "R6.5": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "R6.6": [
+    "Geometria",
+    "równania_trygonometryczne"
+  ],
+  "R7.1": [
+    "Geometria",
+    "planimetria"
+  ],
+  "R7.3": [
+    "Geometria",
+    "planimetria"
+  ],
+  "R7.4": [
+    "Geometria",
+    "planimetria"
+  ],
+  "R7.5": [
+    "Geometria",
+    "planimetria"
+  ],
+  "R8.1": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "R8.4": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "R8.5": [
+    "Geometria",
+    "geometria_analityczna"
+  ],
+  "R8.6": [
+    "Geometria",
+    "geometria_wektorowa_okręgi"
+  ],
+  "R8.7": [
+    "Geometria",
+    "geometria_wektorowa_okręgi"
+  ],
+  "R9.1": [
+    "Geometria",
+    "stereometria"
+  ],
+  "R9.2": [
+    "Geometria",
+    "stereometria"
+  ],
+  "SP2.3": [
+    "Algebra",
+    "liczby_rzeczywiste"
+  ],
+  "SP9.1": [
+    "Geometria",
+    "planimetria"
+  ],
+  "SP9.2": [
+    "Geometria",
+    "planimetria"
+  ],
+  "SP9.3": [
+    "Geometria",
+    "planimetria"
+  ],
+  "V.11": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "V.12": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "V.13": [
+    "Funkcje_i_Ciągi",
+    "funkcje_wykładnicze_logarytmiczne"
+  ],
+  "V.14": [
+    "Funkcje_i_Ciągi",
+    "funkcje_wykładnicze_logarytmiczne"
+  ],
+  "V.2": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "V.3": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "V.4": [
+    "Funkcje_i_Ciągi",
+    "funkcje_własności_wykresy"
+  ],
+  "V.5": [
+    "Funkcje_i_Ciągi",
+    "funkcja_liniowa"
+  ],
+  "V.6": [
+    "Funkcje_i_Ciągi",
+    "funkcja_liniowa"
+  ],
+  "V.9": [
+    "Funkcje_i_Ciągi",
+    "funkcja_kwadratowa"
+  ],
+  "VI.1": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "VI.2": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "VI.4": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "VI.6": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "VI.7": [
+    "Funkcje_i_Ciągi",
+    "ciągi"
+  ],
+  "VII.1": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "VII.2": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "VII.3": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "VII.4": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "VII.5": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "VII.6": [
+    "Geometria",
+    "równania_trygonometryczne"
+  ],
+  "VII.8": [
+    "Geometria",
+    "trygonometria"
+  ],
+  "VIII.1": [
+    "Geometria",
+    "planimetria"
+  ],
+  "VIII.11": [
+    "Geometria",
+    "planimetria"
+  ],
+  "VIII.3": [
+    "Geometria",
+    "planimetria"
+  ],
+  "VIII.4": [
+    "Geometria",
+    "planimetria"
+  ],
+  "VIII.5": [
+    "Geometria",
+    "planimetria"
+  ],
+  "VIII.7": [
+    "Geometria",
+    "planimetria"
+  ],
+  "VIII.8": [
+    "Geometria",
+    "planimetria"
+  ],
+  "X.1": [
+    "Geometria",
+    "stereometria"
+  ],
+  "X.2": [
+    "Geometria",
+    "stereometria"
+  ],
+  "X.3": [
+    "Geometria",
+    "stereometria"
+  ],
+  "X.4": [
+    "Geometria",
+    "stereometria"
+  ],
+  "X.5": [
+    "Geometria",
+    "stereometria"
+  ],
+  "XI.1": [
+    "Dyskretna",
+    "kombinatoryka"
+  ],
+  "XI.2": [
+    "Dyskretna",
+    "kombinatoryka"
+  ],
+  "XII.1": [
+    "Dyskretna",
+    "prawdopodobieństwo"
+  ],
+  "XII.2": [
+    "Dyskretna",
+    "statystyka"
+  ],
+  "XIII": [
+    "Funkcje_i_Ciągi",
+    "optymalizacja"
+  ],
+  "XIII.1": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "XIII.2": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "XIII.3": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "XIII.4": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "XIII.5": [
+    "Funkcje_i_Ciągi",
+    "rachunek_różniczkowy"
+  ],
+  "XIII.6": [
+    "Funkcje_i_Ciągi",
+    "optymalizacja"
+  ]
+}

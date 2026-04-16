@@ -1,0 +1,764 @@
+{
+  "source": "matura_pr_2020",
+  "year": 2020,
+  "level": "PR",
+  "formula": "F2015",
+  "total_points": 50,
+  "task_count": 15,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pr_2020_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) Wielomian W określony wzorem W ( x )= x2019 −3x2000 +2x+6 A....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 66.0,
+      "difficulty_rating": 1385,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający stosuje twierdzenie o reszcie z dzielenia wielomianu przez dwumian x – a (R3.4).",
+      "cke_requirement_code": "R3.4",
+      "cke_requirement_codes": [
+        "R3.4"
+      ],
+      "cke_area": "I",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 1. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 3. Równania i nierówności. Zdający\ni interpretowanie stosuje twierdzenie o reszcie\nreprezentacji. z dzielenia wielomianu przez dwumian B\nx – a (R3.4).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-1",
+        "page_image_path": "data/assets/matura/pr/2020/task-1/page-002.png",
+        "crop_path": "data/assets/matura/pr/2020/task-1/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-1/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) ( ) 3n2 +7n−5 Ciąg a jest określony wzorem a = dla każdej li...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 85.0,
+      "difficulty_rating": 1199,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "granice_szeregi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "granice_szeregi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający oblicza granice ciągów, korzystając 1 1 z granic ciągów typu , oraz z twierdzeń n n2 o działaniach na granicach ciągów (R5.2).",
+      "cke_requirement_code": "R5.2",
+      "cke_requirement_codes": [
+        "R5.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "C",
+      "solution_short": "C",
+      "grading_rubric": "Zadanie 2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 5. Ciągi. Zdający oblicza granice\ni interpretowanie ciągów, korzystając z granic ciągów\nreprezentacji. 1 1\ntypu , oraz z twierdzeń\nC\nn n2\no działaniach na granicach ciągów\n(R5.2).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-2",
+        "page_image_path": "data/assets/matura/pr/2020/task-2/page-002.png",
+        "crop_path": "data/assets/matura/pr/2020/task-2/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-2/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–1) Mamy dwie urny. W pierwszej są 3 kule białe i 7 kul czarnych...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 80.0,
+      "difficulty_rating": 1259,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "prawdopodobieństwo_zaawansowane",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "prawdopodobieństwo_zaawansowane"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający korzysta z twierdzenia o prawdopodobieństwie całkowitym (10.R.3)",
+      "cke_requirement_code": "R10.3",
+      "cke_requirement_codes": [
+        "R10.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 3. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nIII. Modelowanie 10. Elementy statystyki opisowej.\nmatematyczne Teoria prawdopodobieństwa\ni kombinatoryka. Zdający\nwykorzystuje wzory na liczbę\npermutacji, kombinacji, wariacji A\ni wariacji z powtórzenia mi do\nzliczania obiektów w bardziej\nzłożonych sytuacjach\nkombinatorycznych (R10.1).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-3",
+        "page_image_path": "data/assets/matura/pr/2020/task-3/page-002.png",
+        "crop_path": "data/assets/matura/pr/2020/task-3/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-3/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) ( ) 4 Po przekształceniu wyrażenia algebraicznego x 2+ y 3 d...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 55.0,
+      "difficulty_rating": 1465,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "2. Wyrażenia algebraiczne. Zdający używa wzorów skróconego mnożenia ab2 oraz a2b2 (2.1). Zdający używa wzorów skróconego mnożenia ab3 oraz a3b3 (R2.1).",
+      "cke_requirement_code": "2.1",
+      "cke_requirement_codes": [
+        "2.1",
+        "R2.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 4. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 2. Wyrażenia algebraiczne. Zdający\ni interpretowanie używa wzorów skróconego mnożenia\nreprezentacji. ab2 oraz a2 b2 (2.1). Zdający\nB\nużywa wzorów skróconego mnożenia\nab3 oraz a3 b3 (R2.1).\nStrona 2 z 40",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-4",
+        "page_image_path": "data/assets/matura/pr/2020/task-4/page-002.png",
+        "crop_path": "data/assets/matura/pr/2020/task-4/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-4/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–2) 4 W trójkącie ABC bok AB jest 3 razy dłuższy od boku AC, a d...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 36.0,
+      "difficulty_rating": 1600,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający znajduje związki miarowe w figurach płaskich z zastosowaniem twierdzenia sinusów i twierdzenia cosinusów (R7.5).",
+      "cke_requirement_code": "R7.5",
+      "cke_requirement_codes": [
+        "R7.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 5. (0–2)\nWymagania ogólne Wymagania szczegółowe Poprawna odpowiedź\nIV. Użycie i tworzenie 7. Planimetria. Zdający znajduje\nstrategii. związki miarowe w figurach płaskich\n9 5 5\nz zastosowaniem twierdzenia sinusów\ni twierdzenia cosinusów (R7.5).\nZasady oceniania\n2 pkt – poprawna odpowiedź.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nUwaga: Akceptowane są wszystkie rozwiązania merytorycznie poprawne i spełniające warunki\nzadania.",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-5",
+        "page_image_path": "data/assets/matura/pr/2020/task-5/page-004.png",
+        "crop_path": "data/assets/matura/pr/2020/task-5/crop-004.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-5/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–3) Wyznacz wszystkie wartości parametru a, dla których równanie...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 28.0,
+      "difficulty_rating": 1664,
+      "mega_tag": "Algebra",
+      "sub_tag": "wartość_bezwzględna_parametry",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wartość_bezwzględna_parametry"
+        ],
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający wykorzystuje pojęcie wartości bez względnej i jej interpretację geometryczną (R1.1). 4. Funkcje. Zdający szkicuje wykres funkcji określonej w różnych przedziałach różnymi wzorami; odczytuje własności takiej funkcji z wykresu (R4.4).",
+      "cke_requirement_code": "R1.1",
+      "cke_requirement_codes": [
+        "R1.1",
+        "R4.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": ", w którym postęp jest wprawdzie niewielki, ale konieczny na drodze",
+      "solution_short": ", w którym postęp jest wprawdzie niewielki, ale konieczny na drodze",
+      "grading_rubric": "Zadanie 6. (0–3)\nWymagania ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. 1. Liczby rzeczywiste. Zdający wykorzystuje pojęcie\nwartości bez względnej i jej interpretację\ngeometryczną (R1.1).\n4. Funkcje. Zdający szkicuje wykres funkcji\nokreślonej w różnych przedziałach różnymi wzorami;\nodczytuje własności takiej funkcji z wykresu (R4.4).\nZasady oceniania I sposobu rozwiązania\nRozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny na drodze\ndo pełnego rozwiązania zadania .....................................................................................1p.\nZdający naszkicuje wykres funkcji f określonej wzorem:\n f x x5\nalbo\n f x x5 4\ni na tym zakończy lub dalej popełni błędy.\nPokonanie zasadniczych trudności zadania ................................................................. 2p.\nZdający zapisze układ nierówności\n\n0a12\n45 oraz rozwiąże poprawnie jedną z nierówności tego układu\nalbo\n\n4a12\n9 oraz rozwiąże poprawnie jedną z nierówności tego układu\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie pełne ………………………………………………………………………………. 3p.\nZdający rozwiąże układ nierówności i zapisze, że\na2,13,4\n.\nStrona 3 z 40",
+      "arkusz_pdf_page": 5,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 5,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-6",
+        "page_image_path": "data/assets/matura/pr/2020/task-6/page-005.png",
+        "crop_path": "data/assets/matura/pr/2020/task-6/crop-005.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-6/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–3) Dany jest trójkąt równoramienny ABC, w którym AC = BC =6, a...",
+      "task_type": "closed_tf",
+      "max_points": 3,
+      "cke_percent": 19.0,
+      "difficulty_rating": 1752,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający rozpoznaje trójkąty podobne i wykorzystuje (także w kontekstach praktycznych) cechy podobieństwa trójkątów (7.3).",
+      "cke_requirement_code": "7.3",
+      "cke_requirement_codes": [
+        "7.3"
+      ],
+      "cke_area": "V",
+      "answer_key": "P",
+      "solution_short": "P",
+      "grading_rubric": "Zadanie 7. (0–3)\nWymagania ogólne Wymagania szczegółowe\nV. Rozumowanie i argumentacja. 7. Planimetria. Zdający rozpoznaje trójkąty podobne\ni wykorzystuje (także w kontekstach praktycznych)\ncechy podobieństwa trójkątów (7.3).\nZasady oceniania I i II sposobu\nRozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny na drodze\ndo pełnego rozwiązania zadania ....................................................................................1p.\nZdający:\n skorzysta z podobieństwa trójkątów i zapisze, np.: AD 3 KP lub\nCP x i DP 2x\nalbo\n skorzysta z twierdzenia o odcinkach stycznych i zapisze, np.: KM  KP\ni na tym zakończy lub dalej popełni błędy.\nPokonanie zasadniczych trudności zadania .................................................................. 2p.\nZdający:\n skorzysta z podobieństwa trójkątów CPK i CMD i zapisze poprawne równanie\nPK 2x\npozwalające obliczyć długość odcinka PK: \n2 3x\nalbo\n skorzysta z podobieństwa trójkątów ADM i ACD i zapisze poprawne równanie z jedną\n4t 3t\nniewiadomą, np.  , gdzie t  KM  KP\n3t 6\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie pełne ............................................................................................................ 3p.\nZdający rozwiąże powyższe równanie i uzasadni, że AM : MC 4:5.\nStrona 10 z 40",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-7",
+        "page_image_path": "data/assets/matura/pr/2020/task-7/page-006.png",
+        "crop_path": "data/assets/matura/pr/2020/task-7/crop-006.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-7/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–3) Liczby dodatnie a i b spełniają równość a2 +2a=4b2 +4b. Wyka...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 25.0,
+      "difficulty_rating": 1691,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "2. Wyrażenia algebraiczne. Zdający używa wzorów skróconego mnożenia ab2 oraz a2b2 (2.1).",
+      "cke_requirement_code": "2.1",
+      "cke_requirement_codes": [
+        "2.1"
+      ],
+      "cke_area": "V",
+      "answer_key": ", w którym postęp jest wprawdzie niewielki, ale konieczny na drodze",
+      "solution_short": ", w którym postęp jest wprawdzie niewielki, ale konieczny na drodze",
+      "grading_rubric": "Zadanie 8. (0–3)\nWymagania ogólne Wymagania szczegółowe\nV. Rozumowanie i argumentacja. 2. Wyrażenia algebraiczne. Zdający używa wzorów\nskróconego mnożenia ab2 oraz a2 b2 (2.1).\nZasady oceniania I sposobu rozwiązania\nRozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny na drodze\ndo pełnego rozwiązania zadania ....................................................................................1p.\nZdający zapisze równanie (a1)2 (2b1)2\ni na tym zakończy lub dalej popełni błędy.\nPokonanie zasadniczych trudności zadania .................................................................. 2p.\nZdający zapisze wniosek a2b(bez uzasadnienia lub z niepełnym uzasadnieniem)\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie pełne ............................................................................................................ 3p.\nZdający zapisze pełne uzasadnienie.\nZasady oceniania II sposobu rozwiązania\nRozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny na drodze\ndo pełnego rozwiązania zadania ......................................................................................1p.\nZdający zapisze równanie(a2b)(a2b)2(a2b)\ni na tym zakończy lub dalej popełni błędy.\nStrona 12 z 40",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-8",
+        "page_image_path": "data/assets/matura/pr/2020/task-8/page-008.png",
+        "crop_path": "data/assets/matura/pr/2020/task-8/crop-008.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-8/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–4) Rozwiąż równanie 3cos2x+10cos2 x =24sinx−3 dla x∈ 0,2π . Odp...",
+      "task_type": "closed_abcd",
+      "max_points": 4,
+      "cke_percent": 44.0,
+      "difficulty_rating": 1542,
+      "mega_tag": "Geometria",
+      "sub_tag": "równania_trygonometryczne",
+      "tag_refs": [
+        [
+          "Geometria",
+          "równania_trygonometryczne"
+        ]
+      ],
+      "cke_requirement": "6. Trygonometria. Zdający rozwiązuje równania i nierówności trygonometryczne (R6.6).",
+      "cke_requirement_code": "R6.6",
+      "cke_requirement_codes": [
+        "R6.6"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 9. (0–4)\nWymagania ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. 6. Trygonometria. Zdający rozwiązuje równania\ni nierówności trygonometryczne (R6.6).\nZasady oceniania\nRozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do pełnego\nrozwiązania ........................................................................................................................1p.\nZdający doprowadzi równanie do postaci równoważnej, w której występuje tylko jedna funkcja\ntrygonometryczna tego samego kąta, np.: 36sin2 x1010sin2 x24sinx3\ni na tym zakończy lub dalej popełni błędy\nRozwiązanie, w którym jest istotny postęp ................................................................... 2p.\n1\nZdający rozwiąże równanie kwadratowe 2t2 3t20: t 2 oraz t \n2\ni na tym zakończy lub dalej popełni błędy.\nPokonanie zasadniczych trudności zadania ................................................................. 3 p.\nZdający\n zapisze, że równanie sinx2 nie ma rozwiązań i poda co najmniej jedną serię\n1\nrozwiązań równania sinx w zbiorze liczb rzeczywistych:\n2\n 5\nx 2k lub x 2k, gdzie k jest liczbą całkowitą\n6 6\nalbo\n zapisze, że równanie sinx2 nie ma rozwiązań i poda jedno rozwiązanie równania\n1\nsinx w przedziale 0,2π\n2\ni na tym zakończy lub dalej popełni błędy\nRozwiązanie pełne ........................................................................................................... 4 p.\nStrona 14 z 40",
+      "arkusz_pdf_page": 9,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 9,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-9",
+        "page_image_path": "data/assets/matura/pr/2020/task-9/page-009.png",
+        "crop_path": "data/assets/matura/pr/2020/task-9/crop-009.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-9/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–5) W trzywyrazowym ciągu geometrycznym ( a ,a ,a ) spełniona j...",
+      "task_type": "closed_abcd",
+      "max_points": 5,
+      "cke_percent": 34.0,
+      "difficulty_rating": 1615,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę n-początkowych wyrazów ciągu arytmetycznego (5.3). Zdający stosuje wzór na n-ty wyraz i na sumę n-początkowych wyrazów ciągu geometrycznego (5.4).",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3",
+        "5.4"
+      ],
+      "cke_area": "V",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 10. (0–5)\nWymagania ogólne Wymagania szczegółowe\nV. Rozumowanie i argumentacja. 5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na\nsumę n-początkowych wyrazów ciągu\narytmetycznego (5.3). Zdający stosuje wzór na n-ty\nwyraz i na sumę n-początkowych wyrazów ciągu\ngeometrycznego (5.4).\nZasady oceniania I, II i III sposobu rozwiązania\nRozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny na drodze\ndo pełnego rozwiązania zadania ......................................................................................1p.\nZdający\n wykorzysta wzór na n-ty wyraz ciągu geometrycznego lub własność ciągu\ngeometrycznego i zapisze np.:\na aq i a aq2\n2 1 3 1\nlub\na aqaq2  21\n1 1 1 4\nlub\na2 a a\n2 1 3\nalbo\n wykorzysta wzór na n-ty wyraz ciągu arytmetycznego lub własność ciągu\narytmetycznego i zapisze np.:\no (a a r i a a 3r) lub (b a r i b a 3r) lub (b b r i b b 3r )\n2 3 1 3 2 3 4 3 2 1 4 1\nlub\no a a 2a a  lub b b 2b b \n1 2 2 3 4 2 2 1\nlub\nb b b b\no b  4 2 i b  1 3\n3 2 2 2\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie, w którym jest istotny postęp .................................................................... 2p.\nZdający\n zapisze układ równań, z którego można otrzymać równanie z jedną niewiadomą, np.:\no a aqaq2  21 i a aq2 3  aqaq2\n1 1 1 4 1 1 1 1\nStrona 16 z 40",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-10",
+        "page_image_path": "data/assets/matura/pr/2020/task-10/page-010.png",
+        "crop_path": "data/assets/matura/pr/2020/task-10/crop-010.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-10/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–4) ( ) Dane jest równanie kwadratowe x2− 3m+2 x+2m2+7m−15=0 z...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 44.0,
+      "difficulty_rating": 1542,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający stosuje wzory Viète’a (R3.1).",
+      "cke_requirement_code": "R3.1",
+      "cke_requirement_codes": [
+        "R3.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "zadania składa się z dwóch części.",
+      "solution_short": "zadania składa się z dwóch części.",
+      "grading_rubric": "Zadanie 11. (0–4)\nWymagania ogólne Wymagania szczegółowe\nIII. Modelowanie matematyczne. 3. Równania i nierówności. Zdający stosuje wzory\nViète’a (R3.1).\nZasady oceniania I i II sposobu\nRozwiązanie zadania składa się z dwóch części.\nPierwsza z nich polega na:\n rozwiązaniu nierówności 0: mR\\8\nalbo\n sprawdzeniu, że dla każdej obliczonej wartości parametru m równanie\nx23m2x2m27m150\nma dwa rozwiązania rzeczywiste.\nZa poprawne rozwiązanie tej części zdający otrzymuje 1 punkt.\nDruga część polega na wyznaczeniu tych wartości parametru m, dla których jest spełniony\nwarunek 2x2 5x x 2x2 2. Za tę część rozwiązania zdający otrzymuje 3 punkty.\n1 1 2 2\nPodział punktów za drugą część rozwiązania:\n1 punkt zdający otrzymuje za:\n obliczenie dwóch pierwiastków trójmianu\nx23m2x2m27m15:\nx m5 oraz x 2m3.\n1 2\nalbo\n przekształcenie wyrażenia 2x2 5x x 2x2 do postaci: 2x x 2 x x\n1 1 2 2 1 2 1 2\nStrona 19 z 40",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-11",
+        "page_image_path": "data/assets/matura/pr/2020/task-11/page-012.png",
+        "crop_path": "data/assets/matura/pr/2020/task-11/crop-012.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-11/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–5) Prosta o równaniu x+ y−10=0 przecina okrąg o równaniu x2 +...",
+      "task_type": "closed_abcd",
+      "max_points": 5,
+      "cke_percent": 33.0,
+      "difficulty_rating": 1623,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ],
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający znajduje obrazy niektórych figur geometrycznych w jednokładności (odcinka, trójkąta, czworokąta itp.) (R7.3). 8. Geometria na płaszczyźnie kartezjańskiej. Zdający posługuje się równaniem okręgu xa2yb2 r2 oraz opisuje koła za pomocą nierówności (R8.5).",
+      "cke_requirement_code": "R7.3",
+      "cke_requirement_codes": [
+        "R7.3",
+        "R8.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 12. (0–5)\nWymagania ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. 7. Planimetria. Zdający znajduje obrazy niektórych\nfigur geometrycznych w jednokładności (odcinka,\ntrójkąta, czworokąta itp.) (R7.3).\n8. Geometria na płaszczyźnie kartezjańskiej.\nZdający posługuje się równaniem okręgu\nxa2 y b2 r2oraz opisuje koła za pomocą\nnierówności (R8.5).\nZasady oceniania I, II, III, IV i V sposobu rozwiązania\nRozwiązanie składa się z dwóch etapów.\nPierwszy etap polega na wyznaczeniu współrzędnych środka danego okręgu. Za poprawne\nrozwiązanie tego etapu zdający otrzymuje 1 punkt.\nDrugi etap polega na wyznaczeniu równania/układu równań prowadzących do wyznaczenia\nwspółrzędnych środka jednokładności oraz współrzędnych środka obrazu danego okręgu\nw tej jednokładności.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 4 punkty.\nPodział punktów za pierwszy etap rozwiązania\nZdający otrzymuje 1 punkt, gdy\n zapisze współrzędne środka:\nP4,3\nlub\n zapisze równanie okręgu x2  y2 8x6y80 w postaci x42 y32 17.\nPodział punktów za drugi etap rozwiązania\nZdający otrzymuje\n1 punkt, gdy\n obliczy i zapisze współrzędne punktów K i L: K 3,7 i L8,2\nalbo\n3 2\n obliczy odległość punktu P od prostej o równaniu x y100: d  SP \n2\nalbo\n zapisze równanie prostej przechodzącej przez punkt\nP4,3\nprostopadłej\ndo prostej x y100: xy10\nalbo\n poda tylko promień obrazu okręgu: R3 17,\ni na tym zakończy lub dalej popełni błędy.\nZdający otrzymuje\n2 punkty, gdy\n11 9\n zapisze współrzędne środka jednokładności:S   , \n 2 2\nStrona 22 z 40",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-12",
+        "page_image_path": "data/assets/matura/pr/2020/task-12/page-014.png",
+        "crop_path": "data/assets/matura/pr/2020/task-12/crop-014.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-12/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–4) Oblicz, ile jest wszystkich siedmiocyfrowych liczb naturaln...",
+      "task_type": "closed_abcd",
+      "max_points": 4,
+      "cke_percent": 20.0,
+      "difficulty_rating": 1741,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający wykorzystuje wzory na liczbę permutacji, kombinacji, wariacji i wariacji z powtórzeniami do zliczania obiektów w bardziej złożonych sytuacjach kombinatorycznych (R10.1).",
+      "cke_requirement_code": "R10.1",
+      "cke_requirement_codes": [
+        "R10.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 13. (0–4)\nWymagania ogólne Wymagania szczegółowe\nIII. Modelowanie matematyczne. 10. Elementy statystyki opisowej. Teoria\nprawdopodobieństwa i kombinatoryka. Zdający\nwykorzystuje wzory na liczbę permutacji, kombinacji,\nwariacji i wariacji z powtórzeniami do zliczania\nobiektów w bardziej złożonych sytuacjach\nkombinatorycznych (R10.1).\nZasady oceniania I sposobu rozwiązania\nRozwiązanie składa się z następujących części.\nPierwsza polega na wyróżnieniu trzech przypadków i dodaniu – w końcowej fazie rozwiązania\n– otrzymanych trzech wyników.\nDruga część polega na zapisaniu liczby rozważanych w każdym przypadku liczb i obliczeniu\nliczby tych liczb.\nRozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do pełnego\nrozwiązania .......................................................................................................................1 p.\nZdający\n poprawnie wskaże trzy przypadki\nStrona 27 z 40",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-13",
+        "page_image_path": "data/assets/matura/pr/2020/task-13/page-016.png",
+        "crop_path": "data/assets/matura/pr/2020/task-13/crop-016.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-13/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_14",
+      "number": "14",
+      "title": "Zadanie 14. (0–6) ( ) Podstawą ostrosłupa czworokątnego ABCDS jest trapez ABC...",
+      "task_type": "closed_abcd",
+      "max_points": 6,
+      "cke_percent": 22.0,
+      "difficulty_rating": 1720,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "9. Stereometria. Zdający stosuje trygonometrię do obliczeń długości odcinków, miar kątów, pól powierzchni i objętości (9.6). 7. Planimetria. Zdający stosuje twierdzenia charakteryzujące czworokąty wpisane w okrąg i czworokąty opisane na okręgu (R9.1).",
+      "cke_requirement_code": "9.6",
+      "cke_requirement_codes": [
+        "9.6",
+        "R9.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 14. (0–6)\nWymagania ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. 9. Stereometria. Zdający stosuje trygonometrię do\nobliczeń długości odcinków, miar kątów, pól po\nwierzchni i objętości (9.6).\n7. Planimetria. Zdający stosuje twierdzenia\ncharakteryzujące czworokąty wpisane w okrąg\ni czworokąty opisane na okręgu (R9.1).\nZasady oceniania\nRozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny na drodze\ndo pełnego rozwiązania zadania……………………………………………………………… 1p.\nZdający:\n zapisze, że spodek wysokości ostrosłupa jest środkiem okręgu wpisanego w trapez\nABCD lub z rozwiązania wynika, że zdający tę własność stosuje, np.: zapisze\nAB  CD 1016\nalbo\n obliczy wysokość trapezu ABCD:h CE 8\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie, w którym jest istotny postęp…………………………………….…………… 2p.\nZdający:\n zapisze, że spodek wysokości ostrosłupa jest środkiem okręgu wpisanego w trapez\nABCD lub z rozwiązania wynika, że zdający tę własność stosuje, np.: zapisze\nAB  CD 1016 i obliczy wysokość trapezu ABCD:h CE 8\nalbo\n obliczy wysokość trapezu ABCD: h CE 8i wysokość tego ostrosłupa H 18\ni na tym zakończy lub dalej popełni błędy.\nStrona 31 z 40",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "14",
+        "task_slug": "14",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-14",
+        "page_image_path": "data/assets/matura/pr/2020/task-14/page-018.png",
+        "crop_path": "data/assets/matura/pr/2020/task-14/crop-018.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-14/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2020_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–7) Należy zaprojektować wymiary prostokątnego ekranu smartfona...",
+      "task_type": "open",
+      "max_points": 7,
+      "cke_percent": 31.0,
+      "difficulty_rating": 1639,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "optymalizacja",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "optymalizacja"
+        ]
+      ],
+      "cke_requirement": "11. Rachunek różniczkowy. Zdający stosuje pochodne do rozwiązywania zagadnień optymalizacyjnych (R11.6).",
+      "cke_requirement_code": "R11.6",
+      "cke_requirement_codes": [
+        "R11.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "zadania składa się z trzech etapów.",
+      "solution_short": "zadania składa się z trzech etapów.",
+      "grading_rubric": "Zadanie 15. (0–7)\nWymagania ogólne Wymagania szczegółowe\nIII. Modelowanie matematyczne. 11. Rachunek różniczkowy. Zdający stosuje\npochodne do rozwiązywania zagadnień\noptymalizacyjnych (R11.6).\nZasady oceniania I sposobu rozwiązania\nRozwiązanie zadania składa się z trzech etapów.\nPierwszy etap składa się z trzech części:\n przyjęcia jednego z wymiarów ekranu (długość, szerokość) za zmienną x i obliczenie\n6000\ndrugiego wymiaru y: y  .\nx\nStrona 33 z 40",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pr_2020",
+        "level": "PR",
+        "year": 2020,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2020/task-15",
+        "page_image_path": "data/assets/matura/pr/2020/task-15/page-020.png",
+        "crop_path": "data/assets/matura/pr/2020/task-15/crop-020.png",
+        "manifest_path": "data/assets/matura/pr/2020/task-15/manifest.json"
+      },
+      "pdf_page": 15,
+      "source_year": 2020,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-R1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PR-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    }
+  ]
+}

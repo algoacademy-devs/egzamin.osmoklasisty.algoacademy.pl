@@ -1,0 +1,1690 @@
+{
+  "source": "matura_pp_2020",
+  "year": 2020,
+  "level": "PP",
+  "formula": "F2015",
+  "total_points": 50,
+  "task_count": 34,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pp_2020_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) Wartość wyrażenia x2 −6x+9 dla x= 3+3 jest równa A. 1 B. 3 C...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 74.0,
+      "difficulty_rating": 1318,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "2. Wyrażenia algebraiczne. Zdający używa wzorów skróconego mnożenia ab2 oraz a2 b2 (2.1).",
+      "cke_requirement_code": "2.1",
+      "cke_requirement_codes": [
+        "2.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 1. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 2. Wyrażenia algebraiczne. Zdający\nWersja X Wersja Y\ni interpretowanie używa wzorów skróconego mnożenia\nreprezentacji. ( a±b )2 oraz a2−b2 (2.1). B C",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-1",
+        "page_image_path": "data/assets/matura/pp/2020/task-1/page-002.png",
+        "crop_path": "data/assets/matura/pp/2020/task-1/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-1/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) 250⋅340 Liczba jest równa 3610 A. 670 B. 645 C. 230⋅320 D. 2...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający oblicza potęgi o wykładnikach wymiernych i stosuje prawa działań na potęgach o wykładnikach wymiernych (1.4).",
+      "cke_requirement_code": "1.4",
+      "cke_requirement_codes": [
+        "1.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / A",
+      "solution_short": "C / A",
+      "grading_rubric": "Zadanie 2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 1. Liczby rzeczywiste. Zdający oblicza\nWersja X Wersja Y\ni interpretowanie potęgi o wykładnikach wymiernych\nreprezentacji. i stosuje prawa działań na potęgach\no wykładnikach wymiernych (1.4). C A",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-2",
+        "page_image_path": "data/assets/matura/pp/2020/task-2/page-002.png",
+        "crop_path": "data/assets/matura/pp/2020/task-2/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-2/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–1) Liczba log 125 jest równa 5 2 3 A. B. 2 C. 3 D. 3 2",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 76.0,
+      "difficulty_rating": 1300,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający wykorzystuje definicję logarytmu i stosuje w obliczeniach wzory na logarytm iloczynu, logarytm ilorazu i logarytm potęgi o wykładniku naturalnym (1.6).",
+      "cke_requirement_code": "1.6",
+      "cke_requirement_codes": [
+        "1.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 3. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 1. Liczby rzeczywiste. Zdający\ni interpretowanie wykorzystuje definicję logarytmu Wersja X Wersja Y\nreprezentacji. i stosuje w obliczeniach wzory na\nlogarytm iloczynu, logarytm ilorazu\ni logarytm potęgi o wykładniku D B\nnaturalnym (1.6).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-3",
+        "page_image_path": "data/assets/matura/pp/2020/task-3/page-002.png",
+        "crop_path": "data/assets/matura/pp/2020/task-3/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-3/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) Cenę x pewnego towaru obniżono o 20% i otrzymano cenę y. Aby...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 79.0,
+      "difficulty_rating": 1270,
+      "mega_tag": "Algebra",
+      "sub_tag": "liczby_rzeczywiste",
+      "tag_refs": [
+        [
+          "Algebra",
+          "liczby_rzeczywiste"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający wykonuje obliczenia procentowe, oblicza podatki, zysk z lokat (1.9).",
+      "cke_requirement_code": "1.9",
+      "cke_requirement_codes": [
+        "1.9"
+      ],
+      "cke_area": "I",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 4. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nI. Wykorzystanie 1. Liczby rzeczywiste. Zdający\nWersja X Wersja Y\ni tworzenie informacji. wykonuje obliczenia procentowe,\noblicza podatki, zysk z lokat (1.9). A D",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-4",
+        "page_image_path": "data/assets/matura/pp/2020/task-4/page-002.png",
+        "crop_path": "data/assets/matura/pp/2020/task-4/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-4/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–1) Zbiorem wszystkich rozwiązań nierówności 3 ( 1−x )>2 ( 3x−1...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający rozwiązuje nierówności pierwszego stopnia z jedną niewiadomą (3.3).",
+      "cke_requirement_code": "3.3",
+      "cke_requirement_codes": [
+        "3.3"
+      ],
+      "cke_area": "I",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 5. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nI. Wykorzystanie 3. Równania i nierówności. Zdający\nWersja X Wersja Y\ni tworzenie informacji. rozwiązuje nierówności pierwszego\nstopnia z jedną niewiadomą (3.3). A D\nStrona 2 z 41",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-5",
+        "page_image_path": "data/assets/matura/pp/2020/task-5/page-002.png",
+        "crop_path": "data/assets/matura/pp/2020/task-5/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-5/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–1) Suma wszystkich rozwiązań równania x ( x−3 )( x+2 )=0 jest r...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 64.0,
+      "difficulty_rating": 1400,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający korzysta z własności iloczynu przy rozwiązywaniu równań typu xx1x70 (3.7).",
+      "cke_requirement_code": "3.7",
+      "cke_requirement_codes": [
+        "3.7"
+      ],
+      "cke_area": "I",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 6. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nI. Wykorzystanie 3. Równania i nierówności. Zdający\nWersja X Wersja Y\ni tworzenie informacji. korzysta z własności iloczynu przy\nrozwiązywaniu równań typu\n( )( ) B C\nx x+1 x−7 =0 (3.7).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-6",
+        "page_image_path": "data/assets/matura/pp/2020/task-6/page-002.png",
+        "crop_path": "data/assets/matura/pp/2020/task-6/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-6/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–1) Współczynnik a we wzorze funkcji f jest równy A. 1 B. 2 C. −...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający interpretuje współczynniki występujące we wzorze funkcji kwadratowej w postaci kanonicznej, w postaci ogólnej i w postaci iloczynowej (o ile istnieją) (4.10).",
+      "cke_requirement_code": "4.10",
+      "cke_requirement_codes": [
+        "4.10"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 7. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 4. Funkcje. Zdający interpretuje\nWersja X Wersja Y\ni interpretowanie współczynniki występujące we\nreprezentacji. wzorze funkcji kwadratowej w postaci\nkanonicznej, w postaci ogólnej\nD B\ni w postaci iloczynowej (o ile istnieją)\n(4.10).",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-7",
+        "page_image_path": "data/assets/matura/pp/2020/task-7/page-004.png",
+        "crop_path": "data/assets/matura/pp/2020/task-7/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-7/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–1) Największa wartość funkcji f w przedziale 1,4 jest równa A....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 79.0,
+      "difficulty_rating": 1270,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający wyznacza wartość najmniejszą i wartość największą funkcji kwadratowej w przedziale domkniętym (4.11).",
+      "cke_requirement_code": "4.11",
+      "cke_requirement_codes": [
+        "4.11"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 8. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 4. Funkcje. Zdający wyznacza\nWersja X Wersja Y\ni interpretowanie wartość najmniejszą i wartość\nreprezentacji. największą funkcji kwadratowej\nC B\nw przedziale domkniętym (4.11).",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-8",
+        "page_image_path": "data/assets/matura/pp/2020/task-8/page-004.png",
+        "crop_path": "data/assets/matura/pp/2020/task-8/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-8/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–1) Osią symetrii paraboli będącej wykresem funkcji f jest prost...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający wykorzystuje własności funkcji liniowej i kwadratowej do interpretacji zagadnień geometrycznych, fizycznych itp. (także osadzonych w kontekście praktycznym) (4.12).",
+      "cke_requirement_code": "4.12",
+      "cke_requirement_codes": [
+        "4.12"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 9. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 4. Funkcje. Zdający wykorzystuje\nWersja X Wersja Y\ni interpretowanie własności funkcji liniowej\nreprezentacji. i kwadratowej do interpretacji\nzagadnień geometrycznych,\nB C\nfizycznych itp. (także osadzonych\nw kontekście praktycznym) (4.12).\nStrona 3 z 41",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-9",
+        "page_image_path": "data/assets/matura/pp/2020/task-9/page-004.png",
+        "crop_path": "data/assets/matura/pp/2020/task-9/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-9/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–1) Równanie x ( x−2 )=( x−2 )2 w zbiorze liczb rzeczywistych A...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający sprawdza, czy dana liczba rzeczywista jest rozwiązaniem równania lub nierówności (3.1).",
+      "cke_requirement_code": "3.1",
+      "cke_requirement_codes": [
+        "3.1"
+      ],
+      "cke_area": "I",
+      "answer_key": "B / B",
+      "solution_short": "B / B",
+      "grading_rubric": "Zadanie 10. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nI. Wykorzystanie 3. Równania i nierówności. Zdający\nWersja X Wersja Y\ni tworzenie informacji. sprawdza, czy dana liczba\nrzeczywista jest rozwiązaniem\nB B\nrównania lub nierówności (3.1).",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-10",
+        "page_image_path": "data/assets/matura/pp/2020/task-10/page-006.png",
+        "crop_path": "data/assets/matura/pp/2020/task-10/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-10/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–1) Na rysunku przedstawiono fragment wykresu funkcji liniowej...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający interpretuje współczynniki występujące we wzorze funkcji liniowej (4.7).",
+      "cke_requirement_code": "4.7",
+      "cke_requirement_codes": [
+        "4.7"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 11. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 4. Funkcje. Zdający interpretuje\nWersja X Wersja Y\ni interpretowanie współczynniki występujące\nreprezentacji. we wzorze funkcji liniowej (4.7).\nD A",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-11",
+        "page_image_path": "data/assets/matura/pp/2020/task-11/page-006.png",
+        "crop_path": "data/assets/matura/pp/2020/task-11/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-11/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–1) Funkcja f jest określona wzorem f ( x )=4 −x +1 dla każdej...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający oblicza ze wzoru wartość funkcji dla danego argumentu. Posługuje się poznanymi metodami rozwiązywania równań do obliczenia, dla jakiego argumentu funkcja przyjmuje daną wartość (4.2).",
+      "cke_requirement_code": "4.2",
+      "cke_requirement_codes": [
+        "4.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 12. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 4. Funkcje. Zdający oblicza ze wzoru\nWersja X Wersja Y\ni interpretowanie wartość funkcji dla danego\nreprezentacji. argumentu. Posługuje się poznanymi\nmetodami rozwiązywania równań\nB C\ndo obliczenia, dla jakiego argumentu\nfunkcja przyjmuje daną wartość (4.2).",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-12",
+        "page_image_path": "data/assets/matura/pp/2020/task-12/page-006.png",
+        "crop_path": "data/assets/matura/pp/2020/task-12/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-12/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–1) Proste o równaniach y=( m−2 ) x oraz y= 3 x+7 są równoległe...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 78.0,
+      "difficulty_rating": 1280,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający bada równoległość i prostopadłość prostych na podstawie ich równań kierunkowych (8.2).",
+      "cke_requirement_code": "8.2",
+      "cke_requirement_codes": [
+        "8.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 13. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 8. Geometria na płaszczyźnie\nWersja X Wersja Y\ni interpretowanie kartezjańskiej. Zdający bada\nreprezentacji. równoległość i prostopadłość\nprostych na podstawie ich równań C D\nkierunkowych (8.2).",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-13",
+        "page_image_path": "data/assets/matura/pp/2020/task-13/page-006.png",
+        "crop_path": "data/assets/matura/pp/2020/task-13/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-13/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_14",
+      "number": "14",
+      "title": "Zadanie 14. (0–1) Ciąg ( a ) jest określony wzorem a =2n2 dla n≥1. Różnica a...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 80.0,
+      "difficulty_rating": 1259,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający wyznacza wyrazy ciągu określonego wzorem ogólnym (5.1).",
+      "cke_requirement_code": "5.1",
+      "cke_requirement_codes": [
+        "5.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "D / C",
+      "solution_short": "D / C",
+      "grading_rubric": "Zadanie 14. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nIII. Modelowanie 5. Ciągi. Zdający wyznacza wyrazy\nWersja X Wersja Y\nmatematyczne. ciągu określonego wzorem ogólnym\n(5.1). D C\nStrona 4 z 41",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "14",
+        "task_slug": "14",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-14",
+        "page_image_path": "data/assets/matura/pp/2020/task-14/page-008.png",
+        "crop_path": "data/assets/matura/pp/2020/task-14/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-14/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–1) ( ) W ciągu arytmetycznym a , określonym dla n≥1, czwarty w...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 88.0,
+      "difficulty_rating": 1154,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę n-początkowych wyrazów ciągu arytmetycznego (5.3).",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 15. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nIII. Modelowanie 5. Ciągi. Zdający stosuje wzór na n-ty\nWersja X Wersja Y\nmatematyczne. wyraz i na sumę n-początkowych\nwyrazów ciągu arytmetycznego (5.3). C B",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-15",
+        "page_image_path": "data/assets/matura/pp/2020/task-15/page-008.png",
+        "crop_path": "data/assets/matura/pp/2020/task-15/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-15/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_16",
+      "number": "16",
+      "title": "Zadanie 16. (0–1) ( ) Punkt A= 1 ,−1 należy do wykresu funkcji liniowej f okr...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 69.0,
+      "difficulty_rating": 1361,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający wyznacza wzór funkcji liniowej na podstawie informacji o funkcji lub o jej wykresie (4.6).",
+      "cke_requirement_code": "4.6",
+      "cke_requirement_codes": [
+        "4.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 16. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 4. Funkcje. Zdający wyznacza wzór\nWersja X Wersja Y\ni interpretowanie funkcji liniowej na podstawie\nreprezentacji. informacji o funkcji lub o jej wykresie\nD A\n(4.6).",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "16",
+        "task_slug": "16",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-16",
+        "page_image_path": "data/assets/matura/pp/2020/task-16/page-008.png",
+        "crop_path": "data/assets/matura/pp/2020/task-16/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-16/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_17",
+      "number": "17",
+      "title": "Zadanie 17. (0–1) Punkty A, B, C, D leżą na okręgu o środku w punkcie O. Kąt...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 80.0,
+      "difficulty_rating": 1259,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający stosuje zależności między kątem środkowym i kątem wpisanym (7.1).",
+      "cke_requirement_code": "7.1",
+      "cke_requirement_codes": [
+        "7.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 17. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nIV. Użycie i tworzenie 7. Planimetria. Zdający stosuje\nWersja X Wersja Y\nstrategii. zależności między kątem środkowym\ni kątem wpisanym (7.1).\nD A",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "17",
+        "task_slug": "17",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-17",
+        "page_image_path": "data/assets/matura/pp/2020/task-17/page-008.png",
+        "crop_path": "data/assets/matura/pp/2020/task-17/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-17/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_18",
+      "number": "18",
+      "title": "Zadanie 18. (0–1) ( ) ( ) Prosta przechodząca przez punkty A= 3,−2 i B= −1,6...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 75.0,
+      "difficulty_rating": 1309,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający wyznacza równanie prostej przechodzącej przez dwa dane punkty (w postaci kierunkowej lub ogólnej) (8.1).",
+      "cke_requirement_code": "8.1",
+      "cke_requirement_codes": [
+        "8.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / A",
+      "solution_short": "A / A",
+      "grading_rubric": "Zadanie 18. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 8. Geometria na płaszczyźnie\nWersja X Wersja Y\ni interpretowanie kartezjańskiej. Zdający wyznacza\nreprezentacji. równanie prostej przechodzącej przez\ndwa dane punkty (w postaci A A\nkierunkowej lub ogólnej) (8.1).",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "18",
+        "task_slug": "18",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-18",
+        "page_image_path": "data/assets/matura/pp/2020/task-18/page-008.png",
+        "crop_path": "data/assets/matura/pp/2020/task-18/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-18/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_19",
+      "number": "19",
+      "title": "Zadanie 19. (0–1) Dany jest trójkąt prostokątny o kątach ostrych α i β (zobac...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "6. Trygonometria. Zdający wykorzystuje definicje i wyznacza wartości funkcji sinus, cosinus i tangens kątów o miarach od 0° do 180° (6.1).",
+      "cke_requirement_code": "6.1",
+      "cke_requirement_codes": [
+        "6.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 19. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 6. Trygonometria. Zdający\nWersja X Wersja Y\ni interpretowanie wykorzystuje definicje i wyznacza\nreprezentacji. wartości funkcji sinus, cosinus\ni tangens kątów o miarach B A\nod 0° do 180° (6.1).\nStrona 5 z 41",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "19",
+        "task_slug": "19",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-19",
+        "page_image_path": "data/assets/matura/pp/2020/task-19/page-010.png",
+        "crop_path": "data/assets/matura/pp/2020/task-19/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-19/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_20",
+      "number": "20",
+      "title": "Zadanie 20. (0–1) Punkt B jest obrazem punktu A=(−3,5 ) w symetrii względem p...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 64.0,
+      "difficulty_rating": 1400,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający oblicza odległość dwóch punktów (8.6).",
+      "cke_requirement_code": "8.6",
+      "cke_requirement_codes": [
+        "8.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 20. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie 8. Geometria na płaszczyźnie\nWersja X Wersja Y\ni interpretowanie kartezjańskiej. Zdający oblicza\nreprezentacji. odległość dwóch punktów (8.6).\nA D",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "20",
+        "task_slug": "20",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-20",
+        "page_image_path": "data/assets/matura/pp/2020/task-20/page-010.png",
+        "crop_path": "data/assets/matura/pp/2020/task-20/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-20/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_21",
+      "number": "21",
+      "title": "Zadanie 21. (0–1) Ile jest wszystkich dwucyfrowych liczb naturalnych utworzon...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 84.0,
+      "difficulty_rating": 1212,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający zlicza obiekty w prostych sytuacjach kombinatorycznych, niewymagających użycia wzorów kombinatorycznych, stosuje regułę mnożenia i regułę dodawania (10.2).",
+      "cke_requirement_code": "10.2",
+      "cke_requirement_codes": [
+        "10.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 21. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nIII. Modelowanie 10. Elementy statystyki opisowej.\nWersja X Wersja Y\nmatematyczne. Teoria prawdopodobieństwa\ni kombinatoryka. Zdający zlicza\nobiekty w prostych sytuacjach\nkombinatorycznych,\nC B\nniewymagających użycia wzorów\nkombinatorycznych, stosuje regułę\nmnożenia i regułę dodawania (10.2).",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "21",
+        "task_slug": "21",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-21",
+        "page_image_path": "data/assets/matura/pp/2020/task-21/page-010.png",
+        "crop_path": "data/assets/matura/pp/2020/task-21/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-21/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_22",
+      "number": "22",
+      "title": "Zadanie 22. (0–1) Pole prostokąta ABCD jest równe 90. Na bokach AB i CD wybra...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 58.0,
+      "difficulty_rating": 1444,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "G10. Figury płaskie. Zdający oblicza pola i obwody trójkątów i czworokątów (G10.9).",
+      "cke_requirement_code": "G10.9",
+      "cke_requirement_codes": [
+        "G10.9"
+      ],
+      "cke_area": "IV",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 22. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nIV. Użycie i tworzenie G10. Figury płaskie. Zdający oblicza\nWersja X Wersja Y\nstrategii. pola i obwody trójkątów\ni czworokątów (G10.9).\nC B",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "22",
+        "task_slug": "22",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-22",
+        "page_image_path": "data/assets/matura/pp/2020/task-22/page-010.png",
+        "crop_path": "data/assets/matura/pp/2020/task-22/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-22/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_23",
+      "number": "23",
+      "title": "Zadanie 23. (0–1) Cztery liczby: 2, 3, a, 8, tworzące zestaw danych, są uporz...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "G9. Statystyka opisowa i wprowadzenie do rachunku prawdopodobieństwa. Zdający wyznacza średnią arytmetyczną i medianę zestawu danych (G9.4).",
+      "cke_requirement_code": "G9.4",
+      "cke_requirement_codes": [
+        "G9.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 23. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie G9. Statystyka opisowa\nWersja X Wersja Y\ni interpretowanie i wprowadzenie do rachunku\nreprezentacji. prawdopodobieństwa. Zdający\nwyznacza średnią arytmetyczną A D\ni medianę zestawu danych (G9.4).\nStrona 6 z 41",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "23",
+        "task_slug": "23",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-23",
+        "page_image_path": "data/assets/matura/pp/2020/task-23/page-012.png",
+        "crop_path": "data/assets/matura/pp/2020/task-23/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-23/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_24",
+      "number": "24",
+      "title": "Zadanie 24. (0–1) Przekątna sześcianu ma długość 4 3. Pole powierzchni tego s...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "G11. Bryły. Zdający oblicza pole powierzchni i objętość graniastosłupa prostego, ostrosłupa, walca, stożka, kuli (także w zadaniach osadzonych w kontekście praktycznym) (G11.2).",
+      "cke_requirement_code": "G11.2",
+      "cke_requirement_codes": [
+        "G11.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 24. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie G11. Bryły. Zdający oblicza pole\nWersja X Wersja Y\ni interpretowanie powierzchni i objętość graniastosłupa\nreprezentacji. prostego, ostrosłupa, walca, stożka,\nkuli (także w zadaniach osadzonych A D\nw kontekście praktycznym) (G11.2).",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "24",
+        "task_slug": "24",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-24",
+        "page_image_path": "data/assets/matura/pp/2020/task-24/page-012.png",
+        "crop_path": "data/assets/matura/pp/2020/task-24/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-24/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_25",
+      "number": "25",
+      "title": "Zadanie 25. (0–1) Dwa stożki o takich samych podstawach połączono podstawami...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 69.0,
+      "difficulty_rating": 1361,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "G11. Bryły. Zdający oblicza pole powierzchni i objętość graniastosłupa prostego, ostrosłupa, walca, stożka, kuli (także w zadaniach osadzonych w kontekście praktycznym) (G11.2).",
+      "cke_requirement_code": "G11.2",
+      "cke_requirement_codes": [
+        "G11.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 25. (0–1)\nWymaganie ogólne Wymaganie szczegółowe Poprawna odpowiedź\nII. Wykorzystanie G11. Bryły. Zdający oblicza pole\nWersja X Wersja Y\ni interpretowanie powierzchni i objętość graniastosłupa\nreprezentacji. prostego, ostrosłupa, walca, stożka,\nkuli (także w zadaniach osadzonych B C\nw kontekście praktycznym) (G11.2).\nStrona 7 z 41",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "25",
+        "task_slug": "25",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-25",
+        "page_image_path": "data/assets/matura/pp/2020/task-25/page-012.png",
+        "crop_path": "data/assets/matura/pp/2020/task-25/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-25/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_26",
+      "number": "26",
+      "title": "Zadanie 26. (0–2) Rozwiąż nierówność 2 ( x−1 )( x+3 )> x−1. Odpowiedź: .........",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 57.0,
+      "difficulty_rating": 1451,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający rozwiązuje nierówności kwadratowe z jedną niewiadomą (3.5).",
+      "cke_requirement_code": "3.5",
+      "cke_requirement_codes": [
+        "3.5"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 26. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie 3. Równania i nierówności. Zdający rozwiązuje\ni interpretowanie reprezentacji. nierówności kwadratowe z jedną niewiadomą (3.5).\nZasady oceniania\nZdający otrzymuje ............................................................................................................. 1 p.\ngdy:\n• zrealizuje pierwszy etap rozwiązania i na tym zakończy lub zapisze błędny zbiór\nrozwiązań nierówności, np.\n5\n obliczy lub poda pierwiastki trójmianu kwadratowego x = − oraz x =1\n1 2 2\n zaznaczy na wykresie miejsca zerowe funkcji f określonej wzorem\nf ( x )=2x2 +3x−5: x =− 5 i x =1.\n1 2 2\n rozłoży trójmian kwadratowy na czynniki liniowe, np. 2\n\n\nx+ 5\n\n( x−1 )\n 2\nalbo\n• realizując pierwszy etap rozwiązania zadania popełnia błędy (ale otrzyma dwa różne\npierwiastki) i konsekwentnie do tego zapisze zbiór rozwiązań nierówności, np.\n popełnia błędy rachunkowe przy obliczaniu wyróżnika lub pierwiastków\ntrójmianu kwadratowego i konsekwentnie do popełnionego błędu zapisze zbiór\nrozwiązań nierówności,\n błędnie zapisze równania wynikające ze wzorów Viète’a, np.: x ⋅x = 5\n1 2 2\ni konsekwentnie do popełnionego błędu zapisze zbiór rozwiązań nierówności,\nalbo\n• wyznaczy odcięte punktów wspólnych wykresów funkcji określonych wzorami\ny=2 ( x−1 )( x+3 ) oraz y = x−1: x =− 5 oraz x =1 i na tym zakończy lub zapisze\n1 2 2\nbłędny zbiór rozwiązań nierówności.\nZdający otrzymuje ............................................................................................................ 2 p.\ngdy:\n• poda zbiór rozwiązań nierówności:   −∞,− 5  ∪( 1,+∞) lub x∈   −∞,− 5  ∪( 1,+∞)\n 2  2\n5\nlub (x < − lub x>1),\n2\nalbo\nStrona 8 z 41",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "26",
+        "task_slug": "26",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-26",
+        "page_image_path": "data/assets/matura/pp/2020/task-26/page-014.png",
+        "crop_path": "data/assets/matura/pp/2020/task-26/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-26/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_27",
+      "number": "27",
+      "title": "Zadanie 27. (0–2) ( )( ) Rozwiąż równanie x2 −1 x2 −2x =0. Odpowiedź: ..........",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 62.0,
+      "difficulty_rating": 1415,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający korzysta z własności iloczynu przy rozwiązywaniu równań typu xx1x70 (3.7).",
+      "cke_requirement_code": "3.7",
+      "cke_requirement_codes": [
+        "3.7"
+      ],
+      "cke_area": "I",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 27. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie 3. Równania i nierówności. Zdający korzysta\ninformacji. z własności iloczynu przy rozwiązywaniu równań\ntypu x ( x+1 )( x−7 )=0 (3.7).\nStrona 11 z 41",
+      "arkusz_pdf_page": 15,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "27",
+        "task_slug": "27",
+        "page_number": 15,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-27",
+        "page_image_path": "data/assets/matura/pp/2020/task-27/page-015.png",
+        "crop_path": "data/assets/matura/pp/2020/task-27/crop-015.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-27/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_28",
+      "number": "28",
+      "title": "Zadanie 28. (0–2) Wykaż, że dla każdych dwóch różnych liczb rzeczywistych a i...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 20.0,
+      "difficulty_rating": 1741,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "2. Wyrażenia algebraiczne. Zdający używa wzorów skróconego mnożenia ab2 oraz a2b2 (2.1).",
+      "cke_requirement_code": "2.1",
+      "cke_requirement_codes": [
+        "2.1"
+      ],
+      "cke_area": "V",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 28. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nV. Rozumowanie i argumentacja. 2. Wyrażenia algebraiczne. Zdający używa wzorów\nskróconego mnożenia\n(\na±b\n)2\noraz a2 −b2 (2.1).\nZasady oceniania I i II sposobu rozwiązania\nZdający otrzymuje ............................................................................................................. 1 p.\ngdy\n• zapisze nierówność w postaci ( a−b )2 +b2 >0\nalbo\n• obliczy wyróżnik trójmianu kwadratowego w zależności od zmiennej a lub b,\nwystępującego po jednej stronie nierówności, gdy po drugiej stronie jest 0,\ni stwierdzi, że jest on niedodatni\nStrona 12 z 41",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "28",
+        "task_slug": "28",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-28",
+        "page_image_path": "data/assets/matura/pp/2020/task-28/page-016.png",
+        "crop_path": "data/assets/matura/pp/2020/task-28/crop-016.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-28/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_29",
+      "number": "29",
+      "title": "Zadanie 29. (0–2) 3 Trójkąt ABC jest równoboczny. Punkt E leży na wysokości C...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 16.0,
+      "difficulty_rating": 1788,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający rozpoznaje trójkąty podobne i wykorzystuje (także w kontekstach praktycznych) cechy podobieństwa trójkątów (7.1). SP9. Wielokąty, koła, okręgi. Zdający rozpoznaje i nazywa trójkąty ostrokątne, prostokątne i rozwartokątne, równoboczne i równoramienne (SP9.1).",
+      "cke_requirement_code": "7.1",
+      "cke_requirement_codes": [
+        "7.1",
+        "SP9.1"
+      ],
+      "cke_area": "V",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 29. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nV. Rozumowanie i argumentacja. 7. Planimetria. Zdający rozpoznaje trójkąty podobne\ni wykorzystuje (także w kontekstach praktycznych)\ncechy podobieństwa trójkątów (7.1).\nSP9. Wielokąty, koła, okręgi. Zdający rozpoznaje\ni nazywa trójkąty ostrokątne, prostokątne\ni rozwartokątne, równoboczne i równoramienne\n(SP9.1).\nZasady oceniania\nZdający otrzymuje .............................................................................................................. 1 p.\ngdy\n• wyznaczy długości odcinków BC i CF w zależności od tej samej zmiennej, np.: BC = a\ni CF = 3 3a ⋅ 3 lub BC =2x i CF = 9 x\n8\n8 2\nalbo\n8 3\n• wyznaczy skalę podobieństwa trójkątów BCD i CEF: k =\n9\nalbo\n• wyznaczy długość odcinka CF w zależności od długości odcinków CB i CD oraz\n2\n3CD 3\nzależność między długościami odcinków CD i CB, np.: CF = , CD = CB\n4CB 2\ni na tym poprzestanie lub dalej popełni błędy.\nZdający otrzymuje ............................................................................................................. 2 p.\ngdy zapisze pełne rozumowanie.\nUwaga\nPonieważ podobieństwo zachowuje stosunek długości odcinków, więc jeżeli zdający przyjmuje\nkonkretną wartość długości boku trójkąta i przeprowadzi rozumowanie do końca, ale nie\nodwołuje się do tej własności, to może otrzymać co najwyżej 1 punkt.\nStrona 18 z 41",
+      "arkusz_pdf_page": 17,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "29",
+        "task_slug": "29",
+        "page_number": 17,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-29",
+        "page_image_path": "data/assets/matura/pp/2020/task-29/page-017.png",
+        "crop_path": "data/assets/matura/pp/2020/task-29/crop-017.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-29/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_30",
+      "number": "30",
+      "title": "Zadanie 30. (0–2) Rzucamy dwa razy symetryczną sześcienną kostką do gry, któr...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 53.0,
+      "difficulty_rating": 1479,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "prawdopodobieństwo",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "prawdopodobieństwo"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający oblicza prawdopodobieństwa w prostych sytuacjach, stosując klasyczną definicję prawdopodobieństwa (10.3).",
+      "cke_requirement_code": "10.3",
+      "cke_requirement_codes": [
+        "10.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 30. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. 10. Elementy statystyki opisowej. Teoria\nprawdopodobieństwa i kombinatoryka. Zdający\noblicza prawdopodobieństwa w prostych sytuacjach,\nstosując klasyczną definicję prawdopodobieństwa\n(10.3).\nZasady oceniania\nZdający otrzymuje ............................................................................................................. 1 p.\ngdy\n• zapisze liczbę wszystkich zdarzeń elementarnych Ω =62 =36 lub opisze zbiór\nzdarzeń elementarnych za pomocą tabeli\nalbo\n• wypisze wszystkie zdarzenia elementarne sprzyjające zdarzeniu A:\nA= {( 1,5 ) , ( 2,5 ) , ( 3,5 ) , ( 4,5 ) , ( 5,5 ) , ( 5,6 ) , ( 5,1 ) , ( 5,2 ) , ( 5,3 ) , ( 5,4 ) , ( 6,5 )}\nlub zaznaczy je wszystkie w tabeli lub zaznaczy wszystkie istotne gałęzie na pełnym\ndrzewie składającym się z 36 gałęzi,\nalbo\n• obliczy liczbę zdarzeń elementarnych sprzyjających zdarzeniu A, np.: A =2⋅6−1=11,\nA =5+5+1=11 i nie wskaże przy tym niepoprawnych zdarzeń elementarnych\nsprzyjających zdarzeniu A,\nalbo\n• zapisze prawdopodobieństwa potrzebne do wyznaczenia końcowego wyniku na dwóch\netapach (przy stosowaniu metody drzewa probabilistycznego składającego się\n′\nz czterech gałęzi) oraz wskaże wszystkie istotne gałęzie (dla zdarzenia A lub zdarzenia A )\ni na tym zakończy lub dalej popełni błędy.\nZdający otrzymuje ............................................................................................................ 2 p.\ngdy obliczy prawdopodobieństwo zdarzenia A: P ( A )= A = 11 .\nΩ 36\nStrona 21 z 41",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "30",
+        "task_slug": "30",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-30",
+        "page_image_path": "data/assets/matura/pp/2020/task-30/page-018.png",
+        "crop_path": "data/assets/matura/pp/2020/task-30/crop-018.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-30/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_31",
+      "number": "31",
+      "title": "Zadanie 31. (0–2) 2sinα+3cosα Kąt α jest ostry i spełnia warunek =4. Oblicz t...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 39.0,
+      "difficulty_rating": 1578,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "6. Trygonometria. Zdający stosuje proste zależności między funkcjami trygonometrycznymi: sin sin2cos21, tg , oraz cos sin90cos (6.4).",
+      "cke_requirement_code": "6.4",
+      "cke_requirement_codes": [
+        "6.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 31. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. 6. Trygonometria. Zdający stosuje proste zależności\nmiędzy funkcjami trygonometrycznymi:\nsinα\nsin2α+cos2α=1, tgα= , oraz\ncosα\nsin\n( 90°−α)=cosα\n(6.4).\nStrona 23 z 41",
+      "arkusz_pdf_page": 19,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "31",
+        "task_slug": "31",
+        "page_number": 19,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-31",
+        "page_image_path": "data/assets/matura/pp/2020/task-31/page-019.png",
+        "crop_path": "data/assets/matura/pp/2020/task-31/crop-019.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-31/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_32",
+      "number": "32",
+      "title": "Zadanie 32. (0–4)  5 Dany jest kwadrat ABCD, w którym A= 5,− . Przekątna BD...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 22.0,
+      "difficulty_rating": 1720,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający wyznacza równanie prostej, która jest równoległa lub prostopadła do prostej danej w postaci kierunkowej i przechodzi przez dany punkt (8.3). Zdający oblicza współrzędne punktu przecięcia dwóch prostych (8.4). Zdający wyznacza współrzędne środka odcinka (8.5).",
+      "cke_requirement_code": "8.3",
+      "cke_requirement_codes": [
+        "8.3",
+        "8.4",
+        "8.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": ", w którym postęp jest niewielki, ale konieczny na drodze do pełnego",
+      "solution_short": ", w którym postęp jest niewielki, ale konieczny na drodze do pełnego",
+      "grading_rubric": "Zadanie 32. (0–4)\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. 8. Geometria na płaszczyźnie kartezjańskiej. Zdający\nwyznacza równanie prostej, która jest równoległa lub\nprostopadła do prostej danej w postaci kierunkowej\ni przechodzi przez dany punkt (8.3). Zdający oblicza\nwspółrzędne punktu przecięcia dwóch prostych (8.4).\nZdający wyznacza współrzędne środka odcinka\n(8.5).\nZasady oceniania I, II, III i IV sposobu rozwiązania\nRozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do pełnego\nrozwiązania ........................................................................................................................ 1 p.\nZdający\n• wyznaczy równanie prostej AC: y = −3 x+ 25\n4 12\nalbo\n• obliczy odległość punktu A od prostej BD: 5\nalbo\nStrona 25 z 41",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "32",
+        "task_slug": "32",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-32",
+        "page_image_path": "data/assets/matura/pp/2020/task-32/page-020.png",
+        "crop_path": "data/assets/matura/pp/2020/task-32/crop-020.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-32/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_33",
+      "number": "33",
+      "title": "Zadanie 33. (0–4) ( ) Wszystkie wyrazy ciągu geometrycznego a , określonego d...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 32.0,
+      "difficulty_rating": 1631,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający stosuje wzór na n-ty wyraz i sumę n początkowych wyrazów ciągu geometrycznego (5.4).",
+      "cke_requirement_code": "5.4",
+      "cke_requirement_codes": [
+        "5.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": ", w którym postęp jest niewielki, ale konieczny na drodze do całkowitego",
+      "solution_short": ", w którym postęp jest niewielki, ale konieczny na drodze do całkowitego",
+      "grading_rubric": "Zadanie 33. (0–4)\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. 5. Ciągi. Zdający stosuje wzór na n-ty wyraz i sumę n\npoczątkowych wyrazów ciągu geometrycznego (5.4).\nZasady oceniania I sposobu rozwiązania\nRozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do całkowitego\nrozwiązania zadania ........................................................................................................... 1 p.\nZdający wykorzysta wzór na n-ty wyraz ciągu geometrycznego i zapisze\na =a ⋅qoraz a = a ⋅q2\n2 1 3 1\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie, w którym jest istotny postęp ................................................................... 2 p.\nZdający zapisze równość 6a −5a +a =0w postaci\n1 2 3\n( )\n6a −5a ⋅q+a ⋅q2 = 0 lub a q2 −5q+6 = 0\n1 1 1 1\ni na tym zakończy lub dalej popełni błędy.\nPokonanie zasadniczych trudności zadania .................................................................. 3 p.\nZdający rozwiąże równanie q2 −5q+6=0:q=2 lub q=3.\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie pełne ............................................................................................................. 4 p.\n( )\nZdający zapisze iloraz q ciągu geometrycznego a należący do przedziału 2 2,3 2 :\nn\nq=3.\nZasady oceniania II sposobu rozwiązania\nRozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do całkowitego\nrozwiązania zadania .......................................................................................................... 1 p.\nZdający przy oznaczeniach a =a, a =b, a =c wykorzysta własność ciągu geometrycznego\n1 2 3\ni zapisze równość b2 =ac\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie, w którym jest istotny postęp ................................................................... 2 p.\nZdający zapisze równość b2 = ac i z równości 6a−5b+c=0wyznaczy jedną niewiadomą\nw zależności od dwóch pozostałych, np.:\nc=5b−6a\ni na tym zakończy lub dalej popełni błędy.\nPokonanie zasadniczych trudności zadania ................................................................. 3 p.\nZdający rozwiąże równanie b2 −5ab+6a2 =0z niewiadomą, np. b:\nStrona 30 z 41",
+      "arkusz_pdf_page": 22,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "33",
+        "task_slug": "33",
+        "page_number": 22,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-33",
+        "page_image_path": "data/assets/matura/pp/2020/task-33/page-022.png",
+        "crop_path": "data/assets/matura/pp/2020/task-33/crop-022.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-33/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2020_34",
+      "number": "34",
+      "title": "Zadanie 34. (0–5) Dany jest ostrosłup prawidłowy czworokątny ABCDS, którego k...",
+      "task_type": "open",
+      "max_points": 5,
+      "cke_percent": 21.0,
+      "difficulty_rating": 1730,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ],
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "9. Stereometria. Zdający rozpoznaje w graniastosłupach i ostrosłupach kąt między odcinkami i płaszczyznami (między krawędziami i ścianami, przekątnymi i ścianami), oblicza miary tych kątów (9.2). 6. Trygonometria. Zdający wykorzystuje definicje i wyznacza wartości funkcji sinus, cosinus i tangens kątów o miarach od 0do 180(6.1).",
+      "cke_requirement_code": "9.2",
+      "cke_requirement_codes": [
+        "9.2",
+        "6.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": ", w którym postęp jest niewielki, ale konieczny na drodze do pełnego",
+      "solution_short": ", w którym postęp jest niewielki, ale konieczny na drodze do pełnego",
+      "grading_rubric": "Zadanie 34. (0–5)\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. 9. Stereometria. Zdający rozpoznaje\nw graniastosłupach i ostrosłupach kąt między\nodcinkami i płaszczyznami (między krawędziami\ni ścianami, przekątnymi i ścianami), oblicza miary\ntych kątów (9.2).\n6. Trygonometria. Zdający wykorzystuje definicje\ni wyznacza wartości funkcji sinus, cosinus i tangens\nkątów o miarach od\n0°\ndo\n180°\n(6.1).\nZasady oceniania\nRozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do pełnego\nrozwiązania ......................................................................................................................... 1 p.\nZdający\n• zaznaczy na rysunku kąt α nachylenia ściany bocznej do płaszczyzny podstawy\nalbo\nh\n• zapisze równanie wynikające z definicji tangensa kąta α: = 7\n1\na\n2\nalbo\n• zapisze równanie wynikające z twierdzenia Pitagorasa w trójkącie SOE:\n2\na\nh2 +\n \n=h 2\n2 b\nalbo\n• zapisze równanie wynikające z twierdzenia Pitagorasa w trójkącie SEC:\n2\na\nh 2 +\n \n=62\nb 2\nalbo\n• zapisze równanie wynikające z twierdzenia Pitagorasa w trójkącie SOC:\n2\na 2 \nh2 +\n \n=62\n \n2\n \nStrona 33 z 41",
+      "arkusz_pdf_page": 24,
+      "task_asset": {
+        "source_key": "pp_2020",
+        "level": "PP",
+        "year": 2020,
+        "task_number": "34",
+        "task_slug": "34",
+        "page_number": 24,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2020/task-34",
+        "page_image_path": "data/assets/matura/pp/2020/task-34/page-024.png",
+        "crop_path": "data/assets/matura/pp/2020/task-34/crop-024.png",
+        "manifest_path": "data/assets/matura/pp/2020/task-34/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2020,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
+      }
+    }
+  ]
+}

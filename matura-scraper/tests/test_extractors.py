@@ -1,0 +1,573 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from conftest import FakePage, FakePdf
+
+
+def test_extract_sprawozdanie_prefers_table_rows(monkeypatch: pytest.MonkeyPatch) -> None:
+    from matura_scraper.extractors import sprawozdanie as sprawozdanie_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text="TABELA 5 Poziom wykonania zadania",
+                tables=[
+                    [
+                        ["1", "I", "I.4 stosuje potegi", "71"],
+                        ["12.1", "II", "V.9 odczytuje z wykresu", "65"],
+                    ]
+                ],
+            )
+        ]
+    )
+    monkeypatch.setattr(sprawozdanie_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = sprawozdanie_module.extract_sprawozdanie(Path("sprawozdanie_2025.pdf"))
+
+    assert len(tasks) == 2
+    assert tasks[0].number == "1"
+    assert tasks[0].cke_percent == 71
+    assert tasks[1].number == "12.1"
+    assert tasks[1].cke_area == "II"
+
+
+def test_extract_sprawozdanie_falls_back_to_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    from matura_scraper.extractors import sprawozdanie as sprawozdanie_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                tables=[],
+                text=(
+                    "TABELA 5 Poziom wykonania zadania\n"
+                    "2 | III | I.9 logarytmy | 80\n"
+                    "14.2 | IV | VI.4 ciagi | 51"
+                ),
+            )
+        ]
+    )
+    monkeypatch.setattr(sprawozdanie_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = sprawozdanie_module.extract_sprawozdanie(Path("sprawozdanie_2023.pdf"))
+
+    assert [task.number for task in tasks] == ["2", "14.2"]
+    assert [task.cke_percent for task in tasks] == [80, 51]
+
+
+def test_extract_sprawozdanie_skips_non_task_pages(monkeypatch: pytest.MonkeyPatch) -> None:
+    from matura_scraper.extractors import sprawozdanie as sprawozdanie_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(text="Sprawozdanie za rok 2025\nWstęp\nBez tabeli z zadaniami."),
+            FakePage(
+                text="TABELA 5. POZIOM WYKONANIA ZADAŃ\n1. I.4 opis | 71",
+                tables=[[["1", "I", "I.4 opis", "71"]]],
+            ),
+        ]
+    )
+    monkeypatch.setattr(sprawozdanie_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = sprawozdanie_module.extract_sprawozdanie(Path("sprawozdanie_2025.pdf"))
+
+    assert [task.number for task in tasks] == ["1"]
+
+
+def test_extract_sprawozdanie_ignores_rows_without_codes_or_bad_percent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import sprawozdanie as sprawozdanie_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text="TABELA 5 Poziom wykonania zadania",
+                tables=[
+                    [
+                        ["1", "II", "Rozporządzenie ministra", "87"],
+                        ["19", "", "19 porażeniem dziecięcym", "627"],
+                        ["2", "III", "I.9 logarytmy", "80"],
+                    ]
+                ],
+            )
+        ]
+    )
+    monkeypatch.setattr(sprawozdanie_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = sprawozdanie_module.extract_sprawozdanie(Path("sprawozdanie_2025.pdf"))
+
+    assert [task.number for task in tasks] == ["2"]
+
+
+def test_extract_sprawozdanie_handles_legacy_codes_and_page_continuation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import sprawozdanie as sprawozdanie_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text="Poziom podstawowy\nTABELA 5 Poziom wykonania zadania",
+                tables=[
+                    [
+                        [
+                            "18.",
+                            "II",
+                            "SP9. Wielokąty. Zdający ustala trójkąt (SP9.2).",
+                            "66",
+                        ],
+                        [
+                            "3.",
+                            "III",
+                            "10. Prawdopodobieństwo. Zdający korzysta z twierdzenia (10.R.3)",
+                            "80",
+                        ],
+                        [
+                            "14.",
+                            "II",
+                            "6. Trygonometria. Zdający stosuje proste zależności:",
+                            "72",
+                        ],
+                    ]
+                ],
+            ),
+            FakePage(
+                text="sin2a + cos2a = 1 (6.4).",
+                tables=[
+                    [
+                        ["", "", "sin2a + cos2a = 1 (6.4).", ""],
+                        ["15.", "IV", "7. Planimetria. Zdający stosuje kąty (7.1).", "86"],
+                    ]
+                ],
+            ),
+        ]
+    )
+    monkeypatch.setattr(sprawozdanie_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = sprawozdanie_module.extract_sprawozdanie(
+        Path("sprawozdanie_2017.pdf"),
+        level="PP",
+    )
+
+    codes_by_number = {
+        task.number: [code.code for code in task.cke_requirement_codes] for task in tasks
+    }
+    assert codes_by_number["18"] == ["SP9.2"]
+    assert codes_by_number["3"] == ["R10.3"]
+    assert codes_by_number["14"] == ["6.4"]
+    assert "sin2a + cos2a" in tasks[2].cke_requirement
+
+
+def test_extract_sprawozdanie_filters_pp_and_pr_sections(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import sprawozdanie as sprawozdanie_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(text="Wstęp bez tabeli i bez sekcji."),
+            FakePage(
+                text="Poziom podstawowy\nTABELA 5 Poziom wykonania zadań",
+                tables=[
+                    [
+                        ["1", "I", "I.4 stosuje potegi", "71"],
+                        ["2", "II", "II.1 opisuje zaleznosci", "65"],
+                    ]
+                ],
+            ),
+            FakePage(
+                text="Poziom rozszerzony\nTABELA 10 Poziom wykonania zadań",
+                tables=[
+                    [
+                        ["1", "III", "IX.1 geometria analityczna", "44"],
+                        ["12.1", "IV", "XIII.4 optymalizacja", "38"],
+                    ]
+                ],
+            ),
+        ]
+    )
+    monkeypatch.setattr(sprawozdanie_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    pp_tasks = sprawozdanie_module.extract_sprawozdanie(
+        Path("sprawozdanie_2025.pdf"),
+        level="PP",
+    )
+    pr_tasks = sprawozdanie_module.extract_sprawozdanie(
+        Path("sprawozdanie_2025.pdf"),
+        level="PR",
+    )
+
+    assert [task.number for task in pp_tasks] == ["1", "2"]
+    assert [task.cke_percent for task in pp_tasks] == [71, 65]
+    assert [task.number for task in pr_tasks] == ["1", "12.1"]
+    assert [task.cke_percent for task in pr_tasks] == [44, 38]
+
+
+def test_extract_zasady_returns_answer_map(monkeypatch: pytest.MonkeyPatch) -> None:
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 1. (0-1)\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "B C\n"
+                    "Zadanie 2. (0-1)\n"
+                    "Rozwiązanie\n"
+                    "P, F, P\n"
+                    "Zadanie 12.1. (0-1)\n"
+                    "Rozwiązanie\n"
+                    "x = 3\n"
+                    "Zadanie 14.2. (0-1)\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "A B\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.extract_zasady(Path("zasady_2025.pdf"))
+
+    assert answers["1"] == "B / C"
+    assert answers["2"] == "P, F, P"
+    assert answers["12.1"] == "x = 3"
+    assert answers["14.2"] == "A / B"
+
+
+def test_extract_zasady_returns_empty_answer_for_modern_open_header_noise(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 5. (0-2)\n"
+                    "Wymaganie ogólne\n"
+                    "Wymagania szczegółowe\n"
+                    "Zasady oceniania\n"
+                    "2 pkt - poprawne rozumowanie.\n"
+                    "1 pkt - częściowy tok.\n"
+                    "0 pkt - odpowiedź błędna.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_2025.pdf"))
+
+    assert list(answers) == ["5"]
+    assert answers["5"].task_type == zasady_module.TaskType.OPEN
+    assert answers["5"].answer == ""
+    assert "Zasady oceniania" in answers["5"].grading_rubric
+    assert "2 pkt - poprawne rozumowanie." in answers["5"].grading_rubric
+
+
+def test_extract_zasady_handles_old_pr_table_rows_without_diagram_noise(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 1. (0-1)\n"
+                    "Poprawna\n"
+                    "Wymagania ogólne Wymagania szczegółowe\n"
+                    "odp. (1 p.)\n"
+                    "1. Liczby rzeczywiste. Zdający wykorzystuje pojęcie wartości bezwzględnej D\n"
+                    "Zadanie 2. (0-1)\n"
+                    "II. Wykorzystanie 3. Równania i nierówności. Zdający stosuje A\n"
+                    "Zadanie 28. (0-2)\n"
+                    "Wymagania ogólne Wymagania szczegółowe\n"
+                    "Rozwiązanie\n"
+                    "I sposób\n"
+                    "A B C D\n"
+                    "Zapiszmy zależność między punktami.\n"
+                    "Zadanie 29. (0-2)\n"
+                    "Dany jest kwadrat ABCD. Punkty A B C D oznaczają wierzchołki.\n"
+                    "Wykaż, że pola są równe.\n"
+                    "I sposób rozwiązania\n"
+                    "A B\n"
+                    "Korzystamy z podobieństwa trójkątów.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pr_2015.pdf"))
+
+    assert list(answers) == ["1", "2", "28", "29"]
+    assert answers["1"].answer == "D"
+    assert answers["1"].task_type == zasady_module.TaskType.CLOSED_ABCD
+    assert answers["2"].answer == "A"
+    assert answers["28"].task_type == zasady_module.TaskType.OPEN
+    assert answers["28"].answer.startswith("Zapiszmy zależność")
+    assert "A B C D" in answers["28"].grading_rubric
+    assert answers["29"].task_type == zasady_module.TaskType.OPEN
+    assert answers["29"].answer == ""
+    assert "Dany jest kwadrat ABCD" in answers["29"].grading_rubric
+
+
+def test_extract_zasady_handles_f2015_table_rows_and_footer_noise(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 3. (0-1)\n"
+                    "Wersja Wersja\n"
+                    "1. Liczby rzeczywiste. Zdający wykonuje\n"
+                    "III. Modelowanie I II\n"
+                    "obliczenia procentowe, oblicza podatki, zysk\n"
+                    "matematyczne.\n"
+                    "z lokat (1.9). C A\n"
+                    "Zadanie 4. (0-1)\n"
+                    "Wersja Wersja\n"
+                    "II. Wykorzystanie i interpretowanie reprezentacji.\n"
+                    "P, F, P\n"
+                    "Strona 2 z 27\n"
+                    "Zadanie 20. (0-1)\n"
+                    "8. Geometria na płaszczyźnie kartezjańskiej. Zdający "
+                    "wyznacza współrzędne środka\n"
+                    "Wersja Wersja\n"
+                    "II. Wykorzystanie i interpretowanie reprezentacji.\n"
+                    "D B\n"
+                    "względem początku układu (8.5, 8.7).\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_2015.pdf"))
+
+    assert list(answers) == ["3", "4", "20"]
+    assert answers["3"].answer == "C / A"
+    assert answers["3"].task_type == zasady_module.TaskType.CLOSED_ABCD
+    assert "z lokat (1.9). C A" in answers["3"].grading_rubric
+    assert answers["4"].answer == "P, F, P"
+    assert answers["4"].task_type == zasady_module.TaskType.CLOSED_TF
+    assert answers["4"].grading_rubric.startswith("Zadanie 4. (0-1)")
+    assert "Strona 2 z 27" in answers["4"].grading_rubric
+    assert answers["20"].answer == "D / B"
+    assert answers["20"].task_type == zasady_module.TaskType.CLOSED_ABCD
+    assert answers["20"].grading_rubric.endswith("względem początku układu (8.5, 8.7).")
+
+
+def test_extract_zasady_collects_multiple_version_rows(monkeypatch: pytest.MonkeyPatch) -> None:
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 14.4. (0-2)\n"
+                    "Wymagania egzaminacyjne 2024\n"
+                    "Zasady oceniania\n"
+                    "2 pkt - dwie poprawne odpowiedzi.\n"
+                    "1 pkt - jedna poprawna odpowiedź.\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "A A\n"
+                    "E E\n"
+                    "Zadanie 15. (0-1)\n"
+                    "Zasady oceniania\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "P P\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2024.pdf"))
+
+    assert answers["14.4"].answer == "A / A; E / E"
+    assert answers["14.4"].task_type == zasady_module.TaskType.CLOSED_ABCD
+
+
+def test_extract_zasady_prefers_task_blocks_and_stops_before_appendix(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 1. (0-1)\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - odpowiedź poprawna.\n"
+                    "0 pkt - odpowiedź niepoprawna.\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "B C\n"
+                    "Zadanie 2. (0-2)\n"
+                    "Zasady oceniania\n"
+                    "2 pkt - poprawny wynik.\n"
+                    "Rozwiązanie\n"
+                    "Suma x1 + x2 jest równa 6.\n"
+                )
+            ),
+            FakePage(
+                text=(
+                    "Ocena prac osób ze stwierdzoną dyskalkulią\n"
+                    "Zadanie 99. (0-1)\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "A B\n"
+                )
+            ),
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_2025.pdf"))
+
+    assert list(answers) == ["1", "2"]
+    assert answers["1"].answer == "B / C"
+    assert answers["1"].task_type == zasady_module.TaskType.CLOSED_ABCD
+    assert answers["2"].answer == "Suma x1 + x2 jest równa 6."
+
+
+def test_extract_zasady_preserves_grading_rubric_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 7. (0-2)\n"
+                    "Zasady oceniania\n"
+                    "2 pkt - poprawne obliczenia.\n"
+                    "1 pkt - poprawny tok z drobnym błędem.\n"
+                    "0 pkt - odpowiedź błędna.\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "C D\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_2025.pdf"))
+
+    assert answers["7"].answer == "C / D"
+    assert answers["7"].grading_rubric.startswith("Zadanie 7. (0-2)")
+    assert "Zasady oceniania" in answers["7"].grading_rubric
+    assert "1 pkt - poprawny tok" in answers["7"].grading_rubric
+
+
+def test_extract_arkusz_returns_structured_rows(monkeypatch: pytest.MonkeyPatch) -> None:
+    from matura_scraper.extractors import arkusz as arkusz_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 1. (1 pkt) Oblicz wartość wyrażenia.\n"
+                    "Zadanie 2. (2 pkt) Zbadaj funkcję.\n"
+                    "Zadanie 12.1. (1 pkt) Uzupełnij tabelę."
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = arkusz_module.extract_arkusz(Path("arkusz_2025.pdf"))
+
+    assert [task.number for task in tasks] == ["1", "2", "12.1"]
+    assert [task.max_points for task in tasks] == [1, 2, 1]
+
+
+def test_extract_arkusz_ignores_instruction_numbering(monkeypatch: pytest.MonkeyPatch) -> None:
+    from matura_scraper.extractors import arkusz as arkusz_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "1. Sprawdź arkusz.\n"
+                    "2. Wpisz PESEL.\n"
+                    "Zadanie 1. (0-1)\n"
+                    "Wybierz właściwą odpowiedź.\n"
+                    "A. 1 B. 2 C. 3 D. 4\n"
+                    "5. Zadanie 5. (0-2)\n"
+                    "Wykaż, że...\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = arkusz_module.extract_arkusz(Path("arkusz_2025.pdf"))
+
+    assert [task.number for task in tasks] == ["1", "5"]
+    assert [task.max_points for task in tasks] == [1, 2]
+
+
+def test_extract_arkusz_prefers_subtasks_over_group_header(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import arkusz as arkusz_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 12.\n"
+                    "Wstęp do wiązki.\n"
+                    "12.1. Zadanie 12.1. (0-2)\n"
+                    "Wyznacz wzór.\n"
+                    "Zadanie 12.2. (0-1)\n"
+                    "Wybierz odpowiedź.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = arkusz_module.extract_arkusz(Path("arkusz_2025.pdf"))
+
+    assert [task.number for task in tasks] == ["12.1", "12.2"]
+
+
+def test_extract_arkusz_deduplicates_repeated_headings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from matura_scraper.extractors import arkusz as arkusz_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 5. (0-2) Wykaż własność.\n"
+                    "Zadanie 5. (0-2) Wykaż własność.\n"
+                    "Zadanie 6. (1 pkt) Oblicz wynik.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    tasks = arkusz_module.extract_arkusz(Path("arkusz_2025.pdf"))
+
+    assert [task.number for task in tasks] == ["5", "6"]

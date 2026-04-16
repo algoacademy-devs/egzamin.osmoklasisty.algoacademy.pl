@@ -1,0 +1,753 @@
+{
+  "source": "matura_pr_2019",
+  "year": 2019,
+  "level": "PR",
+  "formula": "F2015",
+  "total_points": 50,
+  "task_count": 15,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pr_2019_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) ( ) ( ) Dla dowolnych liczb x>0, x ≠1, y>0, y ≠1 wartość wyr...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 59.0,
+      "difficulty_rating": 1437,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "1. Liczby rzeczywiste. Zdający stosuje w obliczeniach wzór na logarytm potęgi oraz wzór na zamianę podstawy logarytmu. (R1.2).",
+      "cke_requirement_code": "R1.2",
+      "cke_requirement_codes": [
+        "R1.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "D",
+      "solution_short": "D",
+      "grading_rubric": "Zadanie 1. (0−1)\nPoprawna\nWymagania ogólne Wymagania szczegółowe\nodpowiedź\nII. Wykorzystanie 1. Liczby rzeczywiste. Zdający stosuje\ni interpretowanie w obliczeniach wzór na logarytm potęgi oraz D\nreprezentacji. wzór na zamianę podstawy logarytmu. (R1.2).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-1",
+        "page_image_path": "data/assets/matura/pr/2019/task-1/page-002.png",
+        "crop_path": "data/assets/matura/pr/2019/task-1/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-1/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) Liczba cos2105°−sin2105° jest równa 3 1 1 3 A. − B. − C. D....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 63.0,
+      "difficulty_rating": 1408,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "6. Trygonometria. Zdający stosuje wzory na sinus i cosinus sumy i różnicy kątów, sumę i różnicę sinusów i cosinusów kątów (R6.5).",
+      "cke_requirement_code": "R6.5",
+      "cke_requirement_codes": [
+        "R6.5"
+      ],
+      "cke_area": "II",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 2. (0−1)\nII. Wykorzystanie 6. Trygonometria. Zdający stosuje wzory na\ni interpretowanie sinus i cosinus sumy i różnicy kątów, sumę A\nreprezentacji. i różnicę sinusów i cosinusów kątów (R6.5).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-2",
+        "page_image_path": "data/assets/matura/pr/2019/task-2/page-002.png",
+        "crop_path": "data/assets/matura/pr/2019/task-2/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-2/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–1) Na rysunku przedstawiono fragment wykresu funkcji y = f(x),...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 74.0,
+      "difficulty_rating": 1318,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "4. Funkcje. Zdający na podstawie wykresu funkcji y = f(x) szkicuje wykresy funkcji y = |f(x)|, y = c·f(x), y = f(cx) (R4.1).",
+      "cke_requirement_code": "R4.1",
+      "cke_requirement_codes": [
+        "R4.1"
+      ],
+      "cke_area": "I",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 3. (0−1)\n4. Funkcje. Zdający na podstawie wykresu\nI. Wykorzystanie\nfunkcji y = f(x) szkicuje wykresy funkcji y = |f(x)|, B\ni tworzenie informacji.\ny = c·f(x), y = f(cx) (R4.1).",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-3",
+        "page_image_path": "data/assets/matura/pr/2019/task-3/page-002.png",
+        "crop_path": "data/assets/matura/pr/2019/task-3/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-3/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) Zdarzenia losowe A i B zawarte w Ω są takie, że prawdopodobi...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 71.0,
+      "difficulty_rating": 1344,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "prawdopodobieństwo_zaawansowane",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "prawdopodobieństwo_zaawansowane"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający oblicza prawdopodobieństwo warunkowe (R10.2).",
+      "cke_requirement_code": "R10.2",
+      "cke_requirement_codes": [
+        "R10.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "C",
+      "solution_short": "C",
+      "grading_rubric": "Zadanie 4. (0−1)\n10. Elementy statystyki opisowej. Teoria\nIII. Modelowanie prawdopodobieństwa i kombinatoryka.\nC\nmatematyczne. Zdający oblicza prawdopodobieństwo\nwarunkowe (R10.2).\nZadania otwarte\nUwaga: Akceptowane są wszystkie odpowiedzi merytorycznie poprawne i spełniające warunki\nzadania.",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-4",
+        "page_image_path": "data/assets/matura/pr/2019/task-4/page-002.png",
+        "crop_path": "data/assets/matura/pr/2019/task-4/crop-002.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-4/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–2) Oblicz granicę  9n3 +11n2 n2  lim −  n→∞  7n3 +5n2 +3n+...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 67.0,
+      "difficulty_rating": 1377,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "granice_szeregi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "granice_szeregi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający oblicza granice ciągów, korzystając z granic ciągów typu 1/n, 1/n2 oraz z twierdzeń o działaniach na granicach ciągów (R5.2).",
+      "cke_requirement_code": "R5.2",
+      "cke_requirement_codes": [
+        "R5.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 5. (0−2)\nII. Wykorzystanie 5. Ciągi. Zdający oblicza granice ciągów, korzystając z granic ciągów\ni interpretowanie typu 1/n, 1/n2oraz z twierdzeń o działaniach na granicach ciągów\nreprezentacji. (R5.2).\nSchemat punktowania\nZdający otrzymuje 2 punkty za zakodowanie cyfr: 9, 5, 2 albo 5, 2, 3, albo 2, 3, 8, albo 3, 8, 0,\nalbo 8, 0, 9, albo 0, 9, 5.\nStrona 2 z 52",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-5",
+        "page_image_path": "data/assets/matura/pr/2019/task-5/page-004.png",
+        "crop_path": "data/assets/matura/pr/2019/task-5/crop-004.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-5/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–3) Rozważamy wszystkie liczby naturalne pięciocyfrowe zapisane...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 36.0,
+      "difficulty_rating": 1600,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "10. Elementy statystyki opisowej. Teoria prawdopodobieństwa i kombinatoryka. Zdający wykorzystuje wzory na liczbę permutacji, kombinacji, wariacji i wariacji z powtórzeniami do zliczania obiektów w bardziej złożonych sytuacjach kombinatorycznych (R10.1).",
+      "cke_requirement_code": "R10.1",
+      "cke_requirement_codes": [
+        "R10.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "pełne .............................................................................................................. 3 p.",
+      "solution_short": "pełne .............................................................................................................. 3 p.",
+      "grading_rubric": "Zadanie 6. (0−3)\n10. Elementy statystyki opisowej. Teoria prawdopodobieństwa\ni kombinatoryka. Zdający wykorzystuje wzory na liczbę\nIII. Modelowanie\npermutacji, kombinacji, wariacji i wariacji z powtórzeniami do\nmatematyczne.\nzliczania obiektów w bardziej złożonych sytuacjach\nkombinatorycznych (R10.1).\nSchemat punktowania\nRozwiązanie pełne .............................................................................................................. 3 p.\nZdający zapisze, że suma wszystkich rozważanych liczb jest równa 6666600.\nPokonanie zasadniczych trudności zadania ..................................................................... 2 p.\nZdający\n• zapisze, że należy dodać do siebie 120 liczb, a w tych liczbach na każdej pozycji liczby\n5-cyfrowej każda cyfra ze zbioru {1,3,5,7,9} pojawi się dokładnie 24 razy i na tym\nzakończy lub popełni błędy,\nalbo\n• obliczy dla wszystkich 120 liczb poprawną sumę tych samych pozycji systemu\ndziesiątkowego, tzn. sumę wszystkich jedności lub wszystkich dziesiątek, lub\nwszystkich setek, lub wszystkich tysięcy, lub wszystkich dziesiątek tysięcy i na tym\nzakończy lub popełni błędy,\nStrona 3 z 52",
+      "arkusz_pdf_page": 5,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 5,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-6",
+        "page_image_path": "data/assets/matura/pr/2019/task-6/page-005.png",
+        "crop_path": "data/assets/matura/pr/2019/task-6/crop-005.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-6/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–2) Punkt P =(10,2429) leży na paraboli o równaniu y=2x2 +x+2219...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 47.0,
+      "difficulty_rating": 1521,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "rachunek_różniczkowy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "rachunek_różniczkowy"
+        ]
+      ],
+      "cke_requirement": "11. Rachunek różniczkowy. Zdający korzysta z geometrycznej i fizycznej interpretacji pochodnej (R11.3).",
+      "cke_requirement_code": "R11.3",
+      "cke_requirement_codes": [
+        "R11.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 7. (0–2)\nII. Wykorzystanie\n11. Rachunek różniczkowy. Zdający korzysta z geometrycznej\ni interpretowanie\ni fizycznej interpretacji pochodnej (R11.3).\nreprezentacji.\nSchemat punktowania\nZdający otrzymuje .............................................................................................................. 2 p.\ngdy obliczy współczynnik b: b=2019.\nZdający otrzymuje .............................................................................................................. 1 p.\ngdy obliczy współczynnik kierunkowy stycznej: a=41 lub obliczy wartość pochodnej\nfunkcji f, określonej wzorem f(x)=2x2 +x+2219,dla argumentu 10: f ′ (10)=41.\nUwagi\n1. Jeżeli zdający popełni błąd przy wyznaczaniu pochodnej danej funkcji, ale otrzyma\nwielomian stopnia 1. i poprawnie zinterpretuje współczynnik a jako f ′ (10), to może otrzymać\n1 punkt, o ile konsekwentnie rozwiąże zadanie do końca.\n2. Jeżeli zdający przyjmie, że x =2429 i rozwiąże zadanie konsekwentnie do końca, nie\n0\npopełniając innych błędów, to otrzymuje 1 punkt.\nPrzykładowe rozwiązania\nI sposób\nPrzyjmujemy, że funkcja f jest określona wzorem f(x)=2x2 +x+2219.\nRównanie stycznej do krzywej w punkcie P=(x , f(x )) ma postać:\n0 0\ny− f(x )= f ′ (x )(x−x ).\n0 0 0\nZ danych zadania wynika, że: x =10, f(x )= f(10)=2429.\n0 0\nPochodna funkcji f jest określona wzorem: f ′ (x)=4x+1.\nWartość tej pochodnej dla argumentux =10 jest równa f ′ (x )= f ′ (10)=4⋅10+1=41.\n0 0\nPonieważ f ′ (x )=a, zatem a=41.\n0\nNa podstawie równania stycznej do krzywej w danym punkcie mamy: y−2429=41(x−10),\na stąd po przekształceniach otrzymujemy: y =41x+2019. Zatem b=2019.\nOdpowiedź: Współczynnik b=2019.\nStrona 8 z 52",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-7",
+        "page_image_path": "data/assets/matura/pr/2019/task-7/page-006.png",
+        "crop_path": "data/assets/matura/pr/2019/task-7/crop-006.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-7/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–3) Udowodnij, że dla dowolnych dodatnich liczb rzeczywistych x...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 40.0,
+      "difficulty_rating": 1570,
+      "mega_tag": "Algebra",
+      "sub_tag": "wielomiany_wyrażenia_wymierne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wielomiany_wyrażenia_wymierne"
+        ]
+      ],
+      "cke_requirement": "2. Wyrażenia algebraiczne. Zdający dodaje, odejmuje, mnoży i dzieli wyrażenia wymierne; rozszerza i (w łatwych przykładach) skraca wyrażenia wymierne (R2.6).",
+      "cke_requirement_code": "R2.6",
+      "cke_requirement_codes": [
+        "R2.6"
+      ],
+      "cke_area": "V",
+      "answer_key": "pełne .............................................................................................................. 3 p.",
+      "solution_short": "pełne .............................................................................................................. 3 p.",
+      "grading_rubric": "Zadanie 8. (0–3)\n2. Wyrażenia algebraiczne. Zdający dodaje, odejmuje, mnoży\nV. Rozumowanie\ni dzieli wyrażenia wymierne; rozszerza i (w łatwych przykładach)\ni argumentacja.\nskraca wyrażenia wymierne (R2.6).\nSchemat punktowania\nRozwiązanie pełne .............................................................................................................. 3 p.\nZdający przeprowadzi pełne rozumowanie.\nPokonanie zasadniczych trudności zadania ..................................................................... 2 p.\nZdający\n• zapisze nierówność w postaci równoważnej:\n( x− y )2 +a ( y−x ) >0 lub ( x− y )2 +a ( y−x )>0, lub ( x− y )2 a ( x− y )\nx ( y+a )\nalbo\nx+a y+a\n• zapisze, że wystarczy wykazać prawdziwość nierówności + >2, wykazując\ny+a x+a\ny y+a\nwcześniej prawdziwość nierówności > ,\nx x+a\nalbo\n• zapisze, że f ′ (a)>0 dla każdego a≥0, a ponadto zbada monotoniczność funkcji f\ni stwierdzi, że funkcja f jest rosnąca,\nalbo\nx+a y\n• zapisze, że wykresem funkcji f(a)= − −2 określonej dla a ≠ −y jest hiperbola,\ny+a x\nktórej asymptotą poziomą jest, w układzie współrzędnych aOb, prosta o równaniu\ny\nb= −1, natomiast asymptotą pionową jest prosta o równaniu a=−y oraz zapisze, że\nx\nw przedziale\n0,+∞)\nfunkcja f jest rosnąca.\nRozwiązanie, w którym jest istotny postęp ...................................................................... 1 p.\nZdający\n• zapisze nierówność w postaci równoważnej:\nx2 +ax+ y2 +ay−2xy−2ax\n>0 lub x2 +ax+ y2 +ay−2xy−2ax>0, lub\nx ( y+a )\nx2 −2xy+ y2a ( x− y )\nalbo\n• wykaże, że dla dowolnych liczb 0< x< y i a>0 prawdziwa jest nierówność\ny y+a\n> ,\nx x+a\nStrona 10 z 52",
+      "arkusz_pdf_page": 7,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 7,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-8",
+        "page_image_path": "data/assets/matura/pr/2019/task-8/page-007.png",
+        "crop_path": "data/assets/matura/pr/2019/task-8/crop-007.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-8/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–3) Dany jest trójkąt równoramienny ABC , w którym |AC|=|BC|. Na...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 25.0,
+      "difficulty_rating": 1691,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający rozpoznaje trójkąty podobne i wykorzystuje (także w kontekstach praktycznych) cechy podobieństwa trójkątów (7.3).",
+      "cke_requirement_code": "7.3",
+      "cke_requirement_codes": [
+        "7.3"
+      ],
+      "cke_area": "V",
+      "answer_key": "pełne ................................................................................................................ 3 p.",
+      "solution_short": "pełne ................................................................................................................ 3 p.",
+      "grading_rubric": "Zadanie 9. (0–3)\n7. Planimetria. Zdający rozpoznaje trójkąty podobne\nV. Rozumowanie\ni wykorzystuje (także w kontekstach praktycznych) cechy\ni argumentacja.\npodobieństwa trójkątów. (7.3).\nSchemat punktowania\nRozwiązanie pełne ................................................................................................................ 3 p.\nZdający zapisze pełne, poprawne rozumowanie.\nPokonanie zasadniczych trudności zadania ....................................................................... 2 p.\nZdający\n• zapisze, że trójkąty ASM i NLC lub trójkąty MKC i BTN są przystające, nie uzasadni\ntego przystawania i uzasadni tezę\nalbo\n• zapisze dwie proporcje wynikające z podobieństwa trójkątów pozwalające (wraz z\nrównością AP = BP ) wyznaczyć zależność między długościami odcinków ST i AB,\np a BT a\nnp.: = i =\nx b b−x b\nalbo\n• zapisze dwie proporcje wynikające z twierdzenia Talesa pozwalające (wraz z równością\nAP = BP ) wyznaczyć zależność między długościami odcinków ST i AB, np.:\np a− p a−q q\n= i = ,\nx b−x b−x x\nalbo\n• zapisze długości odcinków AB, AS i BT w zależności od długości odcinków x= AM ,\ny = MC oraz kąta α w postaci : AB =2 ( x+ y )⋅cosα , AS = x⋅cosα ,\nBT = y⋅cosα ,\nalbo\n• narysuje odcinek MZ równoległy do BC oraz odcinek ZN lub odcinek NZ równoległy do\nAC oraz odcinek MZ, zapisze, że trójkąty AMZ i ZBN są równoramienne, ale nie uzasadni,\nże czworokąt MZNC jest równoległobokiem i poprawnie uzasadni tezę\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny na drodze\ndo całkowitego rozwiązania zadania ... …………………………………………………..1 p.\nZdający\n• zapisze, że trójkąty ASM i NLC są przystające lub trójkąty MKC i BTN są przystające\nalbo\n• zapisze, że trójkąty, np. ASM i APC są podobne lub zapisze proporcję wynikającą z tego\npodobieństwa,\nalbo\nAS SP\n• zapisze proporcję wynikającą z twierdzenia Talesa, np.: = ,\nAM MC\nalbo\nStrona 15 z 52",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-9",
+        "page_image_path": "data/assets/matura/pr/2019/task-9/page-008.png",
+        "crop_path": "data/assets/matura/pr/2019/task-9/crop-008.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-9/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–4) Punkt D leży na boku AB trójkąta ABC oraz AC =16, AD =6, CD...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 31.0,
+      "difficulty_rating": 1639,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "7. Planimetria. Zdający znajduje związki miarowe w figurach płaskich z zastosowaniem twierdzenia sinusów i twierdzenia cosinusów (R7.5).",
+      "cke_requirement_code": "R7.5",
+      "cke_requirement_codes": [
+        "R7.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "pełne ........................................................................................................ 4 p.",
+      "solution_short": "pełne ........................................................................................................ 4 p.",
+      "grading_rubric": "Zadanie 10. (0–4)\n7. Planimetria. Zdający znajduje związki miarowe w figurach\nIV. Użycie i tworzenie\npłaskich z zastosowaniem twierdzenia sinusów i twierdzenia\nstrategii.\ncosinusów (R7.5).\nSchemat punktowania\nRozwiązanie pełne ........................................................................................................ 4 p.\nZdający obliczy obwód trójkąta ABC: L =120.\nABC\nPokonanie zasadniczych trudności zadania ............................................................... 3 p.\nZdający zapisze równanie wymierne z jedną niewiadomą a, np.:\na2 =256+a2 +12a+36−2⋅16⋅( a+6 )⋅ 1 lub a2 = 49 , lub 1 = 7 , lub\n( )\n2 1 2 7 a\n7\na2 = ( 8 3 ) 2 +( a−2 )2, lub a2 = ( 192 ) 2 +( a−2 )2, lub 162⋅a+a2⋅6=( a+6 )( 142 +a⋅6 ) , lub\n( )  49 a 14 a 7\n48a2 =49 a2 −49 , lub 49  1−  =48, lub = , lub = , lub\n a2  4 3 4 3 1 14 2\n2⋅ ⋅\n7 7 7\n162 =( a+6 )2 +a2 −2⋅( a+6 )⋅a⋅\n2a2 −142\n, lub ( a+11 )( a−5 )⋅5⋅11=\n(\n24 3+4 3⋅a\n)\n2 .\n2a2\nRozwiązanie, w którym jest istotny postęp ................................................................ 2 p.\nZdający\n1\n• obliczy cosα= oraz zapisze równanie wynikające z twierdzenia cosinusów dla\n2\ntrójkąta ABC: a2 =162 +( a+6 )2 −2⋅16⋅( a+6 )⋅cosα\nalbo\n1\n• obliczy cosω= oraz zapisze równanie wynikające z twierdzenia cosinusów dla\n7\ntrójkąta BCD, np.: 142 =a2 +a2 −2⋅a⋅a⋅cos ( 180°−2ω) lub\na 2 =a 2+14 2−2⋅14a⋅cosω ,\nalbo\n• obliczy sinω= 4 3 oraz sin ( 180°−2ω )=2⋅4 3 ⋅ 1 ,\n7 7 7\nalbo\n1\n• obliczy cosω= oraz zapisze równanie wynikające z definicji cosinusa w trójkącie\n7\nED\nBCD: cosω= ,\na\nStrona 21 z 52",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-10",
+        "page_image_path": "data/assets/matura/pr/2019/task-10/page-010.png",
+        "crop_path": "data/assets/matura/pr/2019/task-10/crop-010.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-10/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–6) Dane są okręgi o równaniach x2 + y2 −12x−8y+43=0 i x2 + y2...",
+      "task_type": "open",
+      "max_points": 6,
+      "cke_percent": 30.0,
+      "difficulty_rating": 1647,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający posługuje się równaniem okręgu (x – a)2 + (y – b)2 = r2 oraz opisuje koła za pomocą nierówności (R8.5).",
+      "cke_requirement_code": "R8.5",
+      "cke_requirement_codes": [
+        "R8.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "z wykorzystaniem odległości środków okręgów stycznych",
+      "solution_short": "z wykorzystaniem odległości środków okręgów stycznych",
+      "grading_rubric": "Zadanie 11. (0–6)\n8. Geometria na płaszczyźnie kartezjańskiej. Zdający posługuje\nIV. Użycie i tworzenie\nsię równaniem okręgu (x – a)2 + (y – b)2 = r2 oraz opisuje koła za\nstrategii.\npomocą nierówności (R8.5).\nSchemat punktowania\nI. Rozwiązanie z wykorzystaniem odległości środków okręgów stycznych\nRozwiązanie składa się z trzech etapów:\nPierwszy etap polega na wyznaczeniu środków i promieni obu podanych okręgów oraz\nustaleniu warunków ogólnych ich położenia względem siebie.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 2 punkty.\nDrugi etap polega na wyznaczeniu równania z jedną niewiadomą, która opisuje warunek\nstyczności zewnętrznej i rozwiązanie tego równania.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 2 punkty.\nTrzeci etap polega na wyznaczeniu równania z jedną niewiadomą, która opisuje warunek\nstyczności wewnętrznej i rozwiązanie tego równania.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 2 punkty.\nUwaga\nEtapy drugi i trzeci oceniane są niezależnie od siebie.\nPodział punktów za pierwszy etap rozwiązania:\nZdający otrzymuje 2 punkty, gdy:\nzapisze współrzędne środków i promienie obu okręgów:\nS = ( 6,4 ) , r = 3 oraz S = ( a,−2 ) , r = 9\n1 1 2 2\noraz\nzapisze warunki styczności obu okręgów w dwóch przypadkach:\nS S = r + r , S S = r − r .\n1 2 1 2 1 2 2 1\nZdający otrzymuje 1 punkt, gdy:\n• zauważy i zapisze, że są dwa przypadki styczności okręgów, tj. styczność zewnętrzną\ni wewnętrzną\nalbo\n• wyznaczy współrzędne środków okręgów i obliczy promienie obu okręgów.\nPodział punktów za drugi etap rozwiązania:\nZdający otrzymuje 2 punkty, gdy zapisze równanie:\n( a−6 )2 +62 =12\n( ) ( )\ni wyznaczy jego rozwiązania: a=6 1+ 3 oraz a=6 1− 3 .\nZdający otrzymuje 1 punkt, gdy zapisze równanie:\n( a−6 )2 +62 =12.\nStrona 34 z 52",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-11",
+        "page_image_path": "data/assets/matura/pr/2019/task-11/page-012.png",
+        "crop_path": "data/assets/matura/pr/2019/task-11/crop-012.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-11/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–6) ( ) Trzywyrazowy ciąg a, b, c o wyrazach dodatnich jest ary...",
+      "task_type": "open",
+      "max_points": 6,
+      "cke_percent": 33.0,
+      "difficulty_rating": 1623,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę n początkowych wyrazów ciągu arytmetycznego (5.3). Zdający stosuje wzór na n-ty wyraz i na sumę n początkowych wyrazów ciągu geometrycznego (5.4).",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3",
+        "5.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "składa się z dwóch etapów:",
+      "solution_short": "składa się z dwóch etapów:",
+      "grading_rubric": "Zadanie 12. (0–6)\n5. Ciągi. Zdający stosuje wzór na n-ty wyraz i na sumę\nIV. Użycie i tworzenie n początkowych wyrazów ciągu arytmetycznego (5.3).\nstrategii. Zdający stosuje wzór na n-ty wyraz i na sumę\nn początkowych wyrazów ciągu geometrycznego (5.4).\nSchemat punktowania\nRozwiązanie składa się z dwóch etapów:\nPierwszy etap polega na wyznaczeniu zależności niezbędnych do obliczenia q.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 4 punkty.\nDrugi etap polega na wyznaczeniu wartości ilorazu ciągu geometrycznego.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 2 punkty.\nUwaga\nZdający może rozpocząć realizację drugiego etapu przed podjęciem działań koniecznych do\nrealizacji pierwszego etapu.\nPodział punktów za pierwszy etap rozwiązania:\nZdający otrzymuje 4 punkty, gdy:\n• zapisze poprawne zależności między wyrazami ciągu:\n1 2\na = c, b= c albo c =3a, b=2a,\n3 3\na 1 r\nalbo = albo =1.\nb 2 a\nalbo\n• zapisze równanie kwadratowe z niewiadomą q:\n3q\n2+8q−3=0.\nZdający otrzymuje 3 punkty, gdy:\n• rozwiąże równanie z niewiadomymi a i c:\n9 1 13\na =− c lub a = c albo c =− a lub c =3a\n1 13 2 3 1 9 2\nalbo\na r\n• zapisze równanie kwadratowe z niewiadomą lub :\nb a\n2 2\na a 9  r  r\n+4 − =0 lub 9 +2 −11=0.\n   \nb b 4 a a\nZdający otrzymuje 2 punkty, gdy zapisze równanie z dwiema niewiadomymi:\n9a+c 2 a+c\n• np.: a i c, =2a2 +2a⋅ +ac\n   \n4 2   2 \nalbo\n4 1\n• np.: a i r, = .\n9a 2 +18ar+9r 2 5a 2 +4ar\nStrona 39 z 52",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-12",
+        "page_image_path": "data/assets/matura/pr/2019/task-12/page-014.png",
+        "crop_path": "data/assets/matura/pr/2019/task-12/crop-014.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-12/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–6) Wielomian określony wzorem W ( x )=2x3+ ( m3+2 ) x2 −11x−2...",
+      "task_type": "open",
+      "max_points": 6,
+      "cke_percent": 44.0,
+      "difficulty_rating": 1542,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "3. Równania i nierówności. Zdający stosuje twierdzenie o reszcie z dzielenia wielomianu przez dwumian x – a (R3.4). Zdający rozwiązuje łatwe nierówności wielomianowe (R3.7).",
+      "cke_requirement_code": "R3.4",
+      "cke_requirement_codes": [
+        "R3.4",
+        "R3.7"
+      ],
+      "cke_area": "IV",
+      "answer_key": "składa się z dwóch etapów:",
+      "solution_short": "składa się z dwóch etapów:",
+      "grading_rubric": "Zadanie 13. (0–6)\n3. Równania i nierówności. Zdający stosuje twierdzenie o reszcie\nIV. Użycie i tworzenie\nz dzielenia wielomianu przez dwumian x – a (R3.4). Zdający\nstrategii.\nrozwiązuje łatwe nierówności wielomianowe (R3.7).\nSchemat punktowania\nRozwiązanie składa się z dwóch etapów:\nPierwszy etap polega na wyznaczeniu wartości parametru m, dla której spełnione są warunki\nokreślone w zadaniu. Za poprawne rozwiązanie tego etapu zdający otrzymuje 4 punkty, przy\nczym otrzymuje:\n4 punkty, gdy uzasadni, że jedyną wartością parametru m jest m=1,\n3 punkty, gdy\n• zapisze oba równania wynikające z treści zadania, np.:\n2⋅23 + ( m3 +2 ) ⋅22 −11⋅2−2 ( 2m+1 )=0,\n2⋅(−1 )3 + ( m3 +2 ) ⋅(−1 )2 −11⋅(−1 )−2 ( 2m+1 )=6\ni rozwiąże przynajmniej jedno z nich\nlub\n• rozwiąże równanie wynikające z tego układu, np.: 4m3 −4m =m3 −4m+3,\n2 punkty, gdy\n• zapisze oba równania wynikające z treści zadania, np.:\n2⋅23 + ( m3 +2 ) ⋅22 −11⋅2−2 ( 2m+1 )=0,\n2⋅(−1 )3 + ( m3 +2 ) ⋅(−1 )2 −11⋅(−1 )−2 ( 2m+1 )=6\nalbo\n• zapisze tylko jedno równanie wynikające z treści zadania i rozwiąże je np.:\n2⋅23 + ( m3 +2 ) ⋅22 −11⋅2−2 ( 2m+1 )=0, skąd m=0, m=−1, m=1,\n1 punkt, gdy zapisze jedno z równań wynikających z treści zadania, np.:\n2⋅23 + ( m3 +2 ) ⋅22 −11⋅2−2 ( 2m+1 )=0, 2⋅(−1 )3 + ( m3 +2 ) ⋅(−1 )2 −11⋅(−1 )−2 ( 2m+1 )=6.\nDrugi etap polega na rozwiązaniu nierówności wielomianowej.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 2 punkty, przy czym\nzdający otrzymuje 2 punkty gdy rozwiąże nierówność: x∈(−∞,−3 ∪ −1 ,2 .\n2\nZdający otrzymuje 1 punkt gdy wyznaczy wszystkie pierwiastki wielomianu\n2x3 +3x2 −11x−6: x =−3, x =−1 , x =2.\n1 2 2 3\nUwagi\n1. Jeżeli zdający po zapisaniu układu równań jedynie zapisze m =1, to otrzymuje 3 punkty za\npierwszy etap rozwiązania, jeśli natomiast opatrzy to odpowiednim komentarzem, np.:\n„jedynym rozwiązaniem układu równań jest m =1”, to otrzymuje 4 punkty.\n2. Jeżeli zdający poprawnie interpretuje treść zadania W\n(\n2\n)=0\ni W\n(−1 )=6,\nale popełnia błędy rachunkowe, zapisując równania wynikające z tych warunków, to za I etap\nmoże otrzymać co najwyżej 3 punkty, o ile popełnione błędy nie ułatwiają rozwiązania układu\ni układ nie jest sprzeczny.\nStrona 43 z 52",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-13",
+        "page_image_path": "data/assets/matura/pr/2019/task-13/page-016.png",
+        "crop_path": "data/assets/matura/pr/2019/task-13/crop-016.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-13/manifest.json"
+      },
+      "pdf_page": 13,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_14",
+      "number": "14",
+      "title": "Zadanie 14. (0–4) ( )  π  π 1 Rozwiąż równanie cosx  sin  x−  +sin ...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 31.0,
+      "difficulty_rating": 1639,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "6. Trygonometria. Zdający stosuje wzory na sinus i cosinus sumy i różnicy kątów, sumę i różnicę sinusów i cosinusów kątów (R6.5).",
+      "cke_requirement_code": "R6.5",
+      "cke_requirement_codes": [
+        "R6.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "pełne ........................................................................................................ 4 p.",
+      "solution_short": "pełne ........................................................................................................ 4 p.",
+      "grading_rubric": "Zadanie 14. (0–4)\nIV. Użycie i tworzenie 6. Trygonometria. Zdający stosuje wzory na sinus i cosinus sumy\nstrategii. i różnicy kątów, sumę i różnicę sinusów i cosinusów kątów (R6.5).\nSchemat punktowania\nRozwiązanie pełne ........................................................................................................ 4 p.\nZdający zapisze rozwiązanie:\nπ π\n• x = kπ lub x = +2kπ, lub x = − +2kπ,\n3 3\nalbo\nπ 2\n• x = + kπ lub x = 2kπ,\n3 3\ngdzie k jest liczbą całkowitą.\nPokonanie zasadniczych trudności zadania ............................................................... 3 p.\nZdający\n• rozwiąże jedno z równań otrzymanej alternatywy:\n1 π π\n sinx=0: x=kπ lub cosx− =0: x = +2kπ lub x = − +2kπ,\n2 3 3\ngdzie k jest liczbą całkowitą,\nalbo\n3x π 2 x\n cos =0: x = + kπ lub sin =0: x = 2kπ,\n2 3 3 2\ngdzie k jest liczbą całkowitą,\nalbo\n• wykorzysta równość sin2x =sinx i zapisze: 2x = x+2kπ lub 2x = π−x+2kπ, gdzie\nk jest liczbą całkowitą.\ni na tym zakończy lub dalej popełni błędy.\nRozwiązanie, w którym jest istotny postęp ................................................................ 2 p.\nZdający\n• przekształci równanie równoważnie do alternatywy dwóch równań, np.:\n1 3x x\nsinx =0 lub cosx− =0, cos =0 lub sin =0\n2 2 2\nalbo\n• zapisze równanie w postaci sin2x =sin xi zapisze jedną z prawdziwych zależności\nmiędzy kątami, których sinusy są równe, np. 2x = x+2kπ lub 2x = π−x+2kπ,\nalbo\n1\n• zapisze jedno z równań sinx =0 lub cosx− =0, lub\n2\n3x x\ncos =0, lub sin =0 i rozwiąże je poprawnie do końca\n2 2\ni na tym zakończy lub dalej popełni błędy.\nStrona 46 z 52",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "14",
+        "task_slug": "14",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-14",
+        "page_image_path": "data/assets/matura/pr/2019/task-14/page-018.png",
+        "crop_path": "data/assets/matura/pr/2019/task-14/crop-018.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-14/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    },
+    {
+      "id": "matura_pr_2019_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–7) Rozważmy wszystkie graniastosłupy prawidłowe trójkątne o ob...",
+      "task_type": "open",
+      "max_points": 7,
+      "cke_percent": 34.0,
+      "difficulty_rating": 1615,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "optymalizacja",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "optymalizacja"
+        ]
+      ],
+      "cke_requirement": "11. Rachunek różniczkowy. Zdający stosuje pochodne do rozwiązywania zagadnień optymalizacyjnych (R11.6).",
+      "cke_requirement_code": "R11.6",
+      "cke_requirement_codes": [
+        "R11.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "składa się z trzech etapów.",
+      "solution_short": "składa się z trzech etapów.",
+      "grading_rubric": "Zadanie 15. (0–7)\nIII. Modelowanie 11. Rachunek różniczkowy. Zdający stosuje pochodne do\nmatematyczne. rozwiązywania zagadnień optymalizacyjnych.\nSchemat punktowania\nRozwiązanie składa się z trzech etapów.\nPierwszy etap składa się z trzech części:\n• oznaczenia krawędzi podstawy i wysokości graniastosłupa, np. odpowiednio przez a\ni h, oraz wyznaczenia wysokości graniastosłupa h w zależności od zmiennej a:\n8\nh= .\na2 3\n• zapisania pola powierzchni całkowitej graniastosłupa jako funkcji jednej zmiennej:\na2 3 8 3 a3 3+16 3\nf(a)= + = .\n2 a 2a\n• wyznaczenia dziedziny funkcji f : (0;+∞).\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 3 punkty.\nUwagi do etapu I\nI. 1. Za drugą część tego etapu zdający może otrzymać punkt w dwóch przypadkach:\n– pierwszą część wykona bezbłędnie\nalbo\n– błędnie wyznaczy h w zależności od a, ale otrzyma wartość h=k⋅a\n−2\n, gdzie k jest liczbą\nniewymierną.\nI. 2. Punkt za część trzecią (wyznaczenie dziedziny funkcji) zdający otrzymuje niezależnie od\nrealizacji dwóch pierwszych części tego etapu, pod warunkiem, że rozważa wyznaczoną przez\nsiebie funkcję jednej zmiennej.\nDrugi etap składa się z trzech części:\n4a3 3−32 3\n• wyznaczenia wzoru pochodnej funkcji f: f ′ (a)= .\n4a2\n• obliczenia miejsca zerowego pochodnej funkcji f : a=2.\n• zbadania znaku pochodnej funkcji f: f ′ (a)>0 dla a∈(2;+∞), f ′ (a)<0 dla\na∈(0;2)i uzasadnienia, że dla a=2 funkcja f osiąga wartość najmniejszą.\nZa poprawne rozwiązanie tego etapu zdający otrzymuje 3 punkty.\nStrona 49 z 52",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pr_2019",
+        "level": "PR",
+        "year": 2019,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pr/2019/task-15",
+        "page_image_path": "data/assets/matura/pr/2019/task-15/page-020.png",
+        "crop_path": "data/assets/matura/pr/2019/task-15/crop-020.png",
+        "manifest_path": "data/assets/matura/pr/2019/task-15/manifest.json"
+      },
+      "pdf_page": 14,
+      "source_year": 2019,
+      "source_level": "PR",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/matematyka/MMA-R1_1P-192.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2019/formula_od_2015/Zasady_oceniania/MMA-R1_1P-192_model.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2019/sprawozdanie/Sprawozdanie%202019%20-%20Matematyka.pdf"
+      }
+    }
+  ]
+}

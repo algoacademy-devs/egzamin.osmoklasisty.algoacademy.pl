@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans:
+    "Aptos",
+    "Inter Variable",
+    "Inter",
+    "Segoe UI",
+    "Helvetica Neue",
+    sans-serif;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}

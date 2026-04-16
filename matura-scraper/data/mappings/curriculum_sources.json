@@ -1,0 +1,72 @@
+[
+  {
+    "source_key": "f2023_pp_2025plus",
+    "formula": "F2023",
+    "level": "PP",
+    "applies_to_years": [2025],
+    "title": "Informator o egzaminie maturalnym z matematyki od roku szkolnego 2024/2025 - poziom podstawowy",
+    "pdf_url": "https://bip.cke.gov.pl/attachments/download/10085",
+    "filename": "informator_f2023_pp_2025plus.pdf",
+    "source_kind": "informator"
+  },
+  {
+    "source_key": "f2023_pr_2025plus",
+    "formula": "F2023",
+    "level": "PR",
+    "applies_to_years": [2025],
+    "title": "Informator o egzaminie maturalnym z matematyki od roku szkolnego 2024/2025 - poziom rozszerzony",
+    "pdf_url": "https://bip.cke.gov.pl/attachments/download/10088",
+    "filename": "informator_f2023_pr_2025plus.pdf",
+    "source_kind": "informator"
+  },
+  {
+    "source_key": "f2023_pp_2023_2024",
+    "formula": "F2023",
+    "level": "PP",
+    "applies_to_years": [2023, 2024],
+    "title": "Informator o egzaminie maturalnym z matematyki od roku szkolnego 2023/2024 - poziom podstawowy",
+    "pdf_url": "https://bip.cke.gov.pl/attachments/download/8357",
+    "filename": "informator_f2023_pp_2023_2024.pdf",
+    "source_kind": "informator"
+  },
+  {
+    "source_key": "f2023_pr_2023_2024",
+    "formula": "F2023",
+    "level": "PR",
+    "applies_to_years": [2023, 2024],
+    "title": "Informator o egzaminie maturalnym z matematyki od roku szkolnego 2023/2024 - poziom rozszerzony",
+    "pdf_url": "https://bip.cke.gov.pl/attachments/download/8361",
+    "filename": "informator_f2023_pr_2023_2024.pdf",
+    "source_kind": "informator"
+  },
+  {
+    "source_key": "f2023_pp_2023_2024_aneks",
+    "formula": "F2023",
+    "level": "PP",
+    "applies_to_years": [2023, 2024],
+    "title": "Aneks do informatora o egzaminie maturalnym z matematyki od roku szkolnego 2023/2024 - poziom podstawowy",
+    "pdf_url": "https://bip.cke.gov.pl/attachments/download/9475",
+    "filename": "aneksy_f2023_pp_2023_2024.pdf",
+    "source_kind": "aneks"
+  },
+  {
+    "source_key": "f2023_pr_2023_2024_aneks",
+    "formula": "F2023",
+    "level": "PR",
+    "applies_to_years": [2023, 2024],
+    "title": "Aneks do informatora o egzaminie maturalnym z matematyki od roku szkolnego 2023/2024 - poziom rozszerzony",
+    "pdf_url": "https://bip.cke.gov.pl/attachments/download/9476",
+    "filename": "aneksy_f2023_pr_2023_2024.pdf",
+    "source_kind": "aneks"
+  },
+  {
+    "source_key": "f2015_math_informator",
+    "formula": "F2015",
+    "level": "PP",
+    "applies_to_years": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022],
+    "title": "Informator o egzaminie maturalnym z matematyki dla formuły 2015",
+    "pdf_url": "https://bip.cke.gov.pl/attachments/download/8337",
+    "filename": "informator_f2015_math.pdf",
+    "source_kind": "informator"
+  }
+]

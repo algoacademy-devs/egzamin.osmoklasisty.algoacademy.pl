@@ -1,0 +1,1732 @@
+{
+  "source": "matura_pp_2022",
+  "year": 2022,
+  "level": "PP",
+  "formula": "F2015",
+  "total_points": 45,
+  "task_count": 35,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pp_2022_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) 2 Liczba (2√8−3√2) jest równa A. 2 B. 1 C. 26 D. 14",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 66.0,
+      "difficulty_rating": 1385,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.3) posługuje się w obliczeniach pierwiastkami dowolnego stopnia i stosuje prawa działań na pierwiastkach.",
+      "cke_requirement_code": "1.3",
+      "cke_requirement_codes": [
+        "1.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B",
+      "solution_short": "A / B",
+      "grading_rubric": "Zadanie 1. (0–1)\nWymagania egzaminacyjne 20221\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 1.3) posługuje się w obliczeniach\npierwiastkami dowolnego stopnia i stosuje\nprawa działań na pierwiastkach.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nA B",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-1",
+        "page_image_path": "data/assets/matura/pp/2022/task-1/page-002.png",
+        "crop_path": "data/assets/matura/pp/2022/task-1/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-1/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) Dodatnie liczby 𝑥 i 𝑦 spełniają warunek 2𝑥 = 3𝑦. Wynika stąd...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 71.0,
+      "difficulty_rating": 1344,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: G1.6) oblicza wartości liczbowe wyrażeń algebraicznych.",
+      "cke_requirement_code": "G1.6",
+      "cke_requirement_codes": [
+        "G1.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / D",
+      "solution_short": "B / D",
+      "grading_rubric": "Zadanie 2. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G1.6) oblicza wartości liczbowe wyrażeń\nalgebraicznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB D\n1\nZałącznik nr 2 do rozporządzenia Ministra Edukacji Narodowej z dnia 20 marca 2020 r. w sprawie szczególnych\nrozwiązań w okresie czasowego ograniczenia funkcjonowania jednostek systemu oświaty w związku\nz zapobieganiem, przeciwdziałaniem i zwalczaniem COVID-19 (Dz.U. poz. 493, z późn. zm.).\nStrona 2 z 34",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-2",
+        "page_image_path": "data/assets/matura/pp/2022/task-2/page-002.png",
+        "crop_path": "data/assets/matura/pp/2022/task-2/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-2/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–1) Liczba 4log 2+2log 8 jest równa 4 4 A. 6 log 10 B. 16 C. 5 D...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.6) wykorzystuje definicję logarytmu i stosuje w obliczeniach wzory na logarytm iloczynu […] i logarytm potęgi o wykładniku naturalnym.",
+      "cke_requirement_code": "1.6",
+      "cke_requirement_codes": [
+        "1.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 3. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 1.6) wykorzystuje definicję logarytmu\ni stosuje w obliczeniach wzory na logarytm\niloczynu […] i logarytm potęgi o wykładniku\nnaturalnym.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nC D",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-3",
+        "page_image_path": "data/assets/matura/pp/2022/task-3/page-002.png",
+        "crop_path": "data/assets/matura/pp/2022/task-3/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-3/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) Cena działki po kolejnych dwóch obniżkach, za każdym razem o...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 60.0,
+      "difficulty_rating": 1430,
+      "mega_tag": "Algebra",
+      "sub_tag": "liczby_rzeczywiste",
+      "tag_refs": [
+        [
+          "Algebra",
+          "liczby_rzeczywiste"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.8) wykonuje obliczenia procentowe.",
+      "cke_requirement_code": "1.8",
+      "cke_requirement_codes": [
+        "1.8"
+      ],
+      "cke_area": "III",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 4. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n1.8) wykonuje obliczenia procentowe.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB C\nStrona 3 z 34",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-4",
+        "page_image_path": "data/assets/matura/pp/2022/task-4/page-002.png",
+        "crop_path": "data/assets/matura/pp/2022/task-4/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-4/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–1) 1 2+ Liczba 3 4 jest równa A. 32 ⋅ 4 √3 B. 4 √33 C. 32 + 4 √...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 66.0,
+      "difficulty_rating": 1385,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.4) oblicza potęgi o wykładnikach wymiernych i stosuje prawa działań na potęgach o wykładnikach wymiernych.",
+      "cke_requirement_code": "1.4",
+      "cke_requirement_codes": [
+        "1.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / A",
+      "solution_short": "A / A",
+      "grading_rubric": "Zadanie 5. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 1.4) oblicza potęgi o wykładnikach\nwymiernych i stosuje prawa działań na\npotęgach o wykładnikach wymiernych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nA A",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-5",
+        "page_image_path": "data/assets/matura/pp/2022/task-5/page-002.png",
+        "crop_path": "data/assets/matura/pp/2022/task-5/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-5/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–1) 11𝑥 −11𝑦 = 1 Rozwiązaniem układu równań { jest para liczb: 𝑥...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 64.0,
+      "difficulty_rating": 1400,
+      "mega_tag": "Algebra",
+      "sub_tag": "układy_równań",
+      "tag_refs": [
+        [
+          "Algebra",
+          "układy_równań"
+        ]
+      ],
+      "cke_requirement": "Zdający: G7.6) rozwiązuje układy równań stopnia pierwszego z dwiema niewiadomymi.",
+      "cke_requirement_code": "G7.6",
+      "cke_requirement_codes": [
+        "G7.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 6. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G7.6) rozwiązuje układy równań stopnia\npierwszego z dwiema niewiadomymi.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB C",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-6",
+        "page_image_path": "data/assets/matura/pp/2022/task-6/page-004.png",
+        "crop_path": "data/assets/matura/pp/2022/task-6/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-6/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–1) 2 𝑥 𝑥 Zbiorem wszystkich rozwiązań nierówności − > jest prze...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.3) rozwiązuje nierówności pierwszego stopnia z jedną niewiadomą.",
+      "cke_requirement_code": "3.3",
+      "cke_requirement_codes": [
+        "3.3"
+      ],
+      "cke_area": "I",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 7. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\n3.3) rozwiązuje nierówności pierwszego\nstopnia z jedną niewiadomą.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nC B\nStrona 4 z 34",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-7",
+        "page_image_path": "data/assets/matura/pp/2022/task-7/page-004.png",
+        "crop_path": "data/assets/matura/pp/2022/task-7/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-7/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–1) Iloczyn wszystkich rozwiązań równania 2𝑥(𝑥2 −9)(𝑥+1) = 0 jes...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.6) korzysta z własności iloczynu przy rozwiązywaniu równań […].",
+      "cke_requirement_code": "3.6",
+      "cke_requirement_codes": [
+        "3.6"
+      ],
+      "cke_area": "I",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 8. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\n3.6) korzysta z własności iloczynu przy\nrozwiązywaniu równań […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nC D",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-8",
+        "page_image_path": "data/assets/matura/pp/2022/task-8/page-004.png",
+        "crop_path": "data/assets/matura/pp/2022/task-8/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-8/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–1) Na rysunku przedstawiono wykres funkcji 𝑓. 𝑦 6 5 4 3 2 1 −9...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 62.0,
+      "difficulty_rating": 1415,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: G8.3) odczytuje z wykresu funkcji: wartość funkcji dla danego argumentu […].",
+      "cke_requirement_code": "G8.3",
+      "cke_requirement_codes": [
+        "G8.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 9. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G8.3) odczytuje z wykresu funkcji: wartość\nfunkcji dla danego argumentu […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB C",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-9",
+        "page_image_path": "data/assets/matura/pp/2022/task-9/page-004.png",
+        "crop_path": "data/assets/matura/pp/2022/task-9/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-9/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–1) Na rysunku 1. przedstawiono wykres funkcji 𝑓 określonej na...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 45.0,
+      "difficulty_rating": 1535,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.4) na podstawie wykresu funkcji 𝑦=𝑓(𝑥) szkicuje wykresy funkcji 𝑦=𝑓(𝑥+𝑎), 𝑦=𝑓(𝑥)+𝑎 […].",
+      "cke_requirement_code": "4.4",
+      "cke_requirement_codes": [
+        "4.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / C",
+      "solution_short": "D / C",
+      "grading_rubric": "Zadanie 10. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 4.4) na podstawie wykresu funkcji\n𝑦 = 𝑓(𝑥) szkicuje wykresy funkcji\n𝑦 = 𝑓(𝑥+𝑎), 𝑦 = 𝑓(𝑥)+𝑎 […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nD C\nStrona 5 z 34",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-10",
+        "page_image_path": "data/assets/matura/pp/2022/task-10/page-006.png",
+        "crop_path": "data/assets/matura/pp/2022/task-10/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-10/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–1) 1 Miejscem zerowym funkcji liniowej 𝑓 określonej wzorem 𝑓(𝑥...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.2) oblicza ze wzoru wartość funkcji dla danego argumentu. Posługuje się poznanymi metodami rozwiązywania równań do obliczenia, dla jakiego argumentu funkcja przyjmuje daną wartość.",
+      "cke_requirement_code": "4.2",
+      "cke_requirement_codes": [
+        "4.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / C",
+      "solution_short": "D / C",
+      "grading_rubric": "Zadanie 11. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 4.2) oblicza ze wzoru wartość funkcji dla\ndanego argumentu. Posługuje się\npoznanymi metodami rozwiązywania\nrównań do obliczenia, dla jakiego\nargumentu funkcja przyjmuje daną\nwartość.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nD C",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-11",
+        "page_image_path": "data/assets/matura/pp/2022/task-11/page-008.png",
+        "crop_path": "data/assets/matura/pp/2022/task-11/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-11/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–1) Wykresem funkcji kwadratowej 𝑓(𝑥) = 3𝑥2 +𝑏𝑥+𝑐 jest parabola...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 73.0,
+      "difficulty_rating": 1327,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.10) interpretuje współczynniki występujące we wzorze funkcji kwadratowej w postaci kanonicznej, w postaci ogólnej i w postaci iloczynowej (o ile istnieje).",
+      "cke_requirement_code": "4.10",
+      "cke_requirement_codes": [
+        "4.10"
+      ],
+      "cke_area": "I",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 12. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\n4.10) interpretuje współczynniki\nwystępujące we wzorze funkcji\nkwadratowej w postaci kanonicznej,\nw postaci ogólnej i w postaci iloczynowej\n(o ile istnieje).\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB A\nStrona 6 z 34",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-12",
+        "page_image_path": "data/assets/matura/pp/2022/task-12/page-008.png",
+        "crop_path": "data/assets/matura/pp/2022/task-12/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-12/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–1) 2𝑛2−30𝑛 Ciąg (𝑎 ) jest określony wzorem 𝑎 = dla każdej licz...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 82.0,
+      "difficulty_rating": 1237,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: 5.1) wyznacza wyrazy ciągu określonego wzorem ogólnym.",
+      "cke_requirement_code": "5.1",
+      "cke_requirement_codes": [
+        "5.1"
+      ],
+      "cke_area": "I",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 13. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\n5.1) wyznacza wyrazy ciągu określonego\nwzorem ogólnym.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nD B",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-13",
+        "page_image_path": "data/assets/matura/pp/2022/task-13/page-008.png",
+        "crop_path": "data/assets/matura/pp/2022/task-13/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-13/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_14",
+      "number": "14",
+      "title": "Zadanie 14. (0–1) W ciągu arytmetycznym (𝑎 ), określonym dla każdej liczby na...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: 5.3) stosuje wzór na 𝑛-ty wyraz […] ciągu arytmetycznego.",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 14. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n5.3) stosuje wzór na 𝑛–ty wyraz […] ciągu\narytmetycznego.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nA D",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "14",
+        "task_slug": "14",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-14",
+        "page_image_path": "data/assets/matura/pp/2022/task-14/page-008.png",
+        "crop_path": "data/assets/matura/pp/2022/task-14/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-14/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–1) Wszystkie wyrazy nieskończonego ciągu geometrycznego (𝑎 ),...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 43.0,
+      "difficulty_rating": 1549,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: 5.4) stosuje wzór na 𝑛-ty wyraz […] ciągu geometrycznego.",
+      "cke_requirement_code": "5.4",
+      "cke_requirement_codes": [
+        "5.4"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / A",
+      "solution_short": "A / A",
+      "grading_rubric": "Zadanie 15. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n5.4) stosuje wzór na 𝑛-ty wyraz […] ciągu\ngeometrycznego.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nA A\nStrona 7 z 34",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-15",
+        "page_image_path": "data/assets/matura/pp/2022/task-15/page-008.png",
+        "crop_path": "data/assets/matura/pp/2022/task-15/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-15/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_16",
+      "number": "16",
+      "title": "Zadanie 16. (0–1) Liczba cos12°⋅sin78°+sin12°⋅cos78° jest równa 1 √2 √3 A. B....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 69.0,
+      "difficulty_rating": 1361,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 6.3) stosuje proste zależności między funkcjami trygonometrycznymi: sin2𝛼+cos2𝛼 =1 […] oraz sin(90°−𝛼)=cos𝛼.",
+      "cke_requirement_code": "6.3",
+      "cke_requirement_codes": [
+        "6.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 16. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 6.3) stosuje proste zależności między\nfunkcjami trygonometrycznymi:\nsin2𝛼 +cos2𝛼 = 1 […] oraz\nsin(90°−𝛼) = cos𝛼.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nD A",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "16",
+        "task_slug": "16",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-16",
+        "page_image_path": "data/assets/matura/pp/2022/task-16/page-008.png",
+        "crop_path": "data/assets/matura/pp/2022/task-16/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-16/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_17",
+      "number": "17",
+      "title": "Zadanie 17. (0–1) Punkty 𝐴, 𝐵, 𝐶 leżą na okręgu o środku 𝑆. Punkt 𝐷 jest punk...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 70.0,
+      "difficulty_rating": 1353,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 7.1) stosuje zależności między kątem środkowym i kątem wpisanym.",
+      "cke_requirement_code": "7.1",
+      "cke_requirement_codes": [
+        "7.1"
+      ],
+      "cke_area": "IV",
+      "answer_key": "B / D",
+      "solution_short": "B / D",
+      "grading_rubric": "Zadanie 17. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n7.1) stosuje zależności między kątem\nśrodkowym i kątem wpisanym.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB D\nStrona 8 z 34",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "17",
+        "task_slug": "17",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-17",
+        "page_image_path": "data/assets/matura/pp/2022/task-17/page-010.png",
+        "crop_path": "data/assets/matura/pp/2022/task-17/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-17/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_18",
+      "number": "18",
+      "title": "Zadanie 18. (0–1) Punkty 𝐴, 𝐵, 𝑃 leżą na okręgu o środku 𝑆 i promieniu 6. Czw...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 69.0,
+      "difficulty_rating": 1361,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G10.6) oblicza pole koła, wycinka kołowego.",
+      "cke_requirement_code": "G10.6",
+      "cke_requirement_codes": [
+        "G10.6"
+      ],
+      "cke_area": "IV",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 18. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\nG10.6) oblicza pole koła, wycinka kołowego.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nD A",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "18",
+        "task_slug": "18",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-18",
+        "page_image_path": "data/assets/matura/pp/2022/task-18/page-010.png",
+        "crop_path": "data/assets/matura/pp/2022/task-18/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-18/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_19",
+      "number": "19",
+      "title": "Zadanie 19. (0–1) Wysokość trójkąta równobocznego jest równa 6√3. Pole tego t...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 85.0,
+      "difficulty_rating": 1199,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G10.9) oblicza pola i obwody trójkątów […].",
+      "cke_requirement_code": "G10.9",
+      "cke_requirement_codes": [
+        "G10.9"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 19. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G10.9) oblicza pola i obwody trójkątów […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nD B",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "19",
+        "task_slug": "19",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-19",
+        "page_image_path": "data/assets/matura/pp/2022/task-19/page-012.png",
+        "crop_path": "data/assets/matura/pp/2022/task-19/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-19/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_20",
+      "number": "20",
+      "title": "Zadanie 20. (0–1) Boki równoległoboku mają długości 6 i 10, a kąt rozwarty mi...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 74.0,
+      "difficulty_rating": 1318,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 7.4) korzysta […] ze wzoru na pole trójkąta ostrokątnego o danych dwóch bokach i kącie między nimi.",
+      "cke_requirement_code": "7.4",
+      "cke_requirement_codes": [
+        "7.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 20. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n7.4) korzysta […] ze wzoru na pole trójkąta\nostrokątnego o danych dwóch bokach\ni kącie między nimi.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nA D\nStrona 9 z 34",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "20",
+        "task_slug": "20",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-20",
+        "page_image_path": "data/assets/matura/pp/2022/task-20/page-012.png",
+        "crop_path": "data/assets/matura/pp/2022/task-20/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-20/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_21",
+      "number": "21",
+      "title": "Zadanie 21. (0–1) Punkty 𝐴 = (−2,6) oraz 𝐵 = (3,𝑏) leżą na prostej, która prz...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: 8.1) wyznacza równanie prostej przechodzącej przez dwa dane punkty […].",
+      "cke_requirement_code": "8.1",
+      "cke_requirement_codes": [
+        "8.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 21. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 8.1) wyznacza równanie prostej\nprzechodzącej przez dwa dane punkty […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB C",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "21",
+        "task_slug": "21",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-21",
+        "page_image_path": "data/assets/matura/pp/2022/task-21/page-012.png",
+        "crop_path": "data/assets/matura/pp/2022/task-21/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-21/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_22",
+      "number": "22",
+      "title": "Zadanie 22. (0–1) Dane są cztery proste 𝑘, 𝑙, 𝑚, 𝑛 o równaniach: 2 𝑘: 𝑦 = −𝑥...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 78.0,
+      "difficulty_rating": 1280,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: 8.2) bada […] prostopadłość prostych na podstawie ich równań kierunkowych.",
+      "cke_requirement_code": "8.2",
+      "cke_requirement_codes": [
+        "8.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / C",
+      "solution_short": "C / C",
+      "grading_rubric": "Zadanie 22. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 8.2) bada […] prostopadłość prostych na\npodstawie ich równań kierunkowych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nC C",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "22",
+        "task_slug": "22",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-22",
+        "page_image_path": "data/assets/matura/pp/2022/task-22/page-012.png",
+        "crop_path": "data/assets/matura/pp/2022/task-22/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-22/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_23",
+      "number": "23",
+      "title": "Zadanie 23. (0–1) Punkty 𝐾 = (4,−10) i 𝐿 = (𝑏,2) są końcami odcinka 𝐾𝐿. Pierw...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: 8.5) wyznacza współrzędne środka odcinka.",
+      "cke_requirement_code": "8.5",
+      "cke_requirement_codes": [
+        "8.5"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B",
+      "solution_short": "A / B",
+      "grading_rubric": "Zadanie 23. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 8.5) wyznacza współrzędne środka\nodcinka.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nA B\nStrona 10 z 34",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "23",
+        "task_slug": "23",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-23",
+        "page_image_path": "data/assets/matura/pp/2022/task-23/page-012.png",
+        "crop_path": "data/assets/matura/pp/2022/task-23/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-23/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_24",
+      "number": "24",
+      "title": "Zadanie 24. (0–1) Punkty 𝐴 = (−4,4) i 𝐵 = (4,0) są sąsiednimi wierzchołkami k...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 49.0,
+      "difficulty_rating": 1507,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: 8.6) oblicza odległość dwóch punktów.",
+      "cke_requirement_code": "8.6",
+      "cke_requirement_codes": [
+        "8.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 24. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 8.6) oblicza odległość dwóch punktów.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nA D",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "24",
+        "task_slug": "24",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-24",
+        "page_image_path": "data/assets/matura/pp/2022/task-24/page-014.png",
+        "crop_path": "data/assets/matura/pp/2022/task-24/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-24/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_25",
+      "number": "25",
+      "title": "Zadanie 25. (0–1) Podstawą graniastosłupa prostego jest romb o przekątnych dł...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 73.0,
+      "difficulty_rating": 1327,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G11.2) oblicza […] objętość graniastosłupa prostego […].",
+      "cke_requirement_code": "G11.2",
+      "cke_requirement_codes": [
+        "G11.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 25. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G11.2) oblicza […] objętość graniastosłupa\nprostego […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB A",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "25",
+        "task_slug": "25",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-25",
+        "page_image_path": "data/assets/matura/pp/2022/task-25/page-014.png",
+        "crop_path": "data/assets/matura/pp/2022/task-25/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-25/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_26",
+      "number": "26",
+      "title": "Zadanie 26. (0–1) Dany jest sześcian 𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻 o krawędzi długości 𝑎. 𝐻 𝐺 Punk...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 44.0,
+      "difficulty_rating": 1542,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G11.2) oblicza pole powierzchni […] ostrosłupa.",
+      "cke_requirement_code": "G11.2",
+      "cke_requirement_codes": [
+        "G11.2"
+      ],
+      "cke_area": "I",
+      "answer_key": "D / C",
+      "solution_short": "D / C",
+      "grading_rubric": "Zadanie 26. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\nG11.2) oblicza pole powierzchni […]\nostrosłupa.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nD C\nStrona 11 z 34",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "26",
+        "task_slug": "26",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-26",
+        "page_image_path": "data/assets/matura/pp/2022/task-26/page-014.png",
+        "crop_path": "data/assets/matura/pp/2022/task-26/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-26/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_27",
+      "number": "27",
+      "title": "Zadanie 27. (0–1) Wszystkich różnych liczb naturalnych czterocyfrowych niepar...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 49.0,
+      "difficulty_rating": 1507,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: 10.1) zlicza obiekty w prostych sytuacjach kombinatorycznych, niewymagających użycia wzorów kombinatorycznych, stosuje regułę mnożenia i regułę dodawania.",
+      "cke_requirement_code": "10.1",
+      "cke_requirement_codes": [
+        "10.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 27. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n10.1) zlicza obiekty w prostych sytuacjach\nkombinatorycznych, niewymagających\nużycia wzorów kombinatorycznych, stosuje\nregułę mnożenia i regułę dodawania.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nB A",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "27",
+        "task_slug": "27",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-27",
+        "page_image_path": "data/assets/matura/pp/2022/task-27/page-014.png",
+        "crop_path": "data/assets/matura/pp/2022/task-27/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-27/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_28",
+      "number": "28",
+      "title": "Zadanie 28. (0–1) Średnia arytmetyczna zestawu sześciu liczb: 2𝑥, 4, 6, 8, 11...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 85.0,
+      "difficulty_rating": 1199,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: G9.3) wyznacza średnią arytmetyczną i medianę zestawu danych.",
+      "cke_requirement_code": "G9.3",
+      "cke_requirement_codes": [
+        "G9.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 28. (0–1)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\nG9.3) wyznacza średnią arytmetyczną\ni medianę zestawu danych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie – wersja A Rozwiązanie – wersja B\nC B\nStrona 12 z 34",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "28",
+        "task_slug": "28",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-28",
+        "page_image_path": "data/assets/matura/pp/2022/task-28/page-014.png",
+        "crop_path": "data/assets/matura/pp/2022/task-28/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-28/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_29",
+      "number": "29",
+      "title": "Zadanie 29. (0–2) Rozwiąż nierówność: 3𝑥2 −2𝑥 −9 ≥ 7 Strona 16 z 25 EMAP-P0_100",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.5) rozwiązuje nierówności kwadratowe z jedną niewiadomą.",
+      "cke_requirement_code": "3.5",
+      "cke_requirement_codes": [
+        "3.5"
+      ],
+      "cke_area": "II",
+      "answer_key": "nierówności kwadratowej składa się z dwóch etapów.",
+      "solution_short": "nierówności kwadratowej składa się z dwóch etapów.",
+      "grading_rubric": "Zadanie 29. (0–2)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 3.5) rozwiązuje nierówności kwadratowe\nz jedną niewiadomą.\nZasady oceniania\nRozwiązanie nierówności kwadratowej składa się z dwóch etapów.\nPierwszy etap to wyznaczenie pierwiastków trójmianu kwadratowego 3𝑥2 −2𝑥 −16.\nDrugi etap to zapisanie zbioru rozwiązań nierówności kwadratowej 3𝑥2 −2𝑥 −16 ≥ 0.\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy poprawnie zrealizuje pierwszy etap rozwiązania, tj. obliczy/poda pierwiastki trójmianu\n8\nkwadratowego 3𝑥2 −2𝑥 −16: 𝑥 = −2 oraz 𝑥 = .\n1 2 3\nZdający otrzymuje ..................................................................................................... 2 pkt\ngdy spełni warunki określone w zasadach oceniania za 1 pkt oraz poprawnie zrealizuje drugi\netap rozwiązania, tj.:\n8\n• zapisze zbiór rozwiązań nierówności: (−∞,−2⟩∪⟨ ,+∞) lub\n3\n8\n𝑥 ∈ (−∞,−2⟩∪⟨ ,+∞)\n3\nALBO\n• przedstawi zbiór rozwiązań nierówności w postaci graficznej z poprawnie\nzaznaczonymi końcami przedziałów\n8 𝑥\n−2\n3\nStrona 13 z 34",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "29",
+        "task_slug": "29",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-29",
+        "page_image_path": "data/assets/matura/pp/2022/task-29/page-016.png",
+        "crop_path": "data/assets/matura/pp/2022/task-29/crop-016.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-29/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_30",
+      "number": "30",
+      "title": "Zadanie 30. (0–2) W ciągu arytmetycznym (𝑎 ), określonym dla każdej liczby na...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: 5.3) stosuje wzór na 𝑛–ty wyraz i na sumę 𝑛 początkowych wyrazów ciągu arytmetycznego.",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 30. (0–2)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n5.3) stosuje wzór na 𝑛–ty wyraz i na sumę\n𝑛 początkowych wyrazów ciągu\narytmetycznego.\nZasady oceniania\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy:\n• zapisze równania wynikające z zastosowania poprawnych wzorów na 𝑛–ty wyraz\nciągu arytmetycznego i sumę 𝑛 początkowych wyrazów ciągu arytmetycznego, np.\n𝑎 = 𝑎 +3𝑟 i 𝑆 =\n2𝑎\n1\n+(100−1)⋅𝑟\n⋅100\n4 1 100 2\nlub\n𝑎 = 𝑎 +3𝑟 i 𝑎 = 𝑎 +99𝑟 i 𝑆 =\n𝑎\n1\n+𝑎\n100 ⋅100\n4 1 100 1 100 2\nALBO\n• poda/obliczy różnicę 𝑟 ciągu arytmetycznego (𝑎 ): 𝑟 = 3 lub przyjmuje\n𝑛\nw rozwiązaniu, że 𝑟 = 3.\nZdający otrzymuje ..................................................................................................... 2 pkt\ngdy obliczy sumę stu początkowych kolejnych wyrazów ciągu (𝑎 ): 𝑆 = 14 750.\n𝑛 100\nUwagi:\n1. Jeśli zdający błędnie obliczy 𝑟 i konsekwentnie do otrzymanej wartości 𝑟 obliczy sumę\nstu początkowych wyrazów ciągu (𝑎 ), to otrzymuje 1 punkt za całe rozwiązanie.\n𝑛\n2. Jeśli zdający myli ciąg arytmetyczny z geometrycznym, to otrzymuje 0 punktów za całe\nrozwiązanie.\nPrzykładowe pełne rozwiązania\nSposób 1.\nKorzystamy ze wzoru na 𝑛−ty wyraz ciągu arytmetycznego i zapisujemy wzór na 𝑎 :\n4\n𝑎 = 𝑎 +3∙𝑟\n4 1\nZatem 8 = −1+3𝑟, więc 𝑟 = 3.\nKorzystamy ze wzoru na sumę 𝑛 początkowych wyrazów ciągu arytmetycznego\ni obliczamy 𝑆 :\n100\n2𝑎 +(100−1)∙𝑟 −2+297\n1\n𝑆 = ∙100 = ⋅100 = 14 750\n100 2 2\nStrona 15 z 34",
+      "arkusz_pdf_page": 17,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "30",
+        "task_slug": "30",
+        "page_number": 17,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-30",
+        "page_image_path": "data/assets/matura/pp/2022/task-30/page-017.png",
+        "crop_path": "data/assets/matura/pp/2022/task-30/crop-017.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-30/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_31",
+      "number": "31",
+      "title": "Zadanie 31. (0–2) Wykaż, że dla każdej liczby rzeczywistej 𝑎 i każdej liczby...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 23.0,
+      "difficulty_rating": 1710,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: 2.1) używa wzorów skróconego mnożenia na (𝑎±𝑏)2 […].",
+      "cke_requirement_code": "2.1",
+      "cke_requirement_codes": [
+        "2.1"
+      ],
+      "cke_area": "V",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 31. (0–2)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nV. Rozumowanie i argumentacja. Zdający:\n2.1) używa wzorów skróconego mnożenia\nna (𝑎±𝑏)2 […].\nZasady oceniania\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy:\n𝑎2+𝑏 2 𝑎+𝑏 2\n• przekształci nierówność > ( ) do postaci równoważnej (𝑎−𝑏)2 > 0\n2 2\nlub 𝑎2 +𝑏2 > 2𝑎𝑏 (dla sposobu 1.), o ile na tym zakończy lub z tej postaci\nwyciągnie wniosek\nALBO\n• wykorzysta założenie 𝑎 ≠ 𝑏 (lub równoważnie (𝑎−𝑏)2 > 0) i zapisze\n𝑎2 +𝑏2 > 2𝑎𝑏 (dla sposobu 2.),\nALBO\n• wykorzysta założenie 𝑎 ≠ 𝑏 oraz zapisze nierówność pomiędzy średnimi:\nkwadratową i arytmetyczną, dla liczb nieujemnych (dla sposobu 3.).\nZdający otrzymuje ..................................................................................................... 2 pkt\ngdy przeprowadzi pełne rozumowanie, tzn.\n• spełni kryterium określone w zasadach oceniania w pierwszej kropce za 1 pkt oraz\nsformułuje poprawny wniosek z powołaniem się na założenie\nStrona 16 z 34",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "31",
+        "task_slug": "31",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-31",
+        "page_image_path": "data/assets/matura/pp/2022/task-31/page-018.png",
+        "crop_path": "data/assets/matura/pp/2022/task-31/crop-018.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-31/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_32",
+      "number": "32",
+      "title": "Zadanie 32. (0–2) Kąt 𝛼 jest ostry i tg𝛼 = 2. Oblicz wartość wyrażenia sin2𝛼....",
+      "task_type": "closed_abcd",
+      "max_points": 2,
+      "cke_percent": 42.0,
+      "difficulty_rating": 1556,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 6.3) stosuje proste zależności między funkcjami trygonometrycznymi […]; 6.4) znając wartość jednej z funkcji: sinus lub cosinus, wyznacza wartości pozostałych funkcji tego samego kąta.",
+      "cke_requirement_code": "6.3",
+      "cke_requirement_codes": [
+        "6.3",
+        "6.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 32. (0–2)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n6.3) stosuje proste zależności między\nfunkcjami trygonometrycznymi […];\n6.4) znając wartość jednej z funkcji: sinus\nlub cosinus, wyznacza wartości\npozostałych funkcji tego samego kąta.\nZasady oceniania\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy:\nsin𝛼\n• zapisze układ równań = 2 i sin2𝛼 +cos2𝛼 = 1 (lub jedno równanie\ncos𝛼\n1 2\nrównoważne temu układowi, np. (2cos𝛼)2 +cos2𝛼 = 1, sin2𝛼 +( sin𝛼) = 1,\n2\nsin2𝛼 = 4(1−sin2𝛼))\nALBO\n• narysuje trójkąt prostokątny, zaznaczy na rysunku kąt 𝛼 (lub z rozwiązania wynika,\nże poprawnie go interpretuje) i zapisze relację między przyprostokątnymi tego trójkąta\nwynikającą z warunku zadania oraz relację między długościami boków trójkąta\nwynikającą z twierdzenia Pitagorasa.\nZdający otrzymuje ..................................................................................................... 2 pkt\ngdy spełni kryterium za 1 punkt z zasad oceniania i obliczy wartość wyrażenia sin2𝛼:\n4\nsin2𝛼 = .\n5\nUwaga:\nJeśli zdający odczyta przybliżoną wartość kąta, dla którego tg𝛼 = 2 (𝛼 = 63° lub\n𝛼 = 64°) i na tej podstawie oblicza sin2𝛼, stosując poprawnie regułę zaokrąglania, to\notrzymuje 1 punkt za całe rozwiązanie.\nPrzykładowe pełne rozwiązania\nSposób 1.\nsin𝛼\nPonieważ tg𝛼 = 2, więc = 2 i stąd sin𝛼 = 2cos𝛼. Korzystając z tego związku\ncos𝛼\ni tożsamości sin2𝛼 +cos2𝛼 = 1, otrzymujemy\nStrona 19 z 34",
+      "arkusz_pdf_page": 19,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "32",
+        "task_slug": "32",
+        "page_number": 19,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-32",
+        "page_image_path": "data/assets/matura/pp/2022/task-32/page-019.png",
+        "crop_path": "data/assets/matura/pp/2022/task-32/crop-019.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-32/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_33",
+      "number": "33",
+      "title": "Zadanie 33. (0–2) Dany jest trójkąt równoramienny 𝐴𝐵𝐶, w którym |𝐴𝐶| = |𝐵𝐶|....",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 29.0,
+      "difficulty_rating": 1656,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 7.3) rozpoznaje trójkąty podobne i wykorzystuje cechy podobieństwa trójkątów.",
+      "cke_requirement_code": "7.3",
+      "cke_requirement_codes": [
+        "7.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 33. (0–2)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n7.3) rozpoznaje trójkąty podobne\ni wykorzystuje cechy podobieństwa\ntrójkątów.\nZasady oceniania\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy:\n• zauważy, że trójkąt 𝐴𝐵𝐷 jest równoramienny i zapisze |𝐴𝐵| = |𝐴𝐷| lub\n|∡𝐴𝐵𝐷| = |∡𝐴𝐷𝐵|\nALBO\n• zapisze, że |∡𝐴𝐷𝐵| = |∡𝐵𝐴𝐶|,\nALBO\n• zapisze, że |∡𝐵𝐴𝐷| = |∡𝐴𝐶𝐵|.\nZdający otrzymuje ..................................................................................................... 2 pkt\ngdy zastosuje poprawną metodę i otrzyma poprawny wynik: |∡𝐵𝐴𝐶| = 72°.\nUwagi:\n1. Jeżeli zdający przyjmuje, że odcinek 𝐴𝐷 jest prostopadły do boku 𝐵𝐶 i korzysta z tego\nw rozwiązaniu, to otrzymuje 0 punktów za całe rozwiązanie.\n2. Jeśli zdający zapisze tylko |∡𝐵𝐴𝐶| = 72°, to otrzymuje 1 punkt za całe rozwiązanie.\nPrzykładowe pełne rozwiązania\n𝐶\nSposób 1.\nOznaczmy przez 2𝛼 miarę kąta 𝐵𝐴𝐶. Odcinek 𝐴𝐷 jest zawarty\nw dwusiecznej kąta 𝐵𝐴𝐶, więc |∡𝐵𝐴𝐷| = |∡𝐶𝐴𝐷| = 𝛼.\nPonieważ |𝐴𝐶| = |𝐵𝐶|, więc |∡𝐴𝐵𝐶| = 2𝛼 (zobacz rysunek 𝐷\nobok).\n𝛼\n𝛼 2𝛼\n𝐴 𝐵\nTrójkąty 𝐴𝐵𝐶 i 𝐵𝐷𝐴 są podobne, miary kątów przy podstawie 𝐴𝐵 trójkąta 𝐴𝐵𝐶 są\nrówne 2𝛼 i ponadto |∡𝐴𝐵𝐷| = 2𝛼, więc trójkąt 𝐴𝐵𝐷 jest równoramienny oraz\n|∡𝐴𝐷𝐵| = |∡𝐴𝐵𝐷| = 2𝛼.\nStosujemy do trójkąta 𝐴𝐵𝐷 twierdzenie o sumie miar kątów wewnętrznych trójkąta\ni otrzymujemy\n|∡𝐵𝐴𝐷|+|∡𝐴𝐵𝐷|+|∡𝐴𝐷𝐵| = 180°\nStrona 21 z 34",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "33",
+        "task_slug": "33",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-33",
+        "page_image_path": "data/assets/matura/pp/2022/task-33/page-020.png",
+        "crop_path": "data/assets/matura/pp/2022/task-33/crop-020.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-33/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_34",
+      "number": "34",
+      "title": "Zadanie 34. (0–2) Ze zbioru dziewięcioelementowego 𝑀 = {1,2,3,4,5,6,7,8,9} lo...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 71.0,
+      "difficulty_rating": 1344,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "Zdający: 10.2) oblicza prawdopodobieństwa w prostych sytuacjach, stosując klasyczną definicję prawdopodobieństwa.",
+      "cke_requirement_code": "10.2",
+      "cke_requirement_codes": [
+        "10.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 34. (0–2)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n10.2) oblicza prawdopodobieństwa\nw prostych sytuacjach, stosując klasyczną\ndefinicję prawdopodobieństwa.\nZasady oceniania\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy:\n• wypisze wszystkie zdarzenia elementarne lub obliczy/poda ich liczbę: |Ω| = 9⋅9\nALBO\n• wypisze (zaznaczy w tabeli) wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴\ni nie wypisze żadnego niewłaściwego:\n(3,8),(4,6),(6,4),(8,3),\nALBO\n• poda liczbę wszystkich zdarzeń elementarnych sprzyjających zdarzeniu 𝐴: |𝐴| = 4,\nALBO\n• sporządzi fragment drzewa stochastycznego, które zawiera wszystkie gałęzie\n1\nsprzyjające zdarzeniu 𝐴 oraz zapisze prawdopodobieństwo na co najmniej\n9\njednym odcinku każdego z etapów doświadczenia,\nALBO\n4\n• zapisze tylko 𝑃(𝐴) = .\n81\nZdający otrzymuje ..................................................................................................... 2 pkt\ngdy spełni warunki określone w zasadach oceniania za 1 pkt oraz zastosuje poprawną\nmetodę obliczenia prawdopodobieństwa zdarzenia 𝐴 i uzyska poprawny wynik:\n|𝐴| 4\n𝑃(𝐴) = = .\n|Ω| 81\nUwagi:\n1. Jeżeli zdający zapisuje tylko liczby 4 lub 81 i z rozwiązania nie wynika znaczenie tych\nliczb, to otrzymuje 0 punktów za całe rozwiązanie.\n2. Jeżeli zdający sporządzi jedynie tabelę o 81 pustych polach, to otrzymuje 0 punktów za\ncałe rozwiązanie.\nPrzykładowe pełne rozwiązania\nSposób 1. (klasyczna definicja prawdopodobieństwa)\nZdarzeniami elementarnymi są wszystkie uporządkowane pary liczb (𝑎,𝑏), gdzie 𝑎, 𝑏 ∈ 𝑀.\nStrona 23 z 34",
+      "arkusz_pdf_page": 21,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "34",
+        "task_slug": "34",
+        "page_number": 21,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-34",
+        "page_image_path": "data/assets/matura/pp/2022/task-34/page-021.png",
+        "crop_path": "data/assets/matura/pp/2022/task-34/crop-021.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-34/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2022_35",
+      "number": "35",
+      "title": "Zadanie 35. (0–5) Wykres funkcji kwadratowej 𝑓 określonej wzorem 𝑓(𝑥) = 𝑎𝑥2 +...",
+      "task_type": "open",
+      "max_points": 5,
+      "cke_percent": 28.0,
+      "difficulty_rating": 1664,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.9) wyznacza wzór funkcji kwadratowej na podstawie pewnych informacji o funkcji lub o jej wykresie.",
+      "cke_requirement_code": "4.9",
+      "cke_requirement_codes": [
+        "4.9"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 35. (0–5)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n4.9) wyznacza wzór funkcji kwadratowej na\npodstawie pewnych informacji o funkcji lub\no jej wykresie.\nZasady oceniania dla sposobów 1.–5.\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy:\n• zapisze wzór funkcji 𝑓 w postaci 𝑓(𝑥) = 𝑎(𝑥+5)(𝑥−3)\nALBO\n• poda/obliczy odciętą 𝑝 wierzchołka paraboli: 𝑝 = −1,\nALBO\n• zapisze jedno równanie z niewiadomymi 𝑎, 𝑏 oraz 𝑐 wynikające z treści zadania,\nnp.\nStrona 25 z 34",
+      "arkusz_pdf_page": 22,
+      "task_asset": {
+        "source_key": "pp_2022",
+        "level": "PP",
+        "year": 2022,
+        "task_number": "35",
+        "task_slug": "35",
+        "page_number": 22,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2022/task-35",
+        "page_image_path": "data/assets/matura/pp/2022/task-35/page-022.png",
+        "crop_path": "data/assets/matura/pp/2022/task-35/crop-022.png",
+        "manifest_path": "data/assets/matura/pp/2022/task-35/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2022,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Matematyka/poziom_podstawowy/EMAP-P0-100-2205.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2022/Zasady_oceniania/EMAP-P0-100-2205-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2022/sprawozdanie/EM_matematyka_sprawozdanie_2022.pdf"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1738 @@
+{
+  "source": "matura_pp_2024",
+  "year": 2024,
+  "level": "PP",
+  "formula": "F2023",
+  "total_points": 46,
+  "task_count": 35,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pp_2024_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) Dana jest nierówność |𝑥−1| ≥ 3 Na którym rysunku poprawnie z...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 83.0,
+      "difficulty_rating": 1225,
+      "mega_tag": "Algebra",
+      "sub_tag": "wartość_bezwzględna_parametry",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wartość_bezwzględna_parametry"
+        ]
+      ],
+      "cke_requirement": "Zdający: I.7) stosuje interpretację geometryczną i algebraiczną wartości bezwzględnej, rozwiązuje równania i nierówności typu: […] |𝑥+3|≥4.",
+      "cke_requirement_code": "I.7",
+      "cke_requirement_codes": [
+        "I.7"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / B",
+      "solution_short": "B / B",
+      "grading_rubric": "Zadanie 1. (0–1)\nWymagania egzaminacyjne 20241\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie I.7) stosuje interpretację geometryczną\ninformacjami przedstawionymi w tekście, i algebraiczną wartości bezwzględnej,\nzarówno matematycznym, jak rozwiązuje równania i nierówności typu: […]\ni popularnonaukowym, a także w formie |𝑥+3| ≥ 4.\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB B\n1 Rozporządzenie Ministra Edukacji i Nauki z dnia 10 czerwca 2022 r. w sprawie wymagań egzaminacyjnych dla\negzaminu maturalnego przeprowadzanego w roku szkolnym 2022/2023 i 2023/2024 (Dz.U. 2022, poz.1246).\nStrona 2 z 41",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-1",
+        "page_image_path": "data/assets/matura/pp/2024/task-1/page-004.png",
+        "crop_path": "data/assets/matura/pp/2024/task-1/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-1/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 76.0,
+      "difficulty_rating": 1300,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: I.4) stosuje […] prawa działań na potęgach […].",
+      "cke_requirement_code": "I.4",
+      "cke_requirement_codes": [
+        "I.4"
+      ],
+      "cke_area": "I",
+      "answer_key": "B / C",
+      "solution_short": "B / C",
+      "grading_rubric": "Zadanie 2. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nI. Sprawność rachunkowa. Zdający:\nWykonywanie obliczeń na liczbach I.4) stosuje […] prawa działań na potęgach\nrzeczywistych, także przy użyciu […].\nkalkulatora, stosowanie praw działań\nmatematycznych przy przekształcaniu\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB C",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-2",
+        "page_image_path": "data/assets/matura/pp/2024/task-2/page-004.png",
+        "crop_path": "data/assets/matura/pp/2024/task-2/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-2/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–2) 3. Wykaż, że dla każdej liczby naturalnej 𝒏 ≥ 𝟏 liczba 𝒏𝟐 +(...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 56.0,
+      "difficulty_rating": 1458,
+      "mega_tag": "Algebra",
+      "sub_tag": "liczby_rzeczywiste",
+      "tag_refs": [
+        [
+          "Algebra",
+          "liczby_rzeczywiste"
+        ]
+      ],
+      "cke_requirement": "Zdający: I.2) przeprowadza proste dowody dotyczące podzielności liczb całkowitych i reszt z dzielenia nie trudniejsze niż dowód podzielności przez 24 iloczynu czterech kolejnych liczb naturalnych.",
+      "cke_requirement_code": "I.2",
+      "cke_requirement_codes": [
+        "I.2"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 3. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także I.2) przeprowadza proste dowody dotyczące\nkilkuetapowych, podawanie argumentów podzielności liczb całkowitych i reszt\nuzasadniających poprawność rozumowania, z dzielenia nie trudniejsze niż dowód\nodróżnianie dowodu od przykładu. podzielności przez 24 iloczynu czterech\nkolejnych liczb naturalnych.\nZasady oceniania\n2 pkt – przekształcenie wyrażenia 𝑛2 +(𝑛+1)2 +(𝑛+2)2 do postaci\n3(𝑛2 +2𝑛+1)+2\nALBO\n– przekształcenie wyrażenia 𝑛2 +(𝑛+1)2 +(𝑛+2)2 do postaci\n3𝑛2 +6𝑛+5 oraz zapisanie, że składniki 3𝑛2 oraz 6𝑛 są podzielne przez 3,\na reszta z dzielenia liczby 5 przez 3 jest równa 2,\nALBO\n– zapisanie, że 𝑛, 𝑛+1, 𝑛+2, to trzy kolejne liczby całkowite, więc dokładnie jedna\nz nich jest podzielna przez 3, a dwie pozostałe nie są podzielne przez 3 oraz\nzapisanie, że kwadrat liczby podzielnej przez 3 jest podzielny przez 3, a kwadrat\nStrona 3 z 41",
+      "arkusz_pdf_page": 5,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 5,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-3",
+        "page_image_path": "data/assets/matura/pp/2024/task-3/page-005.png",
+        "crop_path": "data/assets/matura/pp/2024/task-3/crop-005.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-3/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 74.0,
+      "difficulty_rating": 1318,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: I.1) wykonuje działania ([…] logarytmowanie) w zbiorze liczb rzeczywistych.",
+      "cke_requirement_code": "I.1",
+      "cke_requirement_codes": [
+        "I.1"
+      ],
+      "cke_area": "I",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 4. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nI. Sprawność rachunkowa. Zdający:\nWykonywanie obliczeń na liczbach I.1) wykonuje działania ([…]\nrzeczywistych, także przy użyciu logarytmowanie) w zbiorze liczb\nkalkulatora, stosowanie praw działań rzeczywistych.\nmatematycznych przy przekształcaniu\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nC B\nStrona 5 z 41",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-4",
+        "page_image_path": "data/assets/matura/pp/2024/task-4/page-006.png",
+        "crop_path": "data/assets/matura/pp/2024/task-4/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-4/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 79.0,
+      "difficulty_rating": 1270,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: II.1) stosuje wzory skróconego mnożenia na: (𝑎+𝑏)2, (𝑎−𝑏)2, 𝑎2−𝑏2.",
+      "cke_requirement_code": "II.1",
+      "cke_requirement_codes": [
+        "II.1"
+      ],
+      "cke_area": "I",
+      "answer_key": "B / D",
+      "solution_short": "B / D",
+      "grading_rubric": "Zadanie 5. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nI. Sprawność rachunkowa. Zdający:\nWykonywanie obliczeń na liczbach II.1) stosuje wzory skróconego mnożenia\nrzeczywistych, także przy użyciu na: (𝑎+𝑏)2, (𝑎−𝑏)2, 𝑎2 −𝑏2.\nkalkulatora, stosowanie praw działań\nmatematycznych przy przekształcaniu\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB D",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-5",
+        "page_image_path": "data/assets/matura/pp/2024/task-5/page-006.png",
+        "crop_path": "data/assets/matura/pp/2024/task-5/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-5/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 63.0,
+      "difficulty_rating": 1408,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: III.3) rozwiązuje nierówności liniowe z jedną niewiadomą.",
+      "cke_requirement_code": "III.3",
+      "cke_requirement_codes": [
+        "III.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "D / D",
+      "solution_short": "D / D",
+      "grading_rubric": "Zadanie 6. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. III.3) rozwiązuje nierówności liniowe z jedną\n1. Stosowanie obiektów matematycznych niewiadomą.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD D\nStrona 6 z 41",
+      "arkusz_pdf_page": 7,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 7,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-6",
+        "page_image_path": "data/assets/matura/pp/2024/task-6/page-007.png",
+        "crop_path": "data/assets/matura/pp/2024/task-6/crop-007.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-6/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych....",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 82.0,
+      "difficulty_rating": 1237,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 𝑉(𝑥) III.6) rozwiązuje równania wymierne postaci =0, 𝑊(𝑥) gdzie wielomiany 𝑉(𝑥) i 𝑊(𝑥) są zapisane w postaci iloczynowej.",
+      "cke_requirement_code": "III.6",
+      "cke_requirement_codes": [
+        "III.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "B / B",
+      "solution_short": "B / B",
+      "grading_rubric": "Zadanie 7. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. III.6) rozwiązuje równania wymierne postaci\n1. Stosowanie obiektów matematycznych 𝑉(𝑥)\n= 0, gdzie wielomiany 𝑉(𝑥) i 𝑊(𝑥)\ni operowanie nimi, interpretowanie pojęć 𝑊(𝑥)\nmatematycznych. są zapisane w postaci iloczynowej.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB B",
+      "arkusz_pdf_page": 7,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 7,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-7",
+        "page_image_path": "data/assets/matura/pp/2024/task-7/page-007.png",
+        "crop_path": "data/assets/matura/pp/2024/task-7/crop-007.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-7/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–1) Dany jest wielomian 𝑊(𝑥) = 3𝑥3 +6𝑥2 +9𝑥. Oceń prawdziwość po...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 84.0,
+      "difficulty_rating": 1212,
+      "mega_tag": "Algebra",
+      "sub_tag": "wielomiany_wyrażenia_wymierne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wielomiany_wyrażenia_wymierne"
+        ],
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: II.2) […] mnoży wielomiany jednej i wielu zmiennych. III.5) rozwiązuje równania wielomianowe postaci 𝑊(𝑥)=0 dla wielomianów […], które dają się doprowadzić do postaci iloczynowej metodą wyłączania wspólnego czynnika przed nawias […].",
+      "cke_requirement_code": "II.2",
+      "cke_requirement_codes": [
+        "II.2",
+        "III.5"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 8. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. II.2) […] mnoży wielomiany jednej i wielu\n1. Stosowanie obiektów matematycznych zmiennych.\ni operowanie nimi, interpretowanie pojęć III.5) rozwiązuje równania wielomianowe\nmatematycznych. postaci 𝑊(𝑥) = 0 dla wielomianów […],\nktóre dają się doprowadzić do postaci\niloczynowej metodą wyłączania wspólnego\nczynnika przed nawias […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nPF FP\nStrona 7 z 41",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-8",
+        "page_image_path": "data/assets/matura/pp/2024/task-8/page-008.png",
+        "crop_path": "data/assets/matura/pp/2024/task-8/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-8/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_09",
+      "number": "9",
+      "title": "9. Zadanie 9. (0–3) 0–1– Rozwiąż równanie 2–3 𝒙𝟑 −𝟐𝒙𝟐 −𝟑𝒙+𝟔 = 𝟎 Zapisz oblicz...",
+      "task_type": "open",
+      "max_points": 3,
+      "cke_percent": 79.0,
+      "difficulty_rating": 1270,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: III.5) rozwiązuje równania wielomianowe postaci 𝑊(𝑥)=0 dla wielomianów […] takich, które dają się doprowadzić do postaci iloczynowej […] metodą grupowania.",
+      "cke_requirement_code": "III.5",
+      "cke_requirement_codes": [
+        "III.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 9. (0–3)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy III.5) rozwiązuje równania wielomianowe\nrozwiązywaniu zadań, również w sytuacjach postaci 𝑊(𝑥) = 0 dla wielomianów […]\nnietypowych. takich, które dają się doprowadzić do\npostaci iloczynowej […] metodą\ngrupowania.\nZasady oceniania\n3 pkt – poprawna metoda rozwiązania równania i obliczenie wszystkich rozwiązań równania:\n(−√3), √3, 2.\n2 pkt – przekształcenie lewej strony równania do postaci iloczynu wielomianów stopnia co\nnajwyżej drugiego oraz rozwiązanie jednego z równań wynikającego z tego\nrozkładu, np.:\n(𝑥−2)(𝑥2 −3) = 0 i 𝑥 = 2,\n(𝑥−2)(𝑥2 −3) = 0 i 𝑥 = −√3 oraz 𝑥 = √3\nALBO\n– przekształcenie równania 𝑥3 −2𝑥2 −3𝑥+6 = 0 do postaci alternatywy dwóch\nrównań: kwadratowego i liniowego oraz rozwiązanie jednego z nich:\n(𝑥 −2 = 0, 𝑥2 −3 = 0) oraz 𝑥 = 2,\n(𝑥 −2 = 0, 𝑥2 −3 = 0) oraz (𝑥 = −√3, 𝑥 = √3),\nALBO\n– rozłożenie wielomianu 𝑊(𝑥) = 𝑥3 −2𝑥2 −3𝑥+6 na czynniki liniowe:\n𝑊(𝑥) = (𝑥−2)(𝑥−√3)(𝑥+√3),\nALBO\n– przekształcenie równania 𝑥3 −2𝑥2 −3𝑥+6 = 0 do postaci alternatywy trzech\nrównań liniowych: (𝑥−2 = 0, 𝑥−√3 = 0, 𝑥+√3 = 0),\nALBO\n– obliczenie jednego z pierwiastków wielomianu 𝑊(𝑥) = 𝑥3 −2𝑥2 −3𝑥+6 oraz\npoprawne podzielenie wielomianu 𝑊 przez odpowiedni dwumian, np.\n𝑥 = 2 i (𝑥3 −2𝑥2 −3𝑥 +6) ∶ (𝑥−2) = 𝑥2 −3.\n1 pkt – zapisanie wielomianu 𝑊(𝑥)= 𝑥3−2𝑥2−3𝑥+6 w postaci iloczynu wielomianów\nstopnia co najwyżej drugiego, np. 𝑊(𝑥) = (𝑥−2)(𝑥2 −3)\nALBO\n– przekształcenie równania 𝑥3 −2𝑥2 −3𝑥+6 = 0 do postaci alternatywy dwóch\nrównań: (𝑥−2 = 0, 𝑥2 −3 = 0),\nALBO\nStrona 8 z 41",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-9",
+        "page_image_path": "data/assets/matura/pp/2024/task-9/page-008.png",
+        "crop_path": "data/assets/matura/pp/2024/task-9/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-9/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–1) W październiku 2022 roku założono dwa sady, w których posad...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 57.0,
+      "difficulty_rating": 1451,
+      "mega_tag": "Algebra",
+      "sub_tag": "układy_równań",
+      "tag_refs": [
+        [
+          "Algebra",
+          "układy_równań"
+        ]
+      ],
+      "cke_requirement": "Zdający: IV.2) stosuje układy równań do rozwiązywania zadań tekstowych.",
+      "cke_requirement_code": "IV.2",
+      "cke_requirement_codes": [
+        "IV.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / D",
+      "solution_short": "A / D",
+      "grading_rubric": "Zadanie 10. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. IV.2) stosuje układy równań do\n2. Dobieranie i tworzenie modeli rozwiązywania zadań tekstowych.\nmatematycznych przy rozwiązywaniu\nproblemów praktycznych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA D\nStrona 11 z 41",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-10",
+        "page_image_path": "data/assets/matura/pp/2024/task-10/page-010.png",
+        "crop_path": "data/assets/matura/pp/2024/task-10/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-10/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–1) Na rysunku, w kartezjańskim układzie współrzędnych (𝑥,𝑦), p...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 71.0,
+      "difficulty_rating": 1344,
+      "mega_tag": "Algebra",
+      "sub_tag": "układy_równań",
+      "tag_refs": [
+        [
+          "Algebra",
+          "układy_równań"
+        ]
+      ],
+      "cke_requirement": "Zdający: IV.1) rozwiązuje układy równań liniowych z dwiema niewiadomymi, podaje interpretację geometryczną układów […] sprzecznych.",
+      "cke_requirement_code": "IV.1",
+      "cke_requirement_codes": [
+        "IV.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 11. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie IV.1) rozwiązuje układy równań liniowych\ninformacjami przedstawionymi w tekście, z dwiema niewiadomymi, podaje\nzarówno matematycznym, jak interpretację geometryczną układów […]\ni popularnonaukowym, a także w formie sprzecznych.\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA C",
+      "arkusz_pdf_page": 11,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 11,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-11",
+        "page_image_path": "data/assets/matura/pp/2024/task-11/page-011.png",
+        "crop_path": "data/assets/matura/pp/2024/task-11/crop-011.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-11/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–1) Funkcja liniowa 𝑓 jest określona wzorem 𝑓(𝑥) = (−2𝑘+3)𝑥+𝑘−1...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 57.0,
+      "difficulty_rating": 1451,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.5) interpretuje współczynniki występujące we wzorze funkcji liniowej.",
+      "cke_requirement_code": "V.5",
+      "cke_requirement_codes": [
+        "V.5"
+      ],
+      "cke_area": "III",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 12. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. V.5) interpretuje współczynniki występujące\n1. Stosowanie obiektów matematycznych we wzorze funkcji liniowej.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD B\nStrona 12 z 41",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-12",
+        "page_image_path": "data/assets/matura/pp/2024/task-12/page-012.png",
+        "crop_path": "data/assets/matura/pp/2024/task-12/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-12/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–1) Funkcje liniowe 𝑓 oraz 𝑔, określone wzorami 𝑓(𝑥) = 3𝑥 +6 or...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.6) wyznacza wzór funkcji liniowej na podstawie informacji o jej wykresie lub o jej własnościach.",
+      "cke_requirement_code": "V.6",
+      "cke_requirement_codes": [
+        "V.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "D / A",
+      "solution_short": "D / A",
+      "grading_rubric": "Zadanie 13. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. V.6) wyznacza wzór funkcji liniowej na\n1. Stosowanie obiektów matematycznych podstawie informacji o jej wykresie lub o jej\ni operowanie nimi, interpretowanie pojęć własnościach.\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD A",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-13",
+        "page_image_path": "data/assets/matura/pp/2024/task-13/page-012.png",
+        "crop_path": "data/assets/matura/pp/2024/task-13/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-13/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_14_1",
+      "number": "14.1",
+      "title": "Zadanie 14.1. (0–1) 14.1. Uzupełnij poniższe zdanie. Wpisz odpowiedni przedzi...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 53.0,
+      "difficulty_rating": 1479,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.4) odczytuje z wykresu funkcji: […] przedziały, w których funkcja przyjmuje wartości większe (nie mniejsze) lub mniejsze (nie większe) od danej liczby […].",
+      "cke_requirement_code": "V.4",
+      "cke_requirement_codes": [
+        "V.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 14.1. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.4) odczytuje z wykresu funkcji: […]\ninformacjami przedstawionymi w tekście, przedziały, w których funkcja przyjmuje\nzarówno matematycznym, jak wartości większe (nie mniejsze) lub\ni popularnonaukowym, a także w formie mniejsze (nie większe) od danej liczby […].\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\n[−2,4]\nKryteria uwzględniające specyficzne trudności w uczeniu się matematyki\nJeśli zdający pomyli porządek liczb na osi liczbowej, np. zapisze zbiór rozwiązań nierówności\nw postaci [4,−2], to otrzymuje 1 punkt.\nStrona 13 z 41",
+      "arkusz_pdf_page": 13,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "14.1",
+        "task_slug": "14_1",
+        "page_number": 13,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-14_1",
+        "page_image_path": "data/assets/matura/pp/2024/task-14_1/page-013.png",
+        "crop_path": "data/assets/matura/pp/2024/task-14_1/crop-013.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-14_1/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_14_2",
+      "number": "14.2",
+      "title": "Zadanie 14.2. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podany...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 79.0,
+      "difficulty_rating": 1270,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_kwadratowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_kwadratowa"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.9) wyznacza wzór funkcji kwadratowej na podstawie informacji o tej funkcji lub o jej wykresie.",
+      "cke_requirement_code": "V.9",
+      "cke_requirement_codes": [
+        "V.9"
+      ],
+      "cke_area": "II",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 14.2. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n2. Używanie języka matematycznego do V.9) wyznacza wzór funkcji kwadratowej na\ntworzenia tekstów matematycznych, w tym podstawie informacji o tej funkcji lub o jej\ndo opisu prowadzonych rozumowań wykresie.\ni uzasadniania wniosków, a także do\nprzedstawiania danych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB A",
+      "arkusz_pdf_page": 13,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "14.2",
+        "task_slug": "14_2",
+        "page_number": 13,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-14_2",
+        "page_image_path": "data/assets/matura/pp/2024/task-14_2/page-013.png",
+        "crop_path": "data/assets/matura/pp/2024/task-14_2/crop-013.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-14_2/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_14_3",
+      "number": "14.3",
+      "title": "Zadanie 14.3. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podany...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 62.0,
+      "difficulty_rating": 1415,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.3) odczytuje i interpretuje wartości funkcji określonych za pomocą […] wykresów […].",
+      "cke_requirement_code": "V.3",
+      "cke_requirement_codes": [
+        "V.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 14.3. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.3) odczytuje i interpretuje wartości funkcji\ninformacjami przedstawionymi w tekście, określonych za pomocą […] wykresów […].\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA C\nStrona 14 z 41",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "14.3",
+        "task_slug": "14_3",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-14_3",
+        "page_image_path": "data/assets/matura/pp/2024/task-14_3/page-014.png",
+        "crop_path": "data/assets/matura/pp/2024/task-14_3/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-14_3/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_14_4",
+      "number": "14.4",
+      "title": "Zadanie 14.4. (0–2) Funkcje kwadratowe 𝑔 oraz ℎ są określone za pomocą funkcj...",
+      "task_type": "closed_abcd",
+      "max_points": 2,
+      "cke_percent": 55.0,
+      "difficulty_rating": 1465,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: V.12) na podstawie wykresu funkcji 𝑦=𝑓(𝑥) szkicuje wykresy funkcji 𝑦=𝑓(𝑥−𝑎), […] 𝑦=𝑓(−𝑥).",
+      "cke_requirement_code": "V.12",
+      "cke_requirement_codes": [
+        "V.12"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / A; E / E",
+      "solution_short": "A / A; E / E",
+      "grading_rubric": "Zadanie 14.4. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.12) na podstawie wykresu funkcji\ninformacjami przedstawionymi w tekście, 𝑦 = 𝑓(𝑥) szkicuje wykresy funkcji\nzarówno matematycznym, jak 𝑦 = 𝑓(𝑥−𝑎), […] 𝑦 = 𝑓(−𝑥).\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n2 pkt – dwie poprawne odpowiedzi.\n1 pkt – jedna poprawna odpowiedź.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA A\nE E",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "14.4",
+        "task_slug": "14_4",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-14_4",
+        "page_image_path": "data/assets/matura/pp/2024/task-14_4/page-014.png",
+        "crop_path": "data/assets/matura/pp/2024/task-14_4/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-14_4/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–1) Ciąg (𝑎 ) jest określony wzorem 𝑎 = (−1)𝑛 ⋅(𝑛−5) dla każdej...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: VI.1) oblicza wyrazy ciągu określonego wzorem ogólnym.",
+      "cke_requirement_code": "VI.1",
+      "cke_requirement_codes": [
+        "VI.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 15. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.1) oblicza wyrazy ciągu określonego\n1. Stosowanie obiektów matematycznych wzorem ogólnym.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nPF PF\nStrona 15 z 41",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-15",
+        "page_image_path": "data/assets/matura/pp/2024/task-15/page-016.png",
+        "crop_path": "data/assets/matura/pp/2024/task-15/crop-016.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-15/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_16",
+      "number": "16",
+      "title": "Zadanie 16. (0–1) Trzywyrazowy ciąg (12, 6, 2𝑚−1) jest geometryczny. Dokończ...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 78.0,
+      "difficulty_rating": 1280,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: VI.2) w prostych przypadkach bada, czy ciąg jest rosnący, czy malejący; VI.6) wykorzystuje własności ciągów […] geometrycznych, do rozwiązywania zadań […].",
+      "cke_requirement_code": "VI.2",
+      "cke_requirement_codes": [
+        "VI.2",
+        "VI.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 16. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.2) w prostych przypadkach bada, czy\n2. Dobieranie i tworzenie modeli ciąg jest rosnący, czy malejący;\nmatematycznych przy rozwiązywaniu VI.6) wykorzystuje własności ciągów […]\nproblemów praktycznych i teoretycznych. geometrycznych, do rozwiązywania zadań\n[…].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB2 A2",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "16",
+        "task_slug": "16",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-16",
+        "page_image_path": "data/assets/matura/pp/2024/task-16/page-016.png",
+        "crop_path": "data/assets/matura/pp/2024/task-16/crop-016.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-16/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_17",
+      "number": "17",
+      "title": "Zadanie 17. (0–2) Ciąg arytmetyczny (𝑎 ) jest określony dla każdej liczby nat...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 40.0,
+      "difficulty_rating": 1570,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: VI.4) stosuje wzór na 𝑛-ty wyraz i na sumę 𝑛 początkowych wyrazów ciągu arytmetycznego.",
+      "cke_requirement_code": "VI.4",
+      "cke_requirement_codes": [
+        "VI.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 17. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy VI.4) stosuje wzór na 𝑛-ty wyraz i na sumę\nrozwiązywaniu zadań, również w sytuacjach 𝑛 początkowych wyrazów ciągu\nnietypowych.\narytmetycznego.\nZasady oceniania\n2 pkt – zastosowanie poprawnej metody i obliczenie różnicy ciągu: 𝑟 = −2.\n1 pkt – zapisanie układu równań pozwalającego obliczyć 𝑟, np.:\n2𝑎 +14𝑟\n1\n−1 = 𝑎 +2𝑟 oraz −165 = ⋅15 ,\n1 2\n𝑎 +𝑎\n1 15\n−1 = 𝑎 +2𝑟 oraz 𝑎 = 𝑎 +14𝑟 oraz −165 = ⋅15 ,\n1 15 1 2\n(𝑎 −2𝑟)+(𝑎 +12𝑟)\n3 3\n𝑎 = −1 oraz −165 = ⋅15\n3 2\nALBO\n– zapisanie równania z jedną niewiadomą 𝑟, np.:\n(−1−2𝑟)+(−1−𝑟)+(−1)+(−1+𝑟)+ … +(−1+12𝑟) = −165 ,\n2(−1−2𝑟)+14𝑟\n⋅15 = −165 ,\n2\n(−1−2𝑟)+(−1+12𝑟)\n⋅15 = −165 ,\n2\nStrona 16 z 41",
+      "arkusz_pdf_page": 17,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "17",
+        "task_slug": "17",
+        "page_number": 17,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-17",
+        "page_image_path": "data/assets/matura/pp/2024/task-17/page-017.png",
+        "crop_path": "data/assets/matura/pp/2024/task-17/crop-017.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-17/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_18",
+      "number": "18",
+      "title": "Zadanie 18. (0–2) W kartezjańskim układzie współrzędnych (𝑥,𝑦) zaznaczono kąt...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VII.1) wykorzystuje definicje funkcji […] tangens dla kątów od 0° do 180° […]; VII.2) korzysta z wzorów sin2𝛼+cos2𝛼 =1, sin𝛼 tg𝛼 = . cos𝛼",
+      "cke_requirement_code": "VII.1",
+      "cke_requirement_codes": [
+        "VII.1",
+        "VII.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 18. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie VII.1) wykorzystuje definicje funkcji […]\ninformacjami przedstawionymi w tekście, tangens dla kątów od 0° do 180° […];\nzarówno matematycznym, jak VII.2) korzysta z wzorów\ni popularnonaukowym, a także w formie sin2𝛼 +cos2𝛼 = 1, tg𝛼 = sin𝛼 .\nwykresów, diagramów, tabel. cos𝛼\nZasady oceniania\n2 pkt – wybranie dwóch odpowiedzi, z których obie są poprawne.\n1 pkt – wybranie jednej lub dwóch odpowiedzi, z których jedna jest poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nBF CF",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "18",
+        "task_slug": "18",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-18",
+        "page_image_path": "data/assets/matura/pp/2024/task-18/page-018.png",
+        "crop_path": "data/assets/matura/pp/2024/task-18/crop-018.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-18/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_19",
+      "number": "19",
+      "title": "Zadanie 19. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 60.0,
+      "difficulty_rating": 1430,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VII.2) korzysta z wzorów sin2𝛼+cos2𝛼 =1, sin𝛼 tg𝛼 = . cos𝛼",
+      "cke_requirement_code": "VII.2",
+      "cke_requirement_codes": [
+        "VII.2"
+      ],
+      "cke_area": "IV",
+      "answer_key": "B / A",
+      "solution_short": "B / A",
+      "grading_rubric": "Zadanie 19. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy VII.2) korzysta z wzorów\nrozwiązywaniu zadań, również w sytuacjach sin2𝛼 +cos2𝛼 = 1, tg𝛼 = sin𝛼 .\nnietypowych. cos𝛼\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB A\nStrona 20 z 41",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "19",
+        "task_slug": "19",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-19",
+        "page_image_path": "data/assets/matura/pp/2024/task-19/page-018.png",
+        "crop_path": "data/assets/matura/pp/2024/task-19/crop-018.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-19/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_20",
+      "number": "20",
+      "title": "Zadanie 20. (0–1) Dany jest trójkąt 𝐾𝐿𝑀, w którym |𝐾𝑀| = 𝑎, |𝐿𝑀| = 𝑏 oraz 𝑎 ≠...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 70.0,
+      "difficulty_rating": 1353,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VIII.7) stosuje twierdzenia: […] o dwusiecznej kąta […].",
+      "cke_requirement_code": "VIII.7",
+      "cke_requirement_codes": [
+        "VIII.7"
+      ],
+      "cke_area": "III",
+      "answer_key": "B / B",
+      "solution_short": "B / B",
+      "grading_rubric": "Zadanie 20. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VIII.7) stosuje twierdzenia: […]\n1. Stosowanie obiektów matematycznych o dwusiecznej kąta […].\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB B",
+      "arkusz_pdf_page": 19,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "20",
+        "task_slug": "20",
+        "page_number": 19,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-20",
+        "page_image_path": "data/assets/matura/pp/2024/task-20/page-019.png",
+        "crop_path": "data/assets/matura/pp/2024/task-20/crop-019.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-20/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_21",
+      "number": "21",
+      "title": "Zadanie 21. (0–1) Dany jest równoległobok o bokach długości 3 i 4 oraz o kąci...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VIII.11) stosuje funkcje trygonometryczne do wyznaczania długości odcinków w figurach płaskich oraz obliczania pól figur.",
+      "cke_requirement_code": "VIII.11",
+      "cke_requirement_codes": [
+        "VIII.11"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / B",
+      "solution_short": "D / B",
+      "grading_rubric": "Zadanie 21. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie VIII.11) stosuje funkcje trygonometryczne\ninformacjami przedstawionymi w tekście, do wyznaczania długości odcinków\nzarówno matematycznym, jak w figurach płaskich oraz obliczania pól figur.\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD B\nStrona 21 z 41",
+      "arkusz_pdf_page": 19,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "21",
+        "task_slug": "21",
+        "page_number": 19,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-21",
+        "page_image_path": "data/assets/matura/pp/2024/task-21/page-019.png",
+        "crop_path": "data/assets/matura/pp/2024/task-21/crop-019.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-21/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_22",
+      "number": "22",
+      "title": "Zadanie 22. (0–1) W trójkącie 𝐴𝐵𝐶, wpisanym w okrąg o środku w punkcie 𝑆, kąt...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 64.0,
+      "difficulty_rating": 1400,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: VIII.5) stosuje własności kątów wpisanych i środkowych.",
+      "cke_requirement_code": "VIII.5",
+      "cke_requirement_codes": [
+        "VIII.5"
+      ],
+      "cke_area": "IV",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 22. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n1. Przeprowadzanie rozumowań, także VIII.5) stosuje własności kątów wpisanych\nkilkuetapowych, podawanie argumentów i środkowych.\nuzasadniających poprawność rozumowania,\nodróżnianie dowodu od przykładu.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nC D",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "22",
+        "task_slug": "22",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-22",
+        "page_image_path": "data/assets/matura/pp/2024/task-22/page-020.png",
+        "crop_path": "data/assets/matura/pp/2024/task-22/crop-020.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-22/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_23",
+      "number": "23",
+      "title": "Zadanie 23. (0–1) W kartezjańskim układzie współrzędnych (𝑥,𝑦) proste 𝑘 oraz...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 66.0,
+      "difficulty_rating": 1385,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: IX.2) posługuje się równaniem prostej na płaszczyźnie w postaci kierunkowej, w tym wyznacza równanie prostej o zadanych własnościach (takich jak na przykład […] prostopadłość do innej prostej […]).",
+      "cke_requirement_code": "IX.2",
+      "cke_requirement_codes": [
+        "IX.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 23. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. IX.2) posługuje się równaniem prostej na\n1. Stosowanie obiektów matematycznych płaszczyźnie w postaci kierunkowej, w tym\ni operowanie nimi, interpretowanie pojęć wyznacza równanie prostej o zadanych\nmatematycznych. własnościach (takich jak na przykład […]\nprostopadłość do innej prostej […]).\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA C\nStrona 22 z 41",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "23",
+        "task_slug": "23",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-23",
+        "page_image_path": "data/assets/matura/pp/2024/task-23/page-020.png",
+        "crop_path": "data/assets/matura/pp/2024/task-23/crop-020.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-23/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_24",
+      "number": "24",
+      "title": "Zadanie 24. (0–2) W kartezjańskim układzie współrzędnych (𝑥,𝑦) dany jest równ...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 41.0,
+      "difficulty_rating": 1563,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_wektorowa_okręgi",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_wektorowa_okręgi"
+        ]
+      ],
+      "cke_requirement": "Zdający: IX.3) oblicza odległość dwóch punktów w układzie współrzędnych.",
+      "cke_requirement_code": "IX.3",
+      "cke_requirement_codes": [
+        "IX.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 24. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy IX.3) oblicza odległość dwóch punktów\nrozwiązywaniu zadań, również w sytuacjach w układzie współrzędnych.\nnietypowych.\nZasady oceniania\n2 pkt – zastosowanie poprawnej metody i obliczenie długości boku 𝐵𝐶: |𝐵𝐶| = √52.\n1 pkt – zapisanie współrzędnych punktu 𝐶: 𝐶 = (14,8)\nALBO\n– zapisanie współrzędnych punktu 𝐷: 𝐷 = (2,12),\nALBO\n– zapisanie współrzędnych środka 𝑆 boku 𝐴𝐵: 𝑆 = (4,4) oraz zapisanie równości\n|𝐵𝐶| = 2|𝑃𝑆|,\nALBO\n– zapisanie równości 𝐶⃗⃗⃗⃗𝐵⃗ = 2⋅𝑃⃗⃗⃗⃗𝐴⃗ +𝐴⃗⃗⃗⃗𝐵⃗ oraz obliczenie współrzędnych wektorów\n𝑃⃗⃗⃗⃗𝐴⃗ i 𝐴⃗⃗⃗⃗𝐵⃗ : 𝑃⃗⃗⃗⃗𝐴⃗ = [−8,−1] oraz 𝐴⃗⃗⃗⃗𝐵⃗ = [12,−4],\nALBO\n– obliczenie długości odcinków 𝐴𝐵, 𝐴𝑃 oraz 𝐵𝑃 i cosinusa kąta 𝛼 oraz cosinusa\nkąta (180°−𝛼), gdzie 𝛼 = |∡𝐴𝑃𝐵|: |𝐴𝐵| = 4√10 oraz |𝐴𝑃| = √65, oraz\n27 27\n|𝐵𝑃| = √41, oraz cos𝛼 = − , oraz cos(180°−𝛼) = .\n√65⋅√41 √65⋅√41\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający korzysta z punktów kratowych oraz błędnie zaznaczy w układzie\nwspółrzędnych co najmniej jeden z punktów 𝐴, 𝐵, 𝐶, 𝑃 i na tej podstawie oblicza długość\nodcinka 𝐵𝐶, to otrzymuje 0 punktów za całe rozwiązanie (o ile nie nabył praw do innej\npunktacji).\n2. Jeżeli zdający korzysta z punktów kratowych oraz poprawnie zaznaczy w układzie\nwspółrzędnych punkty 𝐴, 𝐵, 𝐶, 𝑃, lecz błędnie odczyta współrzędne jednego z tych\npunktów, i na tej podstawie oblicza długość odcinka 𝐵𝐶, to otrzymuje 1 punkt za całe\nrozwiązanie.\n3. Jeżeli zdający obliczy długość odcinka 𝐵𝐶, korzystając z przybliżonych wartości funkcji\ntrygonometrycznych, to może otrzymać co najwyżej 1 punkt za całe rozwiązanie.\nStrona 23 z 41",
+      "arkusz_pdf_page": 21,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "24",
+        "task_slug": "24",
+        "page_number": 21,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-24",
+        "page_image_path": "data/assets/matura/pp/2024/task-24/page-021.png",
+        "crop_path": "data/assets/matura/pp/2024/task-24/crop-021.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-24/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_25_1",
+      "number": "25.1",
+      "title": "Zadanie 25.1. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podany...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 70.0,
+      "difficulty_rating": 1353,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: X.4) oblicza […] pola powierzchni […] graniastosłupów […].",
+      "cke_requirement_code": "X.4",
+      "cke_requirement_codes": [
+        "X.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "C / A",
+      "solution_short": "C / A",
+      "grading_rubric": "Zadanie 25.1. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie X.4) oblicza […] pola powierzchni\ninformacjami przedstawionymi w tekście, graniastosłupów […].\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nC A",
+      "arkusz_pdf_page": 22,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "25.1",
+        "task_slug": "25_1",
+        "page_number": 22,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-25_1",
+        "page_image_path": "data/assets/matura/pp/2024/task-25_1/page-022.png",
+        "crop_path": "data/assets/matura/pp/2024/task-25_1/crop-022.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-25_1/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_25_2",
+      "number": "25.2",
+      "title": "Zadanie 25.2. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podany...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 80.0,
+      "difficulty_rating": 1259,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: X.2) posługuje się pojęciem kąta między prostą a płaszczyzną.",
+      "cke_requirement_code": "X.2",
+      "cke_requirement_codes": [
+        "X.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "D / D",
+      "solution_short": "D / D",
+      "grading_rubric": "Zadanie 25.2. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie X.2) posługuje się pojęciem kąta między\ninformacjami przedstawionymi w tekście, prostą a płaszczyzną.\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD D\nStrona 25 z 41",
+      "arkusz_pdf_page": 23,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "25.2",
+        "task_slug": "25_2",
+        "page_number": 23,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-25_2",
+        "page_image_path": "data/assets/matura/pp/2024/task-25_2/page-023.png",
+        "crop_path": "data/assets/matura/pp/2024/task-25_2/crop-023.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-25_2/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_26",
+      "number": "26",
+      "title": "Zadanie 26. (0–1) Ostrosłup 𝐹 jest podobny do ostrosłupa 𝐹 . 1 2 Objętość ost...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 23.0,
+      "difficulty_rating": 1710,
+      "mega_tag": "Geometria",
+      "sub_tag": "stereometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "stereometria"
+        ]
+      ],
+      "cke_requirement": "X.5) wykorzystuje zależność między objętościami graniastosłupów oraz ostrosłupów podobnych.",
+      "cke_requirement_code": "X.5",
+      "cke_requirement_codes": [
+        "X.5"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 26. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. X.5) wykorzystuje zależność między\n2. Dobieranie i tworzenie modeli objętościami graniastosłupów oraz\nmatematycznych przy rozwiązywaniu ostrosłupów podobnych.\nproblemów praktycznych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\n4",
+      "arkusz_pdf_page": 24,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "26",
+        "task_slug": "26",
+        "page_number": 24,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-26",
+        "page_image_path": "data/assets/matura/pp/2024/task-26/page-024.png",
+        "crop_path": "data/assets/matura/pp/2024/task-26/crop-024.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-26/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_27",
+      "number": "27",
+      "title": "Zadanie 27. (0–1) Rozważamy wszystkie kody czterocyfrowe utworzone tylko z cy...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 85.0,
+      "difficulty_rating": 1199,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "Zdający: XI.2) zlicza obiekty, stosując reguły mnożenia […].",
+      "cke_requirement_code": "XI.2",
+      "cke_requirement_codes": [
+        "XI.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "C / D",
+      "solution_short": "C / D",
+      "grading_rubric": "Zadanie 27. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. XI.2) zlicza obiekty, stosując reguły\n2. Dobieranie i tworzenie modeli mnożenia […].\nmatematycznych przy rozwiązywaniu\nproblemów praktycznych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nC D\nStrona 26 z 41",
+      "arkusz_pdf_page": 24,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "27",
+        "task_slug": "27",
+        "page_number": 24,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-27",
+        "page_image_path": "data/assets/matura/pp/2024/task-27/page-024.png",
+        "crop_path": "data/assets/matura/pp/2024/task-27/crop-024.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-27/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_28",
+      "number": "28",
+      "title": "Zadanie 28. (0–1) Średnia arytmetyczna trzech liczb: 𝑎, 𝑏, 𝑐, jest równa 9. D...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 74.0,
+      "difficulty_rating": 1318,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: XII.2) oblicza średnią arytmetyczną […].",
+      "cke_requirement_code": "XII.2",
+      "cke_requirement_codes": [
+        "XII.2"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A / C",
+      "solution_short": "A / C",
+      "grading_rubric": "Zadanie 28. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n2. Dostrzeganie regularności, podobieństw XII.2) oblicza średnią arytmetyczną […].\noraz analogii, formułowanie wniosków na\nich podstawie i uzasadnianie ich\npoprawności.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA C",
+      "arkusz_pdf_page": 25,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "28",
+        "task_slug": "28",
+        "page_number": 25,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-28",
+        "page_image_path": "data/assets/matura/pp/2024/task-28/page-025.png",
+        "crop_path": "data/assets/matura/pp/2024/task-28/crop-025.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-28/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_29",
+      "number": "29",
+      "title": "Zadanie 29. (0–1) Na diagramie przedstawiono wyniki sprawdzianu z matematyki...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 78.0,
+      "difficulty_rating": 1280,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: XII.2) znajduje medianę […].",
+      "cke_requirement_code": "XII.2",
+      "cke_requirement_codes": [
+        "XII.2"
+      ],
+      "cke_area": "I",
+      "answer_key": "C / B",
+      "solution_short": "C / B",
+      "grading_rubric": "Zadanie 29. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nI. Sprawność rachunkowa. Zdający:\nWykonywanie obliczeń na liczbach XII.2) […] znajduje medianę […].\nrzeczywistych, także przy użyciu\nkalkulatora, stosowanie praw działań\nmatematycznych przy przekształcaniu\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nC B\nStrona 27 z 41",
+      "arkusz_pdf_page": 25,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "29",
+        "task_slug": "29",
+        "page_number": 25,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-29",
+        "page_image_path": "data/assets/matura/pp/2024/task-29/page-025.png",
+        "crop_path": "data/assets/matura/pp/2024/task-29/crop-025.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-29/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_30",
+      "number": "30",
+      "title": "Zadanie 30. (0–2) Dany jest pięcioelementowy zbiór 𝐾 = {5,6,7,8,9}. Wylosowan...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 64.0,
+      "difficulty_rating": 1400,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "prawdopodobieństwo",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "prawdopodobieństwo"
+        ]
+      ],
+      "cke_requirement": "Zdający: XII.1) oblicza prawdopodobieństwo w modelu klasycznym.",
+      "cke_requirement_code": "XII.1",
+      "cke_requirement_codes": [
+        "XII.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 30. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. XII.1) oblicza prawdopodobieństwo\n2. Dobieranie i tworzenie modeli w modelu klasycznym.\nmatematycznych przy rozwiązywaniu\nproblemów praktycznych i teoretycznych.\nZasady oceniania\n2 pkt – zastosowanie poprawnej metody obliczenia prawdopodobieństwa zdarzenia 𝐴\n13\ni uzyskanie poprawnego wyniku: 𝑃(𝐴) = .\n25\n1 pkt – wypisanie wszystkich zdarzeń elementarnych lub obliczenie/podanie liczby tych\nzdarzeń: |Ω| = 5⋅5 lub sporządzenie tabeli o 25 polach odpowiadających\nzdarzeniom elementarnym, z których co najmniej jedno pole jest wypełnione, lub\nsporządzenie pełnego drzewa stochastycznego\nALBO\n– wypisanie (lub zaznaczenie w tabeli) wszystkich zdarzeń elementarnych\nsprzyjających zdarzeniu 𝐴 i niewypisanie żadnego niewłaściwego,\nALBO\n– podanie liczby wszystkich zdarzeń elementarnych sprzyjających zdarzeniu 𝐴:\n|𝐴| = 13, o ile nie zostały zliczone błędne pary,\nALBO\n– sporządzenie fragmentu drzewa stochastycznego, które zawiera wszystkie gałęzie\nsprzyjające zdarzeniu 𝐴 oraz zapisanie prawdopodobieństwa na co najmniej\njednym odcinku każdego z etapów doświadczenia,\nALBO\n1\n– podanie prawdopodobieństwa jednoelementowego zdarzenia (elementarnego): ,\n25\nALBO\n13\n– zapisanie tylko 𝑃(𝐴) = .\n25\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający zapisuje tylko liczby 13 lub 25 i z rozwiązania nie wynika znaczenie tych\nliczb, to otrzymuje 0 punktów za całe rozwiązanie.\n2. Jeżeli zdający rozważa losowanie bez zwracania, to otrzymuje 0 punktów.\nStrona 28 z 41",
+      "arkusz_pdf_page": 26,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "30",
+        "task_slug": "30",
+        "page_number": 26,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-30",
+        "page_image_path": "data/assets/matura/pp/2024/task-30/page-026.png",
+        "crop_path": "data/assets/matura/pp/2024/task-30/crop-026.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-30/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2024_31",
+      "number": "31",
+      "title": "Zadanie 31. (0–4) W schronisku dla zwierząt, na płaskiej powierzchni, należy...",
+      "task_type": "open",
+      "max_points": 4,
+      "cke_percent": 35.0,
+      "difficulty_rating": 1608,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "optymalizacja",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "optymalizacja"
+        ]
+      ],
+      "cke_requirement": "Zdający: XIII) rozwiązuje zadania optymalizacyjne w sytuacjach dających się opisać funkcją kwadratową.",
+      "cke_requirement_code": "XIII",
+      "cke_requirement_codes": [
+        "XIII"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 31. (0–4)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. XIII) rozwiązuje zadania optymalizacyjne\n2. Dobieranie i tworzenie modeli w sytuacjach dających się opisać funkcją\nmatematycznych przy rozwiązywaniu kwadratową.\nproblemów praktycznych i teoretycznych.\nZasady oceniania dla sposobów I–V\n4 pkt – poprawna metoda obliczenia obu wymiarów prostokąta oraz podanie poprawnego\nwyniku: 𝑥 = 4,5 m oraz 𝑦 = 3 m.\n3 pkt – zapisanie poprawnego wzoru na sumę pól trzech prostokątów jako funkcji zmiennej 𝑥\noraz obliczenie argumentu, dla którego ta funkcja przyjmuje wartość największą:\n𝑥 = 4,5 m\nALBO\nStrona 30 z 41",
+      "arkusz_pdf_page": 27,
+      "task_asset": {
+        "source_key": "pp_2024",
+        "level": "PP",
+        "year": 2024,
+        "task_number": "31",
+        "task_slug": "31",
+        "page_number": 27,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2024/task-31",
+        "page_image_path": "data/assets/matura/pp/2024/task-31/page-027.png",
+        "crop_path": "data/assets/matura/pp/2024/task-31/crop-027.png",
+        "manifest_path": "data/assets/matura/pp/2024/task-31/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2024,
+      "source_level": "PP",
+      "source_formula": "F2023",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-A-2405-arkusz.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Arkusze_egzaminacyjne/2024/Matematyka/poziom_podstawowy/MMAP-P0-100-2405-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informacje_o_wynikach/2024/sprawozdanie/sprawozdanie_matura_2024_matematyka_F23.pdf"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+.hypothesis/
+.nox/
+.tox/
+.venv/
+build/
+dist/
+*.egg-info/
+htmlcov/
+coverage.xml
+
+# Virtualenv / tool state
+.python-version.local
+pip-wheel-metadata/
+
+# Local raw inputs
+data/raw/
+
+# Local environment
+.env
+.env.*
+
+# Editors / IDEs
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Misc
+.codex
+.claude/
+.playwright-mcp/
+tmp/

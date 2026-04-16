@@ -1,0 +1,1740 @@
+{
+  "source": "matura_pp_2021",
+  "year": 2021,
+  "level": "PP",
+  "formula": "F2015",
+  "total_points": 45,
+  "task_count": 35,
+  "extracted_at": "2026-04-09",
+  "pdf_urls": {
+    "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+    "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+  },
+  "tasks": [
+    {
+      "id": "matura_pp_2021_01",
+      "number": "1",
+      "title": "Zadanie 1. (0–1) Liczba 100(cid:2873) ⋅(0,1)(cid:2879)(cid:2874) jest równa A...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 63.0,
+      "difficulty_rating": 1408,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.4) oblicza potęgi o wykładnikach wymiernych i stosuje prawa działań na potęgach o wykładnikach wymiernych.",
+      "cke_requirement_code": "1.4",
+      "cke_requirement_codes": [
+        "1.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / D",
+      "solution_short": "A / B / D",
+      "grading_rubric": "Zadanie 1. (0–1)\nWymagania egzaminacyjne 20211\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 1.4) oblicza potęgi o wykładnikach\nwymiernych i stosuje prawa działań na\npotęgach o wykładnikach wymiernych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: D",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "1",
+        "task_slug": "1",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-1",
+        "page_image_path": "data/assets/matura/pp/2021/task-1/page-002.png",
+        "crop_path": "data/assets/matura/pp/2021/task-1/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-1/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_02",
+      "number": "2",
+      "title": "Zadanie 2. (0–1) Liczba 78 stanowi 150% liczby 𝑐. Wtedy liczba 𝑐 jest równa A...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 93.0,
+      "difficulty_rating": 1051,
+      "mega_tag": "Algebra",
+      "sub_tag": "liczby_rzeczywiste",
+      "tag_refs": [
+        [
+          "Algebra",
+          "liczby_rzeczywiste"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.8) wykonuje obliczenia procentowe […].",
+      "cke_requirement_code": "1.8",
+      "cke_requirement_codes": [
+        "1.8"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / C",
+      "solution_short": "A / B / C",
+      "grading_rubric": "Zadanie 2. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 1.8) wykonuje obliczenia procentowe […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: C\n1\nZałącznik nr 2 do rozporządzenia Ministra Edukacji Narodowej z dnia 20 marca 2020 r. w sprawie szczególnych\nrozwiązań w okresie czasowego ograniczenia funkcjonowania jednostek systemu oświaty w związku\nz zapobieganiem, przeciwdziałaniem i zwalczaniem COVID-19 (Dz.U. poz. 493, z późn. zm.).\nStrona 2 z 34",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "2",
+        "task_slug": "2",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-2",
+        "page_image_path": "data/assets/matura/pp/2021/task-2/page-002.png",
+        "crop_path": "data/assets/matura/pp/2021/task-2/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-2/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_03",
+      "number": "3",
+      "title": "Zadanie 3. (0–1) Rozważamy przedziały liczbowe (−∞,5) i ⟨−1,+∞). Ile jest wsz...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 67.0,
+      "difficulty_rating": 1377,
+      "mega_tag": "Algebra",
+      "sub_tag": "liczby_rzeczywiste",
+      "tag_refs": [
+        [
+          "Algebra",
+          "liczby_rzeczywiste"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.7) posługuje się pojęciem przedziału liczbowego, zaznacza przedziały na osi liczbowej.",
+      "cke_requirement_code": "1.7",
+      "cke_requirement_codes": [
+        "1.7"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / B",
+      "solution_short": "A / B / B",
+      "grading_rubric": "Zadanie 3. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 1.7) posługuje się pojęciem przedziału\nliczbowego, zaznacza przedziały na osi\nliczbowej.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: A\nWersja B: B",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "3",
+        "task_slug": "3",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-3",
+        "page_image_path": "data/assets/matura/pp/2021/task-3/page-002.png",
+        "crop_path": "data/assets/matura/pp/2021/task-3/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-3/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_04",
+      "number": "4",
+      "title": "Zadanie 4. (0–1) Suma 2log√10+log10(cid:2871) jest równa A. 2 B. 3 C. 4 D. 5",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 69.0,
+      "difficulty_rating": 1361,
+      "mega_tag": "Algebra",
+      "sub_tag": "potęgi_pierwiastki_logarytmy",
+      "tag_refs": [
+        [
+          "Algebra",
+          "potęgi_pierwiastki_logarytmy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.6) wykorzystuje definicję logarytmu i stosuje w obliczeniach wzory na logarytm iloczynu […] i logarytm potęgi o wykładniku naturalnym.",
+      "cke_requirement_code": "1.6",
+      "cke_requirement_codes": [
+        "1.6"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / A",
+      "solution_short": "A / B / A",
+      "grading_rubric": "Zadanie 4. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 1.6) wykorzystuje definicję logarytmu\ni stosuje w obliczeniach wzory na logarytm\niloczynu […] i logarytm potęgi o wykładniku\nnaturalnym.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: C\nWersja B: A",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "4",
+        "task_slug": "4",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-4",
+        "page_image_path": "data/assets/matura/pp/2021/task-4/page-002.png",
+        "crop_path": "data/assets/matura/pp/2021/task-4/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-4/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_05",
+      "number": "5",
+      "title": "Zadanie 5. (0–1) 23 Różnica 0,(3)− jest równa 33 39 4 A. −0,(39) B. − C. −0,3...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 49.0,
+      "difficulty_rating": 1507,
+      "mega_tag": "Algebra",
+      "sub_tag": "liczby_rzeczywiste",
+      "tag_refs": [
+        [
+          "Algebra",
+          "liczby_rzeczywiste"
+        ]
+      ],
+      "cke_requirement": "Zdający: 1.1) przedstawia liczby rzeczywiste w różnych postaciach (np. ułamka zwykłego, ułamka dziesiętnego okresowego […]).",
+      "cke_requirement_code": "1.1",
+      "cke_requirement_codes": [
+        "1.1"
+      ],
+      "cke_area": "I",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 5. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\n1.1) przedstawia liczby rzeczywiste\nw różnych postaciach (np. ułamka\nzwykłego, ułamka dziesiętnego\nokresowego […]).\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 3 z 34",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "5",
+        "task_slug": "5",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-5",
+        "page_image_path": "data/assets/matura/pp/2021/task-5/page-002.png",
+        "crop_path": "data/assets/matura/pp/2021/task-5/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-5/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_06",
+      "number": "6",
+      "title": "Zadanie 6. (0–1) 2(cid:2879)𝑥 Zbiorem wszystkich rozwiązań nierówności −2𝑥 ≥...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 62.0,
+      "difficulty_rating": 1415,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.3) rozwiązuje nierówności pierwszego stopnia z jedną niewiadomą.",
+      "cke_requirement_code": "3.3",
+      "cke_requirement_codes": [
+        "3.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / C",
+      "solution_short": "A / B / C",
+      "grading_rubric": "Zadanie 6. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 3.3) rozwiązuje nierówności pierwszego\nstopnia z jedną niewiadomą.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: C",
+      "arkusz_pdf_page": 2,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "6",
+        "task_slug": "6",
+        "page_number": 2,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-6",
+        "page_image_path": "data/assets/matura/pp/2021/task-6/page-002.png",
+        "crop_path": "data/assets/matura/pp/2021/task-6/crop-002.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-6/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_07",
+      "number": "7",
+      "title": "Zadanie 7. (0–1) Na poniższym rysunku przedstawiono wykres funkcji 𝑓 określon...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 54.0,
+      "difficulty_rating": 1472,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.3) odczytuje z wykresu własności funkcji (dziedzinę, zbiór wartości, miejsca zerowe […]).",
+      "cke_requirement_code": "4.3",
+      "cke_requirement_codes": [
+        "4.3"
+      ],
+      "cke_area": "I",
+      "answer_key": "A / B / D",
+      "solution_short": "A / B / D",
+      "grading_rubric": "Zadanie 7. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nI. Wykorzystanie i tworzenie informacji. Zdający:\n4.3) odczytuje z wykresu własności funkcji\n(dziedzinę, zbiór wartości, miejsca zerowe\n[…]).\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: A\nWersja B: D",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "7",
+        "task_slug": "7",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-7",
+        "page_image_path": "data/assets/matura/pp/2021/task-7/page-004.png",
+        "crop_path": "data/assets/matura/pp/2021/task-7/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-7/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_08",
+      "number": "8",
+      "title": "Zadanie 8. (0–1) Na rysunku obok przedstawiono geometryczną interpretację jed...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Algebra",
+      "sub_tag": "układy_równań",
+      "tag_refs": [
+        [
+          "Algebra",
+          "układy_równań"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.2) wykorzystuje interpretację geometryczną układu równań pierwszego stopnia z dwiema niewiadomymi.",
+      "cke_requirement_code": "3.2",
+      "cke_requirement_codes": [
+        "3.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 8. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 3.2) wykorzystuje interpretację\ngeometryczną układu równań pierwszego\nstopnia z dwiema niewiadomymi.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 4 z 34",
+      "arkusz_pdf_page": 4,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "8",
+        "task_slug": "8",
+        "page_number": 4,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-8",
+        "page_image_path": "data/assets/matura/pp/2021/task-8/page-004.png",
+        "crop_path": "data/assets/matura/pp/2021/task-8/crop-004.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-8/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_09",
+      "number": "9",
+      "title": "Zadanie 9. (0–1) 𝑚−3 9 Proste o równaniach 𝑦 = 3𝑥 −5 oraz 𝑦 = 𝑥 + są równoleg...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 76.0,
+      "difficulty_rating": 1300,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.7) interpretuje współczynniki występujące we wzorze funkcji liniowej.",
+      "cke_requirement_code": "4.7",
+      "cke_requirement_codes": [
+        "4.7"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / A",
+      "solution_short": "A / B / A",
+      "grading_rubric": "Zadanie 9. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 4.7) interpretuje współczynniki\nwystępujące we wzorze funkcji liniowej.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: D\nWersja B: A",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "9",
+        "task_slug": "9",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-9",
+        "page_image_path": "data/assets/matura/pp/2021/task-9/page-006.png",
+        "crop_path": "data/assets/matura/pp/2021/task-9/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-9/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_10",
+      "number": "10",
+      "title": "Zadanie 10. (0–1) 𝑥2 Funkcja 𝑓 jest określona wzorem 𝑓(𝑥) = dla każdej liczby...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 57.0,
+      "difficulty_rating": 1451,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ],
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 2.1) używa wzorów skróconego mnożenia na (𝑎±𝑏)2 oraz 𝑎2−𝑏2; 4.2) oblicza ze wzoru wartość funkcji dla danego argumentu […].",
+      "cke_requirement_code": "2.1",
+      "cke_requirement_codes": [
+        "2.1",
+        "4.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / C",
+      "solution_short": "A / B / C",
+      "grading_rubric": "Zadanie 10. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymagania szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 2.1) używa wzorów skróconego mnożenia\nna (𝑎±𝑏)2 oraz 𝑎2 −𝑏2;\n4.2) oblicza ze wzoru wartość funkcji dla\ndanego argumentu […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: C",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "10",
+        "task_slug": "10",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-10",
+        "page_image_path": "data/assets/matura/pp/2021/task-10/page-006.png",
+        "crop_path": "data/assets/matura/pp/2021/task-10/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-10/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_11",
+      "number": "11",
+      "title": "Zadanie 11. (0–1) Do wykresu funkcji 𝑓 określonej dla każdej liczby rzeczywis...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.2) oblicza ze wzoru wartość funkcji dla danego argumentu […].",
+      "cke_requirement_code": "4.2",
+      "cke_requirement_codes": [
+        "4.2"
+      ],
+      "cke_area": "II",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 11. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 4.2) oblicza ze wzoru wartość funkcji dla\ndanego argumentu […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 5 z 34",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "11",
+        "task_slug": "11",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-11",
+        "page_image_path": "data/assets/matura/pp/2021/task-11/page-006.png",
+        "crop_path": "data/assets/matura/pp/2021/task-11/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-11/manifest.json"
+      },
+      "pdf_page": 7,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_12",
+      "number": "12",
+      "title": "Zadanie 12. (0–1) Funkcja kwadratowa 𝑓 określona wzorem 𝑓(𝑥) = −2(𝑥 +1)(𝑥 −3)...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 52.0,
+      "difficulty_rating": 1486,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcje_własności_wykresy",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcje_własności_wykresy"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.3) odczytuje z wykresu własności funkcji ([…] maksymalne przedziały, w których funkcja maleje, rośnie, ma stały znak […]).",
+      "cke_requirement_code": "4.3",
+      "cke_requirement_codes": [
+        "4.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / D",
+      "solution_short": "A / B / D",
+      "grading_rubric": "Zadanie 12. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 4.3) odczytuje z wykresu własności funkcji\n([…] maksymalne przedziały, w których\nfunkcja maleje, rośnie, ma stały znak […]).\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: A\nWersja B: D",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "12",
+        "task_slug": "12",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-12",
+        "page_image_path": "data/assets/matura/pp/2021/task-12/page-006.png",
+        "crop_path": "data/assets/matura/pp/2021/task-12/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-12/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_13",
+      "number": "13",
+      "title": "Zadanie 13. (0–1) 5 Trzywyrazowy ciąg (cid:4672)15, 3𝑥, (cid:4673) jest geome...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 74.0,
+      "difficulty_rating": 1318,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: 5.4) stosuje wzór na 𝑛-ty wyraz […] ciągu geometrycznego.",
+      "cke_requirement_code": "5.4",
+      "cke_requirement_codes": [
+        "5.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / B",
+      "solution_short": "A / B / B",
+      "grading_rubric": "Zadanie 13. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 5.4) stosuje wzór na 𝑛-ty wyraz […] ciągu\ngeometrycznego.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: D\nWersja B: B",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "13",
+        "task_slug": "13",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-13",
+        "page_image_path": "data/assets/matura/pp/2021/task-13/page-006.png",
+        "crop_path": "data/assets/matura/pp/2021/task-13/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-13/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_14",
+      "number": "14",
+      "title": "Zadanie 14. (0–1) (N) Ciąg (𝑏 ) jest określony wzorem 𝑏 = 3𝑛(cid:2870) −25𝑛 d...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: 5.1) wyznacza wyrazy ciągu określonego wzorem ogólnym.",
+      "cke_requirement_code": "5.1",
+      "cke_requirement_codes": [
+        "5.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 14. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n5.1) wyznacza wyrazy ciągu określonego\nwzorem ogólnym.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 6 z 34",
+      "arkusz_pdf_page": 6,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "14",
+        "task_slug": "14",
+        "page_number": 6,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-14",
+        "page_image_path": "data/assets/matura/pp/2021/task-14/page-006.png",
+        "crop_path": "data/assets/matura/pp/2021/task-14/crop-006.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-14/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_15",
+      "number": "15",
+      "title": "Zadanie 15. (0–1) (N) Ciąg arytmetyczny (𝑎 ) jest określony dla każdej liczby...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 80.0,
+      "difficulty_rating": 1259,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "ciągi",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "ciągi"
+        ]
+      ],
+      "cke_requirement": "Zdający: 5.3) stosuje wzór na 𝑛-ty wyraz i na sumę 𝑛 początkowych wyrazów ciągu arytmetycznego.",
+      "cke_requirement_code": "5.3",
+      "cke_requirement_codes": [
+        "5.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / D",
+      "solution_short": "A / B / D",
+      "grading_rubric": "Zadanie 15. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 5.3) stosuje wzór na 𝑛-ty wyraz i na sumę\n𝑛 początkowych wyrazów ciągu\narytmetycznego.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: D",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "15",
+        "task_slug": "15",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-15",
+        "page_image_path": "data/assets/matura/pp/2021/task-15/page-008.png",
+        "crop_path": "data/assets/matura/pp/2021/task-15/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-15/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_16",
+      "number": "16",
+      "title": "Zadanie 16. (0–1) (14) cosα 1(cid:2879)cos2α ⋅ Dla każdego kąta ostrego 𝛼 ilo...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 65.0,
+      "difficulty_rating": 1392,
+      "mega_tag": "Geometria",
+      "sub_tag": "trygonometria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "trygonometria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 6.3) stosuje proste zależności między funkcjami trygonometrycznymi […].",
+      "cke_requirement_code": "6.3",
+      "cke_requirement_codes": [
+        "6.3"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / A",
+      "solution_short": "A / B / A",
+      "grading_rubric": "Zadanie 16. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 6.3) stosuje proste zależności między\nfunkcjami trygonometrycznymi […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: A",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "16",
+        "task_slug": "16",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-16",
+        "page_image_path": "data/assets/matura/pp/2021/task-16/page-008.png",
+        "crop_path": "data/assets/matura/pp/2021/task-16/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-16/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_17",
+      "number": "17",
+      "title": "Zadanie 17. (0–1) (15) Prosta 𝑘 jest styczna w punkcie 𝐴 do okręgu o środku 𝑂...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 68.0,
+      "difficulty_rating": 1369,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 7.2) korzysta z własności stycznej do okręgu.",
+      "cke_requirement_code": "7.2",
+      "cke_requirement_codes": [
+        "7.2"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 17. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n7.2) korzysta z własności stycznej do\nokręgu.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 7 z 34",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "17",
+        "task_slug": "17",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-17",
+        "page_image_path": "data/assets/matura/pp/2021/task-17/page-008.png",
+        "crop_path": "data/assets/matura/pp/2021/task-17/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-17/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_18",
+      "number": "18",
+      "title": "Zadanie 18. (0–1) (16) 2 Przyprostokątna 𝐴𝐶 trójkąta prostokątnego 𝐴𝐵𝐶 ma dłu...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 71.0,
+      "difficulty_rating": 1344,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 7.4) korzysta z własności funkcji trygonometrycznych w łatwych obliczeniach geometrycznych […].",
+      "cke_requirement_code": "7.4",
+      "cke_requirement_codes": [
+        "7.4"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A / B / D",
+      "solution_short": "A / B / D",
+      "grading_rubric": "Zadanie 18. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n7.4) korzysta z własności funkcji\ntrygonometrycznych w łatwych\nobliczeniach geometrycznych […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: D\nWersja B: D",
+      "arkusz_pdf_page": 8,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "18",
+        "task_slug": "18",
+        "page_number": 8,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-18",
+        "page_image_path": "data/assets/matura/pp/2021/task-18/page-008.png",
+        "crop_path": "data/assets/matura/pp/2021/task-18/crop-008.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-18/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_19",
+      "number": "19",
+      "title": "Zadanie 19. (0–1) (17) 4(cid:3493)3 Pole pewnego trójkąta równobocznego jest...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 55.0,
+      "difficulty_rating": 1465,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G10.9) oblicza pola i obwody trójkątów […].",
+      "cke_requirement_code": "G10.9",
+      "cke_requirement_codes": [
+        "G10.9"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / C",
+      "solution_short": "A / B / C",
+      "grading_rubric": "Zadanie 19. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G10.9) oblicza pola i obwody trójkątów\n[…].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: A\nWersja B: C",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "19",
+        "task_slug": "19",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-19",
+        "page_image_path": "data/assets/matura/pp/2021/task-19/page-010.png",
+        "crop_path": "data/assets/matura/pp/2021/task-19/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-19/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_20",
+      "number": "20",
+      "title": "Zadanie 20. (0–1) (18) W trójkącie 𝐴𝐵𝐶 bok 𝐵𝐶 ma długość 13, a wysokość 𝐶 𝐶𝐷...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 79.0,
+      "difficulty_rating": 1270,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G10.7) stosuje twierdzenie Pitagorasa.",
+      "cke_requirement_code": "G10.7",
+      "cke_requirement_codes": [
+        "G10.7"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 20. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G10.7) stosuje twierdzenie Pitagorasa.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 8 z 34",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "20",
+        "task_slug": "20",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-20",
+        "page_image_path": "data/assets/matura/pp/2021/task-20/page-010.png",
+        "crop_path": "data/assets/matura/pp/2021/task-20/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-20/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_21",
+      "number": "21",
+      "title": "Zadanie 21. (0–1) (19) Punkty 𝐴, 𝐵, 𝐶 i 𝐷 leżą na okręgu o środku 𝑆. Miary ką...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 46.0,
+      "difficulty_rating": 1528,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 7.1) stosuje zależności między kątem środkowym i kątem wpisanym.",
+      "cke_requirement_code": "7.1",
+      "cke_requirement_codes": [
+        "7.1"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / B",
+      "solution_short": "A / B / B",
+      "grading_rubric": "Zadanie 21. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 7.1) stosuje zależności między kątem\nśrodkowym i kątem wpisanym.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: D\nWersja B: B",
+      "arkusz_pdf_page": 10,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "21",
+        "task_slug": "21",
+        "page_number": 10,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-21",
+        "page_image_path": "data/assets/matura/pp/2021/task-21/page-010.png",
+        "crop_path": "data/assets/matura/pp/2021/task-21/crop-010.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-21/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_22",
+      "number": "22",
+      "title": "Zadanie 22. (0–1) (N) W równoległoboku 𝐴𝐵𝐶𝐷, przedstawionym na rysunku, kąt 𝛼...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G10.8) korzysta z własności kątów i przekątnych w prostokątach, równoległobokach, rombach i w trapezach.",
+      "cke_requirement_code": "G10.8",
+      "cke_requirement_codes": [
+        "G10.8"
+      ],
+      "cke_area": "II",
+      "answer_key": "A / B / C",
+      "solution_short": "A / B / C",
+      "grading_rubric": "Zadanie 22. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. G10.8) korzysta z własności kątów\ni przekątnych w prostokątach,\nrównoległobokach, rombach i w trapezach.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: C",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "22",
+        "task_slug": "22",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-22",
+        "page_image_path": "data/assets/matura/pp/2021/task-22/page-012.png",
+        "crop_path": "data/assets/matura/pp/2021/task-22/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-22/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_23",
+      "number": "23",
+      "title": "Zadanie 23. (0–1) (N) 𝑛(𝑛−3) W każdym 𝑛–kącie wypukłym (𝑛 ≥ 3) liczba przekąt...",
+      "task_type": "open",
+      "max_points": 1,
+      "cke_percent": 62.0,
+      "difficulty_rating": 1415,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.4) rozwiązuje równania kwadratowe z jedną niewiadomą.",
+      "cke_requirement_code": "3.4",
+      "cke_requirement_codes": [
+        "3.4"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 23. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 3.4) rozwiązuje równania kwadratowe\nz jedną niewiadomą.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 9 z 34",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "23",
+        "task_slug": "23",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-23",
+        "page_image_path": "data/assets/matura/pp/2021/task-23/page-012.png",
+        "crop_path": "data/assets/matura/pp/2021/task-23/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-23/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_24",
+      "number": "24",
+      "title": "Zadanie 24. (0–1) (N) Pole figury 𝐹 złożonej z dwóch stycznych zewnętrznie kó...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: G10.6) oblicza pole koła […].",
+      "cke_requirement_code": "G10.6",
+      "cke_requirement_codes": [
+        "G10.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / B / D",
+      "solution_short": "A / B / D",
+      "grading_rubric": "Zadanie 24. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\nG10.6) oblicza pole koła […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: C\nWersja B: D",
+      "arkusz_pdf_page": 12,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "24",
+        "task_slug": "24",
+        "page_number": 12,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-24",
+        "page_image_path": "data/assets/matura/pp/2021/task-24/page-012.png",
+        "crop_path": "data/assets/matura/pp/2021/task-24/crop-012.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-24/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_25",
+      "number": "25",
+      "title": "Zadanie 25. (0–1) (20) Punkt 𝐴 = (3,−5) jest wierzchołkiem kwadratu 𝐴𝐵𝐶𝐷, a p...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 43.0,
+      "difficulty_rating": 1549,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: 8.6) oblicza odległość dwóch punktów.",
+      "cke_requirement_code": "8.6",
+      "cke_requirement_codes": [
+        "8.6"
+      ],
+      "cke_area": "IV",
+      "answer_key": "A / B / D",
+      "solution_short": "A / B / D",
+      "grading_rubric": "Zadanie 25. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n8.6) oblicza odległość dwóch punktów.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: D",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "25",
+        "task_slug": "25",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-25",
+        "page_image_path": "data/assets/matura/pp/2021/task-25/page-014.png",
+        "crop_path": "data/assets/matura/pp/2021/task-25/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-25/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_26",
+      "number": "26",
+      "title": "Zadanie 26. (0–1) (22zmie) Z wierzchołków sześcianu 𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻 losujemy jednocz...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 34.0,
+      "difficulty_rating": 1615,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "Zdający: 10.2) oblicza prawdopodobieństwa w prostych sytuacjach, stosując klasyczną definicję prawdopodobieństwa.",
+      "cke_requirement_code": "10.2",
+      "cke_requirement_codes": [
+        "10.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 26. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n10.2) oblicza prawdopodobieństwa\nw prostych sytuacjach, stosując klasyczną\ndefinicję prawdopodobieństwa.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nStrona 10 z 34",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "26",
+        "task_slug": "26",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-26",
+        "page_image_path": "data/assets/matura/pp/2021/task-26/page-014.png",
+        "crop_path": "data/assets/matura/pp/2021/task-26/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-26/manifest.json"
+      },
+      "pdf_page": 8,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_27",
+      "number": "27",
+      "title": "Zadanie 27. (0–1) (24) Wszystkich liczb naturalnych trzycyfrowych, większych...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 61.0,
+      "difficulty_rating": 1422,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: 10.1) zlicza obiekty w prostych sytuacjach kombinatorycznych, niewymagających użycia wzorów kombinatorycznych, stosuje regułę mnożenia i regułę dodawania.",
+      "cke_requirement_code": "10.1",
+      "cke_requirement_codes": [
+        "10.1"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / B / C",
+      "solution_short": "A / B / C",
+      "grading_rubric": "Zadanie 27. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n10.1) zlicza obiekty w prostych sytuacjach\nkombinatorycznych, niewymagających\nużycia wzorów kombinatorycznych, stosuje\nregułę mnożenia i regułę dodawania.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: B\nWersja B: C",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "27",
+        "task_slug": "27",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-27",
+        "page_image_path": "data/assets/matura/pp/2021/task-27/page-014.png",
+        "crop_path": "data/assets/matura/pp/2021/task-27/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-27/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_28",
+      "number": "28",
+      "title": "Zadanie 28. (0–1) (25) Sześciowyrazowy ciąg liczbowy (1, 2, 2𝑥, 𝑥 +2, 5, 6) j...",
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "cke_percent": 77.0,
+      "difficulty_rating": 1290,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "statystyka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "statystyka"
+        ]
+      ],
+      "cke_requirement": "Zdający: G9.3) wyznacza […] medianę zestawu danych.",
+      "cke_requirement_code": "G9.3",
+      "cke_requirement_codes": [
+        "G9.3"
+      ],
+      "cke_area": "III",
+      "answer_key": "A / B / B",
+      "solution_short": "A / B / B",
+      "grading_rubric": "Zadanie 28. (0–1)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\nG9.3) wyznacza […] medianę zestawu\ndanych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A: C\nWersja B: B\nStrona 11 z 34",
+      "arkusz_pdf_page": 14,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "28",
+        "task_slug": "28",
+        "page_number": 14,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-28",
+        "page_image_path": "data/assets/matura/pp/2021/task-28/page-014.png",
+        "crop_path": "data/assets/matura/pp/2021/task-28/crop-014.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-28/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_29",
+      "number": "29",
+      "title": "Zadanie 29. (0–2) (26) Rozwiąż nierówność: 𝑥(cid:2870) −5𝑥 ≤ 14 Odpowiedź: .....",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 69.0,
+      "difficulty_rating": 1361,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.5) rozwiązuje nierówności kwadratowe z jedną niewiadomą.",
+      "cke_requirement_code": "3.5",
+      "cke_requirement_codes": [
+        "3.5"
+      ],
+      "cke_area": "II",
+      "answer_key": "nierówności kwadratowej składa się z dwóch etapów.",
+      "solution_short": "nierówności kwadratowej składa się z dwóch etapów.",
+      "grading_rubric": "Zadanie 29. (0–2)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 3.5) rozwiązuje nierówności kwadratowe\nz jedną niewiadomą.\nZasady oceniania\nRozwiązanie nierówności kwadratowej składa się z dwóch etapów.\nPierwszy etap to wyznaczenie pierwiastków trójmianu kwadratowego 𝑥2 −5𝑥−14.\nDrugi etap to zapisanie zbioru rozwiązań nierówności kwadratowej 𝑥2 −5𝑥−14 ≤ 0.\nZdający otrzymuje .......................................................................................................... 1 p.\ngdy:\n obliczy lub poda pierwiastki trójmianu kwadratowego 𝑥2 −5𝑥 −14: 𝑥 = −2 oraz\n1\n𝑥 = 7\n2\nALBO\n odczyta z wykresu funkcji 𝑓(𝑥) = 𝑥2 −5𝑥−14 i zapisze miejsca zerowe 𝑥 = −2\n1\noraz 𝑥 = 7\n2\nZdający otrzymuje .......................................................................................................... 2 p.\ngdy spełni warunki określone w zasadach oceniania za 1 pkt oraz:\n poda zbiór rozwiązań nierówności: ⟨−2,7⟩ lub 𝑥 ∈ ⟨−2,7⟩\nALBO\n poda zbiór rozwiązań nierówności w postaci graficznej z poprawnie zaznaczonymi\nkońcami przedziałów\n−2 7 𝑥\nStrona 12 z 34",
+      "arkusz_pdf_page": 16,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "29",
+        "task_slug": "29",
+        "page_number": 16,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-29",
+        "page_image_path": "data/assets/matura/pp/2021/task-29/page-016.png",
+        "crop_path": "data/assets/matura/pp/2021/task-29/crop-016.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-29/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_30",
+      "number": "30",
+      "title": "Zadanie 30. (0–2) (27) Wykaż, że dla każdych trzech dodatnich liczb 𝑎, 𝑏 i 𝑐...",
+      "task_type": "closed_abcd",
+      "max_points": 2,
+      "cke_percent": 27.0,
+      "difficulty_rating": 1673,
+      "mega_tag": "Algebra",
+      "sub_tag": "wyrażenia_algebraiczne",
+      "tag_refs": [
+        [
+          "Algebra",
+          "wyrażenia_algebraiczne"
+        ]
+      ],
+      "cke_requirement": "Zdający: G6.4) dodaje i odejmuje sumy algebraiczne; G6.5) mnoży jednomiany, mnoży sumę algebraiczną przez jednomian oraz, w nietrudnych przypadkach, mnoży sumy algebraiczne.",
+      "cke_requirement_code": "G6.4",
+      "cke_requirement_codes": [
+        "G6.4",
+        "G6.5"
+      ],
+      "cke_area": "V",
+      "answer_key": "A",
+      "solution_short": "A",
+      "grading_rubric": "Zadanie 30. (0–2)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymagania szczegółowe\nV. Rozumowanie i argumentacja. Zdający:\nG6.4) dodaje i odejmuje sumy\nalgebraiczne;\nG6.5) mnoży jednomiany, mnoży sumę\nalgebraiczną przez jednomian oraz,\nw nietrudnych przypadkach, mnoży sumy\nalgebraiczne.\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\ngdy:\n𝑎 𝑎+𝐶\n przekształci nierówność < do postaci równoważnej, z której można\n𝑏 𝑏+𝐶\nprzeprowadzić bezpośrednie wnioskowanie o prawdziwości tezy,\n𝑐(𝑎−𝑏) 𝑎−𝑏 𝑎−𝑏\nnp. 1) < 0 lub 2) 𝑐(𝑎−𝑏) < 0 lub 3) 𝑐𝑎 < 𝑐𝑏 lub 4) <\n𝑏(𝑏+𝑐) 𝑏 𝑏+𝑐\nALBO\n przekształci nierówność 𝑎 < 𝑏 do postaci równoważnej 𝑎(𝑏+𝑐) < 𝑏(𝑎+𝑐)\nALBO\n𝑎 𝑎+𝐶\n przeprowadzając dowód nie wprost, przekształci nierówność ≥ (która jest\n𝑏 𝑏+𝐶\nzaprzeczeniem tezy) do postaci 𝑎𝑐 ≥ 𝑏𝑐\nZdający otrzymuje .......................................................................................................... 2 p.\ngdy przeprowadzi pełne rozumowanie – zdający musi spełnić warunki określone w zasadach\noceniania za 1 punkt oraz:\n wykorzystać założenie 𝑎 < 𝑏 w sytuacjach 1), 2), 3) określonych w pierwszym\npunktorze zasad oceniania za 1 punkt\nALBO\n wykorzystać założenie 𝑎 < 𝑏 i porównać ułamki w sytuacji określonej jako 4)\nw pierwszym punktorze zasad oceniania za 1 punkt\nALBO\n przeprowadzając dowód wprost, doprowadzić nierówność 𝑎 < 𝑏 do tezy\nALBO\n𝑎 𝑎+𝐶\n przeprowadzając dowód nie wprost, doprowadzić nierówność ≥ do postaci\n𝑏 𝑏+𝐶\n𝑎 ≥ 𝑏 i stwierdzić sprzeczność z założeniem 𝑎 < 𝑏.\nUwagi:\n1. Jeżeli zdający zapisze błędne założenia, z których korzysta (np. gdy dzieli nierówność\nobustronnie przez 𝑐, przy zapisie 𝑐 ≥ 0), to za całe rozwiązanie może otrzymać co\nnajwyżej 1 punkt.\nStrona 14 z 34",
+      "arkusz_pdf_page": 17,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "30",
+        "task_slug": "30",
+        "page_number": 17,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-30",
+        "page_image_path": "data/assets/matura/pp/2021/task-30/page-017.png",
+        "crop_path": "data/assets/matura/pp/2021/task-30/crop-017.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-30/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_31",
+      "number": "31",
+      "title": "Zadanie 31. (0–2) (28) Funkcja liniowa 𝑓 przyjmuje wartość 2 dla argumentu 0,...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 35.0,
+      "difficulty_rating": 1608,
+      "mega_tag": "Funkcje_i_Ciągi",
+      "sub_tag": "funkcja_liniowa",
+      "tag_refs": [
+        [
+          "Funkcje_i_Ciągi",
+          "funkcja_liniowa"
+        ]
+      ],
+      "cke_requirement": "Zdający: 4.6) wyznacza wzór funkcji liniowej na podstawie informacji o funkcji […].",
+      "cke_requirement_code": "4.6",
+      "cke_requirement_codes": [
+        "4.6"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 31. (0–2)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n4.6) wyznacza wzór funkcji liniowej na\npodstawie informacji o funkcji […].\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\ngdy:\n skorzysta z własności funkcji liniowej i zapisze wartość wyrazu wolnego funkcji 𝑓, np.\n𝑏 = 2 lub 𝑓(𝑥) = 𝑎𝑥 +2\nALBO\n zapisze równanie ze współczynnikami funkcji 𝑓(𝑥) = 𝑎𝑥 +𝑏, wynikające z treści\nzadania, np. 2 = 𝑎⋅0+𝑏 lub 𝑎⋅4+𝑏−(𝑎⋅2+𝑏) = 6\nALBO\n poprawnie obliczy współczynnik kierunkowy 𝑎 funkcji 𝑓 (np. poprzez zastosowanie\nilorazu różnicowego): 𝑎 = 3\nALBO\n nie przedstawi toku rozumowania ani obliczeń i zapisze wzór funkcji 𝑓(𝑥) = 3𝑥 +2\nZdający otrzymuje .......................................................................................................... 2 p.\ngdy zastosuje poprawną metodę wyznaczenia współczynnika 𝑎, uzyska poprawne wartości\nwspółczynników 𝑎 i 𝑏 oraz zapisze wzór funkcji 𝑓(𝑥) = 3𝑥 +2.\nPrzykładowe pełne rozwiązania\nSposób 1.\nZ warunku 𝑓(0) = 2 wnioskujemy, że współczynnik 𝑏 we wzorze funkcji 𝑓(𝑥) = 𝑎𝑥 +𝑏\njest równy 2.\nObliczamy współczynnik kierunkowy 𝑎 :\n𝑓(𝑥 )−𝑓(𝑥 )\n1 2\n𝑎 =\n𝑥 −𝑥\n1 2\n𝑓(4)−𝑓(2) 6\n𝑎 = = = 3\n4−2 2\nZapisujemy wzór funkcji 𝑓(𝑥) = 3𝑥 +2.\nSposób 2.\nFunkcja liniowa 𝑓(𝑥) = 𝑎𝑥+𝑏 przyjmuje wartość 2 dla argumentu 0, czyli 𝑓(0) = 2,\nwięc 𝑏 = 2.\nZ treści zadania wiemy, że 𝑓(4)−𝑓(2) = 6. Stąd\nStrona 18 z 34",
+      "arkusz_pdf_page": 18,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "31",
+        "task_slug": "31",
+        "page_number": 18,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-31",
+        "page_image_path": "data/assets/matura/pp/2021/task-31/page-018.png",
+        "crop_path": "data/assets/matura/pp/2021/task-31/crop-018.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-31/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_32",
+      "number": "32",
+      "title": "Zadanie 32. (0–2) (29) Rozwiąż równanie: 3𝑥 +2 = 4−𝑥 3𝑥 −2 Odpowiedź: ..........",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 58.0,
+      "difficulty_rating": 1444,
+      "mega_tag": "Algebra",
+      "sub_tag": "równania_nierówności",
+      "tag_refs": [
+        [
+          "Algebra",
+          "równania_nierówności"
+        ]
+      ],
+      "cke_requirement": "Zdający: 3.7) rozwiązuje proste równania wymierne, prowadzące do równań liniowych lub kwadratowych […].",
+      "cke_requirement_code": "3.7",
+      "cke_requirement_codes": [
+        "3.7"
+      ],
+      "cke_area": "II",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 32. (0–2)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. 3.7) rozwiązuje proste równania wymierne,\nprowadzące do równań liniowych lub\nkwadratowych […].\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\n3𝑥+2\ngdy poprawnie przekształci równanie = 4−𝑥 do równania kwadratowego, np.:\n3𝑥−2\n3𝑥 +2 = (3𝑥−2)(4−𝑥)\nZdający otrzymuje .......................................................................................................... 2 p.\ngdy zastosuje poprawną metodę rozwiązania równania wymiernego (np. stosuje\n5 12\nprzekształcenia równoważne) i uzyska poprawne rozwiązania: 𝑥 = lub 𝑥 = = 2.\n3 6\nUwagi:\n2\n1. Jeżeli zdający nie zapisze zastrzeżenia 𝑥 ≠ , to może otrzymać 2 punkty.\n3\n2. Jeżeli zdający popełni błędy rachunkowe przy przekształcaniu równania, otrzyma równanie\nkwadratowe, które ma dwa rozwiązania i konsekwentnie je rozwiąże do końca, to może\notrzymać 1 punkt za całe rozwiązanie.\n3. Jeżeli zdający, przekształcając równanie wymierne do równania kwadratowego, zastosuje\nbłędną metodę i zapisze np. (3𝑥+2)(3𝑥−2) = (4−𝑥)(3𝑥−2), to otrzymuje\n0 punktów za całe rozwiązanie.\n4. Jeżeli zdający odgadnie jedno z rozwiązań równania, to otrzymuje 0 punktów; jeżeli\nodgadnie dwa rozwiązania równania i nie uzasadni, że są to jedyne rozwiązania, to\notrzymuje 1 punkt za całe rozwiązanie.\n5. Jeżeli zdający poprawnie przekształci równanie do równania kwadratowego, uzyska\npoprawne wartości pierwiastków, lecz traktuje równanie jako nierówność (rysuje parabolę\ni podaje przedziały jako rozwiązanie), to otrzymuje 1 punkt za całe rozwiązanie. Podobnie,\njeżeli zdający poprawnie przekształci równanie do równania kwadratowego, uzyska\npoprawne wartości pierwiastków, lecz poda odpowiedź w postaci przedziału/sumy\n5\nprzedziałów o końcach i 2, to otrzymuje 1 punkt za całe rozwiązanie.\n3\nStrona 19 z 34",
+      "arkusz_pdf_page": 19,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "32",
+        "task_slug": "32",
+        "page_number": 19,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-32",
+        "page_image_path": "data/assets/matura/pp/2021/task-32/page-019.png",
+        "crop_path": "data/assets/matura/pp/2021/task-32/crop-019.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-32/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_33",
+      "number": "33",
+      "title": "Zadanie 33. (0–2) (31) Trójkąt równoboczny 𝐴𝐵𝐶 ma pole równe 9√3. Prosta równ...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 53.0,
+      "difficulty_rating": 1479,
+      "mega_tag": "Geometria",
+      "sub_tag": "planimetria",
+      "tag_refs": [
+        [
+          "Geometria",
+          "planimetria"
+        ]
+      ],
+      "cke_requirement": "Zdający: 7.3) rozpoznaje trójkąty podobne i wykorzystuje cechy podobieństwa trójkątów.",
+      "cke_requirement_code": "7.3",
+      "cke_requirement_codes": [
+        "7.3"
+      ],
+      "cke_area": "IV",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 33. (0–2)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n7.3) rozpoznaje trójkąty podobne\ni wykorzystuje cechy podobieństwa\ntrójkątów.\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\ngdy:\n zastosuje poprawną metodę obliczenia pola trójkąta 𝐴𝐾𝐿, zapisując stosunek pól\ntrójkątów 𝐴𝐵𝐶 i 𝐴𝐾𝐿 jako kwadrat stosunku długości boków, i prawidłowo obliczy\npole trójkąta 𝐴𝐾𝐿: 𝑃 = 4√3\nΔ𝐴𝐾𝐿\nALBO\n zastosuje poprawną metodę obliczenia długości boku trójkąta 𝐴𝐵𝐶 (stosuje wzór na\npole trójkąta równobocznego) i prawidłowo obliczy długość boku trójkąta 𝐴𝐵𝐶: 6\nALBO\n zapisze równanie, w którym niewiadomą jest długość boku trójkąta 𝐴𝐾𝐿, np.\n2\n(1,5⋅|𝐴𝐾|) ⋅√3\n= 9√3\n4\nALBO\nStrona 20 z 34",
+      "arkusz_pdf_page": 20,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "33",
+        "task_slug": "33",
+        "page_number": 20,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-33",
+        "page_image_path": "data/assets/matura/pp/2021/task-33/page-020.png",
+        "crop_path": "data/assets/matura/pp/2021/task-33/crop-020.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-33/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_34",
+      "number": "34",
+      "title": "Zadanie 34. (0–2) (33) Gracz rzuca dwukrotnie symetryczną sześcienną kostką d...",
+      "task_type": "open",
+      "max_points": 2,
+      "cke_percent": 64.0,
+      "difficulty_rating": 1400,
+      "mega_tag": "Dyskretna",
+      "sub_tag": "kombinatoryka",
+      "tag_refs": [
+        [
+          "Dyskretna",
+          "kombinatoryka"
+        ]
+      ],
+      "cke_requirement": "Zdający: 10.2) oblicza prawdopodobieństwa w prostych sytuacjach, stosując klasyczną definicję prawdopodobieństwa.",
+      "cke_requirement_code": "10.2",
+      "cke_requirement_codes": [
+        "10.2"
+      ],
+      "cke_area": "III",
+      "answer_key": "",
+      "solution_short": "",
+      "grading_rubric": "Zadanie 34. (0–2)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymaganie szczegółowe\nIII. Modelowanie matematyczne. Zdający:\n10.2) oblicza prawdopodobieństwa\nw prostych sytuacjach, stosując klasyczną\ndefinicję prawdopodobieństwa.\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\ngdy:\n wypisze wszystkie zdarzenia elementarne lub obliczy/poda ich liczbę: |Ω| = 36\nALBO\n przedstawi poprawny sposób wyznaczenia wszystkich elementów zbioru 𝐴 lub\nwypisze wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴:\n(1,3),(1,4),(1,5),(2,2),(2,3),(2,4),(3,1),(3,2),(3,3),(4,1),(4,2),(5,1)\nALBO\n obliczy lub poda liczbę wszystkich zdarzeń elementarnych sprzyjających zdarzeniu 𝐴:\n|𝐴| = 12\nALBO\n sporządzi drzewo stochastyczne składające się z 36 gałęzi i zapisze na co najmniej\n1\njednym odcinku każdego z etapów prawdopodobieństwo lub wskaże wszystkie\n6\nistotne gałęzie na tym drzewie\nALBO\n sporządzi fragment drzewa doświadczenia składający się jedynie z 12 istotnych gałęzi\nALBO\n12\n zapisze tylko 𝑃(𝐴) =\n36\nZdający otrzymuje .......................................................................................................... 2 p.\ngdy spełni warunki określone w zasadach oceniania za 1 punkt oraz zastosuje poprawną\nmetodę obliczenia prawdopodobieństwa zdarzenia 𝐴 i uzyska poprawny wynik:\n|𝐴| 12 1\n𝑃(𝐴) = = = .\n|Ω| 36 3\nUwagi:\n1. Jeżeli zdający zapisuje tylko liczby 12 lub 36 i z rozwiązania nie wynika znaczenie tych\nliczb, to otrzymuje 0 punktów za całe rozwiązanie.\n2. Jeżeli zdający sporządzi jedynie pustą tabelę o 36 pustych polach, to otrzymuje 0 punktów\nza całe rozwiązanie.\n3. Jeżeli zdający rozpatruje inne niż podane w treści zadania doświadczenie losowe, to\notrzymuje 0 punktów za całe rozwiązanie.\nStrona 23 z 34",
+      "arkusz_pdf_page": 21,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "34",
+        "task_slug": "34",
+        "page_number": 21,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-34",
+        "page_image_path": "data/assets/matura/pp/2021/task-34/page-021.png",
+        "crop_path": "data/assets/matura/pp/2021/task-34/crop-021.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-34/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    },
+    {
+      "id": "matura_pp_2021_35",
+      "number": "35",
+      "title": "Zadanie 35. (0–5) (32) Punkty 𝐴 = (−20,12) i 𝐵 = (7,3) są wierzchołkami trójk...",
+      "task_type": "closed_abcd",
+      "max_points": 5,
+      "cke_percent": 29.0,
+      "difficulty_rating": 1656,
+      "mega_tag": "Geometria",
+      "sub_tag": "geometria_analityczna",
+      "tag_refs": [
+        [
+          "Geometria",
+          "geometria_analityczna"
+        ]
+      ],
+      "cke_requirement": "Zdający: 8.1) wyznacza równanie prostej przechodzącej przez dane dwa punkty (w postaci kierunkowej lub ogólnej); 8.3) wyznacza równanie prostej, która jest równoległa lub prostopadła do prostej danej w postaci kierunkowej i przechodzi przez dany punkt; 8.4) oblicza współrzędne punktu przecięcia dwóch prostych; 8.6) oblicza odległość dwóch punktów.",
+      "cke_requirement_code": "8.1",
+      "cke_requirement_codes": [
+        "8.1",
+        "8.3",
+        "8.4",
+        "8.6"
+      ],
+      "cke_area": "IV",
+      "answer_key": "B",
+      "solution_short": "B",
+      "grading_rubric": "Zadanie 35. (0–5)\nWymagania egzaminacyjne 2021\nWymaganie ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n8.1) wyznacza równanie prostej\nprzechodzącej przez dane dwa punkty\n(w postaci kierunkowej lub ogólnej);\n8.3) wyznacza równanie prostej, która jest\nrównoległa lub prostopadła do prostej\ndanej w postaci kierunkowej i przechodzi\nprzez dany punkt;\n8.4) oblicza współrzędne punktu przecięcia\ndwóch prostych;\n8.6) oblicza odległość dwóch punktów.\nZasady oceniania\nZdający otrzymuje .......................................................................................................... 1 p.\ngdy:\n spełni jeden z poniższych warunków:\n1\n1) obliczy współczynnik kierunkowy równania prostej 𝐴𝐵: 𝑎 = − lub zapisze\n𝐴𝐵 3\nrównanie prostej 𝐴𝐵 w postaci ogólnej 𝑥+3𝑦−16 = 0\n13 15\n2) obliczy współrzędne środka 𝑀 odcinka 𝐴𝐵: 𝑀 = (− , )\n2 2\n3) przyjmie pierwszą współrzędną punktu 𝐶 równą zeru i zapisze np. 𝐶 = (0,𝑦 )\n𝐶\n4) zapisze równość |𝐴𝐶| = |𝐵𝐶| w zależności od współrzędnych punktu\n𝐶 = (𝑥 ,𝑦 ), np.:\n𝐶 𝐶\n2\n√(𝑥 −(−20)) +(𝑦 −12)2 = √(𝑥 −7)2 +(𝑦 −3)2\n𝐶 𝐶 𝐶 𝐶\nALBO\n zastosuje poprawną metodę obliczenia długości boku 𝐴𝐵 trójkąta i uzyska\npoprawny wynik: |𝐴𝐵| = 9√10\nZdający otrzymuje .......................................................................................................... 2 p.\ngdy:\n spełni jeden z warunków 1)–4) określonych w punktorze pierwszym zasad oceniania\nza 1 punkt oraz obliczy długość boku 𝐴𝐵 trójkąta\nALBO\n spełni jeden z poniższych warunków:\n15 13\n1) zapisze równanie symetralnej 𝑘 odcinka 𝐴𝐵: 𝑦− = 3(𝑥+ ) lub\n2 2\n𝑦 = 3𝑥+ 27\n2) zapisze równanie, w którym niewiadomą jest druga współrzędna wierzchołka 𝐶,\nwynikające z prostopadłości odpowiednich wektorów, np.\n𝑀⃗⃗⃗⃗⃗𝐴⃗\noraz\n𝑀⃗⃗⃗⃗⃗𝐶⃗\n:\nStrona 26 z 34",
+      "arkusz_pdf_page": 22,
+      "task_asset": {
+        "source_key": "pp_2021",
+        "level": "PP",
+        "year": 2021,
+        "task_number": "35",
+        "task_slug": "35",
+        "page_number": 22,
+        "asset_root": "data/assets/matura",
+        "task_dir": "data/assets/matura/pp/2021/task-35",
+        "page_image_path": "data/assets/matura/pp/2021/task-35/page-022.png",
+        "crop_path": "data/assets/matura/pp/2021/task-35/crop-022.png",
+        "manifest_path": "data/assets/matura/pp/2021/task-35/manifest.json"
+      },
+      "pdf_page": 9,
+      "source_year": 2021,
+      "source_level": "PP",
+      "source_formula": "F2015",
+      "pdf_urls": {
+        "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Matematyka/poziom_podstawowy/EMAP-P0-100-2105.pdf",
+        "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2021/Zasady_Oceniania/EMAP-P0-100-2105-zasady.pdf",
+        "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2021/sprawozdanie/EM_matematyka_sprawozdanie_2021.pdf"
+      }
+    }
+  ]
+}

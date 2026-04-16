@@ -1,0 +1,35 @@
+{
+  "Algebra": [
+    "liczby_rzeczywiste",
+    "potęgi_pierwiastki_logarytmy",
+    "wyrażenia_algebraiczne",
+    "wielomiany_wyrażenia_wymierne",
+    "równania_nierówności",
+    "wartość_bezwzględna_parametry",
+    "układy_równań"
+  ],
+  "Funkcje_i_Ciągi": [
+    "funkcje_własności_wykresy",
+    "funkcja_liniowa",
+    "funkcja_kwadratowa",
+    "funkcje_wykładnicze_logarytmiczne",
+    "ciągi",
+    "granice_szeregi",
+    "rachunek_różniczkowy",
+    "optymalizacja"
+  ],
+  "Geometria": [
+    "trygonometria",
+    "równania_trygonometryczne",
+    "planimetria",
+    "geometria_analityczna",
+    "geometria_wektorowa_okręgi",
+    "stereometria"
+  ],
+  "Dyskretna": [
+    "kombinatoryka",
+    "prawdopodobieństwo",
+    "prawdopodobieństwo_zaawansowane",
+    "statystyka"
+  ]
+}

@@ -1,0 +1,219 @@
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+from matura_scraper.assets import build_task_asset_ref
+from matura_scraper.config import (
+    SourceDefinition,
+    get_source,
+    processed_json_path,
+    raw_pdf_path,
+)
+from matura_scraper.difficulty import cke_percent_to_rating
+from matura_scraper.extractors.arkusz import ArkuszExtractor
+from matura_scraper.extractors.sprawozdanie import SprawozdanieExtractor
+from matura_scraper.extractors.zasady import ZasadyExtractor
+from matura_scraper.schemas import RawArkuszTask, RawSprawozdanieTask, Task, TaskSet, TaskType
+from matura_scraper.tag_mapper import map_first_known_code, map_requirement_tag_refs
+from matura_scraper.validate import validate_task_set
+
+
+@dataclass(slots=True)
+class ExtractionBundle:
+    sprawozdanie_tasks: list[RawSprawozdanieTask]
+    arkusz_tasks: list[RawArkuszTask]
+    answers: dict[str, str]
+    grading_rubrics: dict[str, str]
+    answer_types: dict[str, TaskType]
+
+
+@dataclass(slots=True)
+class PipelineResult:
+    task_set: TaskSet
+    warnings: list[str]
+    output_path: Path | None = None
+
+
+def _number_sort_key(number: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in number.split("."))
+
+
+def _task_id(level: str, year: int, number: str) -> str:
+    parts = number.split(".")
+    head = parts[0].zfill(2)
+    tail = "_".join(parts[1:])
+    suffix = f"{head}_{tail}" if tail else head
+    return f"matura_{level.lower()}_{year}_{suffix}"
+
+
+def _first_non_none(*values: int | None) -> int | None:
+    for value in values:
+        if value is not None:
+            return value
+    return None
+
+
+def _title_from_excerpt(excerpt: str) -> str:
+    trimmed = excerpt.strip()
+    if not trimmed:
+        return ""
+    if len(trimmed) <= 80:
+        return trimmed
+    return f"{trimmed[:77].rstrip()}..."
+
+
+class MaturaPipeline:
+    def __init__(
+        self,
+        *,
+        sprawozdanie_extractor: SprawozdanieExtractor | None = None,
+        arkusz_extractor: ArkuszExtractor | None = None,
+        zasady_extractor: ZasadyExtractor | None = None,
+    ) -> None:
+        self._sprawozdanie_extractor = sprawozdanie_extractor or SprawozdanieExtractor()
+        self._arkusz_extractor = arkusz_extractor or ArkuszExtractor()
+        self._zasady_extractor = zasady_extractor or ZasadyExtractor()
+
+    def extract(self, source: SourceDefinition) -> ExtractionBundle:
+        sprawozdanie_tasks = self._sprawozdanie_extractor.extract(
+            raw_pdf_path(source, "sprawozdanie"),
+            level=source.level,
+        )
+        arkusz_tasks = self._arkusz_extractor.extract(raw_pdf_path(source, "arkusz"))
+        raw_answers = self._zasady_extractor.extract(raw_pdf_path(source, "zasady"))
+        answers = {number: raw_answer.answer for number, raw_answer in raw_answers.items()}
+        grading_rubrics = {
+            number: raw_answer.grading_rubric for number, raw_answer in raw_answers.items()
+        }
+        answer_types = {number: raw_answer.task_type for number, raw_answer in raw_answers.items()}
+        return ExtractionBundle(
+            sprawozdanie_tasks=sprawozdanie_tasks,
+            arkusz_tasks=arkusz_tasks,
+            answers=answers,
+            grading_rubrics=grading_rubrics,
+            answer_types=answer_types,
+        )
+
+    def merge(self, source: SourceDefinition, bundle: ExtractionBundle) -> PipelineResult:
+        warnings: list[str] = []
+        arkusz_by_number = {task.number: task for task in bundle.arkusz_tasks}
+        tasks: list[Task] = []
+
+        for raw_task in sorted(
+            bundle.sprawozdanie_tasks, key=lambda task: _number_sort_key(task.number)
+        ):
+            requirement_codes = [code.code for code in raw_task.cke_requirement_codes]
+            mapped = map_first_known_code(requirement_codes)
+            if mapped is None:
+                warnings.append(f"no tag mapping for task {raw_task.number}: {requirement_codes!r}")
+                continue
+
+            resolved_code, (mega_tag, sub_tag) = mapped
+            tag_refs = map_requirement_tag_refs(requirement_codes)
+            arkusz_task = arkusz_by_number.get(raw_task.number)
+            task_type = bundle.answer_types.get(
+                raw_task.number,
+                arkusz_task.task_type
+                if arkusz_task is not None and arkusz_task.task_type
+                else TaskType.OPEN,
+            )
+
+            max_points = _first_non_none(
+                arkusz_task.max_points if arkusz_task is not None else None,
+                raw_task.max_points,
+            )
+            if max_points is None:
+                max_points = 1
+                warnings.append(f"missing max_points for task {raw_task.number}; defaulting to 1")
+
+            page_number = raw_task.pdf_page
+            if page_number is None and arkusz_task is not None:
+                page_number = arkusz_task.pdf_page
+
+            excerpt = arkusz_task.stem_excerpt if arkusz_task is not None else ""
+            answer_key = bundle.answers.get(raw_task.number, "")
+            solution_short = answer_key
+            if raw_task.number not in bundle.answers:
+                warnings.append(f"missing answer key for task {raw_task.number}")
+
+            arkusz_pdf_page = arkusz_task.pdf_page if arkusz_task is not None else None
+            task_asset = (
+                build_task_asset_ref(
+                    level=source.level,
+                    year=source.year,
+                    task_number=raw_task.number,
+                    page_number=arkusz_pdf_page,
+                ).to_task_asset()
+                if arkusz_pdf_page is not None
+                else None
+            )
+
+            tasks.append(
+                Task(
+                    id=_task_id(source.level, source.year, raw_task.number),
+                    number=raw_task.number,
+                    title=_title_from_excerpt(excerpt),
+                    task_type=task_type,
+                    max_points=max_points,
+                    cke_percent=raw_task.cke_percent,
+                    difficulty_rating=cke_percent_to_rating(raw_task.cke_percent),
+                    mega_tag=mega_tag,
+                    sub_tag=sub_tag,
+                    tag_refs=tag_refs,
+                    cke_requirement=raw_task.cke_requirement,
+                    cke_requirement_code=resolved_code,
+                    cke_requirement_codes=requirement_codes,
+                    cke_area=raw_task.cke_area,
+                    answer_key=answer_key,
+                    solution_short=solution_short,
+                    grading_rubric=bundle.grading_rubrics.get(raw_task.number, ""),
+                    arkusz_pdf_page=arkusz_pdf_page,
+                    task_asset=task_asset,
+                    pdf_page=page_number,
+                    source_year=source.year,
+                    source_level=source.level,
+                    source_formula=source.formula,
+                    pdf_urls=source.pdf_urls,
+                )
+            )
+
+        task_set = TaskSet(
+            source=source.source,
+            year=source.year,
+            level=source.level,
+            formula=source.formula,
+            total_points=sum(task.max_points for task in tasks),
+            task_count=len(tasks),
+            extracted_at=date.today().isoformat(),
+            pdf_urls=source.pdf_urls,
+            tasks=tasks,
+        )
+        warnings.extend(
+            validate_task_set(
+                task_set,
+                expected_task_count=source.expected_task_count,
+                expected_total_points=source.expected_total_points,
+            )
+        )
+        return PipelineResult(task_set=task_set, warnings=warnings)
+
+    def run(self, source: SourceDefinition, *, write_output: bool = True) -> PipelineResult:
+        result = self.merge(source, self.extract(source))
+        if write_output:
+            output_path = processed_json_path(source)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(
+                json.dumps(result.task_set.model_dump(mode="json"), ensure_ascii=False, indent=2)
+                + "\n",
+                encoding="utf-8",
+            )
+            result.output_path = output_path
+        return result
+
+    def run_for_year(
+        self, year: int, level: str = "PP", *, write_output: bool = True
+    ) -> PipelineResult:
+        return self.run(get_source(year, level), write_output=write_output)
