@@ -109,7 +109,7 @@ export default async function TaskDetailPage({
                 Trudność
               </div>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-serif text-3xl font-semibold tabular-nums text-ink">
+                <span className="font-serif text-3xl font-semibold tabular-nums" style={{ color: difficultyTone }}>
                   {difficultyScore}
                 </span>
                 <span className="text-sm text-ink-subtle">/ 100</span>
