@@ -39,112 +39,74 @@ export function formatSolveRate(ckePercent: number): string {
   return `${ckePercent}% uczniów rozwiązało`;
 }
 
-export type DifficultyTier = {
-  id: DifficultyBandId;
-  accentClassName: string;
-  badgeClassName: string;
-  glowClassName: string;
+const RATING_FLOOR = 800;
+const RATING_CEIL = 2200;
+
+export type DifficultyClass = "easy" | "medium" | "hard" | "extreme";
+
+export type DifficultyBandId = "all" | DifficultyClass;
+
+export type DifficultyBand = {
+  id: DifficultyClass;
   label: string;
+  min: number;
+  max: number;
 };
 
-export type DifficultyBandId =
-  | "below-1200"
-  | "1200-1399"
-  | "1400-1599"
-  | "1600-1899"
-  | "1900-1999"
-  | "2000-plus";
+// 0–100 score: 0 = łatwiejsze, 100 = najtrudniejsze
+export function difficultyTo100(rating: number): number {
+  const pct = ((rating - RATING_FLOOR) / (RATING_CEIL - RATING_FLOOR)) * 100;
+  return Math.max(0, Math.min(100, Math.round(pct)));
+}
 
-const DIFFICULTY_TIERS: Array<{
-  min: number;
-  tier: DifficultyTier;
-}> = [
-  {
-    min: 2000,
-    tier: {
-      id: "2000-plus",
-      accentClassName: "text-orange-700",
-      badgeClassName: "border-orange-200 bg-orange-50 text-orange-700",
-      glowClassName:
-        "border-orange-200 bg-[linear-gradient(135deg,rgba(255,237,213,0.95),rgba(255,255,255,0.95))]",
-      label: "master",
-    },
-  },
-  {
-    min: 1900,
-    tier: {
-      id: "1900-1999",
-      accentClassName: "text-fuchsia-700",
-      badgeClassName: "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700",
-      glowClassName:
-        "border-fuchsia-200 bg-[linear-gradient(135deg,rgba(250,232,255,0.95),rgba(255,255,255,0.95))]",
-      label: "candidate master",
-    },
-  },
-  {
-    min: 1600,
-    tier: {
-      id: "1600-1899",
-      accentClassName: "text-blue-700",
-      badgeClassName: "border-blue-200 bg-blue-50 text-blue-700",
-      glowClassName:
-        "border-blue-200 bg-[linear-gradient(135deg,rgba(219,234,254,0.95),rgba(255,255,255,0.95))]",
-      label: "expert",
-    },
-  },
-  {
-    min: 1400,
-    tier: {
-      id: "1400-1599",
-      accentClassName: "text-cyan-700",
-      badgeClassName: "border-cyan-200 bg-cyan-50 text-cyan-700",
-      glowClassName:
-        "border-cyan-200 bg-[linear-gradient(135deg,rgba(207,250,254,0.95),rgba(255,255,255,0.95))]",
-      label: "specialist",
-    },
-  },
-  {
-    min: 1200,
-    tier: {
-      id: "1200-1399",
-      accentClassName: "text-emerald-700",
-      badgeClassName: "border-emerald-200 bg-emerald-50 text-emerald-700",
-      glowClassName:
-        "border-emerald-200 bg-[linear-gradient(135deg,rgba(209,250,229,0.95),rgba(255,255,255,0.95))]",
-      label: "pupil",
-    },
-  },
-  {
-    min: 0,
-    tier: {
-      id: "below-1200",
-      accentClassName: "text-slate-600",
-      badgeClassName: "border-slate-200 bg-slate-100 text-slate-600",
-      glowClassName:
-        "border-slate-200 bg-[linear-gradient(135deg,rgba(241,245,249,0.95),rgba(255,255,255,0.95))]",
-      label: "newbie",
-    },
-  },
+export function difficultyClass(rating: number): DifficultyClass {
+  const score = difficultyTo100(rating);
+  if (score < 30) return "easy";
+  if (score < 60) return "medium";
+  if (score < 85) return "hard";
+  return "extreme";
+}
+
+const DIFFICULTY_LABELS: Record<DifficultyClass, string> = {
+  easy: "łatwe",
+  medium: "średnie",
+  hard: "trudne",
+  extreme: "bardzo trudne",
+};
+
+export function difficultyLabel(rating: number): string {
+  return DIFFICULTY_LABELS[difficultyClass(rating)];
+}
+
+// Smooth green → terracotta hue based on 0-100 score.
+export function difficultyColor(rating: number): string {
+  const score = difficultyTo100(rating);
+  const hue = 130 - score * 1.3; // 130 (green) → 0 (red)
+  return `hsl(${hue.toFixed(0)} 68% 38%)`;
+}
+
+const DIFFICULTY_CLASS_COLORS: Record<DifficultyClass, string> = {
+  easy: "hsl(130 68% 38%)",
+  medium: "hsl(75 68% 36%)",
+  hard: "hsl(28 78% 42%)",
+  extreme: "hsl(0 70% 42%)",
+};
+
+export function difficultyClassColor(cls: DifficultyClass): string {
+  return DIFFICULTY_CLASS_COLORS[cls];
+}
+
+export const DIFFICULTY_BANDS: DifficultyBand[] = [
+  { id: "easy", label: "Łatwe", min: RATING_FLOOR, max: 1219 },
+  { id: "medium", label: "Średnie", min: 1220, max: 1639 },
+  { id: "hard", label: "Trudne", min: 1640, max: 1989 },
+  { id: "extreme", label: "Bardzo trudne", min: 1990, max: RATING_CEIL },
 ];
-
-export function getDifficultyTier(rating: number): DifficultyTier {
-  return (
-    DIFFICULTY_TIERS.find((entry) => rating >= entry.min)?.tier ??
-    DIFFICULTY_TIERS[DIFFICULTY_TIERS.length - 1]!.tier
-  );
-}
-
-export function getDifficultyBands(): DifficultyTier[] {
-  return DIFFICULTY_TIERS.map((entry) => entry.tier);
-}
 
 export function matchesDifficultyBand(
   rating: number,
-  difficultyBand: DifficultyBandId | "all",
+  band: DifficultyBandId,
 ): boolean {
-  if (difficultyBand === "all") {
-    return true;
-  }
-
-  return getDifficultyTier(rating).id === difficultyBand;
+  if (band === "all") return true;
+  return difficultyClass(rating) === band;
 }
