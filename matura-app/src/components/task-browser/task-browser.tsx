@@ -621,26 +621,22 @@ export function TaskBrowser({
                 {RATING_PRESETS.map((preset) => {
                   const isActive =
                     ratingMin === preset.min && ratingMax === preset.max;
-                  const activeStyle =
-                    isActive && preset.color
-                      ? { backgroundColor: preset.color, borderColor: preset.color, color: "#fffcf6" }
-                      : undefined;
-                  const inactiveStyle = !isActive && preset.color
-                    ? { color: preset.color, borderColor: preset.color }
+                  const colorStyle = preset.color
+                    ? { backgroundColor: preset.color, borderColor: preset.color, color: "#ffffff", opacity: isActive ? 1 : 0.55 }
                     : undefined;
 
                   return (
                     <button
                       key={preset.label}
-                      className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
-                        isActive && !preset.color
-                          ? "border-ink bg-ink text-surface"
-                          : !preset.color
-                            ? "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                            : "bg-surface hover:opacity-90"
+                      className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition hover:opacity-100 ${
+                        !preset.color
+                          ? isActive
+                            ? "border-ink bg-ink text-surface"
+                            : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+                          : ""
                       }`}
                       onClick={() => setRatingRange(preset.min, preset.max)}
-                      style={activeStyle ?? inactiveStyle}
+                      style={colorStyle}
                       type="button"
                     >
                       {preset.label}
