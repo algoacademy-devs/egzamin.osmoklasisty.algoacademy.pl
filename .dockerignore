@@ -1,0 +1,47 @@
+# Dependencies
+**/node_modules
+**/.pnp
+**/.pnp.*
+
+# Build artifacts
+**/.next
+**/out
+**/build
+**/dist
+**/__pycache__
+**/*.pyc
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.venv
+
+# Version control
+.git
+.gitignore
+
+# IDE / OS
+**/.DS_Store
+**/.vscode
+**/.idea
+**/.cursor
+
+# Misc
+**/coverage
+**/*.pem
+**/*.tsbuildinfo
+**/npm-debug.log*
+**/yarn-debug.log*
+**/.vercel
+**/next-env.d.ts
+
+# Scraper source code (only need processed JSON)
+matura-scraper/src
+matura-scraper/tests
+matura-scraper/docs
+matura-scraper/.venv
+
+# Docs / configs not needed for build
+docs/
+*.md
+!matura-app/README.md
+LICENSE
