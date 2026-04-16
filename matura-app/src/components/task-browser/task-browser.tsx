@@ -777,10 +777,8 @@ export function TaskBrowser({
                         Trudność
                       </dt>
                       <dd className="mt-1 flex items-baseline gap-2">
-                        <span className="font-semibold tabular-nums" style={{ color }}>
-                          {score}
-                        </span>
-                        <span className="text-xs text-ink-subtle">/ 100 · {label}</span>
+                        <span className="font-semibold tabular-nums text-ink">{score}</span>
+                        <span className="text-xs font-medium" style={{ color }}>/ 100 · {label}</span>
                       </dd>
                     </div>
 
@@ -898,12 +896,10 @@ export function TaskBrowser({
                   <td className="px-5 py-4 text-ink-muted tabular-nums">{task.max_points}</td>
                   <td className="px-5 py-4">
                     <div className="flex items-baseline gap-2">
-                      <span className="font-semibold tabular-nums" style={{ color }}>
-                        {score}
-                      </span>
+                      <span className="font-semibold tabular-nums text-ink">{score}</span>
                       <span className="text-xs text-ink-subtle">/ 100</span>
                     </div>
-                    <div className="text-xs text-ink-subtle">{label}</div>
+                    <div className="text-xs font-medium" style={{ color }}>{label}</div>
                   </td>
                   <td className="px-5 py-4 text-ink-muted tabular-nums">{task.cke_percent}%</td>
                 </tr>
