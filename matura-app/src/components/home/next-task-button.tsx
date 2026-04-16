@@ -12,6 +12,7 @@ import {
   buildTaskLookup,
 } from "@/lib/ratings";
 import { selectNextTasks, type SelectableTask } from "@/lib/task-selection";
+import { formatSubTag, difficultyColor, difficultyLabel } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
 type LevelFilter = "PP" | "PR" | "all";
@@ -58,6 +59,7 @@ export function NextTaskButton({ tasks }: NextTaskButtonProps) {
   }));
 
   const suggestions = selectNextTasks(selectableTasks, eloRatings, attempts);
+  const taskById = new Map(filteredTasks.map((t) => [t.id, t]));
 
   function handleLevel(next: LevelFilter) {
     window.localStorage.setItem(LEVEL_KEY, next);
@@ -65,7 +67,7 @@ export function NextTaskButton({ tasks }: NextTaskButtonProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
+    <div className="rounded-[1.75rem] border border-zinc-200/80 bg-white p-5 shadow-[0_24px_60px_-48px_rgba(15,23,42,0.30)] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-zinc-950">
           Polecane zadania
@@ -90,24 +92,43 @@ export function NextTaskButton({ tasks }: NextTaskButtonProps) {
 
       {suggestions.length > 0 ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {suggestions.map((s, i) => {
-            const attempted = attempts.some((a) => a.taskId === s.taskId);
+          {suggestions.map((s) => {
+            const task = taskById.get(s.taskId);
+            const diffColor = task ? difficultyColor(task.difficulty_rating) : null;
+            const diffLabel = task ? difficultyLabel(task.difficulty_rating) : null;
             return (
               <Link
                 key={s.taskId}
                 href={`/solve/${s.taskId}`}
-                className={`group rounded-xl border px-4 py-3 transition hover:shadow-sm ${
-                  attempted
+                className={`group flex flex-col gap-2 rounded-xl border px-4 py-3 transition hover:shadow-sm ${
+                  s.isRetry
                     ? "border-amber-200 bg-amber-50 hover:border-amber-300"
                     : "border-zinc-200 bg-zinc-50 hover:border-sky-300 hover:bg-sky-50"
                 }`}
               >
-                <span className="text-sm font-semibold text-zinc-900 group-hover:text-sky-700">
-                  Zadanie {i + 1} →
-                </span>
-                {s.isRetry ? (
-                  <span className="mt-1 block text-xs text-zinc-400">powtórka</span>
-                ) : null}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-zinc-950">
+                    Zadanie {task?.number ?? s.taskId}
+                  </span>
+                  {task ? (
+                    <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200">
+                      {task.source_year} {task.source_level}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="text-xs text-zinc-600 line-clamp-1">
+                  {formatSubTag(s.subTag)}
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  {diffColor && diffLabel ? (
+                    <span className="whitespace-nowrap text-xs font-semibold" style={{ color: diffColor }}>
+                      {diffLabel}
+                    </span>
+                  ) : null}
+                  <span className={`ml-auto text-xs ${s.isRetry ? "text-amber-700" : "text-zinc-400"}`}>
+                    {s.isRetry ? "↩ Powtórka" : s.reason}
+                  </span>
+                </div>
               </Link>
             );
           })}

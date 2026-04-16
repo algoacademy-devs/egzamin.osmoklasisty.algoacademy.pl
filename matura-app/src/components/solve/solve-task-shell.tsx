@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Confetti from "react-confetti";
 import type { Task } from "@/lib/types";
 import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
@@ -146,12 +146,6 @@ function scorePercent(result: NormalizedGradeResult): number | null {
   return Math.round((result.pointsAwarded / result.maxPoints) * 100);
 }
 
-function scoreBadgeClass(pct: number): string {
-  if (pct >= 80) return "bg-emerald-100 text-emerald-800";
-  if (pct >= 50) return "bg-amber-100 text-amber-900";
-  return "bg-rose-100 text-rose-800";
-}
-
 export function SolveTaskShell({ task }: { task: Task }) {
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
@@ -162,7 +156,7 @@ export function SolveTaskShell({ task }: { task: Task }) {
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiEnabled, setConfettiEnabled] = useState(true);
-  const [isDragging, setIsDragging] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setConfettiEnabled(isConfettiEnabled());
@@ -183,6 +177,15 @@ export function SolveTaskShell({ task }: { task: Task }) {
 
     return () => URL.revokeObjectURL(nextUrl);
   }, [photo]);
+
+  // Auto-scroll to result after grading completes
+  useEffect(() => {
+    if (result && resultRef.current) {
+      setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+  }, [result]);
 
   const latestAttempt = attempts[0] ?? null;
   const currentResult = result ?? (latestAttempt ? normalizeGradeResult(latestAttempt.result) : null);
@@ -263,7 +266,7 @@ export function SolveTaskShell({ task }: { task: Task }) {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-50 px-4 py-5 sm:px-6 sm:py-8">
+    <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
       {showConfetti ? (
         <Confetti
           recycle={false}
@@ -272,96 +275,100 @@ export function SolveTaskShell({ task }: { task: Task }) {
         />
       ) : null}
 
-      <div className="mx-auto max-w-2xl space-y-4">
-        {/* ── Header ── */}
+      <div className="mx-auto max-w-xl space-y-3">
+        {/* ── Nav row ── */}
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="text-sm font-medium text-zinc-500 transition hover:text-zinc-900"
+            className="text-sm text-ink-muted hover:text-ink"
+            style={{ transition: "color var(--motion-fast) ease-out" }}
           >
             ← Lista zadań
           </Link>
           <button
-            className="flex items-center gap-1.5 text-xs text-zinc-400 transition hover:text-zinc-600"
+            className="text-xs text-ink-subtle hover:text-ink-muted"
+            style={{ transition: "color var(--motion-fast) ease-out" }}
             onClick={() => {
               const next = !confettiEnabled;
               setConfettiEnabled(next);
               window.localStorage.setItem(CONFETTI_STORAGE_KEY, String(next));
             }}
+            title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
             type="button"
           >
-            {confettiEnabled ? "🎉" : "○"}
+            {confettiEnabled ? "🎉" : "konfetti wył."}
           </button>
         </div>
 
         {/* ── Task card ── */}
-        <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-            <h1 className="text-lg font-semibold text-zinc-950">
+        <section className="bg-surface border border-border rounded-sm p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs bg-chip text-ink-muted px-2.5 py-1 rounded-pill tabular-nums">
               Zadanie {task.number}
-            </h1>
-            <div className="flex gap-2">
-              <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-600">
-                {task.source_year} {task.source_level}
-              </span>
-              <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-700">
-                {task.max_points} pkt
-              </span>
-            </div>
+            </span>
+            <span className="text-xs bg-chip text-ink-muted px-2.5 py-1 rounded-pill tabular-nums">
+              {task.source_year} {task.source_level}
+            </span>
+            <span className="text-xs bg-chip text-ink-muted px-2.5 py-1 rounded-pill tabular-nums">
+              {task.max_points} pkt
+            </span>
           </div>
-
-          <div className="px-5 py-4">
-            <p className="text-sm leading-7 text-zinc-700">
-              {task.title}
-            </p>
-            <a
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700"
-              href={`${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              Otwórz pełną treść — str. {task.arkusz_pdf_page}
-              <span className="text-zinc-400">↗</span>
-            </a>
-          </div>
+          <h1 className="mt-3 font-serif text-base leading-snug text-ink line-clamp-4">
+            {task.title}
+          </h1>
+          <a
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-ink px-4 py-3 text-sm font-medium text-surface"
+            style={{ transition: "background-color var(--motion-fast) ease-out" }}
+            href={`${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Otwórz treść zadania — str. {task.arkusz_pdf_page}
+            <span className="text-surface/60 text-xs">↗</span>
+          </a>
         </section>
 
         {/* ── Upload form ── */}
-        <section className="rounded-2xl border border-zinc-200 bg-white px-5 py-5">
+        <section className="bg-surface border border-border rounded-sm p-4">
           <form onSubmit={handleSubmit}>
-            <h2 className="text-base font-semibold text-zinc-950">
-              Prześlij rozwiązanie
-            </h2>
+            <h2 className="text-sm font-semibold text-ink">Prześlij rozwiązanie</h2>
 
-            <label
-              className={`mt-4 block cursor-pointer rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
-                isDragging
-                  ? "border-sky-400 bg-sky-50"
-                  : "border-zinc-300 bg-zinc-50 hover:border-zinc-400"
-              }`}
-              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragging(false);
-                const file = e.dataTransfer.files[0];
-                if (file?.type.startsWith("image/")) {
-                  setError(null);
-                  setResult(null);
-                  setPhoto(file);
-                }
-              }}
-            >
-              <span className="block text-sm font-medium text-zinc-800">
-                {isDragging ? "Upuść zdjęcie tutaj" : "Przeciągnij zdjęcie lub kliknij"}
-              </span>
-              <span className="mt-0.5 block text-xs text-zinc-500">
-                PNG, JPG lub HEIC
-              </span>
+            {/* Photo upload — hidden input, large tap target */}
+            <label className="mt-3 block cursor-pointer">
+              {photoPreviewUrl ? (
+                <div className="overflow-hidden rounded-sm border border-border bg-chip">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    alt="Podgląd zdjęcia"
+                    className="max-h-80 w-full object-contain"
+                    src={photoPreviewUrl}
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex flex-col items-center justify-center gap-3 rounded-sm border-2 border-dashed border-border py-12 text-center"
+                  style={{ transition: "border-color var(--motion-fast) ease-out, background-color var(--motion-fast) ease-out" }}
+                >
+                  <svg
+                    className="h-9 w-9 text-ink-subtle"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+                  </svg>
+                  <div>
+                    <span className="text-sm font-medium text-ink-muted">Dotknij, aby dodać zdjęcie</span>
+                    <span className="mt-0.5 block text-xs text-ink-subtle">JPG, PNG, HEIC</span>
+                  </div>
+                </div>
+              )}
               <input
-                className="mt-3 block w-full cursor-pointer text-sm text-zinc-700 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-900 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-zinc-700"
+                className="sr-only"
                 accept="image/*"
-                capture="environment"
                 onChange={(event) => {
                   setError(null);
                   setResult(null);
@@ -371,32 +378,27 @@ export function SolveTaskShell({ task }: { task: Task }) {
               />
             </label>
 
-            {photoPreviewUrl ? (
-              <div className="mt-4 overflow-hidden rounded-xl border border-zinc-200">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  alt="Podgląd zdjęcia"
-                  className="h-48 w-full object-cover sm:h-56"
-                  src={photoPreviewUrl}
-                />
-              </div>
-            ) : null}
-
-            <details className="mt-4">
-              <summary className="cursor-pointer text-sm text-zinc-500 hover:text-zinc-700">
+            {/* Optional student notes */}
+            <details className="mt-3">
+              <summary
+                className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted"
+                style={{ transition: "color var(--motion-fast) ease-out" }}
+              >
                 Dodaj opis (opcjonalne)
               </summary>
               <textarea
-                className="mt-2 min-h-20 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm leading-6 text-zinc-900 outline-none transition focus:border-sky-400 focus-visible:ring-2 focus-visible:ring-sky-100"
+                className="mt-2 min-h-20 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm leading-6 text-ink outline-none focus:border-border-strong"
                 onChange={(event) => setStudentText(event.target.value)}
                 placeholder="Tok rozumowania, wynik, uwagi..."
                 value={studentText}
               />
             </details>
 
-            <div className="mt-4 flex gap-3">
+            {/* Actions */}
+            <div className="mt-3 flex gap-2">
               <button
-                className="flex-1 rounded-xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
+                className="flex-1 rounded-sm bg-ink py-3 text-sm font-medium text-surface disabled:bg-chip disabled:text-ink-subtle"
+                style={{ transition: "background-color var(--motion-fast) ease-out" }}
                 disabled={isSubmitting || !photo}
                 type="submit"
               >
@@ -404,7 +406,8 @@ export function SolveTaskShell({ task }: { task: Task }) {
               </button>
               {photo ? (
                 <button
-                  className="rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50"
+                  className="rounded-sm border border-border px-4 py-3 text-sm text-ink-muted hover:bg-chip"
+                  style={{ transition: "background-color var(--motion-fast) ease-out" }}
                   onClick={() => {
                     setPhoto(null);
                     setError(null);
@@ -419,74 +422,102 @@ export function SolveTaskShell({ task }: { task: Task }) {
             </div>
 
             {isSubmitting ? (
-              <p className="mt-3 text-center text-sm text-zinc-500">
-                AI odczytuje Twoje rozwiązanie i ocenia je według rubryki CKE...
+              <p className="mt-3 text-center text-xs text-ink-subtle">
+                AI odczytuje i ocenia według rubryki CKE...
               </p>
             ) : null}
 
             {error ? (
-              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              <div className="mt-3 rounded-sm border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
                 {error}
               </div>
             ) : null}
           </form>
         </section>
 
-        {/* ── Result (only when exists) ── */}
+        {/* ── Result card ── */}
         {currentResult ? (
-          <ResultCard result={currentResult} />
+          <div ref={resultRef}>
+            <ResultCard result={currentResult} />
+          </div>
         ) : null}
 
-        {/* ── Post-grading: tags + details (only after result) ── */}
+        {/* ── Post-grading: back to list ── */}
+        {result ? (
+          <Link
+            href="/"
+            className="flex w-full items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
+            style={{ transition: "background-color var(--motion-fast) ease-out" }}
+          >
+            Wróć do listy zadań
+          </Link>
+        ) : null}
+
+        {/* ── Task details (collapsed, after result) ── */}
         {currentResult ? (
-          <details className="group rounded-2xl border border-zinc-200 bg-white">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4">
-              <span className="text-sm font-semibold text-zinc-950">Szczegóły zadania</span>
-              <span className="text-xs text-zinc-400 transition group-open:rotate-90">▶</span>
+          <details className="group bg-surface border border-border rounded-sm">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
+              <span className="text-sm font-semibold text-ink">Szczegóły zadania</span>
+              <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">▶</span>
             </summary>
-            <div className="space-y-2 border-t border-zinc-100 px-5 py-4 text-sm text-zinc-600">
-              <div><span className="font-medium text-zinc-500">Temat:</span> {formatMegaTag(task.mega_tag)} / {formatSubTag(task.sub_tag)}</div>
-              <div><span className="font-medium text-zinc-500">Wymaganie:</span> {task.cke_requirement_code}</div>
-              <div><span className="font-medium text-zinc-500">Obszar:</span> {task.cke_area}</div>
+            <div className="space-y-2 border-t border-border px-4 py-3 text-sm text-ink-muted">
+              <div>
+                <span className="text-ink-subtle">Temat: </span>
+                {formatMegaTag(task.mega_tag)} / {formatSubTag(task.sub_tag)}
+              </div>
+              <div>
+                <span className="text-ink-subtle">Wymaganie: </span>
+                {task.cke_requirement_code}
+              </div>
+              <div>
+                <span className="text-ink-subtle">Obszar: </span>
+                {task.cke_area}
+              </div>
             </div>
           </details>
         ) : null}
 
-        {/* ── Attempt history (only when has attempts) ── */}
+        {/* ── Attempt history ── */}
         {attempts.length > 0 ? (
-          <details className="group rounded-2xl border border-zinc-200 bg-white">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4">
-              <span className="text-sm font-semibold text-zinc-950">
+          <details className="group bg-surface border border-border rounded-sm">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
+              <span className="text-sm font-semibold text-ink">
                 Historia prób ({attempts.length})
               </span>
-              <span className="text-xs text-zinc-400 transition group-open:rotate-90">▶</span>
+              <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">▶</span>
             </summary>
-            <div className="space-y-3 border-t border-zinc-100 px-5 py-4">
+            <div className="space-y-2 border-t border-border px-4 py-3">
               {attempts.map((attempt) => {
                 const normalizedResult = normalizeGradeResult(attempt.result);
                 const pct = scorePercent(normalizedResult);
 
                 return (
                   <div
-                    className="flex items-center justify-between rounded-xl bg-zinc-50 px-4 py-3"
+                    className="flex items-center justify-between rounded-sm bg-chip px-3 py-2.5"
                     key={attempt.id}
                   >
-                    <div>
-                      <div className="text-sm font-medium text-zinc-900">
+                    <div className="min-w-0">
+                      <div className="text-sm tabular-nums text-ink">
                         {formatTimestamp(attempt.createdAt)}
                       </div>
                       {normalizedResult.summary ? (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
+                        <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
                           {normalizedResult.summary}
                         </p>
                       ) : null}
                     </div>
                     {pct !== null ? (
-                      <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${scoreBadgeClass(pct)}`}>
+                      <span className={`ml-3 shrink-0 rounded-pill px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                        pct >= 80
+                          ? "bg-success/10 text-success"
+                          : pct >= 40
+                            ? "bg-warning/10 text-warning"
+                            : "bg-danger/10 text-danger"
+                      }`}>
                         {normalizedResult.pointsAwarded}/{normalizedResult.maxPoints}
                       </span>
                     ) : (
-                      <span className="text-xs text-zinc-400">brak wyniku</span>
+                      <span className="ml-3 text-xs text-ink-subtle">brak wyniku</span>
                     )}
                   </div>
                 );
@@ -502,66 +533,80 @@ export function SolveTaskShell({ task }: { task: Task }) {
 function ResultCard({ result }: { result: NormalizedGradeResult }) {
   const pct = scorePercent(result);
 
+  const headerBg =
+    pct !== null && pct >= 80
+      ? "bg-success/5"
+      : pct !== null && pct >= 40
+        ? "bg-warning/5"
+        : "bg-danger/5";
+
+  const pctColor =
+    pct !== null && pct >= 80
+      ? "text-success"
+      : pct !== null && pct >= 40
+        ? "text-warning"
+        : "text-danger";
+
   return (
-    <section className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+    <div className="bg-surface border border-border rounded-sm overflow-hidden">
       {/* Score header */}
       {typeof result.pointsAwarded === "number" && typeof result.maxPoints === "number" ? (
-        <div className={`flex items-center justify-between px-5 py-4 ${
-          pct !== null && pct >= 80
-            ? "bg-emerald-50"
-            : pct !== null && pct >= 50
-              ? "bg-amber-50"
-              : "bg-rose-50"
-        }`}>
+        <div className={`flex items-start justify-between gap-4 px-4 py-4 border-b border-border ${headerBg}`}>
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Wynik</div>
-            <div className="mt-1 text-2xl font-bold text-zinc-950">
-              {result.pointsAwarded}/{result.maxPoints}
-              {pct !== null ? <span className="ml-2 text-base font-semibold text-zinc-500">{pct}%</span> : null}
+            <div className="font-serif text-3xl font-medium tabular-nums text-ink leading-none">
+              {result.pointsAwarded}
+              <span className="text-ink-subtle text-xl">/{result.maxPoints}</span>
             </div>
+            {pct !== null ? (
+              <div className={`mt-1.5 text-sm tabular-nums font-medium ${pctColor}`}>
+                {pct}%
+              </div>
+            ) : null}
           </div>
           {result.needHumanReview ? (
-            <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+            <span className="rounded-pill bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
               do weryfikacji
             </span>
           ) : null}
         </div>
       ) : null}
 
-      <div className="space-y-4 px-5 py-4">
+      <div className="space-y-4 px-4 py-4">
         {result.summary ? (
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Podsumowanie</div>
-            <p className="mt-1 text-sm leading-7 text-zinc-700">{result.summary}</p>
+            <div className="text-xs uppercase tracking-[0.08em] text-ink-subtle">Podsumowanie</div>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink">{result.summary}</p>
           </div>
         ) : null}
 
         {result.scoreRationale ? (
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Uzasadnienie</div>
-            <p className="mt-1 text-sm leading-7 text-zinc-700">{result.scoreRationale}</p>
+            <div className="text-xs uppercase tracking-[0.08em] text-ink-subtle">Uzasadnienie</div>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{result.scoreRationale}</p>
           </div>
         ) : null}
 
         {result.criteria.length > 0 ? (
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Kryteria</div>
-            <div className="mt-2 space-y-2">
+            <div className="text-xs uppercase tracking-[0.08em] text-ink-subtle">Kryteria</div>
+            <div className="mt-2 space-y-1.5">
               {result.criteria.map((criterion, index) => (
                 <div
                   key={`${criterion.criterion ?? "c"}-${index}`}
-                  className="flex items-start justify-between gap-3 rounded-xl bg-zinc-50 px-4 py-3"
+                  className="flex items-start justify-between gap-3 rounded-sm bg-chip px-3 py-2.5"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-zinc-900">
+                    <div className="text-sm text-ink">
                       {criterion.criterion ?? "Kryterium"}
                     </div>
                     {criterion.explanation ? (
-                      <p className="mt-1 text-xs leading-5 text-zinc-600">{criterion.explanation}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-ink-subtle">
+                        {criterion.explanation}
+                      </p>
                     ) : null}
                   </div>
                   {typeof criterion.points === "number" ? (
-                    <span className="shrink-0 text-sm font-semibold text-emerald-700">
+                    <span className="shrink-0 text-sm font-semibold tabular-nums text-success">
                       {criterion.points} pkt
                     </span>
                   ) : null}
@@ -573,8 +618,8 @@ function ResultCard({ result }: { result: NormalizedGradeResult }) {
 
         {result.mistakesFound.length > 0 ? (
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-rose-500">Błędy</div>
-            <ul className="mt-1 space-y-1 text-sm text-zinc-700">
+            <div className="text-xs uppercase tracking-[0.08em] text-danger">Błędy</div>
+            <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
               {result.mistakesFound.map((item) => (
                 <li key={item}>• {item}</li>
               ))}
@@ -584,8 +629,8 @@ function ResultCard({ result }: { result: NormalizedGradeResult }) {
 
         {result.strengths.length > 0 ? (
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Co było dobre</div>
-            <ul className="mt-1 space-y-1 text-sm text-zinc-700">
+            <div className="text-xs uppercase tracking-[0.08em] text-success">Co było dobre</div>
+            <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
               {result.strengths.map((item) => (
                 <li key={item}>• {item}</li>
               ))}
@@ -595,10 +640,10 @@ function ResultCard({ result }: { result: NormalizedGradeResult }) {
 
         {result.extractedSolution ? (
           <details>
-            <summary className="cursor-pointer text-xs font-medium text-zinc-500 hover:text-zinc-700">
+            <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
               Co odczytał AI z Twojego zdjęcia
             </summary>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-zinc-600">
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
               {result.extractedSolution}
             </p>
           </details>
@@ -606,21 +651,21 @@ function ResultCard({ result }: { result: NormalizedGradeResult }) {
 
         {result.matchedRubricClause ? (
           <details>
-            <summary className="cursor-pointer text-xs font-medium text-zinc-500 hover:text-zinc-700">
+            <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
               Trafiona rubryka CKE
             </summary>
-            <p className="mt-2 text-sm leading-7 text-zinc-600">
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               {result.matchedRubricClause}
             </p>
           </details>
         ) : null}
 
         {typeof result.confidence === "number" ? (
-          <div className="text-xs text-zinc-400">
+          <div className="text-xs tabular-nums text-ink-subtle">
             Pewność modelu: {Math.round(result.confidence * 100)}%
           </div>
         ) : null}
       </div>
-    </section>
+    </div>
   );
 }
