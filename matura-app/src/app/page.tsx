@@ -67,20 +67,20 @@ export default function Home() {
   );
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.12),transparent_22%),radial-gradient(circle_at_top_right,rgba(14,165,233,0.12),transparent_20%),linear-gradient(180deg,#f8fafc_0%,#f8fafc_42%,#ffffff_100%)] px-4 py-6 sm:px-6 sm:py-10">
+    <main className="min-h-screen px-4 py-6 sm:px-6 sm:py-10">
       <div className="mx-auto max-w-7xl space-y-5">
         <div className="flex flex-wrap justify-end gap-2">
           <Link
             href="/progress"
-            className="rounded-full bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-600"
+            className="rounded-pill border border-border px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
           >
-            Mapa postępu →
+            Postęp nauki →
           </Link>
           <Link
             href="/stats"
-            className="rounded-full bg-zinc-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800"
+            className="rounded-pill border border-border px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
           >
-            Statystyki i Trendy →
+            Statystyki →
           </Link>
         </div>
         <Suspense>
