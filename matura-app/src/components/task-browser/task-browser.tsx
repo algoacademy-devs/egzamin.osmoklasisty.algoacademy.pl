@@ -780,7 +780,9 @@ export function TaskBrowser({
                       </dt>
                       <dd className="mt-1 flex items-baseline gap-2">
                         <span className="font-semibold tabular-nums text-ink">{score}</span>
-                        <span className="text-xs font-medium" style={{ color }}>/ 100 · {label}</span>
+                        <span className="rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>
+                          {label}
+                        </span>
                       </dd>
                     </div>
 
@@ -901,7 +903,9 @@ export function TaskBrowser({
                       <span className="font-semibold tabular-nums text-ink">{score}</span>
                       <span className="text-xs text-ink-subtle">/ 100</span>
                     </div>
-                    <div className="text-xs font-medium" style={{ color }}>{label}</div>
+                    <div className="mt-1">
+                      <span className="rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>{label}</span>
+                    </div>
                   </td>
                   <td className="px-5 py-4 text-ink-muted tabular-nums">{task.cke_percent}%</td>
                 </tr>

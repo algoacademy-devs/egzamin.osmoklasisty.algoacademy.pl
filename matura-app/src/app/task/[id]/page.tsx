@@ -114,7 +114,9 @@ export default async function TaskDetailPage({
                 </span>
                 <span className="text-sm text-ink-subtle">/ 100</span>
               </div>
-              <div className="mt-1 text-sm font-medium" style={{ color: difficultyTone }}>{difficultyName}</div>
+              <div className="mt-2">
+                <span className="rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: difficultyTone }}>{difficultyName}</span>
+              </div>
             </div>
 
             <div className="rounded-sm border border-border bg-ground px-5 py-5">
