@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { SolveTaskShell } from "@/components/solve/solve-task-shell";
-import { getAllTaskIds, getTaskById } from "@/lib/tasks";
+import { getAllTaskIds, getTaskById, getTaskListItems } from "@/lib/tasks";
 
 export const dynamicParams = false;
 
@@ -20,5 +20,5 @@ export default async function SolvePage({
     notFound();
   }
 
-  return <SolveTaskShell task={task} />;
+  return <SolveTaskShell task={task} allTasks={getTaskListItems()} />;
 }
