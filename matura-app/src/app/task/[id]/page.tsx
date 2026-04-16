@@ -96,11 +96,13 @@ export default async function TaskDetailPage({
               <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
                 Dział
               </div>
-              <div className="mt-2 text-lg font-semibold text-ink">
-                {formatMegaTag(task.mega_tag)}
-              </div>
-              <div className="mt-1 text-sm text-ink-muted">
-                {formatSubTag(task.sub_tag)}
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
+                  {formatMegaTag(task.mega_tag)}
+                </span>
+                <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
+                  {formatSubTag(task.sub_tag)}
+                </span>
               </div>
             </div>
 
@@ -160,7 +162,7 @@ export default async function TaskDetailPage({
         <section className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
           <article className="rounded-sm border border-border bg-surface p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-pill bg-ink px-3 py-1 text-xs font-semibold uppercase tracking-wide text-surface">
+              <span className="rounded-pill border border-border bg-chip px-3 py-1 text-xs font-medium text-ink-muted">
                 Treść zadania
               </span>
               <span className="rounded-pill border border-border bg-chip px-3 py-1 text-xs font-medium text-ink-muted tabular-nums">
@@ -232,9 +234,14 @@ export default async function TaskDetailPage({
               <p className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
                 Powiązanie
               </p>
-              <p className="mt-2 text-sm leading-7 text-ink-muted">
-                {formatMegaTag(task.mega_tag)} / {formatSubTag(task.sub_tag)}
-              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
+                  {formatMegaTag(task.mega_tag)}
+                </span>
+                <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
+                  {formatSubTag(task.sub_tag)}
+                </span>
+              </div>
             </div>
           </aside>
         </section>

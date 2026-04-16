@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Confetti from "react-confetti";
-import type { Task } from "@/lib/types";
+import type { Task, TaskListItem } from "@/lib/types";
 import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
-import { loadAttemptsForTask, saveAttempt, type StoredAttempt } from "@/lib/attempts";
+import {
+  loadAttemptsForTask,
+  loadAttempts,
+  subscribeToAttempts,
+  getServerSnapshot,
+  saveAttempt,
+  type StoredAttempt,
+} from "@/lib/attempts";
+import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
+import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 
 const CONFETTI_STORAGE_KEY = "matura:confetti-enabled";
 
@@ -146,7 +155,7 @@ function scorePercent(result: NormalizedGradeResult): number | null {
   return Math.round((result.pointsAwarded / result.maxPoints) * 100);
 }
 
-export function SolveTaskShell({ task }: { task: Task }) {
+export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskListItem[] }) {
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -156,7 +165,11 @@ export function SolveTaskShell({ task }: { task: Task }) {
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiEnabled, setConfettiEnabled] = useState(true);
+  const [formOpen, setFormOpen] = useState(true);
   const resultRef = useRef<HTMLDivElement>(null);
+
+  // All attempts across all tasks — used for Elo-based next-task selection
+  const allAttempts = useSyncExternalStore(subscribeToAttempts, loadAttempts, getServerSnapshot);
 
   useEffect(() => {
     setConfettiEnabled(isConfettiEnabled());
@@ -181,14 +194,29 @@ export function SolveTaskShell({ task }: { task: Task }) {
   // Auto-scroll to result after grading completes
   useEffect(() => {
     if (result && resultRef.current) {
-      setTimeout(() => {
+      const id = setTimeout(() => {
         resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 80);
+      return () => clearTimeout(id);
     }
   }, [result]);
 
   const latestAttempt = attempts[0] ?? null;
   const currentResult = result ?? (latestAttempt ? normalizeGradeResult(latestAttempt.result) : null);
+
+  // Smart next task: exclude current task, use Elo ratings over all attempts
+  const nextTask = (() => {
+    const taskLookup = buildTaskLookup(allTasks);
+    const eloRatings = computeEloRatings(allAttempts, taskLookup);
+    const selectableTasks: SelectableTask[] = allTasks
+      .filter((t) => t.id !== task.id)
+      .map((t) => ({
+        id: t.id,
+        sub_tag: t.sub_tag,
+        difficulty_rating: t.difficulty_rating,
+      }));
+    return selectNextTask(selectableTasks, eloRatings, allAttempts);
+  })();
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -224,6 +252,7 @@ export function SolveTaskShell({ task }: { task: Task }) {
 
       const normalized = normalizeGradeResult(payload);
       setResult(normalized);
+      setFormOpen(false);
 
       if (
         confettiEnabled &&
@@ -280,7 +309,7 @@ export function SolveTaskShell({ task }: { task: Task }) {
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="text-sm text-ink-muted hover:text-ink"
+            className="-ml-2 flex min-h-[44px] items-center rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
             ← Lista zadań
@@ -328,112 +357,130 @@ export function SolveTaskShell({ task }: { task: Task }) {
           </a>
         </section>
 
-        {/* ── Upload form ── */}
-        <section className="bg-surface border border-border rounded-sm p-4">
-          <form onSubmit={handleSubmit}>
-            <h2 className="text-sm font-semibold text-ink">Prześlij rozwiązanie</h2>
+        {/* ── Upload form (collapsed after grading) ── */}
+        {formOpen ? (
+          <section className="bg-surface border border-border rounded-sm p-4">
+            <form onSubmit={handleSubmit}>
+              <h2 className="text-sm font-semibold text-ink">Prześlij rozwiązanie</h2>
 
-            {/* Photo upload — hidden input, large tap target */}
-            <label className="mt-3 block cursor-pointer">
-              {photoPreviewUrl ? (
-                <div className="overflow-hidden rounded-sm border border-border bg-chip">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    alt="Podgląd zdjęcia"
-                    className="max-h-80 w-full object-contain"
-                    src={photoPreviewUrl}
-                  />
-                </div>
-              ) : (
-                <div
-                  className="flex flex-col items-center justify-center gap-3 rounded-sm border-2 border-dashed border-border py-12 text-center"
-                  style={{ transition: "border-color var(--motion-fast) ease-out, background-color var(--motion-fast) ease-out" }}
-                >
-                  <svg
-                    className="h-9 w-9 text-ink-subtle"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
-                  </svg>
-                  <div>
-                    <span className="text-sm font-medium text-ink-muted">Dotknij, aby dodać zdjęcie</span>
-                    <span className="mt-0.5 block text-xs text-ink-subtle">JPG, PNG, HEIC</span>
+              {/* Photo upload — full-area tap target, opens camera on mobile */}
+              <label className="mt-3 block cursor-pointer">
+                {photoPreviewUrl ? (
+                  <div className="overflow-hidden rounded-sm border border-border bg-chip">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      alt="Podgląd zdjęcia"
+                      className="max-h-80 w-full object-contain"
+                      src={photoPreviewUrl}
+                    />
                   </div>
-                </div>
-              )}
-              <input
-                className="sr-only"
-                accept="image/*"
-                onChange={(event) => {
-                  setError(null);
-                  setResult(null);
-                  setPhoto(event.target.files?.[0] ?? null);
-                }}
-                type="file"
-              />
-            </label>
-
-            {/* Optional student notes */}
-            <details className="mt-3">
-              <summary
-                className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted"
-                style={{ transition: "color var(--motion-fast) ease-out" }}
-              >
-                Dodaj opis (opcjonalne)
-              </summary>
-              <textarea
-                className="mt-2 min-h-20 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm leading-6 text-ink outline-none focus:border-border-strong"
-                onChange={(event) => setStudentText(event.target.value)}
-                placeholder="Tok rozumowania, wynik, uwagi..."
-                value={studentText}
-              />
-            </details>
-
-            {/* Actions */}
-            <div className="mt-3 flex gap-2">
-              <button
-                className="flex-1 rounded-sm bg-ink py-3 text-sm font-medium text-surface disabled:bg-chip disabled:text-ink-subtle"
-                style={{ transition: "background-color var(--motion-fast) ease-out" }}
-                disabled={isSubmitting || !photo}
-                type="submit"
-              >
-                {isSubmitting ? "Ocenianie..." : "Oceń rozwiązanie"}
-              </button>
-              {photo ? (
-                <button
-                  className="rounded-sm border border-border px-4 py-3 text-sm text-ink-muted hover:bg-chip"
-                  style={{ transition: "background-color var(--motion-fast) ease-out" }}
-                  onClick={() => {
-                    setPhoto(null);
+                ) : (
+                  <div
+                    className="flex flex-col items-center justify-center gap-3 rounded-sm border-2 border-dashed border-border py-12 text-center"
+                    style={{ transition: "border-color var(--motion-fast) ease-out, background-color var(--motion-fast) ease-out" }}
+                  >
+                    <svg
+                      className="h-9 w-9 text-ink-subtle"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+                    </svg>
+                    <div>
+                      <span className="text-sm font-medium text-ink-muted">Dotknij, aby dodać zdjęcie</span>
+                      <span className="mt-0.5 block text-xs text-ink-subtle">JPG, PNG, HEIC</span>
+                    </div>
+                  </div>
+                )}
+                <input
+                  className="sr-only"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(event) => {
                     setError(null);
                     setResult(null);
-                    setStudentText("");
+                    setPhoto(event.target.files?.[0] ?? null);
                   }}
-                  type="button"
+                  type="file"
+                />
+              </label>
+
+              {/* Optional student notes */}
+              <details className="mt-3">
+                <summary
+                  className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted"
+                  style={{ transition: "color var(--motion-fast) ease-out" }}
                 >
-                  Wyczyść
+                  Dodaj opis (opcjonalne)
+                </summary>
+                <textarea
+                  className="mt-2 min-h-20 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm leading-6 text-ink outline-none focus:border-border-strong"
+                  onChange={(event) => setStudentText(event.target.value)}
+                  placeholder="Tok rozumowania, wynik, uwagi..."
+                  value={studentText}
+                />
+              </details>
+
+              {/* Actions */}
+              <div className="mt-3 flex gap-2">
+                <button
+                  className="flex-1 rounded-sm bg-ink py-3 text-sm font-medium text-surface disabled:bg-chip disabled:text-ink-subtle"
+                  style={{ transition: "background-color var(--motion-fast) ease-out" }}
+                  disabled={isSubmitting || !photo}
+                  type="submit"
+                >
+                  {isSubmitting ? "Ocenianie..." : "Oceń rozwiązanie"}
                 </button>
-              ) : null}
-            </div>
-
-            {isSubmitting ? (
-              <p className="mt-3 text-center text-xs text-ink-subtle">
-                AI odczytuje i ocenia według rubryki CKE...
-              </p>
-            ) : null}
-
-            {error ? (
-              <div className="mt-3 rounded-sm border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
-                {error}
+                {photo ? (
+                  <button
+                    className="rounded-sm border border-border px-4 py-3 text-sm text-ink-muted hover:bg-chip"
+                    style={{ transition: "background-color var(--motion-fast) ease-out" }}
+                    onClick={() => {
+                      setPhoto(null);
+                      setError(null);
+                      setResult(null);
+                      setStudentText("");
+                    }}
+                    type="button"
+                  >
+                    Wyczyść
+                  </button>
+                ) : null}
               </div>
-            ) : null}
-          </form>
-        </section>
+
+              {isSubmitting ? (
+                <p className="mt-3 text-center text-xs text-ink-subtle">
+                  AI odczytuje i ocenia według rubryki CKE...
+                </p>
+              ) : null}
+
+              {error ? (
+                <div className="mt-3 rounded-sm border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+                  {error}
+                </div>
+              ) : null}
+            </form>
+          </section>
+        ) : (
+          /* Collapsed form — shown after grading completes */
+          <section className="bg-surface border border-border rounded-sm">
+            <div className="flex items-center justify-between px-4 py-3">
+              <span className="text-sm text-ink-muted">Rozwiązanie ocenione</span>
+              <button
+                className="-mr-1 min-h-[44px] rounded-sm px-3 text-sm text-ink-muted hover:text-ink"
+                style={{ transition: "color var(--motion-fast) ease-out" }}
+                onClick={() => setFormOpen(true)}
+                type="button"
+              >
+                Prześlij ponownie
+              </button>
+            </div>
+          </section>
+        )}
 
         {/* ── Result card ── */}
         {currentResult ? (
@@ -442,15 +489,35 @@ export function SolveTaskShell({ task }: { task: Task }) {
           </div>
         ) : null}
 
-        {/* ── Post-grading: back to list ── */}
-        {result ? (
-          <Link
-            href="/"
-            className="flex w-full items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
-            style={{ transition: "background-color var(--motion-fast) ease-out" }}
-          >
-            Wróć do listy zadań
-          </Link>
+        {/* ── Post-grading navigation ── */}
+        {currentResult ? (
+          <div className="flex flex-col gap-2">
+            {nextTask ? (
+              <Link
+                href={`/solve/${nextTask.taskId}`}
+                className="flex items-center justify-center rounded-sm bg-ink py-3.5 text-sm font-medium text-surface"
+                style={{ transition: "background-color var(--motion-fast) ease-out" }}
+              >
+                Następne zadanie →
+              </Link>
+            ) : null}
+            <div className="flex gap-2">
+              <Link
+                href={`/task/${task.id}`}
+                className="flex flex-1 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
+                style={{ transition: "background-color var(--motion-fast) ease-out" }}
+              >
+                Rubryka i odp.
+              </Link>
+              <Link
+                href="/"
+                className="flex flex-1 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
+                style={{ transition: "background-color var(--motion-fast) ease-out" }}
+              >
+                Lista zadań
+              </Link>
+            </div>
+          </div>
         ) : null}
 
         {/* ── Task details (collapsed, after result) ── */}
@@ -460,18 +527,21 @@ export function SolveTaskShell({ task }: { task: Task }) {
               <span className="text-sm font-semibold text-ink">Szczegóły zadania</span>
               <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">▶</span>
             </summary>
-            <div className="space-y-2 border-t border-border px-4 py-3 text-sm text-ink-muted">
+            <div className="space-y-3 border-t border-border px-4 py-3">
               <div>
-                <span className="text-ink-subtle">Temat: </span>
-                {formatMegaTag(task.mega_tag)} / {formatSubTag(task.sub_tag)}
+                <div className="text-xs text-ink-subtle">Dział</div>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
+                    {formatMegaTag(task.mega_tag)}
+                  </span>
+                  <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
+                    {formatSubTag(task.sub_tag)}
+                  </span>
+                </div>
               </div>
-              <div>
+              <div className="text-sm text-ink-muted">
                 <span className="text-ink-subtle">Wymaganie: </span>
                 {task.cke_requirement_code}
-              </div>
-              <div>
-                <span className="text-ink-subtle">Obszar: </span>
-                {task.cke_area}
               </div>
             </div>
           </details>
