@@ -512,6 +512,30 @@ export function TaskBrowser({
               </div>
             </div>
 
+            <div className="space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+                Trudność
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {RATING_PRESETS.map((preset) => {
+                  const isActive = ratingMin === preset.min && ratingMax === preset.max;
+                  return (
+                    <button
+                      key={preset.label}
+                      className={`rounded-pill border-2 px-4 py-2 text-sm font-medium transition ${
+                        isActive ? "border-zinc-950" : "border-transparent hover:opacity-85"
+                      } ${preset.color ? "text-white" : isActive ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"}`}
+                      onClick={() => setRatingRange(preset.min, preset.max)}
+                      style={preset.color ? { backgroundColor: preset.color } : undefined}
+                      type="button"
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
               <label className="space-y-2 text-sm">
                 <span className="font-medium text-ink-muted">Poziom</span>
@@ -608,44 +632,6 @@ export function TaskBrowser({
                 >
                   {dir === "desc" ? "↓" : "↑"}
                 </button>
-              </div>
-            </div>
-
-            <div className="rounded-sm border border-border bg-ground p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-medium text-ink-muted tabular-nums">
-                  Trudność: {difficultyTo100(ratingMin)}–{difficultyTo100(ratingMax)} / 100
-                </span>
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-2">
-                {RATING_PRESETS.map((preset) => {
-                  const isActive =
-                    ratingMin === preset.min && ratingMax === preset.max;
-                  const colorStyle = preset.color
-                    ? isActive
-                      ? { backgroundColor: preset.color, borderColor: preset.color, color: "#ffffff" }
-                      : { backgroundColor: preset.color + "22", borderColor: "transparent", color: preset.color }
-                    : undefined;
-
-                  return (
-                    <button
-                      key={preset.label}
-                      className={`whitespace-nowrap rounded-pill border px-3 py-1.5 text-xs font-semibold transition ${
-                        !preset.color
-                          ? isActive
-                            ? "border-ink bg-ink text-surface"
-                            : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                          : "hover:opacity-90"
-                      }`}
-                      onClick={() => setRatingRange(preset.min, preset.max)}
-                      style={colorStyle}
-                      type="button"
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
