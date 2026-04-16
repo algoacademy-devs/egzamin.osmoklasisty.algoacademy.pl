@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "bash scripts/sync-data.sh",
+    "prebuild": "sh scripts/sync-data.sh",
     "build": "next build",
-    "sync-data": "bash scripts/sync-data.sh",
+    "sync-data": "sh scripts/sync-data.sh",
     "start": "next start",
     "test": "vitest run",
     "lint": "eslint",

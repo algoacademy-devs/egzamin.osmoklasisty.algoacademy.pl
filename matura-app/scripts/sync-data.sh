@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 # Copy task JSON from the scraper repo into the app's data directory.
 # Run: bash scripts/sync-data.sh
 # Or automatically via: npm run prebuild
