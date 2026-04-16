@@ -13,19 +13,19 @@
   --font-mono: ui-monospace, "JetBrains Mono", "Menlo", monospace;
 
   /* Surfaces */
-  --color-ground: #f7f3ec;
-  --color-surface: #fffcf6;
+  --color-ground: #f4f4f5;
+  --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
 
   /* Ink (text) */
-  --color-ink: #1c1917;
-  --color-ink-muted: #57534e;
-  --color-ink-subtle: #78716c;
+  --color-ink: #18181b;
+  --color-ink-muted: #52525b;
+  --color-ink-subtle: #71717a;
 
   /* Borders & chips */
-  --color-border: #e8dfcf;
-  --color-border-strong: #d6ccb7;
-  --color-chip: #efe7d7;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d1d1d6;
+  --color-chip: #f0f0f1;
 
   /* Accent + status (terracotta primary, used sparingly) */
   --color-accent: #b45309;
@@ -56,7 +56,7 @@ body {
 
 body {
   margin: 0;
-  background: var(--color-ground);
+  background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
