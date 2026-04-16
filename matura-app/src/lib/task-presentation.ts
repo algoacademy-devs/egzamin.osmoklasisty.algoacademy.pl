@@ -42,7 +42,7 @@ export function formatSolveRate(ckePercent: number): string {
 const RATING_FLOOR = 800;
 const RATING_CEIL = 2200;
 
-export type DifficultyClass = "easy" | "medium" | "hard" | "extreme";
+export type DifficultyClass = "very_easy" | "easy" | "medium" | "hard" | "very_hard";
 
 export type DifficultyBandId = "all" | DifficultyClass;
 
@@ -53,7 +53,7 @@ export type DifficultyBand = {
   max: number;
 };
 
-// 0–100 score: 0 = łatwiejsze, 100 = najtrudniejsze
+// 0–100 score: 0 = najłatwiejsze, 100 = najtrudniejsze
 export function difficultyTo100(rating: number): number {
   const pct = ((rating - RATING_FLOOR) / (RATING_CEIL - RATING_FLOOR)) * 100;
   return Math.max(0, Math.min(100, Math.round(pct)));
@@ -61,48 +61,47 @@ export function difficultyTo100(rating: number): number {
 
 export function difficultyClass(rating: number): DifficultyClass {
   const score = difficultyTo100(rating);
-  if (score < 30) return "easy";
-  if (score < 60) return "medium";
+  if (score < 20) return "very_easy";
+  if (score < 45) return "easy";
+  if (score < 65) return "medium";
   if (score < 85) return "hard";
-  return "extreme";
+  return "very_hard";
 }
 
 const DIFFICULTY_LABELS: Record<DifficultyClass, string> = {
+  very_easy: "bardzo łatwe",
   easy: "łatwe",
   medium: "średnie",
   hard: "trudne",
-  extreme: "bardzo trudne",
+  very_hard: "bardzo trudne",
 };
 
 export function difficultyLabel(rating: number): string {
   return DIFFICULTY_LABELS[difficultyClass(rating)];
 }
 
-// Smooth green → terracotta hue based on 0-100 score.
-export function difficultyColor(rating: number): string {
-  const score = difficultyTo100(rating);
-  const hue = 130 - score * 1.3; // 130 (green) → 0 (red)
-  const sat = score < 30 ? 80 : score < 60 ? 75 : 85;
-  const lit = score < 30 ? 35 : score < 60 ? 38 : 40;
-  return `hsl(${hue.toFixed(0)} ${sat}% ${lit}%)`;
-}
-
 const DIFFICULTY_CLASS_COLORS: Record<DifficultyClass, string> = {
-  easy: "#15803d",
-  medium: "#b45309",
+  very_easy: "#16a34a",
+  easy: "#65a30d",
+  medium: "#ca8a04",
   hard: "#c2410c",
-  extreme: "#b91c1c",
+  very_hard: "#b91c1c",
 };
+
+export function difficultyColor(rating: number): string {
+  return DIFFICULTY_CLASS_COLORS[difficultyClass(rating)];
+}
 
 export function difficultyClassColor(cls: DifficultyClass): string {
   return DIFFICULTY_CLASS_COLORS[cls];
 }
 
 export const DIFFICULTY_BANDS: DifficultyBand[] = [
-  { id: "easy", label: "Łatwe", min: RATING_FLOOR, max: 1219 },
-  { id: "medium", label: "Średnie", min: 1220, max: 1639 },
-  { id: "hard", label: "Trudne", min: 1640, max: 1989 },
-  { id: "extreme", label: "Bardzo trudne", min: 1990, max: RATING_CEIL },
+  { id: "very_easy", label: "Bardzo łatwe", min: RATING_FLOOR, max: 1079 },
+  { id: "easy", label: "Łatwe", min: 1080, max: 1429 },
+  { id: "medium", label: "Średnie", min: 1430, max: 1709 },
+  { id: "hard", label: "Trudne", min: 1710, max: 1989 },
+  { id: "very_hard", label: "Bardzo trudne", min: 1990, max: RATING_CEIL },
 ];
 
 export function matchesDifficultyBand(

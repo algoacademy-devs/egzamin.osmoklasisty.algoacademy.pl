@@ -25,9 +25,10 @@ const RATING_MAX = 2200;
 const RATING_STEP = 50;
 const RATING_PRESETS = [
   { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN, color: null },
-  { label: "Łatwe", max: 1219, min: RATING_MIN, color: "#15803d" },
-  { label: "Średnie", max: 1639, min: 1220, color: "#b45309" },
-  { label: "Trudne", max: 1989, min: 1640, color: "#c2410c" },
+  { label: "Bardzo łatwe", max: 1079, min: RATING_MIN, color: "#16a34a" },
+  { label: "Łatwe", max: 1429, min: 1080, color: "#65a30d" },
+  { label: "Średnie", max: 1709, min: 1430, color: "#ca8a04" },
+  { label: "Trudne", max: 1989, min: 1710, color: "#c2410c" },
   { label: "Bardzo trudne", max: RATING_MAX, min: 1990, color: "#b91c1c" },
 ] as const;
 
@@ -779,7 +780,7 @@ export function TaskBrowser({
                         Trudność
                       </dt>
                       <dd className="mt-1 flex items-baseline gap-2">
-                        <span className="font-semibold tabular-nums" style={{ color }}>{score}</span>
+                        <span className="font-semibold tabular-nums text-ink">{score}</span>
                         <span className="rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>
                           {label}
                         </span>
@@ -900,7 +901,7 @@ export function TaskBrowser({
                   <td className="px-5 py-4 text-ink-muted tabular-nums">{task.max_points}</td>
                   <td className="px-5 py-4">
                     <div className="flex items-baseline gap-2">
-                      <span className="font-semibold tabular-nums" style={{ color }}>{score}</span>
+                      <span className="font-semibold tabular-nums text-ink">{score}</span>
                       <span className="text-xs text-ink-subtle">/ 100</span>
                     </div>
                     <div className="mt-1">
