@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
+  /* Fonts — system stacks, no font-load */
   --font-sans:
     "Aptos",
     "Inter Variable",
@@ -8,6 +9,44 @@
     "Segoe UI",
     "Helvetica Neue",
     sans-serif;
+  --font-serif: "Charter", "Iowan Old Style", "Georgia", serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Menlo", monospace;
+
+  /* Surfaces */
+  --color-ground: #f7f3ec;
+  --color-surface: #fffcf6;
+  --color-surface-raised: #ffffff;
+
+  /* Ink (text) */
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-subtle: #78716c;
+
+  /* Borders & chips */
+  --color-border: #e8dfcf;
+  --color-border-strong: #d6ccb7;
+  --color-chip: #efe7d7;
+
+  /* Accent + status (terracotta primary, used sparingly) */
+  --color-accent: #b45309;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  /* Radii — max 2 in any view: sm + pill */
+  --radius-sm: 4px;
+  --radius-pill: 9999px;
+
+  /* Shadows — only when functional (sticky / modal). Default is borders. */
+  --shadow-sticky: 0 1px 0 rgba(28, 25, 23, 0.06);
+  --shadow-modal: 0 8px 24px -8px rgba(28, 25, 23, 0.18);
+}
+
+/* Motion durations — used inline via style or as transition-duration overrides. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 400ms;
 }
 
 html,
@@ -17,4 +56,9 @@ body {
 
 body {
   margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }

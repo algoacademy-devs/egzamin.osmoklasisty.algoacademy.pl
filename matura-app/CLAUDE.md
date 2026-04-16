@@ -33,6 +33,27 @@ matura/                          ← git root
   flow, OpenAI fallback, prompt construction, response normalization, edge cases
 - **[docs/ALGORITHMS.md](docs/ALGORITHMS.md)** — Elo rating system, adaptive task selection,
   progress tracking, state management, localStorage schema
+- **[docs/superpowers/specs/2026-04-16-pass-d-visual-system-design.md](docs/superpowers/specs/2026-04-16-pass-d-visual-system-design.md)**
+  — Visual system: tokens (cream + serif headings + restrained terracotta), atom patterns,
+  hard anti-AI-slop rules. **Read before any UI work.**
+
+## Visual system (Pass D)
+
+Tokens live in `src/app/globals.css` (`@theme` block). Use them via Tailwind utility classes:
+`bg-ground`, `bg-surface`, `text-ink`, `text-ink-muted`, `text-ink-subtle`, `border-border`,
+`bg-chip`, `text-accent`, `font-serif`, `rounded-sm`, `rounded-pill`, etc.
+
+**Hard rules** (full list in spec):
+- No gradients, no decorative shadows (use borders), no rainbow tag colors
+- Max 2 radii per view (`rounded-sm` + `rounded-pill`)
+- Numbers always `tabular-nums`
+- Accent (terracotta) only on primary CTA + progress bar fills — never decorative
+- Serif (`font-serif`) only for math task content, page headings (h1/h2), and large score numbers
+- Emoji rare and intentional (celebration moments only) — default is none
+
+When migrating an existing component to the new system, kill any `bg-stone-*`, `bg-zinc-*`,
+`shadow-xl`, `bg-gradient-*`, `rounded-2xl/3xl`, `tracking-[0.22em]` eyebrows, and amber/blue
+"tip" boxes.
 
 ## Commands
 
