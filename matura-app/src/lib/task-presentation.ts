@@ -82,14 +82,16 @@ export function difficultyLabel(rating: number): string {
 export function difficultyColor(rating: number): string {
   const score = difficultyTo100(rating);
   const hue = 130 - score * 1.3; // 130 (green) → 0 (red)
-  return `hsl(${hue.toFixed(0)} 68% 38%)`;
+  const sat = score < 30 ? 80 : score < 60 ? 75 : 85;
+  const lit = score < 30 ? 35 : score < 60 ? 38 : 40;
+  return `hsl(${hue.toFixed(0)} ${sat}% ${lit}%)`;
 }
 
 const DIFFICULTY_CLASS_COLORS: Record<DifficultyClass, string> = {
-  easy: "hsl(130 68% 38%)",
-  medium: "hsl(75 68% 36%)",
-  hard: "hsl(28 78% 42%)",
-  extreme: "hsl(0 70% 42%)",
+  easy: "#16a34a",
+  medium: "#ca8a04",
+  hard: "#ea580c",
+  extreme: "#dc2626",
 };
 
 export function difficultyClassColor(cls: DifficultyClass): string {

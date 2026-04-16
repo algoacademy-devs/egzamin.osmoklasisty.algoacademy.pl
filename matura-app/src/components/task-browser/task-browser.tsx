@@ -25,10 +25,10 @@ const RATING_MAX = 2200;
 const RATING_STEP = 50;
 const RATING_PRESETS = [
   { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN, color: null },
-  { label: "Łatwe", max: 1199, min: RATING_MIN, color: "hsl(130 68% 38%)" },
-  { label: "Średnie", max: 1599, min: 1200, color: "hsl(75 68% 36%)" },
-  { label: "Trudne", max: 1899, min: 1600, color: "hsl(28 78% 42%)" },
-  { label: "Bardzo trudne", max: RATING_MAX, min: 1900, color: "hsl(0 70% 42%)" },
+  { label: "Łatwe", max: 1219, min: RATING_MIN, color: "#16a34a" },
+  { label: "Średnie", max: 1639, min: 1220, color: "#ca8a04" },
+  { label: "Trudne", max: 1989, min: 1640, color: "#ea580c" },
+  { label: "Bardzo trudne", max: RATING_MAX, min: 1990, color: "#dc2626" },
 ] as const;
 
 const TASKS_PER_PAGE = 24;
@@ -369,7 +369,7 @@ export function TaskBrowser({
         ? "tylko rozwiązane"
         : "tylko nierozwiązane",
     ratingMin !== RATING_MIN || ratingMax !== RATING_MAX
-      ? `rating ${ratingMin}–${ratingMax}`
+      ? `trudność ${difficultyTo100(ratingMin)}–${difficultyTo100(ratingMax)}/100`
       : null,
   ].filter(Boolean);
 
