@@ -88,10 +88,10 @@ export function difficultyColor(rating: number): string {
 }
 
 const DIFFICULTY_CLASS_COLORS: Record<DifficultyClass, string> = {
-  easy: "#16a34a",
-  medium: "#ca8a04",
-  hard: "#ea580c",
-  extreme: "#dc2626",
+  easy: "#15803d",
+  medium: "#b45309",
+  hard: "#c2410c",
+  extreme: "#b91c1c",
 };
 
 export function difficultyClassColor(cls: DifficultyClass): string {

@@ -25,10 +25,10 @@ const RATING_MAX = 2200;
 const RATING_STEP = 50;
 const RATING_PRESETS = [
   { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN, color: null },
-  { label: "Łatwe", max: 1219, min: RATING_MIN, color: "#16a34a" },
-  { label: "Średnie", max: 1639, min: 1220, color: "#ca8a04" },
-  { label: "Trudne", max: 1989, min: 1640, color: "#ea580c" },
-  { label: "Bardzo trudne", max: RATING_MAX, min: 1990, color: "#dc2626" },
+  { label: "Łatwe", max: 1219, min: RATING_MIN, color: "#15803d" },
+  { label: "Średnie", max: 1639, min: 1220, color: "#b45309" },
+  { label: "Trudne", max: 1989, min: 1640, color: "#c2410c" },
+  { label: "Bardzo trudne", max: RATING_MAX, min: 1990, color: "#b91c1c" },
 ] as const;
 
 const TASKS_PER_PAGE = 24;
@@ -622,18 +622,20 @@ export function TaskBrowser({
                   const isActive =
                     ratingMin === preset.min && ratingMax === preset.max;
                   const colorStyle = preset.color
-                    ? { backgroundColor: preset.color, borderColor: preset.color, color: "#ffffff", opacity: isActive ? 1 : 0.55 }
+                    ? isActive
+                      ? { backgroundColor: preset.color, borderColor: preset.color, color: "#ffffff" }
+                      : { borderColor: preset.color, color: preset.color, backgroundColor: "transparent" }
                     : undefined;
 
                   return (
                     <button
                       key={preset.label}
-                      className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition hover:opacity-100 ${
+                      className={`rounded-pill border px-3 py-1.5 text-xs font-semibold transition ${
                         !preset.color
                           ? isActive
                             ? "border-ink bg-ink text-surface"
                             : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                          : ""
+                          : "hover:opacity-80"
                       }`}
                       onClick={() => setRatingRange(preset.min, preset.max)}
                       style={colorStyle}
