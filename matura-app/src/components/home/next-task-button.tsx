@@ -69,9 +69,12 @@ export function NextTaskButton({ tasks }: NextTaskButtonProps) {
   return (
     <div className="rounded-[1.75rem] border border-zinc-200/80 bg-white p-5 shadow-[0_24px_60px_-48px_rgba(15,23,42,0.30)] sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-zinc-950">
-          Polecane zadania
-        </h2>
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-950">
+            Polecane zadania
+          </h2>
+          <p className="text-xs text-zinc-500">Dopasowane do Twojego poziomu</p>
+        </div>
         <div className="flex rounded-lg border border-zinc-200 text-xs font-medium">
           {(["all", "PP", "PR"] as const).map((opt) => (
             <button
@@ -125,9 +128,9 @@ export function NextTaskButton({ tasks }: NextTaskButtonProps) {
                       {diffLabel}
                     </span>
                   ) : null}
-                  <span className={`ml-auto text-xs ${s.isRetry ? "text-amber-700" : "text-zinc-400"}`}>
-                    {s.isRetry ? "↩ Powtórka" : s.reason}
-                  </span>
+                  {s.isRetry ? (
+                    <span className="ml-auto text-xs text-amber-700">↩ Powtórka</span>
+                  ) : null}
                 </div>
               </Link>
             );

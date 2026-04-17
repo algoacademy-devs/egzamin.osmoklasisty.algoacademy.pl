@@ -230,7 +230,7 @@ export function TaskBrowser({
     : "difficulty";
   const dir = isSortDir(searchParams.get("dir"))
     ? (searchParams.get("dir") as SortDir)
-    : "desc";
+    : "asc";
   const taskQuery = searchParams.get("q")?.trim() ?? "";
   const normalizedTaskQuery = normalizeSearchValue(taskQuery);
   const requestedPage = parsePage(searchParams.get("page"));
