@@ -135,6 +135,61 @@ auditable instead of hidden in the tag name.
 The taxonomy should cover observed CKE requirement codes from official sprawozdania first. Do not
 attempt to map every curriculum requirement that never appears in the 2015-2025 exam data yet.
 
+### Origin of the 4 mega-tags
+
+The 4 mega-tags (`Algebra`, `Funkcje_i_Ciągi`, `Geometria`, `Dyskretna`) are **not invented**.
+They are anchored in the official CKE math informator for the PR level, which explicitly organizes
+content into four thematic blocks:
+
+| Official CKE PR block | Mapped mega-tag |
+|---|---|
+| liczby rzeczywiste, wyrażenia algebraiczne, równania, układy | `Algebra` |
+| funkcje, ciągi, trygonometria, optymalizacja, rachunek różniczkowy | `Funkcje_i_Ciągi` (+ see note) |
+| planimetria, geometria analityczna, stereometria | `Geometria` |
+| kombinatoryka, prawdopodobieństwo, statystyka | `Dyskretna` |
+
+Sources: official CKE/BIP informatories registered in `curriculum_sources.json` (F2023 PP+PR,
+F2015 PP+PR, plus their annekses). Verified against the PR informator content blocks.
+
+### Trygonometria placement: deliberate departure from CKE grouping
+
+The official CKE PR informator places trigonometry in the same block as functions and calculus.
+Our taxonomy places `trygonometria` and `równania_trygonometryczne` in **Geometria** instead.
+
+Reasoning: in the actual 2015-2025 matura tasks, trigonometry problems overwhelmingly involve
+geometric applications — sine and cosine rules, areas, angles in triangles and 3D figures.
+The geometric framing is more useful for a learner browsing by topic than the functional framing.
+The functional aspects of sin/cos (as functions with periods, transformations) are a smaller share
+of actual exam tasks and are tagged via `VII.*` codes which still land in `Geometria`.
+
+This departure is intentional and should not be "corrected" to match the CKE informator block.
+
+### "First code wins" for primary tag
+
+When a task has multiple CKE requirement codes, the first successfully mapped code sets the
+primary `mega_tag` and `sub_tag`. All mapped codes are stored in `tag_refs`.
+
+Implications:
+- 95/541 tasks (17.6%) have more than one CKE code.
+- 14 tasks (2.6%) have codes that map to different mega-tags (e.g., `planimetria + optymalizacja`).
+- 45 tasks (8.3%) have codes that map to different sub-tags.
+- The app filters using `tag_refs.some(...)`, not just the primary tag — so cross-domain tasks
+  appear correctly in all relevant filter results.
+- The primary `mega_tag/sub_tag` displayed in the UI shows only the first tag. This is acceptable
+  for display purposes; it is not a loss for search/filtering.
+
+### OKE qualitative analysis reports
+
+CKE/OKE publish yearly sprawozdania containing not only per-task statistics but also lengthy
+qualitative commentary sections: common student errors, what was done well, pedagogical notes.
+These sections are in the same PDFs as the quantitative tables but are **not currently extracted**.
+The scraper extracts only the quantitative table (cke_percent, requirement codes). Qualitative
+commentary extraction would be a separate project — the text is unstructured prose, not tabular.
+
+Note: the CKE zasady rubrics already contain inline "common error" annotations per task (e.g.,
+"Jeśli uczeń przyjął trójkąt równoboczny → 0 pkt"). These ARE extracted in `grading_rubric`.
+The OKE qualitative sections are a broader pedagogical layer on top of that.
+
 Status as of 2026-04-08:
 
 - Full PP/PR 2015-2025 inventory collected: 22 sources, 541 tasks, 191 unique observed CKE codes,

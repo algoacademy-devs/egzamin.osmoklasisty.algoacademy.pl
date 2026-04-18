@@ -36,6 +36,7 @@ type NormalizedGradeResult = {
   confidence?: number;
   needHumanReview?: boolean;
   summary?: string;
+  keyMistake?: string;
   extractedSolution?: string;
   scoreRationale?: string;
   matchedRubricClause?: string;
@@ -118,6 +119,11 @@ function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
   const summary = asString(raw.summary);
   const scoreRationale = asString(raw.score_rationale);
   const matchedRubricClause = asString(raw.matched_rubric_clause);
+  const keyMistakeRaw = raw.key_mistake ?? raw.keyMistake;
+  const keyMistake =
+    typeof keyMistakeRaw === "string" && keyMistakeRaw.trim().length > 0
+      ? keyMistakeRaw.trim()
+      : undefined;
 
   return {
     pointsAwarded,
@@ -125,6 +131,7 @@ function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
     confidence,
     needHumanReview,
     summary,
+    keyMistake,
     extractedSolution: asString(raw.extracted_solution),
     scoreRationale,
     matchedRubricClause,
@@ -642,6 +649,13 @@ function ResultCard({ result }: { result: NormalizedGradeResult }) {
       ) : null}
 
       <div className="space-y-4 px-4 py-4">
+        {result.keyMistake ? (
+          <div className="rounded-sm border border-danger/30 bg-danger/5 px-3 py-3">
+            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-danger">Kluczowy błąd</div>
+            <p className="mt-1 text-sm leading-relaxed text-ink">{result.keyMistake}</p>
+          </div>
+        ) : null}
+
         {result.summary ? (
           <div>
             <div className="text-xs uppercase tracking-[0.08em] text-ink-subtle">Podsumowanie</div>

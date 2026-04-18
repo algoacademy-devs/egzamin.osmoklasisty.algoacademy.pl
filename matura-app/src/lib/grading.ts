@@ -19,6 +19,7 @@ export interface GradingResult {
   criteria: GradingCriterion[];
   errors: string[];
   strengths: string[];
+  key_mistake: string;
   summary: string;
   confidence: number;
   need_human_review: boolean;
@@ -84,6 +85,7 @@ const GRADING_RESPONSE_SCHEMA = {
       items: { type: "string" },
       type: "array",
     },
+    key_mistake: { type: "string" },
     max_points: {
       minimum: 0,
       type: "number",
@@ -104,6 +106,7 @@ const GRADING_RESPONSE_SCHEMA = {
     "max_points",
     "criteria",
     "errors",
+    "key_mistake",
     "strengths",
     "summary",
     "confidence",
@@ -228,14 +231,19 @@ function buildPrompt(task: Task, studentText?: string): string {
     "You are grading a Polish matura mathematics solution.",
     "Use ONLY the official CKE grading rubric below.",
     "Award points strictly according to the rubric. If the student uses a different but valid method, award credit only if the rubric allows it.",
+    "IMPORTANT — grade mathematical content, not notation: if the student uses different but equivalent units (e.g. dm² instead of m²), a different variable name, or a different but algebraically equivalent form, award the points. Only penalise notation if the rubric explicitly requires a specific form.",
+    "IMPORTANT — distinguish correct from complete: a domain that is not wrong but insufficiently narrowed, a missing unit in the final answer, or an omitted verification are completeness errors (list in `errors`), not mathematical errors. Do not call something 'correct' if it is correct but incomplete.",
+    "In `key_mistake`: write exactly ONE sentence naming the single most important mathematical error the student made. If there are no errors, write an empty string.",
+    "`summary`: maximum 2 sentences. State the main strength (if any) and the main problem. No preamble like 'Uczeń...'.",
     "If the photo is unreadable, the solution is incomplete, or the rubric is ambiguous, set `need_human_review` to true.",
-    "All natural-language fields (`criteria.criterion`, `criteria.explanation`, `errors`, `strengths`, `summary`) must be in Polish.",
+    "All natural-language fields (`criteria.criterion`, `criteria.explanation`, `errors`, `strengths`, `key_mistake`, `summary`) must be in Polish.",
     "Return ONLY a valid JSON object with this exact shape:",
     "{",
     '  "points_awarded": number,',
     '  "max_points": number,',
     '  "criteria": [{"criterion": string, "points": number, "explanation": string}],',
     '  "errors": [string],',
+    '  "key_mistake": string,',
     '  "strengths": [string],',
     '  "summary": string,',
     '  "confidence": number,',
@@ -397,6 +405,8 @@ export function parseGradingModelOutput(
   const criteria = toCriteriaArray(parsed.criteria);
   const errors = toStringArray(parsed.errors);
   const strengths = toStringArray(parsed.strengths);
+  const keyMistake =
+    typeof parsed.key_mistake === "string" ? parsed.key_mistake.trim() : "";
 
   const normalizedPoints = Math.min(task.max_points, maxPoints);
   const awardedPoints = Math.min(normalizedPoints, pointsAwarded);
@@ -419,6 +429,7 @@ export function parseGradingModelOutput(
             },
           ],
     errors,
+    key_mistake: keyMistake,
     strengths,
     summary,
     confidence,
@@ -481,6 +492,10 @@ function buildGeminiGradingPrompt(
     "Jesteś egzaminatorem polskiej matury z matematyki.",
     "Oceniasz przepisane rozwiązanie ucznia ŚCIŚLE według oficjalnej rubryki CKE.",
     "Przyznawaj punkty TYLKO zgodnie z rubryką. Jeśli uczeń użył innej ale poprawnej metody, przyznaj punkty tylko wtedy, gdy rubryka na to pozwala.",
+    "WAŻNE — oceniaj poprawność matematyczną, nie zapis: jeśli uczeń użył innych, ale równoważnych jednostek (np. dm² zamiast m²), innej nazwy zmiennej lub innej algebraicznie równoważnej postaci, przyznaj punkty. Karz za zapis tylko wtedy, gdy rubryka wymaga konkretnej formy.",
+    "WAŻNE — rozróżniaj 'poprawne' od 'kompletne': niepełne zawężenie dziedziny, brak jednostki w odpowiedzi końcowej, pominięcie sprawdzenia to błędy niekompletności (wpisz do `errors`), nie błędy merytoryczne. Nie pisz że coś jest 'poprawne', jeśli jest poprawne ale niekompletne.",
+    "W polu `key_mistake`: wpisz JEDNO zdanie opisujące najważniejszy błąd merytoryczny ucznia. Jeśli uczeń nie popełnił błędu, wpisz pusty string.",
+    "Pole `summary`: maksymalnie 2 zdania. Powiedz co było główną zaletą (jeśli była) i głównym problemem. Bez wstępów w stylu 'Uczeń...'.",
     "Jeśli rozwiązanie jest niekompletne lub nieczytelne, ustaw `need_human_review` na true.",
     "",
     "Metadane zadania:",
@@ -518,6 +533,7 @@ const GEMINI_GRADING_SCHEMA = {
       },
     },
     errors: { type: "array" as const, items: { type: "string" as const } },
+    key_mistake: { type: "string" as const },
     strengths: { type: "array" as const, items: { type: "string" as const } },
     summary: { type: "string" as const },
     confidence: { type: "number" as const },
@@ -528,6 +544,7 @@ const GEMINI_GRADING_SCHEMA = {
     "max_points",
     "criteria",
     "errors",
+    "key_mistake",
     "strengths",
     "summary",
     "confidence",

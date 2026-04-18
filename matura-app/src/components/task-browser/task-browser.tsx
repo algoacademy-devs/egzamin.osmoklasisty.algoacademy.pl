@@ -17,7 +17,7 @@ import {
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
 type AttemptFilter = "all" | "attempted" | "not_attempted";
-type SortKey = "year" | "difficulty" | "solve_rate" | "points" | "worst_score";
+type SortKey = "year" | "difficulty" | "solve_rate" | "points" | "worst_score" | "number";
 type SortDir = "asc" | "desc";
 
 const RATING_MIN = 800;
@@ -83,7 +83,8 @@ function isSortKey(value: string | null): value is SortKey {
     value === "difficulty" ||
     value === "solve_rate" ||
     value === "points" ||
-    value === "worst_score"
+    value === "worst_score" ||
+    value === "number"
   );
 }
 
@@ -158,6 +159,10 @@ function compareTasks(
   const primary =
     sortKey === "year"
       ? left.source_year - right.source_year
+      : sortKey === "number"
+        ? left.source_year !== right.source_year
+          ? left.source_year - right.source_year
+          : parseFloat(left.number) - parseFloat(right.number)
       : sortKey === "difficulty"
         ? left.difficulty_rating - right.difficulty_rating
       : sortKey === "solve_rate"
@@ -225,12 +230,15 @@ export function TaskBrowser({
     parseRating(searchParams.get("rating_min"), RATING_MIN),
     parseRating(searchParams.get("rating_max"), RATING_MAX),
   );
+  const yearSelected = year !== "all";
+  const defaultSort: SortKey = yearSelected ? "number" : "difficulty";
+  const defaultDir: SortDir = yearSelected ? "asc" : "desc";
   const sort = isSortKey(searchParams.get("sort"))
     ? (searchParams.get("sort") as SortKey)
-    : "difficulty";
+    : defaultSort;
   const dir = isSortDir(searchParams.get("dir"))
     ? (searchParams.get("dir") as SortDir)
-    : "desc";
+    : defaultDir;
   const taskQuery = searchParams.get("q")?.trim() ?? "";
   const normalizedTaskQuery = normalizeSearchValue(taskQuery);
   const requestedPage = parsePage(searchParams.get("page"));
@@ -351,8 +359,8 @@ export function TaskBrowser({
     attemptFilter !== "all" ||
     ratingMin !== RATING_MIN ||
     ratingMax !== RATING_MAX ||
-    sort !== "difficulty" ||
-    dir !== "desc";
+    sort !== defaultSort ||
+    dir !== defaultDir;
 
   const scopeParts = [
     taskQuery.length > 0 ? `szukaj: ${taskQuery}` : null,
@@ -442,7 +450,7 @@ export function TaskBrowser({
 
   function toggleSort(nextSort: SortKey) {
     const nextDir: SortDir =
-      sort === nextSort ? (dir === "desc" ? "asc" : "desc") : "desc";
+      sort === nextSort ? (dir === "desc" ? "asc" : "desc") : nextSort === "number" ? "asc" : "desc";
     navigateSearchParams({
       dir: nextDir,
       sort: nextSort,
@@ -611,6 +619,7 @@ export function TaskBrowser({
                     }
                     value={sort}
                   >
+                    <option value="number">Kolejność w arkuszu</option>
                     <option value="year">Rok</option>
                     <option value="difficulty">Trudność</option>
                     <option value="solve_rate">Rozwiązało</option>
@@ -791,7 +800,16 @@ export function TaskBrowser({
         <table className="min-w-full border-collapse text-left">
           <thead className="border-b border-border bg-ground text-sm text-ink-muted">
             <tr>
-              <th className="px-5 py-4 font-medium">Zadanie</th>
+              <th className="px-5 py-4 font-medium">
+                <button
+                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
+                  onClick={() => toggleSort("number")}
+                  type="button"
+                >
+                  Zadanie
+                  {sort === "number" ? (dir === "asc" ? "↑" : "↓") : null}
+                </button>
+              </th>
               <th className="px-5 py-4 font-medium">
                 <button
                   className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
