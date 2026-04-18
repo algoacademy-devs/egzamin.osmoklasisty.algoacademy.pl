@@ -16,11 +16,11 @@
     "ciągi",
     "granice_szeregi",
     "rachunek_różniczkowy",
-    "optymalizacja"
+    "optymalizacja",
+    "trygonometria",
+    "równania_trygonometryczne"
   ],
   "Geometria": [
-    "trygonometria",
-    "równania_trygonometryczne",
     "planimetria",
     "geometria_analityczna",
     "geometria_wektorowa_okręgi",

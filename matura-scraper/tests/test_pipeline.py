@@ -118,7 +118,7 @@ def test_pipeline_carries_grading_rubric_into_final_task() -> None:
     assert task.cke_requirement_code == "VII.2"
     assert task.cke_requirement_codes == ["VII.2", "XIII", "VII.2.1"]
     assert task.tag_refs == [
-        (MegaTag.GEOMETRIA, SubTag.TRYGONOMETRIA),
+        (MegaTag.FUNKCJE_CIAGI, SubTag.TRYGONOMETRIA),
         (MegaTag.FUNKCJE_CIAGI, SubTag.OPTYMALIZACJA),
     ]
     assert task.pdf_page == 1

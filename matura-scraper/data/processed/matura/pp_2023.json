@@ -951,11 +951,11 @@
       "max_points": 1,
       "cke_percent": 82.0,
       "difficulty_rating": 1237,
-      "mega_tag": "Geometria",
+      "mega_tag": "Funkcje_i_Ciągi",
       "sub_tag": "trygonometria",
       "tag_refs": [
         [
-          "Geometria",
+          "Funkcje_i_Ciągi",
           "trygonometria"
         ]
       ],
@@ -1000,11 +1000,11 @@
       "max_points": 1,
       "cke_percent": 50.0,
       "difficulty_rating": 1500,
-      "mega_tag": "Geometria",
+      "mega_tag": "Funkcje_i_Ciągi",
       "sub_tag": "trygonometria",
       "tag_refs": [
         [
-          "Geometria",
+          "Funkcje_i_Ciągi",
           "trygonometria"
         ]
       ],
@@ -1302,7 +1302,7 @@
           "stereometria"
         ],
         [
-          "Geometria",
+          "Funkcje_i_Ciągi",
           "trygonometria"
         ]
       ],

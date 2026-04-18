@@ -144,25 +144,25 @@ content into four thematic blocks:
 | Official CKE PR block | Mapped mega-tag |
 |---|---|
 | liczby rzeczywiste, wyrażenia algebraiczne, równania, układy | `Algebra` |
-| funkcje, ciągi, trygonometria, optymalizacja, rachunek różniczkowy | `Funkcje_i_Ciągi` (+ see note) |
-| planimetria, geometria analityczna, stereometria | `Geometria` |
-| kombinatoryka, prawdopodobieństwo, statystyka | `Dyskretna` |
+| funkcje, ciągi, **trygonometria**, optymalizacja, rachunek różniczkowy | `Funkcje_i_Ciągi` ✓ |
+| planimetria, geometria analityczna, stereometria | `Geometria` ✓ |
+| kombinatoryka, prawdopodobieństwo, statystyka | `Dyskretna` ✓ |
 
 Sources: official CKE/BIP informatories registered in `curriculum_sources.json` (F2023 PP+PR,
 F2015 PP+PR, plus their annekses). Verified against the PR informator content blocks.
 
-### Trygonometria placement: deliberate departure from CKE grouping
+### Trygonometria placement: aligned with CKE (2026-04-18)
 
-The official CKE PR informator places trigonometry in the same block as functions and calculus.
-Our taxonomy places `trygonometria` and `równania_trygonometryczne` in **Geometria** instead.
+Trigonometry sub-tags (`trygonometria`, `równania_trygonometryczne`) are in **Funkcje_i_Ciągi**,
+matching the official CKE grouping exactly. The official CKE F2023 PR informator (page 6) puts
+sections V, VI, VII, XIII (funkcje, ciągi, trygonometria, rachunek różniczkowy) in one thematic
+block, distinct from sections VIII, IX, X (planimetria, geometria analityczna, stereometria).
 
-Reasoning: in the actual 2015-2025 matura tasks, trigonometry problems overwhelmingly involve
-geometric applications — sine and cosine rules, areas, angles in triangles and 3D figures.
-The geometric framing is more useful for a learner browsing by topic than the functional framing.
-The functional aspects of sin/cos (as functions with periods, transformations) are a smaller share
-of actual exam tasks and are tagged via `VII.*` codes which still land in `Geometria`.
+Affected codes: `6.1`–`6.5` (F2015 PP trig), `R6.2`, `R6.4`, `R6.5`, `R6.6` (F2015 PR trig),
+`VII.1`–`VII.6`, `VII.8` (F2023 trig). Total: 16 codes, 38 tasks updated 2026-04-18.
 
-This departure is intentional and should not be "corrected" to match the CKE informator block.
+The `Geometria` mega-tag now covers only planimetria/geom_analityczna/stereometria — exactly
+matching the official CKE "planimetria, geometria analityczna, stereometria" block.
 
 ### "First code wins" for primary tag
 

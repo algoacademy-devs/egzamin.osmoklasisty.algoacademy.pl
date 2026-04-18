@@ -75,12 +75,12 @@ VALID_TAG_PAIRS: dict[MegaTag, frozenset[SubTag]] = {
             SubTag.GRANICE_SZEREGI,
             SubTag.RACHUNEK_ROZNICZKOWY,
             SubTag.OPTYMALIZACJA,
+            SubTag.TRYGONOMETRIA,
+            SubTag.ROWNANIA_TRYGONOMETRYCZNE,
         }
     ),
     MegaTag.GEOMETRIA: frozenset(
         {
-            SubTag.TRYGONOMETRIA,
-            SubTag.ROWNANIA_TRYGONOMETRYCZNE,
             SubTag.PLANIMETRIA,
             SubTag.GEOMETRIA_ANALITYCZNA,
             SubTag.GEOMETRIA_WEKTOROWA_OKREGI,

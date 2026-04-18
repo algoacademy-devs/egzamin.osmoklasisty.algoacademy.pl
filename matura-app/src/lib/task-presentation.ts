@@ -3,7 +3,7 @@ import type { Level, MegaTag, SubTag, TaskType } from "@/lib/types";
 export const MEGA_TAG_LABELS: Record<MegaTag, string> = {
   Algebra: "Algebra",
   Dyskretna: "Dyskretna",
-  Funkcje_i_Ciągi: "Funkcje i ciągi",
+  Funkcje_i_Ciągi: "Funkcje, ciągi i trygonometria",
   Geometria: "Geometria",
 };
 

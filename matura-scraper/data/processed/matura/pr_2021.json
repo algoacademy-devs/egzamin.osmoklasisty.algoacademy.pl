@@ -20,11 +20,11 @@
       "max_points": 1,
       "cke_percent": 50.0,
       "difficulty_rating": 1500,
-      "mega_tag": "Geometria",
+      "mega_tag": "Funkcje_i_Ciągi",
       "sub_tag": "trygonometria",
       "tag_refs": [
         [
-          "Geometria",
+          "Funkcje_i_Ciągi",
           "trygonometria"
         ]
       ],
@@ -69,11 +69,11 @@
       "max_points": 1,
       "cke_percent": 28.0,
       "difficulty_rating": 1664,
-      "mega_tag": "Geometria",
+      "mega_tag": "Funkcje_i_Ciągi",
       "sub_tag": "równania_trygonometryczne",
       "tag_refs": [
         [
-          "Geometria",
+          "Funkcje_i_Ciągi",
           "równania_trygonometryczne"
         ]
       ],
@@ -566,11 +566,11 @@
       "max_points": 5,
       "cke_percent": 17.0,
       "difficulty_rating": 1775,
-      "mega_tag": "Geometria",
+      "mega_tag": "Funkcje_i_Ciągi",
       "sub_tag": "równania_trygonometryczne",
       "tag_refs": [
         [
-          "Geometria",
+          "Funkcje_i_Ciągi",
           "równania_trygonometryczne"
         ]
       ],

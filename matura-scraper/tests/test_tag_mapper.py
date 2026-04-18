@@ -10,7 +10,7 @@ from matura_scraper.tag_mapper import (
 
 
 def test_map_cke_to_tag_matches_exact_code() -> None:
-    assert map_cke_to_tag("VII.2") == (MegaTag.GEOMETRIA, SubTag.TRYGONOMETRIA)
+    assert map_cke_to_tag("VII.2") == (MegaTag.FUNKCJE_CIAGI, SubTag.TRYGONOMETRIA)
 
 
 def test_map_cke_to_tag_matches_prefix_code() -> None:
@@ -29,14 +29,14 @@ def test_map_requirement_codes_deduplicates_tag_pairs_in_order() -> None:
     mapped_codes = map_requirement_codes(["VII.2", "VII.2.1", "XIII", "XIII", "Z.9"])
 
     assert mapped_codes == [
-        ("VII.2", (MegaTag.GEOMETRIA, SubTag.TRYGONOMETRIA)),
+        ("VII.2", (MegaTag.FUNKCJE_CIAGI, SubTag.TRYGONOMETRIA)),
         ("XIII", (MegaTag.FUNKCJE_CIAGI, SubTag.OPTYMALIZACJA)),
     ]
 
 
 def test_map_requirement_tag_refs_uses_same_order_and_deduplication() -> None:
     assert map_requirement_tag_refs(["VII.2", "VII.2.1", "XIII", "XIII"]) == [
-        (MegaTag.GEOMETRIA, SubTag.TRYGONOMETRIA),
+        (MegaTag.FUNKCJE_CIAGI, SubTag.TRYGONOMETRIA),
         (MegaTag.FUNKCJE_CIAGI, SubTag.OPTYMALIZACJA),
     ]
 
