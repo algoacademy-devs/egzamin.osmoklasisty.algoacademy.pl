@@ -78,6 +78,41 @@ For each task block, the extractor tries four strategies in order:
 3. **Solution summary:** Extract the first meaningful line after a "Rozwiązanie" keyword.
 4. **Default:** Empty string with `TaskType.OPEN`.
 
+### ⚠️ Known issue: PP multi-version answer keys are merged into a single string
+
+**What happens:** CKE PP exams (2015–2025) come in 2 versions (Wersja I / Wersja II) and
+sometimes 3 (2021: Wersja I / II / III). The zasady oceniania PDF shows a side-by-side answer
+table like:
+
+```
+Poprawna odp. (1 p.)   Wersja I   Wersja II
+                          A           D
+```
+
+pdfplumber reads this as two separate letters `A` and `D` in the same block.
+`_normalize_answer_fragment` joins them as `"A / D"` → stored in `answer_key`.
+
+**Root cause:** `_VERSION_MARKERS = ("Wersja A Wersja B",)` does not match the actual PDFs
+which say `"Wersja I Wersja II"` (Roman numerals, not letters). So `_extract_version_answer_rows`
+never fires, and `_extract_table_answer` finds both answers and merges them.
+
+**Scale:** 265 out of 304 one-point PP ABCD tasks are affected. All PR tasks are unaffected
+(PR exams are single-version). Affected years: 2015–2025.
+
+**Current workaround (app-side):** `solve-task-shell.tsx` parses `" / "` in `answer_key` at
+runtime and shows a "Wersja I / II" picker before the A/B/C/D buttons.
+
+**Correct fix (not yet done):**
+1. Fix `_VERSION_MARKERS` to match `"Wersja I Wersja II"`, `"Wersja Wersja"` (pdfplumber
+   sometimes collapses columns).
+2. Add `answer_key_versions: list[str]` to `Task` schema — stores `["A", "D"]` instead of
+   merging. `answer_key` keeps the first version for backwards compat.
+3. Update `types.ts` in matura-app accordingly.
+4. Regenerate all 22 JSON files.
+
+**When re-running on new matura exams (2026+):** the same PP multi-version issue will recur
+unless the schema fix above is applied first.
+
 The first strategy that produces a non-empty result wins.
 
 ### Answer classification heuristics
