@@ -9,7 +9,7 @@ import {
   difficultyLabel,
   difficultyTo100,
   formatMegaTag,
-  formatSolveRate,
+
   formatSubTag,
   formatTaskType,
 } from "@/lib/task-presentation";
@@ -129,7 +129,7 @@ export default async function TaskDetailPage({
                 {task.cke_percent}%
               </div>
               <div className="mt-1 text-sm text-ink-muted">
-                {formatSolveRate(task.cke_percent)}
+                uczniów rozwiązało
               </div>
             </div>
 
