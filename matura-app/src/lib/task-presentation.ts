@@ -2,7 +2,7 @@ import type { Level, MegaTag, SubTag, TaskType } from "@/lib/types";
 
 export const MEGA_TAG_LABELS: Record<MegaTag, string> = {
   Algebra: "Algebra",
-  Dyskretna: "Dyskretna",
+  Dyskretna: "Kombinatoryka i prawdopodobieństwo",
   Funkcje_i_Ciągi: "Funkcje, ciągi i trygonometria",
   Geometria: "Geometria",
 };
