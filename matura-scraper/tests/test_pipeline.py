@@ -129,3 +129,155 @@ def test_pipeline_carries_grading_rubric_into_final_task() -> None:
     assert task.task_asset.crop_path.endswith("/crop-009.png")
     assert "Zasady oceniania" in task.grading_rubric
     assert task.grading_rubric.endswith("0 pkt - odpowiedz niepoprawna.\n")
+
+
+def _source_for(
+    level: str, year: int, task_number: str, *, formula: str = "F2015"
+) -> SourceDefinition:
+    """Helper: minimal SourceDefinition for testing override behavior per (level, year, task)."""
+    return SourceDefinition.model_validate(
+        {
+            "source": f"matura_{level.lower()}_{year}",
+            "year": year,
+            "level": level,
+            "formula": formula,
+            "expected_task_count": 1,
+            "expected_total_points": 1,
+            "pdf_urls": {
+                "arkusz": "https://example.invalid/arkusz.pdf",
+                "zasady": "https://example.invalid/zasady.pdf",
+                "sprawozdanie": "https://example.invalid/sprawozdanie.pdf",
+            },
+            "filenames": {
+                "arkusz": "arkusz.pdf",
+                "zasady": "zasady.pdf",
+                "sprawozdanie": "sprawozdanie.pdf",
+            },
+        }
+    )
+
+
+def _run_override_pipeline(
+    level: str,
+    year: int,
+    task_number: str,
+    extracted_answer: str,
+    *,
+    task_type: TaskType = TaskType.OPEN,
+    max_points: int = 2,
+) -> tuple[str, list[str]]:
+    """Run pipeline with a fake extractor that returns `extracted_answer` as the
+    raw answer. Returns (final_answer_key, warnings). Used to verify that the
+    manual override dict takes priority over buggy/garbage extracted answers.
+    """
+
+    class FakeSpraw:
+        def extract(self, pdf_path: Path, level: str | None = None) -> list[RawSprawozdanieTask]:
+            return [
+                RawSprawozdanieTask(
+                    number=task_number,
+                    cke_area="I",
+                    cke_requirement="stub requirement",
+                    cke_requirement_codes=[
+                        RawRequirementCode(code="VII.2", description="stub"),
+                    ],
+                    cke_percent=50.0,
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+    class FakeArk:
+        def extract(self, pdf_path: Path) -> list[RawArkuszTask]:
+            return [
+                RawArkuszTask(
+                    number=task_number,
+                    task_type=task_type,
+                    max_points=max_points,
+                    stem_excerpt="stub",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+    class FakeZas:
+        def extract(self, pdf_path: Path) -> dict[str, RawAnswer]:
+            return {
+                task_number: RawAnswer(
+                    number=task_number,
+                    task_type=task_type,
+                    answer=extracted_answer,
+                    grading_rubric="stub rubric",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            }
+
+    pipeline = MaturaPipeline(
+        sprawozdanie_extractor=FakeSpraw(),
+        arkusz_extractor=FakeArk(),
+        zasady_extractor=FakeZas(),
+    )
+    result = pipeline.run(_source_for(level, year, task_number), write_output=False)
+    assert result.task_set.task_count == 1
+    return result.task_set.tasks[0].answer_key, result.warnings
+
+
+def test_pipeline_override_replaces_empty_extracted_answer_wpisz_cyfre() -> None:
+    """Existing behavior: when zasady extractor produces empty answer for a
+    known wpisz-cyfrę task (PR 2015/2016/2017/2018), override fills it in."""
+    for level, year, number, expected in [
+        ("PR", 2015, "6", "143"),
+        ("PR", 2016, "6", "753"),
+        ("PR", 2017, "5", "125"),
+        ("PR", 2018, "5", "166"),
+    ]:
+        got, _warnings = _run_override_pipeline(
+            level, year, number, extracted_answer="", max_points=2
+        )
+        assert got == expected, f"override failed for {level}_{year}_{number}"
+
+
+def test_pipeline_override_replaces_garbage_extracted_answer() -> None:
+    """2026-04-21 Sprint A #3: override must take priority even when the
+    extractor returns a non-empty but WRONG answer. Covers pp_2018_23
+    (answer='A' but real is 'B / D'), pr_2019_11 (method-name garbage),
+    pr_2021_05 and pr_2022_05 (boilerplate instead of digit answer).
+
+    Without this behavior, the override dict only helped the 4 empty
+    wpisz-cyfrę cases and couldn't correct extractor bugs that produce
+    wrong-but-non-empty answers.
+    """
+    for level, year, number, garbage, expected in [
+        # pp_2018_23: extractor sees "Wersja I B / Wersja II D" weirdly, picks just "A"
+        ("PP", 2018, "23", "A", "B / D"),
+        # pr_2019_11: extractor latched onto method-name label from rubric
+        (
+            "PR",
+            2019,
+            "11",
+            "z wykorzystaniem odległości środków okręgów stycznych",
+            "a = 6 lub a = 6+6√3 lub a = 6-6√3",
+        ),
+        # pr_2021_05: wpisz cyfrę task, extractor picked up boilerplate "1. Akceptowane..."
+        ("PR", 2021, "5", "1. Akceptowane są wszystkie rozwiązania", "125"),
+        # pr_2022_05: wpisz cyfrę task, extractor picked up "Uwagi ogólne:" header
+        ("PR", 2022, "5", "Uwagi ogólne:", "411"),
+    ]:
+        got, _warnings = _run_override_pipeline(
+            level, year, number, extracted_answer=garbage, max_points=2
+        )
+        assert got == expected, (
+            f"override did not replace garbage for {level}_{year}_{number}: "
+            f"got {got!r}, expected {expected!r}"
+        )
+
+
+def test_pipeline_no_override_keeps_extracted_answer() -> None:
+    """Regression guard: for tasks NOT in the override dict, the extracted
+    answer must pass through untouched (even if it looks suspicious). The
+    override mechanism must not accidentally become a global filter."""
+    got, _warnings = _run_override_pipeline(
+        "PP", 2099, "99", extracted_answer="original answer", max_points=2
+    )
+    assert got == "original answer"

@@ -30,26 +30,43 @@ class ExtractionBundle:
     answer_types: dict[str, TaskType]
 
 
-# Manual answer_key overrides for tasks where the extractor cannot recover the
-# cyfra-odpowiedź automatically.
+# Manual answer_key overrides applied AFTER extraction — always authoritative.
 #
-# Background: PR "wpisz cyfrę" tasks (short-form, 2 pkt, OPEN, student writes
-# 2-3 digits as the answer) publish the correct digits in the global "Kartoteka"
-# table in the zasady PDF (same column layout as ABCD answers for closed tasks),
-# NOT in a per-task "Odpowiedź" section. The ZasadyExtractor only reads per-task
-# sections, so these entries end up with empty answer_key and a skeletal rubric
-# (header + wymagania only, no drabinka).
+# Override semantics (2026-04-21 — changed from "fill empty" to "always wins"):
+#   If (level, year, number) is in this dict, the value REPLACES whatever the
+#   extractor produced. This is needed because the extractor can produce both
+#   (a) empty answers — fine with fill-empty, and (b) garbage non-empty answers
+#   (e.g. fragment of rubric text, boilerplate header, or wrong letter from a
+#   multi-version table). Fill-empty would miss case (b). Always-wins covers
+#   both at the cost of one extra warning line per overridden task.
 #
-# The values below were read MANUALLY from the official CKE zasady PDFs on
-# 2026-04-20 and verified against the task statements. See
-# matura-scraper/docs/DATA_AUDIT_2026-04-20.md §S1 for the broader context.
+# Every entry here MUST be verified manually against the source CKE zasady PDF.
 #
-# Keys: (level, year, task_number) -> answer_key string.
+# Groups:
+#
+# 1. PR "wpisz cyfrę" — 2-pkt short-form, student writes 2-3 digits. CKE
+#    publishes these in the global "Kartoteka" table of the zasady PDF, not
+#    in per-task "Odpowiedź" sections, so the extractor sees nothing or picks
+#    up boilerplate. Added 2026-04-20 (4 entries) and 2026-04-21 (2 more).
+# 2. Multi-version ABCD extraction bugs — PP tasks where the extractor failed
+#    to capture the "Wersja I / Wersja II" pair cleanly. Added 2026-04-21.
+# 3. OPEN tasks where the extractor captured a section header or method name
+#    instead of the final answer. Added 2026-04-21.
+#
+# See matura-scraper/docs/DEEP_AUDIT_PHASE2_2026-04-21.md for background.
 _ANSWER_KEY_OVERRIDES: dict[tuple[str, int, str], str] = {
+    # wpisz-cyfrę family
     ("PR", 2015, "6"): "143",  # Granica ciągu; 43/30 = 1,43... (3 cyfry)
     ("PR", 2016, "6"): "753",  # Prawdopodobieństwo warunkowe (3 cyfry)
     ("PR", 2017, "5"): "125",  # Reszta z dzielenia wielomianu (3 cyfry)
     ("PR", 2018, "5"): "166",  # Granica funkcji homograficznej (3 cyfry)
+    ("PR", 2021, "5"): "125",  # Granica ciągu z parametrem (3 cyfry)
+    ("PR", 2022, "5"): "411",  # Wpisz cyfrę (3 cyfry)
+    # Multi-version ABCD extraction bugs
+    ("PP", 2018, "23"): "B / D",  # Średnia ważona; Wersja I=B, Wersja II=D
+    # OPEN: extractor picked up method-name label from rubric
+    # Final answers from zasady_pr_2019.pdf: "a=6+6√3 lub a=6-6√3 lub a=6"
+    ("PR", 2019, "11"): "a = 6 lub a = 6+6√3 lub a = 6-6√3",
 }
 
 
@@ -159,12 +176,18 @@ class MaturaPipeline:
             excerpt = arkusz_task.stem_excerpt if arkusz_task is not None else ""
             answer_key = bundle.answers.get(raw_task.number, "")
             override_key = (source.level, source.year, raw_task.number)
-            if not answer_key and override_key in _ANSWER_KEY_OVERRIDES:
-                answer_key = _ANSWER_KEY_OVERRIDES[override_key]
-                warnings.append(
-                    f"using hardcoded answer_key override for task {raw_task.number} "
-                    f"(PDF extractor cannot read the global Kartoteka table)"
-                )
+            if override_key in _ANSWER_KEY_OVERRIDES:
+                # Override ALWAYS wins when present. Replacing garbage (e.g.
+                # wrong letter from multi-version bug, boilerplate header) is
+                # as important as filling emptiness. See _ANSWER_KEY_OVERRIDES
+                # docstring and DEEP_AUDIT_PHASE2_2026-04-21.md.
+                override_value = _ANSWER_KEY_OVERRIDES[override_key]
+                if answer_key != override_value:
+                    warnings.append(
+                        f"answer_key override for task {raw_task.number}: "
+                        f"extractor produced {answer_key!r}, using {override_value!r}"
+                    )
+                answer_key = override_value
             solution_short = answer_key
             if raw_task.number not in bundle.answers and override_key not in _ANSWER_KEY_OVERRIDES:
                 warnings.append(f"missing answer key for task {raw_task.number}")
