@@ -1,28 +1,36 @@
 # Matura App — Implementation Plan
 
-Status: approved direction, not yet implemented.
+**Status (2026-04-21):** Phases 0, 1A, 2, 3-lite are **shipped**. Remaining pre-launch work is
+deploy + landing + geometry figure crops + cost-efficiency eval — tracked in the root
+[CLAUDE.md](../../CLAUDE.md) "Timeline & priorities" section.
 
 ## Goal
 
-Build a web app that lets a student browse matura math tasks, solve them on paper, photograph
-the solution, and get AI-powered grading using official CKE rubrics.
+A web product that lets Polish matura matematyka students browse CKE tasks, solve them on
+paper, photograph solutions, and get AI-powered grading using official CKE rubrics.
 
-This plan covers the **pre-MVP testing phase** — single user, local, minimal infrastructure.
-Real product concerns (multi-user, hosting, mobile app, Glicko ratings) are listed as future
-phases but are NOT planned in detail yet.
+This plan originally covered the **pre-MVP single-user phase** (localhost, localStorage, no
+auth). That phase is done. The remaining phases are split into pre-launch (must ship before
+late April 2026 market window) and post-launch (during/after market window — auth, DB,
+dashboard, payments).
 
 ## Timeline
 
-User's matura matematyka: **May 2026** (~6 weeks from 2026-04-10).
+**Market window:** May 2026 matura exam season. Students panic-study in the final 2–4 weeks,
+so the product must be deployed, phone-usable, and grading reliably **before late April**.
 
-**Pre-exam scope (must ship):** Phase 0 + 1A + 2 + 3-lite.
+**Pre-launch scope (shipped as of 2026-04-21):** Phase 0 + 1A + 2 + 3-lite.
 - Browse tasks, solve on paper, get AI grading feedback.
-- See which tasks you already graded, when, what score.
-- Sort/filter tasks by "not yet attempted", "worst score", etc.
-- Basic per-tag score overview so you know what to focus on.
+- Attempt history, last-score badges, per-tag progress.
+- Filter by "not attempted" / "attempted", sort by worst score.
+- Adaptive next-task suggestion (Elo).
 
-**Post-exam product work:** Phases 4-8 (Glicko engine, smart selection, multi-user, mobile,
-adaptive learning). These make it a product for other students. Don't touch before May.
+**Pre-launch scope (still open):** deploy (Vercel), landing page, geometry figure crops
+(Phase 1B — 49 HIGH-risk blind-graded tasks), cost-efficiency eval pass, E2E verification with
+real API keys. See root [CLAUDE.md](../../CLAUDE.md).
+
+**Post-launch product work (during/after market window):** Phases 4–8 (Glicko engine, smart
+selection, OAuth + Supabase, mobile wrapper, adaptive learning). Do not block deploy on these.
 
 ## Architecture
 

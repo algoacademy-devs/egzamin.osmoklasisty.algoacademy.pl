@@ -15,7 +15,14 @@ Build the MVP `matura-scraper` pipeline for matura matematyka `PP` and `PR`:
 The scraper feeds a future adaptive learning platform, but is self-contained. The killer feature
 to validate next is CKE `zasady oceniania` as LLM grading prompts.
 
-## Progress Snapshot — 2026-04-16
+## Progress Snapshot — 2026-04-21
+
+**Since 2026-04-16:** data audit completed
+([DATA_AUDIT_2026-04-20.md](DATA_AUDIT_2026-04-20.md)); S0/S1 extractor bugs resolved in commit
+`a44578c` (classifier guards for misclassified OPEN, PDF-footer rejection, multi-char PF
+version rows, 4× hardcoded answer_key overrides for PR wpisz-cyfrę); tests now 57 passing.
+Remaining S0 from the audit: geometry figure dependency (§7) — unresolved, on pre-launch
+critical path. See root [CLAUDE.md](../../CLAUDE.md) for full pre-launch punch list.
 
 - **Source registry: DONE.**
   `sources.json` covers official main-session matura matematyka PP/PR for 2015-2025: 22 sources.

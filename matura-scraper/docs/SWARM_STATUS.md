@@ -1,5 +1,11 @@
 # Swarm Status
 
+> **Historical snapshot (2026-04-09).** Records a specific multi-agent session. Kept for
+> context on how the project reached its current state. Do NOT treat the "55 tests passing"
+> figure or status claims here as current — as of 2026-04-21 the scraper has 57 tests passing
+> and several audit findings from 2026-04-20 have been fixed (see commit `a44578c` and
+> [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)).
+
 Date: 2026-04-09
 
 ## Goal

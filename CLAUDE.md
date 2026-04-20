@@ -1,7 +1,11 @@
 # Matura — Monorepo
 
-Adaptive learning platform for Polish matura matematyka exam prep. Single user (the repo owner)
-preparing for May 2026 matura. Ship fast, don't over-engineer.
+Adaptive learning platform for Polish matura matematyka — a **product for students** preparing
+for the exam, built by the team. Not a solo prep tool for any one person. May 2026 is the
+**market window**: panic-studying starts in late April, so deploy, onboarding, landing, and
+grading reliability all need to land before then. The app currently runs locally without auth
+or a database (localStorage only); "single-user" describes the current infra state, not the
+target audience. Ship fast, don't over-engineer.
 
 ## Agent setup protocol (run this on first session in a fresh checkout)
 
@@ -92,8 +96,8 @@ The `docs/` directory is NOT optional documentation. It is the working contract:
 
 - **[docs/product-vision.md](docs/product-vision.md)** — target audience, revenue model,
   feature roadmap, post-exam product work
-- **[docs/deployment-roadmap.md](docs/deployment-roadmap.md)** — Vercel deploy, auth/DB
-  migration, teacher dashboard, Stripe integration phases
+- **[docs/deployment-roadmap.md](docs/deployment-roadmap.md)** — Dokploy (Docker) deploy,
+  OpenRouter migration, auth/DB, teacher dashboard, Stripe phases
 - **[docs/CONSTANTS.md](docs/CONSTANTS.md)** — all hardcoded values across both codebases
 - **[docs/adr/](docs/adr/)** — architectural decision records
 
@@ -233,17 +237,36 @@ Use the installed local skills before searching for more.
 
 ## Timeline & priorities
 
-- **User's matura matematyka:** May 2026 (~6 weeks from 2026-04-10)
-- **Critical path:** Phase 0 → 1A → 2 → 3-lite
-- **Phase 0:** Dirty grading test (manual, no code) — validate AI grading works
-- **Phase 1A:** Task browser (DONE — browse, filter, sort 541 tasks, detail pages, PDF links)
-- **Phase 2:** AI grading flow — DONE. Dual-provider (Gemini preferred, OpenAI fallback),
-  photo upload, structured result display, attempt persistence.
-- **Phase 3-lite:** Grading history + study focus — DONE. Score badges, attempt filter/sort,
-  per-tag progress summary, previous attempts on detail page.
-- **Phase 1B:** Task page images — **CRITICAL, pilne**. 49 zadań geometrycznych (32% geometry
-  corpus) ma krytyczną zależność od rysunku; bez figury LLM ocenia na ślepo. Patrz
-  [matura-scraper/docs/DATA_AUDIT_2026-04-20.md](matura-scraper/docs/DATA_AUDIT_2026-04-20.md) §TL;DR.
+- **Market window:** May 2026 matura exam season. Students panic-study in the final 2–4 weeks,
+  so the product must be live, phone-usable, and grading reliably **before late April**.
+- **Shipped:** task browser (541 tasks, filter/sort/search); **AI grading flow** (Gemini
+  preferred, OpenAI fallback, structured output) — acquisition killer feature; **progress
+  tracking** (attempt history, per-tag progress on home page, score badges, worst-score sort,
+  not-attempted filter, Elo adaptive next-task) — retention killer feature, co-equal with
+  grading; S0/S1 extractor fixes from the 2026-04-20 data audit (commit `a44578c`); grading
+  eval harness (`npm run eval:grading`).
+- **Still on the pre-launch critical path:**
+  - **Self-hosted deploy on Dokploy** (Docker, not Vercel) with API keys wired in — nothing
+    else matters if students can't reach it. See
+    [docs/deployment-roadmap.md](docs/deployment-roadmap.md) Phase 1. Needs a Dockerfile
+    (Next.js standalone output).
+  - **OpenRouter migration** for LLM calls (Phase 1b in the roadmap). Collapses the current
+    direct-Gemini + direct-OpenAI dual path behind a single OpenAI-compatible client at
+    `https://openrouter.ai/api/v1`. Cheapest-good-enough model picked via the eval harness.
+    Can land in parallel with deploy.
+  - **Landing page** with free-try CTA into the task browser (copy is in commit `8beb85c`).
+  - **Geometry figure crops → multimodal grading** (Phase 1B). 49 geometry tasks (32% of the
+    geometry corpus) are currently graded blind without the figure — trust-killer for real
+    students. See
+    [matura-scraper/docs/DATA_AUDIT_2026-04-20.md](matura-scraper/docs/DATA_AUDIT_2026-04-20.md) §7.
+  - **Cost-efficiency eval pass** across OpenRouter-routed candidates (`google/gemini-2.5-flash`,
+    `google/gemini-2.5-pro`, `openai/gpt-5-mini`, `anthropic/claude-haiku-4-5`) via the eval
+    harness to pick the cheapest model holding ≥90% human-agreement (real users = real API
+    bills).
+  - **E2E verification with real keys** on a varied fixture set.
+- **Post-launch (during/after market window):** Google OAuth + Supabase migration, teacher
+  dashboard, Stripe paywall on `/api/grade`. See
+  [docs/deployment-roadmap.md](docs/deployment-roadmap.md) Phases 2–4.
 
 ## Killer feature
 

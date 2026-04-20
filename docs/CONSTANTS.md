@@ -101,14 +101,27 @@ where `expectedScore = 1 / (1 + 10^((taskDifficulty - studentRating) / 400))`
 | Constant | Value | Purpose |
 |----------|-------|---------|
 | `MAX_PHOTO_BYTES` | `15 * 1024 * 1024` (15 MB) | Max upload size (client + server validation, defined in `file-validation.ts`) |
-| `GEMINI_DEFAULT_MODEL` | `gemini-2.5-flash` | Preferred grading provider |
-| `OPENAI_DEFAULT_MODEL` | `gpt-5.4` | Fallback grading provider |
+| `GEMINI_DEFAULT_MODEL` | `gemini-2.5-flash` | Preferred grading provider (interim — see OpenRouter migration below) |
+| `OPENAI_DEFAULT_MODEL` | `gpt-5.4` | Fallback grading provider (interim — see OpenRouter migration below) |
 | `OPENAI_DEFAULT_TIMEOUT_MS` | `120_000` (120s) | Default for both providers (overridable via env) |
 | Gemini thinking budget default | `-1` (dynamic) | Override via `GEMINI_THINKING_BUDGET` env (0 = off, positive int = fixed budget) |
 | Gemini temperature | `0` | Hardcoded — determinism for grading |
 | OpenAI temperature | `0` | Hardcoded — determinism for grading |
 | Confidence default | `0.5` | Used when model omits `confidence` |
 | Human-review threshold | `< 0.5` | Auto-flips `need_human_review` to true below this |
+
+#### OpenRouter migration (planned, pre-launch, ADR 0003 Phase 1b)
+
+The direct Gemini + OpenAI dual-provider wiring above is interim. Post-migration, a single
+OpenAI-compatible client points at OpenRouter and the constants/env vars below apply instead.
+
+| Constant / env var | Default | Purpose |
+|--------------------|---------|---------|
+| `OPENROUTER_API_KEY` | — (required) | OpenRouter API key; replaces `GEMINI_API_KEY` + `OPENAI_API_KEY` |
+| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | Override for self-hosted proxies or staging |
+| `OPENROUTER_MODEL` | TBD by cost-efficiency eval pass | Candidates: `google/gemini-2.5-flash`, `google/gemini-2.5-pro`, `openai/gpt-5-mini`, `anthropic/claude-haiku-4-5` |
+
+Register real values here when the migration PR lands; leaving them prospective per ADR 0003.
 
 ### UX (`solve-task-shell.tsx`)
 

@@ -95,14 +95,17 @@ uczeń robi zdjęcie rozwiązania na kartce
 - **Koszt operacyjny mikroskopijny.** Next.js static + localStorage + call do Gemini per
   grading (~$0.002). Pierwsze 1000 uczniów utrzymasz z pieniędzy za kawę.
 
-## Plan wdrożenia (stan na 2026-04-20)
+## Plan wdrożenia (stan na 2026-04-21)
 
 - **Faza 0:** Dirty test killer feature → **DONE**, ocena sensowna
 - **Faza 1A:** Task browser (filtry, sort, detail) → **DONE**
-- **Faza 2:** AI grading (Gemini preferred, OpenAI fallback) → **DONE**
+- **Faza 2:** AI grading (Gemini preferred, OpenAI fallback) → **DONE** — dual-provider
+  (migrujemy do OpenRouter pre-launch)
 - **Faza 3-lite:** History + per-tag progress + Elo adaptive → **DONE**
-- **Zostało do matury (maj 2026):** deploy na Vercel, E2E z prawdziwymi kluczami API
-- **Post-matura:** Google OAuth, Supabase/Neon Postgres, Stripe, teacher dashboard, Capacitor
+- **Zostało przed oknem rynkowym (kwiecień/maj 2026):** self-hosted deploy na Dokploy
+  (Docker, nie Vercel), OpenRouter migration dla LLM calls, landing page, geometry figure
+  crops (49 HIGH-risk zadań), cost-efficiency eval pass, E2E z prawdziwymi kluczami API
+- **Post-launch:** Google OAuth, Supabase/Neon Postgres, Stripe, teacher dashboard, Capacitor
 
 ## Non-goals (świadome)
 

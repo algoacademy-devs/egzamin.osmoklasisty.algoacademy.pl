@@ -9,8 +9,11 @@ Consumes structured JSON task data produced by the sibling `matura-scraper/` dir
 Students browse tasks, solve on paper, photograph solutions, and get AI-powered grading
 using official CKE rubrics.
 
-**Current phase:** Phase 1A (task browser) is DONE. Phase 2 (AI grading flow) is implemented in an
-initial form and still being refined.
+**Current phase (2026-04-21):** Phase 1A (task browser), Phase 2 (AI grading flow, dual-provider),
+and Phase 3-lite (attempt history + per-tag progress + adaptive next-task) are all shipped. A
+grading eval harness (`npm run eval:grading`) is in place. Pre-launch work remaining: deploy,
+landing page, geometry figure crops (Phase 1B — 49 HIGH-risk blind-graded tasks), cost-efficiency
+eval pass, E2E verification with real keys. See root [CLAUDE.md](../CLAUDE.md) for priorities.
 
 ## Monorepo context
 
@@ -192,13 +195,27 @@ scripts/
 - Task attempts (`src/components/task-detail/task-attempts.tsx`): history on task detail page
 - Task browser: attempt badges, "attempted/not attempted" filter, "worst score" sort
 
-## What Remains (pre-exam)
+## What Remains (pre-launch, before May 2026 market window)
 
-- **E2E browser verification:** Test grading flow with a real Gemini or OpenAI API key
-- **Phase 1B — CRITICAL, pilne**: Task page images rendered from PDFs. 49 geometry tasks
-  (32% of geometry corpus) have critical figure dependency — LLM grades blind without the
-  figure crop. Blocks reliable geometry grading. See
-  [../matura-scraper/docs/DATA_AUDIT_2026-04-20.md](../matura-scraper/docs/DATA_AUDIT_2026-04-20.md) §TL;DR.
+- **Self-hosted deploy on Dokploy** (Docker, not Vercel). Needs a Dockerfile using Next.js
+  standalone output. See [../docs/deployment-roadmap.md](../docs/deployment-roadmap.md)
+  Phase 1. Nothing else matters if students can't reach the app.
+- **OpenRouter migration** — collapse the current direct-Gemini + direct-OpenAI dual path
+  in `src/lib/grading.ts` behind a single OpenAI-compatible client at
+  `https://openrouter.ai/api/v1` (env: `OPENROUTER_API_KEY`). Deployment roadmap Phase 1b.
+- **Landing page** with free-try CTA into the browser (copy drafted in commit `8beb85c`).
+- **Phase 1B — CRITICAL, pilne**: Task page images rendered from PDFs, attached to the
+  multimodal grading call. 49 geometry tasks (32% of geometry corpus) have critical figure
+  dependency — LLM grades blind without the figure crop. Trust-killer for real students on
+  day 1. See
+  [../matura-scraper/docs/DATA_AUDIT_2026-04-20.md](../matura-scraper/docs/DATA_AUDIT_2026-04-20.md) §7.
+- **Cost-efficiency eval pass** across OpenRouter-routed candidates
+  (`google/gemini-2.5-flash`, `google/gemini-2.5-pro`, `openai/gpt-5-mini`,
+  `anthropic/claude-haiku-4-5`) via `npm run eval:grading` to pick the cheapest model holding
+  ≥90% human-agreement (real volume = real API bills).
+- **E2E browser verification** of the grading flow with a real API key on a varied fixture
+  set (geometry + figure, multi-step PR algebra, 1-pt ABCD, PR wpisz-cyfrę with incomplete
+  rubric).
 
 ## Build & Static Generation
 

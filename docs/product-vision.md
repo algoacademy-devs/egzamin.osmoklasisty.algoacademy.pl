@@ -3,12 +3,28 @@
 ## Core idea
 
 Last-4-weeks-before-exam trainer for desperate matura matematyka students who want the highest
-possible score with limited time. Structured, AI-graded practice with official CKE rubrics.
+possible score with limited time. Two co-equal killer features:
 
-## Current state (2026-04-16)
+1. **AI grading with official CKE rubrics** (acquisition) — feedback identical to the real
+   matura, 30 seconds per solution, without a tutor.
+2. **Progress tracking that students actually use** (retention) — per-tag weaknesses, attempt
+   history, score badges, adaptive next-task suggestion, all surfaced on the home page so the
+   nightly question *"what should I practice tomorrow?"* has a direct answer.
 
-Single-user app. 541 tasks, AI grading via Gemini/OpenAI, adaptive task selection based on Elo,
-progress tracking. No auth, no database, no deployment.
+Neither feature works without the other: grading is what makes them try it; tracking is what
+makes them come back every day of exam crunch.
+
+## Current state (2026-04-21)
+
+**Product built for matura students** — not a solo prep tool. Currently runs locally
+(localhost, localStorage, no auth) because the user-facing launch hasn't happened yet;
+"single-user" describes today's infra, not the target audience. 541 tasks, AI grading via
+Gemini/OpenAI (with eval harness + S0/S1 extractor fixes from the 2026-04-20 data audit),
+adaptive task selection based on Elo, per-tag progress tracking.
+
+**Not yet shipped (on the pre-launch critical path):** Vercel deploy, landing page, geometry
+figure crops into multimodal grading, cost-efficiency eval pass, E2E verification with real
+API keys. See root [CLAUDE.md](../CLAUDE.md) "Timeline & priorities" for the full punch list.
 
 ## Target audience
 
@@ -27,17 +43,23 @@ Options to explore:
 
 ## Feature roadmap
 
-### Pre-exam (must ship before May 2026)
+### Pre-launch (must ship before the May 2026 market window — students panic-study from late April)
 
 - [x] Task browser with filtering/sorting
 - [x] AI grading (Gemini preferred, OpenAI fallback)
 - [x] Attempt history with scores
 - [x] Per-tag progress and weakest-topic detection
 - [x] Adaptive next-task suggestions (Elo-based)
-- [ ] Deploy to production (see deployment-roadmap.md)
-- [ ] E2E verification with real API keys
+- [x] S0/S1 data-audit extractor fixes (commit `a44578c`)
+- [x] Grading eval harness (`npm run eval:grading`)
+- [ ] Self-hosted deploy on Dokploy (Docker, not Vercel) — see deployment-roadmap.md Phase 1
+- [ ] OpenRouter migration for LLM calls (deployment-roadmap.md Phase 1b)
+- [ ] Landing page with free-try CTA (copy drafted in commit `8beb85c`)
+- [ ] Geometry figure crops into multimodal grading call (Phase 1B — 49 HIGH-risk tasks)
+- [ ] Cost-efficiency eval pass across OpenRouter-routed candidates
+- [ ] E2E verification with real API keys on a varied fixture set
 
-### Post-exam product work
+### Post-launch product work (during / after market window)
 
 - [ ] **Google OAuth** — student and teacher login
 - [ ] **Database migration** — PostgreSQL on Supabase/Neon for multi-user state

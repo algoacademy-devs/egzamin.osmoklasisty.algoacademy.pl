@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# matura-app
 
-## Getting Started
+Next.js 16 web app for the matura matematyka trainer. Part of the `matura` monorepo; consumes
+structured task JSON from the sibling `matura-scraper/` pipeline.
 
-First, run the development server:
+- **Agent-facing project instructions:** [`./CLAUDE.md`](./CLAUDE.md) — tech stack, conventions,
+  shipped phases, remaining pre-launch work.
+- **Visual system spec:** [`./docs/superpowers/specs/2026-04-16-pass-d-visual-system-design.md`](./docs/superpowers/specs/2026-04-16-pass-d-visual-system-design.md)
+- **Grading flow architecture:** [`./docs/GRADING_FLOW.md`](./docs/GRADING_FLOW.md)
+- **Algorithms (Elo, adaptive task selection, localStorage schema):** [`./docs/ALGORITHMS.md`](./docs/ALGORITHMS.md)
+- **Deployment:** [`../docs/deployment-roadmap.md`](../docs/deployment-roadmap.md) — self-hosted
+  Dokploy (Docker), **not** Vercel. See ADR 0003.
+
+## Local dev
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run sync-data    # copy task JSON from ../matura-scraper/data/processed/matura
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Grading requires `GEMINI_API_KEY` and/or `OPENAI_API_KEY` in `.env.local`. After the OpenRouter
+migration (ADR 0003 Phase 1b), this becomes `OPENROUTER_API_KEY`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verify before shipping
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx tsc --noEmit && npm run lint && npm run build
+```
 
-## Learn More
+## Grading evals
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run eval:grading              # run current provider on evals/grading/golden.json
+npm run eval:grading:compare      # diff previous vs latest run
+```

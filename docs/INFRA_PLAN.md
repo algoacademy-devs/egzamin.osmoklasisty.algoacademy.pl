@@ -1,7 +1,23 @@
 # Infrastructure Plan: Database, Auth, Observability
 
-**Written:** 2026-04-18  
-**Status:** Draft — pre-implementation  
+> **⚠️ Partially superseded by ADR 0003 (2026-04-21).** This doc was written 2026-04-18
+> assuming Vercel as the deploy target. That decision has changed: hosting is now
+> **self-hosted Dokploy (Docker)**, and LLM calls will route through **OpenRouter** instead
+> of direct Gemini/OpenAI SDKs. See [adr/0003-dokploy-openrouter.md](adr/0003-dokploy-openrouter.md)
+> and [deployment-roadmap.md](deployment-roadmap.md).
+>
+> **What is still valid here:** the auth strategy (Supabase Auth magic links over the current
+> hardcoded-cookie approach), the observability plan, the rate-limit discussion, and the
+> closed-beta scoping. The Supabase auth/DB pieces work the same on Dokploy as they would
+> have on Vercel — they're not host-specific.
+>
+> **What is stale:** any reference to "Vercel env vars" or "Vercel dashboard" — on Dokploy
+> these are set via the Dokploy project env config. Treat every "Vercel" mention below as
+> "Dokploy" when planning the actual work.
+
+**Written:** 2026-04-18
+**Status:** Partially superseded 2026-04-21 (see banner above). Auth/observability/rate-limit
+plans still applicable; swap Vercel for Dokploy.
 **Scope:** Closed beta (~10 users) → foundation for public launch
 
 ---

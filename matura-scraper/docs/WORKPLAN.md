@@ -1,7 +1,10 @@
 # Master Plan: matura-scraper MVP completion
 
-> Historical note: this wave plan records the original parallelization strategy. It is no longer
-> the current state of the repo. For current status, see `IMPLEMENTATION_STATUS.md`.
+> **Historical — all waves complete.** This file records how the scraper was built, not a live
+> plan. "Done when:" markers below describe the completion criteria of each wave *at the time*;
+> every wave has since been executed. For current state see
+> [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md); for current priorities see the root
+> [`../../CLAUDE.md`](../../CLAUDE.md) "Timeline & priorities" section.
 
 ## Context
 

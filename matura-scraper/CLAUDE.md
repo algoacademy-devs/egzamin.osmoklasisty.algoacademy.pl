@@ -124,13 +124,19 @@ manual PDF download -> data/raw/matura/
   -> write data/processed/matura/{level}_{year}.json
 ```
 
-## Current State (as of 2026-04-08)
+## Current State (as of 2026-04-21)
 
 - 22 sources (PP+PR 2015-2025), 541 tasks, 191 unique CKE codes, 25 normalized tags
 - All 22 processed JSON outputs exist and match expected task/point counts
 - `grading_rubric` populated on all tasks
 - `tag_refs` carries all mapped requirement tags per task
 - `answer_key` + `solution_short` split implemented; unsafe open tasks blanked
+- S0/S1 classifier + answer_key fixes from the 2026-04-20 data audit applied in commit `a44578c`
+  (ABCD/TF guards, PDF-footer rejection, multi-char PF version rows, 4× hardcoded overrides
+  for PR wpisz-cyfrę). See [docs/DATA_AUDIT_2026-04-20.md](docs/DATA_AUDIT_2026-04-20.md) and
+  [docs/EXTRACTION_EDGE_CASES.md](docs/EXTRACTION_EDGE_CASES.md)
 - `Task.pdf_urls` carries all 3 source URLs (arkusz, zasady, sprawozdanie)
 - Asset metadata (`arkusz_pdf_page`, `task_asset`) carried but no PNG rendering yet
-- ruff, mypy, pytest all passing (55 tests)
+  (**open S0 from audit §7**: 49 HIGH-risk geometry tasks graded blind without figure crops —
+  on the app-side pre-launch critical path)
+- ruff, mypy, pytest all passing (57 tests)

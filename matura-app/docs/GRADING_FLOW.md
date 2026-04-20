@@ -15,8 +15,12 @@ if Gemini is unavailable.
 | Gemini | `GEMINI_API_KEY` | `gemini-2.5-flash` | 120s (override `GEMINI_TIMEOUT_MS`) |
 | OpenAI | `OPENAI_API_KEY` | `gpt-5.4` | 120s (override `OPENAI_TIMEOUT_MS`) |
 
-Both providers now use a **single multimodal call** — image + rubric + instructions in one
-request, structured JSON back. The old two-step Gemini OCR-then-grade flow was removed.
+Both providers use a **single multimodal call** — image + rubric + instructions in one
+request, structured JSON back.
+
+> **Migration planned (pre-launch, ADR 0003 Phase 1b):** both direct SDKs will collapse
+> behind a single OpenAI-compatible client pointed at OpenRouter (`OPENROUTER_API_KEY`,
+> `baseURL: https://openrouter.ai/api/v1`). Current dual-provider wiring is interim.
 
 ## Single-Step Grading Call
 
@@ -216,8 +220,10 @@ captures provider/model/thinking_budget in the saved log, so comparisons stay un
 
 - **Golden set** — scaffolding is in, but entries are collected separately (hand-graded
   solutions with ground-truth points per CKE rubric).
-- **OpenRouter support** — will be added when eval shows value in testing Claude / GPT / etc.
-  variants cheaply. Current setup is direct Gemini SDK + direct OpenAI Responses API.
+- **OpenRouter migration (pre-launch, CRITICAL per ADR 0003 Phase 1b)** — collapse the
+  current direct Gemini SDK + direct OpenAI Responses API dual path behind a single
+  OpenAI-compatible client pointed at `https://openrouter.ai/api/v1`. Enables cheap
+  model-swap via `OPENROUTER_MODEL` and unified billing once real student volume hits.
 - **Re-grade / contest flow** — no way for student to dispute a grade and get a second pass.
 - **Multi-part task handling** — tasks with subparts (12.1, 12.2) may share one `grading_rubric`;
   scraper audit pending to confirm whether this causes grading confusion.

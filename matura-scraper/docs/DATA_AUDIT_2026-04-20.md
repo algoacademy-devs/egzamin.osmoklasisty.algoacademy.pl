@@ -65,7 +65,13 @@ Przegląd przeprowadzony w trzech warstwach:
 
 ---
 
-## 2. **S0 — OPEN mis-klasyfikowane jako `closed_abcd` (38 tasków)**
+## 2. **S0 — OPEN mis-klasyfikowane jako `closed_abcd` (38 tasków)** ✅ RESOLVED in `a44578c` (2026-04-20)
+
+> **Status:** Fix applied via `_CLOSED_POSITIVE_RE` gate in `extractors/zasady.py`. Multi-point
+> tasks now require an explicit ABCD-positive marker ("dwie poprawne odpowiedzi",
+> "poprawne uzupełnienie", "wybranie N poprawnych") before classification. All 22 JSON outputs
+> regenerated. The analysis below remains for historical context.
+
 
 ### 2.1 Skala
 Z 40 zadań z `task_type=closed_abcd` **i** `max_points>1`:
@@ -183,7 +189,10 @@ Nie wymaga zmiany schematu.
 
 ---
 
-## 3. **S0 — `closed_tf` mis-klasyfikowane (1 task)**
+## 3. **S0 — `closed_tf` mis-klasyfikowane (1 task)** ✅ RESOLVED in `a44578c` (2026-04-20)
+
+> **Status:** Same classifier gate fix as §2 covers this case.
+
 
 ### 3.1 Przypadek
 `pr_2020` #7 — `task_type=closed_tf`, `max_points=3`, `answer_key='P'`,
@@ -201,7 +210,12 @@ jest praktycznie niemożliwe w CKE (TF to zawsze 1-pkt). Hardcoded reject dla
 
 ---
 
-## 4. **S1 — Nowy-format TF-style OPEN z garbage answer_key (10 tasków)**
+## 4. **S1 — Nowy-format TF-style OPEN z garbage answer_key (10 tasków)** ✅ RESOLVED in `a44578c` (2026-04-20)
+
+> **Status:** Multi-char PF version-row detection added to `extractors/zasady.py`; PDF footer /
+> "Strona N z M" / "pełne ....." patterns rejected via `_REJECT_ANSWER_RE` before accepting
+> as `answer_key`.
+
 
 ### 4.1 Przypadki (wszystkie PP 2023-2025)
 
@@ -269,7 +283,13 @@ Wersja picker. Ale:
 
 ---
 
-## 6. **S1 — PR "wpisz cyfrę" z niekompletną rubryką (4 tasków)**
+## 6. **S1 — PR "wpisz cyfrę" z niekompletną rubryką (4 tasków)** ✅ RESOLVED in `a44578c` (2026-04-20)
+
+> **Status:** Hardcoded `_ANSWER_KEY_OVERRIDES` dict added to `pipeline.py` for the 4 PR tasks
+> (2015 #6, 2016 #6, 2017 #5, 2018 #5), values read manually from official CKE zasady PDFs.
+> Applied only when standard extraction returns empty `answer_key`. Registered in
+> [CONSTANTS.md](../../docs/CONSTANTS.md) and [EXTRACTION_EDGE_CASES.md](EXTRACTION_EDGE_CASES.md).
+
 
 ### 6.1 Przypadki
 | Task | Pkt | Rubric len | Status |

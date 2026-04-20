@@ -1,6 +1,13 @@
 # LLM Grading Dirty Test
 
-This is the current dirty-test package for the killer feature: grade a student solution photo using the exact CKE `zasady oceniania` rubric text.
+> **Historical (pre-shipping).** This doc is the original manual-grading-test template from
+> before the killer feature shipped. The grading flow is now live in the app, and a proper
+> eval harness exists (`matura-app/npm run eval:grading`, fixtures in
+> `matura-app/evals/grading/`). For current grading quality assessment see
+> [`../../matura-app/docs/GRADING_AUDIT_2026-04-20.md`](../../matura-app/docs/GRADING_AUDIT_2026-04-20.md).
+> Left here for historical context, not as a live action item.
+
+This is the original dirty-test package for the killer feature: grade a student solution photo using the exact CKE `zasady oceniania` rubric text.
 
 ## Selected Task
 
