@@ -856,6 +856,126 @@ def test_extract_zasady_preserves_scoring_lines_after_chrome_strip(
         assert pkt in rubric
 
 
+def test_extract_zasady_handles_labeled_wersja_format_pp_2021(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PP 2021 uses a unique 'Wersja A: B\\nWersja B: D' labeled format
+    (one answer per line, each tagged with its version). Older years used
+    'Wersja A Wersja B\\nB D' (one shared line with both letters). Before
+    the 2026-04-21 fix the extractor latched onto the *labels* themselves
+    as answer candidates, producing 'A / B / D' where A/B were literal
+    version labels, not answers, and the real Wersja A answer was lost.
+
+    See DEEP_AUDIT_PHASE2_2026-04-21.md §S0 A — all 28 PP 2021 ABCD tasks
+    had broken answer_key before the fix.
+    """
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 1. (0-1)\n"
+                    "Wymagania egzaminacyjne 2021\n"
+                    "II. Wykorzystanie i interpretowanie reprezentacji.\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - odpowiedz poprawna.\n"
+                    "0 pkt - odpowiedz niepoprawna albo brak odpowiedzi.\n"
+                    "Rozwiazanie\n"
+                    "Wersja A: B\n"
+                    "Wersja B: D\n"
+                    "Zadanie 28. (0-1)\n"
+                    "Wymagania egzaminacyjne 2021\n"
+                    "III. Modelowanie matematyczne.\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - odpowiedz poprawna.\n"
+                    "0 pkt - odpowiedz niepoprawna albo brak odpowiedzi.\n"
+                    "Rozwiazanie\n"
+                    "Wersja A: C\n"
+                    "Wersja B: B\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2021.pdf"))
+
+    # Zadanie 1: Wersja A=B, Wersja B=D → answer_key "B / D"
+    assert answers["1"].answer == "B / D"
+    assert answers["1"].task_type == zasady_module.TaskType.CLOSED_ABCD
+    # The key audit exemplar: task 28 must have "C / B", not "A" or "A / B / B"
+    assert answers["28"].answer == "C / B"
+    assert answers["28"].task_type == zasady_module.TaskType.CLOSED_ABCD
+
+
+def test_extract_zasady_labeled_wersja_ignores_header_labels(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression guard: the 'Wersja A:' / 'Wersja B:' label letters must
+    NEVER appear in the extracted answer. Only the letter(s) AFTER the
+    colon are the actual answer."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 5. (0-1)\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - odpowiedz poprawna.\n"
+                    "Rozwiazanie\n"
+                    "Wersja A: D\n"
+                    "Wersja B: B\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2021.pdf"))
+
+    # Must be "D / B" — never contain the label letters "A" or "B" from
+    # "Wersja A:" / "Wersja B:" as standalone answer candidates.
+    assert answers["5"].answer == "D / B"
+    # Defensive: the answer must not start with "A" (which was the bug)
+    assert not answers["5"].answer.startswith("A"), (
+        f"Label letter leaked into answer: {answers['5'].answer!r}"
+    )
+
+
+def test_extract_zasady_preserves_f2015_version_row_format(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression guard: the F2015 format 'Wersja A Wersja B\\nB D'
+    (one row with both letters, no labels, no colons) must still work
+    after adding F2021 labeled-format support. This is the 2015-2020
+    and 2022 format that covers ~245 PP ABCD tasks."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 7. (0-1)\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - odpowiedz poprawna.\n"
+                    "Rozwiazanie\n"
+                    "Wersja A Wersja B\n"
+                    "C D\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2023.pdf"))
+
+    # F2015 shared-row format must still produce "C / D"
+    assert answers["7"].answer == "C / D"
+    assert answers["7"].task_type == zasady_module.TaskType.CLOSED_ABCD
+
+
 def test_extract_arkusz_returns_structured_rows(monkeypatch: pytest.MonkeyPatch) -> None:
     from matura_scraper.extractors import arkusz as arkusz_module
 

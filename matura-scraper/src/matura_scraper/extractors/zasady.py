@@ -213,6 +213,32 @@ def _extract_prefix_before_markers(block: str, markers: tuple[str, ...]) -> str:
     return trimmed
 
 
+# Unique PP 2021 format: each version's answer sits on its own labeled line,
+# e.g.  "Wersja A: B\nWersja B: D"  (as opposed to the F2015 shared-row format
+# "Wersja A Wersja B\nB D" used by 2015-2020 and 2022). Without dedicated
+# handling the extractor treated the label letters A/B as candidate answers
+# and produced "A / B / D" where only the trailing letter was the real answer
+# of Wersja B — Wersja A's real answer was silently lost. All 28 PP 2021 ABCD
+# tasks were affected. See DEEP_AUDIT_PHASE2_2026-04-21.md §S0 A.
+_LABELED_VERSION_ROW_RE = re.compile(
+    r"Wersja\s+[A-Z]\s*:\s*([A-D]+(?:\s*[,;/]\s*[A-D]+)*|[PF]+(?:\s*[,;/]\s*[PF]+)*)",
+    re.IGNORECASE,
+)
+
+
+def _extract_labeled_version_rows(block: str) -> list[str] | None:
+    """Extract per-version answers from the F2021 labeled layout.
+
+    Matches the pattern 'Wersja X: ANSWER' repeated per version, captures
+    only the ANSWER letter(s) (NEVER the version label letter), returns the
+    list in the order they appear (Wersja A, Wersja B, ...).
+    """
+    matches = _LABELED_VERSION_ROW_RE.findall(block)
+    if len(matches) < 2:
+        return None
+    return [_normalize_answer_fragment(m) for m in matches]
+
+
 def _extract_version_answer_rows(block: str) -> list[str] | None:
     marker = next((candidate for candidate in _VERSION_MARKERS if candidate in block), None)
     if marker is None:
@@ -319,6 +345,18 @@ def _should_force_open(block: str, task_type: TaskType, is_multipoint: bool) -> 
 def _extract_answer(block: str) -> tuple[str, TaskType | None]:
     max_points = _extract_max_points(block)
     is_multipoint = max_points is not None and max_points > 1
+
+    # F2021 PP labeled-per-line format MUST be checked before the F2015
+    # shared-row format, because pdfplumber surfaces 'Wersja A: B' as a
+    # normal line and the shared-row extractor would otherwise catch it
+    # by accident and latch onto the label 'A' as an answer candidate.
+    labeled_rows = _extract_labeled_version_rows(block)
+    if labeled_rows is not None:
+        answer = " / ".join(labeled_rows)
+        task_type = _classify_answer(labeled_rows[0])
+        if _should_force_open(block, task_type, is_multipoint):
+            return "", TaskType.OPEN
+        return answer, task_type
 
     version_rows = _extract_version_answer_rows(block)
     if version_rows is not None:
