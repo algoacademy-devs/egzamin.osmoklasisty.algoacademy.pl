@@ -4,7 +4,7 @@ import {
   callGeminiGrader,
   callOpenAIGrader,
   fileToDataUrl,
-  getProviderConfig,
+  getProviderConfigsWithFallback,
   validateSubmissionFile,
 } from "@/lib/grading";
 
@@ -115,9 +115,9 @@ async function readMultipartSubmission(request: Request): Promise<{
 
 export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") ?? "";
-  const providerConfig = getProviderConfig();
+  const providerConfigs = getProviderConfigsWithFallback();
 
-  if (!providerConfig) {
+  if (providerConfigs.length === 0) {
     return errorResponse(
       503,
       "provider_configuration_missing",
@@ -157,25 +157,51 @@ export async function POST(request: Request) {
     return errorResponse(400, "invalid_request", "Brakuje zdjęcia rozwiązania.");
   }
 
-  try {
-    const result =
-      providerConfig.provider === "gemini"
-        ? await callGeminiGrader(providerConfig, task, photoDataUrl, studentText)
-        : await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
+  // Try providers in priority order. If the preferred (Gemini) fails at runtime — timeout,
+  // refusal, schema mismatch, rate limit — fall through to OpenAI instead of returning 502.
+  // Only if ALL providers fail do we surface the error to the user.
+  const failures: { provider: string; error: string }[] = [];
 
-    return NextResponse.json(result, {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    });
-  } catch (error) {
-    const details = error instanceof Error ? error.message : undefined;
-    return errorResponse(
-      502,
-      "grading_provider_error",
-      "Nie udało się uzyskać oceny od dostawcy AI.",
-      details,
-    );
+  for (const providerConfig of providerConfigs) {
+    try {
+      const result =
+        providerConfig.provider === "gemini"
+          ? await callGeminiGrader(providerConfig, task, photoDataUrl, studentText)
+          : await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
+
+      if (failures.length > 0) {
+        console.warn(
+          `[grade] ${providerConfig.provider} succeeded after ${failures.length} fallback(s): ` +
+            failures.map((f) => `${f.provider} failed with "${f.error}"`).join("; "),
+        );
+      }
+
+      return NextResponse.json(result, {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push({ provider: providerConfig.provider, error: message });
+      console.error(
+        `[grade] provider ${providerConfig.provider} failed: ${message}` +
+          (providerConfigs.indexOf(providerConfig) < providerConfigs.length - 1
+            ? " — trying fallback"
+            : " — no more fallbacks"),
+      );
+    }
   }
+
+  const details = failures
+    .map((f) => `${f.provider}: ${f.error}`)
+    .join(" | ");
+
+  return errorResponse(
+    502,
+    "grading_provider_error",
+    "Nie udało się uzyskać oceny od żadnego dostawcy AI.",
+    details,
+  );
 }

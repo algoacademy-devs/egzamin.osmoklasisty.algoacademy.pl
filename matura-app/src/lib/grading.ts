@@ -283,32 +283,44 @@ function buildPrompt(task: Task, studentText?: string): string {
   return lines.join("\n");
 }
 
-export function getProviderConfig(): ProviderConfig | null {
+function buildGeminiConfig(): ProviderConfig | null {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!geminiKey) return null;
+  return {
+    provider: "gemini",
+    apiKey: geminiKey,
+    model: process.env.GEMINI_MODEL?.trim() || GEMINI_DEFAULT_MODEL,
+    baseUrl: "",
+    timeoutMs: parseTimeoutMs(process.env.GEMINI_TIMEOUT_MS),
+  };
+}
 
-  if (geminiKey) {
-    return {
-      provider: "gemini",
-      apiKey: geminiKey,
-      model: process.env.GEMINI_MODEL?.trim() || GEMINI_DEFAULT_MODEL,
-      baseUrl: "",
-      timeoutMs: parseTimeoutMs(process.env.GEMINI_TIMEOUT_MS),
-    };
-  }
-
+function buildOpenAIConfig(): ProviderConfig | null {
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  if (!openaiKey) return null;
+  return {
+    provider: "openai",
+    apiKey: openaiKey,
+    model: process.env.OPENAI_MODEL?.trim() || OPENAI_DEFAULT_MODEL,
+    baseUrl: process.env.OPENAI_BASE_URL?.trim() || OPENAI_DEFAULT_BASE_URL,
+    timeoutMs: parseTimeoutMs(process.env.OPENAI_TIMEOUT_MS),
+  };
+}
 
-  if (openaiKey) {
-    return {
-      provider: "openai",
-      apiKey: openaiKey,
-      model: process.env.OPENAI_MODEL?.trim() || OPENAI_DEFAULT_MODEL,
-      baseUrl: process.env.OPENAI_BASE_URL?.trim() || OPENAI_DEFAULT_BASE_URL,
-      timeoutMs: parseTimeoutMs(process.env.OPENAI_TIMEOUT_MS),
-    };
-  }
+export function getProviderConfig(): ProviderConfig | null {
+  return buildGeminiConfig() ?? buildOpenAIConfig();
+}
 
-  return null;
+/**
+ * Returns all available provider configs in priority order (preferred first, fallbacks after).
+ * Use this in the API route so that if Gemini throws (timeout, refusal, schema mismatch, etc.)
+ * the request silently falls back to OpenAI instead of returning 502 on first failure.
+ * `getProviderConfig` is kept for single-provider callers (eval harness).
+ */
+export function getProviderConfigsWithFallback(): ProviderConfig[] {
+  return [buildGeminiConfig(), buildOpenAIConfig()].filter(
+    (c): c is ProviderConfig => c !== null,
+  );
 }
 
 export async function fileToDataUrl(photo: File): Promise<string> {
