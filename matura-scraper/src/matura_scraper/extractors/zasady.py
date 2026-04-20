@@ -30,6 +30,27 @@ _ANSWER_SUFFIX_RE = re.compile(
 _TF_WORD_RE = re.compile(r"\b(?:prawda|fałsz|false|true)\b", re.IGNORECASE)
 _APPENDIX_MARKER = "Ocena prac osób ze stwierdzoną dyskalkulią"
 _FOOTER_RE = re.compile(r"^Strona\s+\d+\s+z\s+\d+$", re.IGNORECASE)
+# PDF chrome (page headers/footers, legal annexes) that bleeds into the raw text
+# stream when pdfplumber joins multi-page task blocks. We strip these during
+# rubric body assembly so the LLM-facing `grading_rubric` doesn't have the
+# point ladder broken up by mid-rubric "Strona X z Y" / "Egzamin maturalny..."
+# lines. Discovered in deep audit 2026-04-21 — affects ~271 of 541 tasks (50%).
+# See `matura-scraper/docs/DEEP_AUDIT_PHASE2_2026-04-21.md` §Pattern 2.
+_PDF_CHROME_RE = re.compile(
+    # Each alternative also accepts the same text without Polish diacritics
+    # because pdfplumber font encoding can strip them (observed across the
+    # 2015-2025 corpus). Patterns are anchored at line start/end to avoid
+    # eating mid-line content.
+    r"^(?:"
+    r"Strona\s+\d+\s+z\s+\d+"
+    r"|Egzamin\s+maturalny\s+z\s+matematyki.*"
+    r"|Zasady\s+oceniania\s+rozwi[ąa]za[ńn]\s+zada[ńn]"
+    r"|EMAP-[PR]\d+_\d+"
+    r"|Za[łl][ąa]cznik\s+nr\s+\d+\s+do\s+rozporz[ąa]dzenia.*"
+    r"|Strona\s+\d+\s+z\s+\d+\s+EMAP-[PR]\d+_\d+"
+    r")\s*$",
+    re.IGNORECASE,
+)
 _VERSION_MARKERS = ("Wersja A Wersja B",)
 _WORKED_SOLUTION_MARKERS = (
     "Przykładowe pełne rozwiązanie",
@@ -355,7 +376,11 @@ class ZasadyExtractor(BasePdfExtractor[dict[str, RawAnswer]]):
                 if marker_index + 1 < len(markers)
                 else len(lines_with_page)
             )
-            body = "\n".join(line for line, _ in lines_with_page[start:end]).strip()
+            body = "\n".join(
+                line
+                for line, _ in lines_with_page[start:end]
+                if _PDF_CHROME_RE.match(line.strip()) is None
+            ).strip()
             answer_text, answer_type = _extract_answer(body)
             task_type = answer_type or _classify_answer(answer_text)
             if task_type in {TaskType.CLOSED_ABCD, TaskType.CLOSED_TF} and not answer_text:

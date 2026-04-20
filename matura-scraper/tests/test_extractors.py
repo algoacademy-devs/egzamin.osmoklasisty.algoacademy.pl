@@ -362,7 +362,11 @@ def test_extract_zasady_handles_f2015_table_rows_and_footer_noise(
     assert answers["4"].answer == "P, F, P"
     assert answers["4"].task_type == zasady_module.TaskType.CLOSED_TF
     assert answers["4"].grading_rubric.startswith("Zadanie 4. (0-1)")
-    assert "Strona 2 z 27" in answers["4"].grading_rubric
+    # "Strona 2 z 27" is PDF chrome and must be stripped by _PDF_CHROME_RE
+    # (see DEEP_AUDIT_PHASE2_2026-04-21.md §Pattern 2). It must NOT appear
+    # in the rubric body any more — before the 2026-04-21 fix, 271 of 541
+    # tasks had this chrome bleed into rubric and break the point ladder.
+    assert "Strona 2 z 27" not in answers["4"].grading_rubric
     assert answers["20"].answer == "D / B"
     assert answers["20"].task_type == zasady_module.TaskType.CLOSED_ABCD
     assert answers["20"].grading_rubric.endswith("względem początku układu (8.5, 8.7).")
@@ -671,6 +675,185 @@ def test_extract_zasady_stitches_rubric_across_page_boundary(
     # pdf_page should reflect where the header was found
     assert answers["15"].pdf_page == 1
     assert answers["16"].pdf_page == 2
+
+
+def test_extract_zasady_strips_pdf_chrome_from_rubric_body(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """PDF page chrome (headers, footers, legal annexes, EMAP watermarks)
+    bleeds into the raw text stream when pdfplumber joins multi-page task
+    blocks. The chrome line-stripping keeps the point ladder contiguous and
+    prevents 'Strona X z Y' / 'Egzamin maturalny...' from breaking 4->3->2
+    ladders into ragged halves. Covers patterns documented in
+    DEEP_AUDIT_PHASE2_2026-04-21.md §Pattern 2 (271 of 541 tasks affected
+    before this fix).
+    """
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 26. (0-4)\n"
+                    "Wymagania ogolne\n"
+                    "Zasady oceniania\n"
+                    "4 pkt - obliczenie pola powierzchni calkowitej: P = 108+72sqrt(3).\n"
+                    "3 pkt - obliczenie pola podstawy.\n"
+                    "2 pkt - wyznaczenie wysokosci H.\n"
+                    "Strona 25 z 37\n"
+                    "Egzamin maturalny z matematyki na poziomie podstawowym"
+                    " - termin glowny 2023 r.\n"
+                    "1 pkt - obliczenie/zapisanie dlugosci krawedzi podstawy: a = 6sqrt(3).\n"
+                    "0 pkt - rozwiazanie bledne.\n"
+                    "Strona 26 z 37\n"
+                    "Zasady oceniania rozwiazan zadan\n"
+                    "Przykladowe pelne rozwiazanie\n"
+                    "P = 108 + 72sqrt(3).\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2023.pdf"))
+    rubric = answers["26"].grading_rubric
+
+    # PDF chrome must be stripped
+    assert "Strona 25 z 37" not in rubric
+    assert "Strona 26 z 37" not in rubric
+    assert "Egzamin maturalny z matematyki" not in rubric
+    assert "Zasady oceniania rozwiazan zadan" not in rubric
+
+    # Point ladder must remain contiguous — this was the original bug: stopka
+    # split "4->3->2 | stopka | 1->0" which the LLM read as two disconnected
+    # sections. After stripping, ladder is one contiguous block.
+    for pkt in ("4 pkt -", "3 pkt -", "2 pkt -", "1 pkt -", "0 pkt -"):
+        assert pkt in rubric, f"missing ladder rung: {pkt}"
+
+    # Actual content preserved
+    assert "P = 108+72sqrt(3)" in rubric
+    assert "a = 6sqrt(3)" in rubric
+    assert "Przykladowe pelne rozwiazanie" in rubric
+
+
+def test_extract_zasady_strips_emap_watermark_from_rubric(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """EMAP-P0_100 / EMAP-R0_100 style identifiers appear in 2022 arkusz
+    PDFs and leak into the rubric stream. Must be stripped."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 29. (0-2)\n"
+                    "Zasady oceniania\n"
+                    "Rozwiazanie nierownosci kwadratowej sklada sie z dwoch etapow.\n"
+                    "2 pkt - poprawne rozwiazanie.\n"
+                    "1 pkt - zapisanie nierownosci 3x^2 - 2x - 9 >= 7.\n"
+                    "0 pkt - blad.\n"
+                    "Strona 16 z 25\n"
+                    "EMAP-P0_100\n"
+                    "Rozwiazanie\n"
+                    "x in [-4/3, 2]\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2022.pdf"))
+    rubric = answers["29"].grading_rubric
+
+    assert "EMAP-P0_100" not in rubric
+    assert "Strona 16 z 25" not in rubric
+    # Content preserved
+    assert "2 pkt -" in rubric
+    assert "1 pkt -" in rubric
+    assert "x in [-4/3, 2]" in rubric
+
+
+def test_extract_zasady_strips_covid_annex_note(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """2022 zasady PDFs have a COVID-19 legal annex ('Zalacznik nr 2 do
+    rozporzadzenia Ministra Edukacji Narodowej...') pinned as footer to
+    some early-task pages. Must be stripped from the rubric body."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 2. (0-1)\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - odpowiedz poprawna.\n"
+                    "0 pkt - odpowiedz niepoprawna.\n"
+                    "Rozwiazanie\n"
+                    "B\n"
+                    "Zalacznik nr 2 do rozporzadzenia Ministra Edukacji Narodowej"
+                    " z dnia 20 marca 2020 r. w sprawie szczegolnych rozwiazan"
+                    " w okresie czasowego ograniczenia funkcjonowania jednostek"
+                    " systemu oswiaty w zwiazku z zapobieganiem, przeciwdzialaniem"
+                    " i zwalczaniem COVID-19 (Dz.U. poz. 493, z pozn. zm.).\n"
+                    "Strona 2 z 34\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2022.pdf"))
+    rubric = answers["2"].grading_rubric
+
+    assert "Zalacznik nr 2 do rozporzadzenia" not in rubric
+    assert "COVID-19" not in rubric
+    assert "Strona 2 z 34" not in rubric
+    # Real content preserved
+    assert "1 pkt - odpowiedz poprawna." in rubric
+
+
+def test_extract_zasady_preserves_scoring_lines_after_chrome_strip(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression guard: the chrome strip must not accidentally remove
+    valid scoring lines or other legitimate rubric content. Tests that
+    nothing starting with 'Zasady oceniania' alone (the *full header*
+    inside a rubric) gets nuked — only the 'Zasady oceniania rozwiazan
+    zadan' chrome footer form does."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 8. (0-4)\n"
+                    "Zasady oceniania\n"  # this is the in-rubric header — must NOT be stripped
+                    "4 pkt - rozwiazanie pelne.\n"
+                    "3 pkt - pokonanie zasadniczych trudnosci.\n"
+                    "2 pkt - istotny postep.\n"
+                    "1 pkt - niewielki postep.\n"
+                    "0 pkt - rozwiazanie blednne.\n"
+                    "Zasady oceniania rozwiazan zadan\n"  # this is chrome footer — MUST be stripped
+                    "Rozwiazanie\n"
+                    "x = 5\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_test.pdf"))
+    rubric = answers["8"].grading_rubric
+
+    # Chrome stripped
+    assert "Zasady oceniania rozwiazan zadan" not in rubric
+    # In-rubric header preserved (one occurrence, not both)
+    assert rubric.count("Zasady oceniania") == 1
+    # All ladder rungs present
+    for pkt in ("4 pkt -", "3 pkt -", "2 pkt -", "1 pkt -", "0 pkt -"):
+        assert pkt in rubric
 
 
 def test_extract_arkusz_returns_structured_rows(monkeypatch: pytest.MonkeyPatch) -> None:
