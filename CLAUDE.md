@@ -98,6 +98,8 @@ The `docs/` directory is NOT optional documentation. It is the working contract:
   feature roadmap, post-exam product work
 - **[docs/deployment-roadmap.md](docs/deployment-roadmap.md)** — Dokploy (Docker) deploy,
   OpenRouter migration, auth/DB, teacher dashboard, Stripe phases
+- **[docs/launch-readiness.md](docs/launch-readiness.md)** — day-0 operational checklist
+  (monitoring, contact channel, kill switch, staging, changelog)
 - **[docs/CONSTANTS.md](docs/CONSTANTS.md)** — all hardcoded values across both codebases
 - **[docs/adr/](docs/adr/)** — architectural decision records
 
@@ -264,6 +266,12 @@ Use the installed local skills before searching for more.
     harness to pick the cheapest model holding ≥90% human-agreement (real users = real API
     bills).
   - **E2E verification with real keys** on a varied fixture set.
+  - **Launch-readiness operational essentials** (see
+    [docs/launch-readiness.md](docs/launch-readiness.md)): monitoring (Sentry + Plausible +
+    anonymized grading-call logs), one visible contact channel with <1h response promise,
+    kill switch + per-IP rate limit on `/api/grade`, staging Dokploy env, visible
+    `/changelog`. These are pre-launch blockers, not "nice to have" — without them
+    post-launch firefighting becomes un-survivable.
 - **Post-launch (during/after market window):** Google OAuth + Supabase migration, teacher
   dashboard, Stripe paywall on `/api/grade`. See
   [docs/deployment-roadmap.md](docs/deployment-roadmap.md) Phases 2–4.

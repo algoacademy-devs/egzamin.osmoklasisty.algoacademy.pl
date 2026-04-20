@@ -58,6 +58,8 @@ Options to explore:
 - [ ] Geometry figure crops into multimodal grading call (Phase 1B — 49 HIGH-risk tasks)
 - [ ] Cost-efficiency eval pass across OpenRouter-routed candidates
 - [ ] E2E verification with real API keys on a varied fixture set
+- [ ] Day-0 operational essentials (monitoring, contact channel, kill switch + rate limit,
+      staging, changelog) — see [launch-readiness.md](launch-readiness.md)
 
 ### Post-launch product work (during / after market window)
 
