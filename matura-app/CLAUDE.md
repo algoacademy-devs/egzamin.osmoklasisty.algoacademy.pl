@@ -64,6 +64,10 @@ npm run dev          # dev server on localhost:3000
 npm run build        # production build (auto-syncs data first)
 npm run lint         # eslint
 npx tsc --noEmit     # type check
+
+# Grading evals (measure prompt/model changes against golden truth)
+npm run eval:grading              # run current provider on evals/grading/golden.json
+npm run eval:grading:compare      # diff previous vs latest run in evals/grading/runs/
 ```
 
 **Always verify before finishing work:**

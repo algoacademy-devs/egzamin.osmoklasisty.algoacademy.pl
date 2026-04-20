@@ -42,3 +42,7 @@ next-env.d.ts
 
 # synced task data from matura-scraper
 src/data/tasks/
+
+# eval fixtures — private photos from graders, kept out of git
+evals/grading/fixtures/*
+!evals/grading/fixtures/.gitkeep

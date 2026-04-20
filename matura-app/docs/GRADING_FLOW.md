@@ -167,11 +167,55 @@ chars — student will get metadata-only grading).
 - **HEIC uploads:** Accepted by client validation (type starts with `image/`) — server
   converts to data URL as-is; provider compatibility varies (not yet verified end-to-end)
 
+## Eval Harness
+
+Scaffolding lives in `matura-app/evals/grading/`. Purpose: measure whether pipeline changes
+(prompt edits, model swaps, scraper rubric changes) actually improve grading — not just
+"feels better".
+
+**Layout:**
+
+```
+evals/grading/
+├── golden.json        # ground-truth entries (task_id + fixture + expected_points + optional fields)
+├── fixtures/          # photos (gitignored — may contain third-party submissions)
+├── runs/              # saved runs (JSON), committed for historical comparison
+├── types.ts           # GoldenEntry / Run / RunEntry / metrics types
+├── model-pricing.ts   # static token→USD table per model
+├── runner.ts          # runs current provider/model config on all entries, saves run
+└── compare.ts         # diffs two runs (improved/regressed/unchanged per entry + aggregates)
+```
+
+**Commands:**
+
+```bash
+npm run eval:grading              # run against current .env.local provider/model
+npm run eval:grading:compare      # diff previous vs latest run
+npm run eval:grading:compare -- runs/a.json runs/b.json   # specific pair
+```
+
+**Metrics reported:**
+
+- Exact match rate (`points_awarded == expected_points`)
+- MAE raw (average |got − expected| across entries)
+- MAE normalized (`|got − expected| / max_points`, fair across task difficulties)
+- Path match rate (for multi-path rubrics: did model pick the right Sposób?)
+- Human review flag rate
+- Avg latency
+- Total tokens + USD cost estimate
+
+**Golden entry format**: see `types.ts`. Required: `id`, `task_id`, `fixture`,
+`expected_points`. Optional but useful: `expected_matched_path` (Sposób name for multi-path
+tasks), `uncertain` (excludes from aggregate metrics), `notes`.
+
+**Swap provider/model** for a run: change env vars in `.env.local`
+(`GEMINI_MODEL=gemini-2.5-pro`, `GEMINI_THINKING_BUDGET=0`, etc.) and re-run. Each run
+captures provider/model/thinking_budget in the saved log, so comparisons stay unambiguous.
+
 ## What's NOT in the pipeline (yet)
 
-- **Eval harness** — scaffolding planned but not merged; gates on having golden ground-truth
-  set of ~15-20 hand-graded solutions. Will enable data-driven prompt/model comparison
-  (exact match rate, MAE, normalized MAE, cost per grade, latency) across providers/models.
+- **Golden set** — scaffolding is in, but entries are collected separately (hand-graded
+  solutions with ground-truth points per CKE rubric).
 - **OpenRouter support** — will be added when eval shows value in testing Claude / GPT / etc.
   variants cheaply. Current setup is direct Gemini SDK + direct OpenAI Responses API.
 - **Re-grade / contest flow** — no way for student to dispute a grade and get a second pass.
