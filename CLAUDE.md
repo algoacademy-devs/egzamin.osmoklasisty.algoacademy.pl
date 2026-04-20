@@ -215,7 +215,9 @@ Use the installed local skills before searching for more.
   photo upload, structured result display, attempt persistence.
 - **Phase 3-lite:** Grading history + study focus — DONE. Score badges, attempt filter/sort,
   per-tag progress summary, previous attempts on detail page.
-- **Phase 1B:** Task page images (parallel, nice-to-have, NOT on critical path)
+- **Phase 1B:** Task page images — **CRITICAL, pilne**. 49 zadań geometrycznych (32% geometry
+  corpus) ma krytyczną zależność od rysunku; bez figury LLM ocenia na ślepo. Patrz
+  [matura-scraper/docs/DATA_AUDIT_2026-04-20.md](matura-scraper/docs/DATA_AUDIT_2026-04-20.md) §TL;DR.
 
 ## Killer feature
 

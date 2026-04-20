@@ -195,7 +195,10 @@ scripts/
 ## What Remains (pre-exam)
 
 - **E2E browser verification:** Test grading flow with a real Gemini or OpenAI API key
-- **Phase 1B (nice-to-have):** Task page images rendered from PDFs (NOT on critical path)
+- **Phase 1B — CRITICAL, pilne**: Task page images rendered from PDFs. 49 geometry tasks
+  (32% of geometry corpus) have critical figure dependency — LLM grades blind without the
+  figure crop. Blocks reliable geometry grading. See
+  [../matura-scraper/docs/DATA_AUDIT_2026-04-20.md](../matura-scraper/docs/DATA_AUDIT_2026-04-20.md) §TL;DR.
 
 ## Build & Static Generation
 

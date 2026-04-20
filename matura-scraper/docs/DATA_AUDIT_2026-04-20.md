@@ -25,7 +25,7 @@ Na 541 tasków znaleziono:
 | **S1** | Nowy-format TF-style OPEN z garbage answer_key | **10** | PP 2023-2025. Zadania "Oceń prawdziwość" lub "wybierz dwa". 5 z nich ma PDF footer zamiast answer_key |
 | **S1** | Zadania PP 1-pkt ABCD z zmergowanym answer "A / D" | **272** | Dokumentowane wcześniej. App-side workaround istnieje (Wersja picker), ale schemat nadal bez `answer_key_versions` |
 | **S1** | PR "wpisz cyfrę" z niekompletną rubryką | **4** | pr_2015 #6, pr_2016 #6, pr_2017 #5, pr_2018 #5. Wszystkie 2 pkt OPEN, LLM-graded. Poprzedni audit wskazywał tylko 1 z nich — to faktycznie **cała rodzina** |
-| **S1** | Geometria z krytyczną zależnością od rysunku | **49** | 32% wszystkich zadań geometrycznych. LLM ocenia na ślepo bez crop-u figury z PDF |
+| **S0 🚨** | Geometria z krytyczną zależnością od rysunku | **49** | **CRITICAL — pilne do naprawy przed maturą.** 32% wszystkich zadań geometrycznych. LLM ocenia na ślepo bez crop-u figury z PDF, co daje często błędne oceny. Fix = Phase 1B (render figur z PDF → inline w prompcie). |
 | **S2** | OPEN z "pełne …" filler w answer_key | **9** | PP 2019 #32-34, pr_2017 #7, pr_2019 #6/#8/#9/#10/#14. Wyciągnięte z tabeli punktów CKE |
 | **S2** | OPEN z PDF-header noise w answer_key | **5** | pp_2023 #11/#31.1, pp_2024 #8/#15, pr_2022 #5 |
 | **S2** | Title z duplikacją "N. Zadanie N." | **15** | PP 2023-2025, PR 2023. Extractor łapie numer wiersza przed Zadanie |
