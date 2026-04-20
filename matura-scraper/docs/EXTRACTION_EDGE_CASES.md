@@ -3,6 +3,9 @@
 Per-extractor documentation of non-obvious behaviors, fallback chains, magic markers, and
 heuristics. Read this before modifying any extractor.
 
+**Related:** see `matura-scraper/docs/DATA_AUDIT_2026-04-20.md` for the full data audit that
+drove the 2026-04-20 classifier fix documented in the Zasady Extractor section below.
+
 ## Sprawozdanie Extractor
 
 **Source:** `src/matura_scraper/extractors/sprawozdanie.py`
@@ -115,6 +118,88 @@ unless the schema fix above is applied first.
 
 The first strategy that produces a non-empty result wins.
 
+### 2026-04-20 — Classifier over-matched stray letters → ABCD misclassification for multipoint OPEN tasks
+
+**What happened / what we're solving:** The answer classifier treated any extracted
+`^[ABCD]+$` string as a valid ABCD answer and any `^[PF]+$` as TF, regardless of whether
+the rubric actually described a closed-form task. Across the 541-task corpus this produced
+three cascading failures: (1) 38 PR 2018-2025 multi-step OPEN problems were tagged
+`closed_abcd` because the extractor latched onto stray capital letters from phrases like
+"punkt A = (-20, 12)", "czworokąt ABCD", "odcinek AB", or solution-variant labels like
+"CA"/"BD"; (2) one PR task (`pr_2020 #7`) was tagged `closed_tf` with `max_points>1` for
+analogous reasons; (3) PP 2023-2025 new-format "Oceń prawdziwość" and "Wybierz dwie
+odpowiedzi" tasks (answer shapes like `"PF FP"` or `"CE AD"`) fell through the strict
+`^[PF]+$` match, landed in the OPEN fallback, and had the PDF footer string
+`"Egzamin maturalny z matematyki..."` or filler-row text `"pełne ........ 4"` captured as
+the `answer_key`. Net effect: 58 tasks with wrong `task_type` and/or garbage `answer_key`.
+The bug was discovered during the 2026-04-20 data audit
+(`matura-scraper/docs/DATA_AUDIT_2026-04-20.md`).
+
+**Why it matters:** The app's grading path branches on `task_type`. A PR multi-step OPEN
+problem misclassified as `closed_abcd` would route to instant local ABCD grading and mark
+any student response wrong against a spurious "correct letter" — completely bypassing the
+LLM rubric grading that these 1-7pkt problems require. The garbage `answer_key` values
+would surface in the UI (e.g., "Correct answer: Egzamin maturalny z matematyki..."),
+destroying user trust. With the matura less than 6 weeks away, every corrupted task is
+either unusable or actively misleading during practice.
+
+**Solution applied:** Landed in `src/matura_scraper/extractors/zasady.py` on 2026-04-20:
+1. **`_CLOSED_POSITIVE_RE`** — a new gate requiring an explicit closed-marker phrase
+   (`dwie poprawne odpowiedzi`, `poprawne uzupełnienie`, `wybranie N poprawnych`) before
+   a multipoint answer can be classified as ABCD or TF.
+2. **`_REJECT_ANSWER_RE`** — rejects PDF footers (`"Egzamin maturalny"`, `"Strona X z Y"`)
+   and filler rows (`"pełne ........"`) from ever being stored as `answer_key`.
+3. **`_should_force_open()`** — downgrades `closed_*` to `OPEN` when the task is
+   multipoint and no closed-positive marker was found in the rubric.
+4. **Extended `_extract_version_answer_rows()`** — now handles 2-4 char P/F sequences
+   (`"PF FP"`) so new-format PP 2023+ "Oceń prawdziwość" tasks are correctly picked up
+   as `CLOSED_TF` with a parsed version-split answer.
+5. **4 regression tests** added to `tests/test_extractors.py` covering all four failure
+   modes. Full suite 57/57 green.
+
+**Verified impact** (after `uv run matura-scraper run --all --level ALL`):
+- `closed_abcd` with `max_points>1`: 40 → 2 (remaining 2 are legitimate closed tasks:
+  `pp_2024 #14.4` with "dwie poprawne odpowiedzi", `pp_2025 #11` with
+  "poprawne uzupełnienie").
+- `closed_tf` with `max_points>1`: 1 → 0.
+- OPEN tasks with `"Egzamin maturalny..."` captured as `answer_key`: 5 → 0.
+- OPEN tasks with `"pełne ........ 4"` captured as `answer_key`: 9 → 0.
+- `closed_tf` with new-format PF/FP answers: 0 → 5 (`pp_2023 #31.1`, `pp_2024 #8`,
+  `pp_2024 #15`, `pp_2025 #14.2`, `pp_2025 #21` — previously OPEN with garbage).
+- **Total: 58 tasks corrected. Zero manual JSON edits.**
+
+**Why this solution (and not another):**
+- *Alternative A: maintain a static blocklist of misclassified task_ids and patch the
+  JSON post-extraction.* Rejected — would need to be extended every time a new exam PDF
+  lands, hides the root cause, and makes the scraper output non-deterministic relative to
+  its inputs. Also would not prevent the same class of error in any future PR paper that
+  references "punkt A" or a quadrilateral named "ABCD".
+- *Alternative B: use the LLM to reclassify all tasks at ingest time.* Rejected — adds
+  a dependency and a cost to the scraper's offline build, introduces non-determinism,
+  and is overkill given the pattern is well-defined and deterministic at the text layer.
+- *Alternative C: require `max_points==1` for any closed classification.* Rejected —
+  would incorrectly downgrade the ~2 genuine multipoint ABCD tasks (`pp_2024 #14.4`,
+  `pp_2025 #11`) where the rubric explicitly awards multiple points for multiple correct
+  selections. Gating on an explicit positive marker keeps these correctly classified.
+- *Alternative D (chosen): explicit positive/negative regex gates at the classifier
+  layer, plus a reject-list for known PDF-footer strings.* Deterministic, no new
+  dependencies, fully covered by regression tests, and leaves room for extension if new
+  positive-marker phrasings appear in 2026+ exams.
+
+**Remaining risk / open questions:**
+- If CKE introduces a new phrasing for multipoint closed tasks not covered by
+  `_CLOSED_POSITIVE_RE`, such tasks will be downgraded to OPEN. Mitigation: after every
+  new exam ingest, spot-check `closed_abcd`/`closed_tf` counts against prior years and
+  grep the rubrics for new "poprawn*" phrasings. Add them to `_CLOSED_POSITIVE_RE` as
+  they appear.
+- `_REJECT_ANSWER_RE` is a denylist of known PDF-footer/filler fragments. If a future
+  PDF layout introduces a new footer string, it could again be captured as `answer_key`.
+  Mitigation: the audit protocol in `DATA_AUDIT_2026-04-20.md` §2.2 calls out how to
+  detect this (grep for non-answer-shaped `answer_key` values) and should be re-run
+  after each ingest wave.
+- The PP multi-version answer-key merging issue (see separate Known issue section
+  below) is still open and independent of this fix.
+
 ### Answer classification heuristics
 
 | Pattern | Classification |
@@ -124,7 +209,7 @@ The first strategy that produces a non-empty result wins.
 | Single letter A-D with length ≤ 3 | `CLOSED_ABCD` |
 | Everything else | `OPEN` |
 
-### ⚠️ Known issue: ABCD over-classification for multipoint OPEN tasks (38 tasks)
+### ✅ Resolved 2026-04-20: ABCD over-classification for multipoint OPEN tasks (38 tasks)
 
 **What happens:** Classifier accepts any extracted `^[ABCD]+$` string as ABCD without
 checking whether the rubric describes an open-ended task. For PR 2018-2025 open
@@ -148,7 +233,9 @@ Affected tasks listed in full: `matura-scraper/docs/DATA_AUDIT_2026-04-20.md` §
    force `task_type=OPEN` regardless of answer shape.
 3. Analogous gate for `closed_tf` with `max_points>1` (1 task affected: `pr_2020 #7`).
 
-### ⚠️ Known issue: new-format P/F sequence answers not classified as TF (10 tasks)
+Fix landed in zasady.py on 2026-04-20. See top-of-file entry for full context.
+
+### ✅ Resolved 2026-04-20: new-format P/F sequence answers not classified as TF (10 tasks)
 
 **What happens:** PP 2023-2025 introduced "Oceń prawdziwość stwierdzeń" and
 "Wybierz dwie odpowiedzi" formats with answer strings like `"FP FP"` (space-separated
@@ -167,6 +254,8 @@ PP 2025 #14.2, #21.
 2. Reject PDF-footer strings as answer_key: anything starting with
    `"Egzamin maturalny"`, `"Strona \d+ z \d+"`, `"Wymaganie ogólne"`,
    `"Zasady oceniania"`, `"pełne\s+\.{10,}"`.
+
+Fix landed in zasady.py on 2026-04-20. See top-of-file entry for full context.
 
 ### Appendix marker stops processing
 
