@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+
 import pdfplumber
 
 from matura_scraper.extractors.base import (
@@ -286,9 +287,7 @@ class ZasadyExtractor(BasePdfExtractor[dict[str, RawAnswer]]):
                         lines_with_page.append((stripped, page_index))
         return self._build_answers(lines_with_page)
 
-    def _build_answers(
-        self, lines_with_page: list[tuple[str, int]]
-    ) -> dict[str, RawAnswer]:
+    def _build_answers(self, lines_with_page: list[tuple[str, int]]) -> dict[str, RawAnswer]:
         markers: list[tuple[str, int, int]] = []
         for index, (line, page) in enumerate(lines_with_page):
             match = _TASK_HEADER_RE.search(line)
