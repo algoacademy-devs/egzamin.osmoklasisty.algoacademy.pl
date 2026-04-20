@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any
-
 import pdfplumber
 
 from matura_scraper.extractors.base import (
@@ -270,32 +268,44 @@ def _extract_answer(block: str) -> tuple[str, TaskType | None]:
 
 class ZasadyExtractor(BasePdfExtractor[dict[str, RawAnswer]]):
     def extract(self, pdf_path: Path) -> dict[str, RawAnswer]:
-        answers: dict[str, RawAnswer] = {}
+        # Collect lines across ALL pages with per-line page attribution so task
+        # blocks spanning page boundaries are captured as one. The previous
+        # per-page split truncated multi-page rubrics at "Strona X z Y".
+        lines_with_page: list[tuple[str, int]] = []
         with pdfplumber.open(pdf_path) as pdf:
             for page_index, page in enumerate(pdf.pages, start=1):
-                page_answers, stop = self._extract_from_page(page, page_index)
-                for number, raw_answer in page_answers.items():
-                    answers.setdefault(number, raw_answer)
-                if stop:
+                text = page_raw_text(page)
+                if not text:
+                    text = "\n".join(page_lines(page))
+                if _APPENDIX_MARKER in text:
+                    # match prior behavior: stop entirely, discard page content
                     break
-        return answers
+                for line in text.splitlines():
+                    stripped = line.strip()
+                    if stripped:
+                        lines_with_page.append((stripped, page_index))
+        return self._build_answers(lines_with_page)
 
-    def _extract_from_page(self, page: Any, page_number: int) -> tuple[dict[str, RawAnswer], bool]:
-        page_content = page_raw_text(page)
-        if page_content:
-            page_answers, stop = self._extract_from_text(page_content, page_number)
-            if page_answers or stop:
-                return page_answers, stop
-        lines = page_lines(page)
-        return self._extract_from_text("\n".join(lines), page_number)
-
-    def _extract_from_text(self, text: str, page_number: int) -> tuple[dict[str, RawAnswer], bool]:
-        if _APPENDIX_MARKER in text:
-            return {}, True
+    def _build_answers(
+        self, lines_with_page: list[tuple[str, int]]
+    ) -> dict[str, RawAnswer]:
+        markers: list[tuple[str, int, int]] = []
+        for index, (line, page) in enumerate(lines_with_page):
+            match = _TASK_HEADER_RE.search(line)
+            if match is None:
+                continue
+            markers.append((match.group("number"), index, page))
 
         answers: dict[str, RawAnswer] = {}
-        blocks = _split_blocks(text, _TASK_HEADER_RE)
-        for number, body in blocks:
+        for marker_index, (number, start, page) in enumerate(markers):
+            if number in answers:
+                continue  # first occurrence wins (was setdefault before)
+            end = (
+                markers[marker_index + 1][1]
+                if marker_index + 1 < len(markers)
+                else len(lines_with_page)
+            )
+            body = "\n".join(line for line, _ in lines_with_page[start:end]).strip()
             answer_text, answer_type = _extract_answer(body)
             task_type = answer_type or _classify_answer(answer_text)
             if task_type in {TaskType.CLOSED_ABCD, TaskType.CLOSED_TF} and not answer_text:
@@ -305,10 +315,10 @@ class ZasadyExtractor(BasePdfExtractor[dict[str, RawAnswer]]):
                 task_type=task_type,
                 answer=answer_text,
                 grading_rubric=body,
-                pdf_page=page_number,
+                pdf_page=page,
                 source_text=body,
             )
-        return answers, False
+        return answers
 
 
 def extract_zasady(pdf_path: Path) -> dict[str, str]:

@@ -3,6 +3,47 @@
 Adaptive learning platform for Polish matura matematyka exam prep. Single user (the repo owner)
 preparing for May 2026 matura. Ship fast, don't over-engineer.
 
+## Agent setup protocol (run this on first session in a fresh checkout)
+
+When the user asks to "start the app", "run dev", "setup", or otherwise wants to work here for
+the first time after a fresh `git pull`, the agent should execute these steps autonomously
+without asking. Each step is idempotent — safe to re-run.
+
+```bash
+# 1) App deps (ALWAYS needed)
+cd matura-app && npm install && cd ..
+
+# 2) Sync task JSON from scraper → app (required before dev/build if scraper data changed)
+cd matura-app && npm run sync-data && cd ..
+
+# 3) Start dev server on http://localhost:3000
+cd matura-app && npm run dev
+```
+
+**Only when working on the scraper pipeline** (regenerating JSON from PDFs):
+
+```bash
+cd matura-scraper && uv sync
+# Download source PDFs (~190MB, one-time; PDFs are gitignored)
+SSL_CERT_FILE=$(uv run python -c "import certifi;print(certifi.where())") \
+  uv run matura-scraper download --level ALL
+# Regenerate all 22 JSON outputs
+uv run matura-scraper run --all --level ALL
+# Sync regenerated JSON into the app
+cd ../matura-app && npm run sync-data
+```
+
+**Environment variables** (for AI grading — Phase 2):
+- `GEMINI_API_KEY` — preferred provider (`matura-app/.env.local`)
+- `OPENAI_API_KEY` — fallback provider (`matura-app/.env.local`)
+- Without either, the grading flow will error at runtime but the app still builds & browses.
+
+**Verification before shipping any app change:**
+```bash
+cd matura-app && npx tsc --noEmit && npm run lint && npm run build
+```
+
+
 ## Structure
 
 ```

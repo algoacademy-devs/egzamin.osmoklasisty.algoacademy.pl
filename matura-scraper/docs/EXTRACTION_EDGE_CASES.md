@@ -160,6 +160,23 @@ as `grading_rubric`. This includes: answer key, partial credit conditions, uwagi
 alternative valid approaches, common error descriptions, and scoring breakdown. Nothing is
 filtered or summarized — the raw text is the LLM prompt.
 
+### Document-wide (not per-page) block assembly
+
+`ZasadyExtractor.extract` concatenates lines across ALL pages (with per-line page attribution)
+before splitting into task blocks on `Zadanie N.` headers. Earlier versions processed
+page-by-page, which truncated multi-page rubrics: a task starting on p.33 and continuing to
+p.35 lost all content past the first `Strona X z Y` footer. Any page containing
+`_APPENDIX_MARKER` terminates collection entirely (prior behavior preserved). Page headers
+(`Egzamin maturalny z matematyki – termin główny YYYY r.`) and footers (`Strona X z Y`) now
+appear inline inside rubric bodies — LLM grading tolerates this noise.
+
+### Known residual short rubrics (not bugs)
+
+Old PR "wpisz cyfrę" short-answer tasks (years 2015–2018, e.g. `matura_pr_2015_06`,
+`matura_pr_2016_06`, `matura_pr_2017_05`, `matura_pr_2018_05`) have no per-task scoring
+scheme in the source PDF — CKE uses a single general rule ("poprawny wynik = 2 pkt") in a
+separate document section. Rubrics for these tasks are ~150–500 chars by design.
+
 ---
 
 ## Arkusz Extractor
