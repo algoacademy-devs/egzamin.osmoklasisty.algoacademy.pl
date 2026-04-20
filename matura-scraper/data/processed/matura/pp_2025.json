@@ -818,7 +818,7 @@
       "id": "matura_pp_2025_14_2",
       "number": "14.2",
       "title": "Zadanie 14.2. (0–1) Oceń prawdziwość poniższych stwierdzeń. Wybierz P, jeśli...",
-      "task_type": "open",
+      "task_type": "closed_tf",
       "max_points": 1,
       "cke_percent": 51.0,
       "difficulty_rating": 1493,
@@ -836,8 +836,8 @@
         "VI.4"
       ],
       "cke_area": "III",
-      "answer_key": "",
-      "solution_short": "",
+      "answer_key": "FF / FF",
+      "solution_short": "FF / FF",
       "grading_rubric": "Zadanie 14.2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.4) sprawdza, czy dany ciąg jest\n1. Stosowanie obiektów matematycznych arytmetyczny lub geometryczny.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nFF FF",
       "arkusz_pdf_page": 15,
       "task_asset": {
@@ -1210,7 +1210,7 @@
       "id": "matura_pp_2025_21",
       "number": "21",
       "title": "Zadanie 21. (0–1) Dany jest trójkąt 𝐴𝐵𝐶, w którym |𝐴𝐵| = 11, |𝐵𝐶| = 12 oraz |...",
-      "task_type": "open",
+      "task_type": "closed_tf",
       "max_points": 1,
       "cke_percent": 56.0,
       "difficulty_rating": 1458,
@@ -1228,8 +1228,8 @@
         "VII.3"
       ],
       "cke_area": "IV",
-      "answer_key": "",
-      "solution_short": "",
+      "answer_key": "FP / FP",
+      "solution_short": "FP / FP",
       "grading_rubric": "Zadanie 21. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n3. Dobieranie argumentów do uzasadnienia VII.3) stosuje twierdzenie cosinusów oraz\npoprawności rozwiązywania problemów, 1\nwzór na pole trójkąta 𝑃 = ⋅𝑎 ⋅𝑏⋅sin𝛾.\ntworzenie ciągu argumentów, 2\ngwarantujących poprawność rozwiązania\ni skuteczność w poszukiwaniu rozwiązań\nzagadnienia.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nFP FP",
       "arkusz_pdf_page": 21,
       "task_asset": {
@@ -1406,7 +1406,7 @@
       "id": "matura_pp_2025_25",
       "number": "25",
       "title": "Zadanie 25. (0–3) Tworząca stożka ma długość 8. Kąt rozwarcia tego stożka ma...",
-      "task_type": "closed_abcd",
+      "task_type": "open",
       "max_points": 3,
       "cke_percent": 51.0,
       "difficulty_rating": 1493,
@@ -1425,8 +1425,8 @@
         "X.5"
       ],
       "cke_area": "IV",
-      "answer_key": "A",
-      "solution_short": "A",
+      "answer_key": "",
+      "solution_short": "",
       "grading_rubric": "Zadanie 25. (0–3)\nWymaganie ogólne Wymagania szczegółowe\nIV. Rozumowanie i argumentacja. Zdający:\n4. Stosowanie i tworzenie strategii przy X.4) rozpoznaje […] w stożkach kąt między\nrozwiązywaniu zadań, również w sytuacjach odcinkami oraz kąt między odcinkami\nnietypowych. i płaszczyznami (np. kąt rozwarcia stożka,\nkąt między tworzącą a podstawą) […];\nX.5) oblicza objętości […] stożka […],\nrównież z wykorzystaniem trygonometrii.\nZasady oceniania\n3 pkt – zastosowanie poprawnej metody i poprawny wynik: 𝑉 = 64𝜋.\n2 pkt – zapisanie promienia podstawy stożka: 𝑟 = 4√3 oraz zapisanie wysokości\nstożka: 𝐻 = 4\nALBO\n– obliczenie kwadratu promienia podstawy stożka: 𝑟2 = 48 oraz zapisanie wysokości\nstożka: 𝐻 = 4,\nALBO\n– zapisanie wysokości stożka: 𝐻 = 4 oraz wyznaczenie objętości stożka\n1 2\nw zależności od 𝐻, np. 𝑉 = 𝜋(𝐻√3) ⋅𝐻,\n3\nALBO\n– zapisanie promienia podstawy stożka: 𝑟 = 4√3 oraz wyznaczenie objętości stożka\n1 𝑟\nw zależności od 𝑟, np. 𝑉 = 𝜋𝑟2 ⋅ ,\n3 √3\nALBO\n2\n1 𝑙√3 𝑙\n– wyznaczenie objętości stożka w zależności od tworzącej 𝑙, np. 𝑉 = 𝜋( ) ⋅ .\n3 2 2\n1 pkt – zapisanie promienia podstawy stożka: 𝑟 = 4√3\nALBO\n– zapisanie wysokości stożka: 𝐻 = 4,\nALBO\n– obliczenie kwadratu promienia podstawy stożka: 𝑟2 = 48,\nALBO\n– zapisanie układu równań pozwalającego obliczyć 𝑟 oraz 𝐻, np.:\n𝑟 = 𝑥√3 oraz 𝐻 = 𝑥 oraz 𝑙 = 2𝑥 oraz 𝑙 = 8,\n𝑟 𝐻\n= sin60° oraz = cos60°,\n8 8\n1 1\n⋅2𝑟 ⋅𝐻 = ⋅8⋅8⋅sin120° oraz 𝑟2 +𝐻2 = 82,\n2 2\n(2𝑟)2 = 82 +82 −2⋅8⋅8⋅cos120° oraz 𝑟2 +𝐻2 = 82,\nALBO\nStrona 27 z 40\nEgzamin maturalny z matematyki na poziomie podstawowym – termin główny 2025 r.\n1 2\n– wyznaczenie objętości stożka w zależności od 𝐻, np. 𝑉 = 𝜋(𝐻√3) ⋅𝐻,\n3\nALBO\n1 𝑟\n– wyznaczenie objętości stożka w zależności od 𝑟, np. 𝑉 = 𝜋𝑟2 ⋅ .\n3 √3\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1. Jeżeli zdający przyjmuje w rozwiązaniu, że:\na) trójkąt 𝑆𝑂𝐵 jest trójkątem równobocznym,\nb) wysokość stożka jest równa 8, lub\nc) promień podstawy stożka jest równy 8,\nto otrzymuje 0 punktów za całe rozwiązanie.\n2. Jeżeli jedynym błędem zdającego jest:\na) zastosowanie niepoprawnej definicji jednej funkcji trygonometrycznej,\nb) błędne zastosowanie twierdzenia Pitagorasa,\nc) błędne zastosowanie twierdzenia cosinusów,\nd) zastosowanie niepoprawnej tożsamości √𝑥2 +𝑦2 = 𝑥 +𝑦,\ne) błędne zastosowanie własności trójkąta o kątach 30°, 60°, 90° (tzn. zapisanie,\nże promień podstawy stożka jest równy 4 i wysokość stożka jest równa 4√3),\nlub\nf) przyjęcie, że kąt 120° to kąt wycinka koła o promieniu 8 tworzącego\npowierzchnię boczną stożka,\ni rozwiązanie zostanie doprowadzone konsekwentnie do końca, to zdający może otrzymać\n1 punkt za całe rozwiązanie (za konsekwentne obliczenie objętości stożka).\nJeżeli zdający popełni więcej niż jeden z wymienionych błędów a)–f), to otrzymuje\n0 punktów za całe rozwiązanie, o ile nie nabył prawa do innej liczby punktów (np. za\nzapisanie wysokości stożka: 𝐻 = 4).\nPrzykładowe pełne rozwiązania\nSposób I\n𝑆\nPrzyjmujemy oznaczenia jak na rysunku\nprzedstawiającym przekrój osiowy 120°\nrozważanego stożka:\n60°\n8\n𝑆 – wierzchołek stożka, 𝐻\n𝑂 – spodek wysokości stożka,\n𝑟 – promień podstawy stożka,\n𝐴 𝑂 𝑟 𝐵\n𝐻 – wysokość stożka.\nZauważamy, że 𝑟 > 0 i 𝐻 > 0.\nPonieważ 𝑂 jest spodkiem wysokości stożka, to |∡𝑂𝑆𝐵| = 60°.\nW trójkącie prostokątnym 𝑂𝐵𝑆 mamy\nStrona 28 z 40\nZasady oceniania rozwiązań zadań\n|𝑂𝐵| 𝑟\nsin60° = =\n|𝑆𝐵| 8\nZatem\n√3\n𝑟 = 8⋅sin60° = 8⋅ = 4√3\n2\nPonadto\n|𝑆𝑂| 𝐻\ncos60° = =\n|𝑆𝐵| 8\nStąd\n1\n𝐻 = 8⋅cos60° = 8⋅ = 4\n2\nObliczamy objętość 𝑉 stożka:\n1 1 2\n𝑉 = ⋅𝜋⋅𝑟2 ⋅𝐻 = ⋅𝜋⋅(4√3) ⋅4 = 64𝜋\n3 3\nSposób II\nPrzyjmujemy oznaczenia jak na rysunku\n𝑆\nprzedstawiającym przekrój osiowy\nrozważanego stożka:\n120°\n𝑆 – wierzchołek stożka, 8\n𝐻\n𝑂 – spodek wysokości stożka,\n𝑟 – promień podstawy stożka,\n𝐻 – wysokość stożka. 𝐴 𝑂 𝑟 𝐵\nZauważamy, że 𝑟 > 0 i 𝐻 > 0.\nKorzystamy z twierdzenia cosinusów dla trójkąta 𝐴𝐵𝑆 i otrzymujemy:\n(2𝑟)2 = 82 +82 −2⋅8⋅8⋅cos120°\n4𝑟2 = 128−128⋅cos120°\n1\nPonieważ cos120° = −cos60° = − , więc\n2\n1\n4𝑟2 = 128−128⋅(− )\n2\n4𝑟2 = 192\n𝑟2 = 48\nKorzystamy z twierdzenia Pitagorasa dla trójkąta 𝑂𝐵𝑆 i obliczamy wysokość stożka:\n𝐻2 = 82 −𝑟2\nStrona 29 z 40\nEgzamin maturalny z matematyki na poziomie podstawowym – termin główny 2025 r.\n𝐻2 = 64−48\n𝐻2 = 16\n𝐻 = 4\nObliczamy objętość 𝑉 stożka:\n1 1\n𝑉 = ⋅𝜋⋅𝑟2 ⋅𝐻 = ⋅𝜋⋅48⋅4 = 64𝜋\n3 3\nSposób III\nPrzyjmujemy oznaczenia jak na rysunku\n𝑆\nprzedstawiającym przekrój osiowy\nrozważanego stożka: 120°\n𝑆 – wierzchołek stożka, 8\n𝑂 – spodek wysokości stożka, 𝐻\n𝑟 – promień podstawy stożka,\n𝐻 – wysokość stożka.\n𝐴 𝑂 𝑟 𝐵\nZauważamy, że 𝑟 > 0 i 𝐻 > 0.\nPole trójkąta 𝐴𝐵𝑆 jest równe\n1 √3\n𝑃 = ⋅8⋅8⋅sin120° = 32⋅sin60° = 32⋅ = 16√3\n𝐴𝐵𝑆 2 2\nZatem\n1\n⋅2𝑟 ⋅𝐻 = 16√3\n2\nstąd\n𝑟⋅𝐻 = 16√3\nKorzystamy z twierdzenia cosinusów dla trójkąta 𝐴𝐵𝑆 i otrzymujemy:\n(2𝑟)2 = 82 +82 −2⋅8⋅8⋅cos120°\n4𝑟2 = 128−128⋅(−cos60°)\n1\n4𝑟2 = 128−128⋅(− )\n2\n4𝑟2 = 192\n𝑟2 = 48\n𝑟 = 4√3\nObliczamy objętość 𝑉 stożka:\n1 1 1\n𝑉 = ⋅𝜋⋅𝑟2 ⋅𝐻 = ⋅𝜋⋅𝑟⋅𝑟⋅𝐻 = ⋅𝜋⋅4√3⋅16√3 = 64𝜋\n3 3 3\nStrona 30 z 40\nZasady oceniania rozwiązań zadań",
       "arkusz_pdf_page": 24,
       "task_asset": {

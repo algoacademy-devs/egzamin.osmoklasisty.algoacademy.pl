@@ -368,6 +368,142 @@ def test_extract_zasady_handles_f2015_table_rows_and_footer_noise(
     assert answers["20"].grading_rubric.endswith("względem początku układu (8.5, 8.7).")
 
 
+def test_extract_zasady_forces_open_for_multipoint_closed_without_explicit_marker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multipoint OPEN problems whose rubric happens to end a line with an
+    ABCD/PF letter (e.g., 'trójkąta ABC', 'wierzchołek A') were misclassified
+    as CLOSED_ABCD. Regression guard: when max_points > 1, require an explicit
+    closed-positive marker in the rubric ('dwie poprawne odpowiedzi',
+    'poprawne uzupełnienie N zdań'). Otherwise force OPEN."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 10. (0-5)\n"
+                    "Wymagania ogólne Wymagania szczegółowe\n"
+                    "IV. Użycie i tworzenie strategii.\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - obliczy długość odcinka AB.\n"
+                    "2 pkt - zapisze równanie prostej.\n"
+                    "5 pkt - przeprowadzi pełne rozwiązanie i obliczy P(0,27).\n"
+                    "Punkty A, B, C oznaczają wierzchołki trójkąta ABC\n"
+                    "Przykładowe rozwiązanie\n"
+                    "Obliczamy współrzędne punktu P.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pr_2021.pdf"))
+
+    assert answers["10"].task_type == zasady_module.TaskType.OPEN
+    assert answers["10"].answer == ""
+    # Full rubric is still preserved for LLM grading
+    assert "1 pkt - obliczy" in answers["10"].grading_rubric
+    assert "5 pkt - przeprowadzi" in answers["10"].grading_rubric
+
+
+def test_extract_zasady_classifies_multichar_pf_version_answer_as_closed_tf(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """New-format PP 'Oceń prawdziwość' tasks (2023+) have 'Wersja A Wersja B\\nPF FP'
+    style answers — multi-char P/F sequences per version. Previously these fell
+    through the version-row detector (which required single-char tokens) and the
+    solution_summary path picked up PDF page footers as answer_key."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 8. (0-1)\n"
+                    "Wymagania egzaminacyjne 2024\n"
+                    "Zasady oceniania\n"
+                    "1 pkt - odpowiedź poprawna.\n"
+                    "0 pkt - odpowiedź niepełna lub niepoprawna.\n"
+                    "Rozwiązanie\n"
+                    "Wersja A Wersja B\n"
+                    "PF FP\n"
+                    "Strona 7 z 41\n"
+                    "Egzamin maturalny z matematyki na poziomie podstawowym "
+                    "- termin glowny 2024 r.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2024.pdf"))
+
+    assert answers["8"].task_type == zasady_module.TaskType.CLOSED_TF
+    assert answers["8"].answer == "PF / FP"
+
+
+def test_extract_zasady_rejects_pdf_page_footer_as_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """solution_summary must not pick up PDF page footer lines as answer_key.
+    Previously several 1-pt OPEN tasks stored
+    answer_key='Egzamin maturalny z matematyki...' (literal PDF footer)."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 50. (0-2)\n"
+                    "Wymagania ogólne\n"
+                    "Zasady oceniania\n"
+                    "2 pkt - poprawny wynik.\n"
+                    "0 pkt - błędny wynik.\n"
+                    "Rozwiązanie\n"
+                    "Egzamin maturalny z matematyki na poziomie podstawowym "
+                    "- termin glowny 2024 r.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2024.pdf"))
+
+    assert answers["50"].task_type == zasady_module.TaskType.OPEN
+    assert "Egzamin maturalny" not in answers["50"].answer
+
+
+def test_extract_zasady_rejects_pelne_filler_as_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """solution_summary must not pick up CKE points-distribution filler rows
+    like 'pełne ........ 4' as answer_key."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 32. (0-4)\n"
+                    "Wymagania ogólne\n"
+                    "Zasady oceniania\n"
+                    "4 pkt - rozwiązanie pełne.\n"
+                    "Rozwiązanie\n"
+                    "pełne ........................................... 4\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pp_2019.pdf"))
+
+    assert answers["32"].task_type == zasady_module.TaskType.OPEN
+    assert ".." not in answers["32"].answer
+
+
 def test_extract_zasady_collects_multiple_version_rows(monkeypatch: pytest.MonkeyPatch) -> None:
     from matura_scraper.extractors import zasady as zasady_module
 
@@ -456,9 +592,9 @@ def test_extract_zasady_preserves_grading_rubric_text(
                 text=(
                     "Zadanie 7. (0-2)\n"
                     "Zasady oceniania\n"
-                    "2 pkt - poprawne obliczenia.\n"
-                    "1 pkt - poprawny tok z drobnym błędem.\n"
-                    "0 pkt - odpowiedź błędna.\n"
+                    "2 pkt - dwie poprawne odpowiedzi.\n"
+                    "1 pkt - jedna poprawna odpowiedź.\n"
+                    "0 pkt - odpowiedź niepoprawna.\n"
                     "Rozwiązanie\n"
                     "Wersja A Wersja B\n"
                     "C D\n"
@@ -473,7 +609,7 @@ def test_extract_zasady_preserves_grading_rubric_text(
     assert answers["7"].answer == "C / D"
     assert answers["7"].grading_rubric.startswith("Zadanie 7. (0-2)")
     assert "Zasady oceniania" in answers["7"].grading_rubric
-    assert "1 pkt - poprawny tok" in answers["7"].grading_rubric
+    assert "1 pkt - jedna poprawna odpowiedź." in answers["7"].grading_rubric
 
 
 def test_extract_zasady_stitches_rubric_across_page_boundary(

@@ -279,8 +279,8 @@
         "R5.2"
       ],
       "cke_area": "II",
-      "answer_key": "",
-      "solution_short": "",
+      "answer_key": "143",
+      "solution_short": "143",
       "grading_rubric": "Zadanie 6. (0−2)\n11n3 +6n+5 2n2 +2n+1\nOblicz granicę lim − . W poniższe kratki wpisz kolejno cyfrę\nn→∞ 6n3 +1 5n2 −4 \njedności i pierwsze dwie cyfry po przecinku rozwinięcia dziesiętnego otrzymanego wyniku.\n5. Ciągi. Zdający oblicza granice ciągów, korzystając z granic\nII. Wykorzystanie\n1 1\ni interpretowanie ciągów typu , oraz z twierdzeń o działaniach na\nn n2\nreprezentacji.\ngranicach ciągów (R5.2).\nOdpowiedź\n1 4 3",
       "arkusz_pdf_page": 4,
       "task_asset": {

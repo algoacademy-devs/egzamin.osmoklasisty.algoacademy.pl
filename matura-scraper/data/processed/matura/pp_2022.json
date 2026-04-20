@@ -1535,7 +1535,7 @@
       "id": "matura_pp_2022_32",
       "number": "32",
       "title": "Zadanie 32. (0–2) Kąt 𝛼 jest ostry i tg𝛼 = 2. Oblicz wartość wyrażenia sin2𝛼....",
-      "task_type": "closed_abcd",
+      "task_type": "open",
       "max_points": 2,
       "cke_percent": 42.0,
       "difficulty_rating": 1556,
@@ -1554,8 +1554,8 @@
         "6.4"
       ],
       "cke_area": "IV",
-      "answer_key": "B",
-      "solution_short": "B",
+      "answer_key": "",
+      "solution_short": "",
       "grading_rubric": "Zadanie 32. (0–2)\nWymagania egzaminacyjne 2022\nWymaganie ogólne Wymagania szczegółowe\nIV. Użycie i tworzenie strategii. Zdający:\n6.3) stosuje proste zależności między\nfunkcjami trygonometrycznymi […];\n6.4) znając wartość jednej z funkcji: sinus\nlub cosinus, wyznacza wartości\npozostałych funkcji tego samego kąta.\nZasady oceniania\nZdający otrzymuje ..................................................................................................... 1 pkt\ngdy:\nsin𝛼\n• zapisze układ równań = 2 i sin2𝛼 +cos2𝛼 = 1 (lub jedno równanie\ncos𝛼\n1 2\nrównoważne temu układowi, np. (2cos𝛼)2 +cos2𝛼 = 1, sin2𝛼 +( sin𝛼) = 1,\n2\nsin2𝛼 = 4(1−sin2𝛼))\nALBO\n• narysuje trójkąt prostokątny, zaznaczy na rysunku kąt 𝛼 (lub z rozwiązania wynika,\nże poprawnie go interpretuje) i zapisze relację między przyprostokątnymi tego trójkąta\nwynikającą z warunku zadania oraz relację między długościami boków trójkąta\nwynikającą z twierdzenia Pitagorasa.\nZdający otrzymuje ..................................................................................................... 2 pkt\ngdy spełni kryterium za 1 punkt z zasad oceniania i obliczy wartość wyrażenia sin2𝛼:\n4\nsin2𝛼 = .\n5\nUwaga:\nJeśli zdający odczyta przybliżoną wartość kąta, dla którego tg𝛼 = 2 (𝛼 = 63° lub\n𝛼 = 64°) i na tej podstawie oblicza sin2𝛼, stosując poprawnie regułę zaokrąglania, to\notrzymuje 1 punkt za całe rozwiązanie.\nPrzykładowe pełne rozwiązania\nSposób 1.\nsin𝛼\nPonieważ tg𝛼 = 2, więc = 2 i stąd sin𝛼 = 2cos𝛼. Korzystając z tego związku\ncos𝛼\ni tożsamości sin2𝛼 +cos2𝛼 = 1, otrzymujemy\nStrona 19 z 34\nEgzamin maturalny z matematyki. Poziom podstawowy – termin główny 2022 r.\n(2cos𝛼)2 +cos2𝛼 = 1\n5cos2𝛼 = 1\n1\ncos2𝛼 =\n5\nPonownie korzystamy z tożsamości sin2𝛼 +cos2𝛼 = 1 i obliczamy sin2𝛼:\nsin2𝛼+cos2𝛼 = 1\n1\nsin2𝛼+ = 1\n5\n4\nsin2𝛼 =\n5\nSposób 2.\nNiech 𝐴𝐵𝐶 będzie trójkątem prostokątnym, w którym |∡𝐶𝐴𝐵| = 90° oraz |∡𝐴𝐵𝐶| = 𝛼.\n𝐶\n𝛼\n𝐴 𝐵\n|𝐴𝐶|\nPonieważ tg𝛼 = 2, więc = 2, czyli |𝐴𝐶| = 2⋅|𝐴𝐵|. Wyznaczamy długość odcinka\n|𝐴𝐵|\n𝐵𝐶 w zależności od długości odcinka 𝐴𝐵. Korzystamy z twierdzenia Pitagorasa\ni otrzymujemy\n|𝐵𝐶|2 = |𝐴𝐶|2 +|𝐴𝐵|2\n|𝐵𝐶|2 = (2⋅|𝐴𝐵|)2+|𝐴𝐵|2\n|𝐵𝐶|2 = 5⋅|𝐴𝐵|2\n|𝐵𝐶| = √5⋅|𝐴𝐵|\nZatem sin2𝛼 = (\n|𝐴𝐶|\n)\n2\n= (\n2⋅|𝐴𝐵|\n)\n2\n=\n4\n.\n|𝐵𝐶| √5⋅|𝐴𝐵| 5\nStrona 20 z 34\nZasady oceniania rozwiązań zadań",
       "arkusz_pdf_page": 19,
       "task_asset": {

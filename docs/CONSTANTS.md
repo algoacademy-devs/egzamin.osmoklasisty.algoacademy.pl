@@ -43,6 +43,15 @@ threshold, check here first to understand what it controls.
 
 See `matura-scraper/docs/EXTRACTION_EDGE_CASES.md` for full list per extractor.
 
+### Manual overrides (`pipeline.py`)
+
+| Constant | Purpose | Affected tasks |
+|----------|---------|----------------|
+| `_ANSWER_KEY_OVERRIDES` | Hardcoded answer_key fallback when PDF extractor cannot read the global Kartoteka table | 4 PR "wpisz cyfrę" tasks (2015/2016/2017/2018) |
+
+Full context + dated entry in `matura-scraper/docs/EXTRACTION_EDGE_CASES.md` §"Change Log —
+Manual Overrides and Extraction Gaps".
+
 ---
 
 ## App Constants

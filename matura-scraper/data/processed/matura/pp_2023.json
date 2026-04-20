@@ -524,8 +524,8 @@
         "IV.2"
       ],
       "cke_area": "III",
-      "answer_key": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2023 r.",
-      "solution_short": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2023 r.",
+      "answer_key": "",
+      "solution_short": "",
       "grading_rubric": "Zadanie 11. (0–2)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. IV.2) stosuje układy równań do\n2. Dobieranie i tworzenie modeli rozwiązywania zadań tekstowych.\nmatematycznych przy rozwiązywaniu\nproblemów praktycznych i teoretycznych.\nZasady oceniania\n2 pkt – wybranie dwóch odpowiedzi, z których obie są poprawne.\n1 pkt – wybranie jednej lub dwóch odpowiedzi, z których jedna jest poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nCE AD\nStrona 11 z 37\nEgzamin maturalny z matematyki na poziomie podstawowym – termin główny 2023 r.",
       "arkusz_pdf_page": 11,
       "task_asset": {
@@ -1590,7 +1590,7 @@
       "id": "matura_pp_2023_31_1",
       "number": "31.1",
       "title": "Zadanie 31.1. (0–1) Oceń prawdziwość poniższych stwierdzeń. Wybierz P, jeśli...",
-      "task_type": "open",
+      "task_type": "closed_tf",
       "max_points": 1,
       "cke_percent": 57.0,
       "difficulty_rating": 1451,
@@ -1609,8 +1609,8 @@
         "V.2"
       ],
       "cke_area": "I",
-      "answer_key": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2023 r.",
-      "solution_short": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2023 r.",
+      "answer_key": "FP / FP",
+      "solution_short": "FP / FP",
       "grading_rubric": "Zadanie 31.1. (0–1)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymagania szczegółowe\nI. Sprawność rachunkowa. Zdający:\nWykonywanie obliczeń na liczbach V.3) […] interpretuje wartości funkcji\nrzeczywistych, także przy użyciu określonych za pomocą […] wzorów […];\nkalkulatora, stosowanie praw działań V.2) oblicza wartość funkcji zadanej wzorem\nmatematycznych przy przekształcaniu algebraicznym.\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nFP FP\nStrona 31 z 37\nEgzamin maturalny z matematyki na poziomie podstawowym – termin główny 2023 r.",
       "arkusz_pdf_page": 27,
       "task_asset": {

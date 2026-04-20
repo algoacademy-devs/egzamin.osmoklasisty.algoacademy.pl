@@ -30,6 +30,29 @@ class ExtractionBundle:
     answer_types: dict[str, TaskType]
 
 
+# Manual answer_key overrides for tasks where the extractor cannot recover the
+# cyfra-odpowiedź automatically.
+#
+# Background: PR "wpisz cyfrę" tasks (short-form, 2 pkt, OPEN, student writes
+# 2-3 digits as the answer) publish the correct digits in the global "Kartoteka"
+# table in the zasady PDF (same column layout as ABCD answers for closed tasks),
+# NOT in a per-task "Odpowiedź" section. The ZasadyExtractor only reads per-task
+# sections, so these entries end up with empty answer_key and a skeletal rubric
+# (header + wymagania only, no drabinka).
+#
+# The values below were read MANUALLY from the official CKE zasady PDFs on
+# 2026-04-20 and verified against the task statements. See
+# matura-scraper/docs/DATA_AUDIT_2026-04-20.md §S1 for the broader context.
+#
+# Keys: (level, year, task_number) -> answer_key string.
+_ANSWER_KEY_OVERRIDES: dict[tuple[str, int, str], str] = {
+    ("PR", 2015, "6"): "143",  # Granica ciągu; 43/30 = 1,43... (3 cyfry)
+    ("PR", 2016, "6"): "753",  # Prawdopodobieństwo warunkowe (3 cyfry)
+    ("PR", 2017, "5"): "125",  # Reszta z dzielenia wielomianu (3 cyfry)
+    ("PR", 2018, "5"): "166",  # Granica funkcji homograficznej (3 cyfry)
+}
+
+
 @dataclass(slots=True)
 class PipelineResult:
     task_set: TaskSet
@@ -135,8 +158,15 @@ class MaturaPipeline:
 
             excerpt = arkusz_task.stem_excerpt if arkusz_task is not None else ""
             answer_key = bundle.answers.get(raw_task.number, "")
+            override_key = (source.level, source.year, raw_task.number)
+            if not answer_key and override_key in _ANSWER_KEY_OVERRIDES:
+                answer_key = _ANSWER_KEY_OVERRIDES[override_key]
+                warnings.append(
+                    f"using hardcoded answer_key override for task {raw_task.number} "
+                    f"(PDF extractor cannot read the global Kartoteka table)"
+                )
             solution_short = answer_key
-            if raw_task.number not in bundle.answers:
+            if raw_task.number not in bundle.answers and override_key not in _ANSWER_KEY_OVERRIDES:
                 warnings.append(f"missing answer key for task {raw_task.number}")
 
             arkusz_pdf_page = arkusz_task.pdf_page if arkusz_task is not None else None

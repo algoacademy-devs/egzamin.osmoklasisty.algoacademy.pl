@@ -359,7 +359,7 @@
       "id": "matura_pp_2024_08",
       "number": "8",
       "title": "Zadanie 8. (0–1) Dany jest wielomian 𝑊(𝑥) = 3𝑥3 +6𝑥2 +9𝑥. Oceń prawdziwość po...",
-      "task_type": "open",
+      "task_type": "closed_tf",
       "max_points": 1,
       "cke_percent": 84.0,
       "difficulty_rating": 1212,
@@ -382,8 +382,8 @@
         "III.5"
       ],
       "cke_area": "III",
-      "answer_key": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2024 r.",
-      "solution_short": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2024 r.",
+      "answer_key": "PF / FP",
+      "solution_short": "PF / FP",
       "grading_rubric": "Zadanie 8. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymagania szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. II.2) […] mnoży wielomiany jednej i wielu\n1. Stosowanie obiektów matematycznych zmiennych.\ni operowanie nimi, interpretowanie pojęć III.5) rozwiązuje równania wielomianowe\nmatematycznych. postaci 𝑊(𝑥) = 0 dla wielomianów […],\nktóre dają się doprowadzić do postaci\niloczynowej metodą wyłączania wspólnego\nczynnika przed nawias […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nPF FP\nStrona 7 z 41\nEgzamin maturalny z matematyki na poziomie podstawowym – termin główny 2024 r.",
       "arkusz_pdf_page": 8,
       "task_asset": {
@@ -854,7 +854,7 @@
       "id": "matura_pp_2024_15",
       "number": "15",
       "title": "Zadanie 15. (0–1) Ciąg (𝑎 ) jest określony wzorem 𝑎 = (−1)𝑛 ⋅(𝑛−5) dla każdej...",
-      "task_type": "open",
+      "task_type": "closed_tf",
       "max_points": 1,
       "cke_percent": 77.0,
       "difficulty_rating": 1290,
@@ -872,8 +872,8 @@
         "VI.1"
       ],
       "cke_area": "III",
-      "answer_key": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2024 r.",
-      "solution_short": "Egzamin maturalny z matematyki na poziomie podstawowym – termin główny 2024 r.",
+      "answer_key": "PF / PF",
+      "solution_short": "PF / PF",
       "grading_rubric": "Zadanie 15. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.1) oblicza wyrazy ciągu określonego\n1. Stosowanie obiektów matematycznych wzorem ogólnym.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nPF PF\nStrona 15 z 41\nEgzamin maturalny z matematyki na poziomie podstawowym – termin główny 2024 r.",
       "arkusz_pdf_page": 16,
       "task_asset": {

@@ -154,6 +154,32 @@ uncertain which file to use, ask — do not skip the write.
 
 Do NOT include `Co-Authored-By: Claude` or any AI attribution in commit messages.
 
+**Use Conventional Commits format for the subject line.** The git log is read by humans
+weeks later and (eventually) by changelog tooling — keep it parseable.
+
+- **Format:** `<type>(<scope>): <imperative subject ≤72 chars>`
+- **Allowed types:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`,
+  `build`, `ci`, `revert`
+- **Scope** is mandatory when the change is localized to one area; pick from: `scraper`,
+  `app`, `solve`, `browser`, `grading`, `ui`, `taxonomy`, `claude`, `ci`, `deps`, or any
+  obvious sub-area. Drop the scope only for cross-cutting changes (e.g. `docs: …`).
+- **Subject** in lowercase, imperative ("add", not "added"/"adds"), no trailing period.
+- **Body** (optional): wrap at 72 chars; explain *why*, not what (the diff shows what).
+- **Breaking changes:** add `!` after type/scope (`refactor(scraper)!: …`) and a
+  `BREAKING CHANGE:` paragraph in the body.
+
+Examples that match the existing log style:
+- `fix(scraper): extract zasady rubrics across page boundaries`
+- `feat(solve): instant local grading for 1-pt ABCD tasks`
+- `docs(claude): mandate markdown log for features, bugs, and edge cases`
+- `style(scraper): ruff format + isort on zasady.py`
+- `chore: add pre-commit hooks and multi-page rubric test`
+
+Anti-examples (do not write commits like these):
+- `update stuff`, `wip`, `fixes`, `more changes`, `Final commit` — vague, unparseable
+- `Add new feature for the grading flow` — capitalised, past-tense, no type/scope
+- `fix: bug` — no scope, no signal about what was fixed
+
 **The repo has pre-commit hooks** (`.pre-commit-config.yaml`) that mirror CI. They run
 automatically on `git commit` and block bad commits before they reach `main`. The hook chain:
 

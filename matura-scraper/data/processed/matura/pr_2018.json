@@ -236,8 +236,8 @@
         "4.2"
       ],
       "cke_area": "II",
-      "answer_key": "",
-      "solution_short": "",
+      "answer_key": "166",
+      "solution_short": "166",
       "grading_rubric": "Zadanie 5. (0−2)\n11. Rachunek różniczkowy. Zdający oblicza\ngranice funkcji (i granice jednostronne),\nII. Wykorzystanie korzystając z twierdzeń o działaniach na\ni interpretowanie granicach i z własności funkcji ciągłych (R11.1 ). 166\nreprezentacji. 4. Funkcje. Zdający odczytuje z wykresu\nwłasności funkcji (dziedzinę, zbiór wartości)\n(4.2).\nStrona 2 z 34\nOgólne zasady oceniania zadań otwartych\nUwaga: Akceptowane są wszystkie odpowiedzi merytorycznie poprawne i spełniające warunki\nzadania.",
       "arkusz_pdf_page": 4,
       "task_asset": {
@@ -267,7 +267,7 @@
       "id": "matura_pr_2018_06",
       "number": "6",
       "title": "Zadanie 6. (0–3) ( ) Styczna do paraboli o równaniu y = 3x2 −1 w punkcie P =...",
-      "task_type": "closed_abcd",
+      "task_type": "open",
       "max_points": 3,
       "cke_percent": 42.0,
       "difficulty_rating": 1556,
@@ -285,8 +285,8 @@
         "R11.3"
       ],
       "cke_area": "II",
-      "answer_key": "A",
-      "solution_short": "A",
+      "answer_key": "",
+      "solution_short": "",
       "grading_rubric": "Zadanie 6. (0−3)\nWymagania ogólne Wymagania szczegółowe\n11. Rachunek różniczkowy. Zdający korzysta\nII. Wykorzystanie\nz geometrycznej i fizycznej interpretacji pochodnej\ni interpretowanie reprezentacji.\n(R11.3 ).\nPrzykładowe rozwiązania\nI sposób\nRozważmy funkcję kwadratową f określoną wzorem f ( x )= 3x2 −1.\n( )\nWspółczynnik kierunkowy stycznej do wykresu tej funkcji w punkcie P = x , y\n0 0\nnachylonej do osi Ox pod kątem 30° jest równy tg30°= 3 i jest równocześnie wartością\n3\npochodnej funkcji f w punkcie x .\n0\nWyznaczamy pochodną funkcji f: f '\n(\nx\n)=\n2 3x.\nWspółrzędna x punktu styczności spełnia więc równanie\n0\n2 3x = 3 .\n0 3\nStąd\nx = 1 .\n0 6\nWartość funkcji f dla argumentu x = 1 jest równa\n0 6\n( )\nf ( x ) = 3 1 2 −1= 3−36 .\n0 6 36\nZatem punkt P ma współrzędne: x = 1 , y =\n3−36\n.\n0 6 0 36\nII sposób\nStyczna do paraboli nachylona do osi Ox pod kątem 30° ma współczynnik kierunkowy\nrówny tg30°= 3 , więc jej równanie jest postaci y= 3 x+b.\n3 3\nPunkt P to jedyny punkt wspólny paraboli i tej stycznej, więc układ równańy = 3x2 −1\ni y= 3 x+b ma dokładnie jedno rozwiązanie. Tak jest wtedy i tylko wtedy, gdy równanie\n3\n3x2 −1= 3 x+b, czyli 3x2 − 3 x−1−b=0 ma jedno rozwiązanie, którym jest\n3 3\n3\nx = 3 = 1 .\n0\n2 3 6\nStrona 3 z 34\nJest to pierwsza współrzędna punktu P. Druga współrzędna tego punktu jest więc równa\n( )\ny = 3 1\n2\n−1=\n3−36\n.\n0 6 36\nSchemat punktowania\nRozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do pełnego\nrozwiązania zadania ............................................................................................................ 1 p.\nZdający\n• zapisze, że współczynnik kierunkowy stycznej jest równy tg30°= 3 lub równanie\n3\nstycznej: y= 3 x+b\n3\nalbo\n• wyznaczy pochodną funkcji f: f ' ( x )= 2 3x.\nPokonanie zasadniczych trudności zadania ...................................................................... 2 p.\nZdający\n• zapisze równanie: 2 3x = 3\n0 3\nalbo\n• zapisze równanie: 3x2 − 3 x−1−b=0 i stwierdzi, że ma ono dokładnie jedno\n3\nrozwiązanie, np. zapisze Δ = 0.\nRozwiązanie pełne ............................................................................................................... 3 p.\nZdający wyznaczy współrzędne punktu P: x = 1 , y =\n3−36\n.\n0 6 0 36\nUwagi\n1. Jeżeli zdający błędnie wyznaczy pochodną funkcji, ale poprawnie wyznaczy współczynnik\nkierunkowy stycznej, to jeśli nawet konsekwentnie rozwiąże zadanie do końca, otrzymuje\n1 punkt.\n2. Jeżeli zdający przyjmie, że współczynnik kierunkowy stycznej jest równy tg30°, ale\nprzypisuje tej wielkości błędną wartość liczbową, np. zapisze a = 3 lub a = tgα= 1\n2\nitp., i konsekwentnie do popełnionego błędu rozwiąże zadanie do końca, bez żadnego\ninnego błędu, to otrzymuje 2 punkty.\n3. Jeżeli zdający błędnie zinterpretuje współczynnik kierunkowy stycznej do paraboli, np.\nzapisze a = 1 lub a =sinα itp., i konsekwentnie do popełnionego błędu rozwiąże zadanie\n2\ndo końca to otrzymuje 1 punkt.\n4. Jeżeli zdający błędnie przyjmie, że kąt nachylenia stycznej do osi Ox jest równy 150°,\ni konsekwentnie do popełnionego błędu rozwiąże zadanie do końca lub rozpatruje dwie\nstyczne o kątach nachylenia 30° i 150° do osi Ox, to otrzymuje 2 punkty.\n5. Jeżeli zdający realizuje strategię rozwiązania zadania i popełnia jedynie błędy rachunkowe,\nto może otrzymać 2 punkty, o ile popełnione błędy nie ułatwiają rozwiązania na żadnym\netapie.\nStrona 4 z 34",
       "arkusz_pdf_page": 4,
       "task_asset": {

@@ -64,6 +64,26 @@ _ANSWER_TABLE_MARKERS = (
     "Wymagania ogólne",
     "Wymagania szczegółowe",
 )
+# Positive signal that a multipoint task really is CLOSED (not a misclassified OPEN
+# where a stray capital letter from the body, e.g. "punkt A" or "trójkąt ABCD",
+# leaked into the answer). CKE wording: "dwie poprawne odpowiedzi",
+# "poprawne uzupełnienie N zdań", "wybranie N poprawnych odpowiedzi".
+_CLOSED_POSITIVE_RE = re.compile(
+    r"dwie\s+poprawne\s+odpowiedzi"
+    r"|poprawne\s+uzupe[łl]nienie"
+    r"|wybranie\s+\w+\s+poprawn",
+    re.IGNORECASE,
+)
+# Lines that must never be stored as answer_key. PDF page footers, CKE
+# points-distribution filler rows, and layout headers pollute the
+# solution_summary fallback path otherwise.
+_REJECT_ANSWER_RE = re.compile(
+    r"^Egzamin\s+maturalny"
+    r"|^Strona\s+\d+\s+z\s+\d+"
+    r"|pełne\s+\.{5,}"
+    r"|^z\s+matematyki\s+",
+    re.IGNORECASE,
+)
 
 
 def _classify_answer(text: str) -> TaskType:
@@ -196,6 +216,14 @@ def _extract_version_answer_rows(block: str) -> list[str] | None:
             started = True
             rows.append(_normalize_answer_fragment(cleaned))
             continue
+        # New-format PP "Oceń prawdziwość" tasks (2023+) use 2-4 char P/F
+        # sequences per version, e.g. "PF FP" for Wersja A / Wersja B.
+        if len(tokens) == 2 and all(
+            set(token) <= {"P", "F"} and 1 <= len(token) <= 4 for token in tokens
+        ):
+            started = True
+            rows.append(" / ".join(tokens))
+            continue
         if started:
             break
     return rows or None
@@ -237,6 +265,8 @@ def _extract_solution_summary(block: str) -> str | None:
             continue
         if upper.startswith("ZASADY OCENIANIA") or upper.startswith("POPRAWNA"):
             continue
+        if _REJECT_ANSWER_RE.search(cleaned):
+            continue
         if not any(char.islower() for char in cleaned) and not any(
             symbol in cleaned for symbol in ("=", "+", "-", "*", ":", "/")
         ):
@@ -253,14 +283,35 @@ def _extract_first_meaningful_line(block: str) -> str | None:
     return None
 
 
+def _should_force_open(block: str, task_type: TaskType, is_multipoint: bool) -> bool:
+    """Downgrade a closed classification to OPEN when the rubric has no explicit
+    closed-positive marker. Protects against stray capital letters in the rubric
+    body (e.g. 'punkt A', 'wierzchołki trójkąta ABCD', 'PF' from "prawda/fałsz")
+    being mistaken for the official answer on multi-point problems."""
+    if not is_multipoint:
+        return False
+    if task_type not in {TaskType.CLOSED_ABCD, TaskType.CLOSED_TF}:
+        return False
+    return _CLOSED_POSITIVE_RE.search(block) is None
+
+
 def _extract_answer(block: str) -> tuple[str, TaskType | None]:
+    max_points = _extract_max_points(block)
+    is_multipoint = max_points is not None and max_points > 1
+
     version_rows = _extract_version_answer_rows(block)
     if version_rows is not None:
         answer = "; ".join(version_rows)
-        return answer, _classify_answer(version_rows[0])
+        task_type = _classify_answer(version_rows[0])
+        if _should_force_open(block, task_type, is_multipoint):
+            return "", TaskType.OPEN
+        return answer, task_type
     table_answer = _extract_table_answer(block)
     if table_answer is not None:
-        return table_answer, _classify_answer(table_answer)
+        task_type = _classify_answer(table_answer)
+        if _should_force_open(block, task_type, is_multipoint):
+            return "", TaskType.OPEN
+        return table_answer, task_type
     solution_summary = _extract_solution_summary(block)
     if solution_summary is not None:
         return solution_summary, TaskType.OPEN

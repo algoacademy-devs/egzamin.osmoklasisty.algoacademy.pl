@@ -307,3 +307,65 @@ Legacy format conversion: `"10.R.3"` → `"R10.3"` (done in sprawozdanie extract
 
 All mapped `(mega_tag, sub_tag)` pairs across all CKE codes for a task are collected into
 `tag_refs`, deduplicated (first occurrence wins), with the primary pair guaranteed first.
+
+---
+
+## Change Log — Manual Overrides and Extraction Gaps
+
+Dated entries in the format required by `CLAUDE.md` §"Documentation discipline". Each entry
+records a case where the automated extractor fails and a manual intervention was applied.
+
+### 2026-04-20 — Hardcoded answer_key for PR "wpisz cyfrę" tasks (4 tasks)
+
+**What happened / what we're solving:** Four PR tasks are short-form problems where the
+student computes a value and writes 2-3 digits as the answer (e.g., "cyfra jedności i dwie
+pierwsze cyfry po przecinku"). The correct digits are published in the global "Kartoteka
+odpowiedzi" table in the zasady PDF — the same table layout used for ABCD answers in 1-pkt
+closed tasks — but the `ZasadyExtractor` only reads per-task "Odpowiedź" sections, not that
+global table. Result: `answer_key` empty, `grading_rubric` skeletal (header + wymagania only,
+no drabinka punktowa), so the LLM grading path had no ground truth.
+
+Affected tasks:
+- `matura_pr_2015_06` — granica ciągu; expected answer `"143"`
+- `matura_pr_2016_06` — prawdopodobieństwo warunkowe; expected answer `"753"`
+- `matura_pr_2017_05` — reszta z dzielenia wielomianu; expected answer `"125"`
+- `matura_pr_2018_05` — granica funkcji homograficznej; expected answer `"166"`
+
+**Why it matters:** With empty `answer_key`, the LLM receives no correct-answer reference in
+the grading prompt and relies entirely on an incomplete rubric (no point ladder for these
+task types). The model effectively guesses. Across 541 tasks this is 0.7% of the corpus,
+but 100% of the affected tasks are currently ungradable reliably.
+
+**Solution applied:** Added a module-level `_ANSWER_KEY_OVERRIDES` dict in
+`matura-scraper/src/matura_scraper/pipeline.py`. The dict maps
+`(level, year, task_number) -> answer_key`. The values were **read manually** from the
+official CKE zasady PDFs on 2026-04-20 and verified against the task statements. The
+override is applied only when the standard extraction returns an empty `answer_key`, so it
+cannot mask or replace correctly-extracted answers. A warning is logged each time the
+override fires.
+
+**Why this solution (and not another):**
+- *Alternative A: regex-extract the global Kartoteka table.* Rejected — the table layout
+  varies across years (columns, spacing, rotation), and a pattern wide enough to catch all
+  four tasks would risk false positives across the other 537 tasks. 1-2h of work + ongoing
+  fragility for a handful of cases.
+- *Alternative B: add a new `task_type=closed_digit` + UI digit picker.* Rejected —
+  schema change that touches app, scraper, types.ts, and normalization logic. Out of
+  proportion for 4 tasks. LLM grading path already handles short numeric answers correctly
+  when `answer_key` is populated.
+- *Alternative C (chosen): hardcoded override dict scoped to 4 known task_ids.* Zero risk
+  of affecting other tasks, 5-minute read from the PDFs, trivial to audit and extend if
+  more cases surface later.
+
+**Remaining risk / open questions:**
+- If a future PDF regeneration by CKE changes the task numbering for 2015-2018 PR papers,
+  the overrides would silently apply to different tasks. Mitigation: the warning message
+  lists the task number each time an override fires — spot-check after any re-download.
+- The `grading_rubric` for these four tasks remains skeletal (still no drabinka). The LLM
+  now has the answer but will need to infer from task statement + answer that the grading
+  is binary (match = full points, mismatch = 0). If mis-grading persists, consider adding
+  a `task.grading_note` field with a manual rubric ("binary grading: exact digit match =
+  max_points, else 0").
+- If CKE publishes similar "wpisz cyfrę" tasks in future years, they will also need manual
+  override entries. Watch for `answer_key=""` + `max_points in (1, 2)` + `task_type=open`
+  + short rubric as the signature.
