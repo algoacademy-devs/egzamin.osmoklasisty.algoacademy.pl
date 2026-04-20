@@ -178,7 +178,7 @@ Scaffolding lives in `matura-app/evals/grading/`. Purpose: measure whether pipel
 ```
 evals/grading/
 ├── golden.json        # ground-truth entries (task_id + fixture + expected_points + optional fields)
-├── fixtures/          # photos (gitignored — may contain third-party submissions)
+├── fixtures/          # photos (committed — reproducible across machines)
 ├── runs/              # saved runs (JSON), committed for historical comparison
 ├── types.ts           # GoldenEntry / Run / RunEntry / metrics types
 ├── model-pricing.ts   # static token→USD table per model
