@@ -162,7 +162,17 @@ function scorePercent(result: NormalizedGradeResult): number | null {
   return Math.round((result.pointsAwarded / result.maxPoints) * 100);
 }
 
+const INSTANT_GRADE_LETTERS = ["A", "B", "C", "D"] as const;
+type AnswerLetter = (typeof INSTANT_GRADE_LETTERS)[number];
+
 export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskListItem[] }) {
+  // Instant local grading for single-point ABCD tasks — no API call needed
+  const isInstantGrade = task.task_type === "closed_abcd" && task.max_points === 1;
+  // PP exams have multiple versions (Wersja I / Wersja II / Wersja III) in the same answer_key
+  const answerVersions = task.answer_key.split(" / ").map((s) => s.trim().toUpperCase());
+  const isMultiVersion = answerVersions.length > 1;
+  const ROMAN = ["I", "II", "III", "IV"] as const;
+
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -173,6 +183,9 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiEnabled, setConfettiEnabled] = useState(true);
   const [formOpen, setFormOpen] = useState(true);
+  const [selectedAnswer, setSelectedAnswer] = useState<AnswerLetter | null>(null);
+  // null = not yet chosen; for single-version tasks defaults to 0 immediately
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(isMultiVersion ? null : 0);
   const resultRef = useRef<HTMLDivElement>(null);
 
   // All attempts across all tasks — used for Elo-based next-task selection
@@ -209,7 +222,14 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
   }, [result]);
 
   const latestAttempt = attempts[0] ?? null;
-  const currentResult = result ?? (latestAttempt ? normalizeGradeResult(latestAttempt.result) : null);
+  // For instant-grade: suppress latestAttempt fallback while picker is reset for retry
+  const suppressAttemptFallback =
+    isInstantGrade &&
+    result === null &&
+    selectedAnswer === null &&
+    (isMultiVersion ? selectedVersion === null : true) &&
+    attempts.length > 0;
+  const currentResult = result ?? (!suppressAttemptFallback && latestAttempt ? normalizeGradeResult(latestAttempt.result) : null);
 
   // Smart next task: exclude current task, use Elo ratings over all attempts
   const nextTask = (() => {
@@ -224,6 +244,58 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
       }));
     return selectNextTask(selectableTasks, eloRatings, allAttempts);
   })();
+
+  function handleAnswerSelect(letter: AnswerLetter) {
+    if (selectedAnswer !== null || selectedVersion === null) return;
+
+    const effectiveKey = answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
+    const correct = letter === effectiveKey;
+    setSelectedAnswer(letter);
+
+    const normalized: NormalizedGradeResult = {
+      pointsAwarded: correct ? 1 : 0,
+      maxPoints: 1,
+      needHumanReview: false,
+      summary: correct
+        ? `Prawidłowa odpowiedź: ${effectiveKey}.`
+        : `Błąd — prawidłowa odpowiedź to ${effectiveKey}.`,
+      mistakesFound: [],
+      strengths: [],
+      criteria: [],
+      raw: {
+        points_awarded: correct ? 1 : 0,
+        max_points: 1,
+        selected_answer: letter,
+        correct_answer: task.answer_key,
+      },
+    };
+
+    setResult(normalized);
+
+    if (confettiEnabled && correct) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 5000);
+    }
+
+    const attempt: StoredAttempt = {
+      id:
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${task.id}-${Date.now()}`,
+      taskId: task.id,
+      taskNumber: task.number,
+      taskTitle: task.title,
+      sourceYear: task.source_year,
+      sourceLevel: task.source_level,
+      fileName: "",
+      fileSize: 0,
+      createdAt: new Date().toISOString(),
+      result: normalized,
+    };
+
+    const nextAttempts = saveAttempt(attempt);
+    setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -364,8 +436,90 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
           </a>
         </section>
 
-        {/* ── Upload form (collapsed after grading) ── */}
-        {formOpen ? (
+        {/* ── Answer input — ABCD picker for 1-pt closed tasks, photo upload otherwise ── */}
+        {isInstantGrade ? (
+          <section className="bg-surface border border-border rounded-sm p-4">
+            {/* Version picker — only for PP exams with multiple exam versions */}
+            {isMultiVersion && selectedVersion === null ? (
+              <>
+                <h2 className="text-sm font-semibold text-ink">Która wersja arkusza?</h2>
+                <div className="mt-3 flex gap-2">
+                  {answerVersions.map((_, idx) => (
+                    <button
+                      className="flex-1 min-h-[48px] rounded-sm border border-border bg-chip text-sm font-semibold text-ink"
+                      key={idx}
+                      onClick={() => setSelectedVersion(idx)}
+                      type="button"
+                    >
+                      {ROMAN[idx]}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-ink">Wybierz odpowiedź</h2>
+                  {isMultiVersion && selectedVersion !== null ? (
+                    <span className="text-xs text-ink-subtle">
+                      Wersja {ROMAN[selectedVersion]}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mt-3 grid grid-cols-4 gap-2">
+                  {INSTANT_GRADE_LETTERS.map((letter) => {
+                    const isSelected = selectedAnswer === letter;
+                    const effectiveKey = selectedVersion !== null
+                      ? (answerVersions[selectedVersion] ?? "")
+                      : "";
+                    const isCorrectLetter = effectiveKey === letter;
+                    const isAnswered = selectedAnswer !== null;
+
+                    let cls =
+                      "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
+                    if (!isAnswered) {
+                      cls += "border border-border bg-chip text-ink";
+                    } else if (isSelected && isCorrectLetter) {
+                      cls += "border border-success/40 bg-success/10 text-success";
+                    } else if (isSelected && !isCorrectLetter) {
+                      cls += "border border-danger/40 bg-danger/10 text-danger line-through";
+                    } else if (!isSelected && isCorrectLetter) {
+                      cls += "border border-success/40 bg-success/10 text-success";
+                    } else {
+                      cls += "border border-border bg-chip text-ink-subtle opacity-40";
+                    }
+
+                    return (
+                      <button
+                        className={cls}
+                        disabled={isAnswered}
+                        key={letter}
+                        onClick={() => handleAnswerSelect(letter)}
+                        type="button"
+                      >
+                        {letter}
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedAnswer !== null ? (
+                  <button
+                    className="mt-3 w-full text-xs text-ink-subtle hover:text-ink-muted"
+                    style={{ transition: "color var(--motion-fast) ease-out" }}
+                    onClick={() => {
+                      setSelectedAnswer(null);
+                      setSelectedVersion(isMultiVersion ? null : 0);
+                      setResult(null);
+                    }}
+                    type="button"
+                  >
+                    Spróbuj ponownie
+                  </button>
+                ) : null}
+              </>
+            )}
+          </section>
+        ) : formOpen ? (
           <section className="bg-surface border border-border rounded-sm p-4">
             <form onSubmit={handleSubmit}>
               <h2 className="text-sm font-semibold text-ink">Prześlij rozwiązanie</h2>
