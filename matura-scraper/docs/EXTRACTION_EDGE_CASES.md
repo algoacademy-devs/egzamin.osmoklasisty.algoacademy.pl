@@ -124,6 +124,50 @@ The first strategy that produces a non-empty result wins.
 | Single letter A-D with length ≤ 3 | `CLOSED_ABCD` |
 | Everything else | `OPEN` |
 
+### ⚠️ Known issue: ABCD over-classification for multipoint OPEN tasks (38 tasks)
+
+**What happens:** Classifier accepts any extracted `^[ABCD]+$` string as ABCD without
+checking whether the rubric describes an open-ended task. For PR 2018-2025 open
+problems the extractor often catches a spurious capital letter from:
+- "punkt A = (-20, 12)" / "wierzchołek B"
+- "czworokąt ABCD" / "odcinek AB"
+- solution variant labels like "CA", "BD"
+
+**Scale:** 38 out of 40 `closed_abcd` tasks with `max_points>1` are actually OPEN
+multi-step problems misclassified. The `grading_rubric` on these tasks is CORRECT
+(full CKE rubric with 1-7pkt ladder), but `task_type` and `answer_key` are wrong.
+
+Affected tasks listed in full: `matura-scraper/docs/DATA_AUDIT_2026-04-20.md` §2.2.
+
+**Correct fix** (not yet applied):
+1. Gate ABCD classification on `max_points==1` OR explicit positive marker
+   (`poprawn[ae]\s+odpowied[zź]`, `dwie\s+poprawne\s+odpowiedzi`, `poprawne\s+uzupe[łl]nienie\s+\w+\s+zda[nń]`).
+2. Negative guard: if rubric contains `Zdający\s+otrzymuje\s*.{0,60}\d+\s*p(kt|\.)`,
+   `Rozwiązanie\s+pełne`, `Pokonanie\s+zasadniczych\s+trudności`, or
+   `\d+\s*pkt\s*[-–]\s*(zastosowanie|uzasadnienie|obliczenie|rozwiązanie|wyznaczenie|przeprowadzenie)`,
+   force `task_type=OPEN` regardless of answer shape.
+3. Analogous gate for `closed_tf` with `max_points>1` (1 task affected: `pr_2020 #7`).
+
+### ⚠️ Known issue: new-format P/F sequence answers not classified as TF (10 tasks)
+
+**What happens:** PP 2023-2025 introduced "Oceń prawdziwość stwierdzeń" and
+"Wybierz dwie odpowiedzi" formats with answer strings like `"FP FP"` (space-separated
+per Wersja) or `"CE AD"`. The existing classifier requires `^[PF]+$` strict match
+which fails with embedded spaces, so these fall through to OPEN. The fallback
+`_extract_solution_summary` then picks up the first line after "Rozwiązanie" — often
+the PDF page footer `"Egzamin maturalny z matematyki..."` — and stores that as
+`answer_key`.
+
+**Affected tasks:** PP 2023 #11, #23, #29, #31.1 · PP 2024 #8, #15, #16, #18 ·
+PP 2025 #14.2, #21.
+
+**Correct fix:**
+1. Pattern for version-split P/F answers: `^([PFpf]{1,4})\s+([PFpf]{1,4})$` →
+   classify as `CLOSED_TF`, store `answer_key_versions=["FP", "FP"]`.
+2. Reject PDF-footer strings as answer_key: anything starting with
+   `"Egzamin maturalny"`, `"Strona \d+ z \d+"`, `"Wymaganie ogólne"`,
+   `"Zasady oceniania"`, `"pełne\s+\.{10,}"`.
+
 ### Appendix marker stops processing
 
 When the line `"Ocena prac osób ze stwierdzoną dyskalkulią"` is encountered, the extractor
@@ -170,12 +214,24 @@ p.35 lost all content past the first `Strona X z Y` footer. Any page containing
 (`Egzamin maturalny z matematyki – termin główny YYYY r.`) and footers (`Strona X z Y`) now
 appear inline inside rubric bodies — LLM grading tolerates this noise.
 
-### Known residual short rubrics (not bugs)
+### Known residual short rubrics (not bugs, but LLM-grading-blocking)
 
-Old PR "wpisz cyfrę" short-answer tasks (years 2015–2018, e.g. `matura_pr_2015_06`,
-`matura_pr_2016_06`, `matura_pr_2017_05`, `matura_pr_2018_05`) have no per-task scoring
-scheme in the source PDF — CKE uses a single general rule ("poprawny wynik = 2 pkt") in a
-separate document section. Rubrics for these tasks are ~150–500 chars by design.
+Old PR "wpisz cyfrę" short-answer tasks (years 2015–2018). Exactly 4 tasks, **full list**
+(not an incomplete example list):
+
+- `matura_pr_2015_06` (424 chars)
+- `matura_pr_2016_06` (196 chars — shortest)
+- `matura_pr_2017_05` (201 chars)
+- `matura_pr_2018_05` (491 chars)
+
+CKE uses a single general rule ("poprawny wynik = 2 pkt") in a separate document section,
+not a per-task rubric. All 4 are `task_type=open` `max_points=2`, so they route to the LLM
+grading path — but the LLM has no ladder to grade against.
+
+**Fix** (not yet applied): scraper should set `grading_quality="incomplete"` for these
+tasks (new field). The app should then 501 on `/api/grade` for them and show a banner
+instead of attempting LLM grading. See
+`matura-scraper/docs/DATA_AUDIT_2026-04-20.md` §6 for full plan.
 
 ---
 

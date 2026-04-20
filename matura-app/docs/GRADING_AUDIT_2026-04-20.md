@@ -55,10 +55,21 @@ Plik: `matura-scraper/src/matura_scraper/extractors/zasady.py`
 | Rubryk z markerem `sposób`/`Sposób` | 151 |
 | Zadań z multi-wersją PP (`Wersja A` + `Wersja B`) | 107 |
 
-### 1.3 Realna luka w danych
-`matura-scraper/data/processed/matura/pr_2016.json` zad. 6 (2 pkt, open):
-`grading_rubric` ma 196 znaków, zawiera tylko nagłówek + wymagania CKE, brak drabinki
-punktowej, `answer_key` pusty. Jedyne zadanie LLM-owe z niekompletną rubryką.
+### 1.3 Realne luki w danych
+
+**Update 2026-04-20 (patrz [DATA_AUDIT_2026-04-20.md](../../matura-scraper/docs/DATA_AUDIT_2026-04-20.md)
+§6):** pierwotnie wskazano tylko 1 zadanie; faktycznie dotyczy to **całej rodziny
+4 zadań** (PR "wpisz cyfrę" 2015-2018):
+
+- `matura_pr_2015_06` (2 pkt, open, rubric 424 chars — tylko CKE header + stem)
+- `matura_pr_2016_06` (2 pkt, open, rubric 196 chars — najkrótszy, sam header)
+- `matura_pr_2017_05` (2 pkt, open, rubric 201 chars — sam header)
+- `matura_pr_2018_05` (2 pkt, open, rubric 491 chars — header + ogólny preambuł)
+
+CKE dla tych zadań publikuje jedną globalną regułę ("poprawny wynik = 2 pkt") w
+osobnej sekcji PDF, której ekstraktor nie zszywa z per-task rubryką. Wszystkie 4
+trafiają do LLM grading path mimo braku drabinki punktowej. **Wymagają flagi
+`grading_quality: "incomplete"` i 501 w `/api/grade`.**
 
 ### 1.4 Dowód dla multi-path
 `pr_2024.json` zad. 7 (4 pkt, open) — cztery osobne drabinki w jednym stringu:
