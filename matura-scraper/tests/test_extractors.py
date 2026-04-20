@@ -476,6 +476,67 @@ def test_extract_zasady_preserves_grading_rubric_text(
     assert "1 pkt - poprawny tok" in answers["7"].grading_rubric
 
 
+def test_extract_zasady_stitches_rubric_across_page_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multi-page rubric assembly: a task starting on one page and continuing
+    on the next must be captured as a single block. Earlier per-page
+    extraction truncated such tasks at the first page footer, dropping the
+    scoring scheme entirely."""
+    from matura_scraper.extractors import zasady as zasady_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 15. (0-7)\n"
+                    "Wymagania ogólne Wymagania szczegółowe\n"
+                    "III. Modelowanie matematyczne. 11. Rachunek różniczkowy.\n"
+                    "Zasady oceniania I sposobu rozwiązania\n"
+                    "Rozwiązanie zadania składa się z trzech etapów.\n"
+                    "Pierwszy etap składa się z trzech części:\n"
+                    "  przyjęcia jednego z wymiarów ekranu za zmienną x\n"
+                    "Strona 33 z 40\n"
+                ),
+            ),
+            FakePage(
+                text=(
+                    "Egzamin maturalny z matematyki - termin glowny 2020 r.\n"
+                    "  wyznaczenia pochodnej P'(x) = 6 - 60000/x²\n"
+                    "  obliczenia miejsca zerowego pochodnej f: x = 100\n"
+                    "Za poprawne wykonanie każdej z tych części zdający otrzymuje 1 punkt.\n"
+                    "Pokonanie zasadniczych trudności zadania ........................ 5 p.\n"
+                    "Rozwiązanie pełne ............................................... 7 p.\n"
+                    "Strona 34 z 40\n"
+                    "Zadanie 16. (0-3)\n"
+                    "Wymagania ogólne\n"
+                    "Rozwiązanie\n"
+                    "x = 5\n"
+                ),
+            ),
+        ]
+    )
+    monkeypatch.setattr(zasady_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    answers = zasady_module.ZasadyExtractor().extract(Path("zasady_pr_2020.pdf"))
+
+    assert list(answers) == ["15", "16"]
+    rubric_15 = answers["15"].grading_rubric
+    # Page 1 content
+    assert "Zadanie 15. (0-7)" in rubric_15
+    assert "Pierwszy etap" in rubric_15
+    # Page 2 content — must be stitched in, not lost at the page footer
+    assert "wyznaczenia pochodnej" in rubric_15
+    assert "Za poprawne wykonanie każdej z tych części zdający otrzymuje 1 punkt." in rubric_15
+    assert "Rozwiązanie pełne" in rubric_15
+    assert "7 p." in rubric_15
+    # Block must end before next task header — no leak into Zadanie 16
+    assert "Zadanie 16." not in rubric_15
+    # pdf_page should reflect where the header was found
+    assert answers["15"].pdf_page == 1
+    assert answers["16"].pdf_page == 2
+
+
 def test_extract_arkusz_returns_structured_rows(monkeypatch: pytest.MonkeyPatch) -> None:
     from matura_scraper.extractors import arkusz as arkusz_module
 

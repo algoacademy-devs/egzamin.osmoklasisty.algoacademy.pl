@@ -13,10 +13,14 @@ without asking. Each step is idempotent — safe to re-run.
 # 1) App deps (ALWAYS needed)
 cd matura-app && npm install && cd ..
 
-# 2) Sync task JSON from scraper → app (required before dev/build if scraper data changed)
+# 2) Pre-commit hooks (ALWAYS needed — blocks broken commits locally; matches CI)
+cd matura-scraper && uv sync --extra dev && cd ..
+matura-scraper/.venv/bin/pre-commit install
+
+# 3) Sync task JSON from scraper → app
 cd matura-app && npm run sync-data && cd ..
 
-# 3) Start dev server on http://localhost:3000
+# 4) Start dev server on http://localhost:3000
 cd matura-app && npm run dev
 ```
 
@@ -93,9 +97,80 @@ The `docs/` directory is NOT optional documentation. It is the working contract:
 - **[docs/CONSTANTS.md](docs/CONSTANTS.md)** — all hardcoded values across both codebases
 - **[docs/adr/](docs/adr/)** — architectural decision records
 
+## Documentation discipline (CRITICAL — do not skip)
+
+**Every edge case, business consideration, bug fix, and new feature MUST be recorded in a
+markdown file in this repo before the work is considered done.** Conversations are ephemeral;
+only what lands in a committed `.md` survives for the next session. If it isn't written down,
+it will be forgotten and re-litigated — wasting hours and shipping inconsistent decisions.
+
+**This applies every single time**, even when the detail feels small. Small edge cases compound
+into silent bugs. A one-line note now saves a multi-hour re-investigation later.
+
+**When to write:**
+- Any new feature (before merging): document the flow, the intent, and the rejected alternatives.
+- Any bug fix: document what went wrong, the root cause, the fix, and why that fix (not another).
+- Any edge case discovered in data, UX, grading rubrics, or user behavior: document the case,
+  how the system handles it, and any remaining risk.
+- Any business-side consideration that affects code (pricing, exam rules, CKE quirks, teacher
+  workflows, compliance): document the constraint and which code paths depend on it.
+
+**Where to write** (pick the closest-matching existing file; create a new one only if no
+existing file fits):
+
+| Topic | File |
+|-------|------|
+| Scraper pipeline edge cases (PDF quirks, extraction failures, data anomalies) | `matura-scraper/docs/EXTRACTION_EDGE_CASES.md` |
+| Locked scope / schema / taxonomy decisions for the scraper | `matura-scraper/docs/DECISIONS.md` |
+| Cross-cutting architectural decisions (tech choices, deploy, auth, DB) | new file in `docs/adr/NNNN-short-title.md` |
+| App feature flows (grading, upload, history) | `matura-app/docs/<FEATURE>_FLOW.md` or a new `matura-app/docs/<FEATURE>.md` |
+| Business / product / exam-rule context | `docs/business-context.md` or `docs/product-vision.md` |
+| Hardcoded values, magic numbers, thresholds | `docs/CONSTANTS.md` |
+
+**Required entry format** (every entry, no exceptions):
+
+```markdown
+### <date YYYY-MM-DD> — <short title>
+
+**What happened / what we're solving:** <one paragraph — the situation, the trigger, the
+symptom>
+
+**Why it matters:** <business or technical stakes — why this can't be ignored>
+
+**Solution applied:** <what we actually did, with links to code/commits if relevant>
+
+**Why this solution (and not another):** <alternatives considered and rejected, with reasons —
+this is the most important part, it prevents the next agent from undoing the decision>
+
+**Remaining risk / open questions:** <anything still unresolved, or a condition under which
+this decision should be revisited>
+```
+
+**Rule for agents:** before closing out a feature or bug-fix task, write the entry and stage it
+in the same commit (or an immediately-following commit) as the code change. If you are
+uncertain which file to use, ask — do not skip the write.
+
 ## Commits
 
 Do NOT include `Co-Authored-By: Claude` or any AI attribution in commit messages.
+
+**The repo has pre-commit hooks** (`.pre-commit-config.yaml`) that mirror CI. They run
+automatically on `git commit` and block bad commits before they reach `main`. The hook chain:
+
+- **scraper:** `ruff check --fix` + `ruff format` + `mypy` + `pytest` (only if Python files changed)
+- **app:** `eslint` + `tsc --noEmit` + `vitest` (only if app files changed)
+
+**Hard rules:**
+
+1. **Never bypass the pre-commit hook.** Forbidden flags: `--no-verify`, `-n`, `SKIP=...`.
+   If a hook fails, fix the underlying problem; do not commit broken code "to fix later".
+2. **If pre-commit auto-fixes files** (ruff `--fix` modifies imports, formatting, etc.), stage
+   the fixes (`git add -u`) and re-commit in the same logical commit.
+3. **If pre-commit isn't installed yet** (fresh checkout), run the setup protocol above first.
+   Do not commit without it; CI will catch failures and waste a round-trip.
+4. **CI also runs `npm run build`** — pre-commit skips this for speed. If you change Next.js
+   config, server components, or anything build-sensitive, run `npm run build` manually before
+   pushing to avoid CI failures the local hook can't catch.
 
 ## Quick commands
 

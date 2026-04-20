@@ -1,0 +1,51 @@
+default_install_hook_types: [pre-commit]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.9
+    hooks:
+      - id: ruff
+        name: ruff check (matura-scraper)
+        args: [--fix, --no-cache, --config, matura-scraper/ruff.toml]
+        files: ^matura-scraper/(src|tests)/.*\.py$
+      - id: ruff-format
+        name: ruff format (matura-scraper)
+        args: [--no-cache, --config, matura-scraper/ruff.toml]
+        files: ^matura-scraper/(src|tests)/.*\.py$
+
+  - repo: local
+    hooks:
+      - id: mypy-scraper
+        name: mypy (matura-scraper)
+        language: system
+        entry: bash -c 'cd matura-scraper && uv run --no-sync python -m mypy --no-incremental src/'
+        files: ^matura-scraper/src/.*\.py$
+        pass_filenames: false
+
+      - id: eslint-app
+        name: eslint (matura-app)
+        language: system
+        entry: bash -c 'cd matura-app && set -- "$@"; args=(); for f in "$@"; do args+=("${f#matura-app/}"); done; npx --no-install eslint --max-warnings 0 "${args[@]}"' --
+        files: ^matura-app/src/.*\.(ts|tsx|js|jsx|mjs|cjs)$
+
+      - id: tsc-app
+        name: tsc --noEmit (matura-app)
+        language: system
+        entry: bash -c 'cd matura-app && npx --no-install tsc --noEmit'
+        files: ^matura-app/(src|scripts)/.*\.(ts|tsx)$
+        pass_filenames: false
+
+      - id: pytest-scraper
+        name: pytest (matura-scraper)
+        language: system
+        entry: bash -c 'cd matura-scraper && uv run --no-sync pytest -q'
+        files: ^matura-scraper/(src|tests)/.*\.py$
+        pass_filenames: false
+
+      - id: vitest-app
+        name: vitest (matura-app)
+        language: system
+        entry: bash -c 'cd matura-app && npm test --silent'
+        files: ^matura-app/(src|scripts|vitest.config\.ts).*$
+        pass_filenames: false
