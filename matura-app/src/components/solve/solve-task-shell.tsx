@@ -15,6 +15,7 @@ import {
 } from "@/lib/attempts";
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
+import { validateSubmissionFile } from "@/lib/file-validation";
 
 const CONFETTI_STORAGE_KEY = "matura:confetti-enabled";
 
@@ -306,6 +307,12 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
       return;
     }
 
+    const validationError = validateSubmissionFile(photo);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -564,7 +571,17 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
                   onChange={(event) => {
                     setError(null);
                     setResult(null);
-                    setPhoto(event.target.files?.[0] ?? null);
+                    const file = event.target.files?.[0] ?? null;
+                    if (file) {
+                      const validationError = validateSubmissionFile(file);
+                      if (validationError) {
+                        setError(validationError);
+                        setPhoto(null);
+                        event.target.value = "";
+                        return;
+                      }
+                    }
+                    setPhoto(file);
                   }}
                   type="file"
                 />

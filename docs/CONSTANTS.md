@@ -87,14 +87,17 @@ where `expectedScore = 1 / (1 + 10^((taskDifficulty - studentRating) / 400))`
 | `SUGGESTION_COUNT` | `4` | Number of diverse task suggestions |
 | `ELO_START_RATING` | `1500` | Fallback rating for unrated sub_tags |
 
-### Grading (`grading.ts`)
+### Grading (`grading.ts`, `file-validation.ts`)
 
 | Constant | Value | Purpose |
 |----------|-------|---------|
-| `MAX_PHOTO_BYTES` | `15 * 1024 * 1024` (15 MB) | Max upload size |
+| `MAX_PHOTO_BYTES` | `15 * 1024 * 1024` (15 MB) | Max upload size (client + server validation, defined in `file-validation.ts`) |
 | `GEMINI_DEFAULT_MODEL` | `gemini-2.5-flash` | Preferred grading provider |
 | `OPENAI_DEFAULT_MODEL` | `gpt-5.4` | Fallback grading provider |
 | `OPENAI_DEFAULT_TIMEOUT_MS` | `120_000` (120s) | Default for both providers (overridable via env) |
+| Gemini thinking budget default | `-1` (dynamic) | Override via `GEMINI_THINKING_BUDGET` env (0 = off, positive int = fixed budget) |
+| Gemini temperature | `0` | Hardcoded — determinism for grading |
+| OpenAI temperature | `0` | Hardcoded — determinism for grading |
 | Confidence default | `0.5` | Used when model omits `confidence` |
 | Human-review threshold | `< 0.5` | Auto-flips `need_human_review` to true below this |
 

@@ -29,8 +29,9 @@ matura/                          ← git root
 
 ## Detailed docs (in matura-app/docs/)
 
-- **[docs/GRADING_FLOW.md](docs/GRADING_FLOW.md)** — AI grading architecture: two-step Gemini
-  flow, OpenAI fallback, prompt construction, response normalization, edge cases
+- **[docs/GRADING_FLOW.md](docs/GRADING_FLOW.md)** — AI grading architecture: single-step
+  multimodal call (Gemini preferred, OpenAI fallback), thinking mode, token usage, prompt
+  construction, response normalization, edge cases
 - **[docs/ALGORITHMS.md](docs/ALGORITHMS.md)** — Elo rating system, adaptive task selection,
   progress tracking, state management, localStorage schema
 - **[docs/superpowers/specs/2026-04-16-pass-d-visual-system-design.md](docs/superpowers/specs/2026-04-16-pass-d-visual-system-design.md)**

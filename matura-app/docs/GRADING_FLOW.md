@@ -8,93 +8,142 @@ CKE rubric as context, and returns structured feedback with points. This is the 
 ## Provider Selection
 
 **Gemini is preferred.** The API route checks for `GEMINI_API_KEY` first; OpenAI is only used
-if Gemini is unavailable. Both providers are configured in environment variables.
+if Gemini is unavailable.
 
 | Provider | Env var | Default model | Timeout |
 |----------|---------|---------------|---------|
 | Gemini | `GEMINI_API_KEY` | `gemini-2.5-flash` | 120s (override `GEMINI_TIMEOUT_MS`) |
 | OpenAI | `OPENAI_API_KEY` | `gpt-5.4` | 120s (override `OPENAI_TIMEOUT_MS`) |
 
-## Two-Step Gemini Flow
+Both providers now use a **single multimodal call** — image + rubric + instructions in one
+request, structured JSON back. The old two-step Gemini OCR-then-grade flow was removed.
 
-Gemini uses a **two-step process** because its structured output doesn't work well directly on
-images:
-
-### Step 1: Extract (OCR + transcription)
+## Single-Step Grading Call
 
 ```
-Input: student photo (base64 data URL)
-Prompt: Polish-language instructions to transcribe handwritten math solution
-Output: plain text transcription of student's work
+Input:   photo (base64 data URL) + task metadata + CKE rubric + optional student notes
+         ↓
+         Gemini: inline image + Polish prompt, thinking mode ON, responseSchema enforced
+         OR
+         OpenAI: Responses API, strict JSON schema, image + English prompt
+         ↓
+Output:  GradingResult JSON (see schema below)
 ```
 
-If Gemini returns no text, the flow fails with:
-`"Gemini nie zwróciło transkrypcji rozwiązania."`
+The model is asked to transcribe what it sees in `extracted_solution` first (for student
+verification — "did the AI read my handwriting correctly?"), then grade strictly per rubric.
+Transcription happens *as part of grading*, not as a separate call.
 
-### Step 2: Grade (rubric application)
+**Why single-step**:
+- One failure mode instead of two (no "good grade blocked by bad OCR" scenarios)
+- ~50% less latency, ~50% fewer tokens
+- Spatial info (layout, crossed-out work, diagrams) preserved — the grader sees the actual image,
+  not a lossy transcription
 
-```
-Input: transcribed text + CKE grading rubric + task metadata
-Prompt: Grade strictly according to rubric, output JSON
-Output: structured GradingResult JSON
-```
+## Thinking Mode (Gemini)
 
-The two-step split means the model can focus on OCR quality first, then grading accuracy second.
+Gemini 2.5 supports inline reasoning before producing output. Grading is a reasoning task
+(trace student work vs rubric, verify arithmetic, decide partial credit), so thinking is enabled.
 
-## OpenAI Flow
+| Env var | Values | Effect |
+|---------|--------|--------|
+| `GEMINI_THINKING_BUDGET` | `-1` (default) | Dynamic — model decides how much to think |
+| | `0` | Thinking off (fastest, cheapest, lowest quality) |
+| | positive int | Fixed token budget for thinking |
 
-OpenAI handles both extraction and grading in a single call. The image and rubric are sent
-together with `strict: true` JSON schema enforcement.
+Temperature is hardcoded to `0` for both providers — grading should be deterministic.
+
+## Token Usage & Cost Telemetry
+
+Every `GradingResult` now carries `usage?: { input_tokens, output_tokens }` (populated from
+Gemini's `usageMetadata` or OpenAI's `usage` field). Persisted into attempts in localStorage so
+historical cost analysis is possible.
 
 ## Grading Prompt Construction
 
-All prompts are in Polish. Key system instructions:
+Gemini uses a Polish-language prompt. OpenAI uses English instructions (Responses API guidance
+is English) with Polish output fields. Both prompts cover the same rules:
 
-- "All natural-language fields must be in Polish"
-- Award points strictly according to rubric
-- If student uses a different but valid method, award credit only if rubric allows it
-- If photo is unreadable, set `need_human_review = true`
+- Award points strictly according to the rubric (no inventing rubric rules)
+- Different-but-equivalent notation/units → award points (math content, not notation)
+- Distinguish "correct" from "complete" (missing units / incomplete domain = completeness error,
+  not math error)
+- `key_mistake`: one sentence, the single most important math error (empty string if none)
+- `summary`: max 2 sentences, strength + main problem, no "Uczeń..." preamble
+- Unreadable photo or ambiguous rubric → `need_human_review = true`
+- All natural-language fields in Polish
 
-The rubric text is used as-is from `task.grading_rubric`. If empty, defaults to:
-`"Brak rubryki w danych wejściowych."`
+The rubric text is used as-is from `task.grading_rubric`. If empty, a placeholder is inserted.
 
 ## Structured Output Schema
 
-Both providers enforce JSON schema compliance. Required fields:
+Both providers enforce the same JSON shape. Required fields:
 
 ```typescript
 {
-  points_awarded: number,   // 0 to max_points
+  extracted_solution: string,       // model's transcription (for student verification)
+  matched_rubric_clause: string,    // which rubric path was chosen (verbatim, or "jedyna ścieżka w rubryce")
+  score_rationale: string,          // 1-2 sentences why that path fits
+  points_awarded: number,           // 0 to max_points
   max_points: number,
   criteria: Array<{
-    name: string,
-    points: number,
-    max_points: number,
-    feedback: string
+    criterion: string,
+    points: number,                 // sum of criteria.points must equal points_awarded
+    explanation: string,
   }>,
-  errors: string[],         // common mistakes found
-  strengths: string[],      // what student did well
-  summary: string,          // overall feedback paragraph
-  confidence: number,       // 0-1, model's self-assessed confidence
-  need_human_review: boolean
+  errors: string[],                 // completeness / notation issues
+  key_mistake: string,              // single most important math error (empty if none)
+  strengths: string[],              // what the student did well
+  summary: string,                  // 1-2 sentence overall feedback
+  confidence: number,               // 0-1, model's self-assessed confidence
+  need_human_review: boolean,
 }
 ```
+
+Gemini: `responseMimeType: "application/json"` + `responseSchema` enforces this.
+OpenAI: Responses API `text.format: { type: "json_schema", strict: true }`.
+
+## Multi-Path Rubrics (Sposób I/II/III)
+
+Per the 2026-04-20 audit, **61% of LLM-graded tasks have ≥2 separate point ladders** in their
+`grading_rubric` (blocks like "Zasady oceniania (dla sposobu I)" / "(dla sposobu II)", or "ALBO"
+variants). Without explicit guidance the model can mix points across paths — e.g. give 2pt from
+Sposób I + 1pt from Sposób III = 3/4, even if the student didn't complete any single path.
+
+**Defences in place:**
+
+1. **Prompt rule**: both prompts explicitly instruct the model to pick ONE path matching the
+   student's work, grade only by that path's ladder, and never sum points across paths.
+2. **`matched_rubric_clause` (required)**: model must name the chosen path verbatim. Visible in UI.
+3. **`score_rationale` (required)**: model justifies the path choice. Visible in UI.
+4. **Consistency check**: `parseGradingModelOutput` computes `Σ criteria.points`; if it doesn't
+   equal `points_awarded`, it force-sets `need_human_review = true` and appends a note to `summary`.
+
+See [GRADING_AUDIT_2026-04-20.md](GRADING_AUDIT_2026-04-20.md) for the full audit, including
+the one task with a genuinely incomplete rubric (`pr_2016` zad. 6, 2pt open, rubric has only 196
+chars — student will get metadata-only grading).
 
 ## Response Normalization
 
 `parseGradingModelOutput()` handles API inconsistencies:
 
-- Accepts **three field name variants**: `points_awarded`, `pointsAwarded`, `awarded_points`
+- Accepts three field name variants: `points_awarded`, `pointsAwarded`, `awarded_points`
 - `confidence` defaults to `0.5` if missing
 - `need_human_review` auto-set to `true` if `confidence < 0.5`
-- `points_awarded` capped at `task.max_points` — prevents model from over-awarding
+- `points_awarded` capped at `task.max_points` — prevents model over-awarding
 - If `criteria` array is empty, a synthetic criterion is created from points and summary
-- Both snake_case and camelCase field names are accepted throughout
+- `extracted_solution` copied from parsed JSON; undefined if empty
+- Both snake_case and camelCase field names accepted throughout
+- `provider` is now threaded in from the caller (previously hardcoded to `"openai"` — bug fixed)
 
 ## Image Handling
 
-- Max file size: 15 MB (`MAX_PHOTO_BYTES`)
+- Max file size: **15 MB** (`MAX_PHOTO_BYTES` in `src/lib/file-validation.ts`)
 - Accepted types: `image/*`
+- **Validated both client-side and server-side**:
+  - Client (`solve-task-shell.tsx`): runs at file-select AND before POST; oversized/wrong-type
+    files rejected without hitting the API
+  - Server (`api/grade/route.ts`): belt-and-suspenders — rejects malformed direct POSTs
 - Converted to data URL with base64 encoding for API transmission
 - Mobile: `capture="environment"` attribute enables camera on phone file input
 - Preview uses `URL.createObjectURL()`, manually revoked on cleanup
@@ -105,13 +154,26 @@ Both providers enforce JSON schema compliance. Required fields:
 - `Cache-Control: no-store` on all responses
 - Runtime: `nodejs` (not Edge)
 - Error format: `{ error: { type, message, details?, required_env? } }`
-- Status codes: 503 (no API key), 404 (task not found), 502 (provider failure)
+- Status codes: 503 (no API key), 404 (task not found), 400 (invalid upload), 502 (provider failure)
 
 ## Edge Cases
 
-- **Empty rubric:** Defaults to placeholder text, grading still attempted
+- **Empty rubric:** Placeholder text inserted, grading still attempted
 - **Unreadable photo:** Model instructed to set `need_human_review = true`; also auto-triggered
-  if confidence < 0.5
-- **Zero max points:** `extractScore()` returns `null`, attempt is silently ignored in stats
+  if `confidence < 0.5`
+- **Zero max points:** `extractScore()` returns `null`, attempt silently ignored in stats
 - **Over-awarded points:** Capped at `max_points` during normalization
-- **Provider timeout:** Both providers have 120s timeout; exceeded → 502 error
+- **Provider timeout:** Both providers default 120s; exceeded → 502 error
+- **HEIC uploads:** Accepted by client validation (type starts with `image/`) — server
+  converts to data URL as-is; provider compatibility varies (not yet verified end-to-end)
+
+## What's NOT in the pipeline (yet)
+
+- **Eval harness** — scaffolding planned but not merged; gates on having golden ground-truth
+  set of ~15-20 hand-graded solutions. Will enable data-driven prompt/model comparison
+  (exact match rate, MAE, normalized MAE, cost per grade, latency) across providers/models.
+- **OpenRouter support** — will be added when eval shows value in testing Claude / GPT / etc.
+  variants cheaply. Current setup is direct Gemini SDK + direct OpenAI Responses API.
+- **Re-grade / contest flow** — no way for student to dispute a grade and get a second pass.
+- **Multi-part task handling** — tasks with subparts (12.1, 12.2) may share one `grading_rubric`;
+  scraper audit pending to confirm whether this causes grading confusion.

@@ -1,12 +1,19 @@
 import { GoogleGenAI } from "@google/genai";
 import type { Task } from "@/lib/types";
 
+export { MAX_PHOTO_BYTES, validateSubmissionFile } from "@/lib/file-validation";
+
 export type GradingProviderName = "openai" | "gemini";
 
 export interface GradingCriterion {
   criterion: string;
   points: number;
   explanation: string;
+}
+
+export interface TokenUsage {
+  input_tokens: number;
+  output_tokens: number;
 }
 
 export interface GradingResult {
@@ -23,7 +30,10 @@ export interface GradingResult {
   summary: string;
   confidence: number;
   need_human_review: boolean;
+  matched_rubric_clause?: string;
+  score_rationale?: string;
   extracted_solution?: string;
+  usage?: TokenUsage;
   raw_response_text?: string;
   pointsAwarded?: number;
   maxPoints?: number;
@@ -59,10 +69,12 @@ const OPENAI_DEFAULT_MODEL = "gpt-5.4";
 const OPENAI_DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const OPENAI_DEFAULT_TIMEOUT_MS = 120_000;
 const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
-const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 const GRADING_RESPONSE_SCHEMA = {
   additionalProperties: false,
   properties: {
+    extracted_solution: { type: "string" },
+    matched_rubric_clause: { type: "string" },
+    score_rationale: { type: "string" },
     confidence: {
       maximum: 1,
       minimum: 0,
@@ -102,6 +114,9 @@ const GRADING_RESPONSE_SCHEMA = {
     summary: { type: "string" },
   },
   required: [
+    "extracted_solution",
+    "matched_rubric_clause",
+    "score_rationale",
     "points_awarded",
     "max_points",
     "criteria",
@@ -230,25 +245,17 @@ function buildPrompt(task: Task, studentText?: string): string {
   const lines = [
     "You are grading a Polish matura mathematics solution.",
     "Use ONLY the official CKE grading rubric below.",
-    "Award points strictly according to the rubric. If the student uses a different but valid method, award credit only if the rubric allows it.",
+    "First, in `extracted_solution`, transcribe what you see on the photo in Polish, using LaTeX for equations. Describe any diagrams/graphs in words. Include crossed-out work and corrections. This is a side field for the student to verify that you read their solution correctly — it does not affect grading.",
+    "CRITICAL — multi-path rubrics: if the rubric contains SEVERAL alternative grading paths (e.g. separate blocks 'Zasady oceniania (dla sposobu I)', '(dla sposobu II)', '(dla sposobu III)', or 'ALBO' variants at the same point level), pick EXACTLY ONE path that best matches the student's work. In `matched_rubric_clause`, write the chosen path name verbatim from the rubric (e.g. 'Zasady oceniania (dla sposobu III)'). In `score_rationale`, write 1-2 Polish sentences explaining why this path fits (not others). Then grade ONLY by the ladder of the chosen path — DO NOT sum points across different Sposoby. `criteria[].points` must sum to `points_awarded`.",
+    "If the rubric has only one path, put 'jedyna ścieżka w rubryce' in `matched_rubric_clause` and briefly justify the score in `score_rationale`.",
+    "If the student used a valid method that doesn't appear in any rubric path, set `need_human_review: true`.",
+    "Award points strictly according to the chosen path's ladder.",
     "IMPORTANT — grade mathematical content, not notation: if the student uses different but equivalent units (e.g. dm² instead of m²), a different variable name, or a different but algebraically equivalent form, award the points. Only penalise notation if the rubric explicitly requires a specific form.",
     "IMPORTANT — distinguish correct from complete: a domain that is not wrong but insufficiently narrowed, a missing unit in the final answer, or an omitted verification are completeness errors (list in `errors`), not mathematical errors. Do not call something 'correct' if it is correct but incomplete.",
     "In `key_mistake`: write exactly ONE sentence naming the single most important mathematical error the student made. If there are no errors, write an empty string.",
     "`summary`: maximum 2 sentences. State the main strength (if any) and the main problem. No preamble like 'Uczeń...'.",
     "If the photo is unreadable, the solution is incomplete, or the rubric is ambiguous, set `need_human_review` to true.",
-    "All natural-language fields (`criteria.criterion`, `criteria.explanation`, `errors`, `strengths`, `key_mistake`, `summary`) must be in Polish.",
-    "Return ONLY a valid JSON object with this exact shape:",
-    "{",
-    '  "points_awarded": number,',
-    '  "max_points": number,',
-    '  "criteria": [{"criterion": string, "points": number, "explanation": string}],',
-    '  "errors": [string],',
-    '  "key_mistake": string,',
-    '  "strengths": [string],',
-    '  "summary": string,',
-    '  "confidence": number,',
-    '  "need_human_review": boolean',
-    "}",
+    "All natural-language fields (`extracted_solution`, `matched_rubric_clause`, `score_rationale`, `criteria.criterion`, `criteria.explanation`, `errors`, `strengths`, `key_mistake`, `summary`) must be in Polish.",
     "",
     "Task metadata:",
     `- task_id: ${task.id}`,
@@ -304,26 +311,6 @@ export function getProviderConfig(): ProviderConfig | null {
   return null;
 }
 
-export function validateSubmissionFile(photo: File): string | null {
-  if (!(photo instanceof File)) {
-    return "Brakuje zdjęcia albo plik jest nieprawidłowy.";
-  }
-
-  if (!photo.type.startsWith("image/")) {
-    return "Plik musi być obrazem.";
-  }
-
-  if (photo.size <= 0) {
-    return "Plik ze zdjęciem jest pusty.";
-  }
-
-  if (photo.size > MAX_PHOTO_BYTES) {
-    return "Plik ze zdjęciem jest zbyt duży. Maksymalny rozmiar to 15 MB.";
-  }
-
-  return null;
-}
-
 export async function fileToDataUrl(photo: File): Promise<string> {
   const buffer = Buffer.from(await photo.arrayBuffer());
   const mimeType = photo.type || "image/jpeg";
@@ -368,13 +355,31 @@ export function buildGradingRequest(
         schema: GRADING_RESPONSE_SCHEMA,
       },
     },
+    temperature: 0,
   };
+}
+
+function extractOpenAIUsage(payload: unknown): TokenUsage | undefined {
+  if (!payload || typeof payload !== "object") return undefined;
+  const usage = (payload as { usage?: unknown }).usage;
+  if (!usage || typeof usage !== "object") return undefined;
+  const u = usage as {
+    input_tokens?: number;
+    output_tokens?: number;
+    prompt_tokens?: number;
+    completion_tokens?: number;
+  };
+  const input = u.input_tokens ?? u.prompt_tokens;
+  const output = u.output_tokens ?? u.completion_tokens;
+  if (typeof input !== "number" || typeof output !== "number") return undefined;
+  return { input_tokens: input, output_tokens: output };
 }
 
 export function parseGradingModelOutput(
   text: string,
   task: Task,
   model: string,
+  provider: GradingProviderName,
 ): GradingResult {
   const candidate = extractJsonCandidate(text);
   const parsed = JSON.parse(candidate) as Record<string, unknown>;
@@ -407,12 +412,32 @@ export function parseGradingModelOutput(
   const strengths = toStringArray(parsed.strengths);
   const keyMistake =
     typeof parsed.key_mistake === "string" ? parsed.key_mistake.trim() : "";
+  const extractedSolution =
+    typeof parsed.extracted_solution === "string" && parsed.extracted_solution.trim().length > 0
+      ? parsed.extracted_solution.trim()
+      : undefined;
+  const matchedRubricClause =
+    typeof parsed.matched_rubric_clause === "string" &&
+    parsed.matched_rubric_clause.trim().length > 0
+      ? parsed.matched_rubric_clause.trim()
+      : undefined;
+  const scoreRationale =
+    typeof parsed.score_rationale === "string" && parsed.score_rationale.trim().length > 0
+      ? parsed.score_rationale.trim()
+      : undefined;
 
   const normalizedPoints = Math.min(task.max_points, maxPoints);
   const awardedPoints = Math.min(normalizedPoints, pointsAwarded);
 
+  const criteriaSum = criteria.reduce((acc, c) => acc + c.points, 0);
+  const sumMismatch = criteria.length > 0 && Math.abs(criteriaSum - awardedPoints) > 0;
+  const finalNeedReview = needHumanReview || sumMismatch;
+  const finalSummary = sumMismatch
+    ? `${summary} [auto: suma kryteriów (${criteriaSum}) ≠ points_awarded (${awardedPoints}), do weryfikacji.]`
+    : summary;
+
   return {
-    provider: "openai",
+    provider,
     model,
     task_id: task.id,
     task_number: task.number,
@@ -431,13 +456,16 @@ export function parseGradingModelOutput(
     errors,
     key_mistake: keyMistake,
     strengths,
-    summary,
+    summary: finalSummary,
     confidence,
-    need_human_review: needHumanReview,
+    need_human_review: finalNeedReview,
+    matched_rubric_clause: matchedRubricClause,
+    score_rationale: scoreRationale,
+    extracted_solution: extractedSolution,
     raw_response_text: text,
     pointsAwarded: awardedPoints,
     maxPoints: normalizedPoints,
-    needHumanReview,
+    needHumanReview: finalNeedReview,
     taskId: task.id,
     taskNumber: task.number,
   };
@@ -453,50 +481,27 @@ function parseDataUrl(dataUrl: string): { mimeType: string; base64: string } {
   return { mimeType: match[1]!, base64: match[2]! };
 }
 
-function buildExtractionPrompt(task: Task, studentText?: string): string {
-  const lines = [
-    "Poniżej jest zdjęcie ręcznie napisanego rozwiązania zadania matematycznego z polskiej matury.",
-    "",
-    `Zadanie nr ${task.number}, rok ${task.source_year}, poziom ${task.source_level}.`,
-    `Typ: ${task.task_type}. Maks. punktów: ${task.max_points}.`,
-    "",
-    "Treść zadania:",
-    task.title,
-    "",
-    "Twoim jedynym zadaniem jest DOKŁADNE przepisanie rozwiązania ucznia ze zdjęcia.",
-    "Uwzględnij:",
-    "- Wszystkie wyrażenia matematyczne, równania, nierówności",
-    "- Rysunki/wykresy opisz słownie (np. 'narysowano wykres paraboli z wierzchołkiem w (2,3)')",
-    "- Obliczenia pomocnicze, skreślenia, poprawki",
-    "- Odpowiedź końcową",
-    "",
-    "NIE oceniaj rozwiązania. NIE komentuj poprawności. Tylko przepisz to, co widać na zdjęciu.",
-    "Użyj notacji LaTeX dla wzorów (np. $\\Delta = b^2 - 4ac$).",
-    "Pisz po polsku.",
-  ];
-
-  if (studentText?.trim()) {
-    lines.push("", "Uczeń dodał też opis słowny:", studentText.trim());
-  }
-
-  return lines.join("\n");
-}
-
-function buildGeminiGradingPrompt(
-  task: Task,
-  extractedSolution: string,
-): string {
+function buildGeminiPrompt(task: Task, studentText?: string): string {
   const rubrics = task.grading_rubric.trim() || "Brak rubryki w danych wejściowych.";
 
-  return [
+  const lines = [
     "Jesteś egzaminatorem polskiej matury z matematyki.",
-    "Oceniasz przepisane rozwiązanie ucznia ŚCIŚLE według oficjalnej rubryki CKE.",
-    "Przyznawaj punkty TYLKO zgodnie z rubryką. Jeśli uczeń użył innej ale poprawnej metody, przyznaj punkty tylko wtedy, gdy rubryka na to pozwala.",
-    "WAŻNE — oceniaj poprawność matematyczną, nie zapis: jeśli uczeń użył innych, ale równoważnych jednostek (np. dm² zamiast m²), innej nazwy zmiennej lub innej algebraicznie równoważnej postaci, przyznaj punkty. Karz za zapis tylko wtedy, gdy rubryka wymaga konkretnej formy.",
-    "WAŻNE — rozróżniaj 'poprawne' od 'kompletne': niepełne zawężenie dziedziny, brak jednostki w odpowiedzi końcowej, pominięcie sprawdzenia to błędy niekompletności (wpisz do `errors`), nie błędy merytoryczne. Nie pisz że coś jest 'poprawne', jeśli jest poprawne ale niekompletne.",
-    "W polu `key_mistake`: wpisz JEDNO zdanie opisujące najważniejszy błąd merytoryczny ucznia. Jeśli uczeń nie popełnił błędu, wpisz pusty string.",
-    "Pole `summary`: maksymalnie 2 zdania. Powiedz co było główną zaletą (jeśli była) i głównym problemem. Bez wstępów w stylu 'Uczeń...'.",
-    "Jeśli rozwiązanie jest niekompletne lub nieczytelne, ustaw `need_human_review` na true.",
+    "Przed Tobą zdjęcie ręcznie napisanego rozwiązania ucznia oraz oficjalna rubryka CKE.",
+    "",
+    "Kolejność pracy:",
+    "1. W polu `extracted_solution` — przepisz DOKŁADNIE to, co widzisz na zdjęciu. Użyj notacji LaTeX dla wzorów (np. $\\Delta = b^2 - 4ac$). Rysunki/wykresy opisz słownie. Uwzględnij skreślenia i poprawki. To pole służy uczniowi do weryfikacji, że dobrze odczytałeś — nie wpływa na ocenę.",
+    "2. Jeśli rubryka CKE zawiera KILKA alternatywnych ścieżek oceniania (np. osobne bloki 'Zasady oceniania (dla sposobu I)', '(dla sposobu II)', '(dla sposobu III)', albo warianty 'ALBO' na tym samym poziomie punktowym) — WYBIERZ dokładnie JEDNĄ ścieżkę, która najlepiej pasuje do rozwiązania ucznia. W polu `matched_rubric_clause` wpisz nazwę wybranej ścieżki DOSŁOWNIE jak w rubryce (np. 'Zasady oceniania (dla sposobu III)'). W polu `score_rationale` napisz 1-2 zdania, dlaczego właśnie ta ścieżka pasuje, a nie inne.",
+    "3. Oceniasz rozwiązanie ŚCIŚLE według DRABINKI WYBRANEJ ŚCIEŻKI. NIE sumuj punktów z różnych Sposobów. Jeśli uczeń zaczął jednym sposobem a skończył innym, oceniaj po tym, który najlepiej pasuje do jego pracy całościowo, i traktuj resztę jako błąd.",
+    "",
+    "Zasady oceny:",
+    "- Przyznawaj punkty TYLKO zgodnie z drabinką wybranej ścieżki. `criteria[].points` muszą sumować się do `points_awarded` — nie mieszaj punktów z różnych ścieżek.",
+    "- Jeśli uczeń użył innej ale poprawnej metody, nie ma jej w rubryce i nie da się jej dopasować do żadnej ze ścieżek, ustaw `need_human_review: true`.",
+    "- Oceniaj poprawność matematyczną, nie zapis: jeśli uczeń użył innych, ale równoważnych jednostek (np. dm² zamiast m²), innej nazwy zmiennej lub innej algebraicznie równoważnej postaci, przyznaj punkty. Karz za zapis tylko wtedy, gdy rubryka wymaga konkretnej formy.",
+    "- Rozróżniaj 'poprawne' od 'kompletne': niepełne zawężenie dziedziny, brak jednostki w odpowiedzi końcowej, pominięcie sprawdzenia to błędy niekompletności (wpisz do `errors`), nie błędy merytoryczne. Nie pisz że coś jest 'poprawne', jeśli jest poprawne ale niekompletne.",
+    "- W polu `key_mistake`: wpisz JEDNO zdanie opisujące najważniejszy błąd merytoryczny ucznia. Jeśli uczeń nie popełnił błędu, wpisz pusty string.",
+    "- Pole `summary`: maksymalnie 2 zdania. Powiedz co było główną zaletą (jeśli była) i głównym problemem. Bez wstępów w stylu 'Uczeń...'.",
+    "- Jeśli zdjęcie jest nieczytelne lub rozwiązanie jest niekompletne, ustaw `need_human_review` na true.",
+    "- Wszystkie pola tekstowe po polsku. Jeśli rubryka ma tylko jedną ścieżkę, w `matched_rubric_clause` wpisz 'jedyna ścieżka w rubryce' i w `score_rationale` krótko uzasadnij ocenę.",
     "",
     "Metadane zadania:",
     `- task_id: ${task.id}`,
@@ -507,17 +512,29 @@ function buildGeminiGradingPrompt(
     `- kod wymagania CKE: ${task.cke_requirement_code}`,
     `- obszar CKE: ${task.cke_area}`,
     "",
-    "Oficjalna rubryka CKE (zasady oceniania):",
-    rubrics,
-    "",
-    "Przepisane rozwiązanie ucznia:",
-    extractedSolution,
-  ].join("\n");
+    "Treść zadania (może być skrócona — uczeń ma pełną wersję w PDF):",
+    task.title,
+  ];
+
+  if (task.answer_key?.trim()) {
+    lines.push("", "Prawidłowa odpowiedź (z klucza CKE):", task.answer_key);
+  }
+
+  lines.push("", "Oficjalna rubryka CKE (zasady oceniania):", rubrics);
+
+  if (studentText?.trim()) {
+    lines.push("", "Dodatkowy opis słowny od ucznia:", studentText.trim());
+  }
+
+  return lines.join("\n");
 }
 
 const GEMINI_GRADING_SCHEMA = {
   type: "object" as const,
   properties: {
+    extracted_solution: { type: "string" as const },
+    matched_rubric_clause: { type: "string" as const },
+    score_rationale: { type: "string" as const },
     points_awarded: { type: "number" as const },
     max_points: { type: "number" as const },
     criteria: {
@@ -540,6 +557,9 @@ const GEMINI_GRADING_SCHEMA = {
     need_human_review: { type: "boolean" as const },
   },
   required: [
+    "extracted_solution",
+    "matched_rubric_clause",
+    "score_rationale",
     "points_awarded",
     "max_points",
     "criteria",
@@ -552,14 +572,33 @@ const GEMINI_GRADING_SCHEMA = {
   ] as const,
 };
 
-async function extractSolutionWithGemini(
+function extractGeminiUsage(response: unknown): TokenUsage | undefined {
+  if (!response || typeof response !== "object") return undefined;
+  const meta = (response as { usageMetadata?: unknown }).usageMetadata;
+  if (!meta || typeof meta !== "object") return undefined;
+  const m = meta as { promptTokenCount?: number; candidatesTokenCount?: number };
+  return {
+    input_tokens: typeof m.promptTokenCount === "number" ? m.promptTokenCount : 0,
+    output_tokens: typeof m.candidatesTokenCount === "number" ? m.candidatesTokenCount : 0,
+  };
+}
+
+function getGeminiThinkingBudget(): number {
+  const raw = process.env.GEMINI_THINKING_BUDGET?.trim();
+  if (!raw) return -1;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) ? parsed : -1;
+}
+
+export async function callGeminiGrader(
   config: ProviderConfig,
   task: Task,
   photoDataUrl: string,
   studentText?: string,
-): Promise<string> {
+): Promise<GradingResult> {
   const ai = new GoogleGenAI({ apiKey: config.apiKey });
   const { mimeType, base64 } = parseDataUrl(photoDataUrl);
+  const thinkingBudget = getGeminiThinkingBudget();
 
   const response = await ai.models.generateContent({
     model: config.model,
@@ -567,38 +606,16 @@ async function extractSolutionWithGemini(
       {
         role: "user",
         parts: [
-          { text: buildExtractionPrompt(task, studentText) },
+          { text: buildGeminiPrompt(task, studentText) },
           { inlineData: { mimeType, data: base64 } },
         ],
       },
     ],
     config: {
-      httpOptions: { timeout: config.timeoutMs },
-    },
-  });
-
-  const text = response.text?.trim();
-
-  if (!text) {
-    throw new Error("Gemini nie zwróciło transkrypcji rozwiązania.");
-  }
-
-  return text;
-}
-
-async function gradeSolutionWithGemini(
-  config: ProviderConfig,
-  task: Task,
-  extractedSolution: string,
-): Promise<GradingResult> {
-  const ai = new GoogleGenAI({ apiKey: config.apiKey });
-
-  const response = await ai.models.generateContent({
-    model: config.model,
-    contents: buildGeminiGradingPrompt(task, extractedSolution),
-    config: {
       responseMimeType: "application/json",
       responseSchema: GEMINI_GRADING_SCHEMA,
+      temperature: 0,
+      thinkingConfig: { thinkingBudget },
       httpOptions: { timeout: config.timeoutMs },
     },
   });
@@ -609,25 +626,12 @@ async function gradeSolutionWithGemini(
     throw new Error("Gemini nie zwróciło oceny.");
   }
 
-  const result = parseGradingModelOutput(text, task, config.model);
-  result.extracted_solution = extractedSolution;
+  const result = parseGradingModelOutput(text, task, config.model, "gemini");
+  const usage = extractGeminiUsage(response);
+  if (usage) {
+    result.usage = usage;
+  }
   return result;
-}
-
-export async function callGeminiGrader(
-  config: ProviderConfig,
-  task: Task,
-  photoDataUrl: string,
-  studentText?: string,
-): Promise<GradingResult> {
-  const extractedSolution = await extractSolutionWithGemini(
-    config,
-    task,
-    photoDataUrl,
-    studentText,
-  );
-
-  return gradeSolutionWithGemini(config, task, extractedSolution);
 }
 
 export async function callOpenAIGrader(
@@ -670,6 +674,13 @@ export async function callOpenAIGrader(
           content?: string;
         };
       }>;
+      usage?: unknown;
+    };
+
+    const usage = extractOpenAIUsage(payload);
+    const attachUsage = (result: GradingResult): GradingResult => {
+      if (usage) result.usage = usage;
+      return result;
     };
 
     const parsedOutput =
@@ -679,10 +690,13 @@ export async function callOpenAIGrader(
       null;
 
     if (parsedOutput) {
-      return parseGradingModelOutput(
-        JSON.stringify(parsedOutput),
-        task,
-        config.model,
+      return attachUsage(
+        parseGradingModelOutput(
+          JSON.stringify(parsedOutput),
+          task,
+          config.model,
+          "openai",
+        ),
       );
     }
 
@@ -709,7 +723,7 @@ export async function callOpenAIGrader(
       throw new Error("OpenAI response did not include any textual output.");
     }
 
-    return parseGradingModelOutput(text, task, config.model);
+    return attachUsage(parseGradingModelOutput(text, task, config.model, "openai"));
   } finally {
     clearTimeout(timeout);
   }
