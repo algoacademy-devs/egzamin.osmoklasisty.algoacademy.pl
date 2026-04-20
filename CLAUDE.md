@@ -100,6 +100,9 @@ The `docs/` directory is NOT optional documentation. It is the working contract:
   OpenRouter migration, auth/DB, teacher dashboard, Stripe phases
 - **[docs/launch-readiness.md](docs/launch-readiness.md)** — day-0 operational checklist
   (monitoring, contact channel, kill switch, staging, changelog)
+- **[docs/launch-decision-framework.md](docs/launch-decision-framework.md)** — "fix before"
+  vs "ship and iterate" north-star framework: trust-fatal × irreversible axes, worked
+  examples, premature-optimization traps to avoid
 - **[docs/CONSTANTS.md](docs/CONSTANTS.md)** — all hardcoded values across both codebases
 - **[docs/adr/](docs/adr/)** — architectural decision records
 
