@@ -120,19 +120,16 @@ With **`--out-dir D:\exports\foo`**, everything below (including `manifest.json`
 | `--full-page-render` | Same as `--task-page-crop full`; wins if both are set. |
 | `--render-task-figures` | Write `{year}_task<n>_figure.*` diagram crops. |
 
-## Sprawozdanie: „Przykład N.” solution crops
+## Sprawozdanie: handwritten „Przykład N.” solution PNGs
 
-From `pdf_urls.sprawozdanie`, rasterize each section that starts with **„Przykład N.”** / **„Przykładem N.”** (full page width, from that header down to the next such header on the same page or the page footer).
+From `pdf_urls.sprawozdanie`, rasterize **only** the handwritten-solution band for each **„Przykład N.”** / **„Przykładem N.”** block.
 
-Output names: **`{year}__{pp|pr}__{task}__{attempt}_{NN}.png`** (double underscores): `pp` / `pr` from JSON `level`; **`NN`** is the part order (`01`, `02`, …) when a solution continues on the following page(s) before the next „Przykład”. Single-page solutions still use `_01`. The task segment is inferred from the last **„Zadanie X.”**-style mention before that block (heuristic).
+- **First page**: crop starts **just below** the printed „Przykład” line (the grid/frame is under that label; the label itself is not included).
+- **Later pages** of the same example: crop starts **below** the top-of-page printed band (e.g. „Egzamin maturalny…”, „Sprawozdanie…”) so the PNG top is not dominated by typeset headers; then down to the page footer or the next „Przykład”.
+- **Omitted**: **first** part only when its text is title/banners alone. **Continuation** pages often have no „Przykład” line—only „Egzamin maturalny…” (and similar) above a frame; those parts are **always emitted**, even if pdfplumber also sees typeset lines in the same vertical band.
+- **Output**: **`solution/`** contains **PNG files only** (no JSON). **`manifest.json`** has a **`solutions`** array with `file` (relative path) and metadata (`clip_pdf`, `pdf_page`, etc.)—no `assessments` key.
 
-**Two folders** under the output root (default **`…/sprawozdanie/`**):
-
-- **`solution/`** — every vertical part of the „Przykład” block (work below the heading, including continuation pages). Same basename for PNG + JSON; JSON `text` / `lines` are the **full** pdfplumber extract for that crop (figures may dominate).
-
-- **`assessment/`** — parts whose JSON is **filtered** to examiner commentary (e.g. prose that references other przykłady). **Multi-page** blocks: the **first** part (`_01`) is not written here (it is solution-only); parts empty after filtering are skipped. Re-run with `--force` to remove stale `assessment/` files for skipped parts.
-
-**`manifest.json`** lives next to those folders and has **`solutions`** (rows under `solution/…`) and **`assessments`** (rows under `assessment/…`), each with `file` / `json` relative to the output root.
+Output names: **`{year}__{pp|pr}__{task}__{attempt}_{NN}.png`** (double underscores): `pp` / `pr` from JSON `level`; **`NN`** is the part order when a solution spans pages. Task is inferred from the last **„Zadanie X.”**-style mention before that block (heuristic).
 
 ```bash
 uv run matura-scraper extract-sprawozdanie-solutions --tasks-json ../matura-app/src/data/tasks/pr_2020.json
