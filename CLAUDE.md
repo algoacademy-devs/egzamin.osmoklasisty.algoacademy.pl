@@ -103,6 +103,10 @@ The `docs/` directory is NOT optional documentation. It is the working contract:
 - **[docs/launch-decision-framework.md](docs/launch-decision-framework.md)** — "fix before"
   vs "ship and iterate" north-star framework: trust-fatal × irreversible axes, worked
   examples, premature-optimization traps to avoid
+- **[docs/user-feedback-strategy.md](docs/user-feedback-strategy.md)** — critical pending
+  decisions on user communication + feedback collection: inbound channels, outbound
+  announcements, grading-quality feedback capture, response SLAs, incident comms. Living
+  decision log — update status here first, implementation follows.
 - **[docs/CONSTANTS.md](docs/CONSTANTS.md)** — all hardcoded values across both codebases
 - **[docs/adr/](docs/adr/)** — architectural decision records
 
