@@ -281,3 +281,108 @@ def test_pipeline_no_override_keeps_extracted_answer() -> None:
         "PP", 2099, "99", extracted_answer="original answer", max_points=2
     )
     assert got == "original answer"
+
+
+def _run_pipeline_full(
+    level: str,
+    year: int,
+    task_number: str,
+    *,
+    extracted_answer: str,
+    extracted_task_type: TaskType,
+    arkusz_task_type: TaskType,
+    max_points: int,
+) -> tuple[str, TaskType]:
+    """Like _run_override_pipeline but also returns final task_type.
+    Used to verify _TASK_TYPE_OVERRIDES atomically corrects both
+    task_type AND answer_key for known-misclassified tasks."""
+
+    class FakeSpraw:
+        def extract(self, pdf_path: Path, level: str | None = None) -> list[RawSprawozdanieTask]:
+            return [
+                RawSprawozdanieTask(
+                    number=task_number,
+                    cke_area="I",
+                    cke_requirement="stub",
+                    cke_requirement_codes=[
+                        RawRequirementCode(code="VII.2", description="stub"),
+                    ],
+                    cke_percent=50.0,
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+    class FakeArk:
+        def extract(self, pdf_path: Path) -> list[RawArkuszTask]:
+            return [
+                RawArkuszTask(
+                    number=task_number,
+                    task_type=arkusz_task_type,
+                    max_points=max_points,
+                    stem_excerpt="stub",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+    class FakeZas:
+        def extract(self, pdf_path: Path) -> dict[str, RawAnswer]:
+            return {
+                task_number: RawAnswer(
+                    number=task_number,
+                    task_type=extracted_task_type,
+                    answer=extracted_answer,
+                    grading_rubric="stub rubric",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            }
+
+    pipeline = MaturaPipeline(
+        sprawozdanie_extractor=FakeSpraw(),
+        arkusz_extractor=FakeArk(),
+        zasady_extractor=FakeZas(),
+    )
+    result = pipeline.run(_source_for(level, year, task_number), write_output=False)
+    task = result.task_set.tasks[0]
+    return task.answer_key, task.task_type
+
+
+def test_pipeline_task_type_override_corrects_misclassified_fill_in() -> None:
+    """2026-04-21 Sprint B #2: pp_2024_14_1 is a fill-in task ("wpisz
+    odpowiedni przedział") that the extractor misclassified as
+    closed_abcd with answer_key='B'. The new _TASK_TYPE_OVERRIDES dict
+    should atomically correct task_type → OPEN AND answer_key → "[-2,4]".
+
+    Without this fix, the app routes the task to instant ABCD grading
+    which compares the student's typed interval to the letter 'B' and
+    always returns 'wrong'.
+    """
+    answer, task_type = _run_pipeline_full(
+        "PP",
+        2024,
+        "14.1",
+        extracted_answer="B",
+        extracted_task_type=TaskType.CLOSED_ABCD,
+        arkusz_task_type=TaskType.CLOSED_ABCD,
+        max_points=1,
+    )
+    assert task_type == TaskType.OPEN
+    assert answer == "[-2,4]"
+
+
+def test_pipeline_no_task_type_override_preserves_extracted_type() -> None:
+    """Regression guard: tasks NOT in _TASK_TYPE_OVERRIDES keep the
+    extractor's classification unchanged. The override mechanism must
+    not accidentally rewrite types globally."""
+    _answer, task_type = _run_pipeline_full(
+        "PP",
+        2099,
+        "99",
+        extracted_answer="A",
+        extracted_task_type=TaskType.CLOSED_ABCD,
+        arkusz_task_type=TaskType.CLOSED_ABCD,
+        max_points=1,
+    )
+    assert task_type == TaskType.CLOSED_ABCD

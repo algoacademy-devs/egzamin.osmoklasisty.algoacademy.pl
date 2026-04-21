@@ -658,7 +658,7 @@
       "id": "matura_pp_2024_14_1",
       "number": "14.1",
       "title": "Zadanie 14.1. (0–1) 14.1. Uzupełnij poniższe zdanie. Wpisz odpowiedni przedzi...",
-      "task_type": "closed_abcd",
+      "task_type": "open",
       "max_points": 1,
       "cke_percent": 53.0,
       "difficulty_rating": 1479,
@@ -676,8 +676,8 @@
         "V.4"
       ],
       "cke_area": "II",
-      "answer_key": "B",
-      "solution_short": "B",
+      "answer_key": "[-2,4]",
+      "solution_short": "[-2,4]",
       "grading_rubric": "Zadanie 14.1. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.4) odczytuje z wykresu funkcji: […]\ninformacjami przedstawionymi w tekście, przedziały, w których funkcja przyjmuje\nzarówno matematycznym, jak wartości większe (nie mniejsze) lub\ni popularnonaukowym, a także w formie mniejsze (nie większe) od danej liczby […].\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\n[−2,4]\nKryteria uwzględniające specyficzne trudności w uczeniu się matematyki\nJeśli zdający pomyli porządek liczb na osi liczbowej, np. zapisze zbiór rozwiązań nierówności\nw postaci [4,−2], to otrzymuje 1 punkt.",
       "arkusz_pdf_page": 13,
       "task_asset": {

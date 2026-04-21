@@ -67,6 +67,25 @@ _ANSWER_KEY_OVERRIDES: dict[tuple[str, int, str], str] = {
     # OPEN: extractor picked up method-name label from rubric
     # Final answers from zasady_pr_2019.pdf: "a=6+6√3 lub a=6-6√3 lub a=6"
     ("PR", 2019, "11"): "a = 6 lub a = 6+6√3 lub a = 6-6√3",
+    # Fill-in task misclassified as closed_abcd. See _TASK_TYPE_OVERRIDES.
+    ("PP", 2024, "14.1"): "[-2,4]",
+}
+
+
+# Manual task_type overrides for mis-classified tasks. Applied AFTER answer
+# extraction and BEFORE the final Task is constructed. Typically paired with
+# an entry in _ANSWER_KEY_OVERRIDES because a misclassified task usually has
+# a garbage answer_key too.
+#
+# See DEEP_AUDIT_PHASE2_2026-04-21.md for context.
+_TASK_TYPE_OVERRIDES: dict[tuple[str, int, str], TaskType] = {
+    # pp_2024 #14.1 is "Uzupełnij zdanie. Wpisz odpowiedni przedział" — a
+    # fill-in task where the correct answer is "[-2,4]" (the interval
+    # satisfying f(x) ≥ 0 on the parent parabola). The extractor saw the
+    # letter 'B' in the rubric table and tagged it closed_abcd. Without
+    # this override the app routes to instant ABCD grading and always
+    # marks the student wrong.
+    ("PP", 2024, "14.1"): TaskType.OPEN,
 }
 
 
@@ -160,6 +179,15 @@ class MaturaPipeline:
                 if arkusz_task is not None and arkusz_task.task_type
                 else TaskType.OPEN,
             )
+            task_type_override_key = (source.level, source.year, raw_task.number)
+            if task_type_override_key in _TASK_TYPE_OVERRIDES:
+                forced_type = _TASK_TYPE_OVERRIDES[task_type_override_key]
+                if task_type != forced_type:
+                    warnings.append(
+                        f"task_type override for task {raw_task.number}: "
+                        f"extractor tagged {task_type.value!r}, using {forced_type.value!r}"
+                    )
+                task_type = forced_type
 
             max_points = _first_non_none(
                 arkusz_task.max_points if arkusz_task is not None else None,
