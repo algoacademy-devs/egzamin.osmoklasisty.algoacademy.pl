@@ -14,14 +14,19 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-21 — docs reframe jako produkt + Dokploy+OpenRouter+Postgres direction + Gemini→OpenAI fallback + daily changelog infra
+## 2026-04-21 — docs reframe jako produkt + Dokploy+OpenRouter+Postgres direction + Gemini→OpenAI fallback + under-construction landing z countdownami + public-page approval gate
 
 Masywny cleanup docsów (19 plików touched, 3 nowe ADRy, 15 nowych plików) reframe'ujący
 projekt jako **produkt dla uczniów** z infra kierunkiem **Dokploy + OpenRouter + Postgres/JSONB**;
-`launch-readiness.md` + `launch-decision-framework.md` jako north star pre-launch;
-`fix(grading)` fallback chain zabezpiecza przed Gemini-only single-point-of-failure; branch
-naming convention + obsolete `Maciej-Mezyk/improve-ui` skasowany; `docs/changelog-daily.md`
-jako AI-curated dev journal (Wariant 2 format, append-only, header robi 80% roboty).
+`launch-readiness.md` + `launch-decision-framework.md` + `launch-plan.md` jako north star
+pre-launch; `fix(grading)` fallback chain zabezpiecza przed Gemini-only SPoF; branch naming
+convention + obsolete `Maciej-Mezyk/improve-ui` skasowany; `docs/changelog-daily.md` jako
+AI-curated dev journal (Wariant 2 format); **publiczny landing `/`** z dwoma live countdownami
+(PP+PR), mission-framed copy ("Twój prywatny korepetytor w kieszeni, nawet o 3 w nocy"),
+closer "Wyższy procent. Mniej stresu. Wymarzone studia."; task browser przeniesiony na
+`/zadania`, middleware pozwala anonimowi zobaczyć landing ale route'uje zalogowanych
+bezpośrednio do appa; **hard rule** dodana do CLAUDE.md — żadne public-page changes bez
+explicit user approval przed commit/push.
 
 ---
 
