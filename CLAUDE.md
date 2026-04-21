@@ -189,6 +189,28 @@ Anti-examples (do not write commits like these):
 - `Add new feature for the grading flow` — capitalised, past-tense, no type/scope
 - `fix: bug` — no scope, no signal about what was fixed
 
+## Branch names
+
+Branch names follow the same grammar as Conventional Commits, one level up.
+
+- **Format:** `<type>/<kebab-case-description>`
+- **Allowed types:** same set as commits — `feat`, `fix`, `docs`, `refactor`, `perf`,
+  `chore`, `test`, `style`, `ci`, `build`, `revert`.
+- **Good:** `feat/mobile-solve-flow`, `fix/gemini-fallback`, `docs/launch-readiness`,
+  `refactor/grading-single-step`, `chore/deps-april`.
+
+**Hard rules** (matching the commit rules above):
+
+1. **NEVER** `<person-name>/<anything>` — e.g. `Maciek/wip`, `Maciej-Mezyk/improve-ui`. The
+   branch belongs to the repo, not to a person.
+2. **NEVER** vague verbs without scope — `improve-X`, `update-Y`, `new-Z`, `better-W`. A
+   reader two months later can't tell what changed.
+3. **NEVER** `wip`, `tmp`, `test-branch`, `foo`, numbers-only. Branches that survive into
+   git history are read later — their names must be self-explanatory.
+4. **If GitHub auto-names a branch** weirdly on a PR, rename it with `git branch -m` or
+   `gh pr edit` before merge. Don't let auto-branches land in history.
+5. **Worktrees:** same convention — `git worktree add ../matura-feat-mobile-solve feat/mobile-solve-flow`.
+
 **The repo has pre-commit hooks** (`.pre-commit-config.yaml`) that mirror CI. They run
 automatically on `git commit` and block bad commits before they reach `main`. The hook chain:
 
