@@ -6,7 +6,10 @@
 *.swo
 
 # AI tooling sentinels and sessions
-.claude/
+# Track project subagents + their README; keep everything else (settings.local.json, etc.) private.
+.claude/*
+!.claude/agents/
+!.claude/agents/**
 .codex/
 .codex
 .playwright-mcp/
