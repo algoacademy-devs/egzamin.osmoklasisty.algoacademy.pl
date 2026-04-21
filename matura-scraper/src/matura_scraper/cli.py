@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 from matura_scraper.config import (
+    DATA_DIR,
     DOWNLOAD_STATUS_PATH,
     PROCESSED_MATURA_DIR,
     DownloadStatus,
@@ -22,6 +23,10 @@ from matura_scraper.config import (
     write_download_status_snapshot,
 )
 from matura_scraper.downloader import download_pdfs
+from matura_scraper.extract_arkusz_images import (
+    ArkuszImageSource,
+    extract_arkusz_embedded_images,
+)
 from matura_scraper.pipeline import MaturaPipeline
 from matura_scraper.schemas import SubTag, TaskSet
 from matura_scraper.validate import validate_task_set
@@ -59,6 +64,36 @@ def _build_parser() -> argparse.ArgumentParser:
     validate = subparsers.add_parser("validate")
     validate.add_argument("--year", type=int, required=True)
     validate.add_argument("--level", default="PP")
+
+    img = subparsers.add_parser(
+        "extract-arkusz-images",
+        help="Extract embedded images from arkusz PDF; names include year and task number(s).",
+    )
+    img.add_argument(
+        "--tasks-json",
+        type=Path,
+        required=True,
+        help="Task set JSON (e.g. matura-app/src/data/tasks/pr_2020.json)",
+    )
+    img.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output folder (default: matura-scraper/data/assets/matura/<level>/<year>/arkusz-images)",
+    )
+    img.add_argument("--pdf", type=Path, default=None, help="Override arkusz PDF path (else URL from JSON)")
+    img.add_argument("--force", action="store_true", help="Overwrite existing image files")
+    img.add_argument(
+        "--render-task-pages",
+        action="store_true",
+        help="Also save each task's arkusz page as PNG (vectors/diagrams); CKE PDFs often have few embedded rasters",
+    )
+    img.add_argument("--dpi", type=int, default=160, help="DPI for --render-task-pages (default 160)")
+    img.add_argument(
+        "--full-page-render",
+        action="store_true",
+        help="With --render-task-pages, save the full PDF page instead of cropping to task stem (no handwriting grid trim)",
+    )
 
     subparsers.add_parser("stats")
     return parser
@@ -225,6 +260,38 @@ def _handle_download(year: int | None, level: str, force: bool) -> int:
     return 1 if any(result.action == "failed" for result in results) else 0
 
 
+def _handle_extract_arkusz_images(
+    tasks_json: Path,
+    out_dir: Path | None,
+    pdf: Path | None,
+    force: bool,
+    render_task_pages: bool,
+    dpi: int,
+    full_page_render: bool,
+) -> int:
+    if not tasks_json.is_file():
+        console.print(f"[red]Not found: {tasks_json}[/red]")
+        return 1
+    source = ArkuszImageSource.from_json_path(tasks_json)
+    level_lc = source.level.lower()
+    resolved_out = (
+        out_dir
+        if out_dir is not None
+        else DATA_DIR / "assets" / "matura" / level_lc / str(source.year) / "arkusz-images"
+    )
+    extract_arkusz_embedded_images(
+        source,
+        resolved_out,
+        pdf_path=pdf,
+        force=force,
+        render_task_pages=render_task_pages,
+        render_dpi=dpi,
+        crop_task_stems=not full_page_render,
+    )
+    console.print(f"Output directory: {resolved_out}")
+    return 0
+
+
 def _handle_stats() -> int:
     json_paths = sorted(PROCESSED_MATURA_DIR.glob("*.json"))
     if not json_paths:
@@ -273,6 +340,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _handle_run(args.year, args.level, args.all)
     if args.command == "validate":
         return _handle_validate(args.year, args.level)
+    if args.command == "extract-arkusz-images":
+        return _handle_extract_arkusz_images(
+            args.tasks_json,
+            args.out_dir,
+            args.pdf,
+            args.force,
+            args.render_task_pages,
+            args.dpi,
+            args.full_page_render,
+        )
     if args.command == "stats":
         return _handle_stats()
     parser.error(f"unknown command: {args.command}")
