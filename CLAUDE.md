@@ -214,15 +214,21 @@ Branch names follow the same grammar as Conventional Commits, one level up.
 ## Daily development log
 
 [`docs/changelog-daily.md`](docs/changelog-daily.md) is the project's day-by-day prose log
-— one section per productive day, 1-2 sentences + 2-4 bullets of what *actually moved*,
-not a list of commit subjects. Purpose: glance-back view of "co się zmieniło w projekcie
-w ostatnim tygodniu" without reading `git log`.
+— one entry per productive day, format **`## YYYY-MM-DD — <outcomes>` + one sentence of
+context**. No bullets. No commit hashes. Purpose: glance-back view of "co się zmieniło w
+ostatnim tygodniu" without reading `git log`. Header carries 80% of the info, sentence
+is insurance against "what was that multi-path fix about" three months later.
 
 **Agent rule:** at the end of any session that produced meaningful commits (fixes,
-features, docs beyond typos) — read the day's commits, append a new entry to the *top*
+features, docs beyond typos) — read the day's commits, prepend a new entry to the *top*
 of `docs/changelog-daily.md`, commit it together with (or immediately after) the final
-work commit. One line per day only — if you already wrote today's entry, *edit* it to
-include the new work; do not create a second entry for the same date.
+work commit. One entry per date — if today's entry already exists, *edit* it to fold in
+the new work; never create a second entry for the same date.
+
+**Writing style:** header lists 2-4 concrete outcomes comma-separated (numbers when they
+matter — "48 task audit fix", "49 geometry blind-spot"); sentence gives half-sentence
+context per outcome separated by semicolons. Result, not effort. No commit subjects
+verbatim — the file is for scanning with eyes, not for archeology.
 
 Skip the update for: typo-only commits, CI noise, revert-of-revert loops, or sessions
 that produced zero user-facing or developer-facing change.
