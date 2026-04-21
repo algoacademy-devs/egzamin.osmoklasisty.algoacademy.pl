@@ -2,11 +2,12 @@ import { Countdown } from "@/components/landing/countdown";
 
 const CONTACT_EMAIL = "kontakt@algoacademy.pl";
 
-// Matura matematyka 2026 — confirm with official CKE schedule (published Sept 2025).
-// CKE typically schedules PP in the first week of May and PR about a week later.
-// Update these constants when the official 2026 dates are confirmed.
-const MATURA_PP_DATE = new Date("2026-05-07T09:00:00+02:00");
-const MATURA_PR_DATE = new Date("2026-05-13T14:00:00+02:00");
+// Matura matematyka 2026 — confirmed 2026-04-21 against the official CKE harmonogram
+// (dwa źródła: otouczelnie.pl, harmonogram.dlamaturzysty.info).
+// PP: 5 maja 2026 (wtorek), 9:00.
+// PR: 11 maja 2026 (poniedziałek), 9:00.
+const MATURA_PP_DATE = new Date("2026-05-05T09:00:00+02:00");
+const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 
 // Footer attribution: simple Algo Academy link + minimal trust anchors.
 // TODO (post-launch): consider adding social links (X, Insta), privacy/ToS
@@ -47,21 +48,27 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <section className="space-y-10 sm:space-y-12">
-          <div className="space-y-3">
-            <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
-              Poziom podstawowy
-            </p>
-            <Countdown target={MATURA_PP_DATE} size="large" />
-          </div>
+        <section className="space-y-8 sm:space-y-10">
+          <p className="text-base sm:text-lg text-ink">
+            Do matury z matematyki zostało:
+          </p>
 
-          <div aria-hidden="true" className="mx-auto h-px w-16 bg-border" />
+          <div className="space-y-10 sm:space-y-12">
+            <div className="space-y-3">
+              <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
+                Poziom podstawowy
+              </p>
+              <Countdown target={MATURA_PP_DATE} size="large" />
+            </div>
 
-          <div className="space-y-3">
-            <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
-              Poziom rozszerzony
-            </p>
-            <Countdown target={MATURA_PR_DATE} size="medium" />
+            <div aria-hidden="true" className="mx-auto h-px w-16 bg-border" />
+
+            <div className="space-y-3">
+              <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
+                Poziom rozszerzony
+              </p>
+              <Countdown target={MATURA_PR_DATE} size="medium" />
+            </div>
           </div>
         </section>
 
