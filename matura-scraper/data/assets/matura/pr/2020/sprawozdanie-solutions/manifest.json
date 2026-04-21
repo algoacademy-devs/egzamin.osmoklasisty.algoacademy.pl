@@ -1,0 +1,801 @@
+{
+  "year": 2020,
+  "level": "PR",
+  "solutions": [
+    {
+      "file": "2020__29__1.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 1,
+      "pdf_page": 19,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__29__2.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 2,
+      "pdf_page": 20,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__29__3.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 3,
+      "pdf_page": 21,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__29__4.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 4,
+      "pdf_page": 22,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__29__5.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 5,
+      "pdf_page": 23,
+      "clip_pdf": [
+        0.0,
+        105.97839999999997,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1519
+    },
+    {
+      "file": "2020__29__6.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 6,
+      "pdf_page": 24,
+      "clip_pdf": [
+        0.0,
+        130.5784,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1464
+    },
+    {
+      "file": "2020__29__7.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 7,
+      "pdf_page": 25,
+      "clip_pdf": [
+        0.0,
+        162.73839999999996,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1393
+    },
+    {
+      "file": "2020__29__8.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 8,
+      "pdf_page": 26,
+      "clip_pdf": [
+        0.0,
+        127.69839999999999,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1471
+    },
+    {
+      "file": "2020__29__9.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 9,
+      "pdf_page": 27,
+      "clip_pdf": [
+        0.0,
+        146.1784,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1430
+    },
+    {
+      "file": "2020__29__10.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 10,
+      "pdf_page": 28,
+      "clip_pdf": [
+        0.0,
+        119.41840000000002,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1489
+    },
+    {
+      "file": "2020__29__11.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 11,
+      "pdf_page": 29,
+      "clip_pdf": [
+        0.0,
+        211.5784,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1284
+    },
+    {
+      "file": "2020__29__12.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 12,
+      "pdf_page": 30,
+      "clip_pdf": [
+        0.0,
+        152.41840000000002,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1416
+    },
+    {
+      "file": "2020__29__13.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 13,
+      "pdf_page": 31,
+      "clip_pdf": [
+        0.0,
+        321.76839999999993,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1039
+    },
+    {
+      "file": "2020__29__14.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 14,
+      "pdf_page": 32,
+      "clip_pdf": [
+        0.0,
+        140.77840000000003,
+        595.32,
+        492.98839999999996
+      ],
+      "width": 1323,
+      "height": 784
+    },
+    {
+      "file": "2020__29__15.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 15,
+      "pdf_page": 32,
+      "clip_pdf": [
+        0.0,
+        490.98839999999996,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 663
+    },
+    {
+      "file": "2020__29__16.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 16,
+      "pdf_page": 33,
+      "clip_pdf": [
+        0.0,
+        157.21839999999997,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1405
+    },
+    {
+      "file": "2020__29__17.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 17,
+      "pdf_page": 34,
+      "clip_pdf": [
+        0.0,
+        188.89840000000004,
+        595.32,
+        415.80839999999995
+      ],
+      "width": 1323,
+      "height": 506
+    },
+    {
+      "file": "2020__29__18.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 18,
+      "pdf_page": 34,
+      "clip_pdf": [
+        0.0,
+        413.80839999999995,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 835
+    },
+    {
+      "file": "2020__29__19.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 19,
+      "pdf_page": 35,
+      "clip_pdf": [
+        0.0,
+        202.21839999999997,
+        595.32,
+        403.2083999999999
+      ],
+      "width": 1323,
+      "height": 448
+    },
+    {
+      "file": "2020__29__20.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 20,
+      "pdf_page": 35,
+      "clip_pdf": [
+        0.0,
+        401.2083999999999,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 863
+    },
+    {
+      "file": "2020__29__21.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 21,
+      "pdf_page": 36,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        452.16839999999996
+      ],
+      "width": 1323,
+      "height": 867
+    },
+    {
+      "file": "2020__29__22.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 22,
+      "pdf_page": 36,
+      "clip_pdf": [
+        0.0,
+        450.16839999999996,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 754
+    },
+    {
+      "file": "2020__29__23.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 23,
+      "pdf_page": 37,
+      "clip_pdf": [
+        0.0,
+        212.53840000000002,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1282
+    },
+    {
+      "file": "2020__29__24.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 24,
+      "pdf_page": 38,
+      "clip_pdf": [
+        0.0,
+        184.8184,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1344
+    },
+    {
+      "file": "2020__29__25.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 25,
+      "pdf_page": 39,
+      "clip_pdf": [
+        0.0,
+        161.65840000000003,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1395
+    },
+    {
+      "file": "2020__29__26.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 26,
+      "pdf_page": 40,
+      "clip_pdf": [
+        0.0,
+        184.33839999999998,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1345
+    },
+    {
+      "file": "2020__29__27.png",
+      "year": 2020,
+      "task_inferred": "29",
+      "attempt": 27,
+      "pdf_page": 41,
+      "clip_pdf": [
+        0.0,
+        138.01840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1448
+    },
+    {
+      "file": "2020__7__28.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 28,
+      "pdf_page": 43,
+      "clip_pdf": [
+        0.0,
+        149.65840000000003,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1422
+    },
+    {
+      "file": "2020__7__29.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 29,
+      "pdf_page": 45,
+      "clip_pdf": [
+        0.0,
+        105.97839999999997,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1519
+    },
+    {
+      "file": "2020__7__30.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 30,
+      "pdf_page": 47,
+      "clip_pdf": [
+        0.0,
+        120.61839999999995,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1486
+    },
+    {
+      "file": "2020__7__31.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 31,
+      "pdf_page": 49,
+      "clip_pdf": [
+        0.0,
+        105.97839999999997,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1519
+    },
+    {
+      "file": "2020__7__32.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 32,
+      "pdf_page": 51,
+      "clip_pdf": [
+        0.0,
+        105.97839999999997,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1519
+    },
+    {
+      "file": "2020__7__33.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 33,
+      "pdf_page": 52,
+      "clip_pdf": [
+        0.0,
+        105.97839999999997,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1519
+    },
+    {
+      "file": "2020__7__34.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 34,
+      "pdf_page": 53,
+      "clip_pdf": [
+        0.0,
+        248.77840000000003,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1202
+    },
+    {
+      "file": "2020__7__35.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 35,
+      "pdf_page": 54,
+      "clip_pdf": [
+        0.0,
+        286.9684,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1117
+    },
+    {
+      "file": "2020__7__36.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 36,
+      "pdf_page": 55,
+      "clip_pdf": [
+        0.0,
+        353.0883999999999,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 970
+    },
+    {
+      "file": "2020__7__37.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 37,
+      "pdf_page": 56,
+      "clip_pdf": [
+        0.0,
+        216.85839999999996,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1273
+    },
+    {
+      "file": "2020__7__38.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 38,
+      "pdf_page": 57,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        473.66839999999996
+      ],
+      "width": 1323,
+      "height": 915
+    },
+    {
+      "file": "2020__7__39.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 39,
+      "pdf_page": 57,
+      "clip_pdf": [
+        0.0,
+        471.66839999999996,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 706
+    },
+    {
+      "file": "2020__7__40.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 40,
+      "pdf_page": 58,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__7__41.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 41,
+      "pdf_page": 59,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__7__42.png",
+      "year": 2020,
+      "task_inferred": "7",
+      "attempt": 42,
+      "pdf_page": 60,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__13__43.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 43,
+      "pdf_page": 62,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__13__44.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 44,
+      "pdf_page": 63,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__13__45.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 45,
+      "pdf_page": 64,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__13__46.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 46,
+      "pdf_page": 65,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__13__47.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 47,
+      "pdf_page": 66,
+      "clip_pdf": [
+        0.0,
+        497.5883999999999,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 649
+    },
+    {
+      "file": "2020__13__48.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 48,
+      "pdf_page": 67,
+      "clip_pdf": [
+        0.0,
+        164.1784,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1390
+    },
+    {
+      "file": "2020__13__49.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 49,
+      "pdf_page": 68,
+      "clip_pdf": [
+        0.0,
+        137.77840000000003,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1448
+    },
+    {
+      "file": "2020__13__50.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 50,
+      "pdf_page": 69,
+      "clip_pdf": [
+        0.0,
+        149.65840000000003,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1422
+    },
+    {
+      "file": "2020__13__51.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 51,
+      "pdf_page": 70,
+      "clip_pdf": [
+        0.0,
+        62.39840000000004,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1616
+    },
+    {
+      "file": "2020__13__52.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 52,
+      "pdf_page": 71,
+      "clip_pdf": [
+        0.0,
+        126.25839999999994,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1474
+    },
+    {
+      "file": "2020__13__53.png",
+      "year": 2020,
+      "task_inferred": "13",
+      "attempt": 53,
+      "pdf_page": 73,
+      "clip_pdf": [
+        0.0,
+        135.97839999999997,
+        595.32,
+        789.226
+      ],
+      "width": 1323,
+      "height": 1452
+    }
+  ]
+}

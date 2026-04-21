@@ -120,8 +120,21 @@ With **`--out-dir D:\exports\foo`**, everything below (including `manifest.json`
 | `--full-page-render` | Same as `--task-page-crop full`; wins if both are set. |
 | `--render-task-figures` | Write `{year}_task<n>_figure.*` diagram crops. |
 
+## Sprawozdanie: „Przykład N.” solution crops
+
+From `pdf_urls.sprawozdanie`, rasterize each section that starts with **„Przykład N.”** / **„Przykładem N.”** (full page width, from that header down to the next such header on the same page or the page footer).
+
+Output names: **`{year}__{task}__{attempt}.png`** (double underscores). The middle segment is inferred from the last **„Zadanie X.”**-style mention before that block in the PDF (heuristic, not guaranteed to match the exam task list).
+
+```bash
+uv run matura-scraper extract-sprawozdanie-solutions --tasks-json ../matura-app/src/data/tasks/pr_2020.json
+```
+
+Default output folder: `data/assets/matura/<level>/<year>/sprawozdanie-solutions/`. Options: `--out-dir`, `--pdf`, `--force`, `--dpi`.
+
 ## Help
 
 ```bash
 uv run matura-scraper extract-arkusz-images --help
+uv run matura-scraper extract-sprawozdanie-solutions --help
 ```

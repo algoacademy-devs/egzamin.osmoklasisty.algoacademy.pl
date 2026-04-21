@@ -29,6 +29,10 @@ from matura_scraper.extract_arkusz_images import (
     TaskPageCropMode,
     extract_arkusz_embedded_images,
 )
+from matura_scraper.extract_sprawozdanie_solutions import (
+    SprawozdanieSource,
+    extract_sprawozdanie_solution_images,
+)
 from matura_scraper.pipeline import MaturaPipeline
 from matura_scraper.schemas import SubTag, TaskSet
 from matura_scraper.validate import validate_task_set
@@ -107,6 +111,26 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Save diagram-only images as {year}_task<n>_figure.png (embedded bitmap if any, else vector bounds inside stem)",
     )
+
+    sol = subparsers.add_parser(
+        "extract-sprawozdanie-solutions",
+        help="Rasterize each „Przykład N.” block from pdf_urls.sprawozdanie as {year}__{task}__{n}.png",
+    )
+    sol.add_argument(
+        "--tasks-json",
+        type=Path,
+        required=True,
+        help="Task set JSON with year, level, pdf_urls.sprawozdanie",
+    )
+    sol.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output folder (default: data/assets/matura/<level>/<year>/sprawozdanie-solutions)",
+    )
+    sol.add_argument("--pdf", type=Path, default=None, help="Override sprawozdanie PDF path")
+    sol.add_argument("--force", action="store_true", help="Overwrite existing PNGs")
+    sol.add_argument("--dpi", type=int, default=160, help="Raster DPI (default 160)")
 
     subparsers.add_parser("stats")
     return parser
@@ -309,6 +333,34 @@ def _handle_extract_arkusz_images(
     return 0
 
 
+def _handle_extract_sprawozdanie_solutions(
+    tasks_json: Path,
+    out_dir: Path | None,
+    pdf: Path | None,
+    force: bool,
+    dpi: int,
+) -> int:
+    if not tasks_json.is_file():
+        console.print(f"[red]Not found: {tasks_json}[/red]")
+        return 1
+    source = SprawozdanieSource.from_json_path(tasks_json)
+    level_lc = source.level.lower()
+    resolved_out = (
+        out_dir
+        if out_dir is not None
+        else DATA_DIR / "assets" / "matura" / level_lc / str(source.year) / "sprawozdanie-solutions"
+    )
+    extract_sprawozdanie_solution_images(
+        source,
+        resolved_out,
+        pdf_path=pdf,
+        force=force,
+        dpi=dpi,
+    )
+    console.print(f"Output directory: {resolved_out}")
+    return 0
+
+
 def _handle_stats() -> int:
     json_paths = sorted(PROCESSED_MATURA_DIR.glob("*.json"))
     if not json_paths:
@@ -368,6 +420,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.full_page_render,
             args.task_page_crop,
             args.render_task_figures,
+        )
+    if args.command == "extract-sprawozdanie-solutions":
+        return _handle_extract_sprawozdanie_solutions(
+            args.tasks_json,
+            args.out_dir,
+            args.pdf,
+            args.force,
+            args.dpi,
         )
     if args.command == "stats":
         return _handle_stats()
