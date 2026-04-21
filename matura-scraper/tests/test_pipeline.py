@@ -494,6 +494,139 @@ def test_pipeline_preserves_closed_abcd_answer() -> None:
     assert answer == "A"
 
 
+def test_pipeline_injects_parent_stem_into_grading_rubric() -> None:
+    """Multi-part parent stem fix: for dotted sub-tasks (12.1, 12.2, ...)
+    the shared parent-task stem extracted from the arkusz must be prepended
+    to grading_rubric so the LLM grader has access to the function
+    definition / figure description from the parent block.
+
+    Zero app-side change — the rubric is already passed to the grader as-is.
+    See DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
+    """
+
+    class FakeSpraw:
+        def extract(self, pdf_path: Path, level: str | None = None) -> list[RawSprawozdanieTask]:
+            return [
+                RawSprawozdanieTask(
+                    number="12.1",
+                    cke_area="I",
+                    cke_requirement="stub",
+                    cke_requirement_codes=[RawRequirementCode(code="VII.2", description="stub")],
+                    cke_percent=50.0,
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+    class FakeArkWithStems:
+        def extract(self, pdf_path: Path) -> list[RawArkuszTask]:
+            return [
+                RawArkuszTask(
+                    number="12.1",
+                    task_type=TaskType.OPEN,
+                    max_points=2,
+                    stem_excerpt="stub",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str]]:
+            return self.extract(pdf_path), {
+                "12": "W ukladzie wspolrzednych narysowano wykres funkcji y = f(x). "
+                "Wykres przechodzi przez punkty (0, 3) oraz (2, -1)."
+            }
+
+    class FakeZas:
+        def extract(self, pdf_path: Path) -> dict[str, RawAnswer]:
+            return {
+                "12.1": RawAnswer(
+                    number="12.1",
+                    task_type=TaskType.OPEN,
+                    answer="",
+                    grading_rubric="Zadanie 12.1. (0-2) Rozwiazanie: x = 3",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            }
+
+    pipeline = MaturaPipeline(
+        sprawozdanie_extractor=FakeSpraw(),
+        arkusz_extractor=FakeArkWithStems(),
+        zasady_extractor=FakeZas(),
+    )
+    result = pipeline.run(_source_for("PP", 2099, "12.1"), write_output=False)
+    task = result.task_set.tasks[0]
+
+    # The shared parent stem must be prefixed to the rubric
+    assert task.grading_rubric.startswith("Kontekst zadania nadrzędnego (Zadanie 12.):")
+    assert "wykres funkcji y = f(x)" in task.grading_rubric
+    # Original rubric body is preserved after the parent stem
+    assert "Zadanie 12.1. (0-2) Rozwiazanie: x = 3" in task.grading_rubric
+
+
+def test_pipeline_no_parent_stem_injection_for_toplevel_tasks() -> None:
+    """Regression guard: single-number tasks (no dot in number) get no
+    parent stem injection — the rubric stays exactly as the extractor
+    produced it."""
+
+    class FakeSpraw:
+        def extract(self, pdf_path: Path, level: str | None = None) -> list[RawSprawozdanieTask]:
+            return [
+                RawSprawozdanieTask(
+                    number="5",
+                    cke_area="I",
+                    cke_requirement="stub",
+                    cke_requirement_codes=[RawRequirementCode(code="VII.2", description="stub")],
+                    cke_percent=50.0,
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+    class FakeArkWithStems:
+        def extract(self, pdf_path: Path) -> list[RawArkuszTask]:
+            return [
+                RawArkuszTask(
+                    number="5",
+                    task_type=TaskType.OPEN,
+                    max_points=2,
+                    stem_excerpt="stub",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            ]
+
+        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str]]:
+            # Even if stems exist for other parents, this task has no parent
+            return self.extract(pdf_path), {"12": "some irrelevant stem"}
+
+    class FakeZas:
+        def extract(self, pdf_path: Path) -> dict[str, RawAnswer]:
+            return {
+                "5": RawAnswer(
+                    number="5",
+                    task_type=TaskType.OPEN,
+                    answer="",
+                    grading_rubric="Zadanie 5. Oblicz wartosc.",
+                    pdf_page=1,
+                    source_text="stub",
+                )
+            }
+
+    pipeline = MaturaPipeline(
+        sprawozdanie_extractor=FakeSpraw(),
+        arkusz_extractor=FakeArkWithStems(),
+        zasady_extractor=FakeZas(),
+    )
+    result = pipeline.run(_source_for("PP", 2099, "5"), write_output=False)
+    task = result.task_set.tasks[0]
+
+    # No "Kontekst zadania nadrzędnego" prefix for single-number task
+    assert not task.grading_rubric.startswith("Kontekst zadania")
+    assert task.grading_rubric == "Zadanie 5. Oblicz wartosc."
+
+
 def test_pipeline_override_still_wins_over_dirty_filter() -> None:
     """Critical: override wins even when extractor produced dirty-pattern
     garbage. pr_2019_11 extracts "z wykorzystaniem..." (matches dirty

@@ -678,7 +678,7 @@
       "cke_area": "II",
       "answer_key": "[-2,4]",
       "solution_short": "[-2,4]",
-      "grading_rubric": "Zadanie 14.1. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.4) odczytuje z wykresu funkcji: […]\ninformacjami przedstawionymi w tekście, przedziały, w których funkcja przyjmuje\nzarówno matematycznym, jak wartości większe (nie mniejsze) lub\ni popularnonaukowym, a także w formie mniejsze (nie większe) od danej liczby […].\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\n[−2,4]\nKryteria uwzględniające specyficzne trudności w uczeniu się matematyki\nJeśli zdający pomyli porządek liczb na osi liczbowej, np. zapisze zbiór rozwiązań nierówności\nw postaci [4,−2], to otrzymuje 1 punkt.",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 14.):\nW kartezjańskim układzie współrzędnych (𝑥,𝑦) przedstawiono fragment paraboli, która jest wykresem funkcji kwadratowej 𝑓 (zobacz rysunek). Wierzchołek tej paraboli oraz punkty przecięcia paraboli z osiami układu współrzędnych mają obie współrzędne całkowite. 𝑦 10 9 8 7 6 𝑦 = 𝑓(𝑥) 5 4 3 2 1 0 𝑥 −7− 6 −5 −4 −3− 2 −1 1 2 3 4 5 6 7 −1 −2 −3 −4 −5 −6\n\nZadanie 14.1. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.4) odczytuje z wykresu funkcji: […]\ninformacjami przedstawionymi w tekście, przedziały, w których funkcja przyjmuje\nzarówno matematycznym, jak wartości większe (nie mniejsze) lub\ni popularnonaukowym, a także w formie mniejsze (nie większe) od danej liczby […].\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\n[−2,4]\nKryteria uwzględniające specyficzne trudności w uczeniu się matematyki\nJeśli zdający pomyli porządek liczb na osi liczbowej, np. zapisze zbiór rozwiązań nierówności\nw postaci [4,−2], to otrzymuje 1 punkt.",
       "arkusz_pdf_page": 13,
       "task_asset": {
         "source_key": "pp_2024",
@@ -727,7 +727,7 @@
       "cke_area": "II",
       "answer_key": "B / A",
       "solution_short": "B / A",
-      "grading_rubric": "Zadanie 14.2. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n2. Używanie języka matematycznego do V.9) wyznacza wzór funkcji kwadratowej na\ntworzenia tekstów matematycznych, w tym podstawie informacji o tej funkcji lub o jej\ndo opisu prowadzonych rozumowań wykresie.\ni uzasadniania wniosków, a także do\nprzedstawiania danych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB A",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 14.):\nW kartezjańskim układzie współrzędnych (𝑥,𝑦) przedstawiono fragment paraboli, która jest wykresem funkcji kwadratowej 𝑓 (zobacz rysunek). Wierzchołek tej paraboli oraz punkty przecięcia paraboli z osiami układu współrzędnych mają obie współrzędne całkowite. 𝑦 10 9 8 7 6 𝑦 = 𝑓(𝑥) 5 4 3 2 1 0 𝑥 −7− 6 −5 −4 −3− 2 −1 1 2 3 4 5 6 7 −1 −2 −3 −4 −5 −6\n\nZadanie 14.2. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n2. Używanie języka matematycznego do V.9) wyznacza wzór funkcji kwadratowej na\ntworzenia tekstów matematycznych, w tym podstawie informacji o tej funkcji lub o jej\ndo opisu prowadzonych rozumowań wykresie.\ni uzasadniania wniosków, a także do\nprzedstawiania danych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB A",
       "arkusz_pdf_page": 13,
       "task_asset": {
         "source_key": "pp_2024",
@@ -776,7 +776,7 @@
       "cke_area": "II",
       "answer_key": "A / C",
       "solution_short": "A / C",
-      "grading_rubric": "Zadanie 14.3. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.3) odczytuje i interpretuje wartości funkcji\ninformacjami przedstawionymi w tekście, określonych za pomocą […] wykresów […].\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA C",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 14.):\nW kartezjańskim układzie współrzędnych (𝑥,𝑦) przedstawiono fragment paraboli, która jest wykresem funkcji kwadratowej 𝑓 (zobacz rysunek). Wierzchołek tej paraboli oraz punkty przecięcia paraboli z osiami układu współrzędnych mają obie współrzędne całkowite. 𝑦 10 9 8 7 6 𝑦 = 𝑓(𝑥) 5 4 3 2 1 0 𝑥 −7− 6 −5 −4 −3− 2 −1 1 2 3 4 5 6 7 −1 −2 −3 −4 −5 −6\n\nZadanie 14.3. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.3) odczytuje i interpretuje wartości funkcji\ninformacjami przedstawionymi w tekście, określonych za pomocą […] wykresów […].\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA C",
       "arkusz_pdf_page": 14,
       "task_asset": {
         "source_key": "pp_2024",
@@ -825,7 +825,7 @@
       "cke_area": "II",
       "answer_key": "A / A; E / E",
       "solution_short": "A / A; E / E",
-      "grading_rubric": "Zadanie 14.4. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.12) na podstawie wykresu funkcji\ninformacjami przedstawionymi w tekście, 𝑦 = 𝑓(𝑥) szkicuje wykresy funkcji\nzarówno matematycznym, jak 𝑦 = 𝑓(𝑥−𝑎), […] 𝑦 = 𝑓(−𝑥).\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n2 pkt – dwie poprawne odpowiedzi.\n1 pkt – jedna poprawna odpowiedź.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA A\nE E",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 14.):\nW kartezjańskim układzie współrzędnych (𝑥,𝑦) przedstawiono fragment paraboli, która jest wykresem funkcji kwadratowej 𝑓 (zobacz rysunek). Wierzchołek tej paraboli oraz punkty przecięcia paraboli z osiami układu współrzędnych mają obie współrzędne całkowite. 𝑦 10 9 8 7 6 𝑦 = 𝑓(𝑥) 5 4 3 2 1 0 𝑥 −7− 6 −5 −4 −3− 2 −1 1 2 3 4 5 6 7 −1 −2 −3 −4 −5 −6\n\nZadanie 14.4. (0–2)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.12) na podstawie wykresu funkcji\ninformacjami przedstawionymi w tekście, 𝑦 = 𝑓(𝑥) szkicuje wykresy funkcji\nzarówno matematycznym, jak 𝑦 = 𝑓(𝑥−𝑎), […] 𝑦 = 𝑓(−𝑥).\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n2 pkt – dwie poprawne odpowiedzi.\n1 pkt – jedna poprawna odpowiedź.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA A\nE E",
       "arkusz_pdf_page": 14,
       "task_asset": {
         "source_key": "pp_2024",
@@ -1366,7 +1366,7 @@
       "cke_area": "II",
       "answer_key": "C / A",
       "solution_short": "C / A",
-      "grading_rubric": "Zadanie 25.1. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie X.4) oblicza […] pola powierzchni\ninformacjami przedstawionymi w tekście, graniastosłupów […].\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nC A",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 25.):\nWysokość graniastosłupa prawidłowego sześciokątnego jest równa 6 (zobacz rysunek). Pole podstawy tego graniastosłupa jest równe 15√3. 6\n\nZadanie 25.1. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie X.4) oblicza […] pola powierzchni\ninformacjami przedstawionymi w tekście, graniastosłupów […].\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nC A",
       "arkusz_pdf_page": 22,
       "task_asset": {
         "source_key": "pp_2024",
@@ -1415,7 +1415,7 @@
       "cke_area": "II",
       "answer_key": "D / D",
       "solution_short": "D / D",
-      "grading_rubric": "Zadanie 25.2. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie X.2) posługuje się pojęciem kąta między\ninformacjami przedstawionymi w tekście, prostą a płaszczyzną.\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD D",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 25.):\nWysokość graniastosłupa prawidłowego sześciokątnego jest równa 6 (zobacz rysunek). Pole podstawy tego graniastosłupa jest równe 15√3. 6\n\nZadanie 25.2. (0–1)\nWymagania egzaminacyjne 2024\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie X.2) posługuje się pojęciem kąta między\ninformacjami przedstawionymi w tekście, prostą a płaszczyzną.\nzarówno matematycznym, jak\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD D",
       "arkusz_pdf_page": 23,
       "task_asset": {
         "source_key": "pp_2024",

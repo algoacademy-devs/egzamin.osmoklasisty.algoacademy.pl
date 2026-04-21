@@ -517,7 +517,7 @@
       "id": "matura_pp_2025_11",
       "number": "11",
       "title": "Zadanie 11. (0–4) Funkcja 𝑓 jest określona następująco: 𝑥+5 dla 𝑥 ∈ [−4,−2] 𝑓...",
-      "task_type": "closed_abcd",
+      "task_type": "open",
       "max_points": 4,
       "cke_percent": 69.0,
       "difficulty_rating": 1361,
@@ -540,8 +540,8 @@
         "I.6"
       ],
       "cke_area": "II",
-      "answer_key": "A",
-      "solution_short": "A",
+      "answer_key": "1) [-4,4);  2) (-3,3];  3) [-4,3);  4) [-2,2]",
+      "solution_short": "1) [-4,4);  2) (-3,3];  3) [-4,3);  4) [-2,2]",
       "grading_rubric": "Zadanie 11. (0–4)\nWymaganie ogólne Wymagania szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.4) odczytuje z wykresu funkcji: dziedzinę,\ninformacjami przedstawionymi w tekście, zbiór wartości, miejsca zerowe, przedziały\nzarówno matematycznym, jak monotoniczności, przedziały, w których\ni popularnonaukowym, a także w formie funkcja przyjmuje wartości większe (nie\nwykresów, diagramów, tabel. mniejsze) lub mniejsze (nie większe) od\ndanej liczby, największe i najmniejsze\nwartości funkcji (o ile istnieją) w danym\nprzedziale domkniętym oraz argumenty, dla\nktórych wartości największe i najmniejsze\nsą przez funkcję przyjmowane.\nI.6) posługuje się pojęciem przedziału\nliczbowego […].\nZasady oceniania\n4 pkt – poprawne uzupełnienie czterech zdań.\n3 pkt – poprawne uzupełnienie trzech zdań.\n2 pkt – poprawne uzupełnienie dwóch zdań.\n1 pkt – poprawne uzupełnienie jednego zdania.\n0 pkt – brak spełnienia powyższych kryteriów.\nRozwiązanie\n1. Dziedziną funkcji 𝑓 jest przedział [−4,4).\n2. Zbiorem wartości funkcji 𝑓 jest przedział (−3,3].\n3. Zbiorem wszystkich argumentów, dla których funkcja 𝑓 przyjmuje wartości dodatnie, jest\nprzedział [−4,3).\n4. Zbiorem wszystkich rozwiązań równania 𝑓(𝑥) = 3 jest przedział [−2,2].\nKryteria uwzględniające specyficzne trudności w uczeniu się matematyki\nJeśli zdający pomyli porządek liczb na osi liczbowej przy zachowaniu poprawnych krańców\nprzedziału, np. zapisze, że dziedziną funkcji 𝑓 jest przedział (4,−4], to otrzymuje 1 punkt\nza tak uzupełnione zdanie.",
       "arkusz_pdf_page": 11,
       "task_asset": {
@@ -591,7 +591,7 @@
       "cke_area": "II",
       "answer_key": "",
       "solution_short": "",
-      "grading_rubric": "Zadanie 12.1. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.9) wyznacza wzór funkcji kwadratowej na\ninformacjami przedstawionymi w tekście, podstawie informacji o tej funkcji lub o jej\nzarówno matematycznym, jak wykresie.\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n2 pkt – poprawna metoda i zapisanie wzoru funkcji 𝑓 w postaci kanonicznej:\n1\n𝑓(𝑥) = − (𝑥−3)2 +6.\n3\n1 pkt – zapisanie wzoru funkcji 𝑓 w postaci 𝑓(𝑥) = 𝑎(𝑥−3)2 +6\nALBO\n– zapisanie równania z jedną niewiadomą prowadzącego do obliczenia 𝑎, np.:\n3𝑎 − 1\n3 = 𝑎(0−3)2 +6, = 3,\n2𝑎\nALBO\n1\n– obliczenie (lub podanie wraz z uzasadnieniem) współczynnika 𝑎: 𝑎 = − .\n3\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1\n1. Jeżeli zdający zapisze 𝑓(𝑥) = − (𝑥−3)2 +6 i nie obliczy (ani nie uzasadni), że\n3\n1\n𝑎 = − , to otrzymuje 1 punkt.\n3\n2. Jeżeli zdający zapisze wzór funkcji 𝑓 w postaci 𝑓(𝑥) = 𝑎(𝑥−3)2 +6 oraz poprawnie\nobliczy współczynnik 𝑎, to otrzymuje 2 punkty.\nPrzykładowe pełne rozwiązania\nSposób I\nKorzystamy ze wzoru na postać kanoniczną funkcji kwadratowej i zapisujemy:\n𝑓(𝑥) = 𝑎(𝑥−3)2 +6, gdzie 𝑎 ≠ 0\nPunkt (0,3) leży na wykresie funkcji 𝑓, więc\n𝑓(0) = 3\n𝑎(0−3)2 +6 = 3\n9𝑎 = −3\n1\n𝑎 = −\n3\n1\nZatem 𝑓(𝑥) = − (𝑥−3)2 +6.\n3\nSposób II\nKorzystamy ze wzoru na postać ogólną funkcji kwadratowej i zapisujemy:\n𝑓(𝑥) = 𝑎𝑥2 +𝑏𝑥+𝑐, gdzie 𝑎 ≠ 0\nPunkty (0,3), (3,6), (6,3) leżą na wykresie funkcji 𝑓, zatem\n𝑓(0) = 3\n{ 𝑓(3) = 6\n𝑓(6) = 3\n𝑎 ⋅02 +𝑏⋅0+𝑐 = 3\n{ 𝑎 ⋅32 +𝑏⋅3+𝑐 = 6\n𝑎 ⋅62 +𝑏⋅6+𝑐 = 3\n𝑐 = 3\n{ 9𝑎 +3𝑏 +𝑐 = 6\n36𝑎 +6𝑏 +𝑐 = 3\n9𝑎 +3𝑏+3 = 6\n{\n36𝑎 +6𝑏 +3 = 3\n3𝑎 +𝑏 = 1\n{\n6𝑎 +𝑏 = 0\nOdejmujemy równania stronami i otrzymujemy:\n−3𝑎 = 1\n1\n𝑎 = −\n3\nStąd\n1\n𝑏 = 1−3𝑎 = 1−3⋅(− ) = 1+1 = 2\n3\nZapisujemy wzór funkcji 𝑓 w postaci ogólnej:\n1\n𝑓(𝑥) = − 𝑥2 +2𝑥 +3\n3\nPrzekształcamy wzór funkcji 𝑓 do postaci kanonicznej:\n1 1 1\n𝑓(𝑥) = − 𝑥2 +2𝑥 +3 = − (𝑥2 −6𝑥 −9) = − (𝑥2 −6𝑥 +9−18) =\n3 3 3\n1 1\n= − [(𝑥−3)2 −18] = − (𝑥−3)2 +6\n3 3",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 12.):\nW kartezjańskim układzie współrzędnych (𝑥,𝑦) przedstawiono fragment paraboli, która jest wykresem funkcji kwadratowej 𝑓 (zobacz rysunek). Wierzchołek tej paraboli ma współrzędne (3,6). Ta parabola przecina oś 𝑂𝑦 w punkcie o współrzędnych (0,3). 𝑦 6 5 4 𝑦 = 𝑓(𝑥) 3 2 1 –3 –2 –1 0 1 2 3 4 5 𝑥 –1 –2\n\nZadanie 12.1. (0–2)\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.9) wyznacza wzór funkcji kwadratowej na\ninformacjami przedstawionymi w tekście, podstawie informacji o tej funkcji lub o jej\nzarówno matematycznym, jak wykresie.\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n2 pkt – poprawna metoda i zapisanie wzoru funkcji 𝑓 w postaci kanonicznej:\n1\n𝑓(𝑥) = − (𝑥−3)2 +6.\n3\n1 pkt – zapisanie wzoru funkcji 𝑓 w postaci 𝑓(𝑥) = 𝑎(𝑥−3)2 +6\nALBO\n– zapisanie równania z jedną niewiadomą prowadzącego do obliczenia 𝑎, np.:\n3𝑎 − 1\n3 = 𝑎(0−3)2 +6, = 3,\n2𝑎\nALBO\n1\n– obliczenie (lub podanie wraz z uzasadnieniem) współczynnika 𝑎: 𝑎 = − .\n3\n0 pkt – rozwiązanie, w którym zastosowano niepoprawną metodę, albo brak rozwiązania.\nUwagi:\n1\n1. Jeżeli zdający zapisze 𝑓(𝑥) = − (𝑥−3)2 +6 i nie obliczy (ani nie uzasadni), że\n3\n1\n𝑎 = − , to otrzymuje 1 punkt.\n3\n2. Jeżeli zdający zapisze wzór funkcji 𝑓 w postaci 𝑓(𝑥) = 𝑎(𝑥−3)2 +6 oraz poprawnie\nobliczy współczynnik 𝑎, to otrzymuje 2 punkty.\nPrzykładowe pełne rozwiązania\nSposób I\nKorzystamy ze wzoru na postać kanoniczną funkcji kwadratowej i zapisujemy:\n𝑓(𝑥) = 𝑎(𝑥−3)2 +6, gdzie 𝑎 ≠ 0\nPunkt (0,3) leży na wykresie funkcji 𝑓, więc\n𝑓(0) = 3\n𝑎(0−3)2 +6 = 3\n9𝑎 = −3\n1\n𝑎 = −\n3\n1\nZatem 𝑓(𝑥) = − (𝑥−3)2 +6.\n3\nSposób II\nKorzystamy ze wzoru na postać ogólną funkcji kwadratowej i zapisujemy:\n𝑓(𝑥) = 𝑎𝑥2 +𝑏𝑥+𝑐, gdzie 𝑎 ≠ 0\nPunkty (0,3), (3,6), (6,3) leżą na wykresie funkcji 𝑓, zatem\n𝑓(0) = 3\n{ 𝑓(3) = 6\n𝑓(6) = 3\n𝑎 ⋅02 +𝑏⋅0+𝑐 = 3\n{ 𝑎 ⋅32 +𝑏⋅3+𝑐 = 6\n𝑎 ⋅62 +𝑏⋅6+𝑐 = 3\n𝑐 = 3\n{ 9𝑎 +3𝑏 +𝑐 = 6\n36𝑎 +6𝑏 +𝑐 = 3\n9𝑎 +3𝑏+3 = 6\n{\n36𝑎 +6𝑏 +3 = 3\n3𝑎 +𝑏 = 1\n{\n6𝑎 +𝑏 = 0\nOdejmujemy równania stronami i otrzymujemy:\n−3𝑎 = 1\n1\n𝑎 = −\n3\nStąd\n1\n𝑏 = 1−3𝑎 = 1−3⋅(− ) = 1+1 = 2\n3\nZapisujemy wzór funkcji 𝑓 w postaci ogólnej:\n1\n𝑓(𝑥) = − 𝑥2 +2𝑥 +3\n3\nPrzekształcamy wzór funkcji 𝑓 do postaci kanonicznej:\n1 1 1\n𝑓(𝑥) = − 𝑥2 +2𝑥 +3 = − (𝑥2 −6𝑥 −9) = − (𝑥2 −6𝑥 +9−18) =\n3 3 3\n1 1\n= − [(𝑥−3)2 −18] = − (𝑥−3)2 +6\n3 3",
       "arkusz_pdf_page": 12,
       "task_asset": {
         "source_key": "pp_2025",
@@ -640,7 +640,7 @@
       "cke_area": "II",
       "answer_key": "A / B",
       "solution_short": "A / B",
-      "grading_rubric": "Zadanie 12.2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.11) wykorzystuje własności funkcji […]\ninformacjami przedstawionymi w tekście, kwadratowej do interpretacji zagadnień\nzarówno matematycznym, jak geometrycznych […].\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA B",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 12.):\nW kartezjańskim układzie współrzędnych (𝑥,𝑦) przedstawiono fragment paraboli, która jest wykresem funkcji kwadratowej 𝑓 (zobacz rysunek). Wierzchołek tej paraboli ma współrzędne (3,6). Ta parabola przecina oś 𝑂𝑦 w punkcie o współrzędnych (0,3). 𝑦 6 5 4 𝑦 = 𝑓(𝑥) 3 2 1 –3 –2 –1 0 1 2 3 4 5 𝑥 –1 –2\n\nZadanie 12.2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.11) wykorzystuje własności funkcji […]\ninformacjami przedstawionymi w tekście, kwadratowej do interpretacji zagadnień\nzarówno matematycznym, jak geometrycznych […].\ni popularnonaukowym, a także w formie\nwykresów, diagramów, tabel.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA B",
       "arkusz_pdf_page": 13,
       "task_asset": {
         "source_key": "pp_2025",
@@ -690,7 +690,7 @@
       "cke_area": "II",
       "answer_key": "Suma 𝑥 +𝑥 jest równa 6.",
       "solution_short": "Suma 𝑥 +𝑥 jest równa 6.",
-      "grading_rubric": "Zadanie 12.3. (0–1)\nWymaganie ogólne Wymagania szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.12) na podstawie wykresu funkcji\ninformacjami przedstawionymi w tekście, 𝑦 = 𝑓(𝑥) szkicuje wykresy funkcji […]\nzarówno matematycznym, jak 𝑦 = 𝑓(𝑥)+𝑏;\ni popularnonaukowym, a także w formie\nV.4) odczytuje z wykresu funkcji: […]\nwykresów, diagramów, tabel.\nmiejsca zerowe […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nSuma 𝑥 +𝑥 jest równa 6.\n1 2",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 12.):\nW kartezjańskim układzie współrzędnych (𝑥,𝑦) przedstawiono fragment paraboli, która jest wykresem funkcji kwadratowej 𝑓 (zobacz rysunek). Wierzchołek tej paraboli ma współrzędne (3,6). Ta parabola przecina oś 𝑂𝑦 w punkcie o współrzędnych (0,3). 𝑦 6 5 4 𝑦 = 𝑓(𝑥) 3 2 1 –3 –2 –1 0 1 2 3 4 5 𝑥 –1 –2\n\nZadanie 12.3. (0–1)\nWymaganie ogólne Wymagania szczegółowe\nII. Wykorzystanie i tworzenie informacji. Zdający:\n1. Interpretowanie i operowanie V.12) na podstawie wykresu funkcji\ninformacjami przedstawionymi w tekście, 𝑦 = 𝑓(𝑥) szkicuje wykresy funkcji […]\nzarówno matematycznym, jak 𝑦 = 𝑓(𝑥)+𝑏;\ni popularnonaukowym, a także w formie\nV.4) odczytuje z wykresu funkcji: […]\nwykresów, diagramów, tabel.\nmiejsca zerowe […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nSuma 𝑥 +𝑥 jest równa 6.\n1 2",
       "arkusz_pdf_page": 13,
       "task_asset": {
         "source_key": "pp_2025",
@@ -789,7 +789,7 @@
       "cke_area": "III",
       "answer_key": "D / A",
       "solution_short": "D / A",
-      "grading_rubric": "Zadanie 14.1. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.2) oblicza początkowe wyrazy ciągów\n1. Stosowanie obiektów matematycznych określonych rekurencyjnie.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD A",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 14.):\nCiąg (𝑎 ) jest określony następująco: 𝑛 𝑎 = 2 { 1 dla każdej liczby naturalnej 𝑛 ≥ 1 𝑎 = 2𝑎 +1 𝑛+1 𝑛\n\nZadanie 14.1. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.2) oblicza początkowe wyrazy ciągów\n1. Stosowanie obiektów matematycznych określonych rekurencyjnie.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD A",
       "arkusz_pdf_page": 15,
       "task_asset": {
         "source_key": "pp_2025",
@@ -838,7 +838,7 @@
       "cke_area": "III",
       "answer_key": "FF / FF",
       "solution_short": "FF / FF",
-      "grading_rubric": "Zadanie 14.2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.4) sprawdza, czy dany ciąg jest\n1. Stosowanie obiektów matematycznych arytmetyczny lub geometryczny.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nFF FF",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 14.):\nCiąg (𝑎 ) jest określony następująco: 𝑛 𝑎 = 2 { 1 dla każdej liczby naturalnej 𝑛 ≥ 1 𝑎 = 2𝑎 +1 𝑛+1 𝑛\n\nZadanie 14.2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VI.4) sprawdza, czy dany ciąg jest\n1. Stosowanie obiektów matematycznych arytmetyczny lub geometryczny.\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nFF FF",
       "arkusz_pdf_page": 15,
       "task_asset": {
         "source_key": "pp_2025",
@@ -1034,7 +1034,7 @@
       "cke_area": "III",
       "answer_key": "D / C",
       "solution_short": "D / C",
-      "grading_rubric": "Zadanie 18.1. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VII.1) wykorzystuje definicje funkcji […]\n1. Stosowanie obiektów matematycznych tangens dla kątów od 0° do 180° […].\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD C",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 18.):\nDany jest trójkąt prostokątny 𝐴𝐵𝐶, w którym bok 𝐵𝐶 jest przeciwprostokątną, przyprostokątna 𝐴𝐵 ma długość 6, a środkowa 𝐶𝐷 ma długość 5. Oznaczmy kąt 𝐴𝐷𝐶 przez 𝛼, natomiast kąt 𝐴𝐵𝐶 – przez 𝛽 (zobacz rysunek). 𝐶 5 𝛼 𝐷 𝛽 𝐴 6 𝐵\n\nZadanie 18.1. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VII.1) wykorzystuje definicje funkcji […]\n1. Stosowanie obiektów matematycznych tangens dla kątów od 0° do 180° […].\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD C",
       "arkusz_pdf_page": 18,
       "task_asset": {
         "source_key": "pp_2025",
@@ -1083,7 +1083,7 @@
       "cke_area": "III",
       "answer_key": "A / B",
       "solution_short": "A / B",
-      "grading_rubric": "Zadanie 18.2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VII.1) wykorzystuje definicje funkcji: sinus\n1. Stosowanie obiektów matematycznych […] dla kątów od 0° do 180° […].\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA B",
+      "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 18.):\nDany jest trójkąt prostokątny 𝐴𝐵𝐶, w którym bok 𝐵𝐶 jest przeciwprostokątną, przyprostokątna 𝐴𝐵 ma długość 6, a środkowa 𝐶𝐷 ma długość 5. Oznaczmy kąt 𝐴𝐷𝐶 przez 𝛼, natomiast kąt 𝐴𝐵𝐶 – przez 𝛽 (zobacz rysunek). 𝐶 5 𝛼 𝐷 𝛽 𝐴 6 𝐵\n\nZadanie 18.2. (0–1)\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. VII.1) wykorzystuje definicje funkcji: sinus\n1. Stosowanie obiektów matematycznych […] dla kątów od 0° do 180° […].\ni operowanie nimi, interpretowanie pojęć\nmatematycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA B",
       "arkusz_pdf_page": 18,
       "task_asset": {
         "source_key": "pp_2025",

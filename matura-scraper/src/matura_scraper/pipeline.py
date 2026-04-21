@@ -29,6 +29,10 @@ class ExtractionBundle:
     answers: dict[str, str]
     grading_rubrics: dict[str, str]
     answer_types: dict[str, TaskType]
+    # Parent-task shared stems for multi-part tasks (number -> stem text).
+    # See extractors/arkusz.py::_extract_parent_stems_per_page and
+    # DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
+    arkusz_parent_stems: dict[str, str]
 
 
 # Manual answer_key overrides applied AFTER extraction — always authoritative.
@@ -70,6 +74,11 @@ _ANSWER_KEY_OVERRIDES: dict[tuple[str, int, str], str] = {
     ("PR", 2019, "11"): "a = 6 lub a = 6+6√3 lub a = 6-6√3",
     # Fill-in task misclassified as closed_abcd. See _TASK_TYPE_OVERRIDES.
     ("PP", 2024, "14.1"): "[-2,4]",
+    # pp_2025_11: 4-pkt fill-in with 4 separate intervals. Classifier gate
+    # _CLOSED_POSITIVE_RE was too liberal — matched "poprawne uzupełnienie
+    # czterech zdań" and kept closed_abcd classification. See
+    # DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 1.
+    ("PP", 2025, "11"): "1) [-4,4);  2) (-3,3];  3) [-4,3);  4) [-2,2]",
 }
 
 
@@ -134,6 +143,11 @@ _TASK_TYPE_OVERRIDES: dict[tuple[str, int, str], TaskType] = {
     # this override the app routes to instant ABCD grading and always
     # marks the student wrong.
     ("PP", 2024, "14.1"): TaskType.OPEN,
+    # pp_2025_11 is "Uzupełnij zdania. Wpisz odpowiednie przedziały" — a
+    # 4-pkt fill-in with 4 separate interval answers. Classifier kept
+    # closed_abcd because _CLOSED_POSITIVE_RE matched "poprawne
+    # uzupełnienie czterech zdań". See DEEP_AUDIT_PHASE3_2026-04-21.md.
+    ("PP", 2025, "11"): TaskType.OPEN,
 }
 
 
@@ -142,6 +156,16 @@ class PipelineResult:
     task_set: TaskSet
     warnings: list[str]
     output_path: Path | None = None
+
+
+def _parent_number(number: str) -> str | None:
+    """Return parent task number for dotted sub-tasks, else None.
+
+    Examples: '12.1' -> '12', '12.1.1' -> '12.1', '5' -> None.
+    Used to look up shared parent stems for multi-part tasks.
+    """
+    parts = number.split(".")
+    return ".".join(parts[:-1]) if len(parts) > 1 else None
 
 
 def _number_sort_key(number: str) -> tuple[int, ...]:
@@ -189,7 +213,17 @@ class MaturaPipeline:
             raw_pdf_path(source, "sprawozdanie"),
             level=source.level,
         )
-        arkusz_tasks = self._arkusz_extractor.extract(raw_pdf_path(source, "arkusz"))
+        # Duck-type: prefer extract_with_stems when available, fall back to
+        # plain extract() for fake extractors in tests. See
+        # DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
+        arkusz_path = raw_pdf_path(source, "arkusz")
+        if hasattr(self._arkusz_extractor, "extract_with_stems"):
+            arkusz_tasks, arkusz_parent_stems = self._arkusz_extractor.extract_with_stems(
+                arkusz_path
+            )
+        else:
+            arkusz_tasks = self._arkusz_extractor.extract(arkusz_path)
+            arkusz_parent_stems = {}
         raw_answers = self._zasady_extractor.extract(raw_pdf_path(source, "zasady"))
         answers = {number: raw_answer.answer for number, raw_answer in raw_answers.items()}
         grading_rubrics = {
@@ -202,6 +236,7 @@ class MaturaPipeline:
             answers=answers,
             grading_rubrics=grading_rubrics,
             answer_types=answer_types,
+            arkusz_parent_stems=arkusz_parent_stems,
         )
 
     def merge(self, source: SourceDefinition, bundle: ExtractionBundle) -> PipelineResult:
@@ -290,6 +325,23 @@ class MaturaPipeline:
                 else None
             )
 
+            # Multi-part parent stem injection: for dotted sub-tasks, prepend
+            # the shared parent context to the grading rubric so the LLM
+            # grader has access to the function definition / figure description
+            # from the parent block. Zero app-side change — the rubric is
+            # already passed to the grader as-is. See DEEP_AUDIT_PHASE3.
+            base_rubric = bundle.grading_rubrics.get(raw_task.number, "")
+            parent_num = _parent_number(raw_task.number)
+            parent_stem = bundle.arkusz_parent_stems.get(parent_num, "") if parent_num else ""
+            if parent_stem:
+                grading_rubric = (
+                    f"Kontekst zadania nadrzędnego (Zadanie {parent_num}.):\n"
+                    f"{parent_stem}\n\n"
+                    f"{base_rubric}"
+                )
+            else:
+                grading_rubric = base_rubric
+
             tasks.append(
                 Task(
                     id=_task_id(source.level, source.year, raw_task.number),
@@ -308,7 +360,7 @@ class MaturaPipeline:
                     cke_area=raw_task.cke_area,
                     answer_key=answer_key,
                     solution_short=solution_short,
-                    grading_rubric=bundle.grading_rubrics.get(raw_task.number, ""),
+                    grading_rubric=grading_rubric,
                     arkusz_pdf_page=arkusz_pdf_page,
                     task_asset=task_asset,
                     pdf_page=page_number,

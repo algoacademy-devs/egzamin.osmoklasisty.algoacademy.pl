@@ -1050,6 +1050,72 @@ def test_extract_arkusz_prefers_subtasks_over_group_header(
     assert [task.number for task in tasks] == ["12.1", "12.2"]
 
 
+def test_extract_arkusz_captures_parent_stem_for_multipart_tasks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Multi-part tasks share a parent header 'Zadanie N.' without points
+    followed by setup text (function definition, figure description) and
+    then sub-tasks. The extractor must capture that shared body and expose
+    it as parent_stem map. See DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
+    """
+    from matura_scraper.extractors import arkusz as arkusz_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Zadanie 12.\n"
+                    "W kartezjanskim ukladzie wspolrzednych narysowano wykres funkcji y = f(x).\n"
+                    "Wykres przechodzi przez punkty (0, 3) oraz (2, -1).\n"
+                    "Zadanie 12.1. (0-1) Dokoncz zdanie.\n"
+                    "Wybierz odpowiedz.\n"
+                    "Zadanie 12.2. (0-2) Oblicz najwieksza wartosc.\n"
+                    "Uzasadnij.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    blocks, parent_stems = arkusz_module.extract_arkusz_with_stems(Path("arkusz_2023.pdf"))
+
+    # Sub-tasks present, parent header itself dropped (no points)
+    assert [b.number for b in blocks] == ["12.1", "12.2"]
+    # Parent stem captured and keyed by parent number
+    assert "12" in parent_stems
+    assert "wykres funkcji y = f(x)" in parent_stems["12"]
+    assert "(0, 3)" in parent_stems["12"] or "(2, -1)" in parent_stems["12"]
+    # Parent header line itself should NOT be in the stem body
+    assert "Zadanie 12." not in parent_stems["12"]
+
+
+def test_extract_arkusz_parent_stems_empty_when_no_multipart() -> None:
+    """When the arkusz has no multi-part tasks, parent_stems is empty dict."""
+    from matura_scraper.extractors.arkusz import _extract_parent_stems_per_page
+
+    lines = [
+        "Zadanie 1. (1 pkt) Oblicz wartosc wyrazenia.",
+        "Zadanie 2. (2 pkt) Zbadaj funkcje.",
+        "Zadanie 3. (1 pkt) Uzupelnij tabele.",
+    ]
+    assert _extract_parent_stems_per_page(lines) == {}
+
+
+def test_extract_arkusz_parent_stems_ignores_header_only_parents() -> None:
+    """A 'Zadanie 12.' header without subsequent dotted children is not a
+    parent — it's either a standalone task missing points, or layout noise.
+    The stems dict must NOT include it."""
+    from matura_scraper.extractors.arkusz import _extract_parent_stems_per_page
+
+    lines = [
+        "Zadanie 12.",
+        "Jakis tekst.",
+        "Zadanie 13. (1 pkt) Rozwiaz rownanie.",
+    ]
+    # 12 has no dotted children (12.x) — must not appear as parent
+    assert _extract_parent_stems_per_page(lines) == {}
+
+
 def test_extract_arkusz_deduplicates_repeated_headings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -119,6 +119,55 @@ def _find_heading_line(lines: list[str], number: str) -> str:
     return ""
 
 
+def _extract_parent_stems_per_page(lines: list[str]) -> dict[str, str]:
+    """Extract parent-task shared stems from page text.
+
+    Multi-part tasks in CKE arkusz share a common parent header like
+    "Zadanie 12." (no points) followed by setup text (function definition,
+    figure description, common data) and then sub-tasks like "12.1. (2 pkt)".
+    The extractor's `_split_blocks` requires a points marker to create a
+    block, so point-less parent headers are never captured as blocks — their
+    body text is lost before `_drop_group_headers_blocks` runs.
+
+    This function recovers that shared stem. For every line that matches
+    `_TASK_START_RE` but has no points annotation AND is followed by at
+    least one sub-task marker starting with "{number}.", we collect the
+    lines between the header line and the next marker as the parent stem.
+
+    Returns `{parent_number: stem_text}`. Stems are plain text, no header
+    line, ready to be injected into the sub-task's grading_rubric as the
+    "shared context" prefix.
+
+    Fixes the multi-part context bug documented in
+    `matura-scraper/docs/DEEP_AUDIT_PHASE3_2026-04-21.md` §Finding 2.
+    """
+    # Pass 1: collect every "Zadanie N." marker on the page, with points info.
+    markers: list[tuple[str, int, int | None]] = []
+    for idx, line in enumerate(lines):
+        match = _TASK_START_RE.search(line)
+        if match is None:
+            continue
+        markers.append((match.group("number"), idx, _extract_points(line)))
+
+    # Pass 2: for each point-less marker, check if it has sub-task children
+    # and extract the body between its header and the next marker.
+    stems: dict[str, str] = {}
+    for i, (number, line_idx, points) in enumerate(markers):
+        if points is not None:
+            continue  # has points => is a real task, not a parent header
+        has_children = any(
+            other_number.startswith(f"{number}.") for other_number, _, _ in markers[i + 1 :]
+        )
+        if not has_children:
+            continue
+        next_marker_idx = markers[i + 1][1] if i + 1 < len(markers) else len(lines)
+        body_lines = lines[line_idx + 1 : next_marker_idx]
+        body = " ".join(body_lines).strip()
+        if body:
+            stems[number] = body
+    return stems
+
+
 def _block_to_raw_task(block: ArkuszBlock) -> RawArkuszTask:
     return RawArkuszTask(
         number=block.number,
@@ -133,6 +182,14 @@ def _block_to_raw_task(block: ArkuszBlock) -> RawArkuszTask:
 class ArkuszExtractor(BasePdfExtractor[list[RawArkuszTask]]):
     def extract(self, pdf_path: Path) -> list[RawArkuszTask]:
         return [_block_to_raw_task(block) for block in extract_arkusz_blocks(pdf_path)]
+
+    def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str]]:
+        """Like extract(), but also returns the parent-task shared stems
+        (for multi-part tasks). The pipeline uses this to inject parent
+        context into sub-task grading rubrics. See `_extract_parent_stems_per_page`.
+        """
+        blocks, stems = extract_arkusz_with_stems(pdf_path)
+        return [_block_to_raw_task(block) for block in blocks], stems
 
     def _extract_from_page(self, page: Any, page_number: int) -> list[RawArkuszTask]:
         text = page_raw_text(page)
@@ -167,14 +224,32 @@ def extract_arkusz_blocks(pdf_path: Path) -> list[ArkuszBlock]:
     be reused later to render/crop the exact task regions without changing the
     public extractor contract.
     """
+    blocks, _stems = extract_arkusz_with_stems(pdf_path)
+    return blocks
 
+
+def extract_arkusz_with_stems(
+    pdf_path: Path,
+) -> tuple[list[ArkuszBlock], dict[str, str]]:
+    """Like `extract_arkusz_blocks`, but additionally returns a map of parent
+    task number -> shared stem text for multi-part tasks.
+
+    The pipeline uses the stems to inject parent context into the grading
+    rubric of sub-tasks. Without this, LLM grading of multi-part tasks is
+    blind to the shared setup (function definition, figure description).
+    """
     blocks: list[ArkuszBlock] = []
+    parent_stems: dict[str, str] = {}
     with pdfplumber.open(pdf_path) as pdf:
         for page_index, page in enumerate(pdf.pages, start=1):
             text = page_raw_text(page)
             if not text:
                 text = "\n".join(page_lines(page))
             lines = [line.strip() for line in text.splitlines() if line.strip()]
+            # Collect parent stems before _split_blocks drops point-less headers.
+            for parent_number, stem in _extract_parent_stems_per_page(lines).items():
+                # First stem wins if a parent number repeats across pages.
+                parent_stems.setdefault(parent_number, stem)
             for number, block in _split_blocks("\n".join(lines)):
                 heading_line = _find_heading_line(lines, number)
                 blocks.append(
@@ -185,4 +260,4 @@ def extract_arkusz_blocks(pdf_path: Path) -> list[ArkuszBlock]:
                         heading_line=heading_line,
                     )
                 )
-    return _drop_group_headers_blocks(_dedupe_blocks(blocks))
+    return _drop_group_headers_blocks(_dedupe_blocks(blocks)), parent_stems
