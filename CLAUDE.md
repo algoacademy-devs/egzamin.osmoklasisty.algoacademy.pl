@@ -211,6 +211,42 @@ Branch names follow the same grammar as Conventional Commits, one level up.
    `gh pr edit` before merge. Don't let auto-branches land in history.
 5. **Worktrees:** same convention — `git worktree add ../matura-feat-mobile-solve feat/mobile-solve-flow`.
 
+## Public-page approval gate — HARD RULE
+
+Any change to **publicly-accessible** pages — content visible without authentication —
+requires **explicit user approval before commit or push**. No exceptions, even for
+typo fixes or "obvious" improvements.
+
+**In scope (requires approval):**
+
+- Landing page at `/` (`matura-app/src/app/page.tsx`)
+- `/changelog` page (when it ships)
+- Any future `/about`, `/faq`, `/tos`, `/privacy`, legal pages
+- SEO metadata (`<title>`, `<meta description>`, OG tags, `robots.txt`, `sitemap.xml`)
+- Favicon, social card images, any other public visual asset
+- Any public marketing copy, tagline, CTA wording
+
+**Workflow:**
+
+1. **Propose** — paste the draft copy, show the proposed diff, or describe the design shift
+2. **Wait** for explicit approval (`ok`, `zatwierdzam`, `commit`, etc) — on the actual content
+3. **Ship** — only after approval, run `git add` + `git commit` + `git push`
+
+**Why:** public content is read by people who are not in this repo. Typos, wrong
+claims, or messaging drift are visible to the world and signal product immaturity.
+Unlike internal code where "iterate in next deploy" is fine, the public-facing
+accountability bar is higher. The user explicitly wants eyes on every public
+character before it goes live.
+
+**Out of scope (normal commit cadence applies):**
+
+- Internal docs (`docs/*.md`, `CLAUDE.md`, ADRs, memory)
+- Authenticated app routes (`/zadania`, `/solve/*`, `/task/*`, etc.)
+- API routes, scraper code, grading logic, tests, infrastructure configs
+- Pre-commit hooks, CI, `.claude/*` agent setup
+
+**If unsure** whether a change is in-scope or out-of-scope: treat as in-scope and ask.
+
 ## Daily development log
 
 [`docs/changelog-daily.md`](docs/changelog-daily.md) is the project's day-by-day prose log
