@@ -124,6 +124,28 @@ _DIRTY_OPEN_ANSWER_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 
+def _normalize_identical_multi_version(answer_key: str) -> str:
+    """Collapse answer_key of the form 'X / X' (or 'X / X / X') to 'X'.
+
+    CKE PP arkusze have multiple exam versions (Wersja I, II, III). When all
+    versions happen to carry the same answer, the extractor produces e.g.
+    'A / A'. The app's version picker then presents a choice with identical
+    outcomes — UX noise. Collapse to single letter so no picker is needed.
+
+    Genuine multi-version answers like 'A / D' (different letters per Wersja)
+    are returned unchanged.
+
+    Regression guard in validate.py (_is_identical_multi_version) catches
+    any regression here.
+    """
+    if " / " not in answer_key:
+        return answer_key
+    parts = [part.strip() for part in answer_key.split(" / ")]
+    if len(parts) >= 2 and len(set(parts)) == 1:
+        return parts[0]
+    return answer_key
+
+
 def _is_dirty_open_answer(answer_key: str) -> bool:
     """Return True if the answer_key text is recognisable as extractor noise
     (section header, scoring-scheme filler, method name, or sentence
@@ -333,6 +355,11 @@ class MaturaPipeline:
                     f"{answer_key[:60]!r}"
                 )
                 answer_key = ""
+            # Collapse identical multi-version answers: "A / A" -> "A" so the
+            # app's version picker doesn't render a redundant choice. Applied
+            # AFTER override/dirty logic so a manual override "A / D" is safe
+            # (different letters won't be collapsed).
+            answer_key = _normalize_identical_multi_version(answer_key)
             solution_short = answer_key
             if raw_task.number not in bundle.answers and override_key not in _ANSWER_KEY_OVERRIDES:
                 warnings.append(f"missing answer key for task {raw_task.number}")

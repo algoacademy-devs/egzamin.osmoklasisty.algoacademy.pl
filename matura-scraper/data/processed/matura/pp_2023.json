@@ -328,8 +328,8 @@
         "III.5"
       ],
       "cke_area": "III",
-      "answer_key": "D / D",
-      "solution_short": "D / D",
+      "answer_key": "D",
+      "solution_short": "D",
       "grading_rubric": "Zadanie 7. (0–1)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. III.5) rozwiązuje równania wielomianowe\n1. Stosowanie obiektów matematycznych postaci 𝑊(𝑥) = 0 dla wielomianów\ni operowanie nimi, interpretowanie pojęć doprowadzonych do postaci iloczynowej\nmatematycznych. […].\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nD D",
       "arkusz_pdf_page": 7,
       "task_asset": {
@@ -377,8 +377,8 @@
         "III.6"
       ],
       "cke_area": "III",
-      "answer_key": "A / A",
-      "solution_short": "A / A",
+      "answer_key": "A",
+      "solution_short": "A",
       "grading_rubric": "Zadanie 8. (0–1)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nIII. Wykorzystanie i interpretowanie Zdający:\nreprezentacji. III.6) rozwiązuje równania wymierne postaci\n1. Stosowanie obiektów matematycznych 𝑉(𝑥)\n= 0, gdzie wielomiany 𝑉(𝑥) i 𝑊(𝑥)\ni operowanie nimi, interpretowanie pojęć 𝑊(𝑥)\nmatematycznych. są zapisane w postaci iloczynowej.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nA A",
       "arkusz_pdf_page": 8,
       "task_asset": {
@@ -1412,8 +1412,8 @@
         "XI.1"
       ],
       "cke_area": "I",
-      "answer_key": "B / B",
-      "solution_short": "B / B",
+      "answer_key": "B",
+      "solution_short": "B",
       "grading_rubric": "Zadanie 27. (0–1)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymaganie szczegółowe\nI. Sprawność rachunkowa. Zdający:\nWykonywanie obliczeń na liczbach XI.1) zlicza obiekty w prostych sytuacjach\nrzeczywistych, także przy użyciu kombinatorycznych.\nkalkulatora, stosowanie praw działań\nmatematycznych przy przekształcaniu\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nB B",
       "arkusz_pdf_page": 24,
       "task_asset": {
@@ -1609,8 +1609,8 @@
         "V.2"
       ],
       "cke_area": "I",
-      "answer_key": "FP / FP",
-      "solution_short": "FP / FP",
+      "answer_key": "FP",
+      "solution_short": "FP",
       "grading_rubric": "Kontekst zadania nadrzędnego (Zadanie 31.):\nWłaściciel pewnej apteki przeanalizował dane dotyczące liczby obsługiwanych klientów z 30 kolejnych dni. Przyjmijmy, że liczbę 𝐿 obsługiwanych klientów 𝑛-tego dnia opisuje funkcja 𝐿(𝑛) = −𝑛2 +22𝑛+279 gdzie 𝑛 jest liczbą naturalną spełniającą warunki 𝑛 ≥ 1 i 𝑛 ≤ 30.\n\nZadanie 31.1. (0–1)\nWymagania egzaminacyjne 2023 i 2024\nWymaganie ogólne Wymagania szczegółowe\nI. Sprawność rachunkowa. Zdający:\nWykonywanie obliczeń na liczbach V.3) […] interpretuje wartości funkcji\nrzeczywistych, także przy użyciu określonych za pomocą […] wzorów […];\nkalkulatora, stosowanie praw działań V.2) oblicza wartość funkcji zadanej wzorem\nmatematycznych przy przekształcaniu algebraicznym.\nwyrażeń algebraicznych oraz\nwykorzystywanie tych umiejętności przy\nrozwiązywaniu problemów w kontekstach\nrzeczywistych i teoretycznych.\nZasady oceniania\n1 pkt – odpowiedź poprawna.\n0 pkt – odpowiedź niepełna lub niepoprawna albo brak odpowiedzi.\nRozwiązanie\nWersja A Wersja B\nFP FP",
       "arkusz_pdf_page": 27,
       "task_asset": {

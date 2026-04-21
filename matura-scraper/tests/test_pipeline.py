@@ -494,6 +494,30 @@ def test_pipeline_preserves_closed_abcd_answer() -> None:
     assert answer == "A"
 
 
+def test_normalize_identical_multi_version_collapses_when_all_same() -> None:
+    """Quick Win 3: answer_key 'A / A' -> 'A' (picker zbędny). Must collapse
+    2 or 3 identical versions."""
+    from matura_scraper.pipeline import _normalize_identical_multi_version
+
+    assert _normalize_identical_multi_version("A / A") == "A"
+    assert _normalize_identical_multi_version("B / B") == "B"
+    assert _normalize_identical_multi_version("D / D / D") == "D"
+    assert _normalize_identical_multi_version(" A  /  A ") == "A"
+
+
+def test_normalize_identical_multi_version_preserves_different_letters() -> None:
+    """Regression guard: 'A / D' must pass through unchanged — different
+    letters per version means picker IS needed."""
+    from matura_scraper.pipeline import _normalize_identical_multi_version
+
+    assert _normalize_identical_multi_version("A / D") == "A / D"
+    assert _normalize_identical_multi_version("B / C / D") == "B / C / D"
+    assert _normalize_identical_multi_version("A") == "A"
+    assert _normalize_identical_multi_version("FP / FF") == "FP / FF"
+    # Identical PF pair collapses too
+    assert _normalize_identical_multi_version("FP / FP") == "FP"
+
+
 def test_clean_title_noise_strips_duplicate_prefix() -> None:
     """Sprint B: '10. Zadanie 10. (0-3) ...' -> 'Zadanie 10. (0-3) ...' — the
     leading table-row number must be removed, keeping the Zadanie header."""
