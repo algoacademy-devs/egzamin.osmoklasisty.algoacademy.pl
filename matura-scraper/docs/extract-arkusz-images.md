@@ -124,7 +124,8 @@ With **`--out-dir D:\exports\foo`**, everything below (including `manifest.json`
 
 From `pdf_urls.sprawozdanie`, rasterize **only** the handwritten-solution band for each **„Przykład N.”** / **„Przykładem N.”** block.
 
-- **First page**: crop starts **just below** the printed „Przykład” line (the grid/frame is under that label; the label itself is not included).
+- **Vector frame (required)**: a PNG is written **only** if pdfplumber finds a wide stroked **rectangle** around the solution for that page part; the image is the **inside** of that rect. **No rectangle → that part is skipped** (no loose full-width fallback).
+- **Loose band**: vertical range from just below „Przykład” (or continuation header) to footer / next example is used only to **pick** which rectangle belongs to that part.
 - **Later pages** of the same example: crop starts **below** the top-of-page printed band (e.g. „Egzamin maturalny…”, „Sprawozdanie…”) so the PNG top is not dominated by typeset headers; then down to the page footer or the next „Przykład”.
 - **Omitted**: **first** part only when its text is title/banners alone. **Continuation** pages often have no „Przykład” line—only „Egzamin maturalny…” (and similar) above a frame; those parts are **always emitted**, even if pdfplumber also sees typeset lines in the same vertical band.
 - **Output**: **`solution/`** contains **PNG files only** (no JSON). **`manifest.json`** has a **`solutions`** array with `file` (relative path) and metadata (`clip_pdf`, `pdf_page`, etc.)—no `assessments` key.

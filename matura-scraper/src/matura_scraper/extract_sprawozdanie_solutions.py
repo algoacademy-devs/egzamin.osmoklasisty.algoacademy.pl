@@ -5,14 +5,17 @@ Writes **PNG only** under ``…/sprawozdanie/solution/`` (no JSON sidecars, no `
 Rules (heuristic, text-assisted):
 
 - **Anchor** each block at the printed line „Przykład N.” / „Przykładem N.” (pdfplumber search).
-- **First page crop** starts **just below** that line (the framed grid with handwriting is under
-  the printed label, not including the label in the PNG).
-- **Continuation pages** start **below** the top-of-page printed band (e.g. „Egzamin maturalny…”,
-  „Sprawozdanie…”) so the PNG top is not dominated by typeset headers—only the framed / grid
-  handwriting band (text in that strip may still be empty if the scan is vector-only).
-- **Omit** only **first-page** strips that are title/banners alone (no body). **Continuation**
-  pages often show only „Egzamin maturalny…” / „Sprawozdanie…” above a handwritten frame—those
-  are **always emitted** (even when pdfplumber also picks up typeset lines in the same band).
+- **Frame required**: a solution PNG is emitted **only** when pdfplumber finds a qualifying stroked
+  **rectangle** (table border) overlapping the vertical band for that part; the raster is the **inside**
+  of that rect (small inset). **If no such rectangle exists for that page part, nothing is written**
+  (no full-page or loose-strip fallback).
+- **Loose band** (below „Przykład” / continuation headers to footer or next example) is used only to
+  **locate** which rectangle belongs to that part, not as the final crop by itself.
+- **Continuation pages** use the same rule: loose vertical band locates the frame; **no vector
+  rect → skip** that part.
+- **Omit** only **first-page** parts (when a frame exists) whose extracted text is title/banners
+  alone. Continuation parts with a frame still use the same boilerplate / emit rules on the **frame**
+  interior text.
 
 ``{year}__{pp|pr}__{task}__{attempt}_{NN}`` — *task* is inferred from the nearest preceding
 ``Zadanie X.`` mention (heuristic). For one PDF covering PP and PR, the CLI splits when ``pp_{year}.json`` and ``pr_{year}.json`` are
@@ -48,6 +51,11 @@ _CONTINUATION_TOP_FALLBACK_PT = 56.0
 _CONTINUATION_UNDER_BANNER_GAP_PT = 8.0
 _TOP_BANNER_FRAC = 0.14
 _SOLUTION_DIR = "solution"
+# Vector table frame around handwritten solutions (pdfplumber ``rects``): crop to interior only.
+_FRAME_MIN_WIDTH_FRAC = 0.26
+_FRAME_MIN_HEIGHT_PT = 48.0
+_FRAME_MAX_HEIGHT_FRAC = 0.94
+_FRAME_INSET_PT = 2.5
 
 _CONTEXT_TASK_RE = re.compile(
     r"(?:^|[\s(])(?:Zadanie|W zadaniu|w zadaniu|Do zadania|do zadania|"
@@ -302,13 +310,64 @@ def _emit_solution_raster(*, part_idx: int, text_raw: str) -> bool:
     return True
 
 
+def _pick_solution_frame_rect(page: Any, band_y0: float, band_y1: float) -> dict[str, Any] | None:
+    """Largest stroked table rectangle overlapping the loose vertical band (handwriting frame)."""
+    if band_y1 < band_y0:
+        band_y0, band_y1 = band_y1, band_y0
+    pw = float(page.width)
+    ph = float(page.height)
+    best: dict[str, Any] | None = None
+    best_score = 0.0
+    for r in page.rects or []:
+        w = float(r.get("width", 0))
+        h = float(r.get("height", 0))
+        if w < pw * _FRAME_MIN_WIDTH_FRAC or h < _FRAME_MIN_HEIGHT_PT:
+            continue
+        if h > ph * _FRAME_MAX_HEIGHT_FRAC:
+            continue
+        top = float(r["top"])
+        bottom = float(r["bottom"])
+        iv0 = max(top, band_y0)
+        iv1 = min(bottom, band_y1)
+        overlap_h = iv1 - iv0
+        if overlap_h < 24.0:
+            continue
+        score = overlap_h * w
+        if score > best_score:
+            best_score = score
+            best = r
+    return best
+
+
+def _clip_from_frame_interior_or_none(
+    page: Any,
+    loose_x0: float,
+    loose_y0: float,
+    loose_x1: float,
+    loose_y1: float,
+) -> tuple[float, float, float, float] | None:
+    """Interior of the best vector frame overlapping the loose band, or ``None`` if none / unusable."""
+    fr = _pick_solution_frame_rect(page, loose_y0, loose_y1)
+    if fr is None:
+        return None
+    ins = _FRAME_INSET_PT
+    x0 = max(loose_x0, float(fr["x0"]) + ins)
+    x1 = min(loose_x1, float(fr["x1"]) - ins)
+    y0 = max(loose_y0, float(fr["top"]) + ins)
+    y1 = min(loose_y1, float(fr["bottom"]) - ins)
+    if x1 <= x0 + 4.0 or y1 <= y0 + 12.0:
+        return None
+    return (x0, y0, x1, y1)
+
+
 def _write_clip_png(
     *,
     doc: fitz.Document,
-    page_w: float,
     p_idx: int,
-    y0: float,
-    y1: float,
+    clip_x0: float,
+    clip_y0: float,
+    clip_x1: float,
+    clip_y1: float,
     dpi: int,
     dest_png: Path,
     png_rel: str,
@@ -325,7 +384,7 @@ def _write_clip_png(
         return
 
     fitz_page = doc[p_idx]
-    clip = fitz.Rect(0.0, y0, page_w, y1) & fitz_page.rect
+    clip = fitz.Rect(clip_x0, clip_y0, clip_x1, clip_y1) & fitz_page.rect
     pix = fitz_page.get_pixmap(dpi=dpi, alpha=False, clip=clip)
     pix.save(str(dest_png))
     written.append(dest_png)
@@ -571,15 +630,26 @@ def extract_sprawozdanie_solution_images(
                 for part_idx, (p_idx, y0, y1) in enumerate(segment_clips, start=1):
                     page = pl_pages[p_idx]
                     page_w = float(page.width)
+                    loose_x0, loose_y0, loose_x1, loose_y1 = 0.0, y0, page_w, y1
+                    frame_clip = _clip_from_frame_interior_or_none(
+                        page, loose_x0, loose_y0, loose_x1, loose_y1
+                    )
                     fname = (
                         f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.png"
                     )
                     jname = f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.json"
-                    clip_pdf = [0.0, y0, page_w, y1]
-                    text_raw = _extract_text_in_rect(page, 0.0, y0, page_w, y1)
                     sol_png_rel = f"{_SOLUTION_DIR}/{fname}"
                     sol_png = active_solution_dir / fname
                     sol_json = active_solution_dir / jname
+
+                    if frame_clip is None:
+                        sol_png.unlink(missing_ok=True)
+                        sol_json.unlink(missing_ok=True)
+                        console.print(f"[dim]skip (no vector frame): {sol_png_rel}[/dim]")
+                        continue
+                    cx0, cy0, cx1, cy1 = frame_clip
+                    clip_pdf = [cx0, cy0, cx1, cy1]
+                    text_raw = _extract_text_in_rect(page, cx0, cy0, cx1, cy1)
 
                     if _omit_entire_clip(text_raw, part_idx):
                         sol_png.unlink(missing_ok=True)
@@ -605,10 +675,11 @@ def extract_sprawozdanie_solution_images(
                     sol_json.unlink(missing_ok=True)
                     _write_clip_png(
                         doc=doc,
-                        page_w=page_w,
                         p_idx=p_idx,
-                        y0=y0,
-                        y1=y1,
+                        clip_x0=cx0,
+                        clip_y0=cy0,
+                        clip_x1=cx1,
+                        clip_y1=cy1,
                         dpi=dpi,
                         dest_png=sol_png,
                         png_rel=sol_png_rel,
