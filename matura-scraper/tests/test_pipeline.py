@@ -494,6 +494,50 @@ def test_pipeline_preserves_closed_abcd_answer() -> None:
     assert answer == "A"
 
 
+def test_clean_title_noise_strips_duplicate_prefix() -> None:
+    """Sprint B: '10. Zadanie 10. (0-3) ...' -> 'Zadanie 10. (0-3) ...' — the
+    leading table-row number must be removed, keeping the Zadanie header."""
+    from matura_scraper.pipeline import _clean_title_noise
+
+    assert (
+        _clean_title_noise("10. Zadanie 10. (0-3) Rozwiaz nierownosc.")
+        == "Zadanie 10. (0-3) Rozwiaz nierownosc."
+    )
+    assert _clean_title_noise("12.1. Zadanie 12.1. (0-2) Oblicz.") == "Zadanie 12.1. (0-2) Oblicz."
+    # Only strips when the prefix matches the Zadanie number
+    assert _clean_title_noise("5. Zadanie 10. (0-3)") == "5. Zadanie 10. (0-3)"
+    # No duplicate prefix — unchanged
+    assert _clean_title_noise("Zadanie 10. (0-3) Rozwiaz.") == "Zadanie 10. (0-3) Rozwiaz."
+
+
+def test_clean_title_noise_strips_ladder_marker() -> None:
+    """'0-1-2-3' ladder marker from the CKE margin must be removed."""
+    from matura_scraper.pipeline import _clean_title_noise
+
+    assert (
+        _clean_title_noise("Zadanie 10. (0-3) 0-1-2-3 Rozwiaz.") == "Zadanie 10. (0-3)  Rozwiaz."
+    ) or _clean_title_noise("Zadanie 10. (0-3) 0-1-2-3 Rozwiaz.") == "Zadanie 10. (0-3) Rozwiaz."
+    # En-dash variant (U+2013) — both common in CKE PDFs
+    result = _clean_title_noise("Zadanie 10. (0\u20133) 0\u20131\u20132 Rozwiaz.")
+    assert "0\u20131\u20132" not in result
+    # Must NOT strip the standard (0-1) points annotation (only 2 numbers)
+    assert _clean_title_noise("Zadanie 1. (0-1) Oblicz.") == "Zadanie 1. (0-1) Oblicz."
+
+
+def test_clean_title_noise_preserves_regular_title() -> None:
+    """Regression guard: normal titles without duplicate prefix or ladder
+    markers must pass through unchanged."""
+    titles = [
+        "Zadanie 1. (0-1) Oblicz wartosc wyrazenia.",
+        "Zadanie 12. (0-4) W ukladzie wspolrzednych narysowano wykres.",
+        "Zadanie 5. (0-2) Udowodnij, ze suma katow w trojkacie = 180 stopni.",
+    ]
+    from matura_scraper.pipeline import _clean_title_noise
+
+    for t in titles:
+        assert _clean_title_noise(t) == t
+
+
 def test_pipeline_injects_parent_stem_into_grading_rubric() -> None:
     """Multi-part parent stem fix: for dotted sub-tasks (12.1, 12.2, ...)
     the shared parent-task stem extracted from the arkusz must be prepended

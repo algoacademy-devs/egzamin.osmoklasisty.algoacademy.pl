@@ -64,7 +64,7 @@
     {
       "id": "matura_pr_2024_02",
       "number": "2",
-      "title": "Zadanie 2. (0–2) 2. Oblicz granicę 0–1–2 𝑥3 −8 lim (𝑥−2)2 𝑥→2− Zapisz oblicze...",
+      "title": "Zadanie 2. (0–2) 2. Oblicz granicę 𝑥3 −8 lim (𝑥−2)2 𝑥→2− Zapisz obliczenia. S...",
       "task_type": "open",
       "max_points": 2,
       "cke_percent": 31.0,
@@ -212,7 +212,7 @@
     {
       "id": "matura_pr_2024_05",
       "number": "5",
-      "title": "5. Zadanie 5. (0–3) 0–1– 𝟐𝒂 + 𝟏 2–3 Wykaż, że jeżeli 𝐥𝐨𝐠 𝟒 = 𝒂 oraz 𝐥𝐨𝐠 𝟑 = 𝒃...",
+      "title": "Zadanie 5. (0–3) 0–1– 𝟐𝒂 + 𝟏 2–3 Wykaż, że jeżeli 𝐥𝐨𝐠 𝟒 = 𝒂 oraz 𝐥𝐨𝐠 𝟑 = 𝒃, t...",
       "task_type": "open",
       "max_points": 3,
       "cke_percent": 62.0,
@@ -458,7 +458,7 @@
     {
       "id": "matura_pr_2024_10",
       "number": "10",
-      "title": "10. Zadanie 10. (0–5) 0–1– Rozwiąż równanie 2–3– 4–5 𝐬𝐢𝐧(𝟒𝒙)−𝐬𝐢𝐧(𝟐𝒙) = 𝟒𝐜𝐨𝐬𝟐𝒙...",
+      "title": "Zadanie 10. (0–5) 0–1– Rozwiąż równanie 2–3– 4–5 𝐬𝐢𝐧(𝟒𝒙)−𝐬𝐢𝐧(𝟐𝒙) = 𝟒𝐜𝐨𝐬𝟐𝒙−𝟑 w...",
       "task_type": "open",
       "max_points": 5,
       "cke_percent": 29.0,
@@ -562,7 +562,7 @@
     {
       "id": "matura_pr_2024_12",
       "number": "12",
-      "title": "12. Zadanie 12. (0–6) 0–1– Wyznacz wszystkie wartości parametru 𝒎, dla któryc...",
+      "title": "Zadanie 12. (0–6) 0–1– Wyznacz wszystkie wartości parametru 𝒎, dla których ró...",
       "task_type": "open",
       "max_points": 6,
       "cke_percent": 41.0,

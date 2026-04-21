@@ -187,8 +187,32 @@ def _first_non_none(*values: int | None) -> int | None:
     return None
 
 
+# Title hygiene regexes. See DEEP_AUDIT_PHASE2_2026-04-21.md S1 and the
+# matching patterns in validate.py (_TITLE_DUPLICATE_PREFIX_RE / _TITLE_LADDER_RE).
+
+# "10. Zadanie 10. ..." - the leading "10. " is a table-row number accidentally
+# captured by the extractor before the Zadanie header.
+_TITLE_STRIP_DUPLICATE_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)?)\.\s+(?=Zadanie\s+\1\b)")
+
+# "0-1-2-3" point-ladder visual from the CKE margin (both ASCII hyphen and
+# en-dash variants). Strip when embedded in the title. Match >=3 numbers
+# (0-1-2 minimum) to avoid false positive on the standard "(0-1)" annotation.
+_TITLE_STRIP_LADDER_RE = re.compile(
+    r"\s*\b0\s*[-\u2013]\s*1\s*[-\u2013]\s*\d(?:\s*[-\u2013]\s*\d){0,4}\b\s*"
+)
+
+
+def _clean_title_noise(text: str) -> str:
+    """Strip known title noise patterns (duplicate prefix, ladder markers)
+    introduced by the extractor picking up margin text. Runs before
+    truncation in `_title_from_excerpt`."""
+    text = _TITLE_STRIP_DUPLICATE_PREFIX_RE.sub("", text)
+    text = _TITLE_STRIP_LADDER_RE.sub(" ", text)
+    return text.strip()
+
+
 def _title_from_excerpt(excerpt: str) -> str:
-    trimmed = excerpt.strip()
+    trimmed = _clean_title_noise(excerpt.strip())
     if not trimmed:
         return ""
     if len(trimmed) <= 80:
