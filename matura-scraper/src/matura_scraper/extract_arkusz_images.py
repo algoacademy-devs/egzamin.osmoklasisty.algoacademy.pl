@@ -6,24 +6,79 @@ in the task JSON (1-based page index in the arkusz PDF).
 
 from __future__ import annotations
 
+import io
 import json
 import re
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import fitz
 import httpx
-import io
-
 import pdfplumber
 from pydantic import BaseModel, ConfigDict, Field
 from rich.console import Console
 
+from matura_scraper.task_figure_clip import (
+    compute_vector_figure_rect,
+    figure_export_clip,
+    pick_embedded_image_in_stem,
+)
 from matura_scraper.task_region_crop import clip_rect_to_fitz, compute_task_clip_rect
 
 console = Console()
+
+TaskPageCropMode = Literal["full", "content", "figure"]
+
+
+def _figure_clip_inside_stem(fitz_page: Any, stem: Any) -> Any | None:
+    """PDF clip for diagram only (embedded raster bbox or merged vector bounds in stem)."""
+    page_rect = fitz_page.rect
+    picked = pick_embedded_image_in_stem(fitz_page, stem)
+    if picked is not None:
+        _xref, img_rect = picked
+        clip = img_rect & page_rect
+        if clip.is_empty:
+            return None
+        return figure_export_clip(clip, page_rect)
+    vrect = compute_vector_figure_rect(fitz_page, stem)
+    if vrect is None or vrect.is_empty:
+        return None
+    return vrect
+
+
+def _clip_rect_for_task_page_render(
+    *,
+    crop_mode: TaskPageCropMode,
+    fitz_page: Any,
+    pl_page: Any,
+    task_number: str,
+    siblings: list[str],
+) -> tuple[Any | None, str]:
+    """Returns (fitz.Rect clip or None for full page, label for logging)."""
+    if crop_mode == "full":
+        return None, "full page"
+
+    stem = compute_task_clip_rect(pl_page, task_number, siblings)
+    if stem is None:
+        return None, "full page (no stem)"
+
+    stem_rect = clip_rect_to_fitz(stem) & fitz_page.rect
+    if stem_rect.is_empty:
+        return None, "full page (empty stem)"
+
+    if crop_mode == "content":
+        return stem_rect, "stem (task content)"
+
+    clip = _figure_clip_inside_stem(fitz_page, stem)
+    if clip is not None and not clip.is_empty:
+        return clip & fitz_page.rect, "figure"
+
+    clip2 = stem_rect
+    if not clip2.is_empty:
+        return clip2, "stem (figure crop unavailable)"
+    return None, "full page"
 
 
 class _ExtractTaskRef(BaseModel):
@@ -115,8 +170,9 @@ def extract_arkusz_embedded_images(
     pdf_path: Path | str | None = None,
     force: bool = False,
     render_task_pages: bool = False,
+    render_task_figures: bool = False,
     render_dpi: int = 160,
-    crop_task_stems: bool = True,
+    task_page_crop: TaskPageCropMode = "content",
 ) -> list[Path]:
     """Write embedded images to ``out_dir``; returns list of written paths.
 
@@ -124,9 +180,18 @@ def extract_arkusz_embedded_images(
     rasters. Use ``render_task_pages=True`` to rasterize each task's
     ``arkusz_pdf_page`` as a PNG (includes diagrams drawn as vectors).
 
-    When ``crop_task_stems`` is True (default), rendered pages are clipped to the
-    task stem (heading through figures / MC options), excluding the ruled
-    handwriting grid when the PDF exposes it as vector lines.
+    ``task_page_crop`` controls clipping for those renders:
+
+    - ``content`` (default): task stem (heading through figures / options), excluding
+      the ruled handwriting grid when detectable.
+    - ``figure``: diagram region only (same heuristics as ``render_task_figures``);
+      falls back to stem when no diagram box is found.
+    - ``full``: entire PDF page.
+
+    Use ``render_task_figures=True`` to write ``{year}_task<n>_figure.png`` (or
+    the embedded image extension) containing only the diagram: embedded rasters
+    are copied when present; otherwise vector path bounds inside the stem are
+    merged and rasterized.
     """
     year = source.year
     pdf_ref = str(pdf_path) if pdf_path is not None else source.pdf_urls.get("arkusz", "")
@@ -140,6 +205,7 @@ def extract_arkusz_embedded_images(
     written: list[Path] = []
     manifest_rows: list[dict[str, object]] = []
     page_renders: list[dict[str, object]] = []
+    figure_renders: list[dict[str, object]] = []
 
     try:
         for page_idx in range(doc.page_count):
@@ -181,67 +247,147 @@ def extract_arkusz_embedded_images(
                 console.print(f"[green]wrote[/green] {dest.name}")
                 img_seq += 1
 
-        if render_task_pages:
+        if render_task_pages or render_task_figures:
             pdf_bytes = doc.tobytes()
             with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf_pb:
-                for task in source.tasks:
-                    if task.arkusz_pdf_page is None:
-                        continue
-                    p = task.arkusz_pdf_page
-                    if p < 1 or p > doc.page_count:
-                        console.print(
-                            f"[yellow]skip render: page {p} out of range for task {task.number}[/yellow]"
-                        )
-                        continue
-                    base = f"{year}_task{task.number}_page{p:03d}.png"
-                    dest = out_dir / base
-                    row: dict[str, object] = {
-                        "file": base,
-                        "kind": "rendered_page",
-                        "arkusz_pdf_page": p,
-                        "task_numbers": [task.number],
-                        "cropped": crop_task_stems,
-                    }
-                    if dest.exists() and not force:
-                        console.print(f"[dim]skip render (exists): {dest.name}[/dim]")
-                        page_renders.append(row)
-                        continue
-                    fitz_page = doc[p - 1]
-                    clip_rect = None
-                    if crop_task_stems:
+                if render_task_pages:
+                    for task in source.tasks:
+                        if task.arkusz_pdf_page is None:
+                            continue
+                        p = task.arkusz_pdf_page
+                        if p < 1 or p > doc.page_count:
+                            console.print(
+                                f"[yellow]skip render: page {p} out of range for task {task.number}[/yellow]"
+                            )
+                            continue
+                        base = f"{year}_task{task.number}_page{p:03d}.png"
+                        dest = out_dir / base
+                        row: dict[str, object] = {
+                            "file": base,
+                            "kind": "rendered_page",
+                            "arkusz_pdf_page": p,
+                            "task_numbers": [task.number],
+                            "task_page_crop": task_page_crop,
+                        }
+                        if dest.exists() and not force:
+                            console.print(f"[dim]skip render (exists): {dest.name}[/dim]")
+                            page_renders.append(row)
+                            continue
+                        fitz_page = doc[p - 1]
                         pl_page = pdf_pb.pages[p - 1]
                         siblings = page_to_tasks.get(p, [task.number])
-                        clip = compute_task_clip_rect(pl_page, task.number, siblings)
-                        if clip is not None:
-                            clip_rect = clip_rect_to_fitz(clip)
-                            clip_rect = clip_rect & fitz_page.rect
-                            if clip_rect.is_empty:
-                                clip_rect = None
-                    try:
-                        pix = fitz_page.get_pixmap(
-                            dpi=render_dpi,
-                            alpha=False,
-                            clip=clip_rect,
+                        clip_rect, crop_label = _clip_rect_for_task_page_render(
+                            crop_mode=task_page_crop,
+                            fitz_page=fitz_page,
+                            pl_page=pl_page,
+                            task_number=task.number,
+                            siblings=siblings,
                         )
-                    except Exception as exc:
-                        console.print(f"[yellow]clip render failed ({exc}); full page[/yellow]")
-                        pix = fitz_page.get_pixmap(dpi=render_dpi, alpha=False)
-                    pix.save(str(dest))
-                    written.append(dest)
-                    page_renders.append(
-                        {
-                            **row,
-                            "width": pix.width,
-                            "height": pix.height,
-                            "clip_pdf": (
-                                [clip_rect.x0, clip_rect.y0, clip_rect.x1, clip_rect.y1]
-                                if clip_rect is not None
-                                else None
-                            ),
+                        if crop_label.startswith("stem (figure") and task_page_crop == "figure":
+                            console.print(
+                                f"[yellow]task {task.number}: figure crop unavailable; using stem[/yellow]"
+                            )
+                        try:
+                            pix = fitz_page.get_pixmap(
+                                dpi=render_dpi,
+                                alpha=False,
+                                clip=clip_rect,
+                            )
+                        except Exception as exc:
+                            console.print(f"[yellow]clip render failed ({exc}); full page[/yellow]")
+                            pix = fitz_page.get_pixmap(dpi=render_dpi, alpha=False)
+                        pix.save(str(dest))
+                        written.append(dest)
+                        page_renders.append(
+                            {
+                                **row,
+                                "crop_applied": crop_label,
+                                "width": pix.width,
+                                "height": pix.height,
+                                "clip_pdf": (
+                                    [clip_rect.x0, clip_rect.y0, clip_rect.x1, clip_rect.y1]
+                                    if clip_rect is not None
+                                    else None
+                                ),
+                            }
+                        )
+                        console.print(f"[green]rendered ({crop_label})[/green] {dest.name}")
+
+                if render_task_figures:
+                    for task in source.tasks:
+                        if task.arkusz_pdf_page is None:
+                            continue
+                        p = task.arkusz_pdf_page
+                        if p < 1 or p > doc.page_count:
+                            continue
+                        pl_page = pdf_pb.pages[p - 1]
+                        siblings = page_to_tasks.get(p, [task.number])
+                        stem = compute_task_clip_rect(pl_page, task.number, siblings)
+                        if stem is None:
+                            console.print(f"[dim]skip figure: no stem box for task {task.number}[/dim]")
+                            continue
+                        fitz_page = doc[p - 1]
+                        base_stem = f"{year}_task{task.number}_figure"
+                        picked = pick_embedded_image_in_stem(fitz_page, stem)
+                        row_f: dict[str, object] = {
+                            "arkusz_pdf_page": p,
+                            "task_numbers": [task.number],
                         }
-                    )
-                    label = "rendered (stem crop)" if clip_rect is not None else "rendered (full page)"
-                    console.print(f"[green]{label}[/green] {dest.name}")
+                        if picked is not None:
+                            xref, _img_rect = picked
+                            try:
+                                data = doc.extract_image(xref)
+                            except Exception as exc:
+                                console.print(
+                                    f"[yellow]figure xref {xref} task {task.number}: {exc}[/yellow]"
+                                )
+                                continue
+                            ext = str(data.get("ext", "png"))
+                            dest = out_dir / f"{base_stem}.{ext}"
+                            fname = dest.name
+                            row_f["file"] = fname
+                            row_f["kind"] = "embedded_raster"
+                            row_f["xref"] = xref
+                            if dest.exists() and not force:
+                                console.print(f"[dim]skip figure (exists): {fname}[/dim]")
+                                figure_renders.append(row_f)
+                                continue
+                            dest.write_bytes(data["image"])
+                            written.append(dest)
+                            row_f["width"] = data.get("width")
+                            row_f["height"] = data.get("height")
+                            figure_renders.append(row_f)
+                            console.print(f"[green]figure (embedded)[/green] {fname}")
+                            continue
+
+                        vrect = compute_vector_figure_rect(fitz_page, stem)
+                        if vrect is None or vrect.is_empty:
+                            console.print(f"[dim]skip figure: no diagram region for task {task.number}[/dim]")
+                            continue
+                        dest = out_dir / f"{base_stem}.png"
+                        fname = dest.name
+                        row_f["file"] = fname
+                        row_f["kind"] = "vector_render"
+                        row_f["clip_pdf"] = [vrect.x0, vrect.y0, vrect.x1, vrect.y1]
+                        if dest.exists() and not force:
+                            console.print(f"[dim]skip figure (exists): {fname}[/dim]")
+                            figure_renders.append(row_f)
+                            continue
+                        try:
+                            pix = fitz_page.get_pixmap(
+                                dpi=render_dpi,
+                                alpha=False,
+                                clip=vrect,
+                            )
+                        except Exception as exc:
+                            console.print(f"[yellow]figure render task {task.number}: {exc}[/yellow]")
+                            continue
+                        pix.save(str(dest))
+                        written.append(dest)
+                        row_f["width"] = pix.width
+                        row_f["height"] = pix.height
+                        figure_renders.append(row_f)
+                        console.print(f"[green]figure (vector)[/green] {fname}")
     finally:
         doc.close()
         if tmp_pdf is not None:
@@ -250,7 +396,12 @@ def extract_arkusz_embedded_images(
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(
         json.dumps(
-            {"year": year, "images": manifest_rows, "rendered_pages": page_renders},
+            {
+                "year": year,
+                "images": manifest_rows,
+                "rendered_pages": page_renders,
+                "rendered_figures": figure_renders,
+            },
             indent=2,
             ensure_ascii=False,
         )
@@ -258,7 +409,7 @@ def extract_arkusz_embedded_images(
         encoding="utf-8",
     )
     console.print(f"[green]manifest[/green] {manifest_path}")
-    if not render_task_pages and len(manifest_rows) < 5:
+    if not render_task_pages and not render_task_figures and len(manifest_rows) < 5:
         console.print(
             "[yellow]Few embedded rasters in this PDF. For full-page PNGs per task "
             "(vectors and diagrams), re-run with --render-task-pages.[/yellow]"

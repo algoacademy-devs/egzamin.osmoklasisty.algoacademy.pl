@@ -4,6 +4,7 @@ import argparse
 import json
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 from statistics import mean
 
 from rich.console import Console
@@ -25,6 +26,7 @@ from matura_scraper.config import (
 from matura_scraper.downloader import download_pdfs
 from matura_scraper.extract_arkusz_images import (
     ArkuszImageSource,
+    TaskPageCropMode,
     extract_arkusz_embedded_images,
 )
 from matura_scraper.pipeline import MaturaPipeline
@@ -90,9 +92,20 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     img.add_argument("--dpi", type=int, default=160, help="DPI for --render-task-pages (default 160)")
     img.add_argument(
+        "--task-page-crop",
+        choices=["full", "content", "figure"],
+        default="content",
+        help="With --render-task-pages: full page, task stem (text+figure+options), or diagram-only crop",
+    )
+    img.add_argument(
         "--full-page-render",
         action="store_true",
-        help="With --render-task-pages, save the full PDF page instead of cropping to task stem (no handwriting grid trim)",
+        help="Shorthand for --task-page-crop full (wins if set together with --task-page-crop)",
+    )
+    img.add_argument(
+        "--render-task-figures",
+        action="store_true",
+        help="Save diagram-only images as {year}_task<n>_figure.png (embedded bitmap if any, else vector bounds inside stem)",
     )
 
     subparsers.add_parser("stats")
@@ -268,6 +281,8 @@ def _handle_extract_arkusz_images(
     render_task_pages: bool,
     dpi: int,
     full_page_render: bool,
+    task_page_crop: str,
+    render_task_figures: bool,
 ) -> int:
     if not tasks_json.is_file():
         console.print(f"[red]Not found: {tasks_json}[/red]")
@@ -279,14 +294,16 @@ def _handle_extract_arkusz_images(
         if out_dir is not None
         else DATA_DIR / "assets" / "matura" / level_lc / str(source.year) / "arkusz-images"
     )
+    crop_mode: TaskPageCropMode = cast(TaskPageCropMode, "full" if full_page_render else task_page_crop)
     extract_arkusz_embedded_images(
         source,
         resolved_out,
         pdf_path=pdf,
         force=force,
         render_task_pages=render_task_pages,
+        render_task_figures=render_task_figures,
         render_dpi=dpi,
-        crop_task_stems=not full_page_render,
+        task_page_crop=crop_mode,
     )
     console.print(f"Output directory: {resolved_out}")
     return 0
@@ -349,6 +366,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.render_task_pages,
             args.dpi,
             args.full_page_render,
+            args.task_page_crop,
+            args.render_task_figures,
         )
     if args.command == "stats":
         return _handle_stats()
