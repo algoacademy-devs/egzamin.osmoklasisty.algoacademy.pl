@@ -43,6 +43,7 @@ export default function LandingPage() {
               <span className="tabular-nums">30</span> sekund.
             </p>
           </div>
+
           <p className="text-ink">
             Wyższy procent. Mniej stresu. Wymarzone studia.
           </p>
@@ -50,7 +51,7 @@ export default function LandingPage() {
 
         <section className="space-y-8 sm:space-y-10">
           <p className="text-base sm:text-lg text-ink">
-            Do matury z matematyki zostało:
+            Startujemy już wkrótce. Do matury zostało:
           </p>
 
           <div className="space-y-10 sm:space-y-12">
@@ -71,10 +72,6 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-
-        <p className="text-base sm:text-lg text-ink-muted">
-          Wkrótce startujemy.
-        </p>
 
         <footer className="pt-16 border-t border-border space-y-2">
           <p className="pt-6 text-xs text-ink-subtle leading-relaxed">
