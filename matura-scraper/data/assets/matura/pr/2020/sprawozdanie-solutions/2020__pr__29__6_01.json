@@ -1,0 +1,32 @@
+{
+  "png": "2020__pr__29__6_01.png",
+  "json": "2020__pr__29__6_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 6,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 24,
+  "clip_pdf": [
+    0.0,
+    130.5784,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 6.\nZdający najpierw wykorzystał zależność między wysokością i bokiem w trójkącie\n3 3\nrównobocznym, skorzystał z założenia i wyznaczył CE  BC  . Następnie zauważył, że\n8\ntrójkąty BDC oraz FEC są podobne. Zapisał równość stosunków odpowiednich boków\nCD CF\n , z proporcji wyznaczył CF i po podstawieniu wcześniej otrzymanych wyrażeń za\nCB CE\n9\nCE oraz CD, otrzymał tezę CF  BC .\n16",
+  "lines": [
+    "Przykład 6.",
+    "Zdający najpierw wykorzystał zależność między wysokością i bokiem w trójkącie",
+    "3 3",
+    "równobocznym, skorzystał z założenia i wyznaczył CE  BC  . Następnie zauważył, że",
+    "8",
+    "trójkąty BDC oraz FEC są podobne. Zapisał równość stosunków odpowiednich boków",
+    "CD CF",
+    " , z proporcji wyznaczył CF i po podstawieniu wcześniej otrzymanych wyrażeń za",
+    "CB CE",
+    "9",
+    "CE oraz CD, otrzymał tezę CF  BC .",
+    "16"
+  ]
+}

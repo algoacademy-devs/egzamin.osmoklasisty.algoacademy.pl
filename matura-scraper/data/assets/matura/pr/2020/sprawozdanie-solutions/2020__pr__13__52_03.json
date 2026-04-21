@@ -1,0 +1,25 @@
+{
+  "png": "2020__pr__13__52_03.png",
+  "json": "2020__pr__13__52_03.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 52,
+  "part": 3,
+  "parts_total": 3,
+  "pdf_page": 73,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    137.97839999999997
+  ],
+  "text": "Sprawozdanie za rok 2020\nNiektórzy zdający rozważali większą liczbę przypadków, jednak nie uwzględniali faktu, że\nliczba siedmiocyfrowa miała mieć w zapisie dokładnie trzy cyfry 1 oraz dokładnie dwie cyfry 2\ni błędnie wyznaczyli liczbę tych rozmieszczeń, jak również pozostałych cyfr, niepoprawnie\nstosując model wariacji bez powtórzeń (przykład 53.).",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Niektórzy zdający rozważali większą liczbę przypadków, jednak nie uwzględniali faktu, że",
+    "liczba siedmiocyfrowa miała mieć w zapisie dokładnie trzy cyfry 1 oraz dokładnie dwie cyfry 2",
+    "i błędnie wyznaczyli liczbę tych rozmieszczeń, jak również pozostałych cyfr, niepoprawnie",
+    "stosując model wariacji bez powtórzeń (przykład 53.)."
+  ]
+}

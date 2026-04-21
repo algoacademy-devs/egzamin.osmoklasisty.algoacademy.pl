@@ -1,0 +1,29 @@
+{
+  "png": "2020__pr__29__8_01.png",
+  "json": "2020__pr__29__8_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 8,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 26,
+  "clip_pdf": [
+    0.0,
+    127.69839999999999,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 8.\nPodkreślić należy, że w zadaniach, w których istotą jest uzasadnienie tezy, maksymalną liczbę\npunktów można otrzymać tylko za rozwiązanie zawierające pełne uzasadnienie. Oznacza to\nw szczególności, że w zadaniu 29. dwa punkty za rozwiązanie były przyznawane jedynie\nzdającym, którzy przedstawili w pełni poprawne rozumowanie wykazywanej prawidłowości.\nCzęść zdających poprawnie rozpoczynała rozwiązywanie zadania, jednak albo nie potrafiła\nprzedstawić pełnego rozumowania, pomijając istotne elementy dowodu, albo nie potrafiła\ndoprowadzić rozumowania poprawnie do końca, albo też nie kończyła rozumowania.\nPrezentujemy przykłady takich niepełnych rozumowań.",
+  "lines": [
+    "Przykład 8.",
+    "Podkreślić należy, że w zadaniach, w których istotą jest uzasadnienie tezy, maksymalną liczbę",
+    "punktów można otrzymać tylko za rozwiązanie zawierające pełne uzasadnienie. Oznacza to",
+    "w szczególności, że w zadaniu 29. dwa punkty za rozwiązanie były przyznawane jedynie",
+    "zdającym, którzy przedstawili w pełni poprawne rozumowanie wykazywanej prawidłowości.",
+    "Część zdających poprawnie rozpoczynała rozwiązywanie zadania, jednak albo nie potrafiła",
+    "przedstawić pełnego rozumowania, pomijając istotne elementy dowodu, albo nie potrafiła",
+    "doprowadzić rozumowania poprawnie do końca, albo też nie kończyła rozumowania.",
+    "Prezentujemy przykłady takich niepełnych rozumowań."
+  ]
+}

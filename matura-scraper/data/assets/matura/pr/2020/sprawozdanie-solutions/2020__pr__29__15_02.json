@@ -1,0 +1,26 @@
+{
+  "png": "2020__pr__29__15_02.png",
+  "json": "2020__pr__29__15_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 15,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 33,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    159.21839999999997
+  ],
+  "text": "Sprawozdanie za rok 2020\nNiektórzy zdający, mimo że w swoich rozwiązaniach zapisywali założenie ab, nie\nuwzględnili go w formułowaniu uzasadnienia i zapisali niepoprawny wniosek o przyjmowaniu\nwartości nieujemnych przez kwadrat różnicy liczb rzeczywistych a i b, jednocześnie zapisując\nniepoprawny wniosek o przyjmowaniu tylko wartości dodatnich przez kwadrat każdej liczby\nrzeczywistej (przykład 16.).",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Niektórzy zdający, mimo że w swoich rozwiązaniach zapisywali założenie ab, nie",
+    "uwzględnili go w formułowaniu uzasadnienia i zapisali niepoprawny wniosek o przyjmowaniu",
+    "wartości nieujemnych przez kwadrat różnicy liczb rzeczywistych a i b, jednocześnie zapisując",
+    "niepoprawny wniosek o przyjmowaniu tylko wartości dodatnich przez kwadrat każdej liczby",
+    "rzeczywistej (przykład 16.)."
+  ]
+}

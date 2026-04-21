@@ -114,7 +114,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sol = subparsers.add_parser(
         "extract-sprawozdanie-solutions",
-        help="Rasterize „Przykład N.” from pdf_urls.sprawozdanie as {year}__{pp|pr}__{task}__{n}_{NN}.png (multi-page)",
+        help="PNG + JSON per „Przykład” slice from pdf_urls.sprawozdanie ({year}__{pp|pr}__{task}__{n}_{NN})",
     )
     sol.add_argument(
         "--tasks-json",

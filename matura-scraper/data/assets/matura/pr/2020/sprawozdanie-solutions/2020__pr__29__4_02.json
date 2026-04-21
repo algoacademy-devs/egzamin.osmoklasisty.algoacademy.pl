@@ -1,0 +1,23 @@
+{
+  "png": "2020__pr__29__4_02.png",
+  "json": "2020__pr__29__4_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 4,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 23,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    107.97839999999997
+  ],
+  "text": "Sprawozdanie za rok 2020\nNiektórzy zdający do wyznaczenia zależności w trójkątach prostokątnych BCD i CEF korzystali\nz definicji funkcji trygonometrycznych (przykład 5.)",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Niektórzy zdający do wyznaczenia zależności w trójkątach prostokątnych BCD i CEF korzystali",
+    "z definicji funkcji trygonometrycznych (przykład 5.)"
+  ]
+}

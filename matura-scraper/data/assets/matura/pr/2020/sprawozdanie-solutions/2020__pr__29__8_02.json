@@ -1,0 +1,27 @@
+{
+  "png": "2020__pr__29__8_02.png",
+  "json": "2020__pr__29__8_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 8,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 27,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    148.1784
+  ],
+  "text": "Sprawozdanie za rok 2020\nW przykładzie 9. zdający zauważył, że trójkąty BCD oraz CEF są prostokątne o kątach ostrych\n30 i 60, wykorzystał założenie i poprawnie zapisał zależności dla boków każdego z tych\ntrójkątów z osobna. Jednak nie potrafił powiązać wzajemnych zależności między tymi\n9\ntrójkątami, podstawić i przekształcić do postaci CF  BC .\n16",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "W przykładzie 9. zdający zauważył, że trójkąty BCD oraz CEF są prostokątne o kątach ostrych",
+    "30 i 60, wykorzystał założenie i poprawnie zapisał zależności dla boków każdego z tych",
+    "trójkątów z osobna. Jednak nie potrafił powiązać wzajemnych zależności między tymi",
+    "9",
+    "trójkątami, podstawić i przekształcić do postaci CF  BC .",
+    "16"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "png": "2020__pr__29__13_01.png",
+  "json": "2020__pr__29__13_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 13,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 31,
+  "clip_pdf": [
+    0.0,
+    321.76839999999993,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 13.\nNiemała część zdających, którzy potrafili przeprowadzić bezbłędne przekształcenia\nnierówności do postaci, z której można w łatwy sposób wnioskować o prawdziwości tezy,\nopatrzyła rozwiązanie niewłaściwym komentarzem. Istotna część takich niepoprawnych",
+  "lines": [
+    "Przykład 13.",
+    "Niemała część zdających, którzy potrafili przeprowadzić bezbłędne przekształcenia",
+    "nierówności do postaci, z której można w łatwy sposób wnioskować o prawdziwości tezy,",
+    "opatrzyła rozwiązanie niewłaściwym komentarzem. Istotna część takich niepoprawnych"
+  ]
+}

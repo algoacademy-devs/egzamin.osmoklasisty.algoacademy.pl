@@ -1,0 +1,21 @@
+{
+  "png": "2020__pr__29__20_01.png",
+  "json": "2020__pr__29__20_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 20,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 35,
+  "clip_pdf": [
+    0.0,
+    401.2083999999999,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 20.",
+  "lines": [
+    "Przykład 20."
+  ]
+}

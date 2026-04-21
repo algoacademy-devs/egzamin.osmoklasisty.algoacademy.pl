@@ -1,8 +1,13 @@
 """Rasterize „Przykład N.” solution blocks from CKE sprawozdanie PDFs.
 
-Output files: ``{year}__{pp|pr}__{task}__{attempt}_{NN}.png`` (``NN`` = part order when a solution spans
-multiple pages), where *task* is inferred
-from the nearest preceding ``Zadanie X.``-style references in the document (heuristic).
+Output files:
+
+- **PNG** — same bbox as the „Przykład” slice (raster, grid/frame as in the PDF).
+- **JSON** — same basename, e.g. ``2020__pr__13__49_02.json``, with ``text`` / ``lines`` from
+  ``pdfplumber`` on that rectangle (plus metadata mirroring the PNG).
+
+``{year}__{pp|pr}__{task}__{attempt}_{NN}`` — ``NN`` is part order when a solution spans pages; *task*
+is inferred from the nearest preceding ``Zadanie X.`` mention (heuristic).
 """
 
 from __future__ import annotations
@@ -102,6 +107,17 @@ def _footer_top(page: Any) -> float:
         if t > h * _FOOTER_FRAC:
             best = max(best, t)
     return best - _BOTTOM_GAP_PT if best > 0 else h - 36.0
+
+
+def _extract_text_in_rect(page: Any, x0: float, y0: float, x1: float, y1: float) -> str:
+    """Plain text inside the PDF rectangle (pdfplumber coordinates: origin top-left)."""
+    if y1 <= y0 + 0.5:
+        return ""
+    try:
+        cropped = page.crop((x0, y0, x1, y1))
+        return (cropped.extract_text() or "").strip()
+    except (ValueError, OSError, TypeError):
+        return ""
 
 
 def _context_text_before(pl_pages: list[Any], page_idx: int, cutoff_top: float) -> str:
@@ -215,7 +231,7 @@ def extract_sprawozdanie_solution_images(
     force: bool = False,
     dpi: int = 160,
 ) -> list[Path]:
-    """Write ``{year}__{pp|pr}__{task}__{attempt}_{NN}.png`` into ``out_dir`` (``NN`` = 01, 02, … per page strip)."""
+    """Write PNG + matching JSON sidecar per clip into ``out_dir``."""
     pdf_ref = str(pdf_path) if pdf_path is not None else source.sprawozdanie_url
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -247,10 +263,17 @@ def extract_sprawozdanie_solution_images(
                     fname = (
                         f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.png"
                     )
+                    jname = f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.json"
                     dest = out_dir / fname
+                    json_dest = out_dir / jname
+
+                    clip_pdf = [0.0, y0, page_w, y1]
+                    text_body = _extract_text_in_rect(page, 0.0, y0, page_w, y1)
+                    lines = text_body.splitlines()
 
                     row: dict[str, object] = {
                         "file": fname,
+                        "json": jname,
                         "year": source.year,
                         "level": source.level,
                         "task_inferred": task_raw,
@@ -258,22 +281,52 @@ def extract_sprawozdanie_solution_images(
                         "part": part_idx,
                         "parts_total": len(segment_clips),
                         "pdf_page": p_idx + 1,
-                        "clip_pdf": [0.0, y0, page_w, y1],
+                        "clip_pdf": clip_pdf,
                     }
-                    if dest.exists() and not force:
-                        console.print(f"[dim]skip (exists): {fname}[/dim]")
+
+                    png_exists = dest.exists()
+                    json_exists = json_dest.exists()
+                    if png_exists and json_exists and not force:
+                        console.print(f"[dim]skip (exists): {fname} + {jname}[/dim]")
                         manifest_rows.append(row)
                         continue
 
-                    fitz_page = doc[p_idx]
-                    clip = fitz.Rect(0.0, y0, page_w, y1) & fitz_page.rect
-                    pix = fitz_page.get_pixmap(dpi=dpi, alpha=False, clip=clip)
-                    pix.save(str(dest))
-                    written.append(dest)
-                    row["width"] = pix.width
-                    row["height"] = pix.height
+                    need_png = force or not png_exists
+                    need_json = force or not json_exists
+
+                    if need_png:
+                        fitz_page = doc[p_idx]
+                        clip = fitz.Rect(0.0, y0, page_w, y1) & fitz_page.rect
+                        pix = fitz_page.get_pixmap(dpi=dpi, alpha=False, clip=clip)
+                        pix.save(str(dest))
+                        written.append(dest)
+                        row["width"] = pix.width
+                        row["height"] = pix.height
+                        console.print(f"[green]wrote[/green] {fname}")
+
+                    if need_json:
+                        sidecar: dict[str, object] = {
+                            "png": fname,
+                            "json": jname,
+                            "year": source.year,
+                            "level": source.level,
+                            "task_inferred": task_raw,
+                            "attempt": hit.attempt,
+                            "part": part_idx,
+                            "parts_total": len(segment_clips),
+                            "pdf_page": p_idx + 1,
+                            "clip_pdf": clip_pdf,
+                            "text": text_body,
+                            "lines": lines,
+                        }
+                        json_dest.write_text(
+                            json.dumps(sidecar, indent=2, ensure_ascii=False) + "\n",
+                            encoding="utf-8",
+                        )
+                        written.append(json_dest)
+                        console.print(f"[green]wrote[/green] {jname}")
+
                     manifest_rows.append(row)
-                    console.print(f"[green]wrote[/green] {fname}")
 
     finally:
         doc.close()

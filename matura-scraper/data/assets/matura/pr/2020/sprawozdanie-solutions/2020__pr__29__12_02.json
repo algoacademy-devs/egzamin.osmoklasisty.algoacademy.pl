@@ -1,0 +1,35 @@
+{
+  "png": "2020__pr__29__12_02.png",
+  "json": "2020__pr__29__12_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 12,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 31,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    323.76839999999993
+  ],
+  "text": "Sprawozdanie za rok 2020\no nieakceptowaniu rozwiązań, w których zdający sprawdza prawdziwość tezy jedynie dla\nkonkretnych wartości. Uwagi zamieszczane w zasadach oceniania odnoszą się również do\nsytuacji rozważania przez zdających wyłącznie szczególnych przypadków figur\ngeometrycznych. Niepokoi również fakt, że nadal wielu maturzystów nie podjęło nawet próby\nrozwiązania tego zadania.\nZadanie 28. było kolejnym, które sprawiło tegorocznym maturzystom najwięcej kłopotów.\nPoziom wykonania (20%) był o cztery punkty procentowe wyższy niż w przypadku\nomówionego powyżej zadania 29. Maturzyści zmierzyli się w nim z dowodem nierówności\naa2b2b2 0, której prawdziwość należało uzasadnić dla każdych dwóch różnych liczb\nrzeczywistych a i b.\nNajczęściej stosowanym sposobem dowodzenia było równoważne przekształcanie tezy\ntwierdzenia, mimo że wielu maturzystów tego w swoich rozwiązaniach nie zapisywało. Niżej\npoprawne rozwiązanie zdającego, który trafnie formułuje swoje uzasadnienie bez zapisu\no równoważności przekształceń (przykład 13.).",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "o nieakceptowaniu rozwiązań, w których zdający sprawdza prawdziwość tezy jedynie dla",
+    "konkretnych wartości. Uwagi zamieszczane w zasadach oceniania odnoszą się również do",
+    "sytuacji rozważania przez zdających wyłącznie szczególnych przypadków figur",
+    "geometrycznych. Niepokoi również fakt, że nadal wielu maturzystów nie podjęło nawet próby",
+    "rozwiązania tego zadania.",
+    "Zadanie 28. było kolejnym, które sprawiło tegorocznym maturzystom najwięcej kłopotów.",
+    "Poziom wykonania (20%) był o cztery punkty procentowe wyższy niż w przypadku",
+    "omówionego powyżej zadania 29. Maturzyści zmierzyli się w nim z dowodem nierówności",
+    "aa2b2b2 0, której prawdziwość należało uzasadnić dla każdych dwóch różnych liczb",
+    "rzeczywistych a i b.",
+    "Najczęściej stosowanym sposobem dowodzenia było równoważne przekształcanie tezy",
+    "twierdzenia, mimo że wielu maturzystów tego w swoich rozwiązaniach nie zapisywało. Niżej",
+    "poprawne rozwiązanie zdającego, który trafnie formułuje swoje uzasadnienie bez zapisu",
+    "o równoważności przekształceń (przykład 13.)."
+  ]
+}

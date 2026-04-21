@@ -1,0 +1,29 @@
+{
+  "png": "2020__pr__29__23_02.png",
+  "json": "2020__pr__29__23_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 23,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 38,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    186.8184
+  ],
+  "text": "Egzamin maturalny – matematyka\nNiektórzy uczniowie podejmowali próbę rozwiązania zadania, łącząc dwie metody.\nW poniższym przykładzie 24. można zauważyć, że zdający poprawnie przekształcił lewą\nstronę nierówności do postaci umożliwiającej wnioskowanie o jej znaku. Następnie zapisał\nwniosek o przyjmowaniu przez kwadraty liczb rzeczywistych wartości nieujemnych i zauważył,\nże otrzymana suma jest nieujemna. Potem traktuje lewą stronę nierówności jako trójmian\nkwadratowy zmiennej a z parametrem b i stara się wykazać, że nie może on przyjmować\nwartości równej zero. Jednak w końcowym wniosku nie jest konsekwentny w stosowaniu\nwzorów skróconego mnożenia.",
+  "lines": [
+    "Egzamin maturalny – matematyka",
+    "Niektórzy uczniowie podejmowali próbę rozwiązania zadania, łącząc dwie metody.",
+    "W poniższym przykładzie 24. można zauważyć, że zdający poprawnie przekształcił lewą",
+    "stronę nierówności do postaci umożliwiającej wnioskowanie o jej znaku. Następnie zapisał",
+    "wniosek o przyjmowaniu przez kwadraty liczb rzeczywistych wartości nieujemnych i zauważył,",
+    "że otrzymana suma jest nieujemna. Potem traktuje lewą stronę nierówności jako trójmian",
+    "kwadratowy zmiennej a z parametrem b i stara się wykazać, że nie może on przyjmować",
+    "wartości równej zero. Jednak w końcowym wniosku nie jest konsekwentny w stosowaniu",
+    "wzorów skróconego mnożenia."
+  ]
+}

@@ -126,6 +126,8 @@ From `pdf_urls.sprawozdanie`, rasterize each section that starts with **„Przyk
 
 Output names: **`{year}__{pp|pr}__{task}__{attempt}_{NN}.png`** (double underscores): `pp` / `pr` from JSON `level`; **`NN`** is the part order (`01`, `02`, …) when a solution continues on the following page(s) before the next „Przykład”. Single-page solutions still use `_01`. The task segment is inferred from the last **„Zadanie X.”**-style mention before that block (heuristic).
 
+For each PNG there is a **matching JSON** with the same basename, e.g. `2020__pr__13__49_02.json`, containing `text` and `lines` extracted by pdfplumber from the **same PDF crop** as the image (plus metadata: `png`, `clip_pdf`, `pdf_page`, `attempt`, `part`, …).
+
 ```bash
 uv run matura-scraper extract-sprawozdanie-solutions --tasks-json ../matura-app/src/data/tasks/pr_2020.json
 ```

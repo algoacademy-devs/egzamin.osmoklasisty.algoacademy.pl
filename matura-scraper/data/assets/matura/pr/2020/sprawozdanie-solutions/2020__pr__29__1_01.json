@@ -1,0 +1,24 @@
+{
+  "png": "2020__pr__29__1_01.png",
+  "json": "2020__pr__29__1_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 1,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 19,
+  "clip_pdf": [
+    0.0,
+    62.39840000000004,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 1.\nZdający wykazał się umiejętnością przeprowadzania i zapisania prostego rozumowania\nskładającego się z kilku kroków oraz w dowodzie podał poprawną argumentację,\nwykorzystując odpowiednie związki między obiektami.",
+  "lines": [
+    "Przykład 1.",
+    "Zdający wykazał się umiejętnością przeprowadzania i zapisania prostego rozumowania",
+    "składającego się z kilku kroków oraz w dowodzie podał poprawną argumentację,",
+    "wykorzystując odpowiednie związki między obiektami."
+  ]
+}

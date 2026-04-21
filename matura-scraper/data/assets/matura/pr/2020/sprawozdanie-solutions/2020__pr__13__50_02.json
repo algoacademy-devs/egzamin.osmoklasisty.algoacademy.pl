@@ -1,0 +1,21 @@
+{
+  "png": "2020__pr__13__50_02.png",
+  "json": "2020__pr__13__50_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 50,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 70,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    64.39840000000004
+  ],
+  "text": "Egzamin maturalny – matematyka",
+  "lines": [
+    "Egzamin maturalny – matematyka"
+  ]
+}
