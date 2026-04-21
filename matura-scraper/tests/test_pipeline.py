@@ -386,3 +386,126 @@ def test_pipeline_no_task_type_override_preserves_extracted_type() -> None:
         max_points=1,
     )
     assert task_type == TaskType.CLOSED_ABCD
+
+
+# --- Sprint B #3: dirty-OPEN-answer detection ---
+
+
+def test_pipeline_blanks_dirty_open_answer_w_ktorym_postep() -> None:
+    """Sprint B #3: scoring-tier filler 'w którym postęp jest niewielki...'
+    — the opening of a partial-credit description — must be blanked for
+    OPEN tasks, not stored as answer_key."""
+    answer, _ = _run_pipeline_full(
+        "PP",
+        2099,
+        "100",
+        extracted_answer=", w którym postęp jest niewielki, ale konieczny na drodze",
+        extracted_task_type=TaskType.OPEN,
+        arkusz_task_type=TaskType.OPEN,
+        max_points=4,
+    )
+    assert answer == ""
+
+
+def test_pipeline_blanks_dirty_open_answer_zadania_sklada_sie() -> None:
+    """Structural-preamble filler 'Rozwiązanie zadania składa się z N etapów'
+    is not an answer — blank it."""
+    answer, _ = _run_pipeline_full(
+        "PP",
+        2099,
+        "101",
+        extracted_answer="zadania składa się z dwóch etapów.",
+        extracted_task_type=TaskType.OPEN,
+        arkusz_task_type=TaskType.OPEN,
+        max_points=3,
+    )
+    assert answer == ""
+
+
+def test_pipeline_blanks_dirty_open_answer_zdajacy_prefix() -> None:
+    """Extractor sometimes catches the scoring-tier line 'Zdający obliczy...'
+    — filler, not answer."""
+    answer, _ = _run_pipeline_full(
+        "PP",
+        2099,
+        "102",
+        extracted_answer="Zdający przeprowadzi pełne rozumowanie.",
+        extracted_task_type=TaskType.OPEN,
+        arkusz_task_type=TaskType.OPEN,
+        max_points=3,
+    )
+    assert answer == ""
+
+
+def test_pipeline_blanks_dirty_open_answer_oznaczmy_przyjmijmy() -> None:
+    """Setup-phrase fillers 'Oznaczmy...' / 'Przyjmijmy oznaczenia...' are
+    rubric opening sentences, not answers."""
+    for setup in ("Oznaczmy BAP = PAD = alpha.", "Przyjmijmy oznaczenia jak na rysunku."):
+        answer, _ = _run_pipeline_full(
+            "PP",
+            2099,
+            "103",
+            extracted_answer=setup,
+            extracted_task_type=TaskType.OPEN,
+            arkusz_task_type=TaskType.OPEN,
+            max_points=3,
+        )
+        assert answer == "", f"failed to blank: {setup!r}"
+
+
+def test_pipeline_preserves_clean_open_answer() -> None:
+    """Regression guard: legitimate short answers for OPEN tasks (numeric
+    result, interval, formula) must pass through untouched. Dirty-pattern
+    detection cannot over-trigger on real answers."""
+    clean_answers = [
+        "x = 5",
+        "a = 6 lub a = 6+6√3 lub a = 6-6√3",
+        "[-2,4]",
+        "f(x) = 2x + 3",
+        "P(A) = 9/25",
+        "V = 32/3",
+        "125",
+        "k = 27",
+    ]
+    for clean in clean_answers:
+        answer, _ = _run_pipeline_full(
+            "PP",
+            2099,
+            "104",
+            extracted_answer=clean,
+            extracted_task_type=TaskType.OPEN,
+            arkusz_task_type=TaskType.OPEN,
+            max_points=3,
+        )
+        assert answer == clean, f"over-blanked clean answer: {clean!r}"
+
+
+def test_pipeline_preserves_closed_abcd_answer() -> None:
+    """Regression guard: dirty-OPEN detection must NOT affect closed_abcd/tf."""
+    answer, _ = _run_pipeline_full(
+        "PP",
+        2099,
+        "105",
+        extracted_answer="A",
+        extracted_task_type=TaskType.CLOSED_ABCD,
+        arkusz_task_type=TaskType.CLOSED_ABCD,
+        max_points=1,
+    )
+    assert answer == "A"
+
+
+def test_pipeline_override_still_wins_over_dirty_filter() -> None:
+    """Critical: override wins even when extractor produced dirty-pattern
+    garbage. pr_2019_11 extracts "z wykorzystaniem..." (matches dirty
+    filter) — without this gate, override would never fire and we'd lose
+    the corrective value."""
+    answer, _ = _run_pipeline_full(
+        "PR",
+        2019,
+        "11",
+        extracted_answer="z wykorzystaniem odległości środków okręgów stycznych",
+        extracted_task_type=TaskType.OPEN,
+        arkusz_task_type=TaskType.OPEN,
+        max_points=6,
+    )
+    assert answer == "a = 6 lub a = 6+6√3 lub a = 6-6√3"

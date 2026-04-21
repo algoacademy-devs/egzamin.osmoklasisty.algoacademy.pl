@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -78,6 +79,53 @@ _ANSWER_KEY_OVERRIDES: dict[tuple[str, int, str], str] = {
 # a garbage answer_key too.
 #
 # See DEEP_AUDIT_PHASE2_2026-04-21.md for context.
+# Known patterns of extractor-produced garbage in OPEN task answer_keys.
+# The extractor's _extract_solution_summary fallback sometimes latches onto
+# the opening line of the CKE scoring scheme ("Rozwiązanie nierówności
+# kwadratowej składa się z dwóch etapów...") or a scoring-tier header
+# ("w którym postęp jest niewielki...") instead of the final mathematical
+# result. For an OPEN task, an answer_key made of this filler is actively
+# misleading — the UI displays it as the correct answer, and it shows up
+# in the LLM grading prompt as the expected result.
+#
+# Since the real answer is usually embedded deep in the rubric body (and
+# the rubric is preserved unchanged, LLM still has access to it), the
+# safest fix is to BLANK these answer_keys for OPEN tasks only. Loses the
+# short-form answer hint in UI for some tasks that happen to contain both
+# filler and result (e.g. "Zdający obliczy k: k=27") but avoids every
+# false-positive scenario. An override in _ANSWER_KEY_OVERRIDES still wins
+# if present (applied first).
+#
+# See DEEP_AUDIT_PHASE2_2026-04-21.md §S1 E — affects ~60 OPEN tasks.
+_DIRTY_OPEN_ANSWER_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"w\s+któr\w+\s+post[ęe]p\s+jest", re.IGNORECASE),
+    re.compile(r"zadania\s+sk[łl]ada\s+si[ęe]", re.IGNORECASE),
+    re.compile(r"zadania\s+dzielimy\s+na", re.IGNORECASE),
+    re.compile(r"nierówno[śs]ci\s+kwadratow[ej]+\s+sk[łl]ada", re.IGNORECASE),
+    re.compile(r"^Oznaczmy\b", re.IGNORECASE),
+    re.compile(r"^Przyjmijmy\b", re.IGNORECASE),
+    re.compile(r"^Zdający\s+(?:zapisze|przeprowadzi|obliczy|poda)", re.IGNORECASE),
+    re.compile(r"^Rozwi[ąa]zanie\s", re.IGNORECASE),
+    # Sentence-fragment indicator: leading punctuation followed by a lowercase
+    # letter is a clear sign of mid-sentence extraction (e.g. ", w którym...")
+    re.compile(r"^[.,;:\s]+[a-ząćęłńóśźż]", re.IGNORECASE),
+    # Rubric method labels ("z wykorzystaniem odległości..." — naming the
+    # method rather than the result)
+    re.compile(r"^z\s+wykorzystaniem", re.IGNORECASE),
+)
+
+
+def _is_dirty_open_answer(answer_key: str) -> bool:
+    """Return True if the answer_key text is recognisable as extractor noise
+    (section header, scoring-scheme filler, method name, or sentence
+    fragment) rather than an actual mathematical answer. Used only for
+    OPEN tasks — for closed/ABCD/TF answers the letters/markers are short
+    and would never match these patterns anyway."""
+    if not answer_key:
+        return False
+    return any(pattern.search(answer_key) for pattern in _DIRTY_OPEN_ANSWER_PATTERNS)
+
+
 _TASK_TYPE_OVERRIDES: dict[tuple[str, int, str], TaskType] = {
     # pp_2024 #14.1 is "Uzupełnij zdanie. Wpisz odpowiedni przedział" — a
     # fill-in task where the correct answer is "[-2,4]" (the interval
@@ -216,6 +264,16 @@ class MaturaPipeline:
                         f"extractor produced {answer_key!r}, using {override_value!r}"
                     )
                 answer_key = override_value
+            elif task_type == TaskType.OPEN and _is_dirty_open_answer(answer_key):
+                # No override but the extractor produced recognisable noise —
+                # blank it so the LLM and UI don't see a section header as
+                # the "correct answer". The rubric body retains the full
+                # solution, so downstream grading is unaffected.
+                warnings.append(
+                    f"blanking dirty answer_key for OPEN task {raw_task.number}: "
+                    f"{answer_key[:60]!r}"
+                )
+                answer_key = ""
             solution_short = answer_key
             if raw_task.number not in bundle.answers and override_key not in _ANSWER_KEY_OVERRIDES:
                 warnings.append(f"missing answer key for task {raw_task.number}")
