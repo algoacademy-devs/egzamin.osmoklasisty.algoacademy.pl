@@ -211,6 +211,22 @@ Branch names follow the same grammar as Conventional Commits, one level up.
    `gh pr edit` before merge. Don't let auto-branches land in history.
 5. **Worktrees:** same convention — `git worktree add ../matura-feat-mobile-solve feat/mobile-solve-flow`.
 
+## Daily development log
+
+[`docs/changelog-daily.md`](docs/changelog-daily.md) is the project's day-by-day prose log
+— one section per productive day, 1-2 sentences + 2-4 bullets of what *actually moved*,
+not a list of commit subjects. Purpose: glance-back view of "co się zmieniło w projekcie
+w ostatnim tygodniu" without reading `git log`.
+
+**Agent rule:** at the end of any session that produced meaningful commits (fixes,
+features, docs beyond typos) — read the day's commits, append a new entry to the *top*
+of `docs/changelog-daily.md`, commit it together with (or immediately after) the final
+work commit. One line per day only — if you already wrote today's entry, *edit* it to
+include the new work; do not create a second entry for the same date.
+
+Skip the update for: typo-only commits, CI noise, revert-of-revert loops, or sessions
+that produced zero user-facing or developer-facing change.
+
 **The repo has pre-commit hooks** (`.pre-commit-config.yaml`) that mirror CI. They run
 automatically on `git commit` and block bad commits before they reach `main`. The hook chain:
 
