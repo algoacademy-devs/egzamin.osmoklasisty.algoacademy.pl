@@ -129,13 +129,15 @@ From `pdf_urls.sprawozdanie`, rasterize **only** the handwritten-solution band f
 - **Omitted**: **first** part only when its text is title/banners alone. **Continuation** pages often have no „Przykład” line—only „Egzamin maturalny…” (and similar) above a frame; those parts are **always emitted**, even if pdfplumber also sees typeset lines in the same vertical band.
 - **Output**: **`solution/`** contains **PNG files only** (no JSON). **`manifest.json`** has a **`solutions`** array with `file` (relative path) and metadata (`clip_pdf`, `pdf_page`, etc.)—no `assessments` key.
 
-Output names: **`{year}__{pp|pr}__{task}__{attempt}_{NN}.png`** (double underscores): `pp` / `pr` from JSON `level`; **`NN`** is the part order when a solution spans pages. Task is inferred from the last **„Zadanie X.”**-style mention before that block (heuristic).
+Output names: **`{year}__{pp|pr}__{task}__{attempt}_{NN}.png`** (double underscores): `pp` / `pr` from JSON `level` (single-level mode); **`NN`** is the part order when a solution spans pages. Task is inferred from the last **„Zadanie X.”**-style mention before that block (heuristic).
 
 ```bash
 uv run matura-scraper extract-sprawozdanie-solutions --tasks-json ../matura-app/src/data/tasks/pr_2020.json
 ```
 
-Default output folder: `data/assets/matura/<level>/<year>/sprawozdanie/`. Options: `--out-dir`, `--pdf`, `--force`, `--dpi`.
+**Automatic PP + PR from one sprawozdanie:** enabled for **2020 only** for now (`matura_scraper.cli._SPRAWOZDANIE_AUTO_PP_PR_YEARS`). With **`pp_2020.json`** / **`pr_2020.json`** beside `--tasks-json` and the same `pdf_urls.sprawozdanie`, one PDF pass writes **`…/pp/2020/sprawozdanie/`** and **`…/pr/2020/sprawozdanie/`**. **Other years** always use **single-level** output (level from the JSON you pass), even if `pp_{year}` and `pr_{year}` are present. In dual mode, **„Przykład”** → PP/PR uses section headings in the PDF (patterns are **year-specific** in code, e.g. **2015** vs later). **`task_count`** on the PP JSON is an optional fallback. **`--single-level`** forces single-folder output even for 2020.
+
+With PP+PR split, **`--out-dir`** is the **matura assets root** (default `data/assets/matura`), not a single `sprawozdanie` folder. Options: `--pdf`, `--force`, `--dpi`.
 
 ## Help
 

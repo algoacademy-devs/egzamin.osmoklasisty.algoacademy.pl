@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import cast
 from statistics import mean
 
+from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
@@ -32,12 +33,16 @@ from matura_scraper.extract_arkusz_images import (
 from matura_scraper.extract_sprawozdanie_solutions import (
     SprawozdanieSource,
     extract_sprawozdanie_solution_images,
+    try_pp_pr_sprawozdanie_split,
 )
 from matura_scraper.pipeline import MaturaPipeline
 from matura_scraper.schemas import SubTag, TaskSet
 from matura_scraper.validate import validate_task_set
 
 console = Console()
+
+# Auto PP+PR split (one PDF → …/pp/… and …/pr/…) is gated to these years until more layouts are verified.
+_SPRAWOZDANIE_AUTO_PP_PR_YEARS: frozenset[int] = frozenset({2020})
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -126,7 +131,19 @@ def _build_parser() -> argparse.ArgumentParser:
         "--out-dir",
         type=Path,
         default=None,
-        help="Output folder (default: data/assets/matura/<level>/<year>/sprawozdanie)",
+        help="Output folder: single-level default data/assets/matura/<level>/<year>/sprawozdanie; "
+        "PP+PR split (auto when pp_*.json and pr_*.json are siblings) uses this as matura root "
+        "(default data/assets/matura) → …/pp/<year>/sprawozdanie and …/pr/<year>/sprawozdanie",
+    )
+    sol.add_argument(
+        "--single-level",
+        action="store_true",
+        help="Only the level in --tasks-json (skip automatic PP+PR split when pp_/pr_ pair exists)",
+    )
+    sol.add_argument(
+        "--both-levels",
+        action="store_true",
+        help=argparse.SUPPRESS,
     )
     sol.add_argument("--pdf", type=Path, default=None, help="Override sprawozdanie PDF path")
     sol.add_argument("--force", action="store_true", help="Overwrite existing PNGs")
@@ -339,10 +356,60 @@ def _handle_extract_sprawozdanie_solutions(
     pdf: Path | None,
     force: bool,
     dpi: int,
+    single_level: bool,
+    both_levels: bool,
 ) -> int:
     if not tasks_json.is_file():
         console.print(f"[red]Not found: {tasks_json}[/red]")
         return 1
+    if both_levels:
+        console.print(
+            "[yellow]Note: --both-levels is no longer needed; PP+PR split is automatic when "
+            "pp_{year}.json and pr_{year}.json sit beside --tasks-json. Use --single-level "
+            "to write only that JSON’s level.[/yellow]"
+        )
+
+    dual_meta: tuple[int, int | None, str] | None = None
+    if not single_level:
+        try:
+            dual_meta = try_pp_pr_sprawozdanie_split(tasks_json)
+        except (OSError, ValueError, FileNotFoundError, ValidationError) as exc:
+            console.print(f"[red]{exc}[/red]")
+            return 1
+
+    if dual_meta is not None:
+        year_gate, _cutoff_gate, _url_gate = dual_meta
+        if year_gate not in _SPRAWOZDANIE_AUTO_PP_PR_YEARS:
+            console.print(
+                f"[dim]Automatic PP+PR sprawozdanie split is limited to "
+                f"{', '.join(str(y) for y in sorted(_SPRAWOZDANIE_AUTO_PP_PR_YEARS))} for now "
+                f"(got year {year_gate}); using single-level for this JSON.[/dim]"
+            )
+            dual_meta = None
+
+    if dual_meta is not None:
+        year, cutoff, url = dual_meta
+        matura_root = out_dir if out_dir is not None else DATA_DIR / "assets" / "matura"
+        resolved_pp = matura_root / "pp" / str(year) / "sprawozdanie"
+        resolved_pr = matura_root / "pr" / str(year) / "sprawozdanie"
+        fb = f", task_count fallback = {cutoff}" if cutoff is not None else ""
+        console.print(
+            "[cyan]PP + PR[/cyan] from one sprawozdanie (section headings in PDF; "
+            f"Na poziomie… / Analiza wyników matury… / Analiza jakościowa zadań…{fb})."
+        )
+        source = SprawozdanieSource(year=year, level="PP", sprawozdanie_url=url)
+        extract_sprawozdanie_solution_images(
+            source,
+            resolved_pp,
+            pdf_path=pdf,
+            force=force,
+            dpi=dpi,
+            level_split_cutoff=cutoff,
+            out_dir_pr=resolved_pr,
+        )
+        console.print(f"Output directories: {resolved_pp} and {resolved_pr}")
+        return 0
+
     source = SprawozdanieSource.from_json_path(tasks_json)
     level_lc = source.level.lower()
     resolved_out = (
@@ -428,6 +495,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.pdf,
             args.force,
             args.dpi,
+            args.single_level,
+            args.both_levels,
         )
     if args.command == "stats":
         return _handle_stats()
