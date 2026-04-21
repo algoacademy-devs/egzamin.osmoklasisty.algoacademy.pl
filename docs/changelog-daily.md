@@ -14,13 +14,14 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-21 — docs reframe jako produkt + infra direction Dokploy+OpenRouter+Postgres + Gemini→OpenAI fallback
+## 2026-04-21 — docs reframe jako produkt + Dokploy+OpenRouter+Postgres direction + Gemini→OpenAI fallback + daily changelog infra
 
 Masywny cleanup docsów (19 plików touched, 3 nowe ADRy, 15 nowych plików) reframe'ujący
 projekt jako **produkt dla uczniów** z infra kierunkiem **Dokploy + OpenRouter + Postgres/JSONB**;
 `launch-readiness.md` + `launch-decision-framework.md` jako north star pre-launch;
 `fix(grading)` fallback chain zabezpiecza przed Gemini-only single-point-of-failure; branch
-naming convention dodana i obsolete `Maciej-Mezyk/improve-ui` skasowany.
+naming convention + obsolete `Maciej-Mezyk/improve-ui` skasowany; `docs/changelog-daily.md`
+jako AI-curated dev journal (Wariant 2 format, append-only, header robi 80% roboty).
 
 ---
 
