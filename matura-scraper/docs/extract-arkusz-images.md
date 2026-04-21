@@ -124,7 +124,7 @@ With **`--out-dir D:\exports\foo`**, everything below (including `manifest.json`
 
 From `pdf_urls.sprawozdanie`, rasterize each section that starts with **„Przykład N.”** / **„Przykładem N.”** (full page width, from that header down to the next such header on the same page or the page footer).
 
-Output names: **`{year}__{task}__{attempt}.png`** (double underscores). The middle segment is inferred from the last **„Zadanie X.”**-style mention before that block in the PDF (heuristic, not guaranteed to match the exam task list).
+Output names: **`{year}__{pp|pr}__{task}__{attempt}_{NN}.png`** (double underscores): `pp` / `pr` from JSON `level`; **`NN`** is the part order (`01`, `02`, …) when a solution continues on the following page(s) before the next „Przykład”. Single-page solutions still use `_01`. The task segment is inferred from the last **„Zadanie X.”**-style mention before that block (heuristic).
 
 ```bash
 uv run matura-scraper extract-sprawozdanie-solutions --tasks-json ../matura-app/src/data/tasks/pr_2020.json

@@ -1,6 +1,7 @@
 """Rasterize „Przykład N.” solution blocks from CKE sprawozdanie PDFs.
 
-Output files: ``{year}__{task}__{attempt}.png`` (double underscores), where *task* is inferred
+Output files: ``{year}__{pp|pr}__{task}__{attempt}_{NN}.png`` (``NN`` = part order when a solution spans
+multiple pages), where *task* is inferred
 from the nearest preceding ``Zadanie X.``-style references in the document (heuristic).
 """
 
@@ -27,6 +28,7 @@ _PRZYKLAD_NUM_RE = re.compile(r"Przykład(?:em)?\s+(\d+)\s*\.")
 _TOP_MARGIN_PT = 10.0
 _BOTTOM_GAP_PT = 8.0
 _FOOTER_FRAC = 0.72
+_CONTINUATION_TOP_FALLBACK_PT = 56.0
 
 _CONTEXT_TASK_RE = re.compile(
     r"(?:^|[\s(])(?:Zadanie|W zadaniu|w zadaniu|Do zadania|do zadania|"
@@ -75,6 +77,20 @@ def _open_pdf(url_or_path: str) -> tuple[fitz.Document, Path | None]:
 
 def _sanitize_task_number(task: str) -> str:
     return task.replace(".", "_")
+
+
+def _continuation_y0(page: Any) -> float:
+    """Top crop on continuation pages (no „Przykład” line): below banner, above footer."""
+    words = page.extract_words() or []
+    foot = _footer_top(page)
+    tops: list[float] = []
+    for w in words:
+        top = float(w.get("top", 0))
+        if top < foot - 36.0 and top < float(page.height) * 0.38:
+            tops.append(top)
+    if not tops:
+        return min(_CONTINUATION_TOP_FALLBACK_PT, float(page.height) * 0.09)
+    return max(4.0, min(tops) - 6.0)
 
 
 def _footer_top(page: Any) -> float:
@@ -144,6 +160,53 @@ def _collect_przyklad_hits(pl_pages: list[Any]) -> list[_PrzykladHit]:
     return found
 
 
+def _segment_vertical_clips(
+    hit: _PrzykladHit,
+    next_hit: _PrzykladHit | None,
+    pl_pages: list[Any],
+) -> list[tuple[int, float, float]]:
+    """Return ordered (page_idx, y0, y1) PDF-space clips for one Przykład block (may span pages)."""
+    p0 = hit.page_idx
+    page0 = pl_pages[p0]
+    h0 = float(page0.height)
+    y0_first = max(0.0, hit.top - _TOP_MARGIN_PT)
+
+    if next_hit is not None and next_hit.page_idx == p0:
+        y1 = min(h0, min(next_hit.top - _BOTTOM_GAP_PT, _footer_top(page0)))
+        return [(p0, y0_first, max(y1, y0_first + 24.0))]
+
+    clips: list[tuple[int, float, float]] = []
+    y1_first = min(h0, _footer_top(page0))
+    clips.append((p0, y0_first, max(y1_first, y0_first + 24.0)))
+
+    if next_hit is None:
+        for p in range(p0 + 1, len(pl_pages)):
+            pg = pl_pages[p]
+            hp = float(pg.height)
+            cy0 = _continuation_y0(pg)
+            cy1 = min(hp, _footer_top(pg))
+            if cy1 > cy0 + 24.0:
+                clips.append((p, cy0, cy1))
+        return clips
+
+    p_last = next_hit.page_idx
+    for p in range(p0 + 1, p_last):
+        pg = pl_pages[p]
+        hp = float(pg.height)
+        cy0 = _continuation_y0(pg)
+        cy1 = min(hp, _footer_top(pg))
+        if cy1 > cy0 + 24.0:
+            clips.append((p, cy0, cy1))
+
+    pg = pl_pages[p_last]
+    hp = float(pg.height)
+    cy0 = _continuation_y0(pg)
+    cy1 = min(hp, min(next_hit.top - _BOTTOM_GAP_PT, _footer_top(pg)))
+    if cy1 > cy0 + 24.0:
+        clips.append((p_last, cy0, cy1))
+    return clips
+
+
 def extract_sprawozdanie_solution_images(
     source: SprawozdanieSource,
     out_dir: Path,
@@ -152,7 +215,7 @@ def extract_sprawozdanie_solution_images(
     force: bool = False,
     dpi: int = 160,
 ) -> list[Path]:
-    """Write ``{year}__{task}__{attempt}.png`` into ``out_dir``."""
+    """Write ``{year}__{pp|pr}__{task}__{attempt}_{NN}.png`` into ``out_dir`` (``NN`` = 01, 02, … per page strip)."""
     pdf_ref = str(pdf_path) if pdf_path is not None else source.sprawozdanie_url
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -167,15 +230,8 @@ def extract_sprawozdanie_solution_images(
             pl_pages = list(pdf_pb.pages)
             hits = _collect_przyklad_hits(pl_pages)
             for i, hit in enumerate(hits):
-                page = pl_pages[hit.page_idx]
-                page_h = float(page.height)
-                page_w = float(page.width)
-                y0 = max(0.0, hit.top - _TOP_MARGIN_PT)
-                if i + 1 < len(hits) and hits[i + 1].page_idx == hit.page_idx:
-                    y1 = min(page_h, hits[i + 1].top - _BOTTOM_GAP_PT)
-                else:
-                    y1 = min(page_h, _footer_top(page))
-                y1 = max(y1, y0 + 24.0)
+                next_hit = hits[i + 1] if i + 1 < len(hits) else None
+                segment_clips = _segment_vertical_clips(hit, next_hit, pl_pages)
 
                 ctx = _context_text_before(pl_pages, hit.page_idx, hit.top)
                 inferred = _infer_task(ctx)
@@ -183,31 +239,41 @@ def extract_sprawozdanie_solution_images(
                     last_task = inferred
                 task_raw = last_task
                 task_safe = _sanitize_task_number(task_raw)
-                fname = f"{source.year}__{task_safe}__{hit.attempt}.png"
-                dest = out_dir / fname
+                level_lc = source.level.strip().lower()
 
-                row: dict[str, object] = {
-                    "file": fname,
-                    "year": source.year,
-                    "task_inferred": task_raw,
-                    "attempt": hit.attempt,
-                    "pdf_page": hit.page_idx + 1,
-                    "clip_pdf": [0.0, y0, page_w, y1],
-                }
-                if dest.exists() and not force:
-                    console.print(f"[dim]skip (exists): {fname}[/dim]")
+                for part_idx, (p_idx, y0, y1) in enumerate(segment_clips, start=1):
+                    page = pl_pages[p_idx]
+                    page_w = float(page.width)
+                    fname = (
+                        f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.png"
+                    )
+                    dest = out_dir / fname
+
+                    row: dict[str, object] = {
+                        "file": fname,
+                        "year": source.year,
+                        "level": source.level,
+                        "task_inferred": task_raw,
+                        "attempt": hit.attempt,
+                        "part": part_idx,
+                        "parts_total": len(segment_clips),
+                        "pdf_page": p_idx + 1,
+                        "clip_pdf": [0.0, y0, page_w, y1],
+                    }
+                    if dest.exists() and not force:
+                        console.print(f"[dim]skip (exists): {fname}[/dim]")
+                        manifest_rows.append(row)
+                        continue
+
+                    fitz_page = doc[p_idx]
+                    clip = fitz.Rect(0.0, y0, page_w, y1) & fitz_page.rect
+                    pix = fitz_page.get_pixmap(dpi=dpi, alpha=False, clip=clip)
+                    pix.save(str(dest))
+                    written.append(dest)
+                    row["width"] = pix.width
+                    row["height"] = pix.height
                     manifest_rows.append(row)
-                    continue
-
-                fitz_page = doc[hit.page_idx]
-                clip = fitz.Rect(0.0, y0, page_w, y1) & fitz_page.rect
-                pix = fitz_page.get_pixmap(dpi=dpi, alpha=False, clip=clip)
-                pix.save(str(dest))
-                written.append(dest)
-                row["width"] = pix.width
-                row["height"] = pix.height
-                manifest_rows.append(row)
-                console.print(f"[green]wrote[/green] {fname}")
+                    console.print(f"[green]wrote[/green] {fname}")
 
     finally:
         doc.close()
