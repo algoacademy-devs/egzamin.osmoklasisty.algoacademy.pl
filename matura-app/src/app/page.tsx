@@ -8,12 +8,16 @@ const CONTACT_EMAIL = "kontakt@algoacademy.pl";
 const MATURA_PP_DATE = new Date("2026-05-07T09:00:00+02:00");
 const MATURA_PR_DATE = new Date("2026-05-13T14:00:00+02:00");
 
+// Footer attribution: simple Algo Academy link + minimal trust anchors.
+// TODO (post-launch): consider adding social links (X, Insta), privacy/ToS
+// links, "Co nowego" / changelog micro-nav once the app is live.
+
 export default function LandingPage() {
   return (
     <main className="min-h-screen bg-ground flex items-center justify-center px-6 py-16 sm:py-24">
-      <div className="max-w-4xl w-full mx-auto text-center space-y-14 sm:space-y-20">
-        <p className="text-xs uppercase tracking-[0.25em] text-ink-subtle">
-          Algo Academy · Matura Matematyka · 2026
+      <div className="max-w-2xl w-full mx-auto text-center space-y-12 sm:space-y-16">
+        <p className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
+          Matura Matematyka · 2026
         </p>
 
         <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl text-ink leading-[1.05] tracking-tight">
@@ -22,13 +26,26 @@ export default function LandingPage() {
           jak oceni Cię <span className="italic">CKE</span>.
         </h1>
 
-        <p className="text-base sm:text-lg text-ink-muted max-w-2xl mx-auto leading-relaxed">
-          Budujemy platformę do sprawdzania rozwiązań matematycznych zgodnie
-          z oficjalnymi Zasadami Oceniania CKE.{" "}
-          <span className="tabular-nums">541</span> zadań z lat 2015–2025,
-          feedback punkt po punkcie, w <span className="tabular-nums">30</span> sekund.
-          Już niedługo.
-        </p>
+        <div className="space-y-6 sm:space-y-8 text-base sm:text-lg leading-relaxed">
+          <div className="space-y-2 sm:space-y-3">
+            <p className="text-ink-muted">
+              Twój prywatny korepetytor w kieszeni, nawet o{" "}
+              <span className="tabular-nums">3</span> w nocy.
+            </p>
+            <p className="text-ink-muted">
+              Pamięta, w czym już jesteś dobry i dobiera zadania, które Cię
+              rozwiną.
+            </p>
+            <p className="text-ink-muted">
+              Pokazuje, ile punktów na maturze dostałoby Twoje rozwiązanie —
+              zgodnie z oficjalną rubryką CKE, w{" "}
+              <span className="tabular-nums">30</span> sekund.
+            </p>
+          </div>
+          <p className="text-ink">
+            Wyższy procent. Mniej stresu. Wymarzone studia.
+          </p>
+        </div>
 
         <section className="space-y-10 sm:space-y-12">
           <div className="space-y-3">
@@ -48,23 +65,32 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="space-y-4 pt-2">
-          <p className="text-sm text-ink-muted">
-            Chcesz wiedzieć kiedy startujemy?
-          </p>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="inline-block rounded-pill border border-border bg-surface px-6 py-3 text-sm sm:text-base text-ink transition hover:border-border-strong"
-          >
-            {CONTACT_EMAIL}
-          </a>
-        </section>
+        <p className="text-base sm:text-lg text-ink-muted">
+          Wkrótce startujemy.
+        </p>
 
-        <footer className="pt-16 border-t border-border max-w-lg mx-auto">
+        <footer className="pt-16 border-t border-border space-y-2">
           <p className="pt-6 text-xs text-ink-subtle leading-relaxed">
-            Podstawowy i rozszerzony &middot;{" "}
-            <span className="tabular-nums">22</span> oficjalne arkusze CKE &middot;{" "}
-            rubryki oceniania verbatim &middot; adaptive learning z Elo
+            Projekt{" "}
+            <a
+              href="https://algoacademy.pl"
+              className="text-ink-muted transition hover:text-ink"
+            >
+              algoacademy.pl
+            </a>
+            {" · "}
+            <span className="tabular-nums">541</span> zadań
+            {" · "}
+            <span className="tabular-nums">2015–2025</span>
+          </p>
+          <p className="text-xs text-ink-subtle">
+            Kontakt:{" "}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="text-ink-muted transition hover:text-ink"
+            >
+              {CONTACT_EMAIL}
+            </a>
           </p>
         </footer>
       </div>
