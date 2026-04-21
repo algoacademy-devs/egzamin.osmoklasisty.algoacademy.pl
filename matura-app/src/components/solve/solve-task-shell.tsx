@@ -394,7 +394,7 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
         {/* ── Nav row ── */}
         <div className="flex items-center justify-between">
           <Link
-            href="/"
+            href="/zadania"
             className="-ml-2 flex min-h-[44px] items-center rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
@@ -688,7 +688,7 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
                 Rubryka i odp.
               </Link>
               <Link
-                href="/"
+                href="/zadania"
                 className="flex flex-1 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
                 style={{ transition: "background-color var(--motion-fast) ease-out" }}
               >

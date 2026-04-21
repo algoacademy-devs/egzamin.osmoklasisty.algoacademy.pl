@@ -18,8 +18,8 @@ export default function StatsPage() {
       <div className="mx-auto max-w-6xl space-y-8">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <Link 
-              href="/"
+            <Link
+              href="/zadania"
               className="text-sm font-medium text-sky-700 hover:text-sky-800"
             >
               ← Wróć do bazy zadań

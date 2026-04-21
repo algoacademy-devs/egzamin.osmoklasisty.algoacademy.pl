@@ -22,7 +22,7 @@ export default function ProgressPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <Link href="/" className="text-sm font-medium text-ink-muted hover:text-ink">
+            <Link href="/zadania" className="text-sm font-medium text-ink-muted hover:text-ink">
               ← Wróć do bazy zadań
             </Link>
             <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
