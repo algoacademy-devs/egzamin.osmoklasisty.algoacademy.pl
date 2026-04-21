@@ -103,6 +103,9 @@ The `docs/` directory is NOT optional documentation. It is the working contract:
 - **[docs/launch-decision-framework.md](docs/launch-decision-framework.md)** — "fix before"
   vs "ship and iterate" north-star framework: trust-fatal × irreversible axes, worked
   examples, premature-optimization traps to avoid
+- **[docs/product-backlog.md](docs/product-backlog.md)** — flat living log discovered
+  edge cases, optimizations, open decisions, active WIP cross-refs. Raw capture, not
+  prioritized roadmap (that's launch-plan.md)
 - **[docs/user-feedback-strategy.md](docs/user-feedback-strategy.md)** — critical pending
   decisions on user communication + feedback collection: inbound channels, outbound
   announcements, grading-quality feedback capture, response SLAs, incident comms. Living
