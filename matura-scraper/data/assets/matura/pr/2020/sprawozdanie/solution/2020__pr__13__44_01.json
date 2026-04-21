@@ -1,0 +1,26 @@
+{
+  "png": "solution/2020__pr__13__44_01.png",
+  "json": "solution/2020__pr__13__44_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 44,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 63,
+  "clip_pdf": [
+    0.0,
+    62.39840000000004,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 44.\nNależy podkreślić, że wśród maturzystów zdarzają się osoby poszukujące własnych sposobów\nrozwiązań, prowadzący nieschematyczne rozumowanie. Warto docenić takie działania,\nzwłaszcza w przypadku zadań postrzeganych przez większość zdających jako trudne.\nPrzykładami 45. i 46. ilustrujemy takie nieszablonowe rozwiązania, potwierdzające rozumienie\ni umiejętność funkcjonalnego zastosowania zagadnień kombinatorycznych.",
+  "lines": [
+    "Przykład 44.",
+    "Należy podkreślić, że wśród maturzystów zdarzają się osoby poszukujące własnych sposobów",
+    "rozwiązań, prowadzący nieschematyczne rozumowanie. Warto docenić takie działania,",
+    "zwłaszcza w przypadku zadań postrzeganych przez większość zdających jako trudne.",
+    "Przykładami 45. i 46. ilustrujemy takie nieszablonowe rozwiązania, potwierdzające rozumienie",
+    "i umiejętność funkcjonalnego zastosowania zagadnień kombinatorycznych."
+  ]
+}

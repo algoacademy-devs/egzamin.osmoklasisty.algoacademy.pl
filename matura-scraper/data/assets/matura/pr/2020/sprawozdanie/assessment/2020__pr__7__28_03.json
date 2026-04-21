@@ -1,0 +1,23 @@
+{
+  "png": "assessment/2020__pr__7__28_03.png",
+  "json": "assessment/2020__pr__7__28_03.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "7",
+  "attempt": 28,
+  "part": 3,
+  "parts_total": 3,
+  "pdf_page": 45,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    107.97839999999997
+  ],
+  "text": "Sprawozdanie za rok 2020\nCzęść zdających w rozwiązaniu skorzystała z podobieństwa trójkątów oraz twierdzenia\no odcinkach stycznych (przykład 29.)",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Część zdających w rozwiązaniu skorzystała z podobieństwa trójkątów oraz twierdzenia",
+    "o odcinkach stycznych (przykład 29.)"
+  ]
+}

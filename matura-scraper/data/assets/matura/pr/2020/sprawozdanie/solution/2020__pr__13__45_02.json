@@ -1,0 +1,21 @@
+{
+  "png": "solution/2020__pr__13__45_02.png",
+  "json": "solution/2020__pr__13__45_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 45,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 65,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    64.39840000000004
+  ],
+  "text": "Sprawozdanie za rok 2020",
+  "lines": [
+    "Sprawozdanie za rok 2020"
+  ]
+}

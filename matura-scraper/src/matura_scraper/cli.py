@@ -126,7 +126,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--out-dir",
         type=Path,
         default=None,
-        help="Output folder (default: data/assets/matura/<level>/<year>/sprawozdanie-solutions)",
+        help="Output folder (default: data/assets/matura/<level>/<year>/sprawozdanie)",
     )
     sol.add_argument("--pdf", type=Path, default=None, help="Override sprawozdanie PDF path")
     sol.add_argument("--force", action="store_true", help="Overwrite existing PNGs")
@@ -348,7 +348,7 @@ def _handle_extract_sprawozdanie_solutions(
     resolved_out = (
         out_dir
         if out_dir is not None
-        else DATA_DIR / "assets" / "matura" / level_lc / str(source.year) / "sprawozdanie-solutions"
+        else DATA_DIR / "assets" / "matura" / level_lc / str(source.year) / "sprawozdanie"
     )
     extract_sprawozdanie_solution_images(
         source,

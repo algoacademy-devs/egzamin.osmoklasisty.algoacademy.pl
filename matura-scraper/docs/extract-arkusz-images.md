@@ -126,13 +126,19 @@ From `pdf_urls.sprawozdanie`, rasterize each section that starts with **„Przyk
 
 Output names: **`{year}__{pp|pr}__{task}__{attempt}_{NN}.png`** (double underscores): `pp` / `pr` from JSON `level`; **`NN`** is the part order (`01`, `02`, …) when a solution continues on the following page(s) before the next „Przykład”. Single-page solutions still use `_01`. The task segment is inferred from the last **„Zadanie X.”**-style mention before that block (heuristic).
 
-For each PNG there is a **matching JSON** with the same basename, e.g. `2020__pr__13__49_02.json`, containing `text` and `lines` extracted by pdfplumber from the **same PDF crop** as the image (plus metadata: `png`, `clip_pdf`, `pdf_page`, `attempt`, `part`, …).
+**Two folders** under the output root (default **`…/sprawozdanie/`**):
+
+- **`solution/`** — every vertical part of the „Przykład” block (work below the heading, including continuation pages). Same basename for PNG + JSON; JSON `text` / `lines` are the **full** pdfplumber extract for that crop (figures may dominate).
+
+- **`assessment/`** — parts whose JSON is **filtered** to examiner commentary (e.g. prose that references other przykłady). **Multi-page** blocks: the **first** part (`_01`) is not written here (it is solution-only); parts empty after filtering are skipped. Re-run with `--force` to remove stale `assessment/` files for skipped parts.
+
+**`manifest.json`** lives next to those folders and has **`solutions`** (rows under `solution/…`) and **`assessments`** (rows under `assessment/…`), each with `file` / `json` relative to the output root.
 
 ```bash
 uv run matura-scraper extract-sprawozdanie-solutions --tasks-json ../matura-app/src/data/tasks/pr_2020.json
 ```
 
-Default output folder: `data/assets/matura/<level>/<year>/sprawozdanie-solutions/`. Options: `--out-dir`, `--pdf`, `--force`, `--dpi`.
+Default output folder: `data/assets/matura/<level>/<year>/sprawozdanie/`. Options: `--out-dir`, `--pdf`, `--force`, `--dpi`.
 
 ## Help
 

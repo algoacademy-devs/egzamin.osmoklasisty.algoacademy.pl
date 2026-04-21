@@ -1,0 +1,27 @@
+{
+  "png": "solution/2020__pr__13__47_02.png",
+  "json": "solution/2020__pr__13__47_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 47,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 67,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    166.1784
+  ],
+  "text": "Sprawozdanie za rok 2020\nCzęść zdających, która rozwiązywała zadanie II sposobem, nie rozważyła w ogóle przypadku,\ngdy pierwszą cyfrą „liczby” siedmiocyfrowej jest liczba 0, i w konsekwencji tego podawała\nbłędną odpowiedź, że siedmiocyfrowych liczb naturalnych, w których zapisie dziesiętnym\nwystępują dokładnie trzy cyfry 1 i dokładnie dwie cyfry 2, jest 13440, czyli tyle, ile jest\nwszystkich „liczb” siedmiocyfrowych, w których zapisie dziesiętnym występują dokładnie: trzy\ncyfry 1, dokładnie dwie cyfry 2 i dokładnie dwie cyfry ze zbioru {0,3,4,5,6,7,8,9} (przykład 48.).",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Część zdających, która rozwiązywała zadanie II sposobem, nie rozważyła w ogóle przypadku,",
+    "gdy pierwszą cyfrą „liczby” siedmiocyfrowej jest liczba 0, i w konsekwencji tego podawała",
+    "błędną odpowiedź, że siedmiocyfrowych liczb naturalnych, w których zapisie dziesiętnym",
+    "występują dokładnie trzy cyfry 1 i dokładnie dwie cyfry 2, jest 13440, czyli tyle, ile jest",
+    "wszystkich „liczb” siedmiocyfrowych, w których zapisie dziesiętnym występują dokładnie: trzy",
+    "cyfry 1, dokładnie dwie cyfry 2 i dokładnie dwie cyfry ze zbioru {0,3,4,5,6,7,8,9} (przykład 48.)."
+  ]
+}

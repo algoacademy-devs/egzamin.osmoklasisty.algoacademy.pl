@@ -1,0 +1,25 @@
+{
+  "png": "assessment/2020__pr__29__24_02.png",
+  "json": "assessment/2020__pr__29__24_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 24,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 39,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    163.65840000000003
+  ],
+  "text": "Sprawozdanie za rok 2020\nNiewielka liczba zdających podjęła próbę dowodu twierdzenia nie wprost. Przykładem 25.\nilustrujemy takie rozwiązanie, w którym jednak zdający zapisał niepoprawne zaprzeczenie\ntezy, co w konsekwencji znacznie ułatwiło jego rozumowanie, ponadto nie uwzględnił\nw rozumowaniu założenia ab.",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Niewielka liczba zdających podjęła próbę dowodu twierdzenia nie wprost. Przykładem 25.",
+    "ilustrujemy takie rozwiązanie, w którym jednak zdający zapisał niepoprawne zaprzeczenie",
+    "tezy, co w konsekwencji znacznie ułatwiło jego rozumowanie, ponadto nie uwzględnił",
+    "w rozumowaniu założenia ab."
+  ]
+}

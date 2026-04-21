@@ -1,0 +1,26 @@
+{
+  "png": "solution/2020__pr__29__3_01.png",
+  "json": "solution/2020__pr__29__3_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 3,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 21,
+  "clip_pdf": [
+    0.0,
+    62.39840000000004,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 3.\nZdający zauważył, że trójkąt ABC jest trójkątem równobocznym, uwzględnił założenie i zapisał\nzwiązek między odcinkiem CE a długością boku BC trójkąta ABC. Następnie zauważył, że\ntrójkąt CEF jest trójkątem prostokątnym o kątach ostrych 30°,60° i skorzystał z zależności\nmiędzy długościami boków takiego trójkąta. W ostatnim etapie rozwiązania wyznaczył długość\nboku CF trójkąta CEF w zależności od długości boku trójkąta równobocznego ABC.",
+  "lines": [
+    "Przykład 3.",
+    "Zdający zauważył, że trójkąt ABC jest trójkątem równobocznym, uwzględnił założenie i zapisał",
+    "związek między odcinkiem CE a długością boku BC trójkąta ABC. Następnie zauważył, że",
+    "trójkąt CEF jest trójkątem prostokątnym o kątach ostrych 30°,60° i skorzystał z zależności",
+    "między długościami boków takiego trójkąta. W ostatnim etapie rozwiązania wyznaczył długość",
+    "boku CF trójkąta CEF w zależności od długości boku trójkąta równobocznego ABC."
+  ]
+}

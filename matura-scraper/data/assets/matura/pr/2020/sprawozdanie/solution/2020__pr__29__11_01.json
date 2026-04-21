@@ -1,0 +1,22 @@
+{
+  "png": "solution/2020__pr__29__11_01.png",
+  "json": "solution/2020__pr__29__11_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 11,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 29,
+  "clip_pdf": [
+    0.0,
+    211.5784,
+    595.32,
+    789.226
+  ],
+  "text": "2\nPrzykład 11.",
+  "lines": [
+    "2",
+    "Przykład 11."
+  ]
+}

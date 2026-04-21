@@ -1,0 +1,25 @@
+{
+  "png": "assessment/2020__pr__29__5_02.png",
+  "json": "assessment/2020__pr__29__5_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 5,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 24,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    132.5784
+  ],
+  "text": "Egzamin maturalny – matematyka\nSzósty sposób rozwiązania podejmowany przez zdających polegał na łączeniu elementów\nkilku sposobów opisanych wcześniej. Zasadnicze trudności rozwiązania zadania zdający\nnajczęściej pokonywali analogicznie jak w poprzednio omówionych przykładach (przykład 6.\ni przykład 7.).",
+  "lines": [
+    "Egzamin maturalny – matematyka",
+    "Szósty sposób rozwiązania podejmowany przez zdających polegał na łączeniu elementów",
+    "kilku sposobów opisanych wcześniej. Zasadnicze trudności rozwiązania zadania zdający",
+    "najczęściej pokonywali analogicznie jak w poprzednio omówionych przykładach (przykład 6.",
+    "i przykład 7.)."
+  ]
+}

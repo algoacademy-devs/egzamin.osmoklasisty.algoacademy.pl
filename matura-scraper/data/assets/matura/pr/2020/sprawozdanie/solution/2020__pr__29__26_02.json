@@ -1,0 +1,24 @@
+{
+  "png": "solution/2020__pr__29__26_02.png",
+  "json": "solution/2020__pr__29__26_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 26,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 41,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    140.01840000000004
+  ],
+  "text": "Sprawozdanie za rok 2020\nZdarzały się również rozwiązania, w których zdający podejmowali próbę przekształcenia\nnierówności, jednak w końcowej fazie rozwiązania podstawiali konkretne liczby, które w ich\nmniemaniu miały świadczyć o prawdziwości tezy (przykład 27.).",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Zdarzały się również rozwiązania, w których zdający podejmowali próbę przekształcenia",
+    "nierówności, jednak w końcowej fazie rozwiązania podstawiali konkretne liczby, które w ich",
+    "mniemaniu miały świadczyć o prawdziwości tezy (przykład 27.)."
+  ]
+}

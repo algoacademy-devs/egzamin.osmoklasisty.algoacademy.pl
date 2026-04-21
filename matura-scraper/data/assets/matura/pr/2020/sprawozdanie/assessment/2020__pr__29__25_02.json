@@ -1,0 +1,28 @@
+{
+  "png": "assessment/2020__pr__29__25_02.png",
+  "json": "assessment/2020__pr__29__25_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 25,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 40,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    186.33839999999998
+  ],
+  "text": "Egzamin maturalny – matematyka\nWśród błędnych rozwiązań, niestety jeszcze często, były również takie, w których wielu\nzdających wykonywało sprawdzanie poprawności nierówności jedynie dla konkretnych\nwartości liczb a i b (przykład 26.). Co roku w zasadach oceniania na stronie internetowej\nCentralnej Komisji Egzaminacyjnej zamieszczana jest uwaga o nieakceptowaniu rozwiązań,\nw których zdający sprawdza prawdziwość tezy jedynie dla wybranych wartości, więc tym\nbardziej niepokoi fakt stosowania przez zdających takiego niepoprawnego sposobu\nrozwiązania zadania na dowodzenie.",
+  "lines": [
+    "Egzamin maturalny – matematyka",
+    "Wśród błędnych rozwiązań, niestety jeszcze często, były również takie, w których wielu",
+    "zdających wykonywało sprawdzanie poprawności nierówności jedynie dla konkretnych",
+    "wartości liczb a i b (przykład 26.). Co roku w zasadach oceniania na stronie internetowej",
+    "Centralnej Komisji Egzaminacyjnej zamieszczana jest uwaga o nieakceptowaniu rozwiązań,",
+    "w których zdający sprawdza prawdziwość tezy jedynie dla wybranych wartości, więc tym",
+    "bardziej niepokoi fakt stosowania przez zdających takiego niepoprawnego sposobu",
+    "rozwiązania zadania na dowodzenie."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "png": "solution/2020__pr__13__45_01.png",
+  "json": "solution/2020__pr__13__45_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 45,
+  "part": 1,
+  "parts_total": 2,
+  "pdf_page": 64,
+  "clip_pdf": [
+    0.0,
+    62.39840000000004,
+    595.32,
+    789.226
+  ],
+  "text": "Przykład 45.\nZdający rozważył trzy przypadki: I. – liczby siedmiocyfrowe, w których zapisie nie występuje\ncyfra 0, II.- liczby siedmiocyfrowe, w których zapisie jest jedna cyfra 0 oraz III. – liczby\nsiedmiocyfrowe, w których zapisie występują dwie cyfry 0. Poprawnie ustalił liczbę\nrozmieszczeń cyfry 1 oraz cyfry 2 oraz cyfr różnych od cyfry 1 i cyfry 2, obliczył, ile jest liczb w\nkażdym z tych przypadków, następnie zsumował otrzymane liczby i otrzymał poprawny wynik\n12 960.",
+  "lines": [
+    "Przykład 45.",
+    "Zdający rozważył trzy przypadki: I. – liczby siedmiocyfrowe, w których zapisie nie występuje",
+    "cyfra 0, II.- liczby siedmiocyfrowe, w których zapisie jest jedna cyfra 0 oraz III. – liczby",
+    "siedmiocyfrowe, w których zapisie występują dwie cyfry 0. Poprawnie ustalił liczbę",
+    "rozmieszczeń cyfry 1 oraz cyfry 2 oraz cyfr różnych od cyfry 1 i cyfry 2, obliczył, ile jest liczb w",
+    "każdym z tych przypadków, następnie zsumował otrzymane liczby i otrzymał poprawny wynik",
+    "12 960."
+  ]
+}

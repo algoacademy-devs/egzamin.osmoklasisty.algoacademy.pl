@@ -1,0 +1,31 @@
+{
+  "png": "assessment/2020__pr__29__21_01.png",
+  "json": "assessment/2020__pr__29__21_01.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "29",
+  "attempt": 21,
+  "part": 1,
+  "parts_total": 1,
+  "pdf_page": 36,
+  "clip_pdf": [
+    0.0,
+    62.39840000000004,
+    595.32,
+    452.16839999999996
+  ],
+  "text": "Przykład 21.\nW każdym z tych przypadków błąd popełniony przez zdających doprowadził do sytuacji,\nw której zrealizowali oni rozumowanie pomijające konieczność sprowadzenia lewej strony\nnierówności do sumy kwadratu różnicy liczb rzeczywistych a i b oraz kwadratu liczby b, co było\nistotą dowodu wyjściowego twierdzenia i wymagało przytoczenia odpowiedniego komentarza\nuzasadniającego prawdziwość nierówności.\nPo analizie rozwiązań niektórych zdających, którzy popełnili błędy przy przekształcaniu\nnierówności, wnioskować można o rozumieniu przez nich znaczenia założenia ab do\nuzasadnienia prawdziwości twierdzenia (przykład 22.). Jednak istotne uproszczenie problemu\npoprzez pominięcie b2 w przekształconej nierówności powodowało, że za takie rozwiązania\nzdający nie otrzymywali punktów.",
+  "lines": [
+    "Przykład 21.",
+    "W każdym z tych przypadków błąd popełniony przez zdających doprowadził do sytuacji,",
+    "w której zrealizowali oni rozumowanie pomijające konieczność sprowadzenia lewej strony",
+    "nierówności do sumy kwadratu różnicy liczb rzeczywistych a i b oraz kwadratu liczby b, co było",
+    "istotą dowodu wyjściowego twierdzenia i wymagało przytoczenia odpowiedniego komentarza",
+    "uzasadniającego prawdziwość nierówności.",
+    "Po analizie rozwiązań niektórych zdających, którzy popełnili błędy przy przekształcaniu",
+    "nierówności, wnioskować można o rozumieniu przez nich znaczenia założenia ab do",
+    "uzasadnienia prawdziwości twierdzenia (przykład 22.). Jednak istotne uproszczenie problemu",
+    "poprzez pominięcie b2 w przekształconej nierówności powodowało, że za takie rozwiązania",
+    "zdający nie otrzymywali punktów."
+  ]
+}

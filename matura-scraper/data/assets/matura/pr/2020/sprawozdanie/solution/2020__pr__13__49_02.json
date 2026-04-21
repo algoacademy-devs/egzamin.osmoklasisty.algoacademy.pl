@@ -1,0 +1,26 @@
+{
+  "png": "solution/2020__pr__13__49_02.png",
+  "json": "solution/2020__pr__13__49_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 49,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 69,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    151.65840000000003
+  ],
+  "text": "Sprawozdanie za rok 2020\nInni zdający poprawnie wyznaczali liczbę rozmieszczeń cyfry 1 oraz cyfry 2., ale popełnili błąd\npolegający na tym, że nie uwzględnili faktu, iż w zapisie liczby siedmiocyfrowej mają być\ndokładnie trzy cyfry 1 i dokładnie dwie cyfry 2. W wyznaczaniu liczby rozmieszczeń\npozostałych cyfr błędnie zapisali, że wybierają te cyfry spośród dziesięciu cyfr (przykład 50.\ni przykład 51.)",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Inni zdający poprawnie wyznaczali liczbę rozmieszczeń cyfry 1 oraz cyfry 2., ale popełnili błąd",
+    "polegający na tym, że nie uwzględnili faktu, iż w zapisie liczby siedmiocyfrowej mają być",
+    "dokładnie trzy cyfry 1 i dokładnie dwie cyfry 2. W wyznaczaniu liczby rozmieszczeń",
+    "pozostałych cyfr błędnie zapisali, że wybierają te cyfry spośród dziesięciu cyfr (przykład 50.",
+    "i przykład 51.)"
+  ]
+}

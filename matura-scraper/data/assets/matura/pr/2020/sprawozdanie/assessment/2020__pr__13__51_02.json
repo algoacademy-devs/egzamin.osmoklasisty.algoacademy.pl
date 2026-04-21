@@ -1,0 +1,24 @@
+{
+  "png": "assessment/2020__pr__13__51_02.png",
+  "json": "assessment/2020__pr__13__51_02.json",
+  "year": 2020,
+  "level": "PR",
+  "task_inferred": "13",
+  "attempt": 51,
+  "part": 2,
+  "parts_total": 2,
+  "pdf_page": 71,
+  "clip_pdf": [
+    0.0,
+    30.551999999999907,
+    595.32,
+    128.25839999999994
+  ],
+  "text": "Sprawozdanie za rok 2020\nCzęść zdających błędnie stosowała wzór na liczbę wariacji z powtórzeniami i wyznaczyła\nliczbę ciągów dwuelementowych ze zbioru ośmioelementowego, zapisując błędnie28,\nzamiast 82(przykład 52.).",
+  "lines": [
+    "Sprawozdanie za rok 2020",
+    "Część zdających błędnie stosowała wzór na liczbę wariacji z powtórzeniami i wyznaczyła",
+    "liczbę ciągów dwuelementowych ze zbioru ośmioelementowego, zapisując błędnie28,",
+    "zamiast 82(przykład 52.)."
+  ]
+}
