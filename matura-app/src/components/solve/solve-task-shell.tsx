@@ -1037,19 +1037,19 @@ function SolveIntro({
           {/* Pre-solve reminder — one line placed right before the upload
               CTA, not after. Temporal-correct per Norman §6 Mapping (see
               audit #19, #20): these hints are useful *before* the student
-              goes to paper, not after. Compacted from the old 3-row card
-              which took too much vertical real estate and read as
-              condescending for returning users. */}
-          <p className="px-1 text-[13px] leading-relaxed text-ink-subtle">
-            <span className="font-medium text-ink-muted">Zanim zaczniesz:</span>{" "}
-            pisz czytelnie · jedno zdjęcie na zadanie · dobre światło przy fotografowaniu.
+              goes to paper. Copy softened 2026-04-23 from the list-of-facts
+              variant to a warmer multi-clause sentence. */}
+          <p className="px-1 text-[13px] leading-relaxed text-ink-muted">
+            Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu.
           </p>
 
           {/* Primary CTA — single button per audit #21: on desktop the
               old "Zrób zdjęcie" + "Załącz z galerii" pair did the same
               thing (both opened the file picker); on mobile the OS action
               sheet offers "Take Photo" / "Photo Library" natively, so one
-              button suffices across platforms. */}
+              button suffices across platforms. Label shortened
+              2026-04-23 to "Prześlij rozwiązanie" — less wordy, still
+              clear about what the click does. */}
           <Button
             variant="primary"
             size="lg"
@@ -1057,7 +1057,7 @@ function SolveIntro({
             leadingIcon={<CameraIcon width={18} height={18} />}
             onClick={onOpenPicker}
           >
-            Wybierz zdjęcie rozwiązania
+            Prześlij rozwiązanie
           </Button>
 
           {/* Optional student notes — default-closed <details>.
@@ -1286,7 +1286,7 @@ const GRADING_REASSURANCES = [
 ] as const;
 
 const EXPECTED_DURATION_MS = 12_000;
-const REASSURANCE_ROTATION_MS = 3_000;
+const REASSURANCE_ROTATION_MS = 4_500;
 
 function SolveGrading({
   task,
@@ -1296,7 +1296,6 @@ function SolveGrading({
   photoPreviewUrl: string | null;
 }) {
   const [elapsed, setElapsed] = useState(0);
-  const [textIndex, setTextIndex] = useState(0);
 
   useEffect(() => {
     const start = Date.now();
@@ -1305,13 +1304,15 @@ function SolveGrading({
     return () => clearInterval(intervalId);
   }, []);
 
-  useEffect(() => {
-    const rotationId = setInterval(
-      () => setTextIndex((i) => (i + 1) % GRADING_REASSURANCES.length),
-      REASSURANCE_ROTATION_MS,
-    );
-    return () => clearInterval(rotationId);
-  }, []);
+  // Derive the current reassurance directly from elapsed time and clamp at
+  // the last entry — after we've walked through all 4 phrases the user
+  // sees "Zbieram uwagi i wskazówki" steadily, never the first phrase
+  // again. Prevents the "same text appears 3 times" complaint on long
+  // responses (2026-04-23 founder feedback on #23).
+  const textIndex = Math.min(
+    Math.floor(elapsed / REASSURANCE_ROTATION_MS),
+    GRADING_REASSURANCES.length - 1,
+  );
 
   // Asymptotic fill — reaches ~92% by the expected duration and slows
   // to a crawl past that, so the bar never looks "stuck at 100%".

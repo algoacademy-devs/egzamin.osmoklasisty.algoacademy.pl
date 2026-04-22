@@ -1030,8 +1030,9 @@ function TaskRow({
  *
  * At ≥1024px the card stack wasted horizontal space (parity 5/10). Design
  * calls for a dense sortable table. Columns: #, Temat, Poziom, Rok, Typ, Pkt,
- * Zdało, Twój wynik (renamed from %CKE / Twój % per audit #12, #13 —
- * the abbreviated labels saved 6 characters at the cost of comprehension).
+ * Rozwiązało %, Twój wynik (renamed from %CKE / Twój % per audit #12, #13 —
+ * the abbreviated labels saved 6 characters at the cost of comprehension;
+ * "Rozwiązało %" makes it obvious the number is "X% of students got this").
  *
  * - Sort-aware header: clicking a column swaps `?sort=` and toggles `?dir=`.
  * - Sticky header stays visible as the body scrolls in-page.
@@ -1077,7 +1078,7 @@ function DesktopTaskTable({
     { key: "year", label: "Rok", align: "center", width: "w-20" },
     { key: null, label: "Typ", align: "center", width: "w-24" },
     { key: "points", label: "Pkt", align: "right", width: "w-14" },
-    { key: "solve_rate", label: "Zdało", align: "right", width: "w-20" },
+    { key: "solve_rate", label: "Rozwiązało %", align: "right", width: "w-28" },
     { key: "worst_score", label: "Twój wynik", align: "right", width: "w-24" },
   ];
 
