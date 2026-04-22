@@ -88,6 +88,7 @@ type MasteryRow = {
   subTag: SubTag;
   megaTag: MegaTag;
   attempts: number;
+  totalTasks: number;
   awarded: number;
   max: number;
   percent: number | null;
@@ -255,15 +256,14 @@ export function ProgressTracker({
         }
       }
 
-      if (tasksSolvedCount === 0) continue;
-
       rows.push({
         subTag,
         megaTag,
         // `attempts` retained as MasteryRow field name for back-compat but
         // semantically counts DISTINCT tasks attempted in this sub-tag.
-        // Labeled as "X zadań" in the UI.
+        // Labeled as "X / Y zadań" in the UI (attempted / total in sub-tag).
         attempts: tasksSolvedCount,
+        totalTasks: taskIds.size,
         awarded,
         max,
         percent: max > 0 ? Math.round((awarded / max) * 100) : null,
@@ -599,12 +599,17 @@ function MasteryList({
                     <span>{formatMegaTag(row.megaTag)}</span>
                     <span>·</span>
                     <span className="tabular-nums">
-                      {row.attempts} {row.attempts === 1 ? "zadanie" : "zadań"}
+                      {row.attempts} / {row.totalTasks} zadań
                     </span>
                     {label ? (
                       <>
                         <span>·</span>
                         <span>Ostatnio: {label}</span>
+                      </>
+                    ) : row.attempts === 0 ? (
+                      <>
+                        <span>·</span>
+                        <span>Nie zaczęte</span>
                       </>
                     ) : null}
                   </div>

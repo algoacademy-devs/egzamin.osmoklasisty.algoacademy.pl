@@ -1007,8 +1007,8 @@ function TaskRow({
   const diffLabel = difficultyLabel(task.difficulty_rating);
   const href =
     currentQuery.length > 0
-      ? `/task/${task.id}?${currentQuery}`
-      : `/task/${task.id}`;
+      ? `/solve/${task.id}?${currentQuery}`
+      : `/solve/${task.id}`;
 
   // Visual status (solved / partial / none) is derived from the ratio but the
   // percentage shown below is the exact % — Invariant I.
@@ -1284,8 +1284,8 @@ function DesktopTaskTable({
               const meta = getAttemptScoreMeta(task.id);
               const href =
                 currentQuery.length > 0
-                  ? `/task/${task.id}?${currentQuery}`
-                  : `/task/${task.id}`;
+                  ? `/solve/${task.id}?${currentQuery}`
+                  : `/solve/${task.id}`;
               // Invariant I — compute exact percent, no bucketing.
               const pct =
                 meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
