@@ -17,9 +17,11 @@ without asking. Each step is idempotent — safe to re-run.
 # 1) App deps (ALWAYS needed)
 cd matura-app && npm install && cd ..
 
-# 2) Pre-commit hooks (ALWAYS needed — blocks broken commits locally; matches CI)
+# 2) Pre-commit hooks (ALWAYS needed — blocks broken commits locally; matches CI
+#    AND enforces the handoff-first docs discipline via the commit-msg stage).
+#    --install-hooks installs both pre-commit and commit-msg hook types.
 cd matura-scraper && uv sync --extra dev && cd ..
-matura-scraper/.venv/bin/pre-commit install
+matura-scraper/.venv/bin/pre-commit install --install-hooks
 
 # 3) Sync task JSON from scraper → app
 cd matura-app && npm run sync-data && cd ..
@@ -71,6 +73,62 @@ Full doc: [matura-scraper/docs/SPRAWOZDANIE_EXTRACTION.md](matura-scraper/docs/S
 cd matura-app && npx tsc --noEmit && npm run lint && npm run build
 ```
 
+## Session-start protocol (run on EVERY session — fresh or warm)
+
+Before touching any code, every agent (and every returning human after a
+`git pull`) executes this checklist. The Claude Code `SessionStart` hook
+injects it into the first turn automatically, but the rules apply regardless.
+
+1. **Read [`docs/state/current.md`](docs/state/current.md).** That's the
+   30-second brief — what's in progress, blocked, next up, recently done,
+   and which questions are waiting on a user decision.
+2. **Open the relevant task file.** Every in-flight piece of work lives at
+   `docs/tasks/active/<id>.md`. Read the whole thing before coding —
+   especially **Stan pracy** (rolling log), **Edge cases / gotchas**, and
+   **Next concrete step**. The point of the handoff notes is exactly so
+   you don't start cold.
+3. **If it's brand-new work:** copy [`docs/tasks/TEMPLATE.md`](docs/tasks/TEMPLATE.md)
+   to `docs/tasks/active/YYYY-MM-DD-<slug>.md` and fill in **Cel** +
+   **Dlaczego to się robi TERAZ** (intent + business value) BEFORE writing
+   code. Also add a stub entry under **In progress** in
+   [`docs/state/current.md`](docs/state/current.md).
+
+### During work — capture milestones live, not at commit time
+
+After **every milestone** (gotcha learned, approach pivot, sub-step done,
+decision made), update the task file immediately — append to `Stan pracy`,
+update `Edge cases / gotchas` if relevant, refresh `Next concrete step`.
+Don't wait for commit. The `PostToolUse` hook nudges you every 3rd edit
+to `src/**` without a `docs/tasks/` touch, but that's your safety net,
+not your plan. Token cost of live-updating is explicitly accepted — the
+payoff is commit-time zero-overhead and a handoff note that's always
+usable if you walk away.
+
+### When uncertain, ASK — don't silently pick
+
+If you hit a real ambiguity about **scope**, **intent**, **tradeoff**,
+or **spec gap**, stop and ask the user. Don't pick one interpretation
+silently and proceed. Also mirror the question in the task file's
+`Open questions / needs user input` section so it survives session
+boundaries if not answered immediately.
+
+### Commit time — docs are part of the commit, not an afterthought
+
+Every commit that touches `matura-app/src/` or `matura-scraper/src/`
+MUST also touch one of:
+
+- `docs/tasks/**/*.md` — per-task handoff note (the usual path)
+- `docs/adr/*.md` — architectural decision record
+- `docs/state/current.md` — project-level state change
+- `docs/changelog-daily.md` — daily prose log
+
+Enforced by **pre-commit** (`scripts/check-docs-discipline.sh`, `commit-msg`
+stage) AND **Claude Code `PreToolUse`** (`scripts/claude-hook-pre-commit.sh`).
+Escape hatch for truly trivial non-src commits: append `[docs: trivial]`
+to the commit message (only valid for non-src changes under 5 lines total).
+
+See [`docs/adr/0005-handoff-first-docs-enforcement.md`](docs/adr/0005-handoff-first-docs-enforcement.md)
+for the full rationale.
 
 ## Structure
 
