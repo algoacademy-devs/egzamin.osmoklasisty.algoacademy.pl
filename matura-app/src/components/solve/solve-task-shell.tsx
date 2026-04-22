@@ -16,6 +16,7 @@ import {
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
+import { prepareUploadImage } from "@/lib/image-processing";
 
 const CONFETTI_STORAGE_KEY = "matura:confetti-enabled";
 
@@ -568,20 +569,33 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
                   className="sr-only"
                   accept="image/*"
                   capture="environment"
-                  onChange={(event) => {
+                  onChange={async (event) => {
                     setError(null);
                     setResult(null);
-                    const file = event.target.files?.[0] ?? null;
-                    if (file) {
-                      const validationError = validateSubmissionFile(file);
-                      if (validationError) {
-                        setError(validationError);
-                        setPhoto(null);
-                        event.target.value = "";
-                        return;
-                      }
+                    const input = event.target;
+                    const file = input.files?.[0] ?? null;
+                    if (!file) {
+                      setPhoto(null);
+                      return;
                     }
-                    setPhoto(file);
+
+                    // Normalise first (EXIF rotation + resize + JPEG), then validate the
+                    // resulting file. Falls back to the original on any browser-API failure.
+                    let uploadFile = file;
+                    try {
+                      uploadFile = await prepareUploadImage(file);
+                    } catch {
+                      uploadFile = file;
+                    }
+
+                    const validationError = validateSubmissionFile(uploadFile);
+                    if (validationError) {
+                      setError(validationError);
+                      setPhoto(null);
+                      input.value = "";
+                      return;
+                    }
+                    setPhoto(uploadFile);
                   }}
                   type="file"
                 />
