@@ -109,13 +109,17 @@ export default async function TaskDetailPage({
   return (
     <main className="min-h-screen bg-ground">
       <div className="mx-auto max-w-5xl px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
-        {/* Back link — min-h-11 for 44px tap target (WCAG 2.5.5) */}
-        <div className="pb-2">
+        {/* Back link — visually de-emphasised secondary nav. min-h-8 (32px)
+            exceeds WCAG 2.5.8 AA (24×24) but below 2.5.5 AAA (44×44); the
+            chevron tap target grows to 32px via padding while the text stays
+            small so the eye jumps to the task title and CTA instead. T2 of
+            docs/tasks/active/2026-04-22-frontend-bug-sweep.md follow-up. */}
+        <div className="pb-1">
           <Link
             href="/zadania"
-            className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-sm text-ink-muted transition-colors hover:text-ink"
+            className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
           >
-            <BackIcon aria-hidden="true" width={14} height={14} />
+            <BackIcon aria-hidden="true" width={12} height={12} />
             Lista zadań
           </Link>
         </div>
@@ -126,7 +130,10 @@ export default async function TaskDetailPage({
         <div className="lg:grid lg:grid-cols-[1.5fr_1fr] lg:gap-7 lg:items-start">
           {/* LEFT / main column */}
           <div className="min-w-0">
-        {/* Chip header row */}
+        {/* Chip header row — 3 chips visible on mobile (Zadanie, Rok·Poziom,
+            pkt); task type chip hidden <sm because it's derivable from
+            scanning the task content itself and dilutes the scanline above
+            the title. T3 of the audit follow-up. */}
         <div className="flex flex-wrap items-center gap-1.5 pb-3">
           <Chip variant="solid" mono size="sm">
             Zadanie {task.number}
@@ -137,11 +144,13 @@ export default async function TaskDetailPage({
             <span>{task.source_level}</span>
           </Chip>
           <Chip variant="neutral" size="sm">
-            {formatTaskType(task.task_type)}
-          </Chip>
-          <Chip variant="neutral" size="sm">
             <span className="tabular-nums">{task.max_points}</span> pkt
           </Chip>
+          <span className="hidden items-center sm:inline-flex">
+            <Chip variant="neutral" size="sm">
+              {formatTaskType(task.task_type)}
+            </Chip>
+          </span>
         </div>
 
         {/* Task text in serif */}
@@ -213,7 +222,16 @@ export default async function TaskDetailPage({
             )}
           </MetaCard>
 
-          <MetaCard label="Twoje próby">
+          <a
+            href="#twoje-proby"
+            className="group rounded-md border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {/* Twoje próby — acts as a link down to the attempts list. T8 of
+                the audit follow-up: click the count, land where the details
+                live, no manual scrolling past rubric / wymagania. */}
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+              Twoje próby
+            </div>
             <Suspense
               fallback={
                 <div className="mt-2 h-7 w-10 rounded-sm bg-chip" />
@@ -221,7 +239,10 @@ export default async function TaskDetailPage({
             >
               <TaskAttemptsCount taskId={task.id} />
             </Suspense>
-          </MetaCard>
+            <div className="mt-1 text-[11px] text-ink-subtle transition-colors group-hover:text-ink-muted">
+              Przewiń do historii ↓
+            </div>
+          </a>
         </div>
 
         {/* Oficjalne materiały CKE card */}
@@ -262,39 +283,21 @@ export default async function TaskDetailPage({
           </div>
         </section>
 
-        {/* Wymagania z podstawy programowej */}
-        <section className="pb-4">
-          <h2 className="pb-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-            Wymagania z podstawy programowej
-          </h2>
-          <div className="rounded-md border border-border bg-surface p-4">
-            <div className="flex flex-wrap items-center gap-2 pb-2">
-              {uniqueRequirementCodes.map((code) => (
-                <span
-                  key={code}
-                  className="inline-flex items-center rounded-sm bg-ink px-2 py-0.5 font-mono text-xs font-medium text-surface"
-                >
-                  {code}
-                </span>
-              ))}
-              {task.cke_area ? (
-                <span className="text-xs text-ink-subtle">
-                  Obszar {task.cke_area}
-                </span>
-              ) : null}
-            </div>
-            <p className="text-sm leading-relaxed text-ink-muted">
-              {task.cke_requirement}
-            </p>
-          </div>
-        </section>
-
-        {/* Collapsibles */}
+        {/* Collapsibles — all "rozwiń po próbie" content grouped together.
+            Wymagania z podstawy programowej is reference material that
+            shouldn't pre-occupy the page; Odpowiedź + Rubryka explicitly
+            labelled "po próbie" so the user knows why they're folded. T4 +
+            T7 of the audit follow-up. */}
         <section className="space-y-2 pb-4">
           <Collapsible
             variant="card"
             title={
-              <span className="text-sm font-medium text-ink">Odpowiedź</span>
+              <span className="text-sm font-medium text-ink">
+                Odpowiedź{" "}
+                <span className="ml-1 text-xs font-normal text-ink-subtle">
+                  (rozwiń po własnej próbie)
+                </span>
+              </span>
             }
           >
             <div className="space-y-3 pt-1 text-sm leading-relaxed text-ink-muted">
@@ -321,22 +324,60 @@ export default async function TaskDetailPage({
             variant="card"
             title={
               <span className="text-sm font-medium text-ink">
-                Rubryka oceniania
+                Rubryka oceniania{" "}
+                <span className="ml-1 text-xs font-normal text-ink-subtle">
+                  (rozwiń po własnej próbie)
+                </span>
               </span>
             }
           >
             <div className="pt-1 text-sm leading-relaxed text-ink-muted">
               <p className="mb-2 text-xs text-ink-subtle">
-                Pełny tekst CKE użyty do oceny. Rozwiń po własnej próbie, żeby
-                porównać metodę i punktację.
+                Pełny tekst CKE użyty do oceny — porównaj metodę i punktację
+                ze swoim rozwiązaniem.
               </p>
               <div className="whitespace-pre-wrap">{task.grading_rubric}</div>
             </div>
           </Collapsible>
+
+          <Collapsible
+            variant="card"
+            title={
+              <span className="text-sm font-medium text-ink">
+                Wymagania z podstawy programowej{" "}
+                <span className="ml-1 text-xs font-normal text-ink-subtle">
+                  (referencja CKE)
+                </span>
+              </span>
+            }
+          >
+            <div className="pt-1">
+              <div className="flex flex-wrap items-center gap-2 pb-2">
+                {uniqueRequirementCodes.map((code) => (
+                  <span
+                    key={code}
+                    className="inline-flex items-center rounded-sm bg-ink px-2 py-0.5 font-mono text-xs font-medium text-surface"
+                  >
+                    {code}
+                  </span>
+                ))}
+                {task.cke_area ? (
+                  <span className="text-xs text-ink-subtle">
+                    Obszar {task.cke_area}
+                  </span>
+                ) : null}
+              </div>
+              <p className="text-sm leading-relaxed text-ink-muted">
+                {task.cke_requirement}
+              </p>
+            </div>
+          </Collapsible>
         </section>
 
-        {/* Attempts list */}
-        <section>
+        {/* Attempts list — scroll target for the "Twoje próby" meta card
+            (T8). scroll-mt-20 offsets the sticky shell header so the heading
+            isn't hidden under it after the anchor jump. */}
+        <section id="twoje-proby" className="scroll-mt-20">
           <Suspense fallback={null}>
             <TaskAttempts taskId={task.id} />
           </Suspense>
