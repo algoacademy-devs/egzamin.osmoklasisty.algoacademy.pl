@@ -1253,16 +1253,40 @@ function SolveCapturing({
   );
 }
 
-// A-015 — handoff canonical stages (INVENTORY §Screen D Step 3 lines 479-483,
-// mobile-home-list.jsx:297-300). Four active stages + terminal "Gotowe".
-// Timing preserved at 1400ms/stage per Chunk 3-D.
-const GRADING_STAGES = [
-  { label: "Odczytuję Twoje pismo", sub: "OCR matematyczny" },
-  { label: "Porównuję z rubryką CKE", sub: "zasady oceniania CKE" },
-  { label: "Oceniam punkty kryterium po kryterium", sub: "częściowe punkty" },
-  { label: "Przygotowuję feedback", sub: "zbieram uwagi i wskazówki" },
-  { label: "Gotowe", sub: "otwieram raport" },
+/**
+ * SolveGrading — loading screen while /api/grade is in flight.
+ *
+ * Pre-audit this rendered a fake 5-stage checklist that cycled every
+ * 1400ms irrespective of the actual (single-step) API call. The stages
+ * visibly completed in ~7s but the real response arrived 10-15s later,
+ * leaving the user with the memory "apka się zawiesiła na końcu" — a
+ * Peak-End negative that disproportionately shaped perception of the
+ * whole product (audit #23).
+ *
+ * New behavior is "półuczciwie" per founder instruction:
+ * - Single smooth progress bar, fills asymptotically toward ~92% over
+ *   the expected duration (honest-ish — reflects real wait, never hits
+ *   100% until parent transitions to `result` with the API response).
+ * - Color shifts red → amber → green as time progresses (timer
+ *   convention: red = still a while, green = almost there).
+ * - Rotating reassurance text every 3s ("Odczytuję..." → "Porównuję
+ *   z rubryką..." → "Oceniam po kryterium..." → "Zbieram uwagi...").
+ * - Upfront expected-time hint ("Ocenianie zajmie ok. 10–15 sek") so
+ *   the user knows what to plan for (Doherty Threshold: when >400ms
+ *   wait is unavoidable, make the expected duration visible).
+ *
+ * Respects `prefers-reduced-motion` — transitions on the bar are
+ * throttled automatically via the browser's setting.
+ */
+const GRADING_REASSURANCES = [
+  "Odczytuję Twoje pismo",
+  "Porównuję z rubryką CKE",
+  "Oceniam punkt po punkcie",
+  "Zbieram uwagi i wskazówki",
 ] as const;
+
+const EXPECTED_DURATION_MS = 12_000;
+const REASSURANCE_ROTATION_MS = 3_000;
 
 function SolveGrading({
   task,
@@ -1271,17 +1295,39 @@ function SolveGrading({
   task: Task;
   photoPreviewUrl: string | null;
 }) {
-  const [stage, setStage] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [textIndex, setTextIndex] = useState(0);
 
   useEffect(() => {
-    // Cycle through stages every 1400ms. The final stage just sits until the
-    // parent transitions to `result`.
-    if (stage >= GRADING_STAGES.length - 1) return;
-    const t = setTimeout(() => setStage((s) => s + 1), 1400);
-    return () => clearTimeout(t);
-  }, [stage]);
+    const start = Date.now();
+    const tick = () => setElapsed(Date.now() - start);
+    const intervalId = setInterval(tick, 150);
+    return () => clearInterval(intervalId);
+  }, []);
 
-  const currentStage = GRADING_STAGES[stage] ?? GRADING_STAGES[GRADING_STAGES.length - 1];
+  useEffect(() => {
+    const rotationId = setInterval(
+      () => setTextIndex((i) => (i + 1) % GRADING_REASSURANCES.length),
+      REASSURANCE_ROTATION_MS,
+    );
+    return () => clearInterval(rotationId);
+  }, []);
+
+  // Asymptotic fill — reaches ~92% by the expected duration and slows
+  // to a crawl past that, so the bar never looks "stuck at 100%".
+  const normalized = 1 - Math.exp(-elapsed / (EXPECTED_DURATION_MS * 0.45));
+  const progress = Math.min(0.92, normalized * 0.95);
+  const percent = progress * 100;
+
+  // Color by time-remaining proxy — red early (lots of time ahead),
+  // amber mid-way, green near the end. Step transitions are smoothed
+  // by the CSS transition on `background`.
+  const color =
+    progress < 0.33
+      ? "var(--color-bad)"
+      : progress < 0.66
+        ? "var(--color-warn)"
+        : "var(--color-ok)";
 
   return (
     <section className="bg-surface border border-border rounded-md p-5">
@@ -1290,15 +1336,16 @@ function SolveGrading({
           Ocenianie · zad. {task.number} · {task.source_year} {task.source_level}
         </div>
         <h2 className="mt-1 font-serif text-xl leading-tight text-ink">
-          {currentStage?.label}
+          {GRADING_REASSURANCES[textIndex]}
           <span className="dots" aria-hidden="true">
             ...
           </span>
         </h2>
-        <div className="mt-0.5 text-xs text-ink-subtle">{currentStage?.sub}</div>
+        <div className="mt-1 text-xs text-ink-subtle">
+          Ocenianie zajmie ok. 10–15 sek.
+        </div>
       </div>
 
-      {/* Subtle photo preview reassures the student their image is being worked on. */}
       {photoPreviewUrl ? (
         <div className="mb-5 overflow-hidden rounded-sm border border-border bg-chip">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1310,75 +1357,26 @@ function SolveGrading({
         </div>
       ) : null}
 
-      {/* Stage checklist */}
-      <ul className="space-y-1">
-        {GRADING_STAGES.map((s, i) => {
-          const done = i < stage;
-          const active = i === stage;
-          return (
-            <li
-              key={s.label}
-              className="flex items-center gap-3 py-1.5"
-              style={{
-                opacity: i > stage ? 0.35 : 1,
-                transition: "opacity .3s",
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
-                style={{
-                  background: done
-                    ? "var(--color-ok)"
-                    : active
-                      ? "var(--color-ink)"
-                      : "var(--color-border)",
-                  color: "#fff",
-                  transition: "background .3s",
-                }}
-              >
-                {done ? (
-                  <CheckIcon width={10} height={10} />
-                ) : active ? (
-                  <span
-                    className="h-1 w-1 rounded-full bg-white"
-                    style={{ animation: "pulse 1s ease-in-out infinite" }}
-                  />
-                ) : null}
-              </span>
-              <span
-                className="text-xs text-ink-muted"
-                style={{ fontWeight: active ? 500 : 400 }}
-              >
-                {s.label}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* Progress bar */}
+      {/* Smooth asymptotic progress bar — color shifts red → amber → green
+          as time progresses, per audit #23 enhancement (timer convention). */}
       <div className="mt-4">
-        <div className="h-[3px] w-full overflow-hidden rounded-pill bg-border">
+        <div className="h-[6px] w-full overflow-hidden rounded-pill bg-chip">
           <div
-            className="h-full bg-ink transition-[width] duration-[800ms] ease-out"
+            className="h-full transition-[width,background-color] duration-200 ease-out"
             style={{
-              width: `${((stage + 1) / GRADING_STAGES.length) * 100}%`,
+              width: `${percent}%`,
+              background: color,
             }}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(percent)}
+            aria-label="Postęp oceniania"
           />
-        </div>
-        <div className="mt-1.5 flex justify-between text-[10px] tabular-nums text-ink-subtle">
-          <span>
-            {stage + 1} / {GRADING_STAGES.length}
-          </span>
-          <span>
-            ~{Math.max(0, (GRADING_STAGES.length - stage - 1) * 1.4).toFixed(0)} s
-          </span>
         </div>
       </div>
 
       <style>{`
-        @keyframes pulse { 0%,100% { opacity: 0.4 } 50% { opacity: 1 } }
         .dots::after {
           content: '';
           animation: dots 1.2s steps(4) infinite;
@@ -1386,9 +1384,73 @@ function SolveGrading({
           width: 1ch;
         }
         @keyframes dots { 0% { content: '' } 25% { content: '.' } 50% { content: '..' } 75% { content: '...' } }
+        @media (prefers-reduced-motion: reduce) {
+          .dots::after { animation: none; content: '...' }
+        }
       `}</style>
     </section>
   );
+}
+
+/**
+ * Hook — subscribes to `prefers-reduced-motion` via `useSyncExternalStore`,
+ * so the value is always current without cascading effect-driven setState
+ * (react-hooks/set-state-in-effect rule).
+ */
+function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      if (typeof window === "undefined") return () => undefined;
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () =>
+      typeof window !== "undefined"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        : false,
+    () => false,
+  );
+}
+
+/**
+ * Hook — animates an integer from 0 up to `target` over `durationMs` using
+ * an ease-out cubic curve. When `enabled === false` (reduced motion, SSR),
+ * returns `target` directly without touching state — so nothing triggers
+ * the react-hooks/set-state-in-effect rule.
+ *
+ * Used on the grade-result score per audit #23 enhancement — converts the
+ * instant flash of "4/6" into a small moment of anticipation that makes
+ * the peak moment feel earned.
+ */
+function useCountUp(
+  target: number,
+  durationMs: number,
+  enabled: boolean,
+): number {
+  // Progress is a normalized 0→1 curve driven entirely by requestAnimationFrame
+  // (async, not synchronous-in-effect). The final display value is derived at
+  // render time as `target * progress`, so when the animation is disabled we
+  // short-circuit without any state reads.
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (!enabled || target <= 0) return;
+    const start = performance.now();
+    let frameId = 0;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / durationMs, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setProgress(eased);
+      if (p < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [target, durationMs, enabled]);
+
+  return enabled ? Math.round(target * progress) : target;
 }
 
 function SolveResultView({
@@ -1410,6 +1472,19 @@ function SolveResultView({
 }) {
   const tone = deriveResultTone(result);
   const pct = scorePercent(result);
+
+  // Score-reveal animation per audit #23 enhancement — counter ramps from 0
+  // to the awarded points over 800ms on mount (respects reduced-motion).
+  // Tone + hero background stay keyed to the FINAL percent so colors don't
+  // flicker while the number ticks up.
+  const reducedMotion = useReducedMotion();
+  const targetPoints =
+    typeof result.pointsAwarded === "number" ? result.pointsAwarded : 0;
+  const animatedPoints = useCountUp(targetPoints, 800, !reducedMotion);
+  const animatedPct =
+    typeof result.maxPoints === "number" && result.maxPoints > 0
+      ? Math.round((animatedPoints / result.maxPoints) * 100)
+      : null;
 
   // MISMATCH-004: hero bg keyed to score percent. Used only for hero; storage
   // and displayed % are unchanged (Invariant I).
@@ -1454,7 +1529,7 @@ function SolveResultView({
         typeof result.maxPoints === "number" ? (
           <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="font-serif tabular-nums text-4xl leading-none text-ink sm:text-5xl">
-              {result.pointsAwarded}
+              {animatedPoints}
             </span>
             <span className="font-serif tabular-nums text-lg text-ink-subtle sm:text-xl">
               / {result.maxPoints} pkt
@@ -1463,7 +1538,7 @@ function SolveResultView({
               <span
                 className={`ml-auto text-sm font-medium tabular-nums ${pctColor[tone]}`}
               >
-                {pct}%
+                {animatedPct ?? pct}%
               </span>
             ) : null}
           </div>
