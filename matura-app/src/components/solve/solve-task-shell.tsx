@@ -884,20 +884,14 @@ function SolveIntro({
 }) {
   return (
     <div className="space-y-3">
-      {/* Heading */}
-      <div className="px-1 pt-1">
-        <h1 className="font-serif text-2xl leading-tight tracking-[-0.01em] text-ink text-pretty">
-          {isInstantGrade
-            ? "Wybierz odpowiedź."
-            : "Rozwiąż zadanie na kartce."}
-        </h1>
-        {!isInstantGrade ? (
-          <p className="mt-1.5 text-pretty text-sm leading-relaxed text-ink-muted">
-            Gdy skończysz — zrób zdjęcie. AI oceni je zgodnie z oficjalną
-            rubryką CKE i pokaże, gdzie tracisz punkty.
-          </p>
-        ) : null}
-      </div>
+      {/* H1 for a11y only — visible layout starts with the task card.
+          Pre-redesign this was a "Rozwiąż zadanie na kartce" / "Wybierz
+          odpowiedź" hero + USP paragraph; audit pains #16, #17 flagged
+          both as redundant noise for returning users. */}
+      <h1 className="sr-only">
+        Zadanie {task.number}
+        {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
+      </h1>
 
       {/* Task card */}
       <section className="bg-surface border border-border rounded-md p-4">
@@ -1023,61 +1017,47 @@ function SolveIntro({
             />
           ) : null}
 
-          {/* Tips card */}
-          <section className="bg-surface border border-border rounded-md p-4">
-            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle mb-2">
-              Wskazówki żeby AI oceniło Cię dobrze
-            </div>
-            <ul className="space-y-1.5 text-sm text-ink-muted">
-              <li className="flex gap-2.5">
-                <span className="w-5 text-center" aria-hidden="true">
-                  📄
-                </span>
-                <span>Jedno zdjęcie = jedno zadanie. Nie łącz kilku.</span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="w-5 text-center" aria-hidden="true">
-                  ✏️
-                </span>
-                <span>Pisz czytelnie. Drukowanymi, jeśli możesz.</span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="w-5 text-center" aria-hidden="true">
-                  💡
-                </span>
-                <span>Dobre światło, kartka w kadrze, bez pomiętej.</span>
-              </li>
-            </ul>
-          </section>
+          {/* Pre-solve reminder — one line placed right before the upload
+              CTA, not after. Temporal-correct per Norman §6 Mapping (see
+              audit #19, #20): these hints are useful *before* the student
+              goes to paper, not after. Compacted from the old 3-row card
+              which took too much vertical real estate and read as
+              condescending for returning users. */}
+          <p className="px-1 text-[13px] leading-relaxed text-ink-subtle">
+            <span className="font-medium text-ink-muted">Zanim zaczniesz:</span>{" "}
+            pisz czytelnie · jedno zdjęcie na zadanie · dobre światło przy fotografowaniu.
+          </p>
 
-          {/* Primary CTA — opens the native file picker (camera on mobile) */}
-          <div className="space-y-2">
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              leadingIcon={<CameraIcon width={18} height={18} />}
-              onClick={onOpenPicker}
-            >
-              Zrób zdjęcie rozwiązania
-            </Button>
-            <Button
-              variant="secondary"
-              size="lg"
-              fullWidth
-              onClick={onOpenPicker}
-            >
-              Załącz z galerii
-            </Button>
-          </div>
+          {/* Primary CTA — single button per audit #21: on desktop the
+              old "Zrób zdjęcie" + "Załącz z galerii" pair did the same
+              thing (both opened the file picker); on mobile the OS action
+              sheet offers "Take Photo" / "Photo Library" natively, so one
+              button suffices across platforms. */}
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            leadingIcon={<CameraIcon width={18} height={18} />}
+            onClick={onOpenPicker}
+          >
+            Wybierz zdjęcie rozwiązania
+          </Button>
 
-          {/* Optional student notes — restored from [B-004] (dead code).
-              Default-closed <details> so students who only want to snap
-              a photo aren't pressured to type; the `studentText` state
-              + formData wiring are unchanged (Invariant A). */}
+          {/* Optional student notes — default-closed <details>.
+              Label rewritten per audit #22: previously "Dodaj notatkę dla
+              AI (opcjonalnie)" hid motivation behind the ▶ expander, so
+              students didn't know *when* a note helps. The new label
+              surfaces the use cases (nieczytelne pismo, nietypowa metoda)
+              so the value proposition is visible before expanding — this
+              is the correct application of progressive disclosure (hide
+              input, not motivation). The `studentText` state + formData
+              wiring are unchanged (Invariant A). */}
           <details className="group rounded-sm border border-border bg-surface">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
-              <span>Dodaj notatkę dla AI (opcjonalnie)</span>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
+              <span className="flex-1 leading-snug">
+                Masz nieczytelne pismo lub użyłeś nietypowej metody?{" "}
+                <span className="text-ink">Dodaj notatkę →</span>
+              </span>
               <span
                 aria-hidden="true"
                 className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
