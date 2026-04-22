@@ -1636,7 +1636,7 @@ function SimilarTaskCard({
   return (
     <div>
       <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-        Następne zadanie — dobrane do Ciebie
+        Następne zadanie — wybrane dla Ciebie
       </div>
       <Link
         href={`/solve/${nextTaskId}`}

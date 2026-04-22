@@ -119,7 +119,7 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
           id="reco-heading"
           className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle"
         >
-          Na dziś · dobrane do Ciebie
+          Na dziś · wybrane dla Ciebie
         </div>
         <div
           role="radiogroup"

@@ -10,9 +10,20 @@ import { ProgressTracker } from "@/components/progress/progress-tracker";
 import { ProgressSummary } from "@/components/progress/progress-summary";
 import { ProgressSidebar } from "@/components/progress/progress-sidebar";
 import { MaturaProgressGrid } from "@/components/progress/matura-progress-grid";
+import {
+  ProgressViewToggle,
+  type ProgressView,
+} from "@/components/progress/view-toggle";
 import type { MegaTag, SubTag } from "@/lib/types";
 
-export default function ProgressPage() {
+export default async function ProgressPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}) {
+  const params = await searchParams;
+  const view: ProgressView = params.view === "matury" ? "matury" : "tematy";
+
   const tasks = getTaskListItems();
   const years = getYears();
   const megaTags = getUniqueMegaTags();
@@ -48,18 +59,29 @@ export default function ProgressPage() {
               <ProgressSummary tasks={tasks} />
             </Suspense>
 
-            <Suspense>
-              <MaturaProgressGrid tasks={tasks} />
-            </Suspense>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+                {view === "matury"
+                  ? "Twoje matury · PP + PR · 2015–2025"
+                  : "Opanowanie działów i tematów CKE"}
+              </div>
+              <ProgressViewToggle active={view} />
+            </div>
 
-            <Suspense>
-              <ProgressTracker
-                tasks={tasks}
-                years={years}
-                megaTags={megaTags}
-                subTagsByMega={subTagsByMega}
-              />
-            </Suspense>
+            {view === "matury" ? (
+              <Suspense>
+                <MaturaProgressGrid tasks={tasks} />
+              </Suspense>
+            ) : (
+              <Suspense>
+                <ProgressTracker
+                  tasks={tasks}
+                  years={years}
+                  megaTags={megaTags}
+                  subTagsByMega={subTagsByMega}
+                />
+              </Suspense>
+            )}
           </div>
 
           <Suspense>
