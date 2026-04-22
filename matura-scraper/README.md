@@ -21,12 +21,13 @@ uv run matura-scraper run --all
 uv run matura-scraper extract --year 2025
 uv run matura-scraper validate --year 2025
 uv run matura-scraper stats
-
 uv run ruff check src/ tests/
 uv run ruff format src/ tests/
 uv run mypy src/
 uv run pytest
 ```
+
+Raster images and cropped page PNGs from the arkusz PDF: **[docs/extract-arkusz-images.md](docs/extract-arkusz-images.md)** (`extract-arkusz-images`).
 
 ## Notes
 

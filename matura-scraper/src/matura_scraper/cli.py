@@ -4,12 +4,15 @@ import argparse
 import json
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 from statistics import mean
 
+from pydantic import ValidationError
 from rich.console import Console
 from rich.table import Table
 
 from matura_scraper.config import (
+    DATA_DIR,
     DOWNLOAD_STATUS_PATH,
     PROCESSED_MATURA_DIR,
     DownloadStatus,
@@ -22,11 +25,24 @@ from matura_scraper.config import (
     write_download_status_snapshot,
 )
 from matura_scraper.downloader import download_pdfs
+from matura_scraper.extract_arkusz_images import (
+    ArkuszImageSource,
+    TaskPageCropMode,
+    extract_arkusz_embedded_images,
+)
+from matura_scraper.extract_sprawozdanie_solutions import (
+    SprawozdanieSource,
+    extract_sprawozdanie_solution_images,
+    try_pp_pr_sprawozdanie_split,
+)
 from matura_scraper.pipeline import MaturaPipeline
 from matura_scraper.schemas import SubTag, TaskSet
 from matura_scraper.validate import validate_task_set
 
 console = Console()
+
+# Auto PP+PR split (one PDF → …/pp/… and …/pr/…) is gated to these years until more layouts are verified.
+_SPRAWOZDANIE_AUTO_PP_PR_YEARS: frozenset[int] = frozenset({2020})
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -59,6 +75,79 @@ def _build_parser() -> argparse.ArgumentParser:
     validate = subparsers.add_parser("validate")
     validate.add_argument("--year", type=int, required=True)
     validate.add_argument("--level", default="PP")
+
+    img = subparsers.add_parser(
+        "extract-arkusz-images",
+        help="Extract embedded images from arkusz PDF; names include year and task number(s).",
+    )
+    img.add_argument(
+        "--tasks-json",
+        type=Path,
+        required=True,
+        help="Task set JSON (e.g. matura-app/src/data/tasks/pr_2020.json)",
+    )
+    img.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output folder (default: matura-scraper/data/assets/matura/<level>/<year>/arkusz-images)",
+    )
+    img.add_argument("--pdf", type=Path, default=None, help="Override arkusz PDF path (else URL from JSON)")
+    img.add_argument("--force", action="store_true", help="Overwrite existing image files")
+    img.add_argument(
+        "--render-task-pages",
+        action="store_true",
+        help="Also save each task's arkusz page as PNG (vectors/diagrams); CKE PDFs often have few embedded rasters",
+    )
+    img.add_argument("--dpi", type=int, default=160, help="DPI for --render-task-pages (default 160)")
+    img.add_argument(
+        "--task-page-crop",
+        choices=["full", "content", "figure"],
+        default="content",
+        help="With --render-task-pages: full page, task stem (text+figure+options), or diagram-only crop",
+    )
+    img.add_argument(
+        "--full-page-render",
+        action="store_true",
+        help="Shorthand for --task-page-crop full (wins if set together with --task-page-crop)",
+    )
+    img.add_argument(
+        "--render-task-figures",
+        action="store_true",
+        help="Save diagram-only images as {year}_task<n>_figure.png (embedded bitmap if any, else vector bounds inside stem)",
+    )
+
+    sol = subparsers.add_parser(
+        "extract-sprawozdanie-solutions",
+        help="Handwritten solution PNGs per „Przykład” from pdf_urls.sprawozdanie ({year}__{pp|pr}__{task}__{n}_{NN})",
+    )
+    sol.add_argument(
+        "--tasks-json",
+        type=Path,
+        required=True,
+        help="Task set JSON with year, level, pdf_urls.sprawozdanie",
+    )
+    sol.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Output folder: single-level default data/assets/matura/<level>/<year>/sprawozdanie; "
+        "PP+PR split (auto when pp_*.json and pr_*.json are siblings) uses this as matura root "
+        "(default data/assets/matura) → …/pp/<year>/sprawozdanie and …/pr/<year>/sprawozdanie",
+    )
+    sol.add_argument(
+        "--single-level",
+        action="store_true",
+        help="Only the level in --tasks-json (skip automatic PP+PR split when pp_/pr_ pair exists)",
+    )
+    sol.add_argument(
+        "--both-levels",
+        action="store_true",
+        help=argparse.SUPPRESS,
+    )
+    sol.add_argument("--pdf", type=Path, default=None, help="Override sprawozdanie PDF path")
+    sol.add_argument("--force", action="store_true", help="Overwrite existing PNGs")
+    sol.add_argument("--dpi", type=int, default=160, help="Raster DPI (default 160)")
 
     subparsers.add_parser("stats")
     return parser
@@ -225,6 +314,120 @@ def _handle_download(year: int | None, level: str, force: bool) -> int:
     return 1 if any(result.action == "failed" for result in results) else 0
 
 
+def _handle_extract_arkusz_images(
+    tasks_json: Path,
+    out_dir: Path | None,
+    pdf: Path | None,
+    force: bool,
+    render_task_pages: bool,
+    dpi: int,
+    full_page_render: bool,
+    task_page_crop: str,
+    render_task_figures: bool,
+) -> int:
+    if not tasks_json.is_file():
+        console.print(f"[red]Not found: {tasks_json}[/red]")
+        return 1
+    source = ArkuszImageSource.from_json_path(tasks_json)
+    level_lc = source.level.lower()
+    resolved_out = (
+        out_dir
+        if out_dir is not None
+        else DATA_DIR / "assets" / "matura" / level_lc / str(source.year) / "arkusz-images"
+    )
+    crop_mode: TaskPageCropMode = cast(TaskPageCropMode, "full" if full_page_render else task_page_crop)
+    extract_arkusz_embedded_images(
+        source,
+        resolved_out,
+        pdf_path=pdf,
+        force=force,
+        render_task_pages=render_task_pages,
+        render_task_figures=render_task_figures,
+        render_dpi=dpi,
+        task_page_crop=crop_mode,
+    )
+    console.print(f"Output directory: {resolved_out}")
+    return 0
+
+
+def _handle_extract_sprawozdanie_solutions(
+    tasks_json: Path,
+    out_dir: Path | None,
+    pdf: Path | None,
+    force: bool,
+    dpi: int,
+    single_level: bool,
+    both_levels: bool,
+) -> int:
+    if not tasks_json.is_file():
+        console.print(f"[red]Not found: {tasks_json}[/red]")
+        return 1
+    if both_levels:
+        console.print(
+            "[yellow]Note: --both-levels is no longer needed; PP+PR split is automatic when "
+            "pp_{year}.json and pr_{year}.json sit beside --tasks-json. Use --single-level "
+            "to write only that JSON’s level.[/yellow]"
+        )
+
+    dual_meta: tuple[int, int | None, str] | None = None
+    if not single_level:
+        try:
+            dual_meta = try_pp_pr_sprawozdanie_split(tasks_json)
+        except (OSError, ValueError, FileNotFoundError, ValidationError) as exc:
+            console.print(f"[red]{exc}[/red]")
+            return 1
+
+    if dual_meta is not None:
+        year_gate, _cutoff_gate, _url_gate = dual_meta
+        if year_gate not in _SPRAWOZDANIE_AUTO_PP_PR_YEARS:
+            console.print(
+                f"[dim]Automatic PP+PR sprawozdanie split is limited to "
+                f"{', '.join(str(y) for y in sorted(_SPRAWOZDANIE_AUTO_PP_PR_YEARS))} for now "
+                f"(got year {year_gate}); using single-level for this JSON.[/dim]"
+            )
+            dual_meta = None
+
+    if dual_meta is not None:
+        year, cutoff, url = dual_meta
+        matura_root = out_dir if out_dir is not None else DATA_DIR / "assets" / "matura"
+        resolved_pp = matura_root / "pp" / str(year) / "sprawozdanie"
+        resolved_pr = matura_root / "pr" / str(year) / "sprawozdanie"
+        fb = f", task_count fallback = {cutoff}" if cutoff is not None else ""
+        console.print(
+            "[cyan]PP + PR[/cyan] from one sprawozdanie (section headings in PDF; "
+            f"Na poziomie… / Analiza wyników matury… / Analiza jakościowa zadań…{fb})."
+        )
+        source = SprawozdanieSource(year=year, level="PP", sprawozdanie_url=url)
+        extract_sprawozdanie_solution_images(
+            source,
+            resolved_pp,
+            pdf_path=pdf,
+            force=force,
+            dpi=dpi,
+            level_split_cutoff=cutoff,
+            out_dir_pr=resolved_pr,
+        )
+        console.print(f"Output directories: {resolved_pp} and {resolved_pr}")
+        return 0
+
+    source = SprawozdanieSource.from_json_path(tasks_json)
+    level_lc = source.level.lower()
+    resolved_out = (
+        out_dir
+        if out_dir is not None
+        else DATA_DIR / "assets" / "matura" / level_lc / str(source.year) / "sprawozdanie"
+    )
+    extract_sprawozdanie_solution_images(
+        source,
+        resolved_out,
+        pdf_path=pdf,
+        force=force,
+        dpi=dpi,
+    )
+    console.print(f"Output directory: {resolved_out}")
+    return 0
+
+
 def _handle_stats() -> int:
     json_paths = sorted(PROCESSED_MATURA_DIR.glob("*.json"))
     if not json_paths:
@@ -273,6 +476,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _handle_run(args.year, args.level, args.all)
     if args.command == "validate":
         return _handle_validate(args.year, args.level)
+    if args.command == "extract-arkusz-images":
+        return _handle_extract_arkusz_images(
+            args.tasks_json,
+            args.out_dir,
+            args.pdf,
+            args.force,
+            args.render_task_pages,
+            args.dpi,
+            args.full_page_render,
+            args.task_page_crop,
+            args.render_task_figures,
+        )
+    if args.command == "extract-sprawozdanie-solutions":
+        return _handle_extract_sprawozdanie_solutions(
+            args.tasks_json,
+            args.out_dir,
+            args.pdf,
+            args.force,
+            args.dpi,
+            args.single_level,
+            args.both_levels,
+        )
     if args.command == "stats":
         return _handle_stats()
     parser.error(f"unknown command: {args.command}")

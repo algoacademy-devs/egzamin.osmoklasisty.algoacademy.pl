@@ -1,0 +1,492 @@
+{
+  "year": 2020,
+  "level": "PP",
+  "solutions": [
+    {
+      "file": "solution/2020__pp__29__1_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 1,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 19,
+      "clip_pdf": [
+        74.525,
+        93.49999999999989,
+        477.275,
+        532.48
+      ],
+      "width": 896,
+      "height": 977
+    },
+    {
+      "file": "solution/2020__pp__29__2_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 2,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 20,
+      "clip_pdf": [
+        74.525,
+        93.49999999999989,
+        523.725,
+        579.23
+      ],
+      "width": 999,
+      "height": 1081
+    },
+    {
+      "file": "solution/2020__pp__29__3_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 3,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 21,
+      "clip_pdf": [
+        74.525,
+        93.49999999999989,
+        523.725,
+        616.4499999999999
+      ],
+      "width": 999,
+      "height": 1163
+    },
+    {
+      "file": "solution/2020__pp__29__4_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 4,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 22,
+      "clip_pdf": [
+        74.525,
+        93.49999999999989,
+        523.625,
+        512.4499999999999
+      ],
+      "width": 999,
+      "height": 932
+    },
+    {
+      "file": "solution/2020__pp__29__5_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 5,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 23,
+      "clip_pdf": [
+        74.525,
+        137.14,
+        523.875,
+        657.89
+      ],
+      "width": 1000,
+      "height": 1158
+    },
+    {
+      "file": "solution/2020__pp__29__6_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 6,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 24,
+      "clip_pdf": [
+        74.525,
+        167.26,
+        523.775,
+        424.15999999999997
+      ],
+      "width": 999,
+      "height": 572
+    },
+    {
+      "file": "solution/2020__pp__29__7_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 7,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 25,
+      "clip_pdf": [
+        74.525,
+        193.83999999999992,
+        523.175,
+        629.8199999999999
+      ],
+      "width": 998,
+      "height": 970
+    },
+    {
+      "file": "solution/2020__pp__29__8_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 8,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 26,
+      "clip_pdf": [
+        74.525,
+        158.80999999999995,
+        523.175,
+        507.03
+      ],
+      "width": 998,
+      "height": 775
+    },
+    {
+      "file": "solution/2020__pp__29__9_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 9,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 27,
+      "clip_pdf": [
+        74.525,
+        177.32999999999993,
+        523.175,
+        511.30999999999995
+      ],
+      "width": 998,
+      "height": 743
+    },
+    {
+      "file": "solution/2020__pp__29__10_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 10,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 28,
+      "clip_pdf": [
+        74.525,
+        156.89,
+        523.715,
+        547.1899999999999
+      ],
+      "width": 999,
+      "height": 868
+    },
+    {
+      "file": "solution/2020__pp__29__11_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 11,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 29,
+      "clip_pdf": [
+        74.525,
+        236.31599999999992,
+        523.245,
+        764.766
+      ],
+      "width": 998,
+      "height": 1175
+    },
+    {
+      "file": "solution/2020__pp__29__12_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 12,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 30,
+      "clip_pdf": [
+        74.525,
+        183.47000000000003,
+        523.245,
+        692.27
+      ],
+      "width": 998,
+      "height": 1132
+    },
+    {
+      "file": "solution/2020__pp__29__13_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 13,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 31,
+      "clip_pdf": [
+        74.525,
+        352.9,
+        523.225,
+        686.6099999999999
+      ],
+      "width": 998,
+      "height": 742
+    },
+    {
+      "file": "solution/2020__pp__29__14_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 14,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 32,
+      "clip_pdf": [
+        74.525,
+        174.82999999999993,
+        523.775,
+        461.92999999999995
+      ],
+      "width": 999,
+      "height": 639
+    },
+    {
+      "file": "solution/2020__pp__29__15_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 15,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 32,
+      "clip_pdf": [
+        74.525,
+        525.0999999999999,
+        523.275,
+        691.8499999999999
+      ],
+      "width": 998,
+      "height": 372
+    },
+    {
+      "file": "solution/2020__pp__29__16_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 16,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 33,
+      "clip_pdf": [
+        77.025,
+        188.26999999999998,
+        518.735,
+        539.22
+      ],
+      "width": 982,
+      "height": 781
+    },
+    {
+      "file": "solution/2020__pp__29__17_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 17,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 34,
+      "clip_pdf": [
+        74.525,
+        220.02999999999997,
+        523.765,
+        320.03
+      ],
+      "width": 999,
+      "height": 224
+    },
+    {
+      "file": "solution/2020__pp__29__18_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 18,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 34,
+      "clip_pdf": [
+        74.525,
+        444.841,
+        521.795,
+        743.491
+      ],
+      "width": 995,
+      "height": 665
+    },
+    {
+      "file": "solution/2020__pp__29__19_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 19,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 35,
+      "clip_pdf": [
+        74.525,
+        233.36,
+        523.655,
+        392.71
+      ],
+      "width": 999,
+      "height": 355
+    },
+    {
+      "file": "solution/2020__pp__29__20_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 20,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 35,
+      "clip_pdf": [
+        81.525,
+        432.26,
+        514.475,
+        690.4599999999999
+      ],
+      "width": 963,
+      "height": 575
+    },
+    {
+      "file": "solution/2020__pp__29__21_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 21,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 36,
+      "clip_pdf": [
+        74.525,
+        93.49999999999989,
+        523.765,
+        262.79999999999995
+      ],
+      "width": 999,
+      "height": 377
+    },
+    {
+      "file": "solution/2020__pp__29__22_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 22,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 36,
+      "clip_pdf": [
+        74.525,
+        481.27299999999997,
+        523.725,
+        739.923
+      ],
+      "width": 999,
+      "height": 576
+    },
+    {
+      "file": "solution/2020__pp__29__23_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 23,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 37,
+      "clip_pdf": [
+        82.275,
+        243.65999999999997,
+        512.725,
+        552.46
+      ],
+      "width": 958,
+      "height": 687
+    },
+    {
+      "file": "solution/2020__pp__29__24_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 24,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 38,
+      "clip_pdf": [
+        80.775,
+        215.97299999999996,
+        513.875,
+        767.323
+      ],
+      "width": 963,
+      "height": 1227
+    },
+    {
+      "file": "solution/2020__pp__29__25_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 25,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 39,
+      "clip_pdf": [
+        77.775,
+        195.69999999999993,
+        517.055,
+        442.54999999999995
+      ],
+      "width": 978,
+      "height": 550
+    },
+    {
+      "file": "solution/2020__pp__29__26_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 26,
+      "part": 1,
+      "parts_total": 1,
+      "pdf_page": 40,
+      "clip_pdf": [
+        74.775,
+        218.45999999999992,
+        521.125,
+        448.80999999999995
+      ],
+      "width": 993,
+      "height": 513
+    },
+    {
+      "file": "solution/2020__pp__29__27_01.png",
+      "year": 2020,
+      "level": "PP",
+      "task_inferred": "29",
+      "attempt": 27,
+      "part": 1,
+      "parts_total": 2,
+      "pdf_page": 41,
+      "clip_pdf": [
+        74.525,
+        172.06999999999994,
+        524.025,
+        592.52
+      ],
+      "width": 1000,
+      "height": 935
+    }
+  ]
+}
