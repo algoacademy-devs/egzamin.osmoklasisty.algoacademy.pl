@@ -165,7 +165,7 @@ export function FilterBar({
                   onClick={() => onLevelChange(opt.id)}
                   className={`min-w-[56px] rounded-sm px-3 text-[13px] font-semibold transition ${
                     active
-                      ? "bg-surface text-ink shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+                      ? "bg-ink text-surface"
                       : "text-ink-muted hover:bg-chip/50"
                   }`}
                   title={opt.label}

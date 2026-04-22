@@ -37,7 +37,6 @@ type SortDir = "asc" | "desc";
 
 const RATING_MIN = 800;
 const RATING_MAX = 2200;
-const RATING_STEP = 50;
 const RATING_PRESETS = [
   { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN },
   { label: "Bardzo łatwe", max: 1079, min: RATING_MIN },
@@ -75,8 +74,12 @@ function parseRating(value: string | null, fallback: number): number {
 }
 
 function clampRating(value: number): number {
-  const rounded = Math.round(value / RATING_STEP) * RATING_STEP;
-  return Math.min(RATING_MAX, Math.max(RATING_MIN, rounded));
+  // Preset bucket boundaries (1079, 1429, 1709, 1989) are NOT multiples
+  // of any step, so we must not step-round here — otherwise preset values
+  // shift on URL round-trip and `activeRatingPresetKey` can't match them,
+  // making the Trudność <select> always display "Wszystkie" regardless
+  // of the actual filter. Clamp to range only.
+  return Math.min(RATING_MAX, Math.max(RATING_MIN, value));
 }
 
 function normalizeRatingRange(min: number, max: number): [number, number] {
