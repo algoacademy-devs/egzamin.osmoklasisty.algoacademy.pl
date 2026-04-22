@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Collapsible from "@/components/ui/collapsible";
+import { StatusDot } from "@/components/ui/status-dot";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -8,22 +10,38 @@ import {
   type StoredAttempt,
 } from "@/lib/attempts";
 
-function formatTimestamp(timestamp: string): string {
+/**
+ * Previous-attempts list on the task detail page.
+ *
+ * Chunk 3-C reskin: restyled to the handoff visual system (warm OKLCH cream,
+ * token-driven surfaces, <StatusDot> per-attempt). The logic is untouched —
+ * this still subscribes to the localStorage attempts store via
+ * `useSyncExternalStore`, filters to this `taskId`, and renders newest first.
+ * The cross-tab sync via `ATTEMPTS_UPDATED_EVENT` flows through unchanged.
+ */
+
+function formatRelativeOrDate(timestamp: string): string {
   try {
+    const then = new Date(timestamp);
+    const now = new Date();
+    const diffMs = now.getTime() - then.getTime();
+    const diffMin = Math.round(diffMs / 60_000);
+    const diffHr = Math.round(diffMs / 3_600_000);
+    const diffDay = Math.round(diffMs / 86_400_000);
+
+    if (diffMs < 60_000) return "przed chwilą";
+    if (diffMin < 60) return `${diffMin} min temu`;
+    if (diffHr < 24) return `${diffHr} godz. temu`;
+    if (diffDay === 1) return "wczoraj";
+    if (diffDay < 7) return `${diffDay} dni temu`;
+
     return new Intl.DateTimeFormat("pl-PL", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(new Date(timestamp));
+      day: "numeric",
+      month: "short",
+    }).format(then);
   } catch {
     return timestamp;
   }
-}
-
-function scoreColorClass(awarded: number, max: number): string {
-  const ratio = awarded / max;
-  if (ratio >= 0.8) return "text-emerald-700 bg-emerald-50 border-emerald-200";
-  if (ratio >= 0.5) return "text-amber-800 bg-amber-50 border-amber-200";
-  return "text-rose-800 bg-rose-50 border-rose-200";
 }
 
 type NormalizedResult = {
@@ -57,7 +75,9 @@ function normalizeResult(raw: unknown): NormalizedResult {
 
   function asStringArray(v: unknown): string[] {
     if (!Array.isArray(v)) return [];
-    return v.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+    return v.filter(
+      (item): item is string => typeof item === "string" && item.trim().length > 0,
+    );
   }
 
   return {
@@ -67,6 +87,15 @@ function normalizeResult(raw: unknown): NormalizedResult {
     errors: asStringArray(r.mistakes_found ?? r.errors),
     strengths: asStringArray(r.strengths),
   };
+}
+
+function statusForRatio(
+  ratio: number | undefined,
+): "ok" | "warn" | "bad" | "neutral" {
+  if (ratio === undefined || !Number.isFinite(ratio)) return "neutral";
+  if (ratio >= 0.8) return "ok";
+  if (ratio >= 0.4) return "warn";
+  return "bad";
 }
 
 function AttemptCard({
@@ -79,54 +108,63 @@ function AttemptCard({
   const result = normalizeResult(attempt.result);
   const hasScore =
     typeof result.pointsAwarded === "number" &&
-    typeof result.maxPoints === "number";
+    typeof result.maxPoints === "number" &&
+    result.maxPoints > 0;
+
+  const ratio = hasScore
+    ? result.pointsAwarded! / result.maxPoints!
+    : undefined;
+  const percent =
+    ratio !== undefined ? Math.round(ratio * 100) : undefined;
+  const status = statusForRatio(ratio);
 
   const scoreText = hasScore
     ? `${result.pointsAwarded}/${result.maxPoints} pkt`
     : "— pkt";
 
-  const colorClass =
-    hasScore && result.maxPoints! > 0
-      ? scoreColorClass(result.pointsAwarded!, result.maxPoints!)
-      : "text-zinc-700 bg-zinc-100 border-zinc-200";
-
   return (
     <details
-      className="group rounded-[1.25rem] border border-zinc-200 bg-zinc-50 px-4 py-4"
+      className="group rounded-sm border border-border bg-surface"
       open={defaultOpen}
     >
-      <summary className="cursor-pointer list-none">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="font-medium text-zinc-950">
-              {formatTimestamp(attempt.createdAt)}
-            </div>
-            <div className="mt-1 text-sm text-zinc-500">{attempt.fileName}</div>
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
+        <StatusDot variant={status} size="md" />
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-medium text-ink">
+            {formatRelativeOrDate(attempt.createdAt)}
           </div>
-          <span
-            className={`rounded-full border px-3 py-1 text-sm font-semibold ${colorClass}`}
-          >
+          <div className="mt-0.5 truncate text-xs text-ink-subtle">
+            {attempt.fileName}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <span className="text-sm font-semibold text-ink tabular-nums">
             {scoreText}
           </span>
+          {percent !== undefined && (
+            <span className="text-xs text-ink-subtle tabular-nums">
+              {percent}%
+            </span>
+          )}
         </div>
       </summary>
 
-      <div className="mt-4 space-y-3 text-sm leading-7 text-zinc-700">
+      <div className="space-y-3 border-t border-border px-4 py-3 text-sm leading-6 text-ink-muted">
         {result.summary ? (
-          <div className="rounded-[1rem] bg-white px-4 py-3">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
               Podsumowanie
             </div>
-            <p className="mt-1">{result.summary}</p>
+            <p className="mt-1 text-ink">{result.summary}</p>
           </div>
         ) : null}
 
         {result.errors.length > 0 ? (
-          <div className="rounded-[1rem] bg-white px-4 py-3">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
               Błędy
             </div>
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-1 space-y-1">
               {result.errors.map((item) => (
                 <li key={item}>• {item}</li>
               ))}
@@ -135,16 +173,24 @@ function AttemptCard({
         ) : null}
 
         {result.strengths.length > 0 ? (
-          <div className="rounded-[1rem] bg-white px-4 py-3">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
               Co było dobre
             </div>
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-1 space-y-1">
               {result.strengths.map((item) => (
                 <li key={item}>• {item}</li>
               ))}
             </ul>
           </div>
+        ) : null}
+
+        {!result.summary &&
+        result.errors.length === 0 &&
+        result.strengths.length === 0 ? (
+          <p className="text-xs text-ink-subtle">
+            Brak zapisanego feedbacku dla tej próby.
+          </p>
         ) : null}
       </div>
     </details>
@@ -163,19 +209,35 @@ export function TaskAttempts({ taskId }: { taskId: string }) {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   if (attempts.length === 0) {
-    return null;
+    return (
+      <div className="rounded-md border border-border bg-surface px-4 py-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+          Twoje próby
+        </p>
+        <p className="mt-2 text-sm text-ink-muted">Nie rozwiązano jeszcze.</p>
+      </div>
+    );
   }
 
   return (
-    <details className="group rounded-[1.75rem] border border-zinc-200/70 bg-white px-6 py-5 shadow-[0_30px_80px_-56px_rgba(15,23,42,0.4)]">
-      <summary className="cursor-pointer list-none text-lg font-semibold text-zinc-950">
-        Poprzednie próby
-        <span className="ml-3 text-sm font-medium text-zinc-500 transition group-open:text-zinc-700">
-          {attempts.length} {attempts.length === 1 ? "ocena" : "ocen"}
+    <Collapsible
+      defaultOpen
+      variant="card"
+      title={
+        <span className="flex items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+            Twoje próby
+          </span>
         </span>
-      </summary>
-
-      <div className="mt-4 space-y-3">
+      }
+      headerMeta={
+        <span className="tabular-nums">
+          {attempts.length}{" "}
+          {attempts.length === 1 ? "próba" : "prób"}
+        </span>
+      }
+    >
+      <div className="space-y-2">
         {attempts.map((attempt, index) => (
           <AttemptCard
             key={attempt.id}
@@ -184,6 +246,49 @@ export function TaskAttempts({ taskId }: { taskId: string }) {
           />
         ))}
       </div>
-    </details>
+    </Collapsible>
+  );
+}
+
+/** Tiny summary-count component for the 2×2 meta grid on the task detail page. */
+export function TaskAttemptsCount({ taskId }: { taskId: string }) {
+  const allAttempts = useSyncExternalStore<StoredAttempt[]>(
+    subscribeToAttempts,
+    loadAttempts,
+    getServerSnapshot,
+  );
+
+  const attempts = allAttempts.filter((a) => a.taskId === taskId);
+  const best = attempts
+    .map((a) => {
+      const r = normalizeResult(a.result);
+      if (
+        typeof r.pointsAwarded === "number" &&
+        typeof r.maxPoints === "number" &&
+        r.maxPoints > 0
+      ) {
+        return { awarded: r.pointsAwarded, max: r.maxPoints };
+      }
+      return null;
+    })
+    .filter((x): x is { awarded: number; max: number } => x !== null)
+    .reduce<{ awarded: number; max: number } | null>((acc, cur) => {
+      if (!acc) return cur;
+      return cur.awarded / cur.max > acc.awarded / acc.max ? cur : acc;
+    }, null);
+
+  return (
+    <>
+      <div className="mt-2 font-serif text-3xl leading-none tabular-nums text-ink">
+        {attempts.length}
+      </div>
+      <div className="mt-2 text-xs text-ink-subtle tabular-nums">
+        {best
+          ? `najlepiej ${best.awarded}/${best.max} pkt`
+          : attempts.length === 0
+            ? "brak prób"
+            : "brak wyniku"}
+      </div>
+    </>
   );
 }

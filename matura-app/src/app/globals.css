@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Fonts — system stacks, no font-load */
+  /* Fonts — system stacks, no font-load (no Google Fonts by design) */
   --font-sans:
     "Aptos",
     "Inter Variable",
@@ -12,41 +12,61 @@
   --font-serif: "Charter", "Iowan Old Style", "Georgia", serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Menlo", monospace;
 
-  /* Surfaces */
-  --color-ground: #f4f4f5;
+  /* Surfaces — warm OKLCH cream, handoff canonical */
+  --color-ground: oklch(0.985 0.008 80);
+  --color-ground-2: oklch(0.975 0.010 80);
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
 
   /* Ink (text) */
-  --color-ink: #18181b;
-  --color-ink-muted: #52525b;
-  --color-ink-subtle: #71717a;
+  --color-ink: oklch(0.22 0.010 80);
+  --color-ink-muted: oklch(0.42 0.010 80);
+  --color-ink-subtle: oklch(0.60 0.010 80);
 
   /* Borders & chips */
-  --color-border: #e4e4e7;
-  --color-border-strong: #d1d1d6;
-  --color-chip: #f0f0f1;
+  --color-border: oklch(0.92 0.008 80);
+  --color-border-strong: oklch(0.88 0.010 80);
+  --color-chip: oklch(0.975 0.010 80);
 
-  /* Accent + status (terracotta primary, used sparingly) */
-  --color-accent: #b45309;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-danger: #b91c1c;
+  /* Accent — terracotta, used sparingly */
+  --color-accent: oklch(0.68 0.15 55);
+  --color-accent-soft: oklch(0.95 0.04 70);
+  --color-accent-ink: oklch(0.38 0.10 55);
 
-  /* Radii — max 2 in any view: sm + pill */
-  --radius-sm: 4px;
+  /* Status — canonical (ok/warn/bad) + legacy aliases (success/warning/danger)
+     point to the same values so existing components keep working without edits. */
+  --color-success: oklch(0.68 0.14 155);
+  --color-success-soft: oklch(0.94 0.05 155);
+  --color-ok: oklch(0.68 0.14 155);
+  --color-ok-soft: oklch(0.94 0.05 155);
+
+  --color-warning: oklch(0.78 0.13 80);
+  --color-warning-soft: oklch(0.96 0.06 85);
+  --color-warn: oklch(0.78 0.13 80);
+  --color-warn-soft: oklch(0.96 0.06 85);
+
+  --color-danger: oklch(0.62 0.18 25);
+  --color-danger-soft: oklch(0.95 0.05 25);
+  --color-bad: oklch(0.62 0.18 25);
+  --color-bad-soft: oklch(0.95 0.05 25);
+
+  /* Radii — Pass D's 2-value system relaxed to 3 (see IMPLEMENTATION_PLAN §1).
+     Max 2-3 visible per view, never 4+. */
+  --radius-sm: 8px;
+  --radius-md: 14px;
   --radius-pill: 9999px;
 
   /* Shadows — only when functional (sticky / modal). Default is borders. */
-  --shadow-sticky: 0 1px 0 rgba(28, 25, 23, 0.06);
-  --shadow-modal: 0 8px 24px -8px rgba(28, 25, 23, 0.18);
+  --shadow-sticky: 0 1px 0 oklch(0.22 0.010 80 / 0.06);
+  --shadow-modal: 0 8px 24px -8px oklch(0.22 0.010 80 / 0.18);
+  --shadow-card-hover: 0 2px 6px oklch(0.22 0.010 80 / 0.06), 0 8px 24px oklch(0.22 0.010 80 / 0.06);
 }
 
 /* Motion durations — used inline via style or as transition-duration overrides. */
 :root {
-  --motion-fast: 120ms;
+  --motion-fast: 150ms;
   --motion-base: 200ms;
-  --motion-slow: 400ms;
+  --motion-slow: 350ms;
 }
 
 html,
@@ -59,6 +79,7 @@ body {
   background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

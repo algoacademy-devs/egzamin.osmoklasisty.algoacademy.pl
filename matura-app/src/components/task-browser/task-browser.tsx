@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { loadAttempts, subscribeToAttempts, getServerSnapshot, type StoredAttempt } from "@/lib/attempts";
+import {
+  loadAttempts,
+  subscribeToAttempts,
+  getServerSnapshot,
+  type StoredAttempt,
+} from "@/lib/attempts";
 import type { TaskListItem } from "@/lib/types";
 import {
   difficultyColor,
@@ -13,6 +18,9 @@ import {
   formatSubTag,
   formatTaskType,
 } from "@/lib/task-presentation";
+import Chip from "@/components/ui/chip";
+import ProgressBar from "@/components/ui/progress-bar";
+import { SearchIcon } from "@/components/ui/icons";
 
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
@@ -24,17 +32,15 @@ const RATING_MIN = 800;
 const RATING_MAX = 2200;
 const RATING_STEP = 50;
 const RATING_PRESETS = [
-  { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN, color: null },
-  { label: "Bardzo łatwe", max: 1079, min: RATING_MIN, color: "#16a34a" },
-  { label: "Łatwe", max: 1429, min: 1080, color: "#65a30d" },
-  { label: "Średnie", max: 1709, min: 1430, color: "#ca8a04" },
-  { label: "Trudne", max: 1989, min: 1710, color: "#c2410c" },
-  { label: "Bardzo trudne", max: RATING_MAX, min: 1990, color: "#b91c1c" },
+  { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN },
+  { label: "Bardzo łatwe", max: 1079, min: RATING_MIN },
+  { label: "Łatwe", max: 1429, min: 1080 },
+  { label: "Średnie", max: 1709, min: 1430 },
+  { label: "Trudne", max: 1989, min: 1710 },
+  { label: "Bardzo trudne", max: RATING_MAX, min: 1990 },
 ] as const;
 
 const TASKS_PER_PAGE = 24;
-const FIELD_CLASS_NAME =
-  "w-full rounded-sm border border-border bg-surface px-4 py-3 text-sm text-ink outline-none transition focus:border-border-strong focus-visible:ring-2 focus-visible:ring-border-strong";
 
 export interface TaskBrowserProps {
   tasks: TaskListItem[];
@@ -102,6 +108,7 @@ function parsePage(value: string | null): number {
 }
 
 function normalizeSearchValue(value: string): string {
+  // Invariant H — pl-PL locale lowercasing for Polish diacritics.
   return value.toLocaleLowerCase("pl-PL").replace(/\s+/g, " ").trim();
 }
 
@@ -265,6 +272,8 @@ export function TaskBrowser({
     }
 
     const raw = attempt.result as Record<string, unknown>;
+    // Invariant I — score badges extract pointsAwarded / maxPoints and display
+    // the exact ratio; no bucketing, no rounding beyond the percent cast.
     const awardedPointsRaw = raw.points_awarded ?? raw.pointsAwarded;
     const maxPointsRaw = raw.max_points ?? raw.maxPoints;
     const awardedPoints =
@@ -349,6 +358,8 @@ export function TaskBrowser({
   const visibleRangeEnd = Math.min(pageEndIndex, filteredTasks.length);
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
+  const groupByYear = sort === "year" || sort === "number";
+
   const hasActiveFilters =
     taskQuery.length > 0 ||
     megaTag !== "all" ||
@@ -362,30 +373,16 @@ export function TaskBrowser({
     sort !== defaultSort ||
     dir !== defaultDir;
 
-  const scopeParts = [
-    taskQuery.length > 0 ? `szukaj: ${taskQuery}` : null,
-    megaTag === "all" ? "Wszystkie działy" : formatMegaTag(megaTag),
-    subTag === "all" ? null : formatSubTag(subTag),
-    level === "all" ? "PP i PR" : level,
-    taskType === "all"
-      ? "wszystkie typy"
-      : taskType === "open"
-        ? "tylko otwarte"
-        : "tylko zamknięte",
-    attemptFilter === "all"
-      ? null
-      : attemptFilter === "attempted"
-        ? "tylko rozwiązane"
-        : "tylko nierozwiązane",
-    ratingMin !== RATING_MIN || ratingMax !== RATING_MAX
-      ? `trudność ${difficultyTo100(ratingMin)}–${difficultyTo100(ratingMax)}/100`
-      : null,
-  ].filter(Boolean);
-
   function navigateSearchParams(
     updates: Record<string, string>,
     mode: "push" | "replace" = "replace",
   ) {
+    // Invariant E — URL search params are the source of truth for filter state.
+    // Only the allowed param names are read/written here: mega_tag, sub_tag,
+    // level, year, task_type, attempt_status, rating_min, rating_max, sort,
+    // dir, page, q. The Chunk 3-B `view` param is owned by the page, not this
+    // component — we pass it through untouched via the `URLSearchParams(...)`
+    // clone below.
     const nextParams = new URLSearchParams(searchParams.toString());
     const shouldResetPage = Object.keys(updates).some((key) => key !== "page");
 
@@ -448,488 +445,332 @@ export function TaskBrowser({
     });
   }
 
-  function toggleSort(nextSort: SortKey) {
-    const nextDir: SortDir =
-      sort === nextSort ? (dir === "desc" ? "asc" : "desc") : nextSort === "number" ? "asc" : "desc";
-    navigateSearchParams({
-      dir: nextDir,
-      sort: nextSort,
-    });
-  }
-
   const currentQuery = searchParams.toString();
+
+  // Year-group aggregation: rolled over the FULL filtered set (not just current
+  // page) so "8 rozwiązanych z 14" reflects reality, not pagination.
+  type YearGroupStats = {
+    total: number;
+    solved: number;
+    partial: number;
+    percentSolved: number;
+  };
+  const yearGroupStats = new Map<number, YearGroupStats>();
+  if (groupByYear) {
+    for (const t of filteredTasks) {
+      const prev = yearGroupStats.get(t.source_year) ?? {
+        total: 0,
+        solved: 0,
+        partial: 0,
+        percentSolved: 0,
+      };
+      prev.total += 1;
+      const meta = getAttemptScoreMeta(t.id);
+      if (meta?.ratio != null) {
+        if (meta.ratio >= 0.8) prev.solved += 1;
+        else if (meta.ratio >= 0.4) prev.partial += 1;
+      }
+      yearGroupStats.set(t.source_year, prev);
+    }
+    for (const [k, v] of yearGroupStats) {
+      v.percentSolved = v.total > 0 ? Math.round((v.solved / v.total) * 100) : 0;
+      yearGroupStats.set(k, v);
+    }
+  }
 
   return (
     <div className="space-y-5">
-      <section className="rounded-sm border border-border bg-surface">
-        <div className="px-5 py-6 sm:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2">
-              <h1 className="max-w-3xl font-serif text-3xl font-semibold tracking-tight text-ink sm:text-[2.25rem] sm:leading-tight">
-                Zadania maturalne z matematyki
-              </h1>
-            </div>
-
-            <div className="rounded-sm border border-border bg-ground px-4 py-4 text-sm text-ink-muted">
-              <div className="font-semibold text-ink tabular-nums">
-                {filteredTasks.length} z {tasks.length} zadań
-              </div>
-              <div className="mt-1 tabular-nums">{attemptedCount} zadań ma już zapisany wynik</div>
-              <div className="mt-1">{scopeParts.join(" • ")}</div>
-              <div className="mt-1 tabular-nums">
-                {filteredTasks.length === 0
-                  ? "Brak wyników"
-                  : `Pokazujesz ${visibleRangeStart}-${visibleRangeEnd} • strona ${currentPage} z ${totalPages}`}
-              </div>
-            </div>
-          </div>
+      {/* Header */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="font-serif text-[26px] leading-tight text-ink sm:text-[28px]">
+          Baza zadań
+        </h1>
+        <div className="text-xs text-ink-subtle tabular-nums">
+          {filteredTasks.length} z {tasks.length} zadań · {attemptedCount} z
+          zapisanym wynikiem
         </div>
-
-        <div className="border-t border-border px-5 py-5 sm:px-8">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                Dział
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  className={`rounded-pill border px-4 py-2 text-sm font-medium transition ${
-                    megaTag === "all"
-                      ? "border-ink bg-ink text-surface"
-                      : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                  }`}
-                  onClick={() => updateSearchParam("mega_tag", "all")}
-                  type="button"
-                >
-                  Wszystkie
-                </button>
-                {megaTags.map((tag) => (
-                  <button
-                    key={tag}
-                    className={`rounded-pill border px-4 py-2 text-sm font-medium transition ${
-                      megaTag === tag
-                        ? "border-ink bg-ink text-surface"
-                        : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                    }`}
-                    onClick={() => updateSearchParam("mega_tag", tag)}
-                    type="button"
-                  >
-                    {formatMegaTag(tag)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                Trudność
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {RATING_PRESETS.map((preset) => {
-                  const isActive = ratingMin === preset.min && ratingMax === preset.max;
-                  return (
-                    <button
-                      key={preset.label}
-                      className={`rounded-pill border-2 px-4 py-2 text-sm font-medium transition ${
-                        isActive ? "border-zinc-950" : "border-transparent hover:opacity-85"
-                      } ${preset.color ? "text-white" : isActive ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"}`}
-                      onClick={() => setRatingRange(preset.min, preset.max)}
-                      style={preset.color ? { backgroundColor: preset.color } : undefined}
-                      type="button"
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Poziom</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="level"
-                  onChange={(event) => updateSearchParam("level", event.target.value)}
-                  value={level}
-                >
-                  <option value="all">PP i PR</option>
-                  <option value="PP">PP</option>
-                  <option value="PR">PR</option>
-                </select>
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Rok</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="year"
-                  onChange={(event) => updateSearchParam("year", event.target.value)}
-                  value={year}
-                >
-                  <option value="all">Wszystkie lata</option>
-                  {[...years].reverse().map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Typ zadania</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="task_type"
-                  onChange={(event) =>
-                    updateSearchParam("task_type", event.target.value)
-                  }
-                  value={taskType}
-                >
-                  <option value="all">Wszystkie</option>
-                  <option value="closed">Zamknięte</option>
-                  <option value="open">Otwarte</option>
-                </select>
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Postęp</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="attempt_status"
-                  onChange={(event) =>
-                    updateSearchParam("attempt_status", event.target.value)
-                  }
-                  value={attemptFilter}
-                >
-                  <option value="all">Wszystkie</option>
-                  <option value="attempted">Rozwiązane</option>
-                  <option value="not_attempted">Nierozwiązane</option>
-                </select>
-              </label>
-
-              <div className="grid grid-cols-[1fr_auto] gap-3">
-                <label className="space-y-2 text-sm">
-                  <span className="font-medium text-ink-muted">Sortowanie</span>
-                  <select
-                    className={FIELD_CLASS_NAME}
-                    name="sort"
-                    onChange={(event) =>
-                      updateSearchParam("sort", event.target.value)
-                    }
-                    value={sort}
-                  >
-                    <option value="number">Kolejność w arkuszu</option>
-                    <option value="year">Rok</option>
-                    <option value="difficulty">Trudność</option>
-                    <option value="solve_rate">Rozwiązało</option>
-                    <option value="points">Punkty</option>
-                    <option value="worst_score">Najsłabszy wynik</option>
-                  </select>
-                </label>
-                <button
-                  aria-label={
-                    dir === "desc"
-                      ? "Zmień kierunek sortowania na rosnący"
-                      : "Zmień kierunek sortowania na malejący"
-                  }
-                  className="mt-7 rounded-sm border border-border px-4 py-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:ring-2 focus-visible:ring-border-strong"
-                  onClick={() =>
-                    updateSearchParam("dir", dir === "desc" ? "asc" : "desc")
-                  }
-                  type="button"
-                >
-                  {dir === "desc" ? "↓" : "↑"}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Szukaj zadania</span>
-                <input
-                  autoComplete="off"
-                  className={FIELD_CLASS_NAME}
-                  name="taskSearch"
-                  onChange={(event) => updateSearchParam("q", event.target.value)}
-                  placeholder="Numer, treść, temat, rok…"
-                  spellCheck={false}
-                  type="search"
-                  value={taskQuery}
-                />
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Temat szczegółowy</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  disabled={availableSubTags.length === 0}
-                  name="sub_tag"
-                  onChange={(event) => updateSearchParam("sub_tag", event.target.value)}
-                  value={subTag}
-                >
-                  <option value="all">Wszystkie tematy</option>
-                  {availableSubTags.map((item) => (
-                    <option key={item} value={item}>
-                      {formatSubTag(item)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <div className="flex items-end">
-                {hasActiveFilters ? (
-                  <button
-                    className="w-full rounded-2xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 lg:w-auto"
-                    onClick={clearFilters}
-                    type="button"
-                  >
-                    Wyczyść filtry
-                  </button>
-                ) : (
-                  <p className="pb-1 text-sm text-zinc-500">
-                    {megaTag === "all"
-                      ? `${availableSubTags.length} tematów w bazie`
-                      : `${formatMegaTag(megaTag)} • ${availableSubTags.length} tematów`}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="lg:hidden">
-        {filteredTasks.length === 0 ? (
-          <div className="rounded-[1.5rem] border border-zinc-200 bg-white px-5 py-10 text-center shadow-[0_18px_40px_-36px_rgba(15,23,42,0.35)]">
-            <div className="text-lg font-semibold text-zinc-950">
-              Brak zadań dla wybranych filtrów
-            </div>
-            <p className="mt-2 text-sm text-zinc-500">
-              Zmień dział, temat albo poziom, żeby wrócić do pełnej listy.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {paginatedTasks.map((task) => {
-              const score = difficultyTo100(task.difficulty_rating);
-              const color = difficultyColor(task.difficulty_rating);
-              const label = difficultyLabel(task.difficulty_rating);
-              const attemptScore = getAttemptScoreMeta(task.id);
-              const href =
-                currentQuery.length > 0
-                  ? `/task/${task.id}?${currentQuery}`
-                  : `/task/${task.id}`;
-
-              return (
-                <Link
-                  key={task.id}
-                  className="block rounded-sm border border-border bg-surface p-5 transition hover:border-border-strong"
-                  href={href}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-ink">
-                        Zadanie {task.number}
-                      </div>
-                      <div className="mt-1 text-sm text-ink-subtle">
-                        {task.source_year} • {task.source_level} • {formatTaskType(task.task_type)}
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <span className="rounded-pill border border-border bg-chip px-3 py-1 text-xs font-medium text-ink-muted tabular-nums">
-                        {task.max_points} pkt
-                      </span>
-                      {attemptScore ? (
-                        <AttemptBadge
-                          awardedPoints={attemptScore.awardedPoints}
-                          maxPoints={attemptScore.maxPoints}
-                        />
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink">
-                    {task.title}
-                  </p>
-
-                  <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Temat
-                      </dt>
-                      <dd className="mt-1 line-clamp-2 text-ink">
-                        {formatSubTag(task.sub_tag)}
-                      </dd>
-                    </div>
-
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Dział
-                      </dt>
-                      <dd className="mt-1 text-ink">{formatMegaTag(task.mega_tag)}</dd>
-                    </div>
-
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Trudność
-                      </dt>
-                      <dd className="mt-1 flex items-baseline gap-2">
-                        <span className="font-semibold tabular-nums text-ink">{score}</span>
-                        <span className="whitespace-nowrap rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>
-                          {label}
-                        </span>
-                      </dd>
-                    </div>
-
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Rozwiązało
-                      </dt>
-                      <dd className="mt-1 text-ink tabular-nums">{task.cke_percent}%</dd>
-                    </div>
-                  </dl>
-                </Link>
-              );
-            })}
-          </div>
-        )}
       </div>
 
-      <div className="hidden overflow-hidden rounded-sm border border-border bg-surface lg:block">
-        <table className="min-w-full border-collapse text-left">
-          <thead className="border-b border-border bg-ground text-sm text-ink-muted">
-            <tr>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("number")}
-                  type="button"
-                >
-                  Zadanie
-                  {sort === "number" ? (dir === "asc" ? "↑" : "↓") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("year")}
-                  type="button"
-                >
-                  Rok
-                  {sort === "year" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">Poziom</th>
-              <th className="px-5 py-4 font-medium">Temat</th>
-              <th className="px-5 py-4 font-medium">Typ</th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("points")}
-                  type="button"
-                >
-                  Punkty
-                  {sort === "points" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("difficulty")}
-                  type="button"
-                >
-                  Trudność
-                  {sort === "difficulty" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("solve_rate")}
-                  type="button"
-                >
-                  Rozwiązało
-                  {sort === "solve_rate" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border text-sm">
-            {paginatedTasks.map((task) => {
-              const score = difficultyTo100(task.difficulty_rating);
-              const color = difficultyColor(task.difficulty_rating);
-              const label = difficultyLabel(task.difficulty_rating);
-              const attemptScore = getAttemptScoreMeta(task.id);
-              const href =
-                currentQuery.length > 0
-                  ? `/task/${task.id}?${currentQuery}`
-                  : `/task/${task.id}`;
-
-              return (
-                <tr key={task.id} className="transition hover:bg-ground">
-                  <td className="px-5 py-4">
-                    <Link
-                      className="block max-w-xl rounded-sm outline-none transition focus-visible:ring-2 focus-visible:ring-border-strong"
-                      href={href}
-                    >
-                      <div className="font-semibold text-ink">
-                        Zadanie {task.number}
-                      </div>
-                      {attemptScore ? (
-                        <div className="mt-2">
-                          <AttemptBadge
-                            awardedPoints={attemptScore.awardedPoints}
-                            maxPoints={attemptScore.maxPoints}
-                          />
-                        </div>
-                      ) : null}
-                      <div className="mt-1 line-clamp-2 text-ink-muted">
-                        {task.title}
-                      </div>
-                    </Link>
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted tabular-nums">{task.source_year}</td>
-                  <td className="px-5 py-4 text-ink-muted">{task.source_level}</td>
-                  <td className="px-5 py-4">
-                    <div className="font-medium text-ink">
-                      {formatSubTag(task.sub_tag)}
-                    </div>
-                    <div className="text-xs text-ink-subtle">
-                      {formatMegaTag(task.mega_tag)}
-                    </div>
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted">
-                    {formatTaskType(task.task_type)}
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted tabular-nums">{task.max_points}</td>
-                  <td className="px-5 py-4">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-semibold tabular-nums text-ink">{score}</span>
-                      <span className="text-xs text-ink-subtle">/ 100</span>
-                    </div>
-                    <div className="mt-1">
-                      <span className="whitespace-nowrap rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>{label}</span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted tabular-nums">{task.cke_percent}%</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-
-        {filteredTasks.length === 0 ? (
-          <div className="border-t border-border px-6 py-12 text-center">
-            <div className="text-lg font-semibold text-ink">
-              Brak zadań dla wybranych filtrów
-            </div>
-            <p className="mt-2 text-sm text-ink-subtle">
-              Zmień dział, temat albo poziom, żeby poszerzyć wynik.
-            </p>
-          </div>
-        ) : null}
+      {/* Level segmented control — primary axis */}
+      <div
+        role="tablist"
+        aria-label="Poziom"
+        className="grid grid-cols-3 gap-0 rounded-md border border-border bg-ground p-1"
+      >
+        {[
+          { id: "all", label: "Wszystkie", sub: "PP + PR" },
+          { id: "PP", label: "Podstawa", sub: "PP · obowiązkowa" },
+          { id: "PR", label: "Rozszerzenie", sub: "PR · dodatkowa" },
+        ].map((l) => {
+          const active = level === l.id;
+          return (
+            <button
+              key={l.id}
+              role="tab"
+              aria-selected={active}
+              onClick={() => updateSearchParam("level", l.id)}
+              type="button"
+              className={`rounded-sm px-2 py-2 text-center transition ${
+                active
+                  ? "bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+                  : "hover:bg-chip/50"
+              }`}
+            >
+              <div
+                className={`text-[13px] font-semibold ${
+                  active ? "text-ink" : "text-ink-muted"
+                }`}
+              >
+                {l.label}
+              </div>
+              <div className="mt-0.5 text-[10px] text-ink-subtle">{l.sub}</div>
+            </button>
+          );
+        })}
       </div>
+
+      {/* Search input */}
+      <label className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2.5">
+        <SearchIcon
+          width={16}
+          height={16}
+          className="text-ink-subtle"
+          aria-hidden="true"
+        />
+        <input
+          autoComplete="off"
+          spellCheck={false}
+          type="search"
+          name="taskSearch"
+          value={taskQuery}
+          onChange={(event) => updateSearchParam("q", event.target.value)}
+          placeholder="Szukaj numeru lub treści…"
+          className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle"
+        />
+      </label>
+
+      {/* Status pill row — attempt filter */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: "all", label: "Wszystkie" },
+          { id: "not_attempted", label: "Nierozwiązane" },
+          { id: "attempted", label: "Rozwiązane" },
+        ].map((f) => {
+          const active = attemptFilter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => updateSearchParam("attempt_status", f.id)}
+              className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
+                active
+                  ? "border-ink bg-ink text-surface"
+                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+              }`}
+            >
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mega-tag row */}
+      <div className="space-y-2">
+        <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+          Dział
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
+              megaTag === "all"
+                ? "border-ink bg-ink text-surface"
+                : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+            }`}
+            onClick={() => updateSearchParam("mega_tag", "all")}
+            type="button"
+          >
+            Wszystkie
+          </button>
+          {megaTags.map((tag) => (
+            <button
+              key={tag}
+              className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
+                megaTag === tag
+                  ? "border-ink bg-ink text-surface"
+                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+              }`}
+              onClick={() => updateSearchParam("mega_tag", tag)}
+              type="button"
+            >
+              {formatMegaTag(tag)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Difficulty presets */}
+      <div className="space-y-2">
+        <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+          Trudność
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {RATING_PRESETS.map((preset) => {
+            const isActive =
+              ratingMin === preset.min && ratingMax === preset.max;
+            return (
+              <button
+                key={preset.label}
+                className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
+                  isActive
+                    ? "border-ink bg-ink text-surface"
+                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+                }`}
+                onClick={() => setRatingRange(preset.min, preset.max)}
+                type="button"
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Detail selects + sort */}
+      <details className="rounded-md border border-border bg-surface">
+        <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-ink-muted hover:text-ink">
+          Więcej filtrów i sortowanie
+        </summary>
+        <div className="grid gap-4 border-t border-border px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="space-y-1.5 text-sm">
+            <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
+              Rok
+            </span>
+            <select
+              className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong"
+              name="year"
+              onChange={(event) => updateSearchParam("year", event.target.value)}
+              value={year}
+            >
+              <option value="all">Wszystkie lata</option>
+              {[...years].reverse().map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="space-y-1.5 text-sm">
+            <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
+              Typ zadania
+            </span>
+            <select
+              className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong"
+              name="task_type"
+              onChange={(event) =>
+                updateSearchParam("task_type", event.target.value)
+              }
+              value={taskType}
+            >
+              <option value="all">Wszystkie</option>
+              <option value="closed">Zamknięte</option>
+              <option value="open">Otwarte</option>
+            </select>
+          </label>
+
+          <label className="space-y-1.5 text-sm">
+            <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
+              Temat szczegółowy
+            </span>
+            <select
+              className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong disabled:opacity-50"
+              disabled={availableSubTags.length === 0}
+              name="sub_tag"
+              onChange={(event) => updateSearchParam("sub_tag", event.target.value)}
+              value={subTag}
+            >
+              <option value="all">Wszystkie tematy</option>
+              {availableSubTags.map((item) => (
+                <option key={item} value={item}>
+                  {formatSubTag(item)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <label className="space-y-1.5 text-sm">
+              <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
+                Sortowanie
+              </span>
+              <select
+                className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong"
+                name="sort"
+                onChange={(event) => updateSearchParam("sort", event.target.value)}
+                value={sort}
+              >
+                <option value="number">Kolejność w arkuszu</option>
+                <option value="year">Rok</option>
+                <option value="difficulty">Trudność</option>
+                <option value="solve_rate">Rozwiązało</option>
+                <option value="points">Punkty</option>
+                <option value="worst_score">Najsłabszy wynik</option>
+              </select>
+            </label>
+            <button
+              aria-label={
+                dir === "desc"
+                  ? "Zmień kierunek sortowania na rosnący"
+                  : "Zmień kierunek sortowania na malejący"
+              }
+              className="mt-[22px] rounded-sm border border-border px-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
+              onClick={() =>
+                updateSearchParam("dir", dir === "desc" ? "asc" : "desc")
+              }
+              type="button"
+            >
+              {dir === "desc" ? "↓" : "↑"}
+            </button>
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-3">
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="rounded-sm border border-border px-3 py-2 text-sm text-ink-muted transition hover:border-border-strong hover:text-ink"
+              >
+                Wyczyść filtry
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </details>
+
+      {/* Results */}
+      {filteredTasks.length === 0 ? (
+        <div className="rounded-md border border-border bg-surface px-5 py-10 text-center">
+          <div className="text-base font-semibold text-ink">
+            Brak zadań dla wybranych filtrów
+          </div>
+          <p className="mt-2 text-sm text-ink-muted">
+            Zmień dział, temat albo poziom, żeby wrócić do pełnej listy.
+          </p>
+        </div>
+      ) : groupByYear ? (
+        <YearGroupedList
+          tasks={paginatedTasks}
+          currentQuery={currentQuery}
+          getAttemptScoreMeta={getAttemptScoreMeta}
+          yearGroupStats={yearGroupStats}
+        />
+      ) : (
+        <FlatTaskList
+          tasks={paginatedTasks}
+          currentQuery={currentQuery}
+          getAttemptScoreMeta={getAttemptScoreMeta}
+        />
+      )}
 
       {filteredTasks.length > 0 ? (
         <PaginationControls
@@ -943,6 +784,242 @@ export function TaskBrowser({
           visibleRangeStart={visibleRangeStart}
         />
       ) : null}
+    </div>
+  );
+}
+
+type AttemptMeta = {
+  attempt: StoredAttempt;
+  awardedPoints: number | null;
+  maxPoints: number | null;
+  ratio: number | null;
+};
+
+type TaskRowGetters = {
+  currentQuery: string;
+  getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+};
+
+function FlatTaskList({
+  tasks,
+  currentQuery,
+  getAttemptScoreMeta,
+}: {
+  tasks: TaskListItem[];
+} & TaskRowGetters) {
+  return (
+    <div className="overflow-hidden rounded-md border border-border bg-surface">
+      {tasks.map((task, i) => (
+        <TaskRow
+          key={task.id}
+          task={task}
+          currentQuery={currentQuery}
+          attemptMeta={getAttemptScoreMeta(task.id)}
+          divider={i < tasks.length - 1}
+        />
+      ))}
+    </div>
+  );
+}
+
+function YearGroupedList({
+  tasks,
+  currentQuery,
+  getAttemptScoreMeta,
+  yearGroupStats,
+}: {
+  tasks: TaskListItem[];
+  yearGroupStats: Map<
+    number,
+    { total: number; solved: number; partial: number; percentSolved: number }
+  >;
+} & TaskRowGetters) {
+  // Group in encounter order — preserves whichever sort direction is active.
+  const groups: { year: number; level: string; items: TaskListItem[] }[] = [];
+  for (const t of tasks) {
+    const last = groups[groups.length - 1];
+    const key = `${t.source_year}-${t.source_level}`;
+    if (!last || `${last.year}-${last.level}` !== key) {
+      groups.push({ year: t.source_year, level: t.source_level, items: [t] });
+    } else {
+      last.items.push(t);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {groups.map((group) => {
+        const stats = yearGroupStats.get(group.year);
+        return (
+          <div
+            key={`${group.year}-${group.level}`}
+            className="overflow-hidden rounded-md border border-border bg-surface"
+          >
+            <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="font-serif text-[20px] leading-none tabular-nums text-ink">
+                  {group.year}
+                </span>
+                <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+                  {group.level}
+                </span>
+                {stats ? (
+                  <span className="text-[11px] text-ink-subtle tabular-nums">
+                    · {stats.total} zadań ·{" "}
+                    <span className="text-ink-muted">
+                      {stats.solved} rozwiązanych {stats.percentSolved}%
+                    </span>
+                  </span>
+                ) : null}
+              </div>
+              {stats ? (
+                <ProgressBar
+                  value={stats.solved}
+                  max={Math.max(stats.total, 1)}
+                  variant="ok"
+                  height="sm"
+                  aria-label={`Postęp dla ${group.year} ${group.level}`}
+                />
+              ) : null}
+            </div>
+            <div>
+              {group.items.map((task, i) => (
+                <TaskRow
+                  key={task.id}
+                  task={task}
+                  currentQuery={currentQuery}
+                  attemptMeta={getAttemptScoreMeta(task.id)}
+                  divider={i < group.items.length - 1}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TaskRow({
+  task,
+  currentQuery,
+  attemptMeta,
+  divider,
+}: {
+  task: TaskListItem;
+  currentQuery: string;
+  attemptMeta: AttemptMeta | null;
+  divider: boolean;
+}) {
+  const difficulty100 = difficultyTo100(task.difficulty_rating);
+  const diffColor = difficultyColor(task.difficulty_rating);
+  const diffLabel = difficultyLabel(task.difficulty_rating);
+  const href =
+    currentQuery.length > 0
+      ? `/task/${task.id}?${currentQuery}`
+      : `/task/${task.id}`;
+
+  // Visual status (solved / partial / none) is derived from the ratio but the
+  // percentage shown below is the exact % — Invariant I.
+  const status: "ok" | "warn" | "none" =
+    attemptMeta?.ratio == null
+      ? "none"
+      : attemptMeta.ratio >= 0.8
+        ? "ok"
+        : attemptMeta.ratio >= 0.4
+          ? "warn"
+          : "none";
+
+  const badgeBg =
+    status === "ok"
+      ? "bg-ok-soft"
+      : status === "warn"
+        ? "bg-warn-soft"
+        : "bg-transparent";
+  const badgeDotColor =
+    status === "ok"
+      ? "bg-ok"
+      : status === "warn"
+        ? "bg-warn"
+        : "bg-border-strong";
+  const badgeBorder =
+    status === "none"
+      ? "border border-dashed border-border-strong"
+      : "border border-transparent";
+
+  return (
+    <Link
+      href={href}
+      className={`flex items-start gap-3 px-4 py-3 transition hover:bg-ground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+        divider ? "border-b border-border" : ""
+      }`}
+    >
+      <div
+        className={`flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-sm ${badgeBg} ${badgeBorder}`}
+      >
+        <span className="text-[12px] font-semibold tabular-nums leading-none text-ink">
+          {task.number}
+        </span>
+        <span
+          aria-hidden="true"
+          className={`mt-1 inline-block h-1 w-1 rounded-full ${badgeDotColor}`}
+        />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="line-clamp-2 text-[13px] leading-snug text-ink">
+          {task.title}
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
+          <span>{task.source_year}</span>
+          <span aria-hidden="true">·</span>
+          <span>{task.source_level}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatTaskType(task.task_type)}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{task.max_points} pkt</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatSubTag(task.sub_tag)}</span>
+        </div>
+        {attemptMeta ? <AttemptBadge meta={attemptMeta} /> : null}
+      </div>
+
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <span
+          className="inline-flex rounded-sm px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
+          style={{ backgroundColor: diffColor }}
+          title={diffLabel}
+        >
+          {difficulty100}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function AttemptBadge({ meta }: { meta: AttemptMeta }) {
+  const { awardedPoints, maxPoints } = meta;
+
+  if (typeof awardedPoints !== "number" || typeof maxPoints !== "number") {
+    return (
+      <div className="mt-1.5">
+        <Chip variant="neutral" size="sm">
+          Próbowane
+        </Chip>
+      </div>
+    );
+  }
+
+  // Invariant I — exact percentage, no bucketing.
+  const pct = Math.round((awardedPoints / maxPoints) * 100);
+  const variant: "ok" | "warn" | "bad" =
+    pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad";
+
+  return (
+    <div className="mt-1.5">
+      <Chip variant={variant} size="sm">
+        Ostatnio: {awardedPoints}/{maxPoints} · {pct}%
+      </Chip>
     </div>
   );
 }
@@ -965,20 +1042,20 @@ function PaginationControls({
   visibleRangeStart,
 }: PaginationControlsProps) {
   return (
-    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-zinc-600">
+    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm text-ink-muted">
         Pokazujesz{" "}
-        <span className="font-semibold text-zinc-950">
+        <span className="font-semibold text-ink tabular-nums">
           {visibleRangeStart}-{visibleRangeEnd}
         </span>{" "}
-        • strona{" "}
-        <span className="font-semibold text-zinc-950">{currentPage}</span> z{" "}
-        <span className="font-semibold text-zinc-950">{totalPages}</span>
+        · strona{" "}
+        <span className="font-semibold text-ink tabular-nums">{currentPage}</span>{" "}
+        z <span className="font-semibold text-ink tabular-nums">{totalPages}</span>
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className="rounded-full border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
@@ -988,16 +1065,19 @@ function PaginationControls({
 
         {paginationItems.map((item, index) =>
           item === "ellipsis" ? (
-            <span key={`ellipsis-${index}`} className="px-1 text-sm text-zinc-400">
+            <span
+              key={`ellipsis-${index}`}
+              className="px-1 text-sm text-ink-subtle"
+            >
               …
             </span>
           ) : (
             <button
               key={item}
-              className={`min-w-10 rounded-full border px-3 py-2 text-sm font-semibold transition ${
+              className={`min-w-10 rounded-sm border px-3 py-2 text-sm font-semibold transition ${
                 item === currentPage
-                  ? "border-zinc-950 bg-zinc-950 text-white"
-                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
+                  ? "border-ink bg-ink text-surface"
+                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
               }`}
               onClick={() => onPageChange(item)}
               type="button"
@@ -1008,7 +1088,7 @@ function PaginationControls({
         )}
 
         <button
-          className="rounded-full border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
@@ -1017,36 +1097,6 @@ function PaginationControls({
         </button>
       </div>
     </div>
-  );
-}
-
-function AttemptBadge({
-  awardedPoints,
-  maxPoints,
-}: {
-  awardedPoints: number | null;
-  maxPoints: number | null;
-}) {
-  if (typeof awardedPoints !== "number" || typeof maxPoints !== "number" || maxPoints <= 0) {
-    return (
-      <span className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold text-white">
-        Próbowane
-      </span>
-    );
-  }
-
-  const ratio = awardedPoints / maxPoints;
-  const toneClassName =
-    ratio >= 0.8
-      ? "bg-emerald-100 text-emerald-900"
-      : ratio >= 0.5
-        ? "bg-amber-100 text-amber-950"
-        : "bg-rose-100 text-rose-900";
-
-  return (
-    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${toneClassName}`}>
-      Ostatnio: {awardedPoints}/{maxPoints}
-    </span>
   );
 }
 

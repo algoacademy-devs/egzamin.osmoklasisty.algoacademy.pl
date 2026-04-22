@@ -2,31 +2,43 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { CameraIcon } from "@/components/ui/icons";
 
 function withQuery(pathname: string, query: string): string {
   return query.length > 0 ? `${pathname}?${query}` : pathname;
 }
 
+/**
+ * Primary CTA on the task detail page — navigates into the solve flow.
+ *
+ * Chunk 3-C reskin: reshaped as a full-width primary button with the handoff
+ * camera icon + "Rozwiąż i sprawdź z AI" label, plus a subline explaining the
+ * ~15s turnaround. Logic is unchanged — the existing `href` + query-param
+ * propagation (so filters persist across /task → /solve → back) is preserved
+ * verbatim.
+ */
 export function TaskDetailActions({ taskId }: { taskId: string }) {
   const searchParams = useSearchParams();
   const query = searchParams.toString();
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-1.5">
       <Link
-        className="inline-flex items-center justify-center rounded-sm border border-border px-5 py-2.5 text-sm font-medium text-ink-muted transition hover:bg-chip"
-        style={{ transitionDuration: "var(--motion-fast)" }}
-        href={withQuery("/", query)}
-      >
-        ← Lista zadań
-      </Link>
-      <Link
-        className="inline-flex items-center justify-center rounded-sm bg-ink-muted px-5 py-2.5 text-sm font-medium text-surface transition hover:bg-ink"
-        style={{ transitionDuration: "var(--motion-fast)" }}
+        className={
+          "inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm " +
+          "bg-accent px-5 text-base font-medium text-white whitespace-nowrap " +
+          "transition-[background-color,filter,opacity] duration-150 ease-out " +
+          "hover:brightness-105 " +
+          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        }
         href={withQuery(`/solve/${taskId}`, query)}
       >
-        Rozwiąż to zadanie
+        <CameraIcon aria-hidden="true" width={18} height={18} />
+        Rozwiąż i sprawdź z AI
       </Link>
+      <p className="text-center text-xs text-ink-subtle">
+        Zrób zdjęcie swojego rozwiązania — ocena w ~15 sekund
+      </p>
     </div>
   );
 }
@@ -38,13 +50,13 @@ export function SolvePageActions({ taskId }: { taskId: string }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
       <Link
-        className="inline-flex items-center justify-center rounded-full border border-zinc-300 px-5 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-400 hover:bg-white"
+        className="inline-flex items-center justify-center rounded-sm border border-border bg-surface px-5 py-3 text-sm font-medium text-ink transition hover:bg-chip"
         href={withQuery(`/task/${taskId}`, query)}
       >
         Wróć do treści zadania
       </Link>
       <Link
-        className="inline-flex items-center justify-center rounded-full border border-zinc-300 px-5 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-400 hover:bg-white"
+        className="inline-flex items-center justify-center rounded-sm border border-border bg-surface px-5 py-3 text-sm font-medium text-ink transition hover:bg-chip"
         href={withQuery("/", query)}
       >
         Wróć do listy zadań

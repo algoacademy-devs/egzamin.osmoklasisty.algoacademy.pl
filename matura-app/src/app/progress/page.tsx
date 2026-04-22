@@ -1,6 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getTaskListItems, getYears, getUniqueMegaTags, getSubTagsForMega } from "@/lib/tasks";
+import {
+  getTaskListItems,
+  getYears,
+  getUniqueMegaTags,
+  getSubTagsForMega,
+} from "@/lib/tasks";
 import { ProgressTracker } from "@/components/progress/progress-tracker";
 import { ProgressSummary } from "@/components/progress/progress-summary";
 import type { MegaTag, SubTag } from "@/lib/types";
@@ -18,17 +23,21 @@ export default function ProgressPage() {
   );
 
   return (
-    <main className="min-h-screen px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <Link href="/zadania" className="text-sm font-medium text-ink-muted hover:text-ink">
-              ← Wróć do bazy zadań
-            </Link>
-            <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              Postęp nauki
-            </h1>
-          </div>
+    <main className="min-h-screen bg-ground px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-3xl space-y-6">
+        <header className="space-y-2">
+          <Link
+            href="/zadania"
+            className="text-xs font-medium text-ink-muted hover:text-ink"
+          >
+            ← Wróć do bazy zadań
+          </Link>
+          <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+            Postęp
+          </h1>
+          <p className="text-sm text-ink-muted">
+            Opanowanie tematów · zgodnie z wymaganiami CKE
+          </p>
         </header>
 
         <Suspense>

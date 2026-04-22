@@ -1,0 +1,62 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/**
+ * Dashboard hero — greeting + "X dni do matury" headline.
+ *
+ * Per MISMATCH-005 in the plan, the handoff's `linear-gradient(180deg,
+ * var(--accent-soft), var(--bg) 70%)` is replaced with a flat `bg-accent-soft`
+ * background on the hero block (no gradient).
+ *
+ * Days count is computed client-side against the official PP matura date
+ * (2026-05-05 09:00) — same constant used by `src/components/shell/sidebar-countdown.tsx`
+ * and the landing countdown. Ticks once an hour (day number changes at most
+ * once per day). The `useSyncExternalStore` pattern matches sidebar-countdown
+ * so SSR renders a stable "—" placeholder without hydration mismatches.
+ */
+
+const MATURA_PP_TARGET = new Date("2026-05-05T09:00:00+02:00");
+
+function subscribe(listener: () => void) {
+  const interval = setInterval(listener, 60 * 60 * 1000);
+  return () => clearInterval(interval);
+}
+
+function getCurrentTick(): number {
+  return Math.floor(Date.now() / (1000 * 60 * 60));
+}
+
+function getServerTick(): number {
+  return 0;
+}
+
+function daysUntil(target: Date, now: number): number | null {
+  const diff = target.getTime() - now;
+  if (diff <= 0) return 0;
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
+
+export function DashboardHero() {
+  const tick = useSyncExternalStore(subscribe, getCurrentTick, getServerTick);
+  const days =
+    tick === 0 ? null : daysUntil(MATURA_PP_TARGET, tick * 1000 * 60 * 60);
+
+  return (
+    <div className="rounded-md bg-accent-soft px-5 py-5 sm:px-6 sm:py-6">
+      <div className="text-[13px] text-ink-muted">Cześć, Maturzysto</div>
+      <h1 className="mt-1 font-serif text-[28px] leading-tight text-ink sm:text-[32px]">
+        {days === null ? (
+          <>Zostało kilka dni do matury.</>
+        ) : (
+          <>
+            Zostało <em className="italic">{days} dni</em> do matury.
+          </>
+        )}
+      </h1>
+      <div className="mt-2 text-[13px] text-ink-muted">
+        Matura podstawowa · 5 maja 2026
+      </div>
+    </div>
+  );
+}

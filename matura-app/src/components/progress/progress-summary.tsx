@@ -1,38 +1,83 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { loadAttempts, subscribeToAttempts, getServerSnapshot, type StoredAttempt } from "@/lib/attempts";
+import {
+  loadAttempts,
+  subscribeToAttempts,
+  getServerSnapshot,
+  type StoredAttempt,
+} from "@/lib/attempts";
 import { extractScore } from "@/lib/score";
-import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
-import type { MegaTag, SubTag, TaskListItem } from "@/lib/types";
+import ProgressBar from "@/components/ui/progress-bar";
+import { FireIcon } from "@/components/ui/icons";
+import type { TaskListItem } from "@/lib/types";
+
+/**
+ * Readiness hero — Chunk 3-E.
+ *
+ * Flat `bg-accent-soft` per MISMATCH-005 (Pass D no-gradient rule). Displays:
+ * - Large serif % "gotowość"
+ * - ProgressBar with goalMarker at 80%
+ * - "Cel: 80% · do celu brakuje X pp" caption
+ * - Streak row (MISMATCH-010, additive, pure function over attempts)
+ *
+ * "Gotowość" is derived from overall % across latest attempt per task —
+ * reuses the same `extractScore` field-name invariants that drive the old
+ * summary and the Elo system. This is presentation of existing numbers,
+ * not a new formula.
+ */
+
+const READINESS_GOAL = 80;
 
 export interface ProgressSummaryProps {
   tasks: TaskListItem[];
 }
 
-interface TagStats {
-  megaTag: MegaTag;
-  subTag: SubTag;
-  total: number;
-  attempted: number;
-  awarded: number;
-  max: number;
-  percent: number | null;
+// Pure helper: count consecutive days up to today with >=1 attempt.
+// Local to this file per Chunk 3-E spec (no src/lib/stats.ts yet).
+function computeStreak(attempts: StoredAttempt[]): number {
+  if (attempts.length === 0) return 0;
+
+  const days = new Set<string>();
+  for (const attempt of attempts) {
+    const date = new Date(attempt.createdAt);
+    if (Number.isNaN(date.getTime())) continue;
+    // Local date yyyy-mm-dd — don't cross midnight UTC.
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    days.add(key);
+  }
+
+  const today = new Date();
+  let streak = 0;
+  const cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  // Allow today to be absent; start counting from yesterday if today has nothing.
+  // (Otherwise solving at 23:59 vs 00:01 feels unfair.)
+  const todayKey = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+  if (!days.has(todayKey)) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  for (let i = 0; i < 365; i++) {
+    const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+    if (!days.has(key)) break;
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
 }
 
-
-export function ProgressSummary({ tasks }: ProgressSummaryProps) {
+// `tasks` kept in the prop interface for caller compatibility with the
+// previous API; the readiness metric is derived purely from attempts.
+export function ProgressSummary(_props: ProgressSummaryProps) {
+  void _props;
   const attempts = useSyncExternalStore(
     subscribeToAttempts,
     loadAttempts,
     getServerSnapshot,
   );
 
-  if (attempts.length === 0) {
-    return null;
-  }
-
-  // Latest attempt per task
+  // Latest attempt per task → overall %.
   const latestByTask = new Map<string, StoredAttempt>();
   for (const attempt of attempts) {
     const existing = latestByTask.get(attempt.taskId);
@@ -41,222 +86,76 @@ export function ProgressSummary({ tasks }: ProgressSummaryProps) {
     }
   }
 
-  // Score per task
-  const scoreByTask = new Map<string, { awarded: number; max: number }>();
-  for (const [taskId, attempt] of latestByTask) {
+  let awarded = 0;
+  let max = 0;
+  for (const attempt of latestByTask.values()) {
     const score = extractScore(attempt);
-    if (score) scoreByTask.set(taskId, score);
-  }
-
-  // Global stats
-  const totalAttempted = latestByTask.size;
-  let globalAwarded = 0;
-  let globalMax = 0;
-  for (const { awarded, max } of scoreByTask.values()) {
-    globalAwarded += awarded;
-    globalMax += max;
-  }
-  const overallPercent = globalMax > 0 ? Math.round((globalAwarded / globalMax) * 100) : null;
-
-  // Group tasks by sub_tag, compute per-tag stats
-  const tagMap = new Map<SubTag, { megaTag: MegaTag; taskIds: Set<string> }>();
-  for (const task of tasks) {
-    let entry = tagMap.get(task.sub_tag);
-    if (!entry) {
-      entry = { megaTag: task.mega_tag, taskIds: new Set() };
-      tagMap.set(task.sub_tag, entry);
-    }
-    entry.taskIds.add(task.id);
-  }
-
-  const attemptedTags: TagStats[] = [];
-  for (const [subTag, { megaTag, taskIds }] of tagMap) {
-    let attempted = 0;
-    let awarded = 0;
-    let max = 0;
-    for (const taskId of taskIds) {
-      if (latestByTask.has(taskId)) {
-        attempted++;
-        const score = scoreByTask.get(taskId);
-        if (score) {
-          awarded += score.awarded;
-          max += score.max;
-        }
-      }
-    }
-    if (attempted > 0) {
-      attemptedTags.push({
-        megaTag,
-        subTag,
-        total: taskIds.size,
-        attempted,
-        awarded,
-        max,
-        percent: max > 0 ? Math.round((awarded / max) * 100) : null,
-      });
+    if (score) {
+      awarded += score.awarded;
+      max += score.max;
     }
   }
 
-  // Sort: worst percent first
-  attemptedTags.sort((a, b) => {
-    const aP = a.percent ?? 100;
-    const bP = b.percent ?? 100;
-    if (aP !== bP) return aP - bP;
-    return b.attempted - a.attempted;
-  });
-
-  const worstTags = attemptedTags.slice(0, 5);
+  const readiness = max > 0 ? Math.round((awarded / max) * 100) : 0;
+  const streak = computeStreak(attempts);
+  const hasAttempts = attempts.length > 0;
+  const gap = Math.max(0, READINESS_GOAL - readiness);
 
   return (
-    <details className="group rounded-[1.75rem] border border-zinc-200/80 bg-white shadow-[0_24px_60px_-48px_rgba(15,23,42,0.35)]">
-      <summary className="cursor-pointer list-none px-5 py-5 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
-              Twój postęp
-            </div>
-            <h2 className="mt-1 text-xl font-semibold text-zinc-950">
-              Podsumowanie nauki
-            </h2>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="rounded-full bg-zinc-100 px-3 py-1 text-sm font-semibold text-zinc-700">
-              {totalAttempted}/{tasks.length} zadań
-            </span>
-            {overallPercent !== null ? (
-              <span
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${
-                  overallPercent >= 80
-                    ? "bg-emerald-100 text-emerald-900"
-                    : overallPercent >= 50
-                      ? "bg-amber-100 text-amber-950"
-                      : "bg-rose-100 text-rose-900"
-                }`}
-              >
-                {overallPercent}%
-              </span>
-            ) : null}
-            <span className="text-sm text-zinc-400 transition group-open:rotate-90">
-              ▶
-            </span>
-          </div>
-        </div>
-      </summary>
-
-      <div className="border-t border-zinc-200 px-5 py-5 sm:px-8">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-[1.25rem] bg-zinc-50 px-4 py-4">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
-              Rozwiązane
-            </div>
-            <div className="mt-2 text-2xl font-semibold text-zinc-950">
-              {totalAttempted}
-              <span className="text-base font-normal text-zinc-400">
-                /{tasks.length}
-              </span>
-            </div>
-          </div>
-          <div className="rounded-[1.25rem] bg-zinc-50 px-4 py-4">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
-              Punkty łącznie
-            </div>
-            <div className="mt-2 text-2xl font-semibold text-zinc-950">
-              {globalAwarded}
-              <span className="text-base font-normal text-zinc-400">
-                /{globalMax}
-              </span>
-            </div>
-          </div>
-          {overallPercent !== null ? (
-            <div className="rounded-[1.25rem] bg-zinc-50 px-4 py-4">
-              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
-                Średni wynik
-              </div>
-              <div className="mt-2 text-2xl font-semibold text-zinc-950">
-                {overallPercent}%
-              </div>
-            </div>
-          ) : null}
-        </div>
-
-        {worstTags.length > 0 ? (
-          <div className="mt-5">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
-              {attemptedTags.length > 5
-                ? "Najsłabsze tematy (skup się na nich)"
-                : "Tematy z wynikami"}
-            </div>
-            <div className="mt-3 space-y-2">
-              {worstTags.map((tag) => (
-                <TagRow key={tag.subTag} tag={tag} />
-              ))}
-            </div>
-
-            {attemptedTags.length > 5 ? (
-              <details className="mt-3">
-                <summary className="cursor-pointer text-sm font-medium text-zinc-500 hover:text-zinc-700">
-                  Pokaż wszystkie {attemptedTags.length} tematów
-                </summary>
-                <div className="mt-2 space-y-2">
-                  {attemptedTags.slice(5).map((tag) => (
-                    <TagRow key={tag.subTag} tag={tag} />
-                  ))}
-                </div>
-              </details>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-    </details>
-  );
-}
-
-function TagRow({ tag }: { tag: TagStats }) {
-  return (
-    <div className="flex items-center gap-3 rounded-[1.25rem] border border-zinc-100 bg-white px-4 py-3">
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium text-zinc-950">
-            {formatSubTag(tag.subTag)}
-          </span>
-          <span className="shrink-0 text-xs text-zinc-400">
-            {formatMegaTag(tag.megaTag)}
-          </span>
-        </div>
-        <div className="mt-1 text-xs text-zinc-500">
-          {tag.attempted}/{tag.total} zadań • {tag.awarded}/{tag.max} pkt
-        </div>
+    <section
+      aria-label="Gotowość do matury"
+      className="rounded-md bg-accent-soft p-5 sm:p-7"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
+          Szacowana gotowość
+        </span>
+        <span className="text-[11px] text-ink-muted tabular-nums">
+          Cel:{" "}
+          <span className="font-medium text-ink">{READINESS_GOAL}%</span>
+        </span>
       </div>
 
-      {tag.percent !== null ? (
-        <div className="flex items-center gap-2">
-          <div className="h-2 w-16 overflow-hidden rounded-full bg-zinc-100">
-            <div
-              className={`h-full rounded-full ${
-                tag.percent >= 80
-                  ? "bg-emerald-500"
-                  : tag.percent >= 50
-                    ? "bg-amber-400"
-                    : "bg-rose-400"
-              }`}
-              style={{ width: `${Math.min(100, tag.percent)}%` }}
-            />
-          </div>
-          <span
-            className={`min-w-[3ch] text-right text-sm font-semibold ${
-              tag.percent >= 80
-                ? "text-emerald-700"
-                : tag.percent >= 50
-                  ? "text-amber-700"
-                  : "text-rose-700"
-            }`}
-          >
-            {tag.percent}%
+      <div className="mt-2 flex items-baseline gap-1.5">
+        <span className="font-serif tabular-nums text-5xl leading-none text-ink sm:text-6xl">
+          {readiness}
+        </span>
+        <span className="font-serif text-2xl text-ink-muted sm:text-3xl">
+          %
+        </span>
+        {streak > 0 && (
+          <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-accent-ink tabular-nums">
+            <FireIcon width={14} height={14} />
+            {streak} {streak === 1 ? "dzień" : "dni"} z rzędu
           </span>
-        </div>
-      ) : (
-        <span className="text-xs text-zinc-400">brak wyniku</span>
-      )}
-    </div>
+        )}
+      </div>
+
+      <div className="mt-4">
+        <ProgressBar
+          value={readiness}
+          variant="accent"
+          height="md"
+          goalMarker={READINESS_GOAL}
+          aria-label={`Gotowość: ${readiness} procent, cel ${READINESS_GOAL} procent`}
+        />
+      </div>
+
+      <p className="mt-3 text-xs leading-snug text-ink-muted">
+        {hasAttempts ? (
+          gap > 0 ? (
+            <>
+              Do celu brakuje{" "}
+              <b className="tabular-nums text-ink">{gap} pkt procentowych</b>.
+              Skup się na najsłabszych tematach poniżej.
+            </>
+          ) : (
+            <>Osiągnięto cel — trzymaj tempo i rozwiązuj codziennie.</>
+          )
+        ) : (
+          <>Rozwiąż pierwsze zadanie, żeby zobaczyć swoją gotowość.</>
+        )}
+      </p>
+    </section>
   );
 }
