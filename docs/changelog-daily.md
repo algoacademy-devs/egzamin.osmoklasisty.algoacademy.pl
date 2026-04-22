@@ -14,6 +14,27 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-23 — UX audit 26 bólów + design-reference agenty z Norman/Yablonski + prototype sprint (17/26 bólów: home slop wycięty, solve intro uproszczony, rubryka accordion, thumbs feedback, progress bar półuczciwy z reveal, browser column renames)
+
+Founder przeszedł apkę jako "biedny zmęczony uczeń" (home → baza → solve →
+grade-result), każdy ból zmapowany na prawo (Jakob/Hick/Miller/Peak-End/Norman
+gulfs) i zapisany w `matura-app/docs/ux-audit-2026-04-22.md`; 26 zdiagnozowanych
+→ 17 naprawionych na `feat/ui-redesign-handoff` commit-po-commicie:
+home top-of-fold to adaptive next-task (wycięte SERIA/WBITE/PUNKTY, countdown,
+USP copy, duplikowane Home/Baza tabs), `/solve/[id]` straciło redundantny H1
+"Rozwiąż na kartce" + 3-row tips card (compacted do one-liner przed upload) +
+dwa upload buttons zlane w jeden, grade-result pokazuje accordion na
+każdym criterium zamiast wall-of-CKE i chowa diagnostyczne pola
+(extractedSolution / confidence / matchedRubric) za `NEXT_PUBLIC_SHOW_DIAG_FIELDS`,
+grading loader zastąpiony single honest progress bar z red→amber→green
+countdown + score reveal 0→punkty w 800ms + thumbs up/down feedback
+z localStorage (pre-launch blocker dla prompt-quality monitoringu), baza
+zadań dostała rename "Zdało"/"Twój wynik" i counter pod filter bar zamiast w
+hero; zostało #7 tabela visual-craft, #9/10/11 parallel filter chips, #14
+difficulty gradient, #4 PP/PR storage, #18 content embed. Nowe pliki
+refernecyjne: `rules-design-of-everyday-things.md` (Norman), `rules-laws-of-ux.md`
+(Yablonski), `audit-pocket-diagnosis.md` (symptom→law→fix table).
+
 ## 2026-04-22 — brand playbook (8 książek → 60-item audit rubric) + UI rules (3 książki → 40-item rubric) + pre-launch audit gate
 
 Nowy `docs/brand-playbook/` (Dunford, Miller, Cialdini, Schwartz, Shapiro,
