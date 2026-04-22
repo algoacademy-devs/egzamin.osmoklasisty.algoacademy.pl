@@ -602,9 +602,18 @@ export function TaskBrowser({
       <FilterBar
         query={taskQuery}
         level={level}
+        megaTag={megaTag}
+        year={year}
+        megaTags={megaTags}
+        years={years}
         activeFilterCount={activeFilterCount}
         onQueryChange={(value) => updateSearchParam("q", value)}
         onLevelChange={(value) => updateSearchParam("level", value)}
+        onMegaChange={(value) => {
+          // Clearing mega also clears the sub-tag selection (which is scoped to mega).
+          navigateSearchParams({ mega_tag: value, sub_tag: "all", page: "1" });
+        }}
+        onYearChange={(value) => updateSearchParam("year", value)}
         onOpenSheet={() => setSheetOpen(true)}
         desktopPopoverContent={
           <FilterPanel

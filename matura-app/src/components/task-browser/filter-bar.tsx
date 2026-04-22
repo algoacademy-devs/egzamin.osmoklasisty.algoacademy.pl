@@ -16,16 +16,25 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SearchIcon, FilterIcon, CloseIcon } from "@/components/ui/icons";
+import { formatMegaTag } from "@/lib/task-presentation";
+import type { TaskListItem } from "@/lib/types";
 
 type LevelFilter = "all" | "PP" | "PR";
+type MegaFilter = TaskListItem["mega_tag"] | "all";
 
 export interface FilterBarProps {
   query: string;
   level: LevelFilter;
+  megaTag: MegaFilter;
+  year: string;
+  megaTags: TaskListItem["mega_tag"][];
+  years: number[];
   activeFilterCount: number;
   onQueryChange: (value: string) => void;
   onLevelChange: (level: LevelFilter) => void;
-  /** Called on mobile (<lg) when the user taps "Filtry". Parent renders the bottom sheet. */
+  onMegaChange: (mega: MegaFilter) => void;
+  onYearChange: (year: string) => void;
+  /** Called on mobile (<lg) when the user taps "Więcej filtrów". Parent renders the bottom sheet. */
   onOpenSheet: () => void;
   /** Content of the desktop popover (≥lg) — typically the same `FilterPanel`. */
   desktopPopoverContent: ReactNode;
@@ -34,9 +43,15 @@ export interface FilterBarProps {
 export function FilterBar({
   query,
   level,
+  megaTag,
+  year,
+  megaTags,
+  years,
   activeFilterCount,
   onQueryChange,
   onLevelChange,
+  onMegaChange,
+  onYearChange,
   onOpenSheet,
   desktopPopoverContent,
 }: FilterBarProps) {
@@ -151,7 +166,7 @@ export function FilterBar({
               className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
             >
               <FilterIcon width={16} height={16} aria-hidden="true" />
-              <span>Filtry</span>
+              <span>Więcej</span>
               {activeFilterCount > 0 ? (
                 <span
                   aria-label={`${activeFilterCount} aktywnych filtrów`}
@@ -173,7 +188,7 @@ export function FilterBar({
               className="hidden min-h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:inline-flex"
             >
               <FilterIcon width={16} height={16} aria-hidden="true" />
-              <span>Filtry</span>
+              <span>Więcej filtrów</span>
               {activeFilterCount > 0 ? (
                 <span
                   aria-label={`${activeFilterCount} aktywnych filtrów`}
@@ -197,6 +212,67 @@ export function FilterBar({
               </div>
             ) : null}
           </div>
+        </div>
+      </div>
+
+      {/* Quick-access row: Dział chips + Rok dropdown. Always visible — most
+         common filters (student thinks "chcę zadania z algebry" or "z roku
+         2025") shouldn't require opening a panel. */}
+      <div className="flex flex-wrap items-center gap-2 lg:mt-3">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+          Dział:
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => onMegaChange("all")}
+            className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
+              megaTag === "all"
+                ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+            }`}
+          >
+            Wszystkie
+          </button>
+          {megaTags.map((mega) => {
+            const active = megaTag === mega;
+            return (
+              <button
+                key={mega}
+                type="button"
+                onClick={() => onMegaChange(mega)}
+                className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
+                  active
+                    ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+                }`}
+              >
+                {formatMegaTag(mega)}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          <label
+            htmlFor="filter-bar-year"
+            className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle"
+          >
+            Rok:
+          </label>
+          <select
+            id="filter-bar-year"
+            value={year}
+            onChange={(event) => onYearChange(event.target.value)}
+            className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <option value="all">Wszystkie</option>
+            {years.map((y) => (
+              <option key={y} value={String(y)}>
+                {y}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
     </div>
