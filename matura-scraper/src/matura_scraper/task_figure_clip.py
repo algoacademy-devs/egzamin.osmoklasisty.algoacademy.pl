@@ -36,9 +36,7 @@ def _is_noise_bar(rect: fitz.Rect, page_width: float) -> bool:
     w, h = rect.width, rect.height
     if h <= _THIN_RULE_MAX_HEIGHT and w >= page_width * _THIN_RULE_MIN_WIDTH_FRAC:
         return True
-    if w >= page_width * _WIDE_BAR_WIDTH_FRAC and h <= _WIDE_BAR_MAX_HEIGHT:
-        return True
-    return False
+    return bool(w >= page_width * _WIDE_BAR_WIDTH_FRAC and h <= _WIDE_BAR_MAX_HEIGHT)
 
 
 def _rects_intersect_or_close(a: fitz.Rect, b: fitz.Rect, gap: float) -> bool:
@@ -112,12 +110,15 @@ def compute_vector_figure_rect(fitz_page: fitz.Page, stem_clip: ClipRect) -> fit
     for cl in clusters:
         if cl.get_area() >= _MIN_CLUSTER_AREA:
             pad = _FIGURE_CLUSTER_PAD_PT
-            tight = fitz.Rect(
-                max(0, cl.x0 - pad),
-                max(0, cl.y0 - pad),
-                min(page_rect.x1, cl.x1 + pad),
-                min(page_rect.y1, cl.y1 + pad),
-            ) & page_rect
+            tight = (
+                fitz.Rect(
+                    max(0, cl.x0 - pad),
+                    max(0, cl.y0 - pad),
+                    min(page_rect.x1, cl.x1 + pad),
+                    min(page_rect.y1, cl.y1 + pad),
+                )
+                & page_rect
+            )
             if tight.is_empty:
                 return None
             return figure_export_clip(tight, page_rect)

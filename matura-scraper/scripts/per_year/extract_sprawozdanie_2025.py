@@ -152,9 +152,7 @@ def _is_main_image(img: dict[str, Any]) -> bool:
     return not (w <= _FOOTER_IMG_MAX_W and h <= _FOOTER_IMG_MAX_H)
 
 
-def _heading_search_with_x0_filter(
-    page: Any, label: str
-) -> list[dict[str, float]]:
+def _heading_search_with_x0_filter(page: Any, label: str) -> list[dict[str, float]]:
     """Return heading hits where x0 is at the left margin (standalone heading)."""
     out: list[dict[str, float]] = []
     for hit in page.search(label) or []:
@@ -194,9 +192,7 @@ def _collect_heading_anchors(pl_pages: list[Any]) -> list[PrzykladAnchor]:
             bottom = float(h["bottom"])
 
             # Enumerate the Przykład numbers inside the combined phrase.
-            combined_nums = [
-                int(n) for n in re.findall(r"(\d+)R", raw)
-            ]
+            combined_nums = [int(n) for n in re.findall(r"(\d+)R", raw)]
             if not combined_nums:
                 continue
 
@@ -213,9 +209,7 @@ def _collect_heading_anchors(pl_pages: list[Any]) -> list[PrzykladAnchor]:
                         page_idx=page_idx,
                         heading_top=top,
                         heading_bottom=bottom,
-                        combined_with=[
-                            other for other in combined_nums if other != n
-                        ]
+                        combined_with=[other for other in combined_nums if other != n]
                         if n == primary
                         else [],
                     )
@@ -238,9 +232,7 @@ def _collect_heading_anchors(pl_pages: list[Any]) -> list[PrzykladAnchor]:
                 # Also filter: single-number heading must not be inside a combined heading
                 # at (roughly) the same top on this page.
                 collision = any(
-                    a.page_idx == page_idx
-                    and abs(a.heading_top - top) < 2.0
-                    and a.przyklad_n != n
+                    a.page_idx == page_idx and abs(a.heading_top - top) < 2.0 and a.przyklad_n != n
                     for a in anchors
                 )
                 if collision and suffix == "R":
@@ -256,11 +248,7 @@ def _collect_heading_anchors(pl_pages: list[Any]) -> list[PrzykladAnchor]:
                 # like "Przykład 3R. przedstawia poprawne rozwiązanie..." also start at x0=71
                 # but have follow-on words on the same row.
                 words = page.extract_words() or []
-                line_words = [
-                    ww
-                    for ww in words
-                    if abs(float(ww["top"]) - top) < 2.0
-                ]
+                line_words = [ww for ww in words if abs(float(ww["top"]) - top) < 2.0]
                 line_words.sort(key=lambda ww: float(ww["x0"]))
                 # Build the line text from words, separated by a single space.
                 line_text = " ".join(w["text"] for w in line_words).strip()
@@ -515,9 +503,7 @@ def _last_task_before(
     best: tuple[int, float] | None = None
     best_task: str | None = None
     for page_idx, top, task in timeline:
-        if page_idx < anchor.page_idx or (
-            page_idx == anchor.page_idx and top < anchor.heading_top
-        ):
+        if page_idx < anchor.page_idx or (page_idx == anchor.page_idx and top < anchor.heading_top):
             cand = (page_idx, top)
             if best is None or cand > best:
                 best = cand
@@ -557,7 +543,9 @@ def _load_task_numbers() -> tuple[set[str], set[str]]:
     return pp_nums, pr_nums
 
 
-def _resolve_task_id(level: str, task_number: str | None, pp_nums: set[str], pr_nums: set[str]) -> str | None:
+def _resolve_task_id(
+    level: str, task_number: str | None, pp_nums: set[str], pr_nums: set[str]
+) -> str | None:
     """Map (level, 'N' or 'N.M') to matura_id — only if the base number is a real task.
 
     In 2025 some tasks are split ('12.1', '12.2', '12.3').  The sprawozdanie commentary
@@ -645,7 +633,9 @@ def _png_paths_for(
     stem = f"{YEAR}__{level}__{task_safe}__{anchor.przyklad_n}"
     if len(images_claimed) <= 1:
         return [base_dir / "solution" / f"{stem}_01.png"]
-    return [base_dir / "solution" / f"{stem}_{i:02d}.png" for i in range(1, len(images_claimed) + 1)]
+    return [
+        base_dir / "solution" / f"{stem}_{i:02d}.png" for i in range(1, len(images_claimed) + 1)
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -670,9 +660,7 @@ def main() -> int:
             pl_pages = list(pdf_pb.pages)
 
             anchors = _collect_heading_anchors(pl_pages)
-            print(f"Collected {len(anchors)} Przykład anchors")
             task_timeline = _build_task_timeline(pl_pages)
-            print(f"Collected {len(task_timeline)} task references")
 
             pp_examples: list[ExtractedExample] = []
             pr_examples: list[ExtractedExample] = []
@@ -683,21 +671,15 @@ def main() -> int:
                 # (conservatively using absolute next anchor).
                 next_anchor = anchors[i + 1] if i + 1 < len(anchors) else None
 
-                images_claimed = _find_solution_images_for_anchor(
-                    pl_pages, anchor, next_anchor
-                )
-                commentary = _extract_commentary_text(
-                    pl_pages, anchor, next_anchor, images_claimed
-                )
+                images_claimed = _find_solution_images_for_anchor(pl_pages, anchor, next_anchor)
+                commentary = _extract_commentary_text(pl_pages, anchor, next_anchor, images_claimed)
                 commentary = commentary.strip()
 
                 task_number = _last_task_before(anchor, task_timeline)
                 task_id = _resolve_task_id(anchor.level, task_number, pp_nums, pr_nums)
 
                 level_label = anchor.level.upper()
-                base_dir = (
-                    pp_assets_root if anchor.level == "pp" else pr_assets_root
-                )
+                base_dir = pp_assets_root if anchor.level == "pp" else pr_assets_root
                 task_safe = (task_number or "unknown").replace(".", "_")
                 example_id = f"{YEAR}__{anchor.level}__{task_safe}__{anchor.przyklad_n}"
 
@@ -706,15 +688,11 @@ def main() -> int:
 
                 notes_parts: list[str] = []
                 if anchor.combined_with:
-                    notes_parts.append(
-                        f"combined heading with Przykład(y): {anchor.combined_with}"
-                    )
+                    notes_parts.append(f"combined heading with Przykład(y): {anchor.combined_with}")
                 # Render PNGs
                 png_relative_paths: list[str] = []
                 if images_claimed:
-                    sizes = _render_composite(
-                        doc, images_claimed, png_files[0]
-                    )
+                    sizes = _render_composite(doc, images_claimed, png_files[0])
                     _ = sizes  # sizes recorded implicitly; could be added to JSON later
                     # Record relative paths
                     if len(images_claimed) == 1:
@@ -723,9 +701,7 @@ def main() -> int:
                         # Generated paths will match the pattern in _render_composite
                         stem = png_files[0].stem[:-3]  # strip "_01"
                         for idx in range(1, len(images_claimed) + 1):
-                            png_relative_paths.append(
-                                f"solution/{stem}_{idx:02d}.png"
-                            )
+                            png_relative_paths.append(f"solution/{stem}_{idx:02d}.png")
                 else:
                     notes_parts.append("no image found below heading — commentary-only")
 
@@ -760,19 +736,15 @@ def main() -> int:
                     pr_examples.append(ex)
 
             # Write manifests
-            for level_lc, level_label, examples, base in (
+            for _level_lc, level_label, examples, base in (
                 ("pp", "PP", pp_examples, pp_assets_root),
                 ("pr", "PR", pr_examples, pr_assets_root),
             ):
                 stats = {
                     "przyklad_total": len(examples),
                     "png_extracted": sum(1 for e in examples if e.png_paths),
-                    "commentary_extracted": sum(
-                        1 for e in examples if e.commentary.strip()
-                    ),
-                    "points_extracted": sum(
-                        1 for e in examples if e.cke_points is not None
-                    ),
+                    "commentary_extracted": sum(1 for e in examples if e.commentary.strip()),
+                    "points_extracted": sum(1 for e in examples if e.cke_points is not None),
                 }
                 manifest = {
                     "year": YEAR,
@@ -802,9 +774,6 @@ def main() -> int:
                 out_path.write_text(
                     json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8",
-                )
-                print(
-                    f"[{level_label}] {stats} → {out_path.relative_to(SCRAPER_ROOT)}"
                 )
 
     finally:

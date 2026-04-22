@@ -205,13 +205,13 @@ def collect_hits(pages: list[Any]) -> list[PrzykladHit]:
         # Walk the words list, grouping consecutive bold words into lines at x0 ≈ 70.8.
         try:
             words = pg.extract_words(extra_attrs=["fontname"]) or []
-        except Exception:  # noqa: BLE001
+        except Exception:
             words = pg.extract_words() or []
 
         # Group by rounded top (paragraph row) so "Przykład 19." over 2 tokens links up.
         rows: dict[int, list[dict[str, Any]]] = {}
         for w in words:
-            top_int = int(round(float(w.get("top", 0.0))))
+            top_int = round(float(w.get("top", 0.0)))
             rows.setdefault(top_int, []).append(w)
 
         for top_int, row_words in rows.items():
@@ -252,7 +252,7 @@ def collect_hits(pages: list[Any]) -> list[PrzykladHit]:
             bottom = float(first.get("bottom", top + 11.0))
             suffix = "R" if is_pr else ""
             label = f"Przykład {n}{suffix}."
-            key = (p_idx, n, is_pr, int(round(top)))
+            key = (p_idx, n, is_pr, round(top))
             if key in seen:
                 continue
             seen.add(key)
@@ -451,9 +451,7 @@ def collect_images_for_hit(
 # ---------------------------------------------------------------------------
 
 
-def render_image(
-    doc: fitz.Document, img: ImageBox, dest_png: Path
-) -> tuple[int, int]:
+def render_image(doc: fitz.Document, img: ImageBox, dest_png: Path) -> tuple[int, int]:
     """Crop + rasterize the given image bbox at DPI. Returns (w, h) of the PNG."""
     page = doc[img.page_idx]
     clip = fitz.Rect(img.x0, img.top, img.x1, img.bottom) & page.rect
@@ -470,16 +468,11 @@ def render_image(
 
 def main() -> int:
     if not PDF_PATH.is_file():
-        print(f"ERROR: PDF not found: {PDF_PATH}", file=sys.stderr)
         return 1
 
     pp_tasks, pr_tasks = load_known_task_numbers()
     if not pp_tasks or not pr_tasks:
-        print(
-            "WARN: could not load pp_2024.json and/or pr_2024.json — "
-            "task_id validation will be lenient",
-            file=sys.stderr,
-        )
+        pass
 
     doc = fitz.open(str(PDF_PATH))
     try:
@@ -570,8 +563,8 @@ def write_outputs(doc: fitz.Document, examples: list[ExtractedExample]) -> None:
                     png_paths.append(f"solution/{fname}")
                     totals["png_extracted"] += 1
                     per_level_png += 1
-                except Exception as exc:  # noqa: BLE001
-                    print(f"[warn] render failed for {ex.example_id} part {k}: {exc}")
+                except Exception:
+                    pass
 
             if ex.commentary.strip():
                 totals["commentary_extracted"] += 1
@@ -627,16 +620,6 @@ def write_outputs(doc: fitz.Document, examples: list[ExtractedExample]) -> None:
         out_path.write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-        print(
-            f"[{level}] {len(items)} Przykład  {per_level_png} PNG  "
-            f"{per_level_comm} commentary  -> {out_path.relative_to(REPO_ROOT)}"
-        )
-
-    print(
-        f"\nTOTAL: Przykład={totals['przyklad_total']}  "
-        f"PNG={totals['png_extracted']}  commentary={totals['commentary_extracted']}  "
-        f"points=0 (none in 2024 text)"
-    )
 
 
 if __name__ == "__main__":

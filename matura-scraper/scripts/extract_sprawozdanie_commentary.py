@@ -49,10 +49,19 @@ POINT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         ),
         "za_takie_rozwiazanie",
     ),
-    (re.compile(r"przykład\s+rozwi[ąa]zania\s+(?:na|za)\s+(\d+)\s*(?:punkt|pkt)", re.IGNORECASE), "przyklad_rozw"),
-    (re.compile(r"rozwi[ąa]zania?\s+(?:na|za)\s+(\d+)\s*(?:punkt|pkt)", re.IGNORECASE), "rozwiazanie_na"),
+    (
+        re.compile(r"przykład\s+rozwi[ąa]zania\s+(?:na|za)\s+(\d+)\s*(?:punkt|pkt)", re.IGNORECASE),
+        "przyklad_rozw",
+    ),
+    (
+        re.compile(r"rozwi[ąa]zania?\s+(?:na|za)\s+(\d+)\s*(?:punkt|pkt)", re.IGNORECASE),
+        "rozwiazanie_na",
+    ),
     (re.compile(r"\((\d+)\s*pkt\)", re.IGNORECASE), "inline_pkt"),
-    (re.compile(r"(\d+)\s*punkt(?:ów|y|u)?\s+(?:za\s+)?rozwi[ąa]zan", re.IGNORECASE), "N_punktow_za_rozw"),
+    (
+        re.compile(r"(\d+)\s*punkt(?:ów|y|u)?\s+(?:za\s+)?rozwi[ąa]zan", re.IGNORECASE),
+        "N_punktow_za_rozw",
+    ),
 ]
 
 # Skip Przykład entries whose commentary is obviously just a title/ToC reference
@@ -80,7 +89,9 @@ def level_at(pos: int, splits: list[tuple[int, str]]) -> str:
     return current
 
 
-def task_before(pos: int, full_text: str, valid_tasks_pp: set[str], valid_tasks_pr: set[str]) -> str | None:
+def task_before(
+    pos: int, full_text: str, valid_tasks_pp: set[str], valid_tasks_pr: set[str]
+) -> str | None:
     """Nearest preceding Zadanie X. — returns number only if it exists in one of the task sets."""
     last = None
     for m in TASK_RE.finditer(full_text[:pos]):
@@ -115,7 +126,6 @@ def extract_points(commentary: str) -> tuple[int | None, str | None]:
 def extract_year(year: int) -> dict[str, int]:
     pdf_path = PDFS / f"sprawozdanie_{year}.pdf"
     if not pdf_path.exists():
-        print(f"[{year}] PDF not found at {pdf_path}, skipping")
         return {}
 
     valid_tasks_pp = load_task_numbers(year, "PP")
@@ -127,7 +137,10 @@ def extract_year(year: int) -> dict[str, int]:
 
     full_text = "\n".join(pages_text)
     przyk_matches = list(PRZ_RE.finditer(full_text))
-    split_matches = [(m.start(), "PP" if "podstawowym" in m.group(1).lower() else "PR") for m in LEVEL_SPLIT_RE.finditer(full_text)]
+    split_matches = [
+        (m.start(), "PP" if "podstawowym" in m.group(1).lower() else "PR")
+        for m in LEVEL_SPLIT_RE.finditer(full_text)
+    ]
 
     examples_by_level: dict[str, list[dict]] = {"PP": [], "PR": []}
     skipped_short = 0
@@ -139,7 +152,11 @@ def extract_year(year: int) -> dict[str, int]:
         except ValueError:
             continue
         start = m.end()
-        end = przyk_matches[i + 1].start() if i + 1 < len(przyk_matches) else min(len(full_text), start + MAX_COMMENTARY_LEN)
+        end = (
+            przyk_matches[i + 1].start()
+            if i + 1 < len(przyk_matches)
+            else min(len(full_text), start + MAX_COMMENTARY_LEN)
+        )
         commentary = full_text[start:end].strip()
 
         if len(commentary) < MIN_COMMENTARY_LEN:
@@ -194,11 +211,10 @@ def extract_year(year: int) -> dict[str, int]:
         out_path = out_dir / "examples.json"
         out_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
         stats[lvl] = manifest["stats"]
-        pts = manifest["stats"]["points_extracted"]
-        print(f"[{year}] {lvl}: {len(exs)} examples, {pts} with CKE points → {out_path}")
+        manifest["stats"]["points_extracted"]
 
     if skipped_short or skipped_no_task:
-        print(f"[{year}]   (skipped {skipped_short} too-short + {skipped_no_task} no-task entries of {len(przyk_matches)} total Przykład mentions)")
+        pass
 
     return stats
 
@@ -213,17 +229,12 @@ def main() -> None:
             summary[year] = stats
 
     # Aggregate report
-    print("\n" + "=" * 60)
-    print("AGGREGATE SUMMARY")
-    print("=" * 60)
     tot_examples = 0
     tot_points = 0
     for year, year_stats in sorted(summary.items()):
-        for lvl, s in year_stats.items():
+        for _lvl, s in year_stats.items():
             tot_examples += s["commentary_extracted"]
             tot_points += s["points_extracted"]
-            print(f"  {year} {lvl}: {s['commentary_extracted']} examples, {s['points_extracted']} with CKE points ({100*s['points_extracted']/max(1,s['commentary_extracted']):.0f}%)")
-    print(f"\nTOTAL: {tot_examples} examples across {len(summary)} years, {tot_points} with CKE-extracted points ({100*tot_points/max(1,tot_examples):.0f}%)")
 
 
 if __name__ == "__main__":

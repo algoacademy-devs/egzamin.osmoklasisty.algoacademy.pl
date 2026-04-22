@@ -18,10 +18,12 @@ Rules (heuristic, text-assisted):
   interior text.
 
 ``{year}__{pp|pr}__{task}__{attempt}_{NN}`` — *task* is inferred from the nearest preceding
-``Zadanie X.`` mention (heuristic). For one PDF covering PP and PR, the CLI splits when ``pp_{year}.json`` and ``pr_{year}.json`` are
-siblings: **section** follows printed PP/PR headings (several CKE phrasings, e.g. **„Na poziomie …”**,
-**„Analiza wyników matury z matematyki na poziomie …”**, **„Analiza jakościowa zadań – poziom …”**);
-if a ``Przykład`` has no such line above it, ``pp_*.json`` **task_count** is used as fallback.
+``Zadanie X.`` mention (heuristic). For one PDF covering PP and PR, the CLI splits when
+``pp_{year}.json`` and ``pr_{year}.json`` are siblings: **section** follows printed PP/PR
+headings (several CKE phrasings, e.g. **„Na poziomie …”**,
+**„Analiza wyników matury z matematyki na poziomie …”**,
+**„Analiza jakościowa zadań – poziom …”**); if a ``Przykład`` has no such line above it,
+``pp_*.json`` **task_count** is used as fallback.
 """
 
 from __future__ import annotations
@@ -62,10 +64,12 @@ _CONTEXT_TASK_RE = re.compile(
     r"Zadania|z zadania|zadaniu)\s+(\d+(?:\.\d+)?)\s*\.",
     re.IGNORECASE | re.MULTILINE,
 )
-# CKE sprawozdanie: PP/PR section titles differ by year; any match below anchors level for following „Przykład” blocks.
+# CKE sprawozdanie: PP/PR section titles differ by year; any match below
+# anchors level for following „Przykład” blocks.
 _RE_SECTION_PP = re.compile(r"Na\s+poziomie\s+podstawowym", re.IGNORECASE)
 _RE_SECTION_PR = re.compile(r"Na\s+poziomie\s+rozszerzonym", re.IGNORECASE)
-# ~2020: banner „ANALIZA JAKOŚCIOWA ZADAŃ” plus subtitle, e.g. „Analiza wyników matury z matematyki na poziomie podstawowym”.
+# ~2020: banner „ANALIZA JAKOŚCIOWA ZADAŃ” plus subtitle, e.g.
+# „Analiza wyników matury z matematyki na poziomie podstawowym”.
 _RE_ANALIZA_WYNIKOW_PP = re.compile(
     r"Analiza\s+wynik[óo]w\s+matury\s+z\s+matematyki\s+na\s+poziomie\s+podstawowym",
     re.IGNORECASE,
@@ -132,7 +136,8 @@ _PP_PR_JSON_NAME = re.compile(r"^(?P<lvl>pp|pr)_(?P<year>\d{4})\.json$", re.IGNO
 
 
 def try_pp_pr_sprawozdanie_split(tasks_json: Path) -> tuple[int, int | None, str] | None:
-    """If ``pp_{year}.json`` and ``pr_{year}.json`` sit beside ``tasks_json`` and share sprawozdanie, return split metadata; else ``None``."""
+    """If ``pp_{year}.json`` and ``pr_{year}.json`` sit beside ``tasks_json`` and share
+    sprawozdanie, return split metadata; else ``None``."""
     m = _PP_PR_JSON_NAME.match(tasks_json.name)
     if not m:
         return None
@@ -155,8 +160,7 @@ def load_pp_pr_sprawozdanie_split(tasks_json: Path) -> tuple[int, int | None, st
     m = _PP_PR_JSON_NAME.match(tasks_json.name)
     if not m:
         raise ValueError(
-            "PP+PR split requires --tasks-json named pp_{year}.json or pr_{year}.json "
-            f"(got {tasks_json.name!r})"
+            f"PP+PR split requires --tasks-json named pp_{{year}}.json or pr_{{year}}.json (got {tasks_json.name!r})"
         )
     year = int(m.group("year"))
     parent = tasks_json.parent
@@ -289,9 +293,7 @@ def _omit_entire_clip(text_raw: str, part_idx: int) -> bool:
     """Drop strip only for **first** part when text is title/banners alone (never on continuation)."""
     if part_idx > 1:
         return False
-    if not _lines_are_only_boilerplate(text_raw):
-        return False
-    return True
+    return _lines_are_only_boilerplate(text_raw)
 
 
 def _emit_solution_raster(*, part_idx: int, text_raw: str) -> bool:
@@ -305,9 +307,7 @@ def _emit_solution_raster(*, part_idx: int, text_raw: str) -> bool:
     """
     if part_idx > 1:
         return True
-    if _lines_are_only_boilerplate(text_raw):
-        return False
-    return True
+    return not _lines_are_only_boilerplate(text_raw)
 
 
 def _pick_solution_frame_rect(page: Any, band_y0: float, band_y1: float) -> dict[str, Any] | None:
@@ -425,7 +425,7 @@ def _hit_for_przyklad_on_page(page: Any, attempt: int) -> dict[str, float] | Non
     for label in (f"Przykład {attempt}.", f"Przykładem {attempt}."):
         hits = page.search(label)
         if hits:
-            return hits[0]
+            return hits[0]  # type: ignore[no-any-return]
     return None
 
 
@@ -472,10 +472,11 @@ def _last_pp_pr_section_kind_before_hit(hit: _PrzykladHit, markers: list[tuple[i
     best: tuple[int, float] | None = None
     best_kind: str | None = None
     for page_idx, top, kind in markers:
-        if page_idx < hit.page_idx or (page_idx == hit.page_idx and top < hit.top):
-            if best is None or (page_idx, top) > best:
-                best = (page_idx, top)
-                best_kind = kind
+        if (page_idx < hit.page_idx or (page_idx == hit.page_idx and top < hit.top)) and (
+            best is None or (page_idx, top) > best
+        ):
+            best = (page_idx, top)
+            best_kind = kind
     return best_kind
 
 
@@ -613,9 +614,7 @@ def extract_sprawozdanie_solution_images(
                 task_raw = last_task
                 task_safe = _sanitize_task_number(task_raw)
                 if split_pp_pr:
-                    is_pp = _hit_is_pp_level_split(
-                        hit, markers=section_markers, fallback_cutoff=fallback_cutoff
-                    )
+                    is_pp = _hit_is_pp_level_split(hit, markers=section_markers, fallback_cutoff=fallback_cutoff)
                     level_lc = "pp" if is_pp else "pr"
                     level_label = "PP" if is_pp else "PR"
                     active_solution_dir = solution_dir if is_pp else solution_dir_pr
@@ -631,12 +630,8 @@ def extract_sprawozdanie_solution_images(
                     page = pl_pages[p_idx]
                     page_w = float(page.width)
                     loose_x0, loose_y0, loose_x1, loose_y1 = 0.0, y0, page_w, y1
-                    frame_clip = _clip_from_frame_interior_or_none(
-                        page, loose_x0, loose_y0, loose_x1, loose_y1
-                    )
-                    fname = (
-                        f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.png"
-                    )
+                    frame_clip = _clip_from_frame_interior_or_none(page, loose_x0, loose_y0, loose_x1, loose_y1)
+                    fname = f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.png"
                     jname = f"{source.year}__{level_lc}__{task_safe}__{hit.attempt}_{part_idx:02d}.json"
                     sol_png_rel = f"{_SOLUTION_DIR}/{fname}"
                     sol_png = active_solution_dir / fname
@@ -695,6 +690,7 @@ def extract_sprawozdanie_solution_images(
             tmp.unlink(missing_ok=True)
 
     if split_pp_pr:
+        assert out_dir_pr is not None  # guaranteed by split_pp_pr branch
         for label, path, rows in (
             ("PP", out_dir, solution_rows_pp),
             ("PR", out_dir_pr, solution_rows_pr),

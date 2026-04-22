@@ -366,16 +366,12 @@ def collect_curriculum_requirements(
             missing_paths.append(pdf_path)
     if missing_paths:
         missing_text = "\n".join(f"- {path}" for path in missing_paths)
-        raise FileNotFoundError(
-            f"Missing curriculum PDFs under data/raw/curriculum:\n{missing_text}"
-        )
+        raise FileNotFoundError(f"Missing curriculum PDFs under data/raw/curriculum:\n{missing_text}")
 
     requirements: list[CurriculumRequirement] = []
     for source in sources:
         pdf_path = source.pdf_path(curriculum_raw_dir)
-        requirements.extend(
-            extract_curriculum_requirements_from_text(source, text_loader(pdf_path))
-        )
+        requirements.extend(extract_curriculum_requirements_from_text(source, text_loader(pdf_path)))
 
     bundle = CurriculumRequirementsBundle(
         generated_at=datetime.now(tz=UTC).isoformat(),

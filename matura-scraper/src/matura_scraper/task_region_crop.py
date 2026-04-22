@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -77,7 +78,7 @@ def _column_split_x(
     xs = sorted(b[1] for b in boxes)
     best_gap = 0.0
     split: float | None = None
-    for a, b in zip(xs, xs[1:], strict=False):
+    for a, b in itertools.pairwise(xs):
         g = b - a
         if g > best_gap:
             best_gap = g

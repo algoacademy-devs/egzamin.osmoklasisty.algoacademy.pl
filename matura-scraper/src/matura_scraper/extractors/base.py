@@ -3,7 +3,6 @@
 # Adobe Symbol font PUA codepoints. Those "ambiguous" characters are exactly
 # what we want here — the whole point of `substitute_symbol_font_glyphs` is
 # to produce proper math notation from the OCR'd PUA aliases.
-# ruff: noqa: RUF001
 from __future__ import annotations
 
 from abc import ABC, abstractmethod

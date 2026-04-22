@@ -47,7 +47,6 @@ from __future__ import annotations
 import io
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -202,9 +201,7 @@ def locate_przyklad_on_page(page, level: str, n: int) -> tuple[float, float, str
     (same ``top`` +/- 1.5pt, ``x0`` < hit.x0). If yes, it's inline (skip). Otherwise it's a
     line-start heading (accept).
     """
-    candidates = (
-        PRZYKLAD_LABEL_CANDIDATES_PR if level == "pr" else PRZYKLAD_LABEL_CANDIDATES_PP
-    )
+    candidates = PRZYKLAD_LABEL_CANDIDATES_PR if level == "pr" else PRZYKLAD_LABEL_CANDIDATES_PP
     best: tuple[float, float, str] | None = None
     words = page.extract_words() or []
     for template in candidates:
@@ -282,10 +279,7 @@ def extract_commentary(
     p0 = hit.page_idx
     page0 = pl_pages[p0]
     ph0 = float(page0.height)
-    if next_hit is not None and next_hit.page_idx == p0:
-        y_end = next_hit.top
-    else:
-        y_end = ph0
+    y_end = next_hit.top if next_hit is not None and next_hit.page_idx == p0 else ph0
     first_piece = _extract_text_slice(page0, 0, hit.bottom + 1.0, float(page0.width), y_end)
     if first_piece:
         pieces.append(first_piece)
@@ -333,9 +327,7 @@ def extract_preceding_context(
             pieces.append(piece)
         return _clean_commentary("\n".join(pieces))
 
-    piece = _extract_text_slice(
-        pg_start, 0, start_y, float(pg_start.width), float(pg_start.height)
-    )
+    piece = _extract_text_slice(pg_start, 0, start_y, float(pg_start.width), float(pg_start.height))
     if piece:
         pieces.append(piece)
 
@@ -421,7 +413,7 @@ def assign_images_to_hits_on_page(
         return result
     hits_sorted = sorted(page_hits, key=lambda h: h.top)
     for box in images:
-        _x0, y0, _x1, y1 = box
+        _x0, y0, _x1, _y1 = box
         chosen: PrzykladHit | None = None
         for hit in hits_sorted:
             if hit.top <= y0 + IMG_HEADING_ABOVE_TOLERANCE_PT:
@@ -465,12 +457,15 @@ def crop_image_to_png(
     """Rasterize the clip region and write PNG. Returns (width, height) in pixels."""
     x0, y0, x1, y1 = box
     fitz_page = doc[page_idx]
-    clip = fitz.Rect(
-        x0 + IMG_INSET_PT,
-        y0 + IMG_INSET_PT,
-        x1 - IMG_INSET_PT,
-        y1 - IMG_INSET_PT,
-    ) & fitz_page.rect
+    clip = (
+        fitz.Rect(
+            x0 + IMG_INSET_PT,
+            y0 + IMG_INSET_PT,
+            x1 - IMG_INSET_PT,
+            y1 - IMG_INSET_PT,
+        )
+        & fitz_page.rect
+    )
     pix = fitz_page.get_pixmap(dpi=PNG_DPI, alpha=False, clip=clip)
     dest_png.parent.mkdir(parents=True, exist_ok=True)
     pix.save(str(dest_png))
@@ -559,9 +554,7 @@ def extract_level(
             if idx > 0:
                 prev_n = sorted_ns[idx - 1]
                 prev_hit = grouped[prev_n][-1]
-            preceding = extract_preceding_context(
-                pl_pages, primary, prev_hit, section_range
-            )
+            preceding = extract_preceding_context(pl_pages, primary, prev_hit, section_range)
             if preceding:
                 commentary = preceding
                 commentary_shared_context = True
@@ -576,9 +569,7 @@ def extract_level(
 
         pages_of_this_przyklad = sorted({h.page_idx for h in grouped[n]})
 
-        end_page = (
-            next_hit.page_idx if next_hit is not None else section_range[1]
-        )
+        end_page = next_hit.page_idx if next_hit is not None else section_range[1]
 
         for p_idx in range(primary.page_idx, end_page + 1):
             if p_idx >= len(pl_pages):
@@ -661,56 +652,33 @@ def extract_level(
 
 def main() -> int:
     if not SPR_PDF.is_file():
-        print(f"ERROR: source PDF not found: {SPR_PDF}", file=sys.stderr)
         return 2
 
     valid_pp = load_task_numbers("pp")
     valid_pr = load_task_numbers("pr")
 
-    print(f"Opening {SPR_PDF}")
     doc = fitz.open(SPR_PDF)
     pdf_bytes = doc.tobytes()
     try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             pl_pages = list(pdf.pages)
-            print(f"  {len(pl_pages)} pages")
 
-            print("\n=== PP extraction ===")
-            pp_manifest, pp_t, pp_p, pp_c, pp_pts = extract_level(
-                "pp", pl_pages, doc, valid_pp
-            )
+            pp_manifest, _pp_t, _pp_p, _pp_c, _pp_pts = extract_level("pp", pl_pages, doc, valid_pp)
             pp_path = ASSET_ROOT / "pp" / "2023" / "sprawozdanie" / "examples.json"
             pp_path.parent.mkdir(parents=True, exist_ok=True)
             pp_path.write_text(
                 json.dumps(pp_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(
-                f"  PP: przyklad_total={pp_t} png={pp_p} commentary={pp_c} points={pp_pts}"
-            )
-            print(f"  manifest: {pp_path}")
 
-            print("\n=== PR extraction ===")
-            pr_manifest, pr_t, pr_p, pr_c, pr_pts = extract_level(
-                "pr", pl_pages, doc, valid_pr
-            )
+            pr_manifest, _pr_t, _pr_p, _pr_c, _pr_pts = extract_level("pr", pl_pages, doc, valid_pr)
             pr_path = ASSET_ROOT / "pr" / "2023" / "sprawozdanie" / "examples.json"
             pr_path.parent.mkdir(parents=True, exist_ok=True)
             pr_path.write_text(
                 json.dumps(pr_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(
-                f"  PR: przyklad_total={pr_t} png={pr_p} commentary={pr_c} points={pr_pts}"
-            )
-            print(f"  manifest: {pr_path}")
 
-            print("\nTotals:")
-            print(
-                f"  przyklad_total = {pp_t + pr_t}, png_extracted = {pp_p + pr_p}, "
-                f"commentary_extracted = {pp_c + pr_c}, "
-                f"points_extracted = {pp_pts + pr_pts}"
-            )
     finally:
         doc.close()
 

@@ -43,7 +43,6 @@ from __future__ import annotations
 import io
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -102,9 +101,21 @@ PRZYKLAD_LABEL_CANDIDATES_PR = ["Przykład {n}R.", "Przykład {n}.R.", "Przykła
 # CKE point phrases. These are rare in 2022 but we look for them.
 POINT_PHRASES = [
     # Primary: "Za takie rozwiązania można było uzyskać X punkt(ów)"
-    (re.compile(r"Za\s+takie\s+rozwi[aą]zani[ea]\s+można\s+by[łl]o\s+(?:uzyska[ćc]|otrzyma[ćc]|przyzna[ćc])\s+(?:tylko\s+)?(\d+)\s+punkt", re.IGNORECASE), "high"),
+    (
+        re.compile(
+            r"Za\s+takie\s+rozwi[aą]zani[ea]\s+można\s+by[łl]o\s+(?:uzyska[ćc]|otrzyma[ćc]|przyzna[ćc])\s+(?:tylko\s+)?(\d+)\s+punkt",
+            re.IGNORECASE,
+        ),
+        "high",
+    ),
     # "dwa/trzy punkty... były przyznawane" (Polish spelling-out)
-    (re.compile(r"\b(dwa|trzy|cztery|pięć|jeden|zero)\s+punkt[yuaó]*\s+(?:za|były)\s+(?:rozwi[aą]zanie|przyznawane)", re.IGNORECASE), "medium"),
+    (
+        re.compile(
+            r"\b(dwa|trzy|cztery|pięć|jeden|zero)\s+punkt[yuaó]*\s+(?:za|były)\s+(?:rozwi[aą]zanie|przyznawane)",
+            re.IGNORECASE,
+        ),
+        "medium",
+    ),
     # "zdający otrzymał X pkt/punktów"
     (re.compile(r"zdaj[aą]cy\s+otrzyma[łl]\s+(\d+)\s+(?:pkt|punkt)", re.IGNORECASE), "medium"),
     # "oceniono na X pkt"
@@ -176,9 +187,7 @@ def locate_przyklad_on_page(page, level: str, n: int) -> tuple[float, float, str
     (same ``top`` +/- 1.5pt, ``x0`` < hit.x0). If yes, it's inline (skip). Otherwise it's a
     line-start heading (accept).
     """
-    candidates = (
-        PRZYKLAD_LABEL_CANDIDATES_PR if level == "pr" else PRZYKLAD_LABEL_CANDIDATES_PP
-    )
+    candidates = PRZYKLAD_LABEL_CANDIDATES_PR if level == "pr" else PRZYKLAD_LABEL_CANDIDATES_PP
     best: tuple[float, float, str] | None = None
     words = page.extract_words() or []
     for template in candidates:
@@ -259,10 +268,7 @@ def extract_commentary(
     p0 = hit.page_idx
     page0 = pl_pages[p0]
     ph0 = float(page0.height)
-    if next_hit is not None and next_hit.page_idx == p0:
-        y_end = next_hit.top
-    else:
-        y_end = ph0
+    y_end = next_hit.top if next_hit is not None and next_hit.page_idx == p0 else ph0
     first_piece = _extract_text_slice(page0, 0, hit.bottom + 1.0, float(page0.width), y_end)
     if first_piece:
         pieces.append(first_piece)
@@ -315,9 +321,7 @@ def extract_preceding_context(
             pieces.append(piece)
         return _clean_commentary("\n".join(pieces))
 
-    piece = _extract_text_slice(
-        pg_start, 0, start_y, float(pg_start.width), float(pg_start.height)
-    )
+    piece = _extract_text_slice(pg_start, 0, start_y, float(pg_start.width), float(pg_start.height))
     if piece:
         pieces.append(piece)
 
@@ -415,7 +419,7 @@ def assign_images_to_hits_on_page(
         return result
     hits_sorted = sorted(page_hits, key=lambda h: h.top)
     for box in images:
-        _x0, y0, _x1, y1 = box
+        _x0, y0, _x1, _y1 = box
         chosen: PrzykladHit | None = None
         # We want the heading closest to (and at or above) the image's top.
         for hit in hits_sorted:
@@ -460,12 +464,15 @@ def crop_image_to_png(
     """Rasterize the clip region and write PNG. Returns (width, height) in pixels."""
     x0, y0, x1, y1 = box
     fitz_page = doc[page_idx]
-    clip = fitz.Rect(
-        x0 + IMG_INSET_PT,
-        y0 + IMG_INSET_PT,
-        x1 - IMG_INSET_PT,
-        y1 - IMG_INSET_PT,
-    ) & fitz_page.rect
+    clip = (
+        fitz.Rect(
+            x0 + IMG_INSET_PT,
+            y0 + IMG_INSET_PT,
+            x1 - IMG_INSET_PT,
+            y1 - IMG_INSET_PT,
+        )
+        & fitz_page.rect
+    )
     pix = fitz_page.get_pixmap(dpi=PNG_DPI, alpha=False, clip=clip)
     dest_png.parent.mkdir(parents=True, exist_ok=True)
     pix.save(str(dest_png))
@@ -546,9 +553,7 @@ def extract_level(
         task_id = f"matura_{level_lc}_2022_{int(task_number):02d}"
         max_pts = task_max_points(level_lc, task_number)
 
-        commentary = extract_commentary(
-            pl_pages, primary, next_hit, section_range
-        )
+        commentary = extract_commentary(pl_pages, primary, next_hit, section_range)
         commentary_shared_context = False
         if len(commentary) < 40:
             # Fall back to the preceding-context prose (shared intro for stacked Przykład).
@@ -557,9 +562,7 @@ def extract_level(
                 prev_n = sorted_ns[idx - 1]
                 # Use the LAST page occurrence of previous Przykład so we skip over its full block.
                 prev_hit = grouped[prev_n][-1]
-            preceding = extract_preceding_context(
-                pl_pages, primary, prev_hit, section_range
-            )
+            preceding = extract_preceding_context(pl_pages, primary, prev_hit, section_range)
             if preceding:
                 commentary = preceding
                 commentary_shared_context = True
@@ -578,11 +581,7 @@ def extract_level(
         pages_of_this_przyklad = sorted({h.page_idx for h in grouped[n]})
 
         # Range of pages to walk (primary -> next_hit exclusive).
-        end_page = (
-            next_hit.page_idx
-            if next_hit is not None
-            else section_range[1]
-        )
+        end_page = next_hit.page_idx if next_hit is not None else section_range[1]
 
         for p_idx in range(primary.page_idx, end_page + 1):
             if p_idx >= len(pl_pages):
@@ -592,7 +591,9 @@ def extract_level(
                 # Fully-continuation page — attach to this Przykład if previous page was also ours.
                 if p_idx > primary.page_idx and all(
                     # any page between primary and this one has no other heading
-                    pj not in page_hits_by_page or pj == primary.page_idx or pj in pages_of_this_przyklad
+                    pj not in page_hits_by_page
+                    or pj == primary.page_idx
+                    or pj in pages_of_this_przyklad
                     for pj in range(primary.page_idx + 1, p_idx + 1)
                 ):
                     boxes = page_assign[-1]
@@ -602,9 +603,7 @@ def extract_level(
                 boxes = page_assign.get(n, [])
             for box in boxes:
                 part_idx += 1
-                fname = (
-                    f"2022__{level_lc}__{task_number}__{n}_{part_idx:02d}.png"
-                )
+                fname = f"2022__{level_lc}__{task_number}__{n}_{part_idx:02d}.png"
                 rel_path = f"solution/{fname}"
                 dest_png = solution_dir / fname
                 crop_image_to_png(doc, p_idx, box, dest_png)
@@ -627,7 +626,9 @@ def extract_level(
         if pts_conf != "none":
             notes_parts.append(f"points={pts_conf}_conf")
         if commentary_shared_context:
-            notes_parts.append("commentary is shared context from preceding prose (stacked Przykład)")
+            notes_parts.append(
+                "commentary is shared context from preceding prose (stacked Przykład)"
+            )
 
         examples.append(
             {
@@ -664,55 +665,33 @@ def extract_level(
 
 def main() -> int:
     if not SPR_PDF.is_file():
-        print(f"ERROR: source PDF not found: {SPR_PDF}", file=sys.stderr)
         return 2
 
     valid_pp = load_task_numbers("pp")
     valid_pr = load_task_numbers("pr")
 
-    print(f"Opening {SPR_PDF}")
     doc = fitz.open(SPR_PDF)
     pdf_bytes = doc.tobytes()
     try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             pl_pages = list(pdf.pages)
-            print(f"  {len(pl_pages)} pages")
 
-            print("\n=== PP extraction ===")
-            pp_manifest, pp_t, pp_p, pp_c, pp_pts = extract_level(
-                "pp", pl_pages, doc, valid_pp
-            )
+            pp_manifest, _pp_t, _pp_p, _pp_c, _pp_pts = extract_level("pp", pl_pages, doc, valid_pp)
             pp_path = ASSET_ROOT / "pp" / "2022" / "sprawozdanie" / "examples.json"
             pp_path.parent.mkdir(parents=True, exist_ok=True)
             pp_path.write_text(
                 json.dumps(pp_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(
-                f"  PP: przyklad_total={pp_t} png={pp_p} commentary={pp_c} points={pp_pts}"
-            )
-            print(f"  manifest: {pp_path}")
 
-            print("\n=== PR extraction ===")
-            pr_manifest, pr_t, pr_p, pr_c, pr_pts = extract_level(
-                "pr", pl_pages, doc, valid_pr
-            )
+            pr_manifest, _pr_t, _pr_p, _pr_c, _pr_pts = extract_level("pr", pl_pages, doc, valid_pr)
             pr_path = ASSET_ROOT / "pr" / "2022" / "sprawozdanie" / "examples.json"
             pr_path.parent.mkdir(parents=True, exist_ok=True)
             pr_path.write_text(
                 json.dumps(pr_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(
-                f"  PR: przyklad_total={pr_t} png={pr_p} commentary={pr_c} points={pr_pts}"
-            )
-            print(f"  manifest: {pr_path}")
 
-            print("\nTotals:")
-            print(
-                f"  przyklad_total = {pp_t + pr_t}, png_extracted = {pp_p + pr_p}, "
-                f"commentary_extracted = {pp_c + pr_c}, points_extracted = {pp_pts + pr_pts}"
-            )
     finally:
         doc.close()
 

@@ -4,8 +4,8 @@ import argparse
 import json
 from collections.abc import Sequence
 from pathlib import Path
-from typing import cast
 from statistics import mean
+from typing import cast
 
 from pydantic import ValidationError
 from rich.console import Console
@@ -114,7 +114,10 @@ def _build_parser() -> argparse.ArgumentParser:
     img.add_argument(
         "--render-task-figures",
         action="store_true",
-        help="Save diagram-only images as {year}_task<n>_figure.png (embedded bitmap if any, else vector bounds inside stem)",
+        help=(
+            "Save diagram-only images as {year}_task<n>_figure.png "
+            "(embedded bitmap if any, else vector bounds inside stem)"
+        ),
     )
 
     sol = subparsers.add_parser(
@@ -175,10 +178,7 @@ def _try_write_download_status_snapshot(statuses: list[DownloadStatus]) -> Path 
     try:
         return write_download_status_snapshot(statuses)
     except OSError as exc:
-        console.print(
-            "[yellow]Could not write download status snapshot to "
-            f"{DOWNLOAD_STATUS_PATH}: {exc}[/yellow]"
-        )
+        console.print(f"[yellow]Could not write download status snapshot to {DOWNLOAD_STATUS_PATH}: {exc}[/yellow]")
         return None
 
 
@@ -255,8 +255,7 @@ def _handle_run(year: int | None, level: str, run_all: bool) -> int:
     for source in sources:
         if verify_downloads(source.year, source.level):
             console.print(
-                f"[yellow]Skipping {build_source_key(source.year, source.level)} "
-                "because PDFs are missing.[/yellow]"
+                f"[yellow]Skipping {build_source_key(source.year, source.level)} because PDFs are missing.[/yellow]"
             )
             exit_code = 1
             continue

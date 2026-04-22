@@ -39,7 +39,6 @@ from __future__ import annotations
 import io
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -100,9 +99,7 @@ POINT_PHRASES = [
         "medium",
     ),
     (
-        re.compile(
-            r"zdaj[aą]cy\s+otrzyma[łl]\s+(\d+)\s+(?:pkt|punkt)", re.IGNORECASE
-        ),
+        re.compile(r"zdaj[aą]cy\s+otrzyma[łl]\s+(\d+)\s+(?:pkt|punkt)", re.IGNORECASE),
         "medium",
     ),
     (
@@ -228,9 +225,7 @@ def locate_przyklad_on_page(
     # Deduplicate near-identical hits (pdfplumber sometimes returns overlapping ones).
     unique: list[tuple[float, float, float, float, str]] = []
     for cand in candidates:
-        if any(
-            abs(cand[0] - u[0]) < 1.5 and abs(cand[2] - u[2]) < 2.0 for u in unique
-        ):
+        if any(abs(cand[0] - u[0]) < 1.5 and abs(cand[2] - u[2]) < 2.0 for u in unique):
             continue
         unique.append(cand)
     return unique
@@ -342,14 +337,9 @@ def extract_commentary(
     ):
         return ""
 
-    if next_hit is not None and next_hit.page_idx == p0:
-        y_end = next_hit.top
-    else:
-        y_end = ph0
+    y_end = next_hit.top if next_hit is not None and next_hit.page_idx == p0 else ph0
 
-    first_piece = _extract_text_slice(
-        page0, 0, hit.bottom + 1.0, float(page0.width), y_end
-    )
+    first_piece = _extract_text_slice(page0, 0, hit.bottom + 1.0, float(page0.width), y_end)
     if first_piece:
         pieces.append(first_piece)
 
@@ -388,16 +378,12 @@ def extract_preceding_context(
     p_end = hit.page_idx
     pg_start = pl_pages[start_page]
     if start_page == p_end:
-        piece = _extract_text_slice(
-            pg_start, 0, start_y, float(pg_start.width), hit.top
-        )
+        piece = _extract_text_slice(pg_start, 0, start_y, float(pg_start.width), hit.top)
         if piece:
             pieces.append(piece)
         return _clean_commentary("\n".join(pieces))
 
-    piece = _extract_text_slice(
-        pg_start, 0, start_y, float(pg_start.width), float(pg_start.height)
-    )
+    piece = _extract_text_slice(pg_start, 0, start_y, float(pg_start.width), float(pg_start.height))
     if piece:
         pieces.append(piece)
 
@@ -451,16 +437,14 @@ def assign_images_to_hits_on_page(
         return result
     hits_sorted = sorted(page_hits, key=lambda h: (h.top, h.x0))
     for box in images:
-        img_x0, y0, img_x1, y1 = box
+        img_x0, y0, img_x1, _y1 = box
         img_cx = (img_x0 + img_x1) / 2.0
 
         # Candidate set: headings physically above this image OR whose top is
         # within a small "embedded heading" slack below the image (rare CKE
         # layout where the heading label sits inside the image region).
         above: list[PrzykladHit] = [
-            h
-            for h in hits_sorted
-            if h.top <= y0 + IMG_HEADING_ABOVE_TOLERANCE_PT
+            h for h in hits_sorted if h.top <= y0 + IMG_HEADING_ABOVE_TOLERANCE_PT
         ]
         if not above:
             continue
@@ -472,9 +456,7 @@ def assign_images_to_hits_on_page(
         true_above = [h for h in above if h.top <= y0 + 1.0]
         pool = true_above if true_above else above
         nearest_row_top = max(h.top for h in pool)
-        row_candidates = [
-            h for h in pool if abs(h.top - nearest_row_top) < SAME_ROW_TOL_PT
-        ]
+        row_candidates = [h for h in pool if abs(h.top - nearest_row_top) < SAME_ROW_TOL_PT]
         if len(row_candidates) == 1:
             chosen = row_candidates[0]
         else:
@@ -513,12 +495,15 @@ def crop_image_to_png(
 ) -> tuple[int, int]:
     x0, y0, x1, y1 = box
     fitz_page = doc[page_idx]
-    clip = fitz.Rect(
-        x0 + IMG_INSET_PT,
-        y0 + IMG_INSET_PT,
-        x1 - IMG_INSET_PT,
-        y1 - IMG_INSET_PT,
-    ) & fitz_page.rect
+    clip = (
+        fitz.Rect(
+            x0 + IMG_INSET_PT,
+            y0 + IMG_INSET_PT,
+            x1 - IMG_INSET_PT,
+            y1 - IMG_INSET_PT,
+        )
+        & fitz_page.rect
+    )
     pix = fitz_page.get_pixmap(dpi=PNG_DPI, alpha=False, clip=clip)
     dest_png.parent.mkdir(parents=True, exist_ok=True)
     pix.save(str(dest_png))
@@ -537,9 +522,7 @@ def build_manifests(
     page_hits_by_page: dict[int, list[PrzykladHit]] = {}
     for h in hits:
         page_hits_by_page.setdefault(h.page_idx, []).append(h)
-    page_assignments: dict[
-        int, dict[int, list[tuple[float, float, float, float]]]
-    ] = {}
+    page_assignments: dict[int, dict[int, list[tuple[float, float, float, float]]]] = {}
     for pi in range(NARRATIVE_PAGE_RANGE[0], NARRATIVE_PAGE_RANGE[1]):
         if pi >= len(pl_pages):
             break
@@ -568,8 +551,7 @@ def build_manifests(
     }
 
     solution_dirs = {
-        level: ASSET_ROOT / level / "2017" / "sprawozdanie" / "solution"
-        for level in ("pp", "pr")
+        level: ASSET_ROOT / level / "2017" / "sprawozdanie" / "solution" for level in ("pp", "pr")
     }
     for d in solution_dirs.values():
         d.mkdir(parents=True, exist_ok=True)
@@ -631,9 +613,7 @@ def build_manifests(
         all_png_rel_paths: list[str] = []
         part_idx = 0
         pages_of_this = sorted({h.page_idx for h in grouped[n]})
-        end_page = (
-            next_hit.page_idx if next_hit is not None else NARRATIVE_PAGE_RANGE[1]
-        )
+        end_page = next_hit.page_idx if next_hit is not None else NARRATIVE_PAGE_RANGE[1]
 
         for p_idx in range(primary.page_idx, end_page + 1):
             if p_idx >= len(pl_pages):
@@ -643,9 +623,7 @@ def build_manifests(
                 # Continuation page: only consume if all intervening pages belong
                 # to THIS Przykład (no other heading in between).
                 if p_idx > primary.page_idx and all(
-                    pj not in page_hits_by_page
-                    or pj == primary.page_idx
-                    or pj in pages_of_this
+                    pj not in page_hits_by_page or pj == primary.page_idx or pj in pages_of_this
                     for pj in range(primary.page_idx + 1, p_idx + 1)
                 ):
                     boxes = page_assign[-1]
@@ -723,7 +701,6 @@ def build_manifests(
 
 def main() -> int:
     if not SPR_PDF.is_file():
-        print(f"ERROR: source PDF not found: {SPR_PDF}", file=sys.stderr)
         return 2
 
     valid = {
@@ -731,16 +708,13 @@ def main() -> int:
         "pr": load_task_numbers("pr"),
     }
 
-    print(f"Opening {SPR_PDF}")
     doc = fitz.open(SPR_PDF)
     pdf_bytes = doc.tobytes()
     try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             pl_pages = list(pdf.pages)
-            print(f"  {len(pl_pages)} pages")
 
             hits = collect_przyklad_hits(pl_pages)
-            print(f"  collected {len(hits)} Przykład hits")
 
             manifests, stats = build_manifests(hits, pl_pages, doc, valid)
 
@@ -751,21 +725,12 @@ def main() -> int:
                     json.dumps(manifests[level], indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8",
                 )
-                t, p, c, pts = stats[level]
-                print(
-                    f"  {level.upper()}: przyklad_total={t} png={p} commentary={c} points={pts}"
-                )
-                print(f"  manifest: {out_path}")
+                _t, _p, _c, _pts = stats[level]
 
-            tot_t = sum(s[0] for s in stats.values())
-            tot_p = sum(s[1] for s in stats.values())
-            tot_c = sum(s[2] for s in stats.values())
-            tot_pts = sum(s[3] for s in stats.values())
-            print("\nTotals:")
-            print(
-                f"  przyklad_total = {tot_t}, png_extracted = {tot_p}, "
-                f"commentary_extracted = {tot_c}, points_extracted = {tot_pts}"
-            )
+            sum(s[0] for s in stats.values())
+            sum(s[1] for s in stats.values())
+            sum(s[2] for s in stats.values())
+            sum(s[3] for s in stats.values())
     finally:
         doc.close()
     return 0

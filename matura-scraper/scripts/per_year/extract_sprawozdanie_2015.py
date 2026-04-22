@@ -51,7 +51,6 @@ from __future__ import annotations
 import io
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -305,10 +304,7 @@ def extract_commentary(
     p0 = hit.page_idx
     page0 = pl_pages[p0]
     ph0 = float(page0.height)
-    if next_hit is not None and next_hit.page_idx == p0:
-        y_end = next_hit.top
-    else:
-        y_end = ph0
+    y_end = next_hit.top if next_hit is not None and next_hit.page_idx == p0 else ph0
     first_piece = _extract_text_slice(page0, 0, hit.bottom + 1.0, float(page0.width), y_end)
     if first_piece:
         pieces.append(first_piece)
@@ -402,7 +398,7 @@ def assign_images_to_hits_on_page(
         return result
     hits_sorted = sorted(page_hits, key=lambda h: h.top)
     for box in images:
-        _x0, y0, _x1, y1 = box
+        _x0, y0, _x1, _y1 = box
         chosen: PrzykladHit | None = None
         for hit in hits_sorted:
             if hit.top <= y0 + IMG_HEADING_ABOVE_TOLERANCE_PT:
@@ -659,21 +655,18 @@ def extract_all(
 
 def main() -> int:
     if not SPR_PDF.is_file():
-        print(f"ERROR: source PDF not found: {SPR_PDF}", file=sys.stderr)
         return 2
 
     valid_pp = load_task_numbers("pp")
     valid_pr = load_task_numbers("pr")
 
-    print(f"Opening {SPR_PDF}")
     doc = fitz.open(SPR_PDF)
     pdf_bytes = doc.tobytes()
     try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             pl_pages = list(pdf.pages)
-            print(f"  {len(pl_pages)} pages")
 
-            pp_manifest, pr_manifest, total_p, png, comm, pts = extract_all(
+            pp_manifest, pr_manifest, _total_p, _png, _comm, _pts = extract_all(
                 pl_pages, doc, valid_pp, valid_pr
             )
 
@@ -683,8 +676,6 @@ def main() -> int:
                 json.dumps(pp_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(f"  PP manifest: {pp_path}")
-            print(f"  PP stats: {pp_manifest['stats']}")
 
             pr_path = ASSET_ROOT / "pr" / str(YEAR) / "sprawozdanie" / "examples.json"
             pr_path.parent.mkdir(parents=True, exist_ok=True)
@@ -692,10 +683,7 @@ def main() -> int:
                 json.dumps(pr_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(f"  PR manifest: {pr_path}")
-            print(f"  PR stats: {pr_manifest['stats']}")
 
-            print(f"\nTotals: przyklad={total_p} png={png} commentary={comm} points={pts}")
     finally:
         doc.close()
 

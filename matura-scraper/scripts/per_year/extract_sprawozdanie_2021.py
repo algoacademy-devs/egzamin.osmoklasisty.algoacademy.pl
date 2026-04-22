@@ -44,7 +44,6 @@ from __future__ import annotations
 import io
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -95,8 +94,20 @@ PRZYKLAD_RE = re.compile(r"Przykład(?:em)?\s+(\d+)\.")
 PRZYKLAD_LABEL_CANDIDATES = ["Przykład {n}.", "Przykładem {n}."]
 
 POINT_PHRASES = [
-    (re.compile(r"Za\s+takie\s+rozwi[aą]zani[ea]\s+można\s+by[łl]o\s+(?:uzyska[ćc]|otrzyma[ćc]|przyzna[ćc])\s+(?:tylko\s+)?(\d+)\s+punkt", re.IGNORECASE), "high"),
-    (re.compile(r"\b(dwa|trzy|cztery|pięć|jeden|zero)\s+punkt[yuaó]*\s+(?:za|były)\s+(?:rozwi[aą]zanie|przyznawane)", re.IGNORECASE), "medium"),
+    (
+        re.compile(
+            r"Za\s+takie\s+rozwi[aą]zani[ea]\s+można\s+by[łl]o\s+(?:uzyska[ćc]|otrzyma[ćc]|przyzna[ćc])\s+(?:tylko\s+)?(\d+)\s+punkt",
+            re.IGNORECASE,
+        ),
+        "high",
+    ),
+    (
+        re.compile(
+            r"\b(dwa|trzy|cztery|pięć|jeden|zero)\s+punkt[yuaó]*\s+(?:za|były)\s+(?:rozwi[aą]zanie|przyznawane)",
+            re.IGNORECASE,
+        ),
+        "medium",
+    ),
     (re.compile(r"zdaj[aą]cy\s+otrzyma[łl]\s+(\d+)\s+(?:pkt|punkt)", re.IGNORECASE), "medium"),
     (re.compile(r"oceniono\s+na\s+(\d+)\s+(?:pkt|punkt)", re.IGNORECASE), "medium"),
     (re.compile(r"za\s+(\d+)\s+(?:pkt|punkt[yuaó]*)\b", re.IGNORECASE), "low"),
@@ -237,10 +248,7 @@ def extract_commentary(
     p0 = hit.page_idx
     page0 = pl_pages[p0]
     ph0 = float(page0.height)
-    if next_hit is not None and next_hit.page_idx == p0:
-        y_end = next_hit.top
-    else:
-        y_end = ph0
+    y_end = next_hit.top if next_hit is not None and next_hit.page_idx == p0 else ph0
     first_piece = _extract_text_slice(page0, 0, hit.bottom + 1.0, float(page0.width), y_end)
     if first_piece:
         pieces.append(first_piece)
@@ -286,9 +294,7 @@ def extract_preceding_context(
             pieces.append(piece)
         return _clean_commentary("\n".join(pieces))
 
-    piece = _extract_text_slice(
-        pg_start, 0, start_y, float(pg_start.width), float(pg_start.height)
-    )
+    piece = _extract_text_slice(pg_start, 0, start_y, float(pg_start.width), float(pg_start.height))
     if piece:
         pieces.append(piece)
 
@@ -370,7 +376,7 @@ def assign_images_to_hits_on_page(
         return result
     hits_sorted = sorted(page_hits, key=lambda h: h.top)
     for box in images:
-        _x0, y0, _x1, y1 = box
+        _x0, y0, _x1, _y1 = box
         chosen: PrzykladHit | None = None
         for hit in hits_sorted:
             if hit.top <= y0 + IMG_HEADING_ABOVE_TOLERANCE_PT:
@@ -412,12 +418,15 @@ def crop_image_to_png(
 ) -> tuple[int, int]:
     x0, y0, x1, y1 = box
     fitz_page = doc[page_idx]
-    clip = fitz.Rect(
-        x0 + IMG_INSET_PT,
-        y0 + IMG_INSET_PT,
-        x1 - IMG_INSET_PT,
-        y1 - IMG_INSET_PT,
-    ) & fitz_page.rect
+    clip = (
+        fitz.Rect(
+            x0 + IMG_INSET_PT,
+            y0 + IMG_INSET_PT,
+            x1 - IMG_INSET_PT,
+            y1 - IMG_INSET_PT,
+        )
+        & fitz_page.rect
+    )
     pix = fitz_page.get_pixmap(dpi=PNG_DPI, alpha=False, clip=clip)
     dest_png.parent.mkdir(parents=True, exist_ok=True)
     pix.save(str(dest_png))
@@ -582,7 +591,9 @@ def process_section(
         if pts_conf != "none":
             notes_parts.append(f"points={pts_conf}_conf")
         if commentary_shared_context:
-            notes_parts.append("commentary is shared context from preceding prose (stacked Przykład)")
+            notes_parts.append(
+                "commentary is shared context from preceding prose (stacked Przykład)"
+            )
         if section_level != final_level:
             notes_parts.append(
                 f"cross-level: sits in PDF {section_level.upper()} section but belongs to {final_level.upper()} task {task_number}"
@@ -608,34 +619,23 @@ def process_section(
 
 def main() -> int:
     if not SPR_PDF.is_file():
-        print(f"ERROR: source PDF not found: {SPR_PDF}", file=sys.stderr)
         return 2
 
     valid_pp = load_task_numbers("pp")
     valid_pr = load_task_numbers("pr")
 
-    print(f"Opening {SPR_PDF}")
     doc = fitz.open(SPR_PDF)
     pdf_bytes = doc.tobytes()
     try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             pl_pages = list(pdf.pages)
-            print(f"  {len(pl_pages)} pages")
 
-            print("\n=== PP section ===")
-            pp_out, pp_t, pp_p, pp_c, pp_pts = process_section(
+            pp_out, _pp_t, _pp_p, _pp_c, _pp_pts = process_section(
                 "pp", pl_pages, doc, valid_pp, valid_pr
             )
-            print(
-                f"  PP section: przyklad_total={pp_t} png={pp_p} commentary={pp_c} points={pp_pts}"
-            )
 
-            print("\n=== PR section ===")
-            pr_out, pr_t, pr_p, pr_c, pr_pts = process_section(
+            pr_out, _pr_t, _pr_p, _pr_c, _pr_pts = process_section(
                 "pr", pl_pages, doc, valid_pp, valid_pr
-            )
-            print(
-                f"  PR section: przyklad_total={pr_t} png={pr_p} commentary={pr_c} points={pr_pts}"
             )
 
             # Merge by final level (PP section -> pp manifest; PR section -> pr + pp manifests)
@@ -657,7 +657,9 @@ def main() -> int:
                     "przyklad_total": len(pp_examples),
                     "png_extracted": sum(len(e.get("png_paths", [])) for e in pp_examples),
                     "commentary_extracted": sum(1 for e in pp_examples if e.get("commentary")),
-                    "points_extracted": sum(1 for e in pp_examples if e.get("cke_points") is not None),
+                    "points_extracted": sum(
+                        1 for e in pp_examples if e.get("cke_points") is not None
+                    ),
                 },
                 "examples": pp_examples,
             }
@@ -667,7 +669,6 @@ def main() -> int:
                 json.dumps(pp_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(f"  pp manifest: {pp_path}")
 
             pr_manifest = {
                 "year": 2021,
@@ -681,7 +682,9 @@ def main() -> int:
                     "przyklad_total": len(pr_examples),
                     "png_extracted": sum(len(e.get("png_paths", [])) for e in pr_examples),
                     "commentary_extracted": sum(1 for e in pr_examples if e.get("commentary")),
-                    "points_extracted": sum(1 for e in pr_examples if e.get("cke_points") is not None),
+                    "points_extracted": sum(
+                        1 for e in pr_examples if e.get("cke_points") is not None
+                    ),
                 },
                 "examples": pr_examples,
             }
@@ -691,16 +694,7 @@ def main() -> int:
                 json.dumps(pr_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
-            print(f"  pr manifest: {pr_path}")
 
-            print("\nTotals (combined section processing):")
-            print(
-                f"  przyklad_total = {pp_t + pr_t}, png_extracted = {pp_p + pr_p}, "
-                f"commentary_extracted = {pp_c + pr_c}, points_extracted = {pp_pts + pr_pts}"
-            )
-            print(
-                f"  final manifests: pp={len(pp_examples)} examples, pr={len(pr_examples)} examples"
-            )
     finally:
         doc.close()
 

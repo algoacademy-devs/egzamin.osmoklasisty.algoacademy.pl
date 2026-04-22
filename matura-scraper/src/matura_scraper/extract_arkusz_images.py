@@ -133,10 +133,7 @@ def _build_page_to_task_numbers(source: ArkuszImageSource) -> dict[int, list[str
         if task.arkusz_pdf_page is None:
             continue
         page_to_numbers[task.arkusz_pdf_page].append(task.number)
-    return {
-        page: sorted(set(numbers), key=_task_sort_key)
-        for page, numbers in page_to_numbers.items()
-    }
+    return {page: sorted(set(numbers), key=_task_sort_key) for page, numbers in page_to_numbers.items()}
 
 
 def _slug_for_page_tasks(task_numbers: list[str]) -> str:
@@ -228,7 +225,7 @@ def extract_arkusz_embedded_images(
                 image_bytes: bytes = data["image"]
                 base = f"{year}_{slug}_img{img_seq:02d}.{ext}"
                 dest = out_dir / base
-                row = {
+                row: dict[str, object] = {
                     "file": base,
                     "arkusz_pdf_page": page_num,
                     "task_numbers": task_numbers,
@@ -256,13 +253,11 @@ def extract_arkusz_embedded_images(
                             continue
                         p = task.arkusz_pdf_page
                         if p < 1 or p > doc.page_count:
-                            console.print(
-                                f"[yellow]skip render: page {p} out of range for task {task.number}[/yellow]"
-                            )
+                            console.print(f"[yellow]skip render: page {p} out of range for task {task.number}[/yellow]")
                             continue
                         base = f"{year}_task{task.number}_page{p:03d}.png"
                         dest = out_dir / base
-                        row: dict[str, object] = {
+                        row = {
                             "file": base,
                             "kind": "rendered_page",
                             "arkusz_pdf_page": p,
@@ -284,9 +279,7 @@ def extract_arkusz_embedded_images(
                             siblings=siblings,
                         )
                         if crop_label.startswith("stem (figure") and task_page_crop == "figure":
-                            console.print(
-                                f"[yellow]task {task.number}: figure crop unavailable; using stem[/yellow]"
-                            )
+                            console.print(f"[yellow]task {task.number}: figure crop unavailable; using stem[/yellow]")
                         try:
                             pix = fitz_page.get_pixmap(
                                 dpi=render_dpi,
@@ -338,9 +331,7 @@ def extract_arkusz_embedded_images(
                             try:
                                 data = doc.extract_image(xref)
                             except Exception as exc:
-                                console.print(
-                                    f"[yellow]figure xref {xref} task {task.number}: {exc}[/yellow]"
-                                )
+                                console.print(f"[yellow]figure xref {xref} task {task.number}: {exc}[/yellow]")
                                 continue
                             ext = str(data.get("ext", "png"))
                             dest = out_dir / f"{base_stem}.{ext}"

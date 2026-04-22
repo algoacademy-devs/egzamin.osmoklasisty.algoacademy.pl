@@ -77,9 +77,7 @@ class TaskAssetRef:
 
     @property
     def task_dir(self) -> Path:
-        return (
-            ASSET_ROOT / self.normalized_level.lower() / str(self.year) / f"task-{self.task_slug}"
-        )
+        return ASSET_ROOT / self.normalized_level.lower() / str(self.year) / f"task-{self.task_slug}"
 
     def crop_path(self, *, suffix: str = ".png") -> Path:
         page_number = _require_page_number(self.page_number)

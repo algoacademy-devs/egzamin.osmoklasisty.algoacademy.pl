@@ -40,7 +40,6 @@ from __future__ import annotations
 import io
 import json
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -268,10 +267,7 @@ def extract_commentary(
     p0 = hit.page_idx
     page0 = pl_pages[p0]
     ph0 = float(page0.height)
-    if next_hit is not None and next_hit.page_idx == p0:
-        y_end = next_hit.top
-    else:
-        y_end = ph0
+    y_end = next_hit.top if next_hit is not None and next_hit.page_idx == p0 else ph0
     first_piece = _extract_text_slice(page0, 0, hit.bottom + 1.0, float(page0.width), y_end)
     if first_piece:
         pieces.append(first_piece)
@@ -312,9 +308,7 @@ def extract_preceding_context(
         if piece:
             pieces.append(piece)
         return _clean_commentary("\n".join(pieces))
-    piece = _extract_text_slice(
-        pg_start, 0, start_y, float(pg_start.width), float(pg_start.height)
-    )
+    piece = _extract_text_slice(pg_start, 0, start_y, float(pg_start.width), float(pg_start.height))
     if piece:
         pieces.append(piece)
     for p in range(start_page + 1, p_end):
@@ -358,7 +352,7 @@ def assign_images_to_hits_on_page(
         return result
     hits_sorted = sorted(page_hits, key=lambda h: h.top)
     for box in images:
-        _x0, y0, _x1, y1 = box
+        _x0, y0, _x1, _y1 = box
         chosen: PrzykladHit | None = None
         for hit in hits_sorted:
             if hit.top <= y0 + IMG_HEADING_ABOVE_TOLERANCE_PT:
@@ -400,12 +394,15 @@ def crop_image_to_png(
 ) -> tuple[int, int]:
     x0, y0, x1, y1 = box
     fitz_page = doc[page_idx]
-    clip = fitz.Rect(
-        x0 + IMG_INSET_PT,
-        y0 + IMG_INSET_PT,
-        x1 - IMG_INSET_PT,
-        y1 - IMG_INSET_PT,
-    ) & fitz_page.rect
+    clip = (
+        fitz.Rect(
+            x0 + IMG_INSET_PT,
+            y0 + IMG_INSET_PT,
+            x1 - IMG_INSET_PT,
+            y1 - IMG_INSET_PT,
+        )
+        & fitz_page.rect
+    )
     pix = fitz_page.get_pixmap(dpi=PNG_DPI, alpha=False, clip=clip)
     dest_png.parent.mkdir(parents=True, exist_ok=True)
     pix.save(str(dest_png))
@@ -550,10 +547,7 @@ def extract_all(
             if -1 in page_assign:
                 # Continuation page: attach to this Przykład only if the page is between
                 # primary and next-hit and no foreign heading intervenes.
-                if p_idx > primary.page_idx:
-                    boxes = page_assign[-1]
-                else:
-                    boxes = []
+                boxes = page_assign[-1] if p_idx > primary.page_idx else []
             else:
                 boxes = page_assign.get(n, [])
             for box in boxes:
@@ -605,20 +599,16 @@ def extract_all(
 
 def main() -> int:
     if not SPR_PDF.is_file():
-        print(f"ERROR: source PDF not found: {SPR_PDF}", file=sys.stderr)
         return 2
 
     valid_pp = load_task_numbers("pp")
     valid_pr = load_task_numbers("pr")
 
-    print(f"Opening {SPR_PDF}")
     doc = fitz.open(SPR_PDF)
     pdf_bytes = doc.tobytes()
     try:
         with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
             pl_pages = list(pdf.pages)
-            print(f"  {len(pl_pages)} pages")
-            print("\n=== 2019 extraction (single pass, level-split per Przykład) ===")
             pp_records, pr_records = extract_all(pl_pages, doc, valid_pp, valid_pr)
             pp_manifest = build_level_manifest("pp", pp_records)
             pr_manifest = build_level_manifest("pr", pr_records)
@@ -636,29 +626,10 @@ def main() -> int:
             )
             pp_stats = pp_manifest["stats"]
             pr_stats = pr_manifest["stats"]
-            print(
-                f"  PP: przyklad_total={pp_stats['przyklad_total']} "
-                f"png={pp_stats['png_extracted']} "
-                f"commentary={pp_stats['commentary_extracted']} "
-                f"points={pp_stats['points_extracted']}"
-            )
-            print(f"  manifest: {pp_path}")
-            print(
-                f"  PR: przyklad_total={pr_stats['przyklad_total']} "
-                f"png={pr_stats['png_extracted']} "
-                f"commentary={pr_stats['commentary_extracted']} "
-                f"points={pr_stats['points_extracted']}"
-            )
-            print(f"  manifest: {pr_path}")
-            total_t = pp_stats["przyklad_total"] + pr_stats["przyklad_total"]
-            total_p = pp_stats["png_extracted"] + pr_stats["png_extracted"]
-            total_c = pp_stats["commentary_extracted"] + pr_stats["commentary_extracted"]
-            total_pts = pp_stats["points_extracted"] + pr_stats["points_extracted"]
-            print("\nTotals:")
-            print(
-                f"  przyklad_total = {total_t}, png_extracted = {total_p}, "
-                f"commentary_extracted = {total_c}, points_extracted = {total_pts}"
-            )
+            pp_stats["przyklad_total"] + pr_stats["przyklad_total"]
+            pp_stats["png_extracted"] + pr_stats["png_extracted"]
+            pp_stats["commentary_extracted"] + pr_stats["commentary_extracted"]
+            pp_stats["points_extracted"] + pr_stats["points_extracted"]
     finally:
         doc.close()
 

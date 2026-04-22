@@ -10,7 +10,6 @@ the pipeline logs. CI and `pre-commit` surface these warnings visibly
 so silent regression in data quality is impossible to miss.
 """
 
-# ruff: noqa: RUF001
 from __future__ import annotations
 
 import re
@@ -101,9 +100,7 @@ def validate_task_set(
     # --- Existing schema/integrity checks ---------------------------------
 
     if task_set.task_count != len(task_set.tasks):
-        warnings.append(
-            f"task_count={task_set.task_count} but JSON contains {len(task_set.tasks)} tasks"
-        )
+        warnings.append(f"task_count={task_set.task_count} but JSON contains {len(task_set.tasks)} tasks")
 
     task_ids = [task.id for task in task_set.tasks]
     duplicate_ids = [task_id for task_id, count in Counter(task_ids).items() if count > 1]
@@ -124,9 +121,7 @@ def validate_task_set(
 
     points_sum = sum(task.max_points for task in task_set.tasks)
     if points_sum != task_set.total_points:
-        warnings.append(
-            f"task point sum is {points_sum}, but TaskSet.total_points is {task_set.total_points}"
-        )
+        warnings.append(f"task point sum is {points_sum}, but TaskSet.total_points is {task_set.total_points}")
     if expected_total_points is not None and points_sum != expected_total_points:
         warnings.append(f"expected {expected_total_points} total points but computed {points_sum}")
 
@@ -136,9 +131,7 @@ def validate_task_set(
         if not 0.0 <= task.cke_percent <= 100.0:
             warnings.append(f"task {task.number} has invalid cke_percent={task.cke_percent}")
         if not 800 <= task.difficulty_rating <= 2400:
-            warnings.append(
-                f"task {task.number} has suspicious difficulty_rating={task.difficulty_rating}"
-            )
+            warnings.append(f"task {task.number} has suspicious difficulty_rating={task.difficulty_rating}")
 
         # Sprint A #1: PDF chrome residuals in grading_rubric.
         if _CHROME_IN_RUBRIC_RE.search(task.grading_rubric):
@@ -156,20 +149,14 @@ def validate_task_set(
 
         # Title hygiene: duplicate prefix "N. Zadanie N. ..."
         if _TITLE_DUPLICATE_PREFIX_RE.match(task.title):
-            warnings.append(
-                f"task {task.number}: title starts with duplicate prefix — '{task.title[:40]}...'"
-            )
+            warnings.append(f"task {task.number}: title starts with duplicate prefix — '{task.title[:40]}...'")
 
         # Title hygiene: ladder marker "0-1-2-3" from margin.
         if _TITLE_LADDER_RE.search(task.title):
             warnings.append(f"task {task.number}: title contains ladder marker '0-1-2-...'")
 
         # Sprint B #3: dirty answer_key for OPEN tasks.
-        if (
-            task.task_type == TaskType.OPEN
-            and task.answer_key
-            and _DIRTY_OPEN_ANSWER_RE.search(task.answer_key)
-        ):
+        if task.task_type == TaskType.OPEN and task.answer_key and _DIRTY_OPEN_ANSWER_RE.search(task.answer_key):
             warnings.append(
                 f"task {task.number}: dirty answer_key for OPEN task — "
                 f"{task.answer_key[:60]!r} (expected blanked by pipeline dirty-filter)"
@@ -195,8 +182,7 @@ def validate_task_set(
         # in the UI becomes noise when both versions carry the same letter.
         if _is_identical_multi_version(task.answer_key):
             warnings.append(
-                f"task {task.number}: identical multi-version answer_key "
-                f"'{task.answer_key}' — picker zbędny"
+                f"task {task.number}: identical multi-version answer_key '{task.answer_key}' — picker zbędny"
             )
 
         # Rubric completeness: OPEN multipoint tasks should have a
