@@ -1,0 +1,317 @@
+{
+  "year": 2022,
+  "level": "PR",
+  "extraction_method": "2022-specific: raster-image anchor below 'Przykład N.'/'Przykład NR.' heading; PP/PR split via section banners; commentary = text between hits.",
+  "stats": {
+    "przyklad_total": 21,
+    "png_extracted": 31,
+    "commentary_extracted": 20,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2022__pr__8__1",
+      "task_number": "8",
+      "task_id": "matura_pr_2022_08",
+      "przyklad_n": 1,
+      "png_paths": [
+        "solution/2022__pr__8__1_01.png"
+      ],
+      "commentary": "Drugi, równie często spotykany sposób rozwiązania, polegał na zauważeniu podobieństwa\ntrójkątów 𝐶𝑃𝐷 oraz 𝐵𝑃𝐴, skorzystaniu z faktu, że stosunek długości promieni okręgów\nopisanych na trójkątach podobnych jest równy skali podobieństwa tych trójkątów,\nwykorzystaniu związków między długościami podstaw trapezu oraz promieniami okręgów\nopisanych na trójkątach 𝐶𝑃𝐷 oraz 𝐵𝑃𝐴 oraz odpowiedniego zastosowania twierdzenia\nsinusów do jednego z tych trójkątów. To pozwalało na obliczenie sinusa kąta ostrego 𝐴𝑃𝐵\n(lub 𝐶𝑃𝐷). Po skorzystaniu z jedynki trygonometrycznej obliczano cosinus kąta\nostrego 𝐴𝑃𝐵 (lub 𝐶𝑃𝐷). Ostatnim krokiem było zastosowanie twierdzenia cosinusów do\ntrójkąta 𝐶𝐷𝑃, co prowadziło do uzyskania tezy zadania (Przykład 2R.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__8__2",
+      "task_number": "8",
+      "task_id": "matura_pr_2022_08",
+      "przyklad_n": 2,
+      "png_paths": [
+        "solution/2022__pr__8__2_01.png",
+        "solution/2022__pr__8__2_02.png"
+      ],
+      "commentary": "Część zdających rozwiązywała zadanie bez bezpośredniego skorzystania z twierdzenia\nsinusów. Zdający zauważali, że trójkąty 𝐴𝐵𝑃 i 𝐶𝐷𝑃 są podobne, korzystali z faktu, że\nstosunek długości promieni okręgów opisanych na trójkątach podobnych jest równy skali\npodobieństwa tych trójkątów, korzystali ze związków między długościami podstaw trapezu\noraz promieniami okręgów opisanych podanych w treści zadania i uzyskiwali związek między\ndługością promienia okręgu opisanego na trójkącie 𝐴𝐵𝑃 i długością boku 𝐴𝐵. Następnie\nzauważali, że miara kąta 𝐴𝑆 𝐵 (gdzie 𝑆 jest środkiem okręgu opisanego na\n2 2\ntrójkącie 𝐴𝐵𝑃) jest dwa razy większa od miary kąta 𝐴𝑃𝐵 i stosowali twierdzenie cosinusów\ndo trójkąta 𝐴𝐵𝑆 . To pozwalało obliczyć cosinus podwojonego kąta 𝐴𝑃𝐵. Po zastosowaniu\n2\nodpowiednich wzorów trygonometrycznych uzyskiwano cosinus kąta 𝐴𝑃𝐵. Ostatnim etapem\nrozwiązania było ponowne zastosowanie twierdzenia cosinusów – tym razem do\ntrójkąta 𝐶𝐷𝑃 – i uzyskanie tezy (Przykład 3R.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__8__3",
+      "task_number": "8",
+      "task_id": "matura_pr_2022_08",
+      "przyklad_n": 3,
+      "png_paths": [
+        "solution/2022__pr__8__3_01.png",
+        "solution/2022__pr__8__3_02.png"
+      ],
+      "commentary": "Często występującym błędem w rozwiązaniach był niepoprawny zapis twierdzenia sinusów\n(Przykład 4R.), elementarne błędy w zapisach i przekształceniach algebraicznych wraz\nz brakiem właściwego pomysłu na rozwiązanie zadania (Przykład 5R.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__8__4",
+      "task_number": "8",
+      "task_id": "matura_pr_2022_08",
+      "przyklad_n": 4,
+      "png_paths": [
+        "solution/2022__pr__8__4_01.png"
+      ],
+      "commentary": "Często występującym błędem w rozwiązaniach był niepoprawny zapis twierdzenia sinusów\n(Przykład 4R.), elementarne błędy w zapisach i przekształceniach algebraicznych wraz\nz brakiem właściwego pomysłu na rozwiązanie zadania (Przykład 5R.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2022__pr__8__5",
+      "task_number": "8",
+      "task_id": "matura_pr_2022_08",
+      "przyklad_n": 5,
+      "png_paths": [
+        "solution/2022__pr__8__5_01.png"
+      ],
+      "commentary": "Część zdających uzyskiwała poprawną zależność między długością podstawy 𝐴𝐵 trapezu\ni długością promienia okręgu opisanego na trójkącie 𝐴𝑃𝐵, ale nie potrafiła wykorzystać tej\nzależności do obliczenia (co)sinusa kąta 𝐶𝑃𝐷. (Przykład 6R.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__8__6",
+      "task_number": "8",
+      "task_id": "matura_pr_2022_08",
+      "przyklad_n": 6,
+      "png_paths": [
+        "solution/2022__pr__8__6_01.png",
+        "solution/2022__pr__8__6_02.png"
+      ],
+      "commentary": "Bardzo słabo poradzili sobie zdający z zadaniami 13. i 14. Poziomy wykonania dla tych\nzadań są zbliżone i wynoszą odpowiednio 21% i 24%.\nZadanie 13. sprawdzało w ramach wymagań ogólnych umiejętność tworzenia i użycia\nstrategii. Dysponując podanymi w treści zadania informacjami o trójkącie 𝐴𝐹𝐻, należało\nobliczyć wysokość graniastosłupa 𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻. Rozwiązanie tego problemu wymagało od\nzdającego zastosowania wzoru na pole trójkąta w zależności od dwóch boków i sinusa kąta\nzawartego między tymi bokami (w celu obliczenia iloczynu długości odcinków 𝐴𝐻 i 𝐴𝐹),\nobliczenia cosinusa kąta 𝐻𝐴𝐹 i zastosowania twierdzenia cosinusów do trójkąta 𝐴𝐹𝐻. To\npozwalało znaleźć związek między kwadratami długości przekątnych ścian graniastosłupa:\n|𝐻𝐹|2 = |𝐻𝐴|2 +|𝐴𝐹|2 −44. Trzykrotne zastosowanie twierdzenia Pitagorasa pozwalało\nw tym równaniu zastąpić kwadrat każdej przekątnej przez sumę kwadratów odpowiednich\nboków graniastosłupa: |𝐴𝐷|2 +|𝐴𝐵|2 = ℎ2 +|𝐴𝐷|2 +ℎ2 +|𝐴𝐵|2 −44. Stąd otrzymywano\njuż wysokość ℎ graniastosłupa. Poniższy skan (Przykład 7R.) przedstawia wzorcowe\nrozwiązanie zdającego.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__13__7",
+      "task_number": "13",
+      "task_id": "matura_pr_2022_13",
+      "przyklad_n": 7,
+      "png_paths": [
+        "solution/2022__pr__13__7_01.png"
+      ],
+      "commentary": "Często popełnianym przez zdających błędem było założenie, że trójkąt 𝐴𝐹𝐻 jest\nrównoramienny (Przykład 8R.) albo że podstawa graniastosłupa jest kwadratem\n(Przykład 9R.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__13__8",
+      "task_number": "13",
+      "task_id": "matura_pr_2022_13",
+      "przyklad_n": 8,
+      "png_paths": [
+        "solution/2022__pr__13__8_01.png"
+      ],
+      "commentary": "Często popełnianym przez zdających błędem było założenie, że trójkąt 𝐴𝐹𝐻 jest\nrównoramienny (Przykład 8R.) albo że podstawa graniastosłupa jest kwadratem\n(Przykład 9R.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2022__pr__13__9",
+      "task_number": "13",
+      "task_id": "matura_pr_2022_13",
+      "przyklad_n": 9,
+      "png_paths": [
+        "solution/2022__pr__13__9_01.png",
+        "solution/2022__pr__13__9_02.png"
+      ],
+      "commentary": "Należy tutaj podkreślić, że przyjęte przez zdającego założenie o równości długości odcinków\n𝐴𝐻 oraz 𝐴𝐹 (lub o równości boków podstawy graniastosłupa) prowadziło do identycznego\nwyniku ℎ = √22, lecz jest uproszczeniem postawionego w zadaniu 13. zagadnienia.\nNiemała część zdających w sposób nieuprawniony zakładała, że trójkąt 𝐴𝐹𝐻 jest\nprostokątny (Przykład 10R.).\n.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__13__10",
+      "task_number": "13",
+      "task_id": "matura_pr_2022_13",
+      "przyklad_n": 10,
+      "png_paths": [
+        "solution/2022__pr__13__10_01.png"
+      ],
+      "commentary": "Innymi błędami popełnianymi przez zdających było stosowanie twierdzenia Pitagorasa bez\nkwadratów (Przykład 11R.), czy wręcz przyjęcie konkretnych liczbowych wartości boków\ngraniastosłupa (Przykład 12R.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__13__11",
+      "task_number": "13",
+      "task_id": "matura_pr_2022_13",
+      "przyklad_n": 11,
+      "png_paths": [
+        "solution/2022__pr__13__11_01.png"
+      ],
+      "commentary": "Innymi błędami popełnianymi przez zdających było stosowanie twierdzenia Pitagorasa bez\nkwadratów (Przykład 11R.), czy wręcz przyjęcie konkretnych liczbowych wartości boków\ngraniastosłupa (Przykład 12R.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2022__pr__13__12",
+      "task_number": "13",
+      "task_id": "matura_pr_2022_13",
+      "przyklad_n": 12,
+      "png_paths": [
+        "solution/2022__pr__13__12_01.png"
+      ],
+      "commentary": "Rozwiązania zdających często nie były pełne i zawierały błędy rachunkowe.\nZadanie 14. dotyczyło geometrii analitycznej. Mając dane współrzędne jednego\nz wierzchołków podstawy trójkąta równoramiennego, pole tego trójkąta oraz równanie prostej\nzawierającej jedno z ramion, należało obliczyć współrzędne pozostałych wierzchołków tego\ntrójkąta.\nJeden ze sposobów rozwiązania tego zadania polegał na obliczeniu odległości danego\nwierzchołka 𝐴 podstawy trójkąta od ramienia 𝐵𝐶, wykorzystaniu informacji o polu trójkąta\ni obliczeniu długości ramienia trójkąta. Następnie na uzależnieniu współrzędnych\nwierzchołka 𝐶 od jednej niewiadomej i zapisania warunku |𝐴𝐶| = |𝐵𝐶| jako równania z tą\nwłaśnie niewiadomą, co prowadziło do obliczenia współrzędnych punktu 𝐶. Ostatni etap\nrozwiązania zadania tym sposobem polegał na uzależnieniu współrzędnych wierzchołka 𝐵\npodstawy od jednej niewiadomej i zapisania warunku |𝐵𝐶| = 5√2 jako równania z tą\nniewiadomą, co prowadziło do obliczenia współrzędnych wierzchołka 𝐵. Przykład 13R. to\nrealizacja rozwiązania zadania podanym wyżej sposobem.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__14__13",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 13,
+      "png_paths": [
+        "solution/2022__pr__14__13_01.png"
+      ],
+      "commentary": "Część zdających, rozwiązując to zadanie, przyjmowała błędnie, że |𝐴𝐵| = |𝐴𝐶|\n(Przykład 14R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__14__14",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 14,
+      "png_paths": [
+        "solution/2022__pr__14__14_01.png",
+        "solution/2022__pr__14__14_02.png"
+      ],
+      "commentary": "Rozwiązania zawierały często błędy rachunkowe, zdający nieraz utożsamiali punkt 𝐵 z 𝐶\n(Przykład 15R.) lub „zamieniali” punkt 𝐶 na 𝐵 (Przykład 16R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__14__15",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 15,
+      "png_paths": [
+        "solution/2022__pr__14__15_01.png",
+        "solution/2022__pr__14__15_02.png"
+      ],
+      "commentary": "Rozwiązania zawierały często błędy rachunkowe, zdający nieraz utożsamiali punkt 𝐵 z 𝐶\n(Przykład 15R.) lub „zamieniali” punkt 𝐶 na 𝐵 (Przykład 16R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2022__pr__14__16",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 16,
+      "png_paths": [
+        "solution/2022__pr__14__16_01.png"
+      ],
+      "commentary": "Wielu zdających nie rozwiązywało zadania do końca – zdający kończyli zapis na różnych\netapach (Przykłady 17.R. oraz 18.R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__14__17",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 17,
+      "png_paths": [
+        "solution/2022__pr__14__17_01.png"
+      ],
+      "commentary": "Wielu zdających nie rozwiązywało zadania do końca – zdający kończyli zapis na różnych\netapach (Przykłady 17.R. oraz 18.R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2022__pr__14__18",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 18,
+      "png_paths": [
+        "solution/2022__pr__14__18_01.png",
+        "solution/2022__pr__14__18_02.png"
+      ],
+      "commentary": "Inny spotykany w pracach zdających sposób rozwiązania tego zadania polegał na\nuzależnieniu współrzędnych wierzchołka 𝐵 jak i wierzchołka 𝐶 od jednej niewiadomej,\nzazwyczaj od odciętych tych wierzchołków: 𝐵 = (𝑥 ,𝑥 −1), 𝐶 = (𝑥 ,𝑥 −1), zapisania\n𝐵 𝐵 𝐶 𝐶\nwarunku na pole trójkąta jako równania z niewiadomymi 𝑥 oraz 𝑥 oraz zapisania\n𝐵 𝐶\nwarunku równoramienności |𝐴𝐶| = |𝐵𝐶| jako równania z niewiadomymi 𝑥 oraz 𝑥 .\n𝐵 𝐶\nRozwiązanie układu złożonego z tych dwóch równań prowadziło do obliczenia\nwspółrzędnych wierzchołków 𝐵 i 𝐶. Maturzyści rozwiązujący zadanie tym sposobem\nczęsto nie potrafili doprowadzić rozwiązania do końca, popełniając przy tym błędy\n(Przykład 19R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__14__19",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 19,
+      "png_paths": [
+        "solution/2022__pr__14__19_01.png",
+        "solution/2022__pr__14__19_02.png"
+      ],
+      "commentary": "Inny sposób rozwiązania zadania 14., na który zdecydował się mały odsetek zdających,\npolegał na wyznaczeniu równania wysokości 𝐴𝐷 trójkąta opuszczonej na bok 𝐵𝐶,\nobliczeniu jej długości i współrzędnych punktu 𝐷, następnie wykorzystaniu informacji o polu\ntrójkąta w celu obliczenia długości ramienia 𝐵𝐶. Dalej na skorzystaniu z równoramienności\ntrójkąta 𝐴𝐵𝐶 i zastosowaniu twierdzenia Pitagorasa do trójkąta prostokątnego 𝐴𝐷𝐶, co\nprowadziło do obliczenia współrzędnych wierzchołka 𝐶. Ostatnim etapem rozwiązania było\nrozważenie odpowiednich dwóch przypadków: gdy punkt 𝐷 leży na boku 𝐵𝐶 oraz sytuacji,\ngdy punkt 𝐷 nie leży na boku 𝐵𝐶, i obliczenie współrzędnych wierzchołka 𝐵. Stosując ten\nsposób, zdający często nie potrafili określić przypadków, które należy rozważyć (Przykłady\n20R i 21R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2022__pr__14__20",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 20,
+      "png_paths": [
+        "solution/2022__pr__14__20_01.png",
+        "solution/2022__pr__14__20_02.png"
+      ],
+      "commentary": "Inny sposób rozwiązania zadania 14., na który zdecydował się mały odsetek zdających,\npolegał na wyznaczeniu równania wysokości 𝐴𝐷 trójkąta opuszczonej na bok 𝐵𝐶,\nobliczeniu jej długości i współrzędnych punktu 𝐷, następnie wykorzystaniu informacji o polu\ntrójkąta w celu obliczenia długości ramienia 𝐵𝐶. Dalej na skorzystaniu z równoramienności\ntrójkąta 𝐴𝐵𝐶 i zastosowaniu twierdzenia Pitagorasa do trójkąta prostokątnego 𝐴𝐷𝐶, co\nprowadziło do obliczenia współrzędnych wierzchołka 𝐶. Ostatnim etapem rozwiązania było\nrozważenie odpowiednich dwóch przypadków: gdy punkt 𝐷 leży na boku 𝐵𝐶 oraz sytuacji,\ngdy punkt 𝐷 nie leży na boku 𝐵𝐶, i obliczenie współrzędnych wierzchołka 𝐵. Stosując ten\nsposób, zdający często nie potrafili określić przypadków, które należy rozważyć (Przykłady\n20R i 21R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2022__pr__14__21",
+      "task_number": "14",
+      "task_id": "matura_pr_2022_14",
+      "przyklad_n": 21,
+      "png_paths": [
+        "solution/2022__pr__14__21_01.png",
+        "solution/2022__pr__14__21_02.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    }
+  ]
+}

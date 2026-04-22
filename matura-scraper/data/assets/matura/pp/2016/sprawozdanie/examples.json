@@ -1,0 +1,157 @@
+{
+  "year": 2016,
+  "level": "PP",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 30,
+    "png_extracted": 0,
+    "commentary_extracted": 12,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2016__pp__30__2",
+      "task_number": "30",
+      "task_id": "matura_pp_2016_30",
+      "przyklad_n": 2,
+      "png_paths": [],
+      "commentary": "Wielu maturzystów nie podjęło w ogóle próby zmierzenia się z problemem zaproponowanym w treści\nzadania. Z kolei duża grupa zdających popełniła błąd polegający na wnioskowaniu na podstawie analizy\nMatematyka 17\nsumy sąsiednich wyrazów ciągu w kilku konkretnych przypadkach o własnościach wszystkich wyrazów\ntego ciągu. Oto przykładowe rozwiązanie zawierające ten błąd.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__30__3",
+      "task_number": "30",
+      "task_id": "matura_pp_2016_30",
+      "przyklad_n": 3,
+      "png_paths": [],
+      "commentary": "Trudnością w tym zadaniu, którą zdający musieli pokonać już na samym początku rozwiązania, było\nzapisanie w sposób ogólny sumy dwóch kolejnych wyrazów danego ciągu. Niektórzy zdający popełniali\nbłędy rachunkowe przy wyznaczaniu wzorów na kolejne wyrazy ciągu bądź w trakcie przekształcania\notrzymanego wyrażenia, określającego sumę dwóch sąsiednich wyrazów. To uniemożliwiało pomyślne\nzakończenie dowodu (jak w przypadku zilustrowanym w przykładzie 4.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__30__4",
+      "task_number": "30",
+      "task_id": "matura_pp_2016_30",
+      "przyklad_n": 4,
+      "png_paths": [],
+      "commentary": "Okazuje się także, że w wielu przypadkach pomimo przebrnięcia przez pierwszy etap rozwiązania, nie\nudało się zdającym doprowadzić rozumowania do końca. W przykładzie 5. zdający wyznaczył\npoprawnie wzór na sumę dowolnych sąsiednich wyrazów, która może być zapisana w postaci trójmianu\nkwadratowego. Jednak tym razem mechaniczne obliczanie wyróżnika trójmianu kwadratowego,\npopularnej delty (Δ) nie wystarczyło do poprawnego dokończenia rozumowania – pojawiła się wyraźna\ntrudność w opisie istotnych konsekwencji wyróżnika równego 0.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__30__5",
+      "task_number": "30",
+      "task_id": "matura_pp_2016_30",
+      "przyklad_n": 5,
+      "png_paths": [],
+      "commentary": "18 Sprawozdanie z egzaminu maturalnego 2016\nRównież dowód geometryczny sprawił trudności zdającym, choć tradycyjnie rezultaty, jakie zdający\nosiągnęli w tym przypadku (poziom wykonania zadania – 30%), są zdecydowanie lepsze niż\nw przypadku dowodu algebraicznego. Oto treść zadania i poprawne rozwiązania (przykład 6. i 7.).\nZadanie 29. (0–2)\nDany jest trójkąt prostokątny ABC. Na przyprostokątnych AC i AB tego trójkąta obrano odpowiednio\npunkty D i G. Na przeciwprostokątnej BC wyznaczono punkty E i F takie, że DEC = BGF =90°\n(zobacz rysunek). Wykaż, że trójkąt CDE jest podobny do trójkąta FBG.\nC\nE\nF\nD\nA G B",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__29__7",
+      "task_number": "29",
+      "task_id": "matura_pp_2016_29",
+      "przyklad_n": 7,
+      "png_paths": [],
+      "commentary": "Po analizie rozwiązań zadania zamkniętego z tego samego arkusza maturalnego, w kontekście wielu\npoprawnych rozwiązań zadania, związanego z podobieństwem trójkątów można by przypuszczać, że\numiejętności związane ze stosowaniem cech podobieństwa trójkątów są dobrze opanowane. Okazuje się\njednak, że dla maturzystów czym innym jest korzystanie z informacji o tym, że trójkąty są podobne,\na czym innym przedstawienie takiej informacji wraz z uzasadnieniem. Szczególnie trudny, w zadaniu\nwymagającym uzasadnienia podobieństwa figur, był brak konkretnych informacji o miarach kątów\nostrych w rozpatrywanych trójkątach. Maturzyści na ogół dobrze operują na konkretach, a znacznie\ngorzej funkcjonują w sytuacjach takich jak w tym zadaniu, gdy trzeba stwierdzić równość odpowiednich\nkątów bez podanej w treści zadania informacji o miarach kątów. Stąd wynikają błędne próby\nMatematyka 19\nrozwiązania zadania, polegające na ustaleniu konkretnych miar kątów, jak choćby na przykładzie\nponiżej.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__29__8",
+      "task_number": "29",
+      "task_id": "matura_pp_2016_29",
+      "przyklad_n": 8,
+      "png_paths": [],
+      "commentary": "Pomimo że zadania z poleceniem typu: uzasadnij, udowodnij, wykaż są elementem arkuszy\negzaminacyjnych od wielu lat, w wielu pracach można zauważyć brak doświadczenia przy zapisywaniu\nrozwiązania zadania tego typu. Zdający niejednokrotnie ma pomysł na rozwiązanie problemu, ale nie\nkomentuje ważnych elementów przedstawionego rozwiązania, co uniemożliwia przyznanie przez\negzaminatorów pełnej liczby punktów. W przykładzie 9. zdający nie podał, które kąty w poszczególnych\ntrójkątach mają równe miary ani dlaczego te miary są równe. Przedstawiono tu odwołanie się do\nprzechodniości relacji podobieństwa, ale nie wskazano żadnej pary równych kątów ostrych, co musi być\npotraktowane jako ominięcie istotnego fragmentu rozumowania.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__29__9",
+      "task_number": "29",
+      "task_id": "matura_pp_2016_29",
+      "przyklad_n": 9,
+      "png_paths": [],
+      "commentary": "W wielu pracach zdający korzystają z tezy przy dowodzeniu tej tezy, co świadczy o braku zrozumienia\nistoty dowodu. Oto przykład takiego błędnego rozumowania.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__29__10",
+      "task_number": "29",
+      "task_id": "matura_pp_2016_29",
+      "przyklad_n": 10,
+      "png_paths": [],
+      "commentary": "20 Sprawozdanie z egzaminu maturalnego 2016\nTylko co trzeci maturzysta poprawnie rozwiązał zadanie 34. z rachunku prawdopodobieństwa. Oto\npoprawne rozwiązania tego zadania (przykład 11. i 12.).\nZadanie 34. (0–4)\nZe zbioru wszystkich liczb naturalnych dwucyfrowych losujemy kolejno dwa razy po jednej liczbie bez\nzwracania. Oblicz prawdopodobieństwo zdarzenia polegającego na tym, że suma wylosowanych liczb\nbędzie równa 30. Wynik zapisz w postaci ułamka zwykłego nieskracalnego.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__34__12",
+      "task_number": "34",
+      "task_id": "matura_pp_2016_34",
+      "przyklad_n": 12,
+      "png_paths": [],
+      "commentary": "Dla wielu maturzystów już pierwszy, zupełnie elementarny etap rozwiązania tego zadania stał się\nprzekraczającym ich możliwości wyzwaniem. Okazuje się, że stwierdzenie, ile jest naturalnych liczb\ndwucyfrowych może nie być oczywiste. W ustaleniach pojawiają się wyniki 89, 91, 99 oraz inne,\nktórych wystąpienie trudno wytłumaczyć. Bardzo często ustalenie, że wszystkich liczb naturalnych\ndwucyfrowych jest 90, było ostatnim poprawnym zapisem w rozwiązaniu zadania. Zdający często\nutożsamiają tę liczbę z liczbą wszystkich zdarzeń elementarnych (przykład 13.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__34__13",
+      "task_number": "34",
+      "task_id": "matura_pp_2016_34",
+      "przyklad_n": 13,
+      "png_paths": [],
+      "commentary": "22 Sprawozdanie z egzaminu maturalnego 2016\nW przypadku części zdających dało się zauważyć popełnianie błędu, polegającego na kreowaniu\nsprzeczności w przedstawianym modelu przestrzeni probabilistycznej, pomimo poprawnego\nwyznaczenia liczby wszystkich wyników losowania, o którym mowa w zadaniu. Na przykład przy\nobliczaniu, ile jest wszystkich zdarzeń elementarnych, zdający nie uwzględniali kolejności losowanych\nliczb, a przy zliczaniu wyników sprzyjających danemu zdarzeniu uwzględniali tę kolejność. Ten rodzaj\nbłędu ilustruje przykład 14.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__34__14",
+      "task_number": "34",
+      "task_id": "matura_pp_2016_34",
+      "przyklad_n": 14,
+      "png_paths": [],
+      "commentary": "Matematyka 23\nWłasności prawdopodobieństwa są dla wielu maturzystów treściami, które nie korespondują z zapisami\nw prezentowanych przez nich rozwiązaniach. W wielu pracach zdający w wyniku obliczenia\nprawdopodobieństwa otrzymuje, jako wynik końcowy, liczbę większą niż jeden. Elementarna własność\nprawdopodobieństwa, jaką jest jego wartość z przedziału liczbowego 0,1 , powinna prowadzić do\nnatychmiastowej weryfikacji rozumowania, w przypadku uzyskania wyniku spoza wspomnianego\nzakresu liczbowego. Tymczasem brak sensowności otrzymanego wyniku nie prowadzi niektórych\nzdających do żadnej refleksji. Poniżej przykład 15., ilustrujący taką sytuację.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2016__pp__34__15",
+      "task_number": "34",
+      "task_id": "matura_pp_2016_34",
+      "przyklad_n": 15,
+      "png_paths": [],
+      "commentary": "Na poziomie rozszerzonym najwięcej trudności tegoroczni maturzyści mieli z rozwiązaniem\nzadania 13., sprawdzającego opanowanie umiejętności z zakresu geometrii na płaszczyźnie\nkartezjańskiej. Szczegółowe omówienie tego zadania zamieszczamy w dalszej części niniejszego\nopracowania.\nRównież zadanie 9., wymagające przeprowadzenia rozumowania z wykorzystaniem własności\npodobieństwa figur w planimetrii, miało bardzo niski poziom wykonania – 16%. Mniej niż co piąty\nmaturzysta, który wybrał poziom rozszerzony egzaminu z matematyki, wykazał równość odcinków –\nco było tematem zadania.\nZadanie 9. (0–3)\nDany jest prostokąt ABCD. Okrąg wpisany w trójkąt BCD jest styczny do przekątnej BD w punkcie N.\nOkrąg wpisany w trójkąt ABD jest styczny do boku AD w punkcie M, a środek S tego okręgu leży na\nodcinku MN, jak na rysunku.\nD C\nN\nM\nS\nA B\nWykaż, że MN = AD .\n24 Sprawozdanie z egzaminu maturalnego 2016\nDuża część zdających, także ci, którzy dobrze sobie radzili przy rozwiązywaniu innych zadań, nie\npotrafiła znaleźć właściwej drogi do wykazania równości odcinków MN i AD. Warto podkreślić\nnatomiast, że ogromna większość spośród tych maturzystów, którzy uzyskali choćby niewielki postęp\nw rozwiązaniu zadania, doprowadzała swoje rozumowanie do końca.\nDowód algebraiczny również nie był łatwym zadaniem. Świadczy o tym niski poziom wykonania\nzadania – 20%.\nZadanie 8. (0–3)\nWykaż, że dla dowolnych dodatnich liczb rzeczywistych x i y takich, że x2 + y2 =2, prawdziwa jest\nnierówność x+ y≤2.\nW przypadku tego zadania wielu zdających, po kilku nieudanych próbach równoważnych przekształceń\ntezy, rezygnowało z dalszych poszukiwań rozwiązania. Przy tym zadaniu w arkuszach egzaminacyjnych\nwystąpiły dość chaotyczne zapisy prób rozwiązań, co sygnalizuje konieczność wprowadzenia większej\nliczby zadań tego typu do procesu edukacji przyszłych maturzystów. Absolwenci liceów i techników\ndysponują na ogół sporym zasobem narzędzi matematycznych, pozwalających uzasadnić prawdziwość\nwzorów z zakresu algebry. Tymczasem bardzo popularne okazało się podjęcie decyzji o rezygnacji\nz doboru odpowiedniego rozumowania do uzasadnienia tezy z treści zadania. Większość zdających\nopuściła zadanie lub nie potrafiła zapisać właściwych przekształceń, które prowadziłyby do wykazania\nprawdziwości własności sumy dwóch liczb na podstawie informacji o sumie kwadratów tych liczb.\nZadanie 15. dotyczące zagadnień ze stereometrii również należało do trudnych.\nZadanie 15. (0–6)\nW ostrosłupie prawidłowym czworokątnym ABCDS o podstawie ABCD wysokość jest równa 5, a kąt\nmiędzy sąsiednimi ścianami bocznymi ostrosłupa ma miarę\n120°\n. Oblicz objętość tego ostrosłupa.\nZdający, którzy podjęli próbę rozwiązania tego zadania, mieli kłopot już w początkowej fazie\nrozwiązywania zadania. Duża część zdających miała trudności z wykonaniem przydatnej do\nprzeprowadzania rozumowania ilustracji graficznej. Część zdających ujawniła brak zrozumienia pojęcia\nkąta między sąsiednimi ścianami. Ponadto w gronie zdających, którzy przebrnęli przez etap tworzenia\nrysunku i interpretacji kąta dwuściennego, większość miała problem z zaplanowaniem kolejnych\nkroków, prowadzących do poszukiwania odpowiedzi na postawione pytanie. W szczególności trudno\nbyło zdającym wyznaczyć wielkości potrzebne do obliczenia objętości ostrosłupa. Stosowanie\nalgorytmów, nawet złożonych, jest dla maturzystów znacznie łatwiejsze niż samodzielne opracowanie\nstrategii postępowania, a takiego samodzielnego wyboru strategii wymagało zadanie, dotyczące\nwłasności figur w geometrii przestrzennej.\nProblemy „pod lupą”\nMATEMATYCZNE MODELOWANIE RZECZYWISTOŚCI\nMożliwość zastosowania matematyki jako narzędzia, umożliwiającego poznanie otaczającego\nśrodowiska i pozwalającego na opisanie rzeczywistych zagadnień za pomocą pojęć i reguł\nmatematycznych – to jeden z ważnych powodów powszechnego nauczania tego przedmiotu. Rozumieją\nto także sami uczniowie, często powtarzający argumenty na rzecz konieczności przekazywania\nszczególnie takiego zakresu wiedzy czy umiejętno",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

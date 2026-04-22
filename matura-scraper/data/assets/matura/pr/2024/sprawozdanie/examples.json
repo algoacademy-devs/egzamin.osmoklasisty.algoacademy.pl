@@ -1,0 +1,61 @@
+{
+  "year": 2024,
+  "level": "PR",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 49,
+    "png_extracted": 0,
+    "commentary_extracted": 4,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2024__pr__31__21",
+      "task_number": "31",
+      "task_id": "matura_pr_2024_31",
+      "przyklad_n": 21,
+      "png_paths": [],
+      "commentary": "Strona 30 z 78\nSprawozdanie za rok 2024\nDuża grupa zdających badała pole podstawy jednego wybiegu, ponieważ suma pól podstaw\ntrzech wybiegów będzie największa, gdy pole podstawy jednego wybiegu będzie największe\n(",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2024__pr__31__22",
+      "task_number": "31",
+      "task_id": "matura_pr_2024_31",
+      "przyklad_n": 22,
+      "png_paths": [],
+      "commentary": "Wśród rozwiązań zdających było także sporo błędów na etapie budowania modelu –\nzapisania właściwego wzoru funkcji. Część zdających pomijała jedną krawędź podstawy\n(",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2024__pr__31__24",
+      "task_number": "31",
+      "task_id": "matura_pr_2024_31",
+      "przyklad_n": 24,
+      "png_paths": [],
+      "commentary": "W tego typu zadaniach zwykle mamy do czynienia z pewną liczbą prac, w których zdający\njedynie obliczają wartość pola dla wybranych par liczb 𝑥 oraz 𝑦 i na tej podstawie\nwskazują największą wartość pola (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2024__pr__31__25",
+      "task_number": "31",
+      "task_id": "matura_pr_2024_31",
+      "przyklad_n": 25,
+      "png_paths": [],
+      "commentary": "Strona 32 z 78\nSprawozdanie za rok 2024\nAnaliza jakościowa zadań – poziom rozszerzony\nZadania, z którymi zdający poradzili sobie najsłabiej\nNa poziomie rozszerzonym, podobnie jak to było w roku ubiegłym, najwięcej trudności\nprzysporzyły maturzystom zadania badające umiejętności z obszaru Rozumowanie\ni argumentacja.\nNajtrudniejszym zadaniem tegorocznego egzaminu okazało się zadanie 8., w którym\nnależało przeprowadzić dowód geometryczny. Poziom wykonania tego zadania to 15%.\nNiewiele wyższy poziom wykonania (18%) miały jeszcze trzy inne zadania arkusza:\nzadanie 6. – z kombinatoryki, zadanie 9. – z planimetrii i zadanie 11. – z geometrii\nanalitycznej.\nRozwiązujący zadanie 8. musieli udowodnić, że jeśli trójkąt 𝐴𝐵𝐶 nie jest równoramienny\ni kąt przy wierzchołku 𝐵 tego trójkąta jest dwa razy większy od kąta przy wierzchołku 𝐴,\nto między długościami boków tego trójkąta zachodzi związek |𝐴𝐶|2 = |𝐵𝐶|2 +|𝐴𝐵|⋅|𝐵𝐶|.\nSposoby rozwiązania tego zadania można podzielić na dwie klasy. Jedną klasę stanowią\nrozwiązania, w których zdający stosują jedynie aparat planimetrii bez angażowania\ntrygonometrii; drugą klasę stanowią rozwiązania, w których maturzyści stosują trygonometrię\n– tutaj: twierdzenie cosinusów i twierdzenie sinusów.\nPrzykład 1R przedstawia kompletne rozwiązanie z pierwszej klasy rozwiązań.\nZdający poprowadził dwusieczną kąta 𝐴𝐵𝐶 i wykorzystał założenie o tym, że kąt 𝐴𝐵𝐶 jest\ndwa razy większy od kąta 𝐵𝐴𝐶. Narysowanie tej dwusiecznej jest najistotniejszym\nelementem tego sposobu rozwiązania. Maturzysta uzyskał w ten sposób trójkąt\nrównoramienny 𝐴𝐵𝐷 oraz trójkąt 𝐵𝐷𝐶 podobny do trójkąta 𝐴𝐵𝐶, co wprost wynika\nz cechy kąt-kąt-kąt podobieństwa trójkątów. Następnie zastosował twierdzenie o dwusiecznej\n𝑏−𝑥 𝑥\noraz skorzystał z podobieństwa trójkątów i zapisał wynikające stąd proporcje: = oraz\n𝑎 𝑐\n𝑎 𝑏\n= . Dalej wyrugował z tych dwóch związków wielkość 𝑥, a otrzymaną zależność\n𝑥 𝑐\n𝑏 − 𝑐 = 𝑎 przekształcił do postaci 𝑏2 = 𝑎2 +𝑎𝑐.\n𝑎 𝑏 𝑏\nPrzykład 1R.\nStrona 33 z 78\nEgzamin maturalny – matematyka. Komentarz\nZdający, którzy rozwiązywali zadanie sposobem zaprezentowanym w Przykładzie 1R, często\npopełniali błędy przy przekształceniach algebraicznych (Przykład 2R).\nAutor tego rozwiązania zapisał wprawdzie obydwa związki wynikające z twierdzenia\n𝑎 𝑏−𝑚\no dwusiecznej i podobieństwa trójkątów, ale przekształcając pierwszy z nich = ,\n𝑐 𝑚\npopełnił błąd i nie postawił nawiasu wokół różnicy (𝑏−𝑚). Wskutek popełnionego błędu\n𝑏𝑐\nuzyskał niepoprawną zależność 𝑚 = i nie otrzymał tezy.\n𝑎+1\nPrzykład 2R.\nInny pomysł, który się pojawiał w pracach zdających i pozwalał na przeprowadzenie tego\ndowodu bez angażowania trygonometrii, polegał na poprowadzeniu wysokości 𝐶𝐷 trójkąta\n𝐴𝐵𝐶 i symetrycznym odbiciu powstałego w ten sposób trójkąta prostokątnego 𝐵𝐶𝐷\nwzględem prostej 𝐶𝐷. W ten sposób otrzymujemy trójkąt prostokątny 𝐸𝐶𝐷 oraz dwa\ntrójkąty równoramienne 𝐵𝐶𝐸 i 𝐴𝐸𝐶. Dalsze rozumowanie wymagało rozpatrzenia dwóch\nStrona 34 z 78\nSprawozdanie za rok 2024\nprzypadków: gdy punkt 𝐷 leży na boku 𝐴𝐵 oraz gdy punkt 𝐷 leży na przedłużeniu boku 𝐴𝐵\n(zobacz rysunki).\nW pierwszym z przypadków należało zauważyć, że |𝐵𝐶| = |𝐸𝐶| = |𝐴𝐸| = 𝑎 oraz\n𝑐−𝑎\n|𝐵𝐷| = |𝐸𝐷| = , a następnie zapisać dwa równania wynikające z twierdzenia Pitagorasa\n2\n2 2\ndla trójkątów 𝐵𝐶𝐷 i 𝐴𝐶𝐷: ℎ2 = 𝑎2 −( 𝑐−𝑎 ) oraz ℎ2 = 𝑏2 −(𝑎 + 𝑐−𝑎 ) .\n2 2\nStąd uzyskało się zależność między wielkościami 𝑎, 𝑏 i 𝑐:\n𝑐 −𝑎 2 𝑐−𝑎 2\n𝑎2 −( ) = 𝑏2 −(𝑎 + )\n2 2\nz której po przekształceniach uzyskiwało się tezę:\n𝑐−𝑎 2 𝑐−𝑎 2\n𝑏2 = 𝑎2 +(𝑎+ ) −( )\n2 2\n𝑐 +𝑎 2 𝑐 −𝑎 2\n𝑏2 = 𝑎2 +( ) −( )\n2 2\n𝑐+𝑎 𝑐 −𝑎 𝑐 +𝑎 𝑐 −𝑎\n𝑏2 = 𝑎2 +( − )( + )\n2 2 2 2\n𝑏2 = 𝑎2 +𝑎𝑐\nRozumowanie w drugim przypadku jest bardzo podobne do tego, co w pierwszym przypadku\n– różnica polega na tym, że tym razem długości odcinków 𝐵𝐷 i 𝐸𝐷 są równe |𝐵𝐷| = |𝐸𝐷| =\n𝑎−𝑐\n= .\n2\nMaturzyści, którzy wybrali ten sposób rozwiązania, często nie dostrzegali dwóch możliwych\npołożeń punktu 𝐷 lub nie komentowali w żaden sposób kwestii drugiego przypadku (jak\nw przedstawionym Przykładzie 3R) jak również wykazywali duże",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

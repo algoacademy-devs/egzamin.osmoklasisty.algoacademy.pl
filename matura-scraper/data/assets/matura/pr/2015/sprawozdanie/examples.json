@@ -1,0 +1,109 @@
+{
+  "year": 2015,
+  "level": "PR",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 26,
+    "png_extracted": 0,
+    "commentary_extracted": 8,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2015__pr__22__1",
+      "task_number": "22",
+      "task_id": "matura_pr_2015_22",
+      "przyklad_n": 1,
+      "png_paths": [],
+      "commentary": "Matematyka 15\nUMIEJĘTNOŚCI SPRAWIAJĄCE TRUDNOŚCI\nTradycyjnie największym wyzwaniem dla maturzystów, zdających egzamin na poziomie\npodstawowym, pozostaje przeprowadzenie dowodu z zakresu algebry. Wśród zadań z arkusza\nz poziomu podstawowego najtrudniejsze okazało się to, które wymagało uzasadnienia prawdziwości\nnierówności 4x2 −8xy+5y2 ≥0 (zadanie 27. – poziom wykonania zadania wyniósł 18%). Zdający\nprezentowali różne sposoby dowodzenia: zastosowanie wzorów skróconego mnożenia, rozwiązanie\nnierówności kwadratowej, na przykład z niewiadomą x i parametrem y, oszacowanie z góry wyrażenia\npo lewej stronie nierówności przez wyrażenie 4x2 −8xy+4y2 czy wreszcie analizę znaków liczb x i y.\nPoniż jeden z bardziej oryginalnych, w pełni poprawnych, sposobów rozwiązania zadania, w którym\nzdający rozważa dwa przypadki: dla\nx=0\ni\nx≠0.\nW pierwszym przypadku lewa strona nierówności\njest dodatnią wielokrotnością liczby nieujemnej, w drugim – trójmianem kwadratowym przyjmującym\nwyłącznie dodatnie wartości. Autor rozwiązania musi mieć spore doświadczenie w przeprowadzaniu\ndowodów.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2015__pr__8__14",
+      "task_number": "8",
+      "task_id": "matura_pr_2015_08",
+      "przyklad_n": 14,
+      "png_paths": [],
+      "commentary": "Podobnie jak w przypadku poziomu podstawowego przy rozwiązywaniu zadania wymagającego dowodu\nalgebraicznego, także na poziomie rozszerzonym, maturzyści nie osiągnęli zadowalającego wyniku\n(zadanie 8.).\nPoziom wykonania tego zadania wynosi 22%, przy czym odsetek zdających, którzy przeprowadzili pełne\ni poprawne rozumowanie, wyniósł 15%. Efektowne, i co ważniejsze, skuteczne rozwiązania, wykorzystujące\nodpowiednie grupowania wyrazów i zastosowanie wzorów skróconego mnożenia, przeplatały się tutaj\nz okazją do zaprezentowania umiejętności wykorzystania rachunku pochodnych.\nWśród błędnych rozwiązań dość często zdarzały się rozumowania, których punktem wyjścia było przyjęcie,\nże dla „dowodu” tej nierówności wystarczy zapisać ją w postaci równoważnej, na przykład\nx4 −x2 >2x−3,\na następnie zbadać pochodną oraz własności pochodnej funkcji znajdującej się po lewej stronie nierówności,\nnaszkicować wykresy obu funkcji (z lewej i prawej strony nierówności) i zapisać wniosek, że nierówność\nfaktycznie jest prawdziwa dla każdej liczby rzeczywistej x. Ponieważ takie błędne rozwiązania pojawiały się\ndość często, zamieszczamy stosowny przykład.\n22 Sprawozdanie z egzaminu maturalnego 2015",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2015__pr__8__15",
+      "task_number": "8",
+      "task_id": "matura_pr_2015_08",
+      "przyklad_n": 15,
+      "png_paths": [],
+      "commentary": "Nietrudno zapewne zauważyć, że maturzysta nawet nie „dotknął” problemu, który, notabene, sam\nzdefiniował. Nie zbadał w szczególności, czy istnieją takie punkty, w których styczna do wykresu\nwielomianu znajdującego się po lewej stronie nierówności ma współczynnik kierunkowy równy 2. Łatwo jest\nprzecież wyznaczyć równanie tej stycznej po to, aby pokazać następnie, jak położony jest wykres tego\nwielomianu względem prostej opisanej równaniem y=2x−3.\nMatematyka 23\nI jeszcze jeden przykład rozwiązania graficznego, w którym zdający, zamiast dowodzić nierówności, pisze\no rzekomym „dużo szybszym wzrastaniu funkcji, opisanej wzorem f\n(\nx\n)=\nx4, w przedziale\n(\n0,\n+∞)\nw porównaniu z funkcją, opisaną wzoremg\n(\nx\n)=2x+2.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2015__pr__8__16",
+      "task_number": "8",
+      "task_id": "matura_pr_2015_08",
+      "przyklad_n": 16,
+      "png_paths": [],
+      "commentary": "24 Sprawozdanie z egzaminu maturalnego 2015\nStosunkowo niskie są także rezultaty osiągnięte przez zdających na poziomie rozszerzonym przy\nrozwiązywaniu zadań 13. (poziom wykonania – 23%) i 14. (poziom wykonania – 24%).\nZadanie 13. w żadnym wypadku nie mogło być zaskoczeniem dla maturzystów. Należało w nim bowiem\nodpowiednio dobrać wartość parametru ze wzoru, opisującego trójmian kwadratowy, tak by pierwiastki\ntrójmianu spełniały określony warunek. Ten typ zadania był obecny na każdej z majowych matur, począwszy\nod 2010 roku. Do rozwiązania tego zadania wystarcza znajomość wzorów Viete’a (poza skrupulatnością\nw zapisywaniu wszystkich założeń oraz w obliczeniach). Tymczasem zdający niepoprawnie rozwiązywali\nrównanie x2 −x2 =x4 −x4. Dość popularne, niestety, było dzielenie obu stron tego równania przez x2 −x2\n1 2 1 2 1 2\nbez stosownego założenia, a to powodowało, że nawet poprawne dokończenie takiego rozwiązania dawało\nzdającemu maksymalnie 3 punkty. Poniższy skan przedstawia takie właśnie rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2015__pr__13__17",
+      "task_number": "13",
+      "task_id": "matura_pr_2015_13",
+      "przyklad_n": 17,
+      "png_paths": [],
+      "commentary": "Matematyka 25\nDla większości zdających strategia rozwiązywania tego zadania kończyła się na sprawdzeniu warunku\nistnienia dwóch różnych pierwiastków trójmianu kwadratowego.\nZ kolei przy rozwiązywaniu zadania 14., w którym trzeba było wyznaczyć sinus kąta między ścianami\nbocznymi ostrosłupa, rozwiązujący mieli szansę wykazać się opanowaniem umiejętności typowej dla\nstereometrii, tj. posługiwaniem się pojęciem kąta dwuściennego w ostrosłupach. Poprawna część\nrozwiązania przeważającej większości zdających kończyła się zaznaczeniem właściwego kąta między\nścianami ABS i CBS albo na wyznaczeniem długości krawędzi bocznych ostrosłupa. Pełne\nrozwiązanie zaprezentowało zaledwie 12% maturzystów, co oznacza, że na poziomie rozszerzonym\ntypowe zadanie stereometryczne okazało się być trudne dla zdających. Stało się tak, mimo że strategia\nrozwiązywania tego zadania wynikała niemal wprost z jego treści. Zdającym sprawiało kłopot nawet\nsporządzenie rysunku pomocniczego, rozwiązania kończyły się często na zastosowaniu twierdzenia\nPitagorasa do trójkąta ADS (lub trójkąta CDS) i wyznaczeniu długości krawędzi bocznych AS (lub CS)\noraz BS, jak na przykładach poniżej.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2015__pr__13__19",
+      "task_number": "13",
+      "task_id": "matura_pr_2015_13",
+      "przyklad_n": 19,
+      "png_paths": [],
+      "commentary": "Strategia rozwiązania tego zadania nie została zrealizowana przez większość zdających z powodu\nnieopanowania przez nich pojęcia kąta dwuściennego w ostrosłupie i nieumiejętnego posługiwania się\nnim, pomimo że sytuacja opisana w zadaniu była typowa.\nProblem „pod lupą”\nMODELOWANIE MATEMATYCZNE – TRUDNE DLA MATURZYSTÓW\nWarto pochylić się nad zagadnieniem modelowania matematycznego, czyli opisywaniem w języku\nmatematyki przebiegu zjawisk i cech badanych obiektów. Dla zdających maturę z matematyki,\nzarówno na poziomie podstawowym, jak i rozszerzonym, stanowi to poważne wyzwanie.\nNa przykład w zadaniu 31. z arkusza dla poziomu podstawowego maturzyści osiągnęli poziom\nwykonania 37%.\nJeżeli do licznika i do mianownika nieskracalnego dodatniego ułamka dodamy połowę jego licznika,\n4 1\nto otrzymamy , a jeżeli do licznika i do mianownika dodamy 1, to otrzymamy . Wyznacz ten\n7 2\nułamek.\nZdający najczęściej budowali układ równań stopnia pierwszego z dwiema niewiadomymi, następnie\nrozwiązywali ten układ i zapisywali w odpowiedzi ułamek nieskracalny spełniający warunki opisane\nw treści zadania. Dużo rzadziej zdarzało się oglądać rozwiązania prowadzone trudniejszą drogą –\n26 Sprawozdanie z egzaminu maturalnego 2015\npoprzez zbudowanie równania stopnia pierwszego z dwiema niewiadomymi i takie jego\nprzekształcenie, aby można było z tego równania od razu wyznaczyć wartość szukanego ułamka\nnieskracalnego. Wyniki zdających nie mogą nastrajać optymistycznie, tym bardziej, że w pełni\npoprawnym rozwiązaniem mogło się pochwalić 29% zdających. Kluczowym zagadnieniem okazało\nsię tutaj przełożenie treści zadania na język równań lub układów równań. Trudne dla niektórych\nzdających było zwłaszcza zapisanie pierwszego zdania w języku równań. Obserwowaliśmy wiele\nróżnych prób takich zapisów. Kilka przykładów nietrafionych pomysłów umieszczamy poniżej.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2015__pr__13__25",
+      "task_number": "13",
+      "task_id": "matura_pr_2015_13",
+      "przyklad_n": 25,
+      "png_paths": [],
+      "commentary": "30 Sprawozdanie z egzaminu maturalnego 2015\nI jeszcze jeden przykład takiego rozwiązania, w którym brak zarówno określenia dziedziny funkcji,\njak i przedstawienia głębszego rozumowania, dotyczącego przyjmowania przez funkcję maksymalnej\nwartości. Tym razem objętość jest funkcją promienia podstawy stożka.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2015__pr__13__26",
+      "task_number": "13",
+      "task_id": "matura_pr_2015_13",
+      "przyklad_n": 26,
+      "png_paths": [],
+      "commentary": "Matematyka 31\nSformułowana powyżej uwaga o pomijaniu przez zdających rozumowania w rozwiązaniu zadania\noptymalizacyjnego jest niezwykle ważna z punktu widzenia nauczania matematyki w zakresie\nrozszerzonym.\nWnioski i rekomendacje\nWyniki egzaminu maturalnego wskazują, że do zadań rozwiązywanych z dobrymi rezultatami należą\nprzede wszystkim te, które nie wymagają zbyt wielu etapów rozwiązania ani starannego wyboru\nstrategii. Podkreślić należy, że w osiągnięciu zadowalających wyników nie przeszkadza osadzenie\npojęć czy własności obiektów w szerszym kontekście. Wśród zadań łatwych dla zdających dominują\nte odwołujące się do elementarnych umiejętności, przy czym należą do nich także zadania\nwymagające kilku czynności czy umiejętności. Dobre opanowanie rozumienia pojęć i stosowania\nwłasności dotyczy różnych obszarów matematyki: statystyki, geometrii, algebry.\nTrudności sprawiają zdającym przede wszystkim zadania wymagające wieloetapowych rozwiązań.\nPrzy tym trzeba zaznaczyć, że pojawiają się tendencje do schematycznego rozwiązywania problemów\ni próby mechanicznej algorytmizacji rozwiązań, nawet kosztem poprawności rozumowania. Wśród\nzadań trudnych tradycyjnie wyróżniają się te z dowodami algebraicznymi. O uzyskaniu\nniezadowalających wyników często decyduje brak opanowania umiejętności przypisanych do\nniższych poziomów edukacyjnych, szczególnie do gimnazjum.\nŚrednie wyniki procentowe na poziomie podstawowym oraz na poziomie rozszerzonym wyniosły,\nodpowiednio 55% i 41%, i nie odbiegają od wyników w poprzednich latach. Wyniki z matury na\npoziomie podstawowym wskazują na wyodrębnienie się silnych dwóch grup zdających: maturzystów,\nktórzy chcą matematykę zdać oraz maturzystów, którzy chcą osiągnąć z matematyki jak najlepszy\nwynik. Stąd duża liczba osób, które uzyskały wynik na poziomie 30%–50% oraz duża liczba osób\nz wysokim wynikiem powyżej 90%.\nAnaliza rozwiązań, zarówno na poziomie podstawowym jak i rozszerzonym, pozwala zauważyć kilka\nzjawisk, którym warto poświęcić szczególną uwagę w odniesieniu do doskonalenia metod nauczania\nmatematyki.\nRażącą przypadłością, dającą się zaobserwować na egzaminie z matematyki, jest bezrefleksyjne\npodawanie wyników, np. zapisywanie w odpowiedzi ułamka, w zadaniu, w którym wynikiem\nkońcowym musi być liczba całkowita, formułowanie odpowiedzi bez sprawdzenia, czy otrzymane\nwyniki spełniają warunki zadania. Receptą na zwalczanie tego niepożądanego zjawiska może być\nwymaganie od uczniów konieczności sprawdzenia otrzymanego wyniku z warunkami zadania. Dobrze\nbyłoby kształtować świadomość, że sprawdzenie sensowności końcowego rezultatu stanowi część\nrozwiązania.\nCzęstym zjawiskiem, ujawniającym się w wynikach egzaminu maturalnego z matematyki, jest\nniedostateczne rozumienie pojęć i braki w opanowaniu umiejętności, przypisanych w podstawie\nprogramowej do niższych etapów edukacyjnych, zwłaszcza gimnazjum. Niezwykle ważne pozostaje\nrzetelne diagnozowanie przez nauczycieli szkół ponadgimnazjalnych stopnia opanowania właściwych\numiejętności przez absolwentów gimnazjów.\nPoważne trudności sprawiają na maturze z matematyki zadania wymagające przeprowadzenia\nrozumowania, prowadzącego do uzasadnienia prawdziwości twierdzenia lub własności obiektów\nmatematycznych, szczególnie z zakresu algebry. Przed nauczycielami stoi wyzwanie oswajania\nuczniów z tego typu zagadnieniami, tak by zmniejszać liczbę osób unikających zadań ze\nsformułowaniami „wykaż, że”, „udowodnij” itp. Dobrym sposobem może być na początek\nwprowadzanie takich sformułowań do zadań wymagających zastosowania w rozwiązaniu jedynie\nmetod dobrze opanowanych przez uczniów. Podkreślić trzeba, że opisu rozumowania i analizowania\nkonkretnych własności oraz zapisania wyciąganych wniosków wraz z uzasadnieniem wymagają nie\n32 Sprawozdanie z egzaminu maturalnego 2015\ntylko zadania zawierające sformułowania z bezpośrednim oczekiwaniem objaśnień. Niezwykle ważne\njest, by kształtować u uczniów świadomość, że rozwiązanie zadania to nie tylko ciąg równoważnych\nrównań lub p",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

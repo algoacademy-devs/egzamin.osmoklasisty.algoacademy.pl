@@ -1,0 +1,157 @@
+{
+  "year": 2018,
+  "level": "PR",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 33,
+    "png_extracted": 0,
+    "commentary_extracted": 12,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2018__pr__28__16",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 16,
+      "png_paths": [],
+      "commentary": "Część zdających przekształcała liczbę k3m−km3 do postaci km ( k−1 )( k+1 )−km ( m−1 )( m+1 ) ,\ni dostrzegając fakt, że k ( k−1 )( k+1 ) i m ( m−1 )( m+1 ) są iloczynami trzech kolejnych liczb\ncałkowitych, uzasadniała podzielność liczby\nk3m−km3\nw oparciu o twierdzenie mówiące o tym, że\nwśród trzech kolejnych liczb całkowitych występuje co najmniej jedna podzielna przez 2 i dokładnie\njedna podzielna przez 3.\n28 Sprawozdanie z egzaminu maturalnego 2018\nOto przykład poprawnego rozwiązania z wykorzystaniem takiej strategii.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__17",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 17,
+      "png_paths": [],
+      "commentary": "Duża grupa maturzystów nie podjęła próby rozwiązania tego zadania, a spośród tych, którzy próbowali\nwykazać tezę, wielu nie potrafiło poprawnie wykazać podzielności przez 2 i 3. Zdecydowanie\nłatwiejszym fragmentem rozwiązania dla zdających było wykazanie podzielności przez 2. Duża część\nmaturzystów ten etap rozwiązania wykonywała poprawnie. Natomiast podzielność przez 3 zdający\nuzasadniali często na podstawie błędnych założeń, co widać w poniższych przykładach 18. i 19.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__19",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 19,
+      "png_paths": [],
+      "commentary": "Wśród rozwiązań, zawierających jako pierwszy etap przekształcenie liczby\nk3m−km3\ndo postaci\nkm ( k+m )( k−m ) , były takie, w których zdający błędnie przyjmowali, że czynniki iloczynu są\nkolejnymi liczbami całkowitymi (lub kolejnymi wyrazami ciągu), a zatem wśród nich jest dokładnie\njedna podzielna przez 3 i co najmniej jedna podzielna przez 2.\n30 Sprawozdanie z egzaminu maturalnego 2018\nPoniżej przykłady takich rozwiązań (przykłady 20. i 21.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__21",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 21,
+      "png_paths": [],
+      "commentary": "Niektórzy maturzyści próbowali uzasadniać tezę postawioną w zadaniu na podstawie wybranych,\nkonkretnych wartości liczb k i m (przykłady 22. i 23.).\nMatematyka 31",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__23",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 23,
+      "png_paths": [],
+      "commentary": "Po analizie rozwiązań zadania 8. nasuwa się spostrzeżenie, że tegoroczni maturzyści nie potrafią\nwłaściwie wykorzystać znanych im twierdzeń, dotyczących podzielności liczb. W swych rozwiązaniach\nnie uwzględniali wszystkich możliwych przypadków lub powoływali się na twierdzenia, które przy ich\nmetodzie rozwiązania nie miały zastosowania.\n32 Sprawozdanie z egzaminu maturalnego 2018\nBardzo trudnym zadaniem dla tegorocznych maturzystów, którzy przystąpili do egzaminu maturalnego\nz matematyki na poziomie rozszerzonym, było również zadanie 14. (poziom wykonania zadania – 7%).\nDotyczyło ono wymagań z obszaru Użycie i tworzenie strategii.\nAby rozwiązać zadanie, należało opracować strategię, która doprowadzi do wyznaczenia\nwspółrzędnych wierzchołków trójkąta. Poszczególne etapy rozwiązania wymagały od maturzystów\numiejętności wyznaczania współrzędnych punktów styczności okręgu wpisanego w trójkąt z bokami\ntego trójkąta, obliczania współrzędnych punktu przecięcia dwóch prostych oraz wykorzystania\nwspółrzędnych środka odcinka do wyznaczenia współrzędnych końców tego odcinka.\nPoniżej zamieszczono przykładowe poprawne rozwiązanie zadania, w którym maturzysta wyznacza\nnajpierw równania prostych AB i AC, korzystając z odległości punktu od prostej, a następnie znajduje\nwspółrzędne wierzchołka C jako rozwiązanie układu równań opisujących proste zawierające bok AC\ni wysokość opuszczoną z wierzchołka C na bok AB. Natomiast szukając współrzędnych wierzchołka B,\nzdający najpierw wyznaczył współrzędne środka odcinka AB jako punktu przecięcia prostej AB i prostej\nzawierającej wysokość opuszczoną z wierzchołka C na bok AB, by następnie wykorzystać je do\nobliczenia współrzędnych wierzchołka B.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__24",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 24,
+      "png_paths": [],
+      "commentary": "Matematyka 33\nCzęści zdających, którzy poprawnie zaplanowali sposób rozwiązania zadania, w osiągnięciu pełnego\nsukcesu przeszkodziły braki w podstawowych umiejętnościach. Przykładem takiego rozwiązania jest to\nzamieszczone poniżej (przykład 25.), w którym zdający na początku popełnił błąd przy wyznaczaniu\nrównania pęku prostych (zamienił współrzędną x z y) i konsekwentnie do popełnionego błędu rozwiązał\nzadanie do końca, ale popełniając jeszcze błędy rachunkowe (wynikające z braku umiejętności\nwykonywania działań na ułamkach o różnych mianownikach i liczbach mieszanych).\n34 Sprawozdanie z egzaminu maturalnego 2018",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__25",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 25,
+      "png_paths": [],
+      "commentary": "Matematyka 35\nW rozwiązaniach zadania 14., proponowanych przez tegorocznych maturzystów w arkuszach\negzaminacyjnych, pojawiały się błędy nie tylko rachunkowe – również takie, które wynikały\nz zastosowania pewnych własności i związków geometrycznych, występujących np. w trójkącie\nrównobocznym, ale nie w trójkącie równoramiennym, który występował w treści zadania (przykłady\n26. i 27. – dwusieczna kąta jako wysokość opuszczona na przeciwległy bok BC).\n36 Sprawozdanie z egzaminu maturalnego 2018",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__27",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 27,
+      "png_paths": [],
+      "commentary": "38 Sprawozdanie z egzaminu maturalnego 2018\nNiektórzy maturzyści przeprowadzali analizę treści zadania, zapisywali dostrzeżone związki\ni zależności, ale nie potrafili ich odpowiednio połączyć, by osiągnąć choćby niewielki postęp na drodze\ndo rozwiązania zadania.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__28",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 28,
+      "png_paths": [],
+      "commentary": "40 Sprawozdanie z egzaminu maturalnego 2018\nAnaliza rozwiązań zadań maturalnych pozwala zauważyć, że maturzyści lepiej radzą sobie\nz rozwiązaniem zadań, w których należy wykorzystać znany algorytm (model działania), niż\nz zadaniami wymagającymi zaplanowania strategii rozwiązania czy uzasadnieniem postawionej tezy.\nPo raz kolejny daje się również zauważyć, że dla przystępujących do egzaminu maturalnego\nabsolwentów szkół ponadgimnazjalnych duży problem stanowią zadania dotyczące zagadnień\ngeometrycznych, zarówno w przypadku geometrii płaszczyzny, jak i geometrii przestrzeni.\n2. Problem „pod lupą”\nZadanie optymalizacyjne – zagadnienie wymagające rozwiązania wieloetapowego\nZadanie optymalizacyjne, badające umiejętność modelowania matematycznego z wykorzystaniem\nrachunku różniczkowego, funkcjonuje w arkuszu egzaminacyjnym dla poziomu rozszerzonego od\npoczątku istnienia nowej formuły egzaminu, tj. od roku 2015. W poprawnym rozwiązaniu takiego\nzadania występują stałe elementy: określenie – najczęściej przez opis wzorem funkcji – konkretnego\nmodelu matematycznego rozważanej sytuacji, uwzględnienie ograniczeń i zastrzeżeń wynikających\nz uwarunkowań geometrycznych lub algebraicznych – na przykład przez wyznaczenie dziedziny\nfunkcji, zastosowanie rachunku różniczkowego do wyznaczenia wartości ekstremalnych\nprzyjmowanych przez funkcję, ustalenie wartości największych lub najmniejszych z uwzględnieniem\ndziedziny badanej funkcji.\nZadania te dotyczą zawsze badania sytuacji, w której występuje możliwość zmiany wartości lub\nrozmiarów pewnego obiektu. Na tegorocznym egzaminie przedmiotem rozważań było poszukiwanie\nopisanego na okręgu trapezu o najmniejszym możliwym obwodzie. Zdający mieli ustalić zakres\nwartości liczbowych dla dłuższej podstawy trapezu, przy których zadany trapez opisany na okręgu\nistnieje, uzasadnić wzór opisujący zależność obwodu trapezu od dłuższej podstawy trapezu, wyznaczyć\ntangens kąta ostrego trapezu z najmniejszym możliwym obwodem. Zatem do poprawnego rozwiązania\nwystarczyło konsekwentnie zrealizować strategię, uwzględniającą typowe etapy rozwiązania zadania\noptymalizacyjnego.\nOto poprawne rozwiązanie zadania (przykład 29.). Zdający w pierwszej kolejności rozważył właściwe\ngeometryczne uwarunkowania i wyznaczył zakres wartości, które mogą być przyjmowane jako dłuższa\npodstawa trapezu. Następnie wykorzystał własność trapezu opisanego na okręgu i wyznaczył zależność\nobwodu trapezu od jego dłuższej podstawy. Na koniec wykorzystał rachunek różniczkowy do\nwyznaczenia wartości ekstremalnych, ustalił wartość zmiennej, przy której funkcja przyjmuje wartość\nnajmniejszą, i wyznaczył tangens właściwego kąta.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__29",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 29,
+      "png_paths": [],
+      "commentary": "Matematyka 41\n42 Sprawozdanie z egzaminu maturalnego 2018\nPoziom wykonania zadania optymalizacyjnego z arkusza maturalnego z maja 2018 r. to zaledwie 14%.\nW dużym stopniu na taki wynik wpłynął fakt opuszczenia zadania przez wysoki odsetek zdających.\nKolejna duża grupa zdających była w stanie rozwiązać tylko jeden z etapów zadania. Przykładem może\nbyć rozwiązanie prezentowane poniżej (przykład 30.). W przedstawionej sytuacji zdający koncentruje\nsię na tej części rozwiązania, w której może wykazać się jedynie znajomością rachunku różniczkowego\ni zastosowaniem pochodnych do wyznaczania wartości ekstremalnych funkcji. Wyznaczenie\nmożliwych wartości dla argumentów funkcji, dla których analizowane zagadnienie ma sens nie zostało\nprzeprowadzone poprawnie, a uzasadnienie wzoru funkcji opisującej model w rozwiązaniu nie pojawiło\nsię. Zdający jest w stanie wykonać tylko ten etap rozwiązania, który wymaga umiejętności wyznaczania\npochodnej funkcji i ustalenia własności pochodnej potrzebnych do wnioskowania o ekstremach funkcji.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__30",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 30,
+      "png_paths": [],
+      "commentary": "Matematyka 43\nWśród rozwiązań zadania optymalizacyjnego dominowały takie, w których zdający podawali błędną\ndziedzinę funkcji (przykład 31.) oraz rozwiązania bez poprawnego uzasadnienia istnienia wartości\nnajmniejszej badanej funkcji (przykład 32.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pr__28__32",
+      "task_number": "28",
+      "task_id": "matura_pr_2018_28",
+      "przyklad_n": 32,
+      "png_paths": [],
+      "commentary": "Matematyka 45\nPowyższe przykłady wskazują na to, iż maturzyści niewłaściwie rozwiązywali zadania optymalizacyjne\nprzy wykorzystaniu rachunku pochodnych. Powszechnym zjawiskiem jest brak zrozumienia istoty\nzagadnień optymalizacyjnych, a w szczególności konieczności rozważania geometrycznych\ni algebraicznych uwarunkowań przy określaniu modelu matematycznego, a także rozumienia\nwłaściwego zastosowania rachunku różniczkowego do badania własności funkcji.\nPodkreślić należy, że materiały informacyjne dotyczące egzaminu maturalnego w formule\nobowiązującej od 2015 r. (tzw. „nowej” formule) od początku zawierały zapis o zamieszczaniu\nw każdym arkuszu maturalnym dla poziomu rozszerzonego zadania z zagadnieniem optymalizacyjnym.\nProblematyka, którą te zadania poruszają, wymaga wieloetapowej strategii rozwiązania. Stąd wysoka\n46 Sprawozdanie z egzaminu maturalnego 2018\nliczba punktów możliwych do uzyskania za rozwiązanie tego typu zadania, znacząco decydująca o\nwyniku całego egzaminu.\nZagadnienia optymalizacyjne są często traktowane przez uczniów i nauczycieli jako swoisty algorytm\npostępowania, którego stałe elementy (etapy) wymagają każdorazowo specyficznej realizacji ze\nwzględu na różnorodność badanych sytuacji. Odmienność kolejnych rozważanych zagadnień od\nwcześniej zbadanych w rozwiązanych już zadaniach decyduje o tym, że maturzyści uważają ten typ\nzadań za bardzo trudny.\nZagadnieniom optymalizacyjnym warto nadać w toku edukacji matematycznej większe znaczenie.\nZwiększenie liczby przeanalizowanych różnorodnych przykładów może pozwolić na dogłębne\nzrozumienie istoty problemu, zwłaszcza w realizacji najbardziej kluczowych etapów rozwiązania –\ntj. wyznaczania dziedziny funkcji i uzasadniania istnienia wartości największej lub najmniejszej\nrozważanej funkcji.\n3. Wnioski i rekomendacje\n1. Tegoroczny egzamin maturalny z matematyki na poziomie podstawowym potwierdził, że\nmaturzystom nie sprawiają trudności zadania sprawdzające pojedyncze, mało skomplikowane\numiejętności.\n2. Najlepsze wyniki zdający uzyskali w zadaniach zamkniętych: z rachunku prawdopodobieństwa\nza obliczenie prawdopodobieństwa w prostej sytuacji z zastosowaniem klasycznej definicji\nprawdopodobieństwa, za wykonanie obliczeń procentowych oraz z ciągów liczbowych za\nwykorzystanie wzoru na n-ty wyraz ciągu arytmetycznego.\n3. Wysoki był również odsetek zdających, którzy potrafili badać równoległość prostych\nna podstawie ich równań kierunkowych oraz rozpoznawali niektóre własności funkcji\nkwadratowej na podstawie podanej postaci iloczynowej lub postaci ogólnej. Tym samym\npotwierdza się teza, że zdający osiągają bardzo dobre wyniki w zadaniach krótkich,\nwymagających jedynie zastosowania wzorów. Podobne wyniki uzyskali również zdający na\npoziomie rozszerzonym w zadaniach sprawdzających znajomość praw działań na logarytmach\ni potęgach o wykładniku wymiernym.\n4. W przypadku zadań otwartych na poziomie rozszerzonym najwyższe wyniki zdający uzyskali za\nrozwiązanie zadania, w którym należało wykazać się umiejętnościami zastosowania własności\nciągów liczbowych, a w szczególności stosowaniem wzoru na n-ty wyraz i sumę n początkowych\nwyrazów ciągu geometrycznego.\n5. Zarówno na poziomie podstawowym, jak i na poziomie rozszerzonym, egzamin ujawnił niski\npoziom opanowania przez zdających umiejętności z zakresu geometrii, zwłaszcza geometrii na\npłaszczyźnie kartezjańskiej. Dotyczy to głównie zadań rozszerzonej odpowiedzi, w których\nnależy zaplanować strategię rozwiązania, łącząc w całość kilka pojedynczych umiejętności.\nŹródeł kłopotów zdających w takich zadaniach należy upatrywać już w umiejętności przeczytania\ntreści zadania ze zrozumieniem i poprawnej jej interpretacji.\n6. O niskim wyniku egzaminu z matematyki najczęściej decyduje brak sprawności rachunkowej,\npoważne problemy z poprawnym wykonywaniem obliczeń rachunkowych. Błędy rachunkowe\nw rozwiązaniach zadań otwartych są popełniane przez zdających praktycznie na każdym etapie\nrozwiązania, a te z nich, które dotyczą początkowej fazy rozw",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}
