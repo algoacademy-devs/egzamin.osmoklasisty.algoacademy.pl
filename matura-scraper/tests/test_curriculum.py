@@ -62,10 +62,7 @@ def test_extract_curriculum_requirements_from_text_groups_numbered_items() -> No
 
     assert [req.code for req in requirements] == ["I.1", "I.2", "II.1", "II.2"]
     assert requirements[0].section_title == "Liczby rzeczywiste"
-    assert (
-        requirements[0].requirement_text
-        == "rozpoznaje liczby rzeczywiste i wykonuje proste obliczenia"
-    )
+    assert requirements[0].requirement_text == "rozpoznaje liczby rzeczywiste i wykonuje proste obliczenia"
     assert "Zasady oceniania" not in requirements[1].requirement_text
     assert "Zadanie 1" not in requirements[1].requirement_text
     assert "Zakres zmiany" not in requirements[3].requirement_text

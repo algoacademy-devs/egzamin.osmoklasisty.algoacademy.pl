@@ -66,9 +66,7 @@ def test_old_pp_outputs_have_normalized_closed_answers() -> None:
     normalized_pair = re.compile(r"^[ABCD](?:\s*/\s*[ABCD])$")
 
     for year in (2015, 2016, 2017):
-        source = next(
-            source for _, source in list_sources() if source.year == year and source.level == "PP"
-        )
+        source = next(source for _, source in list_sources() if source.year == year and source.level == "PP")
         payload = _load_json(processed_json_path(source))
 
         early_tasks = payload["tasks"][:6]
