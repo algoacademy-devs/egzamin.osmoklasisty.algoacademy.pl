@@ -520,11 +520,21 @@ export function parseGradingModelOutput(
   const mismatchSuffix = sumMismatch
     ? ` [auto: suma kryteriów (${criteriaSum}) ≠ points_awarded (${rawAwardedPoints}), do weryfikacji.]`
     : "";
-  const finalSummary = [rejectionPrefix, summary, mismatchSuffix]
-    .filter((part) => part.length > 0)
-    .join(" ")
-    .trim();
+  // Blocking rejections: use ONLY the canonical Polish prefix. Drop the model's
+  // own summary — it typically describes or quotes the uploaded content
+  // ("Zdjęcie przedstawia mem z tekstem '…'"), which is a vector for reflecting
+  // user-supplied slurs / private info / explicit imagery back into our UI.
+  const finalSummary = isBlocking
+    ? rejectionPrefix
+    : [rejectionPrefix, summary, mismatchSuffix]
+        .filter((part) => part.length > 0)
+        .join(" ")
+        .trim();
 
+  // Same reason: scrub every model-generated text field the client renders
+  // when a blocking rejection fires. matched_rubric_clause comes from the CKE
+  // rubric so it's safe, but we null it too since it's meaningless without a
+  // real grading attempt.
   const finalCriteria = isBlocking
     ? []
     : criteria.length > 0
@@ -536,6 +546,12 @@ export function parseGradingModelOutput(
             explanation: summary,
           },
         ];
+  const finalErrors = isBlocking ? [] : errors;
+  const finalStrengths = isBlocking ? [] : strengths;
+  const finalKeyMistake = isBlocking ? "" : keyMistake;
+  const finalExtractedSolution = isBlocking ? undefined : extractedSolution;
+  const finalScoreRationale = isBlocking ? undefined : scoreRationale;
+  const finalMatchedRubricClause = isBlocking ? undefined : matchedRubricClause;
 
   return {
     provider,
@@ -545,15 +561,15 @@ export function parseGradingModelOutput(
     points_awarded: awardedPoints,
     max_points: normalizedPoints,
     criteria: finalCriteria,
-    errors,
-    key_mistake: keyMistake,
-    strengths,
+    errors: finalErrors,
+    key_mistake: finalKeyMistake,
+    strengths: finalStrengths,
     summary: finalSummary,
     confidence,
     need_human_review: finalNeedReview,
-    matched_rubric_clause: matchedRubricClause,
-    score_rationale: scoreRationale,
-    extracted_solution: extractedSolution,
+    matched_rubric_clause: finalMatchedRubricClause,
+    score_rationale: finalScoreRationale,
+    extracted_solution: finalExtractedSolution,
     rejection_reason: rejectionReason,
     raw_response_text: text,
     pointsAwarded: awardedPoints,

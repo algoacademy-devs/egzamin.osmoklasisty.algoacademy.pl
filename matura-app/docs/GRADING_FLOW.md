@@ -320,3 +320,140 @@ Rotated / oversized photos degrade grading quality and waste tokens.
   gate and security line, but they'll continue to drift until the OpenRouter migration
   unifies them. The sanity-gate phrasing should match between the two — verify if the
   prompts are hand-edited again before that collapse.
+
+### 2026-04-22 — Blocking rejections don't persist as attempts
+
+**What happened / what we're solving:** The 2026-04-21 rejection gate emits a
+`rejection_reason` and zeros out `points_awarded` server-side, but the solve page
+(`src/components/solve/solve-task-shell.tsx`) still called `saveAttempt()` on every
+successful API response and unconditionally closed the upload form. Net effect: a
+blank / unreadable / not-a-solution / wrong-task photo would save a zero-point attempt
+to `localStorage`, polluting per-tag progress stats and Elo adaptive-next-task weights
+with *photo-quality* zeros instead of *math-skill* zeros, and the user would see the
+form collapsed to "Rozwiązanie ocenione" with no obvious path to retake.
+
+**Why it matters:** Progress tracking is the retention killer feature (per
+`docs/product-vision.md` + user-memory "product_progress_tracking_core"). A student who
+photographs a task in bad light once and sees "Geometria — 0%" on the home page will
+either distrust the number or give up on the topic. The retention feature only works
+if the underlying score signal is clean. Separately, the collapsed-form UX contradicts
+the Polish retake prompt ("zrób nowe zdjęcie z widocznym rozwiązaniem") that
+`REJECTION_PREFIX_PL` writes into `summary`.
+
+**Solution applied:**
+- `src/components/solve/solve-task-shell.tsx`: added `rejectionReason` to
+  `NormalizedGradeResult`, extracted in `normalizeGradeResult()` from
+  `raw.rejection_reason ?? raw.rejectionReason`.
+- Inlined `BLOCKING_REJECTIONS = new Set(["blank", "unreadable", "not_a_solution",
+  "wrong_task"])` as a local constant, mirror of the server-side set in `grading.ts`.
+  Not imported from `grading.ts` because that module pulls in `@google/genai`
+  (server-only); the cost of duplicating four strings beats bundling the Gemini SDK
+  into the client.
+- In `handleSubmit`, after `setResult(normalized)`, early-return before `setFormOpen`,
+  confetti check, and `saveAttempt` when `isBlockingRejection` is true. The result card
+  still renders (showing the Polish prefix from `summary` + the zero score), but the
+  form stays open and the attempt is not persisted.
+- `figure_missing` is *not* in the blocking set — the model still produces a best-effort
+  score and the `summary` prefix flags "ocena jest orientacyjna". Those attempts persist
+  normally until Phase 1B geometry crops land and retire the blind-grading path.
+- Instant ABCD grading (`handleAnswerSelect`) is unaffected — no API call, no rejection
+  possible, always saves.
+
+**Why this solution (and not another):**
+- Early-return over a per-branch conditional: cheaper to read, makes the "blocking
+  rejection = no side effects except the result card" rule visually obvious.
+- Inline constant over a new `@/lib/grading-rejections.ts` shared module: reserved for
+  the OpenRouter migration, which will touch `grading.ts` anyway and can do the split
+  cleanly. Adding the file now for four strings is premature.
+- No new UI component per rejection reason: the server-emitted Polish prefix in
+  `summary` is rendered by the existing `ResultCard` as-is, which is enough to tell
+  the user what went wrong and what to do. A distinct "retake" CTA can come later if
+  eval data shows users struggle to find the upload input. For MVP: the form is
+  already visible directly above the result card, so retake = scroll up + dotknij.
+- No removal of `fileName`/`fileSize` write path: blocking rejections simply don't
+  reach that code; the path remains correct for all other results.
+- Rejected: saving blocked attempts with a `blocked: true` flag and filtering at the
+  stats-aggregation layer. Would require changes to `attempts.ts` consumers (progress
+  summary, Elo rating computation, worst-score sort, attempt badges) and carries
+  migration risk for existing localStorage entries. Gate at write-time is smaller and
+  safer.
+
+**Remaining risk / open questions:**
+- Users who retake a photo and succeed will have no record of the rejected attempts.
+  Acceptable for MVP because the rejected attempts carry no useful grading signal
+  anyway, but if users later ask "why doesn't it show I tried three times" we'll need
+  a separate "upload log" concept distinct from "grading attempts".
+- If the rejection gate produces a false positive (valid solution misclassified as
+  `wrong_task`), the user's *correct* work will also not persist, which is worse than
+  a polluted zero. This is the same invisible-trust-killer risk flagged 2026-04-21.
+  Mitigation is the eval fixture set, still pending.
+- The `BLOCKING_REJECTIONS` set is duplicated across `src/lib/grading.ts` and
+  `src/components/solve/solve-task-shell.tsx`. If the server-side set gains or loses
+  a reason, the client must be updated in lockstep. Accepted as tech-debt for MVP;
+  captured in the OpenRouter-migration cleanup window.
+
+### 2026-04-22 — Scrub model-generated text on blocking rejections
+
+**What happened / what we're solving:** Running the first end-to-end eval against a
+meme fixture (`evals/grading/fixtures/meme-not-a-solution.jpg`) surfaced a content-leak
+vector: the model's own `summary` for a rejected photo described or quoted what it saw
+— in the test run: *"Zdjęcie przedstawia mem z tekstem 'LOL XD daj mi 6/6 plz
+#mematurzysta'…"*. For a mild meme this is harmless, but the same code path would
+reflect slurs, explicit imagery descriptions, screenshots of private data, or
+prompt-injection payloads verbatim into the UI. The Polish prefix from
+`REJECTION_PREFIX_PL` was safe (constant string), but it was concatenated with the
+model's free-text output before rendering in `ResultCard`.
+
+**Why it matters:** Day-0 launch trust hinges on the app never echoing a student's
+garbage input back at them. A viral screenshot of "my upload says '[slur]' verbatim"
+is indistinguishable from the app *endorsing* that content — and moderation after the
+fact is not a recovery path for a solo-founder pre-launch product. Same reasoning as
+the zero-out-points server-side policy from 2026-04-21: don't trust the model to
+follow a prompt instruction like "don't quote the image"; enforce it deterministically
+at the response-parse layer.
+
+**Solution applied:**
+- `src/lib/grading.ts`, `parseGradingModelOutput`: when `isBlocking` is true,
+  `finalSummary` is set to `rejectionPrefix` alone (drops model's `summary`).
+- Same branch now scrubs every other model-generated text field the client's
+  `ResultCard` renders: `errors`, `strengths`, `key_mistake`, `extracted_solution`,
+  `score_rationale`, and `matched_rubric_clause`. All set to empty / `undefined`.
+  `criteria` was already emptied on the 2026-04-21 pass (line 528 pre-change).
+- `figure_missing` (non-blocking) keeps the model's full response — that IS a real
+  grading attempt with limited information, and the model's explanation is useful.
+- `mismatchSuffix` was already guarded by `rejectionReason === "none"`, so blocking
+  rejections never carried it; no new logic needed there.
+
+**Why this solution (and not another):**
+- Server-side scrub over prompt instruction: same defense-in-depth rationale as the
+  existing zero-out-points enforcement. A prompt "don't describe the image" would be
+  98% effective; the scrub is 100%. The cost is five ternary assignments; the cost of
+  tuning the prompt would be a fresh eval run against every model we care about.
+- Drop rather than mask: we considered replacing quoted spans with `[…]` or
+  regex-filtering for Polish profanity. Both are brittle (don't cover image content
+  descriptions, don't catch English slurs, don't catch new slang) and the model's
+  summary adds no unique value over `REJECTION_PREFIX_PL` for a rejected submission.
+  The prefix already says exactly what the user needs to know ("zrób nowe zdjęcie",
+  "sprawdź numer zadania", etc.).
+- Keep the model's `confidence` and `need_human_review` fields: these are signal,
+  not content. They're numeric / boolean, can't leak text.
+- Don't touch eval runner: `RunEntryResult` in `evals/grading/types.ts` already
+  normalizes through the same parser, so evals see scrubbed output automatically.
+  The first run with this fix (`2026-04-22T00-58-22Z`) confirms `summary` is exactly
+  the prefix string and `key_mistake` is empty.
+
+**Remaining risk / open questions:**
+- For `wrong_task` rejections, the model's description ("this looks like a solution
+  to a different task number") was potentially useful diagnostic information. We've
+  traded that context for leak safety. If users report "AI rejected my valid task
+  solution and I can't tell why", we may need to add a small allow-list of
+  description patterns (e.g. "task_number_mismatch: saw '12', expected '7'") as
+  structured fields rather than free text.
+- The scrub is applied in `parseGradingModelOutput` which both provider paths call,
+  so OpenAI and Gemini both get the same protection. If the OpenRouter migration
+  introduces a new parse path, the scrub must be ported — flagged in the migration
+  checklist.
+- `raw_response_text` on `GradingResult` is still the raw model output — including
+  any quoted content. It's currently not rendered client-side, but if it ever gets
+  surfaced (debug panel, admin dashboard), it needs its own gate. Not in the client
+  bundle today; safe for now.

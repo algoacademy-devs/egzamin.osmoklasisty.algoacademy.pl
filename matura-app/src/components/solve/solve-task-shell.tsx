@@ -42,11 +42,16 @@ type NormalizedGradeResult = {
   extractedSolution?: string;
   scoreRationale?: string;
   matchedRubricClause?: string;
+  rejectionReason?: string;
   mistakesFound: string[];
   strengths: string[];
   criteria: GradeCriterion[];
   raw: Record<string, unknown>;
 };
+
+// Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
+// bundle doesn't pull in the server-side Gemini SDK via grading.ts.
+const BLOCKING_REJECTIONS = new Set(["blank", "unreadable", "not_a_solution", "wrong_task"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -137,6 +142,7 @@ function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
     extractedSolution: asString(raw.extracted_solution),
     scoreRationale,
     matchedRubricClause,
+    rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
     mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),
     strengths: asStringArray(raw.strengths),
     criteria: asCriteria(raw.criteria),
@@ -339,6 +345,20 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
 
       const normalized = normalizeGradeResult(payload);
       setResult(normalized);
+
+      // Blocking rejections (blank / unreadable / not_a_solution / wrong_task):
+      // don't persist as an attempt — they'd pollute per-tag stats and Elo with
+      // photo-quality zeros instead of math-skill zeros. Also keep the form
+      // open so the user can retake the photo immediately. The server-side
+      // Polish prefix in `summary` already tells them what went wrong.
+      const isBlockingRejection =
+        typeof normalized.rejectionReason === "string" &&
+        BLOCKING_REJECTIONS.has(normalized.rejectionReason);
+
+      if (isBlockingRejection) {
+        return;
+      }
+
       setFormOpen(false);
 
       if (
