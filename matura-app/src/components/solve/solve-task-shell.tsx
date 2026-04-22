@@ -1539,32 +1539,44 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {result.extractedSolution ? (
-          <details>
-            <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
-              Co odczytał AI z Twojego zdjęcia
-            </summary>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
-              {result.extractedSolution}
-            </p>
-          </details>
-        ) : null}
+        {/* Diagnostic fields (AI transcription, matched rubric clause,
+            model confidence) — team-facing, hidden from students by
+            default per audit #26: they are designed for prompt-quality
+            monitoring, not for student value. Toggled via the
+            NEXT_PUBLIC_SHOW_DIAG_FIELDS env var so dev/debug builds can
+            still see them. When the thumbs-down feedback loop (PR-I)
+            lands, the transcription will also be revealed contextually
+            for students who signal "źle odczytał pismo". */}
+        {process.env.NEXT_PUBLIC_SHOW_DIAG_FIELDS === "true" ? (
+          <>
+            {result.extractedSolution ? (
+              <details>
+                <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
+                  Co odczytał AI z Twojego zdjęcia
+                </summary>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
+                  {result.extractedSolution}
+                </p>
+              </details>
+            ) : null}
 
-        {result.matchedRubricClause ? (
-          <details>
-            <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
-              Trafiona rubryka CKE
-            </summary>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              {result.matchedRubricClause}
-            </p>
-          </details>
-        ) : null}
+            {result.matchedRubricClause ? (
+              <details>
+                <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
+                  Trafiona rubryka CKE
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {result.matchedRubricClause}
+                </p>
+              </details>
+            ) : null}
 
-        {typeof result.confidence === "number" ? (
-          <div className="text-xs tabular-nums text-ink-subtle">
-            Pewność modelu: {Math.round(result.confidence * 100)}%
-          </div>
+            {typeof result.confidence === "number" ? (
+              <div className="text-xs tabular-nums text-ink-subtle">
+                Pewność modelu: {Math.round(result.confidence * 100)}%
+              </div>
+            ) : null}
+          </>
         ) : null}
 
         {/* A-017 — "Podobny temat" similar-task card. Uses the Elo-adaptive
@@ -1686,6 +1698,17 @@ function SimilarTaskCard({
   );
 }
 
+/**
+ * CriterionRow — one criterion from the CKE rubric.
+ *
+ * Per audit #24 (verbosity): converted to a `<details>` accordion when the
+ * criterion carries an LLM `explanation`. Collapsed view shows icon +
+ * criterion title + points (everything a student needs at a glance);
+ * expanded view reveals the LLM rationale (which often echoes the title
+ * and was the main source of "5 razy powtarzana" verbosity). When no
+ * explanation exists, falls back to a plain row so nothing suggests more
+ * content is hiding.
+ */
 function CriterionRow({
   criterion,
   index,
@@ -1695,58 +1718,88 @@ function CriterionRow({
 }) {
   const hasPoints = typeof criterion.points === "number";
   const passed = hasPoints && (criterion.points ?? 0) > 0;
+  const hasExplanation = Boolean(criterion.explanation);
   const icon: ReactNode = passed ? (
     <CheckIcon width={12} height={12} />
   ) : hasPoints ? (
     <CloseIcon width={12} height={12} />
   ) : null;
 
-  return (
-    <div
-      className="flex items-start gap-3 rounded-sm bg-chip px-3 py-2.5"
+  const animationStyle = {
+    animation: `slideIn .3s ease-out ${index * 0.12}s both`,
+  };
+
+  const statusIcon = hasPoints ? (
+    <span
+      aria-hidden="true"
+      className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
       style={{
-        animation: `slideIn .3s ease-out ${index * 0.12}s both`,
+        background: passed ? "var(--color-ok)" : "var(--color-bad)",
       }}
     >
-      {hasPoints ? (
+      {icon}
+    </span>
+  ) : null;
+
+  const titleNode = (
+    <div className="min-w-0 flex-1 text-sm text-ink">
+      {criterion.criterion ?? "Kryterium"}
+    </div>
+  );
+
+  const pointsNode = hasPoints ? (
+    <span
+      className={`shrink-0 text-sm font-semibold tabular-nums ${
+        passed ? "text-ok" : "text-bad"
+      }`}
+    >
+      {criterion.points} pkt
+    </span>
+  ) : null;
+
+  const animationCss = (
+    <style>{`
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateY(4px) }
+        to { opacity: 1; transform: translateY(0) }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [style*="slideIn"] { animation: none !important }
+      }
+    `}</style>
+  );
+
+  if (!hasExplanation) {
+    return (
+      <div
+        className="flex items-start gap-3 rounded-sm bg-chip px-3 py-2.5"
+        style={animationStyle}
+      >
+        {statusIcon}
+        {titleNode}
+        {pointsNode}
+        {animationCss}
+      </div>
+    );
+  }
+
+  return (
+    <details className="group rounded-sm bg-chip" style={animationStyle}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-start gap-3 px-3 py-2.5 hover:bg-ground-2">
+        {statusIcon}
+        {titleNode}
+        {pointsNode}
         <span
           aria-hidden="true"
-          className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
-          style={{
-            background: passed ? "var(--color-ok)" : "var(--color-bad)",
-          }}
+          className="ml-1 mt-1 shrink-0 text-[10px] text-ink-subtle transition-transform group-open:rotate-90"
         >
-          {icon}
+          ▶
         </span>
-      ) : null}
-      <div className="min-w-0 flex-1">
-        <div className="text-sm text-ink">
-          {criterion.criterion ?? "Kryterium"}
-        </div>
-        {criterion.explanation ? (
-          <p className="mt-0.5 text-xs leading-relaxed text-ink-subtle">
-            {criterion.explanation}
-          </p>
-        ) : null}
-      </div>
-      {hasPoints ? (
-        <span
-          className={`shrink-0 text-sm font-semibold tabular-nums ${
-            passed ? "text-ok" : "text-bad"
-          }`}
-        >
-          {criterion.points} pkt
-        </span>
-      ) : null}
-      <style>{`
-        @keyframes slideIn {
-          from { opacity: 0; transform: translateY(4px) }
-          to { opacity: 1; transform: translateY(0) }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          [style*="slideIn"] { animation: none !important }
-        }
-      `}</style>
-    </div>
+      </summary>
+      <p className="border-t border-border px-3 py-2.5 text-xs leading-relaxed text-ink-subtle">
+        {criterion.explanation}
+      </p>
+      {animationCss}
+    </details>
   );
 }
