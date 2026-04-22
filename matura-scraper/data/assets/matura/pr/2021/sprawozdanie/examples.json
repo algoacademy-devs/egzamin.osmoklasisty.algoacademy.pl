@@ -1,97 +1,381 @@
 {
   "year": 2021,
   "level": "PR",
-  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "extraction_method": "2021-specific: raster-image anchor below 'Przykład N.' (no 'R' suffix); PP/PR split via 'Analiza jakościowa' banners p16/p34; cross-level routing when PR-section narrative discusses PP tasks.",
   "stats": {
-    "przyklad_total": 102,
-    "png_extracted": 0,
-    "commentary_extracted": 26,
+    "przyklad_total": 53,
+    "png_extracted": 88,
+    "commentary_extracted": 52,
     "points_extracted": 0
   },
   "examples": [
+    {
+      "example_id": "2021__pr__8__25",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 25,
+      "png_paths": [
+        "solution/2021__pr__8__25_01.png",
+        "solution/2021__pr__8__25_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__26",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 26,
+      "png_paths": [
+        "solution/2021__pr__8__26_01.png"
+      ],
+      "commentary": "Innym sposobem rozwiązania zadania prezentowanym przez zdających jest wyznaczenie\ndługości odcinków |𝐶𝐷| z twierdzenia Stewarta, a następnie wyznaczenie skali\npodobieństwa i skorzystanie ze związku pomiędzy skalą podobieństwa i polami figur\npodobnych (przykład 27.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__27",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 27,
+      "png_paths": [
+        "solution/2021__pr__8__27_01.png",
+        "solution/2021__pr__8__27_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCiekawym sposobem przeprowadzenia dowodu był sposób oparty na poprowadzeniu\nodcinków równoległych do boków trójkąta 𝐴𝐵𝐶, następnie skorzystaniu z podobieństwa\nodpowiednich trójkątów i wyznaczeniu skali podobieństwa oraz pól szukanych trójkątów\n(przykłady 28.–30.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__28",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 28,
+      "png_paths": [
+        "solution/2021__pr__8__28_01.png",
+        "solution/2021__pr__8__28_02.png",
+        "solution/2021__pr__8__28_03.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__29",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 29,
+      "png_paths": [
+        "solution/2021__pr__8__29_01.png",
+        "solution/2021__pr__8__29_02.png",
+        "solution/2021__pr__8__29_03.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pr__8__30",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 30,
+      "png_paths": [
+        "solution/2021__pr__8__30_01.png",
+        "solution/2021__pr__8__30_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nWśród ciekawych rozwiązań prezentowanych przez zdających były rozwiązania, w których\nzastosowano twierdzenie Cevy (przykład 31.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__31",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 31,
+      "png_paths": [
+        "solution/2021__pr__8__31_01.png",
+        "solution/2021__pr__8__31_02.png",
+        "solution/2021__pr__8__31_03.png"
+      ],
+      "commentary": "Niektórzy zdający w swoim rozumowaniu wielokrotnie korzystali z faktu, że stosunek pól\ntrójkątów o wspólnej wysokości jest równy stosunkowi długości podstaw, na które ta\nwysokość jest opuszczona (przykład 32.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__32",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 32,
+      "png_paths": [
+        "solution/2021__pr__8__32_01.png",
+        "solution/2021__pr__8__32_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających prowadząc dowód umieszczali trójkąt 𝐴𝐵𝐶 w układzie współrzędnych tak,\naby wierzchołek 𝐶 leżał w pierwszej ćwiartce układu współrzędnych i przeprowadzali dowód\nz zastosowaniem wektorów (przykład 33.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__33",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 33,
+      "png_paths": [
+        "solution/2021__pr__8__33_01.png",
+        "solution/2021__pr__8__33_02.png"
+      ],
+      "commentary": "Większość zdających nie poradziła sobie z rozwiązaniem zadania 8. Część z nich nie\nustrzegła się błędów rachunkowych (przykład 34.), czy też merytorycznych (przykłady 35.\ni 36.), a jeszcze inni kończyli swój dowód po kilku przekształceniach, nie mając pomysłu na\ndoprowadzenie go do końca (przykłady 37. oraz 38.) lub po prostu opuszczali rozwiązanie\nzadania.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__34",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 34,
+      "png_paths": [
+        "solution/2021__pr__8__34_01.png",
+        "solution/2021__pr__8__34_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__35",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 35,
+      "png_paths": [
+        "solution/2021__pr__8__35_01.png",
+        "solution/2021__pr__8__35_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__36",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 36,
+      "png_paths": [
+        "solution/2021__pr__8__36_01.png",
+        "solution/2021__pr__8__36_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pr__8__37",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 37,
+      "png_paths": [
+        "solution/2021__pr__8__37_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__8__38",
+      "task_number": "8",
+      "task_id": "matura_pr_2021_08",
+      "przyklad_n": 38,
+      "png_paths": [
+        "solution/2021__pr__8__38_01.png",
+        "solution/2021__pr__8__38_02.png"
+      ],
+      "commentary": "Duże trudności sprawiło zdającym (poza zadaniem na dowodzenie) rozwiązanie zadań 12.\noraz 14. (poziomy wykonania tych zadań to – odpowiednio – 17% i 19%).\nZadanie 12. to zadanie sprawdzające wiadomości z obszaru Użycie i tworzenie strategii,\nw którego rozwiązaniu zdający mieli wykazać się umiejętnością rozwiązywania równań\ntrygonometrycznych.\nJednym ze sposobów rozwiązania tego zadania było zastosowanie wzoru na cosinus\npodwojonego argumentu i zapisanie równania w postaci iloczynowej, następnie zapisanie\nalternatywy odpowiednich równań i wyznaczenie rozwiązań każdego z nich w przedziale\ndomkniętym 〈0,𝜋〉. Ilustracją tego sposobu rozwiązania jest przykład 39.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
     {
       "example_id": "2021__pr__12__39",
       "task_number": "12",
       "task_id": "matura_pr_2021_12",
       "przyklad_n": 39,
-      "png_paths": [],
-      "commentary": "Strona 51 z 104\nEgzamin maturalny – matematyka. Komentarz.\nInni zdający przekształcali prawą stronę równania, stosując wzór na cosinus sumy\nargumentów, następnie wzór na różnicę cosinusów, po czym przekształcali równanie do\npostaci iloczynowej i wyznaczali rozwiązania każdego z otrzymanych w alternatywie równań\nw przedziale domkniętym 〈0,𝜋〉 (przykład 40.).",
+      "png_paths": [
+        "solution/2021__pr__12__39_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nInni zdający przekształcali prawą stronę równania, stosując wzór na cosinus sumy\nargumentów, następnie wzór na różnicę cosinusów, po czym przekształcali równanie do\npostaci iloczynowej i wyznaczali rozwiązania każdego z otrzymanych w alternatywie równań\nw przedziale domkniętym 〈0,𝜋〉 (przykład 40.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2021__pr__12__40",
       "task_number": "12",
       "task_id": "matura_pr_2021_12",
       "przyklad_n": 40,
-      "png_paths": [],
-      "commentary": "Strona 52 z 104\nSprawozdanie za rok 2021\nKolejna grupa zdających zapisywała równanie w postaci równości cosinusów, wypisywała\ndwie serie rozwiązań i na koniec podawała rozwiązania równania w przedziale 〈0,𝜋〉\n(przykład 41.).",
+      "png_paths": [
+        "solution/2021__pr__12__40_01.png"
+      ],
+      "commentary": "Kolejna grupa zdających zapisywała równanie w postaci równości cosinusów, wypisywała\ndwie serie rozwiązań i na koniec podawała rozwiązania równania w przedziale 〈0,𝜋〉\n(przykład 41.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2021__pr__12__41",
       "task_number": "12",
       "task_id": "matura_pr_2021_12",
       "przyklad_n": 41,
-      "png_paths": [],
-      "commentary": "Strona 53 z 104\nEgzamin maturalny – matematyka. Komentarz.\nWśród rozwiązań zdających nie brakowało takich, które zawierały błędy. Niemała część\nrozwiązujących zadanie dzieliła równanie przez jeden z czynników (cos𝑥−sin𝑥) bez\nrozstrzygania sytuacji, gdy cos𝑥 = sin𝑥, pomijając w ten sposób jedno z rozwiązań\n(przykłady 42. oraz 43.).",
+      "png_paths": [
+        "solution/2021__pr__12__41_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nWśród rozwiązań zdających nie brakowało takich, które zawierały błędy. Niemała część\nrozwiązujących zadanie dzieliła równanie przez jeden z czynników (cos𝑥−sin𝑥) bez\nrozstrzygania sytuacji, gdy cos𝑥 = sin𝑥, pomijając w ten sposób jedno z rozwiązań\n(przykłady 42. oraz 43.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2021__pr__12__42",
       "task_number": "12",
       "task_id": "matura_pr_2021_12",
       "przyklad_n": 42,
-      "png_paths": [],
-      "commentary": "Przykład 43\nStrona 54 z 104\nSprawozdanie za rok 2021\nNiektórzy ze zdających zapisywali równanie w postaci równości cosinusów i pomijali jedną\nserię rozwiązań (przykład 44.) lub jedno rozwiązanie (przykład 45.).",
+      "png_paths": [
+        "solution/2021__pr__12__42_01.png",
+        "solution/2021__pr__12__42_02.png"
+      ],
+      "commentary": "Niektórzy ze zdających zapisywali równanie w postaci równości cosinusów i pomijali jedną\nserię rozwiązań (przykład 44.) lub jedno rozwiązanie (przykład 45.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__12__44",
+      "task_number": "12",
+      "task_id": "matura_pr_2021_12",
+      "przyklad_n": 44,
+      "png_paths": [
+        "solution/2021__pr__12__44_01.png"
+      ],
+      "commentary": "Niektórzy ze zdających zapisywali równanie w postaci równości cosinusów i pomijali jedną\nserię rozwiązań (przykład 44.) lub jedno rozwiązanie (przykład 45.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
     },
     {
       "example_id": "2021__pr__12__45",
       "task_number": "12",
       "task_id": "matura_pr_2021_12",
       "przyklad_n": 45,
-      "png_paths": [],
-      "commentary": "Strona 55 z 104\nEgzamin maturalny – matematyka. Komentarz.\nCzęść zdających, rozwiązując jedno z otrzymanych równań, stosowała metodę analizy\n√2\nstarożytnych – podnosiła obie strony równania cos𝑥+sin𝑥 = do kwadratu, lecz nie\n2\nsprawdzała i nie odrzucała rozwiązań obcych (przykłady 46. i 47.).",
+      "png_paths": [
+        "solution/2021__pr__12__45_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających, rozwiązując jedno z otrzymanych równań, stosowała metodę analizy\n√2\nstarożytnych – podnosiła obie strony równania cos𝑥+sin𝑥 = do kwadratu, lecz nie\n2\nsprawdzała i nie odrzucała rozwiązań obcych (przykłady 46. i 47.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__12__46",
+      "task_number": "12",
+      "task_id": "matura_pr_2021_12",
+      "przyklad_n": 46,
+      "png_paths": [
+        "solution/2021__pr__12__46_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających, rozwiązując jedno z otrzymanych równań, stosowała metodę analizy\n√2\nstarożytnych – podnosiła obie strony równania cos𝑥+sin𝑥 = do kwadratu, lecz nie\n2\nsprawdzała i nie odrzucała rozwiązań obcych (przykłady 46. i 47.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
     },
     {
       "example_id": "2021__pr__12__47",
       "task_number": "12",
       "task_id": "matura_pr_2021_12",
       "przyklad_n": 47,
-      "png_paths": [],
-      "commentary": "Strona 56 z 104\nSprawozdanie za rok 2021\nZadanie 14. sprawdzało wiadomości z obszaru Modelowanie matematyczne w części a)\n(w której zdający mieli wykazać się umiejętnością wyznaczania wzoru funkcji opisującej pole\ntrójkąta, jeśli dane były współrzędne dwóch jego wierzchołków i podane równanie krzywej,\nna której leżał wierzchołek trzeci) i Użycie i tworzenie strategii w części b) (w której należało\nwyznaczyć wartości parametru 𝑚, tak aby trójkąt ten był ostrokątny).\nW rozwiązaniu zadania 14. w części a) zdający musiał uzależnić współrzędne wierzchołka 𝐶\noraz jego wysokość opuszczoną z tego wierzchołka w zależności od zmiennej 𝑚 i zapisać\nwzór na pole trójkąta 𝐴𝐵𝐶 w zależności od tej zmiennej, zaś w części b) wyznaczyć\nwartości parametru 𝑚, tak aby trójkąt ten był ostrokątny. Zdający mógł rozważyć położenie\nprostych prostopadłych do prostej 𝐴𝐵 przechodzących przez punkty 𝐴 i 𝐵, zauważając,\nże kąt przy wierzchołku 𝐶 jest ostry (przykład 48.) lub skorzystać z twierdzenia cosinusów\n(przykład 49.).",
+      "png_paths": [
+        "solution/2021__pr__12__47_01.png"
+      ],
+      "commentary": "Zadanie 14. sprawdzało wiadomości z obszaru Modelowanie matematyczne w części a)\n(w której zdający mieli wykazać się umiejętnością wyznaczania wzoru funkcji opisującej pole\ntrójkąta, jeśli dane były współrzędne dwóch jego wierzchołków i podane równanie krzywej,\nna której leżał wierzchołek trzeci) i Użycie i tworzenie strategii w części b) (w której należało\nwyznaczyć wartości parametru 𝑚, tak aby trójkąt ten był ostrokątny).\nW rozwiązaniu zadania 14. w części a) zdający musiał uzależnić współrzędne wierzchołka 𝐶\noraz jego wysokość opuszczoną z tego wierzchołka w zależności od zmiennej 𝑚 i zapisać\nwzór na pole trójkąta 𝐴𝐵𝐶 w zależności od tej zmiennej, zaś w części b) wyznaczyć\nwartości parametru 𝑚, tak aby trójkąt ten był ostrokątny. Zdający mógł rozważyć położenie\nprostych prostopadłych do prostej 𝐴𝐵 przechodzących przez punkty 𝐴 i 𝐵, zauważając,\nże kąt przy wierzchołku 𝐶 jest ostry (przykład 48.) lub skorzystać z twierdzenia cosinusów\n(przykład 49.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__14__48",
+      "task_number": "14",
+      "task_id": "matura_pr_2021_14",
+      "przyklad_n": 48,
+      "png_paths": [
+        "solution/2021__pr__14__48_01.png",
+        "solution/2021__pr__14__48_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2021__pr__14__49",
       "task_number": "14",
       "task_id": "matura_pr_2021_14",
       "przyklad_n": 49,
-      "png_paths": [],
-      "commentary": "Strona 59 z 104\nEgzamin maturalny – matematyka. Komentarz.\nStrona 60 z 104\nSprawozdanie za rok 2021\nZdający często nie podejmowali próby rozwiązania zadania 14., bądź ograniczali się do\nrozwiązania podpunktu pierwszego (przykład 50.), część jednak nawet to czyniła błędnie\n(przykład 51.).",
+      "png_paths": [
+        "solution/2021__pr__14__49_01.png",
+        "solution/2021__pr__14__49_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nZdający często nie podejmowali próby rozwiązania zadania 14., bądź ograniczali się do\nrozwiązania podpunktu pierwszego (przykład 50.), część jednak nawet to czyniła błędnie\n(przykład 51.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__14__50",
+      "task_number": "14",
+      "task_id": "matura_pr_2021_14",
+      "przyklad_n": 50,
+      "png_paths": [
+        "solution/2021__pr__14__50_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nZdający często nie podejmowali próby rozwiązania zadania 14., bądź ograniczali się do\nrozwiązania podpunktu pierwszego (przykład 50.), część jednak nawet to czyniła błędnie\n(przykład 51.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
     },
     {
       "example_id": "2021__pr__14__51",
@@ -99,227 +383,407 @@
       "task_id": "matura_pr_2021_14",
       "przyklad_n": 51,
       "png_paths": [],
-      "commentary": "Strona 61 z 104\nEgzamin maturalny – matematyka. Komentarz.\nW rozwiązaniach zdający nie ustrzegli się błędów rachunkowych (przykład 52., przykład 53.),\na często rozwiązania te nie były pełne (przykład 54.).",
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nW rozwiązaniach zdający nie ustrzegli się błędów rachunkowych (przykład 52., przykład 53.),\na często rozwiązania te nie były pełne (przykład 54.).\n.",
       "cke_points": null,
-      "cke_max_points": null,
+      "cke_max_points": 6,
       "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "notes": "no PNG extracted"
+    },
+    {
+      "example_id": "2021__pr__14__52",
+      "task_number": "14",
+      "task_id": "matura_pr_2021_14",
+      "przyklad_n": 52,
+      "png_paths": [
+        "solution/2021__pr__14__52_01.png",
+        "solution/2021__pr__14__52_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nW rozwiązaniach zdający nie ustrzegli się błędów rachunkowych (przykład 52., przykład 53.),\na często rozwiązania te nie były pełne (przykład 54.).\n.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
     },
     {
       "example_id": "2021__pr__14__53",
       "task_number": "14",
       "task_id": "matura_pr_2021_14",
       "przyklad_n": 53,
-      "png_paths": [],
-      "commentary": "Strona 63 z 104\nEgzamin maturalny – matematyka. Komentarz.\nStrona 64 z 104\nSprawozdanie za rok 2021\nStrona 65 z 104\nEgzamin maturalny – matematyka. Komentarz.\nStrona 66 z 104\nSprawozdanie za rok 2021",
+      "png_paths": [
+        "solution/2021__pr__14__53_01.png",
+        "solution/2021__pr__14__53_02.png",
+        "solution/2021__pr__14__53_03.png",
+        "solution/2021__pr__14__53_04.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nEgzamin maturalny – matematyka. Komentarz.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2021__pr__14__54",
       "task_number": "14",
       "task_id": "matura_pr_2021_14",
       "przyklad_n": 54,
-      "png_paths": [],
-      "commentary": "Strona 67 z 104\nEgzamin maturalny – matematyka. Komentarz.\nStrona 68 z 104\nSprawozdanie za rok 2021\nAnaliza zadań wymagających modelowania matematycznego\nModelowanie matematyczne to umiejętność opisywania w języku matematyki rzeczywistej\nsytuacji poprzez stworzenie/dobranie odpowiednich struktur i obiektów matematycznych\nwraz określeniem zależności/relacji między nimi. Stworzony model może mieć postać wzoru,\nrównania, układu równań, funkcji, algorytmu, przestrzeni probabilistycznej itp., a ponadto\npowinien uwzględnić jedynie te aspekty rzeczywistej sytuacji, które wiążą się z postawionym\nproblemem.\nNa tegorocznym egzaminie na poziomie podstawowym przedmiotem rozważań\nw zadaniu 31. (poziom wykonania 35%) było wyznaczenie wzoru funkcji liniowej na\npodstawie informacji o tej funkcji. Zadanie to, oprócz dowodu, stanowiło poważne wyzwanie\ndla wielu zdających.\nAby poprawnie wyznaczyć wzór funkcji liniowej 𝑓(𝑥) = 𝑎𝑥+𝑏 należało poprawnie\nzinterpretować informację, że funkcja przyjmuje wartość 2 dla argumentu 0 oraz właściwie\nzinterpretować równanie z treści zadania 𝑓(4)−𝑓(2) = 6.\nZnaczna część zdających, którzy poprawnie rozwiązali to zadanie, najpierw korzystała\nz własności funkcji liniowej, że punkt przecięcia prostej będącej wykresem tej funkcji z osią\n𝑂𝑌 ma współrzędne (0,𝑏). Na podstawie tego wnioskowali, że 𝑏 = 2 i 𝑓(𝑥) = 𝑎𝑥+2.\nKolejnym etapem było wyznaczenie wartości funkcji dla argumentów 4 i 2, czyli\n𝑓(4) = 4𝑎+2 i 𝑓(2) = 2𝑎 +2 oraz ich podstawienie do danego równania\n𝑓(4)−𝑓(2) = 6. I w końcu, otrzymaną po rozwiązaniu równania 4𝑎+2−(2𝑎+2) = 6\nwartość współczynnika kierunkowego 𝑎 = 3, podstawić do wzoru funkcji 𝑓 i zapisać\n𝑓(𝑥) = 3𝑥 +2 (przykład 55.).",
+      "png_paths": [
+        "solution/2021__pr__14__54_01.png",
+        "solution/2021__pr__14__54_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nAnaliza zadań wymagających modelowania matematycznego\nModelowanie matematyczne to umiejętność opisywania w języku matematyki rzeczywistej\nsytuacji poprzez stworzenie/dobranie odpowiednich struktur i obiektów matematycznych\nwraz określeniem zależności/relacji między nimi. Stworzony model może mieć postać wzoru,\nrównania, układu równań, funkcji, algorytmu, przestrzeni probabilistycznej itp., a ponadto\npowinien uwzględnić jedynie te aspekty rzeczywistej sytuacji, które wiążą się z postawionym\nproblemem.\nNa tegorocznym egzaminie na poziomie podstawowym przedmiotem rozważań\nw zadaniu 31. (poziom wykonania 35%) było wyznaczenie wzoru funkcji liniowej na\npodstawie informacji o tej funkcji. Zadanie to, oprócz dowodu, stanowiło poważne wyzwanie\ndla wielu zdających.\nAby poprawnie wyznaczyć wzór funkcji liniowej 𝑓(𝑥) = 𝑎𝑥+𝑏 należało poprawnie\nzinterpretować informację, że funkcja przyjmuje wartość 2 dla argumentu 0 oraz właściwie\nzinterpretować równanie z treści zadania 𝑓(4)−𝑓(2) = 6.\nZnaczna część zdających, którzy poprawnie rozwiązali to zadanie, najpierw korzystała\nz własności funkcji liniowej, że punkt przecięcia prostej będącej wykresem tej funkcji z osią\n𝑂𝑌 ma współrzędne (0,𝑏). Na podstawie tego wnioskowali, że 𝑏 = 2 i 𝑓(𝑥) = 𝑎𝑥+2.\nKolejnym etapem było wyznaczenie wartości funkcji dla argumentów 4 i 2, czyli\n𝑓(4) = 4𝑎+2 i 𝑓(2) = 2𝑎 +2 oraz ich podstawienie do danego równania\n𝑓(4)−𝑓(2) = 6. I w końcu, otrzymaną po rozwiązaniu równania 4𝑎+2−(2𝑎+2) = 6\nwartość współczynnika kierunkowego 𝑎 = 3, podstawić do wzoru funkcji 𝑓 i zapisać\n𝑓(𝑥) = 3𝑥 +2 (przykład 55.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__72",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__72",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
       "przyklad_n": 72,
-      "png_paths": [],
-      "commentary": "Strona 80 z 104\nSprawozdanie za rok 2021\nWśród rozwiązań zadania optymalizacyjnego dominowały takie, w których zdający podawali\nbłędną dziedzinę funkcji (przykład 73.) oraz rozwiązania bez poprawnego uzasadnienia\nistnienia wartości najmniejszej badanej funkcji (przykład 74.).",
+      "png_paths": [
+        "solution/2021__pr__15__72_01.png",
+        "solution/2021__pr__15__72_02.png"
+      ],
+      "commentary": "Wśród rozwiązań zadania optymalizacyjnego dominowały takie, w których zdający podawali\nbłędną dziedzinę funkcji (przykład 73.) oraz rozwiązania bez poprawnego uzasadnienia\nistnienia wartości najmniejszej badanej funkcji (przykład 74.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__74",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__73",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
+      "przyklad_n": 73,
+      "png_paths": [
+        "solution/2021__pr__15__73_01.png",
+        "solution/2021__pr__15__73_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__15__74",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
       "przyklad_n": 74,
-      "png_paths": [],
-      "commentary": "Zdający wyznaczył błędną dziedzinę funkcji kosztu jako przedział (0,9], a w uzasadnieniu\nnajmniejszej wartości określa monotoniczność funkcji kosztu w ℝ.\nStrona 82 z 104\nSprawozdanie za rok 2021\nInni zdający, na etapie rozwiązania zadania wymagającym wykazania się umiejętnością\nzastosowania analizy matematycznej, byli w stanie wykonać tylko tę część rozwiązania,\nw której należy wyznaczyć pochodną funkcji i ustalić własności pochodnej potrzebnych do\nwnioskowania o ekstremach funkcji, a pomijali w swoich rozwiązaniach istotną część\nrozwiązania zadania optymalizacyjnego – uzasadnienie, że wartość ekstremalna jest\nwartością najmniejszą. Przykładem może być rozwiązanie prezentowane poniżej\n(przykład 75.). W przedstawionej sytuacji zdający koncentruje się na tej części rozwiązania,\nw której może wykazać się jedynie znajomością rachunku różniczkowego i zastosowaniem\npochodnych do wyznaczania wartości ekstremalnych funkcji. Wyznaczenie możliwych\nwartości dla argumentów funkcji, dla których analizowane zagadnienie ma sens nie zostało\nprzeprowadzone poprawnie, a uzasadnienie istnienia najmniejszej wartości funkcji opisującej\nmodel w rozwiązaniu nie pojawiło się.",
+      "png_paths": [
+        "solution/2021__pr__15__74_01.png"
+      ],
+      "commentary": "Zdający wyznaczył błędną dziedzinę funkcji kosztu jako przedział (0,9], a w uzasadnieniu\nnajmniejszej wartości określa monotoniczność funkcji kosztu w ℝ.\nInni zdający, na etapie rozwiązania zadania wymagającym wykazania się umiejętnością\nzastosowania analizy matematycznej, byli w stanie wykonać tylko tę część rozwiązania,\nw której należy wyznaczyć pochodną funkcji i ustalić własności pochodnej potrzebnych do\nwnioskowania o ekstremach funkcji, a pomijali w swoich rozwiązaniach istotną część\nrozwiązania zadania optymalizacyjnego – uzasadnienie, że wartość ekstremalna jest\nwartością najmniejszą. Przykładem może być rozwiązanie prezentowane poniżej\n(przykład 75.). W przedstawionej sytuacji zdający koncentruje się na tej części rozwiązania,\nw której może wykazać się jedynie znajomością rachunku różniczkowego i zastosowaniem\npochodnych do wyznaczania wartości ekstremalnych funkcji. Wyznaczenie możliwych\nwartości dla argumentów funkcji, dla których analizowane zagadnienie ma sens nie zostało\nprzeprowadzone poprawnie, a uzasadnienie istnienia najmniejszej wartości funkcji opisującej\nmodel w rozwiązaniu nie pojawiło się.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__75",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__75",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
       "przyklad_n": 75,
-      "png_paths": [],
-      "commentary": "Strona 83 z 104\nEgzamin maturalny – matematyka. Komentarz.\nWśród zdających, którzy zbudowali poprawny model matematyczny opisanej sytuacji, na\netapie rozwiązania zadania wymagającym wykazania się umiejętnością zastosowania\nanalizy matematycznej, byli tacy, którzy stosowali, niewłaściwą w tym zadaniu, metodę prób\ni błędów, na podstawie wyników której wnioskowanie o najmniejszej wartości nie było\nuprawnione (przykład 76.).",
+      "png_paths": [
+        "solution/2021__pr__15__75_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nWśród zdających, którzy zbudowali poprawny model matematyczny opisanej sytuacji, na\netapie rozwiązania zadania wymagającym wykazania się umiejętnością zastosowania\nanalizy matematycznej, byli tacy, którzy stosowali, niewłaściwą w tym zadaniu, metodę prób\ni błędów, na podstawie wyników której wnioskowanie o najmniejszej wartości nie było\nuprawnione (przykład 76.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__76",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__76",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
       "przyklad_n": 76,
-      "png_paths": [],
-      "commentary": "Strona 84 z 104\nSprawozdanie za rok 2021\nStrona 85 z 104\nEgzamin maturalny – matematyka. Komentarz.\nWarto podkreślić, że wśród maturzystów zdarzały się osoby poszukujące własnego sposobu\nrozwiązania, które zbudowały nieschematyczny, poprawny model matematyczny realnej\nsytuacji. Należy tym bardziej docenić takie działania, zwłaszcza w przypadku zadań\npostrzeganych przez większość zdających jako trudne.",
+      "png_paths": [
+        "solution/2021__pr__15__76_01.png",
+        "solution/2021__pr__15__76_02.png",
+        "solution/2021__pr__15__76_03.png",
+        "solution/2021__pr__15__76_04.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nWarto podkreślić, że wśród maturzystów zdarzały się osoby poszukujące własnego sposobu\nrozwiązania, które zbudowały nieschematyczny, poprawny model matematyczny realnej\nsytuacji. Należy tym bardziej docenić takie działania, zwłaszcza w przypadku zadań\npostrzeganych przez większość zdających jako trudne. Przykład 77. jest ilustracją takiego\nrozwiązania. Zdający przedstawił model matematyczny opisanej sytuacji w postaci funkcji\n3\nkosztów zapisanej z wykorzystaniem proporcji cen 1 i , a nie 100 zł i 75 zł (niestety\n4\nustalił błędną dziedzinę funkcji i popełnił usterkę w zapisie uzasadnienia istnienia wartości\nnajmniejszej).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__77",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__77",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
       "przyklad_n": 77,
-      "png_paths": [],
-      "commentary": "jest ilustracją takiego\nrozwiązania. Zdający przedstawił model matematyczny opisanej sytuacji w postaci funkcji\n3\nkosztów zapisanej z wykorzystaniem proporcji cen 1 i , a nie 100 zł i 75 zł (niestety\n4\nustalił błędną dziedzinę funkcji i popełnił usterkę w zapisie uzasadnienia istnienia wartości\nnajmniejszej).",
+      "png_paths": [
+        "solution/2021__pr__15__77_01.png",
+        "solution/2021__pr__15__77_02.png"
+      ],
+      "commentary": "Kolejna duża grupa zdających nieuważnie odczytała z treści zadania uwarunkowania\ndotyczące liczby ścian tworzonego pojemnika. Zdający albo nie uwzględniali informacji, że\npojemnik miał być otwarty od góry i zbudowali model sytuacji w postaci funkcji kosztu\nwytworzenia pojemnika z obiema podstawami (przykład 78.), albo nie uwzględniali\nwszystkich ścian bocznych w swoim rozwiązaniu przy modelowaniu funkcji kosztu\n(przykład 79.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__77",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
-      "przyklad_n": 77,
-      "png_paths": [],
-      "commentary": "Strona 86 z 104\nSprawozdanie za rok 2021\nKolejna duża grupa zdających nieuważnie odczytała z treści zadania uwarunkowania\ndotyczące liczby ścian tworzonego pojemnika. Zdający albo nie uwzględniali informacji, że\npojemnik miał być otwarty od góry i zbudowali model sytuacji w postaci funkcji kosztu\nwytworzenia pojemnika z obiema podstawami (przykład 78.), albo nie uwzględniali\nwszystkich ścian bocznych w swoim rozwiązaniu przy modelowaniu funkcji kosztu\n(przykład 79.).",
+      "example_id": "2021__pr__15__78",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
+      "przyklad_n": 78,
+      "png_paths": [
+        "solution/2021__pr__15__78_01.png",
+        "solution/2021__pr__15__78_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__79",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__79",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
       "przyklad_n": 79,
-      "png_paths": [],
-      "commentary": "Strona 88 z 104\nSprawozdanie za rok 2021\nNiemała część zdających nie uwzględniła w modelowaniu funkcji kosztu, a tylko funkcję pola\npowierzchni pojemnika i przeprowadziła badanie takiej funkcji (przykład 80.).",
+      "png_paths": [
+        "solution/2021__pr__15__79_01.png",
+        "solution/2021__pr__15__79_02.png"
+      ],
+      "commentary": "Niemała część zdających nie uwzględniła w modelowaniu funkcji kosztu, a tylko funkcję pola\npowierzchni pojemnika i przeprowadziła badanie takiej funkcji (przykład 80.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__80",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__80",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
       "przyklad_n": 80,
-      "png_paths": [],
-      "commentary": "Strona 89 z 104\nEgzamin maturalny – matematyka. Komentarz.\nPowyższe przykłady wskazują na to, iż maturzyści niewłaściwie rozwiązywali zadanie\noptymalizacyjne przy wykorzystaniu rachunku pochodnych. Powszechnym zjawiskiem jest\nbrak zrozumienia istoty zagadnień optymalizacyjnych, a w szczególności konieczności\nrozważania geometrycznych i algebraicznych uwarunkowań oraz kontekstów realistycznych\nprzy określaniu modelu matematycznego, a także rozumienia właściwego zastosowania\nrachunku różniczkowego do badania własności funkcji.\nPodkreślić należy, że materiały informacyjne dotyczące egzaminu maturalnego w formule\nobowiązującej od 2015 r. od początku zawierały zapis o zamieszczaniu w każdym arkuszu\nmaturalnym dla poziomu rozszerzonego zadania z zagadnieniem optymalizacyjnym.\nProblematyka, którą te zadania poruszają, wymaga zbudowania matematycznego modelu\nrozważanej sytuacji lub wykazania poprawności podanego modelu, a następnie\nwieloetapowej strategii rozwiązania. Stąd wysoka liczba punktów możliwych do uzyskania za\nrozwiązanie tego typu zadania, znacząco decydująca o wyniku całego egzaminu.\nZagadnienia optymalizacyjne są często traktowane przez uczniów i nauczycieli jako swoisty\nalgorytm postępowania, którego stałe elementy (etapy) wymagają każdorazowo specyficznej\nrealizacji ze względu na różnorodność badanych sytuacji. Jednakże odmienność kolejnych\nrozważanych zagadnień od wcześniej zbadanych w rozwiązanych już zadaniach decyduje\no tym, że maturzyści uważają ten typ zadań za trudny.\nKolejnym zadaniem na poziomie podstawowym wymagającym stworzenia modelu\nmatematycznego było zadanie 34., sprawdzające umiejętność obliczania\nprawdopodobieństwa w prostych sytuacjach i zastosowania klasycznej definicji\nprawdopodobieństwa. Zadanie dotyczyło dwukrotnego rzutu symetryczną sześcienną kostką\ndo gry. Należało obliczyć prawdopodobieństwo zdarzenia 𝐴 polegającego na tym, że suma\nliczb wyrzuconych oczek jest równa 4 lub 5, lub 6.\nZdający musiał obliczyć liczbę wszystkich możliwych zdarzeń elementarnych |Ω| = 36,\nwyznaczyć wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴, obliczyć ich liczbę\ni, korzystając z klasycznej definicji prawdopodobieństwa, obliczyć prawdopodobieństwo\n|𝐴| 12 1\nzdarzenia 𝐴: 𝑃(𝐴) = = = . Liczbę elementów zdarzenia 𝐴 zdający mógł\n|𝛺 | 36 3\nwyznaczyć wypisując wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴:\n𝐴 = {(1,3),(1,4),(1,5),(2,2),(2,3),(2,4),(3,1),(3,2),(3,3),(4,1),(4,2),(5,1)}\n(przykład 81.) i zliczyć je, bądź sporządzając tabelę ilustrującą sytuację opisaną w zadaniu\n(przykład 82.), badź rysując drzewo stochastyczne rozważanego doświadczenia\n(przykład 83.).",
+      "png_paths": [
+        "solution/2021__pr__15__80_01.png",
+        "solution/2021__pr__15__80_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nPowyższe przykłady wskazują na to, iż maturzyści niewłaściwie rozwiązywali zadanie\noptymalizacyjne przy wykorzystaniu rachunku pochodnych. Powszechnym zjawiskiem jest\nbrak zrozumienia istoty zagadnień optymalizacyjnych, a w szczególności konieczności\nrozważania geometrycznych i algebraicznych uwarunkowań oraz kontekstów realistycznych\nprzy określaniu modelu matematycznego, a także rozumienia właściwego zastosowania\nrachunku różniczkowego do badania własności funkcji.\nPodkreślić należy, że materiały informacyjne dotyczące egzaminu maturalnego w formule\nobowiązującej od 2015 r. od początku zawierały zapis o zamieszczaniu w każdym arkuszu\nmaturalnym dla poziomu rozszerzonego zadania z zagadnieniem optymalizacyjnym.\nProblematyka, którą te zadania poruszają, wymaga zbudowania matematycznego modelu\nrozważanej sytuacji lub wykazania poprawności podanego modelu, a następnie\nwieloetapowej strategii rozwiązania. Stąd wysoka liczba punktów możliwych do uzyskania za\nrozwiązanie tego typu zadania, znacząco decydująca o wyniku całego egzaminu.\nZagadnienia optymalizacyjne są często traktowane przez uczniów i nauczycieli jako swoisty\nalgorytm postępowania, którego stałe elementy (etapy) wymagają każdorazowo specyficznej\nrealizacji ze względu na różnorodność badanych sytuacji. Jednakże odmienność kolejnych\nrozważanych zagadnień od wcześniej zbadanych w rozwiązanych już zadaniach decyduje\no tym, że maturzyści uważają ten typ zadań za trudny.\nKolejnym zadaniem na poziomie podstawowym wymagającym stworzenia modelu\nmatematycznego było zadanie 34., sprawdzające umiejętność obliczania\nprawdopodobieństwa w prostych sytuacjach i zastosowania klasycznej definicji\nprawdopodobieństwa. Zadanie dotyczyło dwukrotnego rzutu symetryczną sześcienną kostką\ndo gry. Należało obliczyć prawdopodobieństwo zdarzenia 𝐴 polegającego na tym, że suma\nliczb wyrzuconych oczek jest równa 4 lub 5, lub 6.\nZdający musiał obliczyć liczbę wszystkich możliwych zdarzeń elementarnych |Ω| = 36,\nwyznaczyć wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴, obliczyć ich liczbę\ni, korzystając z klasycznej definicji prawdopodobieństwa, obliczyć prawdopodobieństwo\n|𝐴| 12 1\nzdarzenia 𝐴: 𝑃(𝐴) = = = . Liczbę elementów zdarzenia 𝐴 zdający mógł\n|𝛺 | 36 3\nwyznaczyć wypisując wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴:\n𝐴 = {(1,3),(1,4),(1,5),(2,2),(2,3),(2,4),(3,1),(3,2),(3,3),(4,1),(4,2),(5,1)}\n(przykład 81.) i zliczyć je, bądź sporządzając tabelę ilustrującą sytuację opisaną w zadaniu\n(przykład 82.), badź rysując drzewo stochastyczne rozważanego doświadczenia\n(przykład 83.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__87",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__15__81",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
+      "przyklad_n": 81,
+      "png_paths": [
+        "solution/2021__pr__15__81_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nPowyższe przykłady wskazują na to, iż maturzyści niewłaściwie rozwiązywali zadanie\noptymalizacyjne przy wykorzystaniu rachunku pochodnych. Powszechnym zjawiskiem jest\nbrak zrozumienia istoty zagadnień optymalizacyjnych, a w szczególności konieczności\nrozważania geometrycznych i algebraicznych uwarunkowań oraz kontekstów realistycznych\nprzy określaniu modelu matematycznego, a także rozumienia właściwego zastosowania\nrachunku różniczkowego do badania własności funkcji.\nPodkreślić należy, że materiały informacyjne dotyczące egzaminu maturalnego w formule\nobowiązującej od 2015 r. od początku zawierały zapis o zamieszczaniu w każdym arkuszu\nmaturalnym dla poziomu rozszerzonego zadania z zagadnieniem optymalizacyjnym.\nProblematyka, którą te zadania poruszają, wymaga zbudowania matematycznego modelu\nrozważanej sytuacji lub wykazania poprawności podanego modelu, a następnie\nwieloetapowej strategii rozwiązania. Stąd wysoka liczba punktów możliwych do uzyskania za\nrozwiązanie tego typu zadania, znacząco decydująca o wyniku całego egzaminu.\nZagadnienia optymalizacyjne są często traktowane przez uczniów i nauczycieli jako swoisty\nalgorytm postępowania, którego stałe elementy (etapy) wymagają każdorazowo specyficznej\nrealizacji ze względu na różnorodność badanych sytuacji. Jednakże odmienność kolejnych\nrozważanych zagadnień od wcześniej zbadanych w rozwiązanych już zadaniach decyduje\no tym, że maturzyści uważają ten typ zadań za trudny.\nKolejnym zadaniem na poziomie podstawowym wymagającym stworzenia modelu\nmatematycznego było zadanie 34., sprawdzające umiejętność obliczania\nprawdopodobieństwa w prostych sytuacjach i zastosowania klasycznej definicji\nprawdopodobieństwa. Zadanie dotyczyło dwukrotnego rzutu symetryczną sześcienną kostką\ndo gry. Należało obliczyć prawdopodobieństwo zdarzenia 𝐴 polegającego na tym, że suma\nliczb wyrzuconych oczek jest równa 4 lub 5, lub 6.\nZdający musiał obliczyć liczbę wszystkich możliwych zdarzeń elementarnych |Ω| = 36,\nwyznaczyć wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴, obliczyć ich liczbę\ni, korzystając z klasycznej definicji prawdopodobieństwa, obliczyć prawdopodobieństwo\n|𝐴| 12 1\nzdarzenia 𝐴: 𝑃(𝐴) = = = . Liczbę elementów zdarzenia 𝐴 zdający mógł\n|𝛺 | 36 3\nwyznaczyć wypisując wszystkie zdarzenia elementarne sprzyjające zdarzeniu 𝐴:\n𝐴 = {(1,3),(1,4),(1,5),(2,2),(2,3),(2,4),(3,1),(3,2),(3,3),(4,1),(4,2),(5,1)}\n(przykład 81.) i zliczyć je, bądź sporządzając tabelę ilustrującą sytuację opisaną w zadaniu\n(przykład 82.), badź rysując drzewo stochastyczne rozważanego doświadczenia\n(przykład 83.).",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pr__15__82",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
+      "przyklad_n": 82,
+      "png_paths": [
+        "solution/2021__pr__15__82_01.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    },
+    {
+      "example_id": "2021__pr__15__83",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
+      "przyklad_n": 83,
+      "png_paths": [
+        "solution/2021__pr__15__83_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających pomijała niektóre zdarzenia elementarne sprzyjające zdarzeniu 𝐴\ni otrzymywała błędny wynik. Przykładami 84. i 85. ilustrujemy takie błędne rozwiązania.",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__15__84",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
+      "przyklad_n": 84,
+      "png_paths": [
+        "solution/2021__pr__15__84_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających pomijała niektóre zdarzenia elementarne sprzyjające zdarzeniu 𝐴\ni otrzymywała błędny wynik. Przykładami 84. i 85. ilustrujemy takie błędne rozwiązania.",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pr__15__85",
+      "task_number": "15",
+      "task_id": "matura_pr_2021_15",
+      "przyklad_n": 85,
+      "png_paths": [
+        "solution/2021__pr__15__85_01.png"
+      ],
+      "commentary": "Niektórzy zdający błędnie wyznaczali zbiór zdarzeń elementarnych multiplikując rzuty kostką\nw danym doświadczeniu i obliczali liczbę wszystkich zdarzeń elementarnych jako 72, co\nświadczy o braku umiejętności budowania modelu przestrzeni probabilistycznej.\nKolejnym zadaniem, które sprawiło problemy tegorocznym maturzystom zdającym egzamin\nna poziomie rozszerzonym, wymagające od zdających umiejętności modelowania\nmatematycznego, było zadanie 9. Poziom wykonania tego zadania to 30%. Maturzyści\nzmierzyli się w tym zadaniu z zagadnieniem prawdopodobieństwa warunkowego. Zdający\nmusiał prawidłowo obliczyć liczbę wszystkich liczb czterocyfrowych podzielnych przez 18\noraz liczb podzielnych przez 18 i 15 (czyli przez 90) oraz zastosować wzór na\nprawdopodobieństwo warunkowe.\nAby obliczyć liczbę wszystkich liczb czterocyfrowych podzielnych przez 18, zdający mógł\nskorzystać z faktu, że co osiemnasta liczba czterocyfrowa jest podzielna przez 18\n(przykład 86.) lub zastosować wzór na ciąg arytmetyczny (przykład 87.). Poniżej\nzamieszczamy poprawne rozwiązania tego zadania.",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__9__86",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
+      "przyklad_n": 86,
+      "png_paths": [
+        "solution/2021__pr__9__86_01.png",
+        "solution/2021__pr__9__86_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__9__87",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 87,
-      "png_paths": [],
-      "commentary": "Strona 94 z 104\nSprawozdanie za rok 2021\nCzęść zdających zauważała, że liczby podzielne przez 15 i 18, to liczby podzielne przez\n90 i na takim wniosku opierała dalsze rozwiązanie (przykład 88.).",
+      "png_paths": [
+        "solution/2021__pr__9__87_01.png"
+      ],
+      "commentary": "Część zdających zauważała, że liczby podzielne przez 15 i 18, to liczby podzielne przez\n90 i na takim wniosku opierała dalsze rozwiązanie (przykład 88.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__88",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__9__88",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 88,
-      "png_paths": [],
-      "commentary": "Strona 95 z 104\nEgzamin maturalny – matematyka. Komentarz.\nNiektórzy zdający ilustrowali sposób obliczania liczby liczb podzielnych przez 15 oraz przez\nliczby 15 i 18 poprzez wypisanie kilku początkowych liczb spełniających te warunki,\na następnie odrzucali liczby trzycyfrowe oraz mniejsze i podawali poprawną liczbę\n(przykład 89.).",
+      "png_paths": [
+        "solution/2021__pr__9__88_01.png",
+        "solution/2021__pr__9__88_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nNiektórzy zdający ilustrowali sposób obliczania liczby liczb podzielnych przez 15 oraz przez\nliczby 15 i 18 poprzez wypisanie kilku początkowych liczb spełniających te warunki,\na następnie odrzucali liczby trzycyfrowe oraz mniejsze i podawali poprawną liczbę\n(przykład 89.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__89",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__9__89",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 89,
-      "png_paths": [],
-      "commentary": "Strona 96 z 104\nSprawozdanie za rok 2021\nWśród zdających byli i tacy, którzy choć zastosowali poprawną metodę zliczania elementów\nzbioru 𝐴 i 𝐴∩𝐵 oraz poprawnie obliczyli moce tych zdarzeń, to obliczając\nprawdopodobieństwo warunkowe do wzoru, podstawiali nieodpowiednie dane (przykład 90.).",
+      "png_paths": [
+        "solution/2021__pr__9__89_01.png"
+      ],
+      "commentary": "Wśród zdających byli i tacy, którzy choć zastosowali poprawną metodę zliczania elementów\nzbioru 𝐴 i 𝐴∩𝐵 oraz poprawnie obliczyli moce tych zdarzeń, to obliczając\nprawdopodobieństwo warunkowe do wzoru, podstawiali nieodpowiednie dane (przykład 90.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__91",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__9__90",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
+      "przyklad_n": 90,
+      "png_paths": [
+        "solution/2021__pr__9__90_01.png"
+      ],
+      "commentary": "Niektórzy ze zdających błędnie wyznaczali już sam zbiór zdarzeń elementarnych\n(przykład 91.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pr__9__91",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 91,
-      "png_paths": [],
-      "commentary": "Strona 97 z 104\nEgzamin maturalny – matematyka. Komentarz.\nCzęść zdających miało dobrą ideę na zbudowanie modelu probabilistycznego\nz wykorzystaniem ciągu arytmetycznego, ale błędnie stosowali wzór na 𝑛 – ty wyraz ciągu\narytmetycznego.",
+      "png_paths": [
+        "solution/2021__pr__9__91_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających miało dobrą ideę na zbudowanie modelu probabilistycznego\nz wykorzystaniem ciągu arytmetycznego, ale błędnie stosowali wzór na 𝑛 – ty wyraz ciągu\narytmetycznego. Przykładem 92. ilustrujemy takie rozwiązanie.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__92",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__9__92",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 92,
-      "png_paths": [],
-      "commentary": "Strona 98 z 104\nSprawozdanie za rok 2021\nCzęść zdających błędnie ustaliła pierwszy lub ostatni wyraz ciągu arytmetycznego, lub\nróżnicę tego ciągu.",
+      "png_paths": [
+        "solution/2021__pr__9__92_01.png"
+      ],
+      "commentary": "Część zdających błędnie ustaliła pierwszy lub ostatni wyraz ciągu arytmetycznego, lub\nróżnicę tego ciągu. Przykład 93. ilustruje takie rozwiązanie.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__93",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__9__93",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 93,
-      "png_paths": [],
-      "commentary": "Strona 99 z 104\nEgzamin maturalny – matematyka. Komentarz.\nNiektórzy zdający dodatkowo popełniali błędy rachunkowe i nie otrzymywali poprawnej liczby\nzdarzeń.\nWśród zdających byli i tacy, którzy pomijali niektóre elementy zbioru liczb podzielnych przez\n15, albo przez 18, albo przez 90.",
+      "png_paths": [
+        "solution/2021__pr__9__93_01.png",
+        "solution/2021__pr__9__93_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nNiektórzy zdający dodatkowo popełniali błędy rachunkowe i nie otrzymywali poprawnej liczby\nzdarzeń.\nWśród zdających byli i tacy, którzy pomijali niektóre elementy zbioru liczb podzielnych przez\n15, albo przez 18, albo przez 90. Przykład 94. jest ilustracją takich błędnych rozwiązań.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__94",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__9__94",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 94,
-      "png_paths": [],
-      "commentary": "Strona 100 z 104\nSprawozdanie za rok 2021\nByły również i takie rozwiązania, w których zdający próbowali wyznaczyć liczbę zdarzeń\nsprzyjających przez ustawianie, korzystając z reguły mnożenia, często zakończoną\nuzyskaniem niepoprawnej liczby zdarzeń sprzyjających (przykład 95.).",
+      "png_paths": [
+        "solution/2021__pr__9__94_01.png",
+        "solution/2021__pr__9__94_02.png"
+      ],
+      "commentary": "Były również i takie rozwiązania, w których zdający próbowali wyznaczyć liczbę zdarzeń\nsprzyjających przez ustawianie, korzystając z reguły mnożenia, często zakończoną\nuzyskaniem niepoprawnej liczby zdarzeń sprzyjających (przykład 95.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2021__pr__14__95",
-      "task_number": "14",
-      "task_id": "matura_pr_2021_14",
+      "example_id": "2021__pr__9__95",
+      "task_number": "9",
+      "task_id": "matura_pr_2021_09",
       "przyklad_n": 95,
-      "png_paths": [],
-      "commentary": "Na podstawie przedstawionej analizy można sformułować wniosek, że część zdających nie\nma problemu z modelowaniem matematycznym, potrafi dobrać odpowiedni model do sytuacji\nopisanej w treści zadania, poprawnie operuje obiektami matematycznymi, potrafi poprawnie\nwydzielić obiekty i ustalić relacji między nimi. Jednakże, wcale niemała część zdających,\nzarówno na poziomie podstawowym, jak i rozszerzonym, nie opanowała umiejętności\nbudowania i dobierania modelu matematycznego.\nStrona 101 z 104\nEgzamin maturalny – matematyka. Wnioski i rekomendacje.\nWnioski i rekomendacje\n1. Egzamin maturalny z matematyki na poziomie podstawowym potwierdził, że\nmaturzystom nie sprawiają trudności zadania sprawdzające pojedyncze, mało\nskomplikowane umiejętności, wymagające wykonania jednej lub dwóch czynności.\n2. Najlepsze wyniki na poziomie podstawowym zdający uzyskali w zadaniach\nzamkniętych, które sprawdzały umiejętności: wykonywania obliczeń procentowych,\nstosowania wzoru na 𝑛-ty wyraz i na sumę 𝑛-początkowych wyrazów ciągu\narytmetycznego, stosowania twierdzenia Pitagorasa, wyznaczania średniej i mediany\nzestawu danych oraz korzystania z własności kątów i przekątnych\nw równoległobokach. Tym samym potwierdza się teza, że zdający osiągają bardzo\ndobre wyniki w zadaniach krótkich, wymagających jedynie zastosowania wzorów.\nTrzeba zaznaczyć, że do zadań z dobrym wynikiem należą też takie, które wymagały\nprzeprowadzenia krótkiego rozumowania lub połączenia kilku własności obiektów\nmatematycznych.\n3. Na poziomie rozszerzonym dla tegorocznych maturzystów nie było zadań łatwych,\na jedynie trzy zadania były umiarkowanie trudne. Najlepsze wyniki zdający uzyskali\nw zadaniu, które sprawdzało umiejętność obliczania granic ciągów, korzystając\n1 1\nz granic ciągów typu , oraz z twierdzeń o działaniach na granicach ciągów\n𝑛 𝑛2\ni zakodowania otrzymanego wyniku, a także w zadaniu z geometrii analitycznej, przy\nrozwiązywaniu którego należało wykazać się umiejętnością wyznaczenia równania\nprostej przechodzącej przez dwa dane punkty, obliczenia odległości punktu od prostej,\njak też wyznaczenia współrzędnych punktu styczności okręgu i prostej. W odróżnieniu\nod lat ubiegłych tylko jedno zadanie zamknięte okazało się umiarkowanie trudne dla\nzdających. Było to zadanie z trygonometrii, w którym należało wykorzystać wzór na\ncosinus kąta podwojonego i wyznaczyć wartość funkcji cosinus kąta o mierze\nwyrażonej w stopniach.\n4. Podobnie jak w latach ubiegłych maturzyści lepiej radzą sobie z rozwiązaniem zadań,\nw których należy wykorzystać znany algorytm, niż z zadaniami wymagającymi\nzaplanowania strategii rozwiązania, modelowania matematycznego czy\nuzasadnieniem postawionej tezy. Wyniki egzaminu maturalnego wyraźnie wskazują,\nże najwięcej trudności na egzaminie z matematyki sprawiają maturzystom zadania\nwymagające uzasadnienia prawdziwości tezy. Zadania wymagające przeprowadzenia\nrozumowania i przytoczenia poprawnej argumentacji są znacznie częściej od innych\npomijane, a wśród tych zdających, którzy podejmują próbę ich rozwiązania, jest wielu\nwnioskujących o prawdziwości tezy na podstawie sprawdzenia poprawności dla kilku\nwybranych wartości albo nieuprawnionym przyjmowaniu szczególnych założeń\no rozważanych obiektach matematycznych. Często też zdający pomijają istotną część\nrozumowania lub nie podają jakiegokolwiek komentarza w kluczowych miejscach\nprzedstawianego uzasadnienia. Częste są również rozwiązania, w których zdający\npoprawnie rozpoczynają rozwiązywanie zadania, zauważając istotne zależności\nw obiektach matematycznych, jednak nie doprowadzają rozwiązania do końca,\nponieważ nie potrafią powiązać ze sobą otrzymanych zależności. Umiejętności\nz obszaru Rozumowanie i argumentacja okazały się najtrudniejszymi zadaniami\nzarówno na poziomie podstawowym jak i rozszerzonym (na poziomie\npodstawowym najtrudniejszym było zadanie polegające na przeprowadzeniu dowodu\nStrona 102 z 104\nSprawozdanie za rok 2021\nalgebraicznego, a na poziomie rozszerzonym najniższy poziom wykonania osiągnę",
+      "png_paths": [
+        "solution/2021__pr__9__95_01.png"
+      ],
+      "commentary": "Na podstawie przedstawionej analizy można sformułować wniosek, że część zdających nie\nma problemu z modelowaniem matematycznym, potrafi dobrać odpowiedni model do sytuacji\nopisanej w treści zadania, poprawnie operuje obiektami matematycznymi, potrafi poprawnie\nwydzielić obiekty i ustalić relacji między nimi. Jednakże, wcale niemała część zdających,\nzarówno na poziomie podstawowym, jak i rozszerzonym, nie opanowała umiejętności\nbudowania i dobierania modelu matematycznego.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     }
   ]
 }

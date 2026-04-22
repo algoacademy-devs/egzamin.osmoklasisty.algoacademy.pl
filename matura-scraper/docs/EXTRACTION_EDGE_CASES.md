@@ -64,6 +64,57 @@ treated as noise rows.
 | `"POZIOM PODSTAWOWY"` | PP section header |
 | `"POZIOM ROZSZERZONY"` | PR section header |
 
+### 2026-04-22 — Year-2019 sprawozdanie solution extractor (raster-image anchor, no R-suffix, no section banner)
+
+**What happened / what we're solving:** `sprawozdanie_2019.pdf` gave 0 PNGs under Maisho's
+universal `extract_sprawozdanie_solutions` because only 6 vector frames in the whole PDF pass
+the extractor's qualifying-rect thresholds — 2019 uses raster JPEGs for handwritten scans
+(71 qualifying images >= 150pt × 80pt across pages 16..55), same layout family as 2022.
+Unlike 2022 there is **no "R" suffix** on PR `Przykład` headings (both levels use bare
+`Przykład N.` with continuous numbering 1..56) and **no "Analiza jakościowa zadań — poziom
+X"** section banners, so neither 2022's regex split nor Maisho's section-heading logic
+applies.
+
+**Why it matters:** Without this extractor, 60 high-quality handwritten-solution scans stay
+in the PDF unused. These are the exact "student phone photo" fixture equivalents the
+killer-feature grading path needs; the audit in
+`docs/sprawozdanie-extraction-audit-2026-04-22.md` flagged 2019 as one of the high-yield
+years waiting on a per-year forklift.
+
+**Solution applied:** `scripts/per_year/extract_sprawozdanie_2019.py` — fork of
+`extract_sprawozdanie_2022.py` with three changes: (1) single `Przykład N.` regex (no
+R-suffix variant); (2) narrative-derived `Przykład → (level, task)` mapping, because the
+2019 PDF mixes PP and PR Przykład ranges (PP = {1..20, 45..54}, PR = {21..44, 55..56} —
+the "Problem 'pod lupą'" section inserts PP zadanie 33 Przykłady 45..54 mid-PR analysis);
+(3) single-pass extraction that emits separate PP/PR manifests. Resulting yield: 56/56
+Przykłady recognized, 66 PNGs (38 PP + 28 PR), 100% commentary coverage, all records
+`extraction_confidence=high`, 4 cke_points auto-extracted. Task coverage: PP zad 28/29/33
+(10+10+10 Przykłady), PR zad 9/14/11 (12+12+2 Przykłady).
+
+**Why this solution (and not another):**
+- *Alternative A: patch Maisho's universal extractor to handle raster-image layouts
+  generically.* Rejected — 2019's task-number mapping depends on CKE narrative ("Na
+  poziomie rozszerzonym…", "Problem 'pod lupą' — zadanie 33."), which a universal
+  extractor cannot infer. Per-year scripts are the established pattern (2022/2024/2025 all
+  live in `scripts/per_year/`).
+- *Alternative B: relax Maisho's rect thresholds until 2019's handful of vector frames
+  pass.* Rejected — the PDF uses raster images for solutions, not rects; relaxing
+  thresholds would bring false positives (chart boxes, watermark frames) in years where
+  the universal path already works.
+- *Alternative C (chosen): narrative-verified static Przykład-range mapping.* Deterministic
+  per project rules (zero ML), easily auditable, matches the per-year-script pattern.
+
+**Remaining risk / open questions:**
+- The Przykład→task mapping was verified by reading pages 16..55 of the PDF once. If CKE
+  re-issues `sprawozdanie_2019.pdf` with renumbered examples, the static ranges would
+  mis-attribute. Mitigation: re-run and spot-check a few manifest entries' commentary
+  against task context.
+- `cke_points` is extracted for only 4 of 56 examples — 2019's phrasing rarely uses the
+  matched templates. Follow-up (if needed): add 2019-specific phrase variants to
+  `POINT_PHRASES` after reading a sample of manifest commentaries.
+- Same Maisho "doesn't crop below frame" risk as 2022 if a raster image straddles a page
+  break — visually verify a handful of 2019 PNGs before using them as grading fixtures.
+
 ---
 
 ## Zasady Extractor

@@ -1,493 +1,631 @@
 {
   "year": 2023,
   "level": "PP",
-  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "extraction_method": "2023-specific fork of 2022 extractor: raster-image anchor below 'Przykład N.'/'Przykład NR.' heading; PP/PR split via 'Analiza jakościowa' banners at p17/p49; four-task mapping per level; commentary = text between hits.",
   "stats": {
-    "przyklad_total": 80,
-    "png_extracted": 0,
-    "commentary_extracted": 40,
+    "przyklad_total": 44,
+    "png_extracted": 46,
+    "commentary_extracted": 44,
     "points_extracted": 0
   },
   "examples": [
     {
-      "example_id": "2023__pp__26__14",
-      "task_number": "26",
-      "task_id": "matura_pp_2023_26",
-      "przyklad_n": 14,
-      "png_paths": [],
-      "commentary": "). Warto zwrócić uwagę na to, że zdający rozpoczął\nrozwiązanie zadania od własnego szkicu trójkąta wyróżnionego na rysunku w treści zadania,\npo czym, rozwiązując ten trójkąt, pokonał kluczowy etap, który umożliwiał dalej obliczenie\nobjętości i pola powierzchni całkowitej.",
+      "example_id": "2023__pp__17__1",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 1,
+      "png_paths": [
+        "solution/2023__pp__17__1_01.png"
+      ],
+      "commentary": "KOMENTARZ\nAnaliza jakościowa zadań – poziom podstawowy\nWśród 27 zadań zamkniętych arkusza egzaminacyjnego 4 zadania okazały się bardzo łatwe\ndla zdających (poziom wykonania powyżej 90%), 17 zadań można uznać za łatwe dla\nzdających (poziom wykonania od 70% do 89%), a pozostałe 6 zadań zamkniętych okazało\nsię umiarkowanie trudnych (poziom wykonania od 50% do 69%).\nNa podstawie analizy wskaźników poziomu wykonania zadań (Tabela 5.) można stwierdzić,\nże wśród 7 zadań otwartych żadne nie było bardzo łatwe dla tegorocznych maturzystów,\ntylko 2 zadania okazały się łatwe dla zdających, 3 zadania były umiarkowanie trudne dla\nzdających, a 2 zadania okazały się trudne dla zdających (poziom wykonania wynosił od 20%\ndo 49%).\nZadania, z którymi zdający poradzili sobie najsłabiej\nNa poziomie podstawowym można zauważyć, że największą trudność sprawiły zdającym\nzadania badające umiejętność przeprowadzenia rozumowania, dobierania i tworzenia modeli\nmatematycznych oraz tworzenia pomocniczych obiektów matematycznych na podstawie\nistniejących w celu przeprowadzenia argumentacji lub rozwiązania problemu. Są to\numiejętności opisane, odpowiednio, w IV oraz III obszarze wymagań ogólnych.\nNajtrudniejszym zadaniem w arkuszu okazało się zadanie 3., w którym należało uzasadnić\npodzielność przez 8 liczby postaci (2𝑛+1)2−1, określonej dla każdej liczby naturalnej\n𝑛 ≥ 1. Dla tego zadania poziom wykonania wyniósł 43%. Więcej miejsca na analizę\ntrudności, z jakimi borykali się maturzyści przy rozwiązywaniu zadania 3., poświęcimy\nw dalszej części tego sprawozdania (zob. Problem pod lupą).\nTrudne dla zdających (poziom wykonania równy 48%) okazało się dwupunktowe zadanie\n17., w którym należało obliczyć kwotę pierwszej raty pożyczki, znając wielkość tej pożyczki,\nliczbę rat oraz zależność między kwotami kolejnych rat. Zdający najczęściej zauważali, że\nkolejne raty tworzą ciąg arytmetyczny o różnicy 𝑟 =−30, a kwota pożyczki jest sumą\nosiemnastu początkowych wyrazów tego ciągu. Korzystali zatem ze wzorów na sumę\n𝑛 początkowych wyrazów ciągu arytmetycznego i zapisywali równanie z jedną niewiadomą\n𝑎 (kwotą pierwszej raty). Taki sposób rozwiązania jest przedstawiony w Przykładach 1.\n1\noraz 2.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2023__pp__17__2",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 2,
+      "png_paths": [
+        "solution/2023__pp__17__2_01.png"
+      ],
+      "commentary": "Często zdający, którzy podjęli próbę rozwiązania tego zadania, błędnie przyjmowali, że ciąg\nkolejnych rat jest ciągiem arytmetycznym o różnicy 30 (Przykład 3.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__3",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 3,
+      "png_paths": [
+        "solution/2023__pp__17__3_01.png"
+      ],
+      "commentary": "Inny sposób rozwiązania zadania 17. (podobny do sposobu opisanego wyżej) bazuje na\nrozpatrzeniu osiemnastowyrazowego ciągu arytmetycznego o różnicy 𝑟 =30, w którym\n𝑎 oznacza ratę o najmniejszej wysokości (ciąg „odwróconych” rat). Zastosowanie wzoru na\n1\nsumę 𝑛 kolejnych wyrazów ciągu arytmetycznego, zapisanie poprawnego równania\nz niewiadomą 𝑎 oraz rozwiązanie tego równania prowadzi do 𝑎 = 240. Dalej należy\n1 1\nzinterpretować otrzymaną liczbę jako kwotę ostatniej raty i obliczyć pierwszą ratę,\nkorzystając ze wzoru na 𝑛-ty wyraz ciągu arytmetycznego.\nPrzykład 4. ilustruje rozwiązanie, w którym zdający rozpatruje ciąg różnic bezwzględnych",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__4",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 4,
+      "png_paths": [
+        "solution/2023__pp__17__4_01.png"
+      ],
+      "commentary": "poszczególnych rat i raty pierwszej, oblicza wysokość najniższej raty, a następnie wysokość\npierwszej raty. Usterką jest pominięcie składnika 450 w zapisie.\nNajwiększą inwencją twórczą wykazali się ci zdający, którzy „odrzucili” wzory dotyczące\nciągów arytmetycznych. Ich rozwiązania bywały nietypowe (Przykład 5.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__5",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 5,
+      "png_paths": [
+        "solution/2023__pp__17__5_01.png"
+      ],
+      "commentary": "W powyższym rozwiązaniu kluczowe dla zdającego było określenie średniej kwoty jednej\nraty. Zdający otrzymał liczbę 495, a ponieważ znał różnicę kolejnych rat równą 30 oraz\nwiedział, że jest parzysta liczba rat, więc otrzymał wysokości dwóch kolejnych rat: ratę\ndziesiątą (równą 510 = 495+15) oraz ratę dziewiątą (równą 480 = 495−15).\nDo zakończenia rozwiązania pozostało zatem zapisać wysokości pozostałych szesnastu rat:\nośmiu wyższych od kwoty 510 złotych i ośmiu niższych od kwoty 480 złotych.\nInne nietypowe podejście do tego problemu prezentujemy w Przykładzie 6., w którym\nzdający niemal po gaussowsku ułożył odpowiednie raty w 8 par. Suma kwot w każdej parze\nbyła równa 2𝑎−510. To ułatwiło dalej obliczenia.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__6",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 6,
+      "png_paths": [
+        "solution/2023__pp__17__6_01.png"
+      ],
+      "commentary": "W rozwiązaniach zdających pojawiała się średnia kwota raty równa 495 złotych, jednak nie\nwszyscy potrafili poprawnie zinterpretować tę liczbę. Niewielu zdających zauważało, że dla\nosiemnastowyrazowego ciągu rat średnia kwota raty jest średnią arytmetyczną wyrazów\ndziewiątego i dziesiątego (Przykład 7.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__7",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 7,
+      "png_paths": [
+        "solution/2023__pp__17__7_01.png"
+      ],
+      "commentary": "Jednym z nietypowych podejść do rozwiązania zadania jest zdefiniowanie\nosiemnastowyrazowego ciągu arytmetycznego o różnicy 30, lub też (−30), o wyrazach\nnieujemnych i obliczenie sumy wszystkich wyrazów tego ciągu. Jeśli ta suma przewyższa\nkwotę pożyczki, to poprzez zmniejszenie o odpowiednią kwotę każdej z rat można uzyskać\nwysokość pierwszej raty. Jeśli natomiast ta suma jest mniejsza niż kwota pożyczki, to\nwysokość pierwszej raty można uzyskać poprzez zwiększenie o odpowiednią kwotę każdej\nz rat. Taką strategię rozwiązania prezentowali nieliczni.\nW pracach występowały błędy na różnych etapach rozwiązania zadania, począwszy od\nbłędnego przeczytania treści zadania i rozważania ośmiu rat pożyczki zamiast osiemnastu,\npoprzez błędną interpretację ostatniej raty pożyczki aż do braku refleksji nad otrzymanym\nrozwiązaniem równania. Tym błędom w czytaniu ze zrozumieniem oraz interpretacji\notrzymanych wyników towarzyszyły błędy w stosowaniu wzorów na sumę 𝑛 wyrazów ciągu\narytmetycznego oraz błędy rachunkowe.\nPrzykład 8. ilustruje rozwiązanie, w którym zdający rozpatruje spłatę pożyczki z błędną liczbą",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__8",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 8,
+      "png_paths": [
+        "solution/2023__pp__17__8_01.png"
+      ],
+      "commentary": "ośmiu rat.\nW kolejnym przykładzie (Przykład 9.) przedstawiono rozwiązanie, w którym zdający, po\nzapisaniu poprawnego równania, skrócił licznik z mianownikiem i „zapomniał”\no ilorazie/czynniku równym 9. Można dyskutować nad tym, czy rzeczywiście w trakcie\nzapisywania odpowiedzi zdający oceniał adekwatność otrzymanej kwoty pierwszej raty do\nwarunków zadania.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__9",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 9,
+      "png_paths": [
+        "solution/2023__pp__17__9_01.png"
+      ],
+      "commentary": "W poniższym rozwiązaniu (Przykład 10.) zdający błędnie założył, że kwota pożyczki jest\nrówna osiemnastemu wyrazowi ciągu rat. Zdającemu zabrakło refleksji nad tym, że\notrzymana kwota pierwszej raty przewyższyła kwotę pożyczki.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__10",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 10,
+      "png_paths": [
+        "solution/2023__pp__17__10_01.png"
+      ],
+      "commentary": "Przykład 11. to rozwiązanie zdającego z typowym błędem rachunkowym w obliczeniu",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__11",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 11,
+      "png_paths": [
+        "solution/2023__pp__17__11_01.png"
+      ],
+      "commentary": "iloczynu 30∙17. W tym rozwiązaniu pokutuje brak refleksji zdającego nad rzędem wielkości\notrzymanego iloczynu.\nPrzykład 12. to rozwiązanie, w którym zdający uzyskuje wysokość pierwszej raty równą",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__12",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 12,
+      "png_paths": [
+        "solution/2023__pp__17__12_01.png"
+      ],
+      "commentary": "240 zł. Przy danych warunkach zadania jest to oczywiście kwota zdecydowanie za niska,\nlecz nie wzbudziło to żadnych podejrzeń u zdającego co do realności/poprawności\notrzymanego wyniku.\nPrzykład 13. pokazuje występujący w rozwiązaniach zdających błąd, który polega na",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__17__13",
+      "task_number": "17",
+      "task_id": "matura_pp_2023_17",
+      "przyklad_n": 13,
+      "png_paths": [
+        "solution/2023__pp__17__13_01.png"
+      ],
+      "commentary": "przyrównaniu sumy rat do zera.\nKolejnym zadaniem, które sprawiło trudności dokładnie połowie populacji zdających (poziom\nwykonania równy 50%), było jednopunktowe zadanie 19. Zadanie sprawdzało umiejętność\nprzekształcenia wyrażenia sin4𝛼+sin2𝛼∙cos2𝛼 do prostszej postaci z zastosowaniem\ntożsamości sin2𝛼+cos2𝛼 = 1. Stosunkowo niski poziom wykonania dla tego zadania\nświadczy o tym, że zdający nie radzą sobie z wyłączaniem wspólnego czynnika przed\nnawias, szczególnie w sytuacji, gdy w zadaniu występuje notacja funkcji\ntrygonometrycznych.\nKłopot zdającym sprawiły również zadania 26. oraz 31.2. Oba zadania okazały się\numiarkowanie trudne dla zdających (poziom wykonania tych zadań był jednakowy i równy\n53%).\nZadanie 26. to czteropunktowe zadanie otwarte ze stereometrii, badające umiejętność\ntworzenia pomocniczych obiektów matematycznych na podstawie istniejących, w celu\nprzeprowadzenia argumentacji lub rozwiązania problemu. W tym zadaniu zdający obliczali\nobjętość oraz pole powierzchni całkowitej ostrosłupa prawidłowego czworokątnego, mając\ndaną wysokość ściany bocznej oraz miarę kąta nachylenia tej wysokości do płaszczyzny\npodstawy ostrosłupa. Obie informacje zostały zilustrowane sugestywnym rysunkiem\npoglądowym. Na podstawie analizy rozwiązań zdających można zauważyć, że maturzyści\nmają trudności z budowaniem poprawnej strategii rozwiązania zadania kilkuetapowego.\nW omawianym zadaniu zbudowaniu poprawnej strategii rozwiązania tego zadania sprzyjała\nwłączona do treści zadania ilustracja graficzna, na której zaznaczono trójkąt prostokątny\no kątach 30°,60°,90°, stanowiący „połowę” trójkąta równobocznego o boku równym 6.\nOczekiwano, że po analizie własności tego trójkąta albo też po zastosowaniu definicji sinusa\ni cosinusa podanego kąta 30° oraz uwzględnieniu podanej długości przeciwprostokątnej tego\ntrójkąta, zdający poda lub obliczy wysokość ostrosłupa oraz poda lub obliczy długość odcinka\nłączącego środek krawędzi podstawy ze spodkiem wysokości ostrosłupa i stąd uzyska długość\nkrawędzi podstawy. Następnie, mając już wysokość bryły i długość krawędzi podstawy, obliczy\nobjętość tego ostrosłupa, a po włączeniu do obliczeń podanej wysokości ściany bocznej,\nobliczy pole powierzchni całkowitej tej bryły. Tak też postępowali zdający, którzy poprawnie\nrozwiązali to zadanie (Przykład 14.). Warto zwrócić uwagę na to, że zdający rozpoczął\nrozwiązanie zadania od własnego szkicu trójkąta wyróżnionego na rysunku w treści zadania,\npo czym, rozwiązując ten trójkąt, pokonał kluczowy etap, który umożliwiał dalej obliczenie\nobjętości i pola powierzchni całkowitej.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__26__14",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 14,
-      "png_paths": [],
-      "commentary": "Rozwiązanie trójkąta wyróżnionego na rysunku w treści zadania było dla wielu zdających\nbarierą, a popełnione na tym etapie rozwiązania błędy skutkowały niepoprawnymi\nobliczeniami końcowymi, jak miało to miejsce w poniższym rozwiązaniu (",
+      "png_paths": [
+        "solution/2023__pp__26__14_01.png"
+      ],
+      "commentary": "Rozwiązanie trójkąta wyróżnionego na rysunku w treści zadania było dla wielu zdających\nbarierą, a popełnione na tym etapie rozwiązania błędy skutkowały niepoprawnymi\nobliczeniami końcowymi, jak miało to miejsce w poniższym rozwiązaniu (Przykład 15.).\nZdający podał poprawną wysokość ostrosłupa oraz błędną długość przyprostokątnej leżącej\nprzy kącie o mierze 30°, czyli połowę długości krawędzi podstawy. Dalej rozpatrzył trójkąt\n𝑎√2 𝑎\nprostokątny o bokach 3√2, , i po zastosowaniu twierdzenia Pitagorasa otrzymał\n2 2\n(pewnie zgodnie ze swoimi przewidywaniami) długość krawędzi podstawy ostrosłupa równą\n6√2. Ten zdający popełnił również błąd przy obliczaniu pola powierzchni całkowitej ostrosłupa\n(„niepotrzebny” czynnik 2).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__26__15",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 15,
-      "png_paths": [],
-      "commentary": ").\nZdający podał poprawną wysokość ostrosłupa oraz błędną długość przyprostokątnej leżącej\nprzy kącie o mierze 30°, czyli połowę długości krawędzi podstawy. Dalej rozpatrzył trójkąt\n𝑎√2 𝑎\nprostokątny o bokach 3√2, , i po zastosowaniu twierdzenia Pitagorasa otrzymał\n2 2\n(pewnie zgodnie ze swoimi przewidywaniami) długość krawędzi podstawy ostrosłupa równą\n6√2. Ten zdający popełnił również błąd przy obliczaniu pola powierzchni całkowitej ostrosłupa\n(„niepotrzebny” czynnik 2).\nStrona 26 z 97\nSprawozdanie za rok 2023",
+      "png_paths": [
+        "solution/2023__pp__26__15_01.png"
+      ],
+      "commentary": "Kolejne rozwiązanie (Przykład 16.) ilustruje brak refleksji zdającego nad otrzymanym wynikiem\ncząstkowym. Błędna definicja sinusa kąta ostrego skutkowała otrzymaniem przyprostokątnej,\nktóra jest dwa razy dłuższa od przeciwprostokątnej tego trójkąta prostokątnego.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__26__16",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 16,
-      "png_paths": [],
-      "commentary": ") ilustruje brak refleksji zdającego nad otrzymanym wynikiem\ncząstkowym. Błędna definicja sinusa kąta ostrego skutkowała otrzymaniem przyprostokątnej,\nktóra jest dwa razy dłuższa od przeciwprostokątnej tego trójkąta prostokątnego.",
+      "png_paths": [
+        "solution/2023__pp__26__16_01.png"
+      ],
+      "commentary": "Zdającemu, którego rozwiązanie przedstawiono w Przykładzie 17., zabrakło umiejętności\npoprawnej interpretacji danych oraz umiejętności rozwiązywania trójkątów prostokątnych.\nBłędnej analizie długości boków trójkąta prostokątnego towarzyszą błędne obliczenia pola\njednej ściany bocznej.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__26__16",
-      "task_number": "26",
-      "task_id": "matura_pp_2023_26",
-      "przyklad_n": 16,
-      "png_paths": [],
-      "commentary": "Strona 27 z 97\nEgzamin maturalny – matematyka. Komentarz\nZdającemu, którego rozwiązanie przedstawiono w Przykładzie 17., zabrakło umiejętności\npoprawnej interpretacji danych oraz umiejętności rozwiązywania trójkątów prostokątnych.\nBłędnej analizie długości boków trójkąta prostokątnego towarzyszą błędne obliczenia pola\njednej ściany bocznej.",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__26__17",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 17,
-      "png_paths": [],
-      "commentary": "Strona 28 z 97\nSprawozdanie za rok 2023\nWśród błędnych rozwiązań występowały też takie, w których zdający mylili własności\nmiarowe trójkąta prostokątnego o kątach 30°, 60°, 90°. Efektem tego była „zamiana”\nwysokości ostrosłupa z połową długości krawędzi podstawy (",
+      "png_paths": [
+        "solution/2023__pp__26__17_01.png"
+      ],
+      "commentary": "Wśród błędnych rozwiązań występowały też takie, w których zdający mylili własności\nmiarowe trójkąta prostokątnego o kątach 30°, 60°, 90°. Efektem tego była „zamiana”\nwysokości ostrosłupa z połową długości krawędzi podstawy (Przykład 18.). W tym\nprzykładzie warto też zwrócić uwagę na to, że zdający potrzebował twierdzenia Pitagorasa\nzastosowanego do trójkąta prostokątnego 𝑂𝐵𝐶, zawartego w podstawie ostrosłupa, tylko po\nto, aby przekonać się o długości krawędzi podstawy ostrosłupa, mimo że analiza trójkąta\n𝐶𝑂𝐹 pozwalała na natychmiastowe wyciągnięcie takiego wniosku. Optymalizowanie liczby\nczynności potrzebnych do rozwiązania zadania może mieć miejsce wtedy, gdy rozwiązanie\njest poprzedzone planem postępowania.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__26__18",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 18,
-      "png_paths": [],
-      "commentary": "). W tym\nprzykładzie warto też zwrócić uwagę na to, że zdający potrzebował twierdzenia Pitagorasa\nzastosowanego do trójkąta prostokątnego 𝑂𝐵𝐶, zawartego w podstawie ostrosłupa, tylko po\nto, aby przekonać się o długości krawędzi podstawy ostrosłupa, mimo że analiza trójkąta\n𝐶𝑂𝐹 pozwalała na natychmiastowe wyciągnięcie takiego wniosku. Optymalizowanie liczby\nczynności potrzebnych do rozwiązania zadania może mieć miejsce wtedy, gdy rozwiązanie\njest poprzedzone planem postępowania.",
+      "png_paths": [
+        "solution/2023__pp__26__18_01.png"
+      ],
+      "commentary": "O tym, że poprawna analiza własności zaznaczonego trójkąta prostokątnego może zostać\nzniweczona włączeniem do rozwiązania niepoprawnej definicji ostrosłupa prawidłowego,\nprzekonuje kolejne przedstawione rozwiązanie (Przykład 19.). Po poprawnym wstępie\ni obliczeniu długości odcinków 𝐸𝑂 i 𝑂𝐻 zdający wprowadził do rozwiązania dodatkowo\nbłędną definicję ostrosłupa, co spowodowało, że ściany boczne tego ostrosłupa zostały\nuznane przez zdającego za przystające trójkąty równoboczne. Wskutek tego kolejne\nobliczenia nie tylko stały się błędne, ale i sprzeczne z początkowymi.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__26__18",
-      "task_number": "26",
-      "task_id": "matura_pp_2023_26",
-      "przyklad_n": 18,
-      "png_paths": [],
-      "commentary": "Strona 29 z 97\nEgzamin maturalny – matematyka. Komentarz\nO tym, że poprawna analiza własności zaznaczonego trójkąta prostokątnego może zostać\nzniweczona włączeniem do rozwiązania niepoprawnej definicji ostrosłupa prawidłowego,\nprzekonuje kolejne przedstawione rozwiązanie (",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__26__19",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 19,
-      "png_paths": [],
-      "commentary": "). Po poprawnym wstępie\ni obliczeniu długości odcinków 𝐸𝑂 i 𝑂𝐻 zdający wprowadził do rozwiązania dodatkowo\nbłędną definicję ostrosłupa, co spowodowało, że ściany boczne tego ostrosłupa zostały\nuznane przez zdającego za przystające trójkąty równoboczne. Wskutek tego kolejne\nobliczenia nie tylko stały się błędne, ale i sprzeczne z początkowymi.",
+      "png_paths": [
+        "solution/2023__pp__26__19_01.png",
+        "solution/2023__pp__26__19_02.png"
+      ],
+      "commentary": "W następnym rozwiązaniu (Przykład 20.) chcemy zwrócić Państwa uwagę nie tyle na błędną\ndługość krawędzi podstawy ostrosłupa, ale na przyjmowane przez zdających różne\noznaczenia powierzchni bocznej we wzorze na pole powierzchni całkowitej ostrosłupa.\nZdający zapisał zależność 𝑃 = 𝑃 +4∙𝑃 , mimo że z dalszego rozwiązania wynika, że\n𝑐 𝑝 𝑏\nnależało zapisać raczej 𝑃 = 𝑃 +4∙𝑃 . Ustalone zasady oceniania były sformułowane tak,\n𝑐 𝑝 ∆\naby premiować prawidłowe obliczanie pola powierzchni całkowitej, bez kwestionowania\nprawdziwości zapisywanych wzorów. Warto jednak przy okazji rozwiązywania zadań zwrócić\nuwagę na odróżnianie poprawnego 𝑃 od niepoprawnego 4∙𝑃 .\n𝑏 𝑏",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__26__20",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 20,
-      "png_paths": [],
-      "commentary": ") chcemy zwrócić Państwa uwagę nie tyle na błędną\ndługość krawędzi podstawy ostrosłupa, ale na przyjmowane przez zdających różne\noznaczenia powierzchni bocznej we wzorze na pole powierzchni całkowitej ostrosłupa.\nZdający zapisał zależność 𝑃 = 𝑃 +4∙𝑃 , mimo że z dalszego rozwiązania wynika, że\n𝑐 𝑝 𝑏\nnależało zapisać raczej 𝑃 = 𝑃 +4∙𝑃 . Ustalone zasady oceniania były sformułowane tak,\n𝑐 𝑝 ∆\naby premiować prawidłowe obliczanie pola powierzchni całkowitej, bez kwestionowania\nprawdziwości zapisywanych wzorów. Warto jednak przy okazji rozwiązywania zadań zwrócić\nuwagę na odróżnianie poprawnego 𝑃 od niepoprawnego 4∙𝑃 .\n𝑏 𝑏\nPrzykład 20\nDwa kolejne rozwiązania (",
+      "png_paths": [
+        "solution/2023__pp__26__20_01.png"
+      ],
+      "commentary": "Dwa kolejne rozwiązania (Przykład 21. i Przykład 22.) pokazują, że zdający wprowadzali do\nrozwiązania błędne założenie o tym, że ściany boczne są trójkątami równobocznymi,\nniezależnie od tego, czy wcześniej została obliczona długość krawędzi podstawy ostrosłupa\n(lub jej połowa), czy też nie. Zauważamy też, że obydwaj zdający używają oznaczenia 𝑃\n𝑏\ndla pola jednej ściany bocznej.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__26__21",
+      "task_number": "26",
+      "task_id": "matura_pp_2023_26",
+      "przyklad_n": 21,
+      "png_paths": [
+        "solution/2023__pp__26__21_01.png"
+      ],
+      "commentary": "Dwa kolejne rozwiązania (Przykład 21. i Przykład 22.) pokazują, że zdający wprowadzali do\nrozwiązania błędne założenie o tym, że ściany boczne są trójkątami równobocznymi,\nniezależnie od tego, czy wcześniej została obliczona długość krawędzi podstawy ostrosłupa\n(lub jej połowa), czy też nie. Zauważamy też, że obydwaj zdający używają oznaczenia 𝑃\n𝑏\ndla pola jednej ściany bocznej.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
     },
     {
       "example_id": "2023__pp__26__22",
       "task_number": "26",
       "task_id": "matura_pp_2023_26",
       "przyklad_n": 22,
-      "png_paths": [],
-      "commentary": ") pokazują, że zdający wprowadzali do\nrozwiązania błędne założenie o tym, że ściany boczne są trójkątami równobocznymi,\nniezależnie od tego, czy wcześniej została obliczona długość krawędzi podstawy ostrosłupa\n(lub jej połowa), czy też nie. Zauważamy też, że obydwaj zdający używają oznaczenia 𝑃\n𝑏\ndla pola jednej ściany bocznej.\nStrona 31 z 97\nEgzamin maturalny – matematyka. Komentarz",
+      "png_paths": [
+        "solution/2023__pp__26__22_01.png"
+      ],
+      "commentary": "Zadanie 31.2. badało umiejętność rozwiązania zadania optymalizacyjnego w sytuacji dającej\nsię opisać funkcją kwadratową. Zdający poszukiwali odpowiedzi na pytanie o największą\nliczbę klientów pewnej apteki oraz o określenie, którego dnia rozważanego okresu ta\nnajwiększa liczba klientów miała miejsce. W tym zadaniu zdający nie budowali modelu\nmatematycznego sytuacji opisanej w zadaniu, aby następnie badać własności tego modelu.\nMając podany wzór funkcji, mogli od razu przystąpić do obliczenia (wskazania) argumentu,\ndla którego funkcja kwadratowa przyjmuje największą wartość oraz do obliczenia wartości\nfunkcji, odpowiadającej temu argumentowi. Wykorzystywali do tego wzory na współrzędne\nwierzchołka paraboli będącej wykresem tej funkcji albo własności funkcji kwadratowej.\nW szczególności ważną własność, jaką jest istnienie osi symetrii paraboli.\nZadanie 31.2. było drugim zadaniem w wiązce, poprzedziła je preambuła, w której podano\nwzór funkcji kwadratowej, opisującej liczbę klientów obsługiwanych w pewnej aptece\nw okresie 30 dni oraz zadanie zamknięte 31.1., typu prawda-fałsz, w którym zdający\nanalizowali prawdziwość dwóch zdań dotyczących liczby klientów tej apteki i tym samym\nzapoznawali się z podanym wzorem funkcji kwadratowej. Interpretacja i skorzystanie\nz podanego wzoru funkcji kwadratowej w zadaniu 31.1. było nieznacznie łatwiejsze dla\nzdających – poziom wykonania tego zadania był równy 57%.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__26__22",
-      "task_number": "26",
-      "task_id": "matura_pp_2023_26",
-      "przyklad_n": 22,
-      "png_paths": [],
-      "commentary": "Strona 32 z 97\nSprawozdanie za rok 2023\nZadanie 31.2. badało umiejętność rozwiązania zadania optymalizacyjnego w sytuacji dającej\nsię opisać funkcją kwadratową. Zdający poszukiwali odpowiedzi na pytanie o największą\nliczbę klientów pewnej apteki oraz o określenie, którego dnia rozważanego okresu ta\nnajwiększa liczba klientów miała miejsce. W tym zadaniu zdający nie budowali modelu\nmatematycznego sytuacji opisanej w zadaniu, aby następnie badać własności tego modelu.\nMając podany wzór funkcji, mogli od razu przystąpić do obliczenia (wskazania) argumentu,\ndla którego funkcja kwadratowa przyjmuje największą wartość oraz do obliczenia wartości\nfunkcji, odpowiadającej temu argumentowi. Wykorzystywali do tego wzory na współrzędne\nwierzchołka paraboli będącej wykresem tej funkcji albo własności funkcji kwadratowej.\nW szczególności ważną własność, jaką jest istnienie osi symetrii paraboli.\nZadanie 31.2. było drugim zadaniem w wiązce, poprzedziła je preambuła, w której podano\nwzór funkcji kwadratowej, opisującej liczbę klientów obsługiwanych w pewnej aptece\nw okresie 30 dni oraz zadanie zamknięte 31.1., typu prawda-fałsz, w którym zdający\nanalizowali prawdziwość dwóch zdań dotyczących liczby klientów tej apteki i tym samym\nzapoznawali się z podanym wzorem funkcji kwadratowej. Interpretacja i skorzystanie\nz podanego wzoru funkcji kwadratowej w zadaniu 31.1. było nieznacznie łatwiejsze dla\nzdających – poziom wykonania tego zadania był równy 57%.",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__23",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 23,
-      "png_paths": [],
-      "commentary": ") zdający dobrze poradził sobie z obydwoma\npytaniami. Zwróćmy uwagę, że po obliczeniu pierwszej współrzędnej wierzchołka paraboli\nzdający od razu skorzystał z podanego wzoru funkcji i obliczył 𝐿(11). Nie korzystał ze wzoru\nna drugą współrzędną wierzchołka paraboli. Poprawnemu rozwiązaniu towarzyszyła i była\npomocna ilustracja graficzna. Rozwiązanie zdającego z poniższego Przykładu 24. było\njeszcze bardziej lakoniczne.",
+      "png_paths": [
+        "solution/2023__pp__31.2__23_01.png",
+        "solution/2023__pp__31.2__23_02.png"
+      ],
+      "commentary": "W powyższym rozwiązaniu (Przykład 23.) zdający dobrze poradził sobie z obydwoma\npytaniami. Zwróćmy uwagę, że po obliczeniu pierwszej współrzędnej wierzchołka paraboli\nzdający od razu skorzystał z podanego wzoru funkcji i obliczył 𝐿(11). Nie korzystał ze wzoru\nna drugą współrzędną wierzchołka paraboli. Poprawnemu rozwiązaniu towarzyszyła i była\npomocna ilustracja graficzna. Rozwiązanie zdającego z poniższego Przykładu 24. było\njeszcze bardziej lakoniczne.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__24",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 24,
-      "png_paths": [],
-      "commentary": "−∆\nObliczając drugą współrzędną wierzchołka ze wzoru 𝑞 = , zdający mieli nieco dłuższą\n4𝑎\ndrogę do pokonania niż w przypadku obliczania wartości 𝐿(11). Ponadto mogło zabraknąć\nczasu na refleksję nad wielkością otrzymanej liczby (",
+      "png_paths": [
+        "solution/2023__pp__31.2__24_01.png"
+      ],
+      "commentary": "−∆\nObliczając drugą współrzędną wierzchołka ze wzoru 𝑞 = , zdający mieli nieco dłuższą\n4𝑎\ndrogę do pokonania niż w przypadku obliczania wartości 𝐿(11). Ponadto mogło zabraknąć\nczasu na refleksję nad wielkością otrzymanej liczby (Przykład 25.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__25",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 25,
-      "png_paths": [],
-      "commentary": "Strona 34 z 97\nSprawozdanie za rok 2023\nPonieważ zadania z tego arkusza rozwiązywali także ci zdający, którzy wybrali matematykę\njako przedmiot dodatkowy na egzaminie maturalnym, więc nie należy się dziwić, że niektórzy\nz nich wprowadzali elementy rachunku różniczkowego do rozwiązania tego zadania\n(",
+      "png_paths": [
+        "solution/2023__pp__31.2__25_01.png"
+      ],
+      "commentary": "Ponieważ zadania z tego arkusza rozwiązywali także ci zdający, którzy wybrali matematykę\njako przedmiot dodatkowy na egzaminie maturalnym, więc nie należy się dziwić, że niektórzy\nz nich wprowadzali elementy rachunku różniczkowego do rozwiązania tego zadania\n(Przykład 26.). Rozważana funkcja jest funkcją kwadratową. Obliczona przez zdającego\nwartość argumentu 𝑛 = 11 jest jedyną, dla której pochodna funkcji 𝐿 przyjmuje wartość\nzero i która spełnia podane warunki 𝑛 ≥ 1 i 𝑛 ≤ 30. Jest więc jedynym maksimum\nlokalnym, a zatem miejscem, gdzie ta funkcja przyjmuje największą wartość.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__26",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 26,
-      "png_paths": [],
-      "commentary": "). Rozważana funkcja jest funkcją kwadratową. Obliczona przez zdającego\nwartość argumentu 𝑛 = 11 jest jedyną, dla której pochodna funkcji 𝐿 przyjmuje wartość\nzero i która spełnia podane warunki 𝑛 ≥ 1 i 𝑛 ≤ 30. Jest więc jedynym maksimum\nlokalnym, a zatem miejscem, gdzie ta funkcja przyjmuje największą wartość.",
+      "png_paths": [
+        "solution/2023__pp__31.2__26_01.png"
+      ],
+      "commentary": "W grupie zdających posługujących się pochodną funkcji możemy odnaleźć również\nrozwiązania, w których zdający nie odpowiedzieli na oba pytania (Przykład 27.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__31.2__26",
-      "task_number": "31.2",
-      "task_id": "matura_pp_2023_31.2",
-      "przyklad_n": 26,
-      "png_paths": [],
-      "commentary": "W grupie zdających posługujących się pochodną funkcji możemy odnaleźć również\nrozwiązania, w których zdający nie odpowiedzieli na oba pytania (",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__27",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 27,
-      "png_paths": [],
-      "commentary": "Strona 35 z 97\nEgzamin maturalny – matematyka. Komentarz\nNie dla wszystkich zdających obliczenie współrzędnych wierzchołka paraboli było naturalną\ndrogą znalezienia poprawnej odpowiedzi na pytanie o największą wartość funkcji\nkwadratowej. Podczas sprawdzania prac egzaminatorzy zauważyli sporo rozwiązań,\nw których zdający „przeszukiwali” wartości podanej funkcji według jej argumentów.\nW Przykładzie 28. zdający oblicza wartości funkcji 𝐿 dla kilku wybranych argumentów.\nZauważa, że dla 𝑛 = 10 oraz 𝑛 = 12, leżących w jednakowej odległości od osi symetrii\nparaboli, funkcja przyjmuje te same wartości i na tej podstawie wnioskuje, że najwięcej\nklientów obsłużono jedenastego dnia. Zdający wskazał odpowiedź i obliczył poprawnie\nwartość 𝐿(11)= 400.",
+      "png_paths": [
+        "solution/2023__pp__31.2__27_01.png"
+      ],
+      "commentary": "Nie dla wszystkich zdających obliczenie współrzędnych wierzchołka paraboli było naturalną\ndrogą znalezienia poprawnej odpowiedzi na pytanie o największą wartość funkcji\nkwadratowej. Podczas sprawdzania prac egzaminatorzy zauważyli sporo rozwiązań,\nw których zdający „przeszukiwali” wartości podanej funkcji według jej argumentów.\nW Przykładzie 28. zdający oblicza wartości funkcji 𝐿 dla kilku wybranych argumentów.\nZauważa, że dla 𝑛 = 10 oraz 𝑛 = 12, leżących w jednakowej odległości od osi symetrii\nparaboli, funkcja przyjmuje te same wartości i na tej podstawie wnioskuje, że najwięcej\nklientów obsłużono jedenastego dnia. Zdający wskazał odpowiedź i obliczył poprawnie\nwartość 𝐿(11)= 400.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__28",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 28,
-      "png_paths": [],
-      "commentary": "Wśród błędnych rozwiązań tego zadania niemało było takich, w których zdający zakładali, że\nw podanej dziedzinie funkcja 𝐿 jest rosnąca, obliczali zatem 𝐿(30) i zapisywali odpowiedź.\nPrzy tym często była to odpowiedź 1839 klientów, co oznacza, że zdający dodatkowo\npopełniali błąd podczas potęgowania, zakładając, że −302 = (−30)2. W tego typu błędnych\nrozwiązaniach zabrakło przede wszystkim sprawdzenia, jakie jest położenie wierzchołka\nparaboli będącej wykresem tej funkcji. W rozwiązaniu zamieszczonym poniżej (",
+      "png_paths": [
+        "solution/2023__pp__31.2__28_01.png"
+      ],
+      "commentary": "Wśród błędnych rozwiązań tego zadania niemało było takich, w których zdający zakładali, że\nw podanej dziedzinie funkcja 𝐿 jest rosnąca, obliczali zatem 𝐿(30) i zapisywali odpowiedź.\nPrzy tym często była to odpowiedź 1839 klientów, co oznacza, że zdający dodatkowo\npopełniali błąd podczas potęgowania, zakładając, że −302 = (−30)2. W tego typu błędnych\nrozwiązaniach zabrakło przede wszystkim sprawdzenia, jakie jest położenie wierzchołka\nparaboli będącej wykresem tej funkcji. W rozwiązaniu zamieszczonym poniżej (Przykład 29.)\nzdający, obliczył wartości 𝐿(4), 𝐿(1) oraz 𝐿(2), po czym prawdopodobnie tylko utwierdził\nsię w przekonaniu, że 𝐿(30) jest poszukiwaną liczbą.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__29",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 29,
-      "png_paths": [],
-      "commentary": ")\nzdający, obliczył wartości 𝐿(4), 𝐿(1) oraz 𝐿(2), po czym prawdopodobnie tylko utwierdził\nsię w przekonaniu, że 𝐿(30) jest poszukiwaną liczbą.",
+      "png_paths": [
+        "solution/2023__pp__31.2__29_01.png"
+      ],
+      "commentary": "Brakiem wiedzy o własnościach funkcji kwadratowej trzeba nazwać zupełnie przypadkowe\nprzeszukiwania argumentów, które zdarzały się w pracach wielu zdających. Oto jedno\nz takich błędnych rozwiązań (Przykład 30.).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__31.2__29",
-      "task_number": "31.2",
-      "task_id": "matura_pp_2023_31.2",
-      "przyklad_n": 29,
-      "png_paths": [],
-      "commentary": "Strona 36 z 97\nSprawozdanie za rok 2023\nBrakiem wiedzy o własnościach funkcji kwadratowej trzeba nazwać zupełnie przypadkowe\nprzeszukiwania argumentów, które zdarzały się w pracach wielu zdających. Oto jedno\nz takich błędnych rozwiązań (",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
       "example_id": "2023__pp__31.2__30",
       "task_number": "31.2",
       "task_id": "matura_pp_2023_31.2",
       "przyklad_n": 30,
-      "png_paths": [],
-      "commentary": "Strona 37 z 97\nEgzamin maturalny – matematyka. Komentarz\nZadania, z którymi zdający poradzili sobie najlepiej\nTegoroczni maturzyści najlepiej opanowali umiejętności:\n1. obliczania wyrazów ciągu określonego wzorem ogólnym\n2. odczytywania z wykresu funkcji przedziałów monotoniczności\n3. odczytywania z wykresu funkcji dziedziny\n4. stosowania układów równań do rozwiązywania zadań tekstowych.\nNajłatwiejszym zadaniem w arkuszu dla poziomu podstawowego (poziom wykonania – 95%)\nokazało się zadanie 15., w którym zdający obliczali czwarty wyraz ciągu liczbowego,\nktórego 𝑛-ty wyraz był podany wzorem. Niższy o jeden punkt procentowy poziom wykonania\nodnotowano w zadaniu 12.3., w którym zdający odczytywali z wykresu funkcji podanego\nw treści zadania przedział, w którym funkcja jest malejąca. W zadaniu 12.1. zdający\nodczytywali z podanego wykresu dziedzinę funkcji. Poziom wykonania tego zadania był\nrówny 91%. Przypominamy, że zadanie 12. było wiązką trzech zadań zamkniętych. Poziom\nwykonania trzeciego zadania z tej wiązki (12.2.) był już wyraźnie niższy i był równy 64%.\nZadanie 12.2. polegało na odczytaniu z wykresu największej wartości funkcji w podanym\nprzedziale domkniętym. Taki sam poziom wykonania (91%), jak w zadaniu 12.1., zdający\nosiągnęli w zadaniu 11. To dwupunktowe zadanie polegało na rozpoznaniu i wskazaniu\ndwóch poprawnych układów równań, które opisują podany obwód prostokąta oraz podaną\nróżnicę długości jego boków.\nCztery wymienione zadania zamknięte mają bardzo wysokie wskaźniki poziomu wykonania,\nco naturalnie cieszy. Z drugiej strony trzeba jednak pamiętać, że trzy z nich nie wymagały od\nzdających wykonania jakichkolwiek obliczeń, a jedynie odczytywania z podanego wykresu\npodstawowych własności funkcji (dziedzina, przedziały monotoniczności) lub też wskazania\npoprawnego modelu matematycznego, opisującego dwie własności prostokąta.\nWarto również zwrócić uwagę na to, że wśród 27 zadań zamkniętych w arkuszu było 17\nzadań łatwych dla zdających (poziom wykonania od 70% do 89%). W szczególności zdający\ndobrze poradzili sobie z zadaniem 4. (poziom wykonania – 89%), które badało umiejętności\nwykonywania działań na logarytmach oraz z zadaniem 27. (poziom wykonania – 88%),\nw którym zdający wnioskowali o wielokącie w podstawie ostrosłupa, mając informację\no stosunku liczby wierzchołków i liczby krawędzi tej bryły. Odnotujmy jeszcze, że stosunkowo\nwysoki poziom wykonania (85%) mają zadania zamknięte nr 10 i nr 16. W zadaniu 10.\nzdający rozpoznawali układ równań liniowych, którego interpretacja graficzna była\nprzedstawiona na rysunku, natomiast w zadaniu 16. zdający obliczali wartość wyrażenia,\nktóre było równe trzeciemu wyrazowi ciągu geometrycznego, mając dane wyrazy pierwszy\ni drugi tego ciągu.\nW grupie siedmiu zadań otwartych z tego arkusza znalazły się dwa zadania, które były łatwe\ndla zdających. W zadaniu 9. (poziom wykonania – 77%) zdający rozwiązywali równanie\nwielomianowe stopnia trzeciego, a w zadaniu 22. (poziom wykonania – 75%) obliczali pole\ntrójkąta prostokątnego, mając dane długości przyprostokątnych jednego trójkąta,\nprzeciwprostokątną drugiego trójkąta oraz informację, że te trójkąty są podobne.\nStrona 38 z 97\nSprawozdanie za rok 2023\nProblem pod lupą – dowód algebraiczny – podzielność liczb\nW majowym arkuszu egzaminacyjnym dla poziomu podstawowego zadaniem otwartym,\nktóre badało umiejętność przeprowadzenia rozumowania i argumentacji (IV obszar wymagań\nogólnych) było zadanie 3. Przypomnijmy jego treść:\nZadanie 3. (0–2)\nWykaż, że dla każdej liczby naturalnej 𝒏≥ 𝟏 liczba (𝟐𝒏+𝟏)𝟐−𝟏 jest podzielna\nprzez 𝟖.\nZadanie dotyczące podzielności w zbiorze liczb całkowitych nie mogło być zaskoczeniem dla\nzdających egzamin maturalny z matematyki. Podstawa programowa matematyki\nzapowiadała w zakresie wymagań szczegółowych, że zdający „przeprowadza proste dowody\ndotyczące podzielności liczb całkowitych i reszt z dzielenia nie trudniejsze niż dowód\npodzielności przez 24 iloczynu czterech kolejnych liczb naturalnych”.\nWarto też przypomnie",
+      "png_paths": [
+        "solution/2023__pp__31.2__30_01.png"
+      ],
+      "commentary": "Zadania, z którymi zdający poradzili sobie najlepiej\nTegoroczni maturzyści najlepiej opanowali umiejętności:\n1. obliczania wyrazów ciągu określonego wzorem ogólnym\n2. odczytywania z wykresu funkcji przedziałów monotoniczności\n3. odczytywania z wykresu funkcji dziedziny\n4. stosowania układów równań do rozwiązywania zadań tekstowych.\nNajłatwiejszym zadaniem w arkuszu dla poziomu podstawowego (poziom wykonania – 95%)\nokazało się zadanie 15., w którym zdający obliczali czwarty wyraz ciągu liczbowego,\nktórego 𝑛-ty wyraz był podany wzorem. Niższy o jeden punkt procentowy poziom wykonania\nodnotowano w zadaniu 12.3., w którym zdający odczytywali z wykresu funkcji podanego\nw treści zadania przedział, w którym funkcja jest malejąca. W zadaniu 12.1. zdający\nodczytywali z podanego wykresu dziedzinę funkcji. Poziom wykonania tego zadania był\nrówny 91%. Przypominamy, że zadanie 12. było wiązką trzech zadań zamkniętych. Poziom\nwykonania trzeciego zadania z tej wiązki (12.2.) był już wyraźnie niższy i był równy 64%.\nZadanie 12.2. polegało na odczytaniu z wykresu największej wartości funkcji w podanym\nprzedziale domkniętym. Taki sam poziom wykonania (91%), jak w zadaniu 12.1., zdający\nosiągnęli w zadaniu 11. To dwupunktowe zadanie polegało na rozpoznaniu i wskazaniu\ndwóch poprawnych układów równań, które opisują podany obwód prostokąta oraz podaną\nróżnicę długości jego boków.\nCztery wymienione zadania zamknięte mają bardzo wysokie wskaźniki poziomu wykonania,\nco naturalnie cieszy. Z drugiej strony trzeba jednak pamiętać, że trzy z nich nie wymagały od\nzdających wykonania jakichkolwiek obliczeń, a jedynie odczytywania z podanego wykresu\npodstawowych własności funkcji (dziedzina, przedziały monotoniczności) lub też wskazania\npoprawnego modelu matematycznego, opisującego dwie własności prostokąta.\nWarto również zwrócić uwagę na to, że wśród 27 zadań zamkniętych w arkuszu było 17\nzadań łatwych dla zdających (poziom wykonania od 70% do 89%). W szczególności zdający\ndobrze poradzili sobie z zadaniem 4. (poziom wykonania – 89%), które badało umiejętności\nwykonywania działań na logarytmach oraz z zadaniem 27. (poziom wykonania – 88%),\nw którym zdający wnioskowali o wielokącie w podstawie ostrosłupa, mając informację\no stosunku liczby wierzchołków i liczby krawędzi tej bryły. Odnotujmy jeszcze, że stosunkowo\nwysoki poziom wykonania (85%) mają zadania zamknięte nr 10 i nr 16. W zadaniu 10.\nzdający rozpoznawali układ równań liniowych, którego interpretacja graficzna była\nprzedstawiona na rysunku, natomiast w zadaniu 16. zdający obliczali wartość wyrażenia,\nktóre było równe trzeciemu wyrazowi ciągu geometrycznego, mając dane wyrazy pierwszy\ni drugi tego ciągu.\nW grupie siedmiu zadań otwartych z tego arkusza znalazły się dwa zadania, które były łatwe\ndla zdających. W zadaniu 9. (poziom wykonania – 77%) zdający rozwiązywali równanie\nwielomianowe stopnia trzeciego, a w zadaniu 22. (poziom wykonania – 75%) obliczali pole\ntrójkąta prostokątnego, mając dane długości przyprostokątnych jednego trójkąta,\nprzeciwprostokątną drugiego trójkąta oraz informację, że te trójkąty są podobne.\nProblem pod lupą – dowód algebraiczny – podzielność liczb\nW majowym arkuszu egzaminacyjnym dla poziomu podstawowego zadaniem otwartym,\nktóre badało umiejętność przeprowadzenia rozumowania i argumentacji (IV obszar wymagań\nogólnych) było zadanie 3. Przypomnijmy jego treść:\nZadanie 3. (0–2)\nWykaż, że dla każdej liczby naturalnej 𝒏≥ 𝟏 liczba (𝟐𝒏+𝟏)𝟐−𝟏 jest podzielna\nprzez 𝟖.\nZadanie dotyczące podzielności w zbiorze liczb całkowitych nie mogło być zaskoczeniem dla\nzdających egzamin maturalny z matematyki. Podstawa programowa matematyki\nzapowiadała w zakresie wymagań szczegółowych, że zdający „przeprowadza proste dowody\ndotyczące podzielności liczb całkowitych i reszt z dzielenia nie trudniejsze niż dowód\npodzielności przez 24 iloczynu czterech kolejnych liczb naturalnych”.\nWarto też przypomnieć, że podzielność liczb całkowitych była tematem zadań\negzaminacyjnych w trzech kolejnych arkuszach, poprzedzających majowy egzamin\nmaturalny. Oto w arkuszu pokazowym, opublikowanym 4 marca 2022 r., zdający otrzymał do\nrozwiązania następujące zadanie:\nZadanie 9. (0–2)\nWykaż, że dla każdej liczby całkowitej nieparzystej 𝒏 liczba 𝒏𝟐+𝟐𝟎𝟐𝟑 jest podzielna\nprzez 𝟖.\nW teście diagnostycznym, opublikowanym 29 września 2022 r., temat podzielności\nw zbiorze liczb całkowitych był reprezentowany w następującym zadaniu:\nZadanie 26. (0–2)\nWykaż, że dla każdej liczby naturalnej 𝒏 liczba 𝟏𝟎𝒏𝟐+𝟑𝟎𝒏+𝟖 przy dzieleniu\nprzez 𝟓 daje resztę 𝟑.\nI wreszcie w teście diagnostycznym, opublikowanym 14 grudnia 2022 r., umiejętność\nprzeprowadzenia rozumowania była sprawdzona zadaniem następującym:\nZadanie 14. (0–2)\nWykaż, że dla każdej liczby naturalnej 𝒏 liczba 𝟓𝒏𝟐+𝟏𝟓𝒏 jest podzielna przez 𝟏𝟎.\nNietrudno zauważyć, że liczba punktów, zaproponowana w każdym z tych zadań, wynikała\nz istnienia naturalnych dwóch etapów ich rozwiązania. Pierwszy etap polegał na zapisaniu\nkażdej z rozważanych liczb w postaci dogodnej do wnioskowania, drugi etap polegał na\nzapisaniu argumentów uzasadniających tezę każdego z tych twierdzeń.\nWróćmy zatem do zadania 3. z majowego arkusza egzaminacyjnego, w którym zdający\ndowodzili podzielności przez 8 liczby postaci (2𝑛+1)2−1, dla każdej liczby naturalnej\n𝑛 ≥ 1. Zdający musieli rozstrzygnąć dwie kwestie. Po pierwsze, do jakiej postaci należy\nprzekształcić podane wyrażenie, aby następnie móc wyprowadzić i zapisać trafne, poprawne\nargumenty, uzasadniające tezę tego twierdzenia. Po drugie, na jakich zmiennych będzie\nprowadzone uzasadnienie: czy na zmiennej 𝑛 podanej w treści zadania, czy może będzie\ntrzeba wprowadzić dodatkowe zmienne. Chodzi, na przykład, o sytuacje wymagające\noddzielnego rozważania przypadków liczb parzystych i nieparzystych.\nSpróbujmy odnieść się do obydwu kwestii, analizując różne sposoby rozwiązania tego\nzadania oraz ilustrując te rozwiązania oryginalnymi zapisami zdających. Dla uzasadnienia\npodzielności przez 8 liczby (2𝑛+1)2−1 wygodne było przekształcenie tej liczby do\npostaci 4𝑛(𝑛+1), a następnie zapisanie, że iloczyn 𝑛(𝑛+1) jest liczbą parzystą jako\niloczyn dwóch kolejnych liczb naturalnych.\nZdający w poniższym rozwiązaniu (Przykład 31.) dobrze uzasadnił prawdziwość tego\ntwierdzenia. Zgodnie z ustalonymi zasadami oceniania rozwiązań tego zadania, do\nuzyskania dwóch punktów wystarczyło, aby zdający zauważył i zapisał, że rozważa dwie\nkolejne liczby naturalne.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__31",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__31",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 31,
-      "png_paths": [],
-      "commentary": ") dobrze uzasadnił prawdziwość tego\ntwierdzenia. Zgodnie z ustalonymi zasadami oceniania rozwiązań tego zadania, do\nuzyskania dwóch punktów wystarczyło, aby zdający zauważył i zapisał, że rozważa dwie\nkolejne liczby naturalne.",
+      "png_paths": [
+        "solution/2023__pp__3__31_01.png"
+      ],
+      "commentary": "Przykład 32. również ilustruje w pełni poprawne rozumowanie.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__33",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__32",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
+      "przyklad_n": 32,
+      "png_paths": [
+        "solution/2023__pp__3__32_01.png"
+      ],
+      "commentary": "Inaczej natomiast jest w rozwiązaniu zamieszczonym poniżej (Przykład 33.), w którym\nzdający nie podał żadnego argumentu, świadczącego o tym, że liczba postaci 4𝑛(𝑛+1)\njest podzielna przez 8. Może to świadczyć o tym, że łatwo wynikająca z postaci iloczynu\ndwóch kolejnych liczb naturalnych parzystość liczby nie jest naturalna dla zdających w jej\nstosowaniu.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pp__3__33",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 33,
-      "png_paths": [],
-      "commentary": "), w którym\nzdający nie podał żadnego argumentu, świadczącego o tym, że liczba postaci 4𝑛(𝑛+1)\njest podzielna przez 8. Może to świadczyć o tym, że łatwo wynikająca z postaci iloczynu\ndwóch kolejnych liczb naturalnych parzystość liczby nie jest naturalna dla zdających w jej\nstosowaniu.",
+      "png_paths": [
+        "solution/2023__pp__3__33_01.png"
+      ],
+      "commentary": "Niektórzy zdający mocno koncentrowali się na tym, aby pokazać, że podzielność danej liczby\nprzez 8 wymaga przedstawienia tej liczby w postaci iloczynu czynników, z których jeden jest\ndokładnie równy 8. Zdający w przykładzie poniżej (Przykład 34.) zrobił to poprawnie,\nomijając dogodną do wnioskowania postać 4𝑛(𝑛+1).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__33",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
-      "przyklad_n": 33,
-      "png_paths": [],
-      "commentary": "Niektórzy zdający mocno koncentrowali się na tym, aby pokazać, że podzielność danej liczby\nprzez 8 wymaga przedstawienia tej liczby w postaci iloczynu czynników, z których jeden jest\ndokładnie równy 8. Zdający w przykładzie poniżej (",
+      "example_id": "2023__pp__3__34",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
+      "przyklad_n": 34,
+      "png_paths": [
+        "solution/2023__pp__3__34_01.png"
+      ],
+      "commentary": "W rozwiązaniu zamieszczonym poniżej (Przykład 35.) było już nieco gorzej. Zdający także\nominął wyrażenie 4𝑛(𝑛+1) i wyłączył czynnik równy 8 przed nawias. Zapisany komentarz\nzdającego w odniesieniu do liczby 𝑛2+𝑛 wydaje się być dość wątpliwy, dlatego że ta\npostać wymaga innego sposobu uzasadniania.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__35",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__35",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 35,
-      "png_paths": [],
-      "commentary": ") było już nieco gorzej. Zdający także\nominął wyrażenie 4𝑛(𝑛+1) i wyłączył czynnik równy 8 przed nawias. Zapisany komentarz\nzdającego w odniesieniu do liczby 𝑛2+𝑛 wydaje się być dość wątpliwy, dlatego że ta\npostać wymaga innego sposobu uzasadniania.",
+      "png_paths": [
+        "solution/2023__pp__3__35_01.png"
+      ],
+      "commentary": "I jeszcze jedno podobne rozwiązanie (Przykład 36.). Zdający nie zwrócił uwagi na błąd\npopełniony przy stosowaniu wzoru na kwadrat sumy dwóch wyrażeń.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__36",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__36",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 36,
-      "png_paths": [],
-      "commentary": "Inny sposób uzasadnienia prawdziwości tego twierdzenia polegał na przekształceniu liczby\n(2𝑛+1)2−1 do postaci 4(𝑛2+𝑛). Zdający musiał tym razem uzasadnić, że liczba 𝑛2+𝑛\njest parzysta, ale bez przekształcania liczby do postaci 𝑛(𝑛+1). Wymagało to rozważenia\ndwóch przypadków: dla 𝑛 będącego liczbą parzystą oraz dla 𝑛 będącego liczbą\nnieparzystą. Rozwiązanie przedstawione w Przykładzie 37. ilustruje taką właśnie sytuację.\nStrona 42 z 97\nSprawozdanie za rok 2023",
+      "png_paths": [
+        "solution/2023__pp__3__36_01.png"
+      ],
+      "commentary": "Inny sposób uzasadnienia prawdziwości tego twierdzenia polegał na przekształceniu liczby\n(2𝑛+1)2−1 do postaci 4(𝑛2+𝑛). Zdający musiał tym razem uzasadnić, że liczba 𝑛2+𝑛\njest parzysta, ale bez przekształcania liczby do postaci 𝑛(𝑛+1). Wymagało to rozważenia\ndwóch przypadków: dla 𝑛 będącego liczbą parzystą oraz dla 𝑛 będącego liczbą\nnieparzystą. Rozwiązanie przedstawione w Przykładzie 37. ilustruje taką właśnie sytuację.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__37",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__37",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 37,
-      "png_paths": [],
-      "commentary": "Zauważmy teraz, że liczbę (2𝑛+1)2−1 można było zapisać w postaci iloczynu dwóch\nkolejnych liczb parzystych: (2𝑛+1)2−1 = 4𝑛2+4𝑛 = 2𝑛(2𝑛+2). Wystarczyło w takiej\nsytuacji zauważyć, że wśród dwóch kolejnych liczb parzystych jedna jest liczbą podzielną\nprzez 4. Poprawną realizację dowodu takim sposobem przedstawia",
+      "png_paths": [
+        "solution/2023__pp__3__37_01.png"
+      ],
+      "commentary": "Zauważmy teraz, że liczbę (2𝑛+1)2−1 można było zapisać w postaci iloczynu dwóch\nkolejnych liczb parzystych: (2𝑛+1)2−1 = 4𝑛2+4𝑛 = 2𝑛(2𝑛+2). Wystarczyło w takiej\nsytuacji zauważyć, że wśród dwóch kolejnych liczb parzystych jedna jest liczbą podzielną\nprzez 4. Poprawną realizację dowodu takim sposobem przedstawia Przykład 38. Dodajmy\nod razu, że niewielu zdających podczas przekształcania podanej liczby w ogóle zauważało\niloczyn dwóch kolejnych liczb parzystych i swoje przekształcenia kończyli inną postacią\ndanej liczby.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__38",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__38",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 38,
-      "png_paths": [],
-      "commentary": "Dodajmy\nod razu, że niewielu zdających podczas przekształcania podanej liczby w ogóle zauważało\niloczyn dwóch kolejnych liczb parzystych i swoje przekształcenia kończyli inną postacią\ndanej liczby.\nStrona 43 z 97\nEgzamin maturalny – matematyka. Komentarz",
+      "png_paths": [
+        "solution/2023__pp__3__38_01.png"
+      ],
+      "commentary": "Pokazane powyżej sposoby uzasadnienia podzielności podanej liczby przez 8 mają\nwspólną cechę. Uzasadnienia mogą być prowadzone bez wprowadzenia do rozwiązań\nnowych zmiennych, nawet w sytuacji, w której zdającemu przychodziło rozpatrywanie dwóch\nprzypadków (𝑛 parzystego oraz 𝑛 nieparzystego). Zdający w poniższym rozwiązaniu\n(Przykład 39.) tak właśnie postąpił.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__38",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
-      "przyklad_n": 38,
-      "png_paths": [],
-      "commentary": "Pokazane powyżej sposoby uzasadnienia podzielności podanej liczby przez 8 mają\nwspólną cechę. Uzasadnienia mogą być prowadzone bez wprowadzenia do rozwiązań\nnowych zmiennych, nawet w sytuacji, w której zdającemu przychodziło rozpatrywanie dwóch\nprzypadków (𝑛 parzystego oraz 𝑛 nieparzystego). Zdający w poniższym rozwiązaniu\n(",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__14__39",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__39",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 39,
-      "png_paths": [],
-      "commentary": "Strona 44 z 97\nSprawozdanie za rok 2023\nNietrudno się domyślić, że nie zawsze zdający tak prowadzili rozumowania.\nW zamieszczonym poniżej rozwiązaniu (",
+      "png_paths": [
+        "solution/2023__pp__3__39_01.png"
+      ],
+      "commentary": "Nietrudno się domyślić, że nie zawsze zdający tak prowadzili rozumowania.\nW zamieszczonym poniżej rozwiązaniu (Przykład 40.) zdający nie zauważył dogodnej do\nwnioskowania postaci iloczynu dwóch kolejnych liczb naturalnych i rozpatrywał dwa\nprzypadki: 𝑛 nieparzystego oraz 𝑛 parzystego. Co więcej, wprowadził do dowodu tego\ntwierdzenia dodatkowe oznaczenia, 𝑛 = 2𝑘+1 oraz 𝑛 = 2𝑘. Ten zdający zdawał sobie\ndoskonale sprawę, że takie podstawienie wymaga dopisania dodatkowego założenia,\nopisującego zbiór, do którego należy liczba 𝑘. W tym przypadku to zbiór liczb naturalnych\n(dla 𝑛 = 2𝑘+1) lub nawet zbiór liczb naturalnych dodatnich (𝑛 = 2𝑘).",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__40",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__40",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 40,
-      "png_paths": [],
-      "commentary": ") zdający nie zauważył dogodnej do\nwnioskowania postaci iloczynu dwóch kolejnych liczb naturalnych i rozpatrywał dwa\nprzypadki: 𝑛 nieparzystego oraz 𝑛 parzystego. Co więcej, wprowadził do dowodu tego\ntwierdzenia dodatkowe oznaczenia, 𝑛 = 2𝑘+1 oraz 𝑛 = 2𝑘. Ten zdający zdawał sobie\ndoskonale sprawę, że takie podstawienie wymaga dopisania dodatkowego założenia,\nopisującego zbiór, do którego należy liczba 𝑘. W tym przypadku to zbiór liczb naturalnych\n(dla 𝑛 = 2𝑘+1) lub nawet zbiór liczb naturalnych dodatnich (𝑛 = 2𝑘).",
+      "png_paths": [
+        "solution/2023__pp__3__40_01.png"
+      ],
+      "commentary": "Ustalone zasady oceniania zawierały jednoznaczny zapis i nie przewidywały przyznawania\nmaksymalnej punktacji za rozwiązania, w których brakowało odpowiedniego opisu zbioru\nliczb, do którego należy nowa zmienna stosowana w dowodzie.\nW przypadku zadania na dowodzenie pojawiały się rozwiązania „na skróty”. Zdający mieli\nprzed oczyma tezę twierdzenia i czasem zbyt łatwo gubili się w ocenie poprawności zapisów\nswoich uzasadnień. W poniższym rozwiązaniu (Przykład 41.) zastanawiać może łatwość,\nz jaką przyszło zdającemu sformułowanie „cechy podzielności” przez 8. Być może ten\nzdający oraz wielu innych zbyt szybko próbowali kopiować cechę podzielności przez 6.\nW chwili, w której zapisywali tę błędną własność, prawdopodobnie nie zastanawiali się nad\nkontrprzykładem, który obala tę „własność”, np. nad liczbą 20.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__40",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
-      "przyklad_n": 40,
-      "png_paths": [],
-      "commentary": "Ustalone zasady oceniania zawierały jednoznaczny zapis i nie przewidywały przyznawania\nmaksymalnej punktacji za rozwiązania, w których brakowało odpowiedniego opisu zbioru\nliczb, do którego należy nowa zmienna stosowana w dowodzie.\nStrona 45 z 97\nEgzamin maturalny – matematyka. Komentarz\nW przypadku zadania na dowodzenie pojawiały się rozwiązania „na skróty”. Zdający mieli\nprzed oczyma tezę twierdzenia i czasem zbyt łatwo gubili się w ocenie poprawności zapisów\nswoich uzasadnień. W poniższym rozwiązaniu (",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__14__41",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__41",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 41,
-      "png_paths": [],
-      "commentary": ") zastanawiać może łatwość,\nz jaką przyszło zdającemu sformułowanie „cechy podzielności” przez 8. Być może ten\nzdający oraz wielu innych zbyt szybko próbowali kopiować cechę podzielności przez 6.\nW chwili, w której zapisywali tę błędną własność, prawdopodobnie nie zastanawiali się nad\nkontrprzykładem, który obala tę „własność”, np. nad liczbą 20.",
+      "png_paths": [
+        "solution/2023__pp__3__41_01.png"
+      ],
+      "commentary": "W zadaniach na dowodzenie zwykle mamy do czynienia z pewną liczbą prac, w których\nzdający jedynie sprawdzają, że twierdzenie jest prawdziwe dla wybranych wartości\nzmiennych. Oto jedno z takich rozwiązań (Przykład 42.). Naturalnie w zasadach oceniania\nmajowego arkusza została zapisana uwaga o przyznawaniu zera punktów za takie\nrozwiązania.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__41",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
-      "przyklad_n": 41,
-      "png_paths": [],
-      "commentary": "W zadaniach na dowodzenie zwykle mamy do czynienia z pewną liczbą prac, w których\nzdający jedynie sprawdzają, że twierdzenie jest prawdziwe dla wybranych wartości\nzmiennych. Oto jedno z takich rozwiązań (",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__14__42",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__42",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 42,
-      "png_paths": [],
-      "commentary": "). Naturalnie w zasadach oceniania\nmajowego arkusza została zapisana uwaga o przyznawaniu zera punktów za takie\nrozwiązania.",
+      "png_paths": [
+        "solution/2023__pp__3__42_01.png"
+      ],
+      "commentary": "Na zakończenie tej części chcemy przedstawić dwa nietypowe rozwiązania zdających.\nPokazują one, że egzamin może być okazją do zaprezentowania sporych umiejętności\nmatematycznych. Czas trwania egzaminu pozwala niektórym zdającym na prowadzenie\ndługich rozważań.\nPierwsze rozwiązanie (Przykład 43.) pokazuje swobodę zdającego w posługiwaniu się\njęzykiem kongruencji. W końcowym fragmencie pojawia się drobna usterka, jednak nie ma to\nwpływu na maksymalną ocenę rozwiązania.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__42",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
-      "przyklad_n": 42,
-      "png_paths": [],
-      "commentary": "Strona 46 z 97\nSprawozdanie za rok 2023\nNa zakończenie tej części chcemy przedstawić dwa nietypowe rozwiązania zdających.\nPokazują one, że egzamin może być okazją do zaprezentowania sporych umiejętności\nmatematycznych. Czas trwania egzaminu pozwala niektórym zdającym na prowadzenie\ndługich rozważań.\nPierwsze rozwiązanie (",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__14__43",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__43",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 43,
-      "png_paths": [],
-      "commentary": ") pokazuje swobodę zdającego w posługiwaniu się\njęzykiem kongruencji. W końcowym fragmencie pojawia się drobna usterka, jednak nie ma to\nwpływu na maksymalną ocenę rozwiązania.",
+      "png_paths": [
+        "solution/2023__pp__3__43_01.png"
+      ],
+      "commentary": "Drugie rozwiązanie (Przykład 44.) zawiera zapisy nieoczywiste. Zdający założył na początku,\nże będzie w dowodzie rozważał liczbę 𝑘, podzielną przez 8. Przekształcił podaną liczbę do\npostaci 4𝑘(𝑘+1), otrzymując iloczyn będący wielokrotnością liczby 8. Następnie, mając\nświadomość tego, że przy dzieleniu liczby całkowitej przez 8 możemy otrzymać reszty\nrówne kolejno: 1, 2, 3, 4, 5, 6, 7, zdający rozpatrywał każdą z siedmiu reszt i uzasadnił\npodzielność przez 8 otrzymanej liczby.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
     },
     {
-      "example_id": "2023__pp__14__44",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
+      "example_id": "2023__pp__3__44",
+      "task_number": "3",
+      "task_id": "matura_pp_2023_03",
       "przyklad_n": 44,
-      "png_paths": [],
-      "commentary": ") zawiera zapisy nieoczywiste. Zdający założył na początku,\nże będzie w dowodzie rozważał liczbę 𝑘, podzielną przez 8. Przekształcił podaną liczbę do\npostaci 4𝑘(𝑘+1), otrzymując iloczyn będący wielokrotnością liczby 8. Następnie, mając\nświadomość tego, że przy dzieleniu liczby całkowitej przez 8 możemy otrzymać reszty\nrówne kolejno: 1, 2, 3, 4, 5, 6, 7, zdający rozpatrywał każdą z siedmiu reszt i uzasadnił\npodzielność przez 8 otrzymanej liczby.",
+      "png_paths": [
+        "solution/2023__pp__3__44_01.png"
+      ],
+      "commentary": "Drugie rozwiązanie (Przykład 44.) zawiera zapisy nieoczywiste. Zdający założył na początku,\nże będzie w dowodzie rozważał liczbę 𝑘, podzielną przez 8. Przekształcił podaną liczbę do\npostaci 4𝑘(𝑘+1), otrzymując iloczyn będący wielokrotnością liczby 8. Następnie, mając\nświadomość tego, że przy dzieleniu liczby całkowitej przez 8 możemy otrzymać reszty\nrówne kolejno: 1, 2, 3, 4, 5, 6, 7, zdający rozpatrywał każdą z siedmiu reszt i uzasadnił\npodzielność przez 8 otrzymanej liczby.",
       "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
-    },
-    {
-      "example_id": "2023__pp__14__44",
-      "task_number": "14",
-      "task_id": "matura_pp_2023_14",
-      "przyklad_n": 44,
-      "png_paths": [],
-      "commentary": "Strona 48 z 97\nSprawozdanie za rok 2023\nAnaliza jakościowa zadań – poziom rozszerzony\nZadania, z którymi zdający poradzili sobie najsłabiej\nNa poziomie rozszerzonym nadal najwięcej trudności maturzyści mają z rozwiązywaniem\nzadań sprawdzających umiejętności z obszaru Rozumowanie i argumentacja,\nw szczególności przeprowadzaniem kilkuetapowego rozumowania wraz z podaniem\nargumentów uzasadniających poprawność jego prowadzenia. O prowadzeniu rozumowania\nświadczy fakt, że zdający wyjaśniania, dostrzega związki, zależności i prawidłowości,\ndostrzega podobieństwa między obiektami, zdarzeniami, pojęciami, wykorzystuje\nprawidłowości, uogólnia, uzasadnia, dobiera trafne argumenty, stosuje trafne obiekty\nmatematyczne, reprezentacje i narzędzia matematyczne oraz zapisuje dowód.\nPrzeanalizujmy zatem poprawne sposoby rozwiązań oraz błędy, jakie wystąpiły w czterech\nzadaniach o najniższych wskaźnikach łatwości.\nNajtrudniejszym zadaniem dla tegorocznych maturzystów było zadanie 5., o czym świadczy\nniski poziom wykonania tego zadania – 36%. Wymagało ono od zdających udowodnienia, że\ndługość odcinka 𝑁𝐷, zawartego w wysokości 𝐵𝐷 opuszczonej z wierzchołka kąta prostego\ntrójkąta prostokątnego 𝐴𝐵𝐶 o danym kącie ostrym 60°, ma długość √3+1.\nZdający wybierali różne drogi rozumowania. Najczęściej maturzyści przeprowadzali dowód\nz wykorzystaniem twierdzenia sinusów. Obliczali długości odcinków: |𝐴𝐷|= 2, |𝐴𝐵| = 4\ni |𝐵𝐷|= 2√3 oraz miary kątów wewnętrznych trójkąta 𝐵𝑁𝐾: 30°, 45°, 105°. W kolejnym\nkroku obliczali sin105°, stosując wzór na sinus sumy kątów. Następnie, stosując twierdzenie\n|𝐵𝐾| |𝐵𝑁|\nsinusów dla trójkąta 𝐵𝑁𝐾, zapisywali równość = . Stąd po przekształceniach\nsin105° sin45°\notrzymywali |𝐵𝑁| = √3−1. Dalej zauważali, że |𝑁𝐷|= |𝐵𝐷|−|𝐵𝑁| i po podstawieniu\nodpowiednich wartości otrzymywali tezę.\nLiczna grupa zdających przeprowadziła pełne rozumowanie analogicznym sposobem, ale\nz wykorzystaniem twierdzenia sinusów dla trójkąta 𝐵𝐿𝑁.\nPrzykładem 1R. ilustrujemy pełny dowód przeprowadzony takim sposobem.\nStrona 49 z 97\nEgzamin maturalny – matematyka. Komentarz\nPrzykład 1R.\nStrona 50 z 97\nSprawozdanie za rok 2023\nDrugi z najczęściej obieranych sposób dowodu polegał na wykorzystaniu twierdzenia\no polach figur równoważnych. Maturzyści rozwiązujący zadanie tym sposobem obliczali\ndługość odcinka 𝐵𝐷, miarę kąta 𝑁𝐵𝐿 oraz miarę kąta 𝐾𝐵𝑁. Następnie zauważali, że pole\n1\ntrójkąta 𝐾𝐵𝐿 (równe ) jest sumą pól trójkątów 𝐵𝐿𝑁 oraz 𝐾𝐵𝑁 i zapisywali równość\n2\n1 1 1\n∙|𝐵𝐿|∙|𝐵𝑁|∙sin60°+ ∙|𝐵𝑁|∙|𝐵𝐾|∙sin30°= . Z tej równości wyliczali długość odcinka\n2 2 2\n𝐵𝑁. Tezę otrzymywali po zauważeniu, że długość odcinka 𝑁𝐷 jest różnicą długości odcinków\n𝐵𝐷 oraz 𝐵𝑁.\nPrzykład 2R. ilustruje taki sposób rozwiązania.\nPrzykład 2R.\nStrona 51 z 97\nEgzamin maturalny – matematyka. Komentarz\nLiczna grupa zdających w rozwiązaniu skorzystała z twierdzenia cosinusów.\nMaturzyści rozwiązujący zadanie tym sposobem dwukrotnie zastosowali twierdzenie\ncosinusów do trójkątów 𝐾𝐵𝑁 oraz 𝐵𝐿𝑁 i otrzymali równości\n|𝐵𝑁|2 = |𝐵𝐾|2+|𝐾𝑁|2−2∙|𝐵𝐾|∙|𝐾𝑁|∙cos45°\ni\n|𝐵𝑁|2 =|𝐵𝐿|2+|𝐿𝑁|2−2∙|𝐵𝐿|∙|𝐿𝑁|∙cos45°\noraz\n|𝐾𝑁|2 = |𝐵𝐾|2+|𝐵𝑁|2−2∙|𝐵𝐾|∙|𝐵𝑁|∙cos30°\ni\n|𝐿𝑁|2 = |𝐵𝐿|2+|𝐵𝑁|2−2∙|𝐵𝐿|∙|𝐵𝑁|∙cos60°\nPo uwzględnieniu danych |𝐵𝐾|= |𝐵𝐿|= 1 i dodaniu stronami równań otrzymali równości\n2∙|𝐵𝑁|2 = |𝐿𝑁|2+|𝐾𝑁|2\noraz\n|𝐿𝑁|2+|𝐾𝑁|2 = 2+2∙|𝐵𝑁|2−|𝐵𝑁|∙√3−|𝐵𝑁|.\nNastępnie po przekształceniach otrzymali równanie z jedną niewiadomą\n2∙|𝐵𝑁|2 =2+2∙|𝐵𝑁|2−|𝐵𝑁|∙√3−|𝐵𝑁|.\nStrona 52 z 97\nSprawozdanie za rok 2023\nZ tego równania obliczali długość odcinka 𝐵𝑁. Następnie zapisywali związek\n|𝑁𝐷|= |𝐵𝐷|−|𝐵𝑁| i stąd otrzymywali tezę.\nPrzykładem 3R. ilustrujemy rozwiązanie sposobem z wykorzystaniem twierdzenia cosinusów.\nPrzykład 3R.\nStrona 53 z 97\nEgzamin maturalny – matematyka. Komentarz\nTen zdający, pomimo poprawnego rozumowania i poprawnych przekształceń, nie otrzymał\n2\ntezy, a wystarczyło zauważyć, że √4−2√3 = √(√3−1) = |√3−1|= √3−1 i stąd\n|𝑁𝐷|= √3+1.\nNależy podkreślić, że wśród maturzystów zdarzają się osoby poszukujące własnych\nsposobów rozwiązań, prowadzące nieschemat",
-      "cke_points": null,
-      "cke_max_points": null,
-      "extraction_confidence": "low",
-      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
     }
   ]
 }
