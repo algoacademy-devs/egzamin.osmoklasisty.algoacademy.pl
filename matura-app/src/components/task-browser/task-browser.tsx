@@ -20,7 +20,14 @@ import {
 } from "@/lib/task-presentation";
 import Chip from "@/components/ui/chip";
 import ProgressBar from "@/components/ui/progress-bar";
-import { ChevronDownIcon, SearchIcon } from "@/components/ui/icons";
+import { ChevronDownIcon } from "@/components/ui/icons";
+import { FilterBar } from "@/components/task-browser/filter-bar";
+import { FilterPanel } from "@/components/task-browser/filter-panel";
+import { FilterSheet } from "@/components/task-browser/filter-sheet";
+import {
+  ActiveFilterPills,
+  type ActivePill,
+} from "@/components/task-browser/active-filter-pills";
 
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
@@ -376,6 +383,9 @@ export function TaskBrowser({
     });
   };
 
+  // Bottom-sheet open state (mobile only — the sheet itself is hidden on lg+).
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   const hasActiveFilters =
     taskQuery.length > 0 ||
     megaTag !== "all" ||
@@ -388,6 +398,19 @@ export function TaskBrowser({
     ratingMax !== RATING_MAX ||
     sort !== defaultSort ||
     dir !== defaultDir;
+
+  // Count only filters *inside* the sheet/popover (exclude the visible Level
+  // segmented control and search box — they already have their own affordance
+  // on the bar, so badging them again adds noise). This matches the pattern
+  // "Filtry · N" where N = how many extra things are hidden behind the button.
+  const activeFilterCount =
+    (megaTag !== "all" ? 1 : 0) +
+    (subTag !== "all" ? 1 : 0) +
+    (year !== "all" ? 1 : 0) +
+    (taskType !== "all" ? 1 : 0) +
+    (attemptFilter !== "all" ? 1 : 0) +
+    (ratingMin !== RATING_MIN || ratingMax !== RATING_MAX ? 1 : 0) +
+    (sort !== defaultSort || dir !== defaultDir ? 1 : 0);
 
   function navigateSearchParams(
     updates: Record<string, string>,
@@ -461,6 +484,72 @@ export function TaskBrowser({
     });
   }
 
+  // Active filter pills — shown below the filter bar. Each pill's onRemove
+  // writes just its own param back to the default so refreshing the URL
+  // preserves the other filters intact (mirrors Invariant E semantics).
+  const activePills: ActivePill[] = [];
+  if (taskQuery.length > 0) {
+    activePills.push({
+      key: "q",
+      label: `„${taskQuery}"`,
+      onRemove: () => updateSearchParam("q", ""),
+    });
+  }
+  if (level !== "all") {
+    activePills.push({
+      key: "level",
+      label: level === "PP" ? "Podstawa (PP)" : "Rozszerzenie (PR)",
+      onRemove: () => updateSearchParam("level", "all"),
+    });
+  }
+  if (attemptFilter !== "all") {
+    activePills.push({
+      key: "attempt_status",
+      label:
+        attemptFilter === "attempted" ? "Rozwiązane" : "Nierozwiązane",
+      onRemove: () => updateSearchParam("attempt_status", "all"),
+    });
+  }
+  if (megaTag !== "all") {
+    activePills.push({
+      key: "mega_tag",
+      label: formatMegaTag(megaTag),
+      onRemove: () => updateSearchParam("mega_tag", "all"),
+    });
+  }
+  if (subTag !== "all") {
+    activePills.push({
+      key: "sub_tag",
+      label: formatSubTag(subTag),
+      onRemove: () => updateSearchParam("sub_tag", "all"),
+    });
+  }
+  if (ratingMin !== RATING_MIN || ratingMax !== RATING_MAX) {
+    const preset = RATING_PRESETS.find(
+      (p) => p.min === ratingMin && p.max === ratingMax,
+    );
+    activePills.push({
+      key: "rating",
+      label: preset ? preset.label : `Trudność ${ratingMin}–${ratingMax}`,
+      onRemove: () =>
+        setRatingRange(RATING_MIN, RATING_MAX),
+    });
+  }
+  if (year !== "all") {
+    activePills.push({
+      key: "year",
+      label: `Rok ${year}`,
+      onRemove: () => updateSearchParam("year", "all"),
+    });
+  }
+  if (taskType !== "all") {
+    activePills.push({
+      key: "task_type",
+      label: taskType === "closed" ? "Zamknięte" : "Otwarte",
+      onRemove: () => updateSearchParam("task_type", "all"),
+    });
+  }
+
   const currentQuery = searchParams.toString();
 
   // Year-group aggregation: rolled over the FULL filtered set (not just current
@@ -507,267 +596,69 @@ export function TaskBrowser({
         </div>
       </div>
 
-      {/* Level segmented control — primary axis */}
-      <div
-        role="tablist"
-        aria-label="Poziom"
-        className="grid grid-cols-3 gap-0 rounded-md border border-border bg-ground p-1"
+      {/* Compact filter bar (search + level segmented + Filtry trigger). The
+         "Filtry" button opens a bottom-sheet on mobile and an inline popover
+         on desktop, containing the same <FilterPanel>. */}
+      <FilterBar
+        query={taskQuery}
+        level={level}
+        activeFilterCount={activeFilterCount}
+        onQueryChange={(value) => updateSearchParam("q", value)}
+        onLevelChange={(value) => updateSearchParam("level", value)}
+        onOpenSheet={() => setSheetOpen(true)}
+        desktopPopoverContent={
+          <FilterPanel
+            megaTags={megaTags}
+            availableSubTags={availableSubTags}
+            years={years}
+            ratingPresets={RATING_PRESETS}
+            megaTag={megaTag}
+            subTag={subTag}
+            year={year}
+            taskType={taskType}
+            attemptFilter={attemptFilter}
+            ratingMin={ratingMin}
+            ratingMax={ratingMax}
+            sort={sort}
+            dir={dir}
+            hasActiveFilters={hasActiveFilters}
+            onChange={navigateSearchParams}
+            onClearAll={clearFilters}
+          />
+        }
+      />
+
+      {/* Active filter pill row — individually removable */}
+      <ActiveFilterPills pills={activePills} onClearAll={clearFilters} />
+
+      {/* Mobile bottom-sheet (hidden on lg+). Apply-as-you-change: filter taps
+         write URL params immediately; the "Zastosuj" button just closes the
+         sheet while showing the live filtered count. */}
+      <FilterSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        onClearAll={clearFilters}
+        filteredCount={filteredTasks.length}
       >
-        {[
-          { id: "all", label: "Wszystkie", sub: "PP + PR" },
-          { id: "PP", label: "Podstawa", sub: "PP · obowiązkowa" },
-          { id: "PR", label: "Rozszerzenie", sub: "PR · dodatkowa" },
-        ].map((l) => {
-          const active = level === l.id;
-          return (
-            <button
-              key={l.id}
-              role="tab"
-              aria-selected={active}
-              onClick={() => updateSearchParam("level", l.id)}
-              type="button"
-              className={`rounded-sm px-2 py-2 text-center transition ${
-                active
-                  ? "bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
-                  : "hover:bg-chip/50"
-              }`}
-            >
-              <div
-                className={`text-[13px] font-semibold ${
-                  active ? "text-ink" : "text-ink-muted"
-                }`}
-              >
-                {l.label}
-              </div>
-              <div className="mt-0.5 text-[10px] text-ink-subtle">{l.sub}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Search input */}
-      <label className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2.5">
-        <SearchIcon
-          width={16}
-          height={16}
-          className="text-ink-subtle"
-          aria-hidden="true"
+        <FilterPanel
+          megaTags={megaTags}
+          availableSubTags={availableSubTags}
+          years={years}
+          ratingPresets={RATING_PRESETS}
+          megaTag={megaTag}
+          subTag={subTag}
+          year={year}
+          taskType={taskType}
+          attemptFilter={attemptFilter}
+          ratingMin={ratingMin}
+          ratingMax={ratingMax}
+          sort={sort}
+          dir={dir}
+          hasActiveFilters={hasActiveFilters}
+          onChange={navigateSearchParams}
+          onClearAll={clearFilters}
         />
-        <input
-          autoComplete="off"
-          spellCheck={false}
-          type="search"
-          name="taskSearch"
-          value={taskQuery}
-          onChange={(event) => updateSearchParam("q", event.target.value)}
-          placeholder="Szukaj numeru lub treści…"
-          className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle"
-        />
-      </label>
-
-      {/* Status pill row — attempt filter */}
-      <div className="flex flex-wrap items-center gap-2">
-        {[
-          { id: "all", label: "Wszystkie" },
-          { id: "not_attempted", label: "Nierozwiązane" },
-          { id: "attempted", label: "Rozwiązane" },
-        ].map((f) => {
-          const active = attemptFilter === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => updateSearchParam("attempt_status", f.id)}
-              className={`inline-flex min-h-11 items-center rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
-                active
-                  ? "border-ink bg-ink text-surface"
-                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-              }`}
-            >
-              {f.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Mega-tag row — dział picker (USER_JOURNEY Flow 3 CRITICAL fix).
-         URL param is `mega_tag` (preserving Invariant E). Chips use the
-         shared <Chip> primitive wrapped in a button so the visual variant
-         (accent for active, neutral for inactive) stays consistent with
-         every other pill across the app. min-h-11 guarantees the 44px
-         iOS/Android tap-target floor. */}
-      <div className="space-y-2">
-        <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-          Dział
-        </div>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible lg:px-0 lg:pb-0">
-          <button
-            aria-pressed={megaTag === "all"}
-            className="inline-flex min-h-11 shrink-0 items-center rounded-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            onClick={() => updateSearchParam("mega_tag", "all")}
-            type="button"
-          >
-            <Chip variant={megaTag === "all" ? "accent" : "neutral"} size="md">
-              Wszystkie
-            </Chip>
-          </button>
-          {megaTags.map((tag) => {
-            const active = megaTag === tag;
-            return (
-              <button
-                key={tag}
-                aria-pressed={active}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                onClick={() => updateSearchParam("mega_tag", tag)}
-                type="button"
-              >
-                <Chip variant={active ? "accent" : "neutral"} size="md">
-                  {formatMegaTag(tag)}
-                </Chip>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Difficulty presets */}
-      <div className="space-y-2">
-        <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-          Trudność
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {RATING_PRESETS.map((preset) => {
-            const isActive =
-              ratingMin === preset.min && ratingMax === preset.max;
-            return (
-              <button
-                key={preset.label}
-                className={`inline-flex min-h-11 items-center rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
-                  isActive
-                    ? "border-ink bg-ink text-surface"
-                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                }`}
-                onClick={() => setRatingRange(preset.min, preset.max)}
-                type="button"
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Detail selects + sort */}
-      <details className="rounded-md border border-border bg-surface">
-        <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-ink-muted hover:text-ink">
-          Więcej filtrów i sortowanie
-        </summary>
-        <div className="grid gap-4 border-t border-border px-4 py-4 sm:grid-cols-2 lg:grid-cols-3">
-          <label className="space-y-1.5 text-sm">
-            <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
-              Rok
-            </span>
-            <select
-              className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong"
-              name="year"
-              onChange={(event) => updateSearchParam("year", event.target.value)}
-              value={year}
-            >
-              <option value="all">Wszystkie lata</option>
-              {[...years].reverse().map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-1.5 text-sm">
-            <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
-              Typ zadania
-            </span>
-            <select
-              className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong"
-              name="task_type"
-              onChange={(event) =>
-                updateSearchParam("task_type", event.target.value)
-              }
-              value={taskType}
-            >
-              <option value="all">Wszystkie</option>
-              <option value="closed">Zamknięte</option>
-              <option value="open">Otwarte</option>
-            </select>
-          </label>
-
-          <label className="space-y-1.5 text-sm">
-            <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
-              Temat szczegółowy
-            </span>
-            <select
-              className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong disabled:opacity-50"
-              disabled={availableSubTags.length === 0}
-              name="sub_tag"
-              onChange={(event) => updateSearchParam("sub_tag", event.target.value)}
-              value={subTag}
-            >
-              <option value="all">Wszystkie tematy</option>
-              {availableSubTags.map((item) => (
-                <option key={item} value={item}>
-                  {formatSubTag(item)}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <label className="space-y-1.5 text-sm">
-              <span className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
-                Sortowanie
-              </span>
-              <select
-                className="w-full rounded-sm border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-border-strong"
-                name="sort"
-                onChange={(event) => updateSearchParam("sort", event.target.value)}
-                value={sort}
-              >
-                <option value="number">Kolejność w arkuszu</option>
-                <option value="year">Rok</option>
-                <option value="difficulty">Trudność</option>
-                <option value="solve_rate">Rozwiązało</option>
-                <option value="points">Punkty</option>
-                <option value="worst_score">Najsłabszy wynik</option>
-              </select>
-            </label>
-            <button
-              aria-label={
-                dir === "desc"
-                  ? "Zmień kierunek sortowania na rosnący"
-                  : "Zmień kierunek sortowania na malejący"
-              }
-              className="mt-[22px] min-h-11 min-w-11 rounded-sm border border-border px-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              onClick={() =>
-                updateSearchParam("dir", dir === "desc" ? "asc" : "desc")
-              }
-              type="button"
-            >
-              {dir === "desc" ? "↓" : "↑"}
-            </button>
-          </div>
-
-          <div className="sm:col-span-2 lg:col-span-3">
-            {hasActiveFilters ? (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="rounded-sm border border-border px-3 py-2 text-sm text-ink-muted transition hover:border-border-strong hover:text-ink"
-              >
-                Wyczyść filtry
-              </button>
-            ) : null}
-          </div>
-        </div>
-      </details>
+      </FilterSheet>
 
       {/* Results */}
       {filteredTasks.length === 0 ? (
