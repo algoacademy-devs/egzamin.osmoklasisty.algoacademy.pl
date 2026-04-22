@@ -32,9 +32,9 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
         aria-selected={active === "tematy"}
         onClick={() => setView("tematy")}
         className={
-          "min-h-9 rounded-pill px-4 transition-colors " +
+          "min-h-9 rounded-pill px-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
           (active === "tematy"
-            ? "bg-accent text-accent-ink-on-solid"
+            ? "bg-ink text-surface"
             : "text-ink-muted hover:text-ink")
         }
       >
@@ -46,9 +46,9 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
         aria-selected={active === "matury"}
         onClick={() => setView("matury")}
         className={
-          "min-h-9 rounded-pill px-4 transition-colors " +
+          "min-h-9 rounded-pill px-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
           (active === "matury"
-            ? "bg-accent text-accent-ink-on-solid"
+            ? "bg-ink text-surface"
             : "text-ink-muted hover:text-ink")
         }
       >

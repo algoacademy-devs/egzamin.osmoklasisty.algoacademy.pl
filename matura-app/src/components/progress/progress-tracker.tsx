@@ -449,10 +449,10 @@ function FilterChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-pill border px-3 text-xs font-medium transition-colors ${
+      className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill border px-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         active
-          ? "border-accent bg-accent text-surface"
-          : "border-border bg-surface text-ink-muted hover:text-ink"
+          ? "border-ink bg-ink text-surface"
+          : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
       }`}
     >
       {dotColor ? (

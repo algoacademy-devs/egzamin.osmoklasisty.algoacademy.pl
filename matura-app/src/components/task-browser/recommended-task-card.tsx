@@ -114,17 +114,23 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
 
   return (
     <section aria-labelledby="reco-heading" className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          id="reco-heading"
-          className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle"
-        >
-          Na dziś · wybrane dla Ciebie
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div
+            id="reco-heading"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-accent-ink"
+          >
+            <SparkIcon width={12} height={12} aria-hidden="true" />
+            Na dziś · wybrane dla Ciebie
+          </div>
+          <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+            Algorytm dopasowuje do Twoich słabych miejsc.
+          </p>
         </div>
         <div
           role="radiogroup"
           aria-label="Poziom matury dla rekomendacji"
-          className="inline-flex rounded-pill border border-border bg-surface p-0.5"
+          className="inline-flex shrink-0 rounded-pill border border-border bg-surface p-0.5"
         >
           {(
             [
@@ -141,7 +147,7 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
                 role="radio"
                 aria-checked={active}
                 onClick={() => writeTargetLevel(opt.id)}
-                className={`inline-flex min-h-11 items-center rounded-pill px-3 text-xs font-medium transition ${
+                className={`inline-flex min-h-11 items-center rounded-pill px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   active
                     ? "bg-ink text-surface"
                     : "text-ink-muted hover:text-ink"

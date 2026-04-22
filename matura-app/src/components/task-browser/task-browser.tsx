@@ -1092,14 +1092,14 @@ function DesktopTaskTable({
                     <button
                       type="button"
                       onClick={() => col.key && onSort(col.key)}
-                      className={`inline-flex min-h-11 items-center gap-1 transition hover:text-ink ${
+                      className={`inline-flex min-h-11 items-center gap-1 rounded-sm transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         isActive ? "text-ink" : ""
                       }`}
                     >
                       {col.label}
                       <span
                         aria-hidden="true"
-                        className={`text-[10px] ${isActive ? "text-ink" : "text-ink-subtle/60"}`}
+                        className={`text-[10px] leading-none ${isActive ? "text-accent" : "text-ink-subtle/50"}`}
                       >
                         {isActive ? (dir === "asc" ? "▲" : "▼") : "▲▼"}
                       </span>
@@ -1148,38 +1148,48 @@ function DesktopTaskTable({
                 return (
                   <tr
                     key={`hdr-${row.key}`}
-                    className="border-b border-border bg-chip/40"
+                    className="border-b border-border bg-ground-2/60"
                   >
-                    <td colSpan={8} className="px-3 py-2">
+                    <td colSpan={8} className="px-3 py-2.5">
                       <button
                         type="button"
                         onClick={() => onToggleGroup(row.key)}
                         aria-expanded={!isCollapsed}
-                        className="flex w-full items-center gap-3 text-left transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        className="flex w-full items-center gap-3 text-left transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >
                         <ChevronDownIcon
                           width={14}
                           height={14}
                           aria-hidden="true"
-                          className={`shrink-0 text-ink-subtle transition-transform ${
+                          className={`shrink-0 text-ink-muted transition-transform ${
                             isCollapsed ? "-rotate-90" : ""
                           }`}
                         />
-                        <span className="font-serif text-[16px] tabular-nums text-ink">
+                        <span className="font-serif text-[17px] leading-none tabular-nums text-ink">
                           {row.year}
                         </span>
-                        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+                        <span
+                          className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                            row.level === "PR"
+                              ? "bg-accent-soft text-accent-ink"
+                              : "bg-chip text-ink-muted"
+                          }`}
+                        >
                           {row.level}
                         </span>
                         {stats ? (
                           <>
-                            <span className="text-[11px] text-ink-subtle tabular-nums">
-                              · {stats.total} zadań ·{" "}
-                              <span className="text-ink-muted">
-                                {stats.solved} rozwiązanych {stats.percentSolved}%
+                            <span className="text-[11px] text-ink-muted tabular-nums">
+                              {stats.total} zadań ·{" "}
+                              <span className="font-semibold text-ink">
+                                {stats.solved}
+                              </span>{" "}
+                              rozwiązanych ·{" "}
+                              <span className="font-semibold text-ink">
+                                {stats.percentSolved}%
                               </span>
                             </span>
-                            <div className="ml-auto w-48 shrink-0">
+                            <div className="ml-auto w-56 shrink-0">
                               <ProgressBar
                                 value={stats.solved}
                                 max={Math.max(stats.total, 1)}
@@ -1217,23 +1227,45 @@ function DesktopTaskTable({
                     : pct >= 50
                       ? "warn"
                       : "bad";
+              // Row status (derived from attempt ratio) — surfaces a left-edge
+              // colored vertical bar so scanning a long table by "what have
+              // I done well / badly" doesn't require reading the rightmost
+              // column. Matches the mobile row's badge semantics.
+              const rowStatus: "ok" | "warn" | "bad" | "none" =
+                pct == null
+                  ? meta
+                    ? "warn"
+                    : "none"
+                  : pct >= 80
+                    ? "ok"
+                    : pct >= 50
+                      ? "warn"
+                      : "bad";
+              const rowStatusBar =
+                rowStatus === "ok"
+                  ? "before:bg-ok"
+                  : rowStatus === "warn"
+                    ? "before:bg-warn"
+                    : rowStatus === "bad"
+                      ? "before:bg-bad"
+                      : "before:bg-transparent";
               return (
               <tr
                 key={task.id}
-                className="border-b border-border last:border-b-0 transition hover:bg-chip/50"
+                className={`group relative border-b border-border last:border-b-0 transition-colors hover:bg-chip/40 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-[''] ${rowStatusBar}`}
               >
-                <td className="px-3 py-2.5 tabular-nums">
+                <td className="px-3 py-3 tabular-nums">
                   <Link
                     href={href}
-                    className="block font-semibold text-ink hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-block rounded-sm bg-chip px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:bg-ink hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     {task.number}
                   </Link>
                 </td>
-                <td className="px-3 py-2.5">
+                <td className="px-3 py-3">
                   <Link
                     href={href}
-                    className="line-clamp-1 text-ink hover:text-accent"
+                    className="line-clamp-1 text-ink transition-colors hover:text-accent-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     title={task.title}
                   >
                     {task.title}
@@ -1242,7 +1274,7 @@ function DesktopTaskTable({
                     {formatSubTag(task.sub_tag)}
                   </div>
                 </td>
-                <td className="px-3 py-2.5 text-center">
+                <td className="px-3 py-3 text-center">
                   <Chip
                     variant={task.source_level === "PR" ? "accent" : "neutral"}
                     size="sm"
@@ -1250,21 +1282,21 @@ function DesktopTaskTable({
                     {task.source_level}
                   </Chip>
                 </td>
-                <td className="px-3 py-2.5 text-center tabular-nums text-ink-muted">
+                <td className="px-3 py-3 text-center tabular-nums text-ink-muted">
                   {task.source_year}
                 </td>
-                <td className="px-3 py-2.5 text-center">
+                <td className="px-3 py-3 text-center">
                   <Chip variant="outline" size="sm">
                     {task.task_type === "open" ? "otwarte" : formatTaskType(task.task_type)}
                   </Chip>
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                <td className="px-3 py-3 text-right tabular-nums font-semibold text-ink">
                   {task.max_points}
                 </td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-ink-muted">
+                <td className="px-3 py-3 text-right tabular-nums text-ink-muted">
                   {task.cke_percent.toFixed(0)}%
                 </td>
-                <td className="px-3 py-2.5 text-right">
+                <td className="px-3 py-3 text-right">
                   {pct != null ? (
                     <Chip variant={pctVariant} size="sm">
                       {pct}%

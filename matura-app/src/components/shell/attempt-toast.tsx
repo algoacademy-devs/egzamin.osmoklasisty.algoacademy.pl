@@ -159,6 +159,9 @@ export function AttemptToast() {
           from { opacity: 0; transform: translateY(8px) }
           to { opacity: 1; transform: translateY(0) }
         }
+        @media (prefers-reduced-motion: reduce) {
+          [style*="attempt-toast-in"] { animation: none !important }
+        }
       `}</style>
     </div>
   );

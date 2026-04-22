@@ -770,7 +770,21 @@ export function SolveTaskShell({
               <details className="group bg-surface border border-border rounded-md">
                 <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
                   <span className="text-sm font-semibold text-ink">
-                    Historia prób ({attempts.length})
+                    {/* Polish: 1 → próba, 2-4 (excl. 12-14) → próby, else → prób */}
+                    {(() => {
+                      const n = attempts.length;
+                      const lastDigit = n % 10;
+                      const lastTwo = n % 100;
+                      const word =
+                        n === 1
+                          ? "próba"
+                          : lastDigit >= 2 &&
+                              lastDigit <= 4 &&
+                              !(lastTwo >= 12 && lastTwo <= 14)
+                            ? "próby"
+                            : "prób";
+                      return `Historia · ${n} ${word}`;
+                    })()}
                   </span>
                   <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">
                     ▶
@@ -1748,6 +1762,9 @@ function CriterionRow({
         @keyframes slideIn {
           from { opacity: 0; transform: translateY(4px) }
           to { opacity: 1; transform: translateY(0) }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          [style*="slideIn"] { animation: none !important }
         }
       `}</style>
     </div>

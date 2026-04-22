@@ -1,9 +1,16 @@
 # UI/UX audit checklist — master rubric
 
-Synthesis of the three source files in this folder:
+Synthesis of the five source files in this folder:
 - [rules-dont-make-me-think.md](rules-dont-make-me-think.md) — usability heuristics (Krug)
 - [rules-hooked-model.md](rules-hooked-model.md) — habit / retention mechanics (Eyal)
 - [rules-refactoring-ui.md](rules-refactoring-ui.md) — visual-craft systems (Wathan & Schoger)
+- [rules-design-of-everyday-things.md](rules-design-of-everyday-things.md) — affordances, signifiers, feedback, gulfs (Norman)
+- [rules-laws-of-ux.md](rules-laws-of-ux.md) — named cognitive/perceptual laws (Yablonski)
+
+**If the pain is a vague "feels off"**, start with
+[audit-pocket-diagnosis.md](audit-pocket-diagnosis.md) — it maps the 15
+most-common symptoms to the law they violate. This file is the full
+40-item score rubric; the pocket diagnosis is the 5-minute triage.
 
 Run this on any significant UI surface (home, solve, grade-result,
 onboarding, settings, any new screen). Tallies work the same as the
