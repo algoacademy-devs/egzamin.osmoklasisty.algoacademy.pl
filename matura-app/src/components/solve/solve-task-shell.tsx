@@ -738,20 +738,21 @@ export function SolveTaskShell({
               nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
               isInstantGrade={isInstantGrade}
               onRetry={handleRetry}
+              feedbackSlot={
+                /* Thumbs-up/thumbs-down feedback — fresh attempts only.
+                   Moved INSIDE the result view (via slot) after round-2
+                   UX feedback: founder wanted the controls directly
+                   under the criteria accordion, not below redundant
+                   text + task details + history. See audit #25. */
+                currentAttemptId ? (
+                  <GradeFeedback
+                    attemptId={currentAttemptId}
+                    taskId={task.id}
+                    isHistorical={result === null}
+                  />
+                ) : null
+              }
             />
-
-            {/* Thumbs-up/thumbs-down feedback — fresh attempts only.
-                Historical views (returning to a past attempt) hide the
-                controls so we don't collect retroactive / noisy signals.
-                Scoped per attemptId so a retry produces a new slot.
-                See audit #25 + prs/pr-i-feedback-loop.md. */}
-            {currentAttemptId ? (
-              <GradeFeedback
-                attemptId={currentAttemptId}
-                taskId={task.id}
-                isHistorical={result === null}
-              />
-            ) : null}
 
             {/* Task details (collapsed, after result) */}
             <details className="group bg-surface border border-border rounded-md">
@@ -1462,6 +1463,7 @@ function SolveResultView({
   nextTaskIsWeakSpot,
   isInstantGrade,
   onRetry,
+  feedbackSlot,
 }: {
   task: Task;
   result: NormalizedGradeResult;
@@ -1470,6 +1472,13 @@ function SolveResultView({
   nextTaskIsWeakSpot: boolean;
   isInstantGrade: boolean;
   onRetry: () => void;
+  /**
+   * Rendered right under the criteria accordion — lets the parent insert
+   * the thumbs-up/down feedback UI there (per 2026-04-23 feedback round-2:
+   * "feedback powinien być od razu pod tymi punktami"). Typed as ReactNode
+   * so parent stays in charge of lifecycle / attempt context.
+   */
+  feedbackSlot?: ReactNode;
 }) {
   const tone = deriveResultTone(result);
   const pct = scorePercent(result);
@@ -1554,39 +1563,21 @@ function SolveResultView({
         ) : null}
       </div>
 
-      {/* Body */}
-      <div className="space-y-4 px-5 py-4">
+      {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked
+          Kluczowy błąd + Podsumowanie + Uzasadnienie + Kryteria + Błędy +
+          Co-było-dobre as five parallel sections, which the founder
+          flagged as "5 razy powtarzana" verbosity (the LLM tends to
+          restate the same insight across these fields). New rule:
+          criteria accordion is the primary artifact (pass/fail + points
+          + expandable rationale per item); keyMistake sits above as a
+          single lightweight line; everything else collapses behind
+          "Szczegóły oceny". */}
+      <div className="space-y-3 px-5 py-4">
         {result.keyMistake ? (
-          <div className="rounded-sm border border-bad/30 bg-bad-soft px-3 py-3">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-bad">
-              Kluczowy błąd
-            </div>
-            <p className="mt-1 text-sm leading-relaxed text-ink">
-              {result.keyMistake}
-            </p>
-          </div>
-        ) : null}
-
-        {result.summary ? (
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-              Podsumowanie
-            </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink">
-              {result.summary}
-            </p>
-          </div>
-        ) : null}
-
-        {result.scoreRationale ? (
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-              Uzasadnienie
-            </div>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-              {result.scoreRationale}
-            </p>
-          </div>
+          <p className="border-l-2 border-bad pl-3 text-sm leading-relaxed text-ink">
+            <span className="font-semibold text-bad">Kluczowy błąd: </span>
+            {result.keyMistake}
+          </p>
         ) : null}
 
         {result.criteria.length > 0 ? (
@@ -1606,30 +1597,79 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {result.mistakesFound.length > 0 ? (
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.08em] text-bad">
-              Błędy
-            </div>
-            <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
-              {result.mistakesFound.map((item) => (
-                <li key={item}>• {item}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        {/* Feedback slot — thumbs up/down positioned immediately under the
+            criteria per round-2 feedback. Parent renders <GradeFeedback>. */}
+        {feedbackSlot}
 
-        {result.strengths.length > 0 ? (
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.08em] text-ok">
-              Co było dobre
+        {/* Szczegóły oceny — collapses Podsumowanie + Uzasadnienie + Błędy +
+            Co-było-dobre into one expander. Each of those echoes what's
+            already in the criteria accordion but sometimes adds nuance,
+            so we keep them available without forcing the student to read
+            a wall of redundant text. */}
+        {result.summary ||
+        result.scoreRationale ||
+        result.mistakesFound.length > 0 ||
+        result.strengths.length > 0 ? (
+          <details className="group rounded-sm border border-border bg-surface">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink">
+              <span>Szczegóły oceny</span>
+              <span
+                aria-hidden="true"
+                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
+              >
+                ▶
+              </span>
+            </summary>
+            <div className="space-y-4 border-t border-border px-4 py-3">
+              {result.summary ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+                    Podsumowanie
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink">
+                    {result.summary}
+                  </p>
+                </div>
+              ) : null}
+
+              {result.scoreRationale ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+                    Uzasadnienie
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                    {result.scoreRationale}
+                  </p>
+                </div>
+              ) : null}
+
+              {result.mistakesFound.length > 0 ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-bad">
+                    Błędy
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
+                    {result.mistakesFound.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {result.strengths.length > 0 ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-ok">
+                    Co było dobre
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
+                    {result.strengths.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
-            <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
-              {result.strengths.map((item) => (
-                <li key={item}>• {item}</li>
-              ))}
-            </ul>
-          </div>
+          </details>
         ) : null}
 
         {/* Diagnostic fields (AI transcription, matched rubric clause,

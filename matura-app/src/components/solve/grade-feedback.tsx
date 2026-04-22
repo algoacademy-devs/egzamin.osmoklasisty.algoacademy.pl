@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import Button from "@/components/ui/button";
 import {
   saveFeedback,
@@ -55,6 +55,8 @@ const REASON_OPTIONS: ReadonlyArray<{
 
 type Phase = "idle" | "reasonForm" | "submitted";
 
+const TOAST_DISMISS_MS = 3_500;
+
 export function GradeFeedback({
   attemptId,
   taskId,
@@ -67,6 +69,11 @@ export function GradeFeedback({
   );
   const [reason, setReason] = useState<FeedbackReason | null>(null);
   const [reasonText, setReasonText] = useState("");
+  // True only for the brief "toast" window right after the user votes in
+  // THIS session — distinguishes a fresh vote (show celebratory banner,
+  // auto-dismiss) from a stale vote recovered from localStorage (show
+  // nothing, user already rated this attempt).
+  const [justSubmitted, setJustSubmitted] = useState(false);
 
   const submit = useCallback(
     (rating: "up" | "down", withReason?: FeedbackReason, text?: string) => {
@@ -83,24 +90,36 @@ export function GradeFeedback({
       });
       setPendingRating(rating);
       setPhase("submitted");
+      setJustSubmitted(true);
     },
     [attemptId, taskId],
   );
 
+  // Auto-dismiss the "dzięki" toast after TOAST_DISMISS_MS. The scheduling
+  // lives in an effect so re-renders while the toast is up don't reset the
+  // timer, and the cleanup cancels the timeout if the component unmounts.
+  useEffect(() => {
+    if (!justSubmitted) return;
+    const id = setTimeout(() => setJustSubmitted(false), TOAST_DISMISS_MS);
+    return () => clearTimeout(id);
+  }, [justSubmitted]);
+
   if (isHistorical) return null;
 
-  // SUBMITTED — "given" state, no further interaction for this attempt.
+  // SUBMITTED — celebratory toast (auto-dismiss after TOAST_DISMISS_MS).
+  // Once the toast clears we render nothing: the user already voted for
+  // this specific attempt; asking again is noise. A retry creates a new
+  // attemptId and therefore a fresh feedback slot.
   if (phase === "submitted") {
+    if (!justSubmitted) return null;
     const givenRating = existing?.rating ?? pendingRating;
     return (
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center gap-2 rounded-sm border border-border bg-surface px-4 py-3 text-sm text-ink-muted"
+        className="flex items-center gap-2 rounded-sm border border-border bg-surface px-4 py-3 text-sm text-ink"
       >
-        <span aria-hidden="true" className="text-ink">
-          {givenRating === "up" ? "👍" : "👎"}
-        </span>
+        <span aria-hidden="true">🎉</span>
         <span>
           {givenRating === "up"
             ? "Dzięki! To pomaga nam doskonalić AI."
