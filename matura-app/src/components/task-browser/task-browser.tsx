@@ -267,7 +267,6 @@ export function TaskBrowser({
       latestAttemptByTaskId.set(attempt.taskId, attempt);
     }
   }
-  const attemptedCount = latestAttemptByTaskId.size;
 
   function getAttemptScoreMeta(taskId: string): {
     attempt: StoredAttempt;
@@ -588,16 +587,14 @@ export function TaskBrowser({
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-serif text-[26px] leading-tight text-ink sm:text-[28px]">
-          Baza zadań
-        </h1>
-        <div className="text-xs text-ink-subtle tabular-nums">
-          {filteredTasks.length} z {tasks.length} zadań · {attemptedCount} z
-          zapisanym wynikiem
-        </div>
-      </div>
+      {/* Header — title only. Per audit #15, the filter/result counter was
+          moved below the filter area (Gmail / Excel convention: counts are
+          status-strip info, not hero). The "X z zapisanym wynikiem"
+          progress signal was dropped because it belongs to /progress
+          or the home dashboard, not the task browser. */}
+      <h1 className="font-serif text-[26px] leading-tight text-ink sm:text-[28px]">
+        Baza zadań
+      </h1>
 
       {/* Compact filter bar (search + level segmented + Filtry trigger). The
          "Filtry" button opens a bottom-sheet on mobile and an inline popover
@@ -657,6 +654,15 @@ export function TaskBrowser({
 
       {/* Active filter pill row — individually removable */}
       <ActiveFilterPills pills={activePills} onClearAll={clearFilters} />
+
+      {/* Results counter — thin status strip under the filter area, matches
+          Gmail / Excel / Linear convention (counts are footer info, not
+          hero). Per audit #15. */}
+      <div className="text-xs text-ink-subtle tabular-nums">
+        Pokazuje{" "}
+        <span className="font-medium text-ink">{filteredTasks.length}</span>{" "}
+        z {tasks.length} zadań
+      </div>
 
       {/* Mobile bottom-sheet (hidden on lg+). Apply-as-you-change: filter taps
          write URL params immediately; the "Zastosuj" button just closes the
@@ -1011,7 +1017,8 @@ function TaskRow({
  *
  * At ≥1024px the card stack wasted horizontal space (parity 5/10). Design
  * calls for a dense sortable table. Columns: #, Temat, Poziom, Rok, Typ, Pkt,
- * %CKE, Twój %.
+ * Zdało, Twój wynik (renamed from %CKE / Twój % per audit #12, #13 —
+ * the abbreviated labels saved 6 characters at the cost of comprehension).
  *
  * - Sort-aware header: clicking a column swaps `?sort=` and toggles `?dir=`.
  * - Sticky header stays visible as the body scrolls in-page.
@@ -1057,8 +1064,8 @@ function DesktopTaskTable({
     { key: "year", label: "Rok", align: "center", width: "w-20" },
     { key: null, label: "Typ", align: "center", width: "w-24" },
     { key: "points", label: "Pkt", align: "right", width: "w-14" },
-    { key: "solve_rate", label: "%CKE", align: "right", width: "w-20" },
-    { key: "worst_score", label: "Twój %", align: "right", width: "w-20" },
+    { key: "solve_rate", label: "Zdało", align: "right", width: "w-20" },
+    { key: "worst_score", label: "Twój wynik", align: "right", width: "w-24" },
   ];
 
   return (
