@@ -159,6 +159,35 @@ day-0 hotfixes) before you announce. Never launch with an empty changelog — it
 
 ---
 
+## 6. Brand & UI audit before public launch
+
+**What:** Run the landing page (and any public-facing surface) through the two audit
+rubrics at least once before the public launch.
+
+- Brand / messaging / copy: [`docs/brand-playbook/00-landing-page-audit-checklist.md`](brand-playbook/00-landing-page-audit-checklist.md)
+  — 60 items across positioning (Dunford), narrative (StoryBrand), persuasion (Cialdini),
+  copy (Schwartz), growth (Shapiro), customer research (Mom Test), stickiness (Made to Stick).
+- UI / UX / visual craft: [`matura-app/docs/design-reference/rules-ui-audit-checklist.md`](../matura-app/docs/design-reference/rules-ui-audit-checklist.md)
+  — 40 items across usability (Krug), habit loop (Eyal), visual systems (Refactoring UI).
+
+**Why:** landing-page problems are problems of *absence*, not presence — a missing stakes
+section, missing mechanism, missing social proof, ambiguous hierarchy. Eyeball reviews don't
+catch absences because there's nothing there to see. Rubric audits surface them by making
+every missing element a visible failed checkbox. First-time founders systematically
+underestimate how weak "it looks fine to me" is as a review method.
+
+**Thresholds:**
+- Brand rubric: ≥ 50/60 pass = shippable; 40–49 = ship with gaps logged in
+  `docs/product-backlog.md`; < 40 = rework first.
+- UI rubric: ≥ 35/40 pass = shippable; 28–34 = ship with gaps logged; < 28 = rework.
+- "Must-pass floor" subset (12 items in each rubric) — any fail = do not ship, regardless
+  of overall score.
+
+**Verification before shipping:** commit the completed scoring sheet into
+`docs/brand-playbook/audits/YYYY-MM-DD-launch.md`. Same for UI audit.
+
+---
+
 ## Execution order relative to other pre-launch work
 
 These 5 items run **in parallel with** (not after) Dockerfile / landing / geometry / OpenRouter.
@@ -171,6 +200,7 @@ Rough effort and sequencing:
 | 3. Kill switch + rate limit | ~2h | Pair with OpenRouter migration PR |
 | 4. Staging env | ~2h | Pair with Dockerfile (same Dokploy session) |
 | 5. Changelog | ~1h | Last thing before announcing |
+| 6. Brand + UI audit | ~2h | Day before announce — catches absence-problems |
 
 Total: roughly **one extra day of work spread across the launch prep**. In exchange you get
 a launch where you can actually see what's happening, respond to students, throttle costs,
