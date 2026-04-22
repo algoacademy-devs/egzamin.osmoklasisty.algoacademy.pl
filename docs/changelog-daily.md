@@ -14,6 +14,20 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-22 — brand playbook (8 książek → 60-item audit rubric) + UI rules (3 książki → 40-item rubric) + pre-launch audit gate
+
+Nowy `docs/brand-playbook/` (Dunford, Miller, Cialdini, Schwartz, Shapiro,
+Fitzpatrick, Heath & Heath) i 3 pliki reguł UI w `design-reference/`
+(Krug, Eyal, Wathan & Schoger) — każda książka jako checkliste falsyfikowalnych
+reguł z konkretnym zastosowaniem do matura.algoacademy.pl, zassane z web
+źródeł dla specyfiki (cytowania research u Cialdiniego, 5×5 awareness×
+sophistication grid u Schwartza, CRO równanie Shapiro); CLAUDE.md
+public-page approval gate wymaga teraz przebiegu rubryki *przed* propozycją
+copy-changes, a `launch-readiness.md` dostaje nowy item #6 "Brand + UI
+audit" jako pre-launch blocker obok monitoringu / kill switcha. Motywacja:
+first-time-founder review przez eyeballing nie łapie *braków* (missing
+mechanism, missing stakes, missing social proof) — rubryki robią.
+
 ## 2026-04-21 — docs reframe jako produkt + Dokploy+OpenRouter+Postgres direction + Gemini→OpenAI fallback + under-construction landing z countdownami + public-page approval gate
 
 Masywny cleanup docsów (19 plików touched, 3 nowe ADRy, 15 nowych plików) reframe'ujący
