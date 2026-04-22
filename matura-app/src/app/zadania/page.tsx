@@ -1,10 +1,6 @@
 import { Suspense } from "react";
 import { TaskBrowser } from "@/components/task-browser/task-browser";
-import { PageTabs } from "@/components/task-browser/page-tabs";
-import { DashboardHero } from "@/components/task-browser/dashboard-hero";
-import { DashboardStats } from "@/components/task-browser/dashboard-stats";
 import { RecommendedTaskCard } from "@/components/task-browser/recommended-task-card";
-import { WelcomeHint } from "@/components/task-browser/welcome-hint";
 import { WorstTopicsWidget } from "@/components/task-browser/worst-topics-widget";
 import { getSubTagsForMega, getTaskListItems, getUniqueMegaTags, getYears } from "@/lib/tasks";
 import type { MegaTag, SubTag } from "@/lib/types";
@@ -12,12 +8,12 @@ import type { MegaTag, SubTag } from "@/lib/types";
 /**
  * `/zadania` — combined Home (Dashboard) + Baza (Browser) surface.
  *
- * Per MISMATCH-001 (user-approved in-page tab resolution): a single route with
- * a `?view=` search param switches between the two sub-views. `view=browser`
- * renders the task browser; anything else (including missing) renders the
- * dashboard. All other filter params (mega_tag, sub_tag, level, year,
- * task_type, attempt_status, rating_min, rating_max, sort, dir, page, q)
- * are untouched and continue to drive the browser — see Invariant E.
+ * Single route with a `?view=` search param: `view=browser` renders the task
+ * browser, default renders the dashboard. Navigation comes from the sidebar +
+ * bottom tab bar (2026-04-23: in-page `PageTabs` removed because they
+ * duplicated the sidebar labels "Home" / "Baza"; hero countdown, welcome hint
+ * and SERIA/WBITE/PUNKTY stats removed because they pushed the primary action
+ * below the fold — see docs/ux-audit-2026-04-22.md Pains #1-#3, #6).
  */
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -46,26 +42,20 @@ export default async function ZadaniaPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-6xl">
-      <div className="space-y-5">
-        <Suspense fallback={<div className="h-10 rounded-md bg-chip" />}>
-          <PageTabs current={view} />
+      {view === "home" ? (
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
+          <HomeView tasks={tasks} />
         </Suspense>
-
-        {view === "home" ? (
-          <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
-            <HomeView tasks={tasks} />
-          </Suspense>
-        ) : (
-          <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
-            <TaskBrowser
-              megaTags={megaTags}
-              subTagsByMega={subTagsByMega}
-              tasks={tasks}
-              years={years}
-            />
-          </Suspense>
-        )}
-      </div>
+      ) : (
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
+          <TaskBrowser
+            megaTags={megaTags}
+            subTagsByMega={subTagsByMega}
+            tasks={tasks}
+            years={years}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -76,12 +66,9 @@ function HomeView({
   tasks: ReturnType<typeof getTaskListItems>;
 }) {
   return (
-    <div className="space-y-5">
-      <DashboardHero />
-      <WelcomeHint />
-      <DashboardStats />
-      <WorstTopicsWidget tasks={tasks} />
+    <div className="space-y-6">
       <RecommendedTaskCard tasks={tasks} />
+      <WorstTopicsWidget tasks={tasks} />
     </div>
   );
 }
