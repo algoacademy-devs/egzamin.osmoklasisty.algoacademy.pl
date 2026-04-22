@@ -8,6 +8,7 @@ import {
 } from "@/lib/tasks";
 import { ProgressTracker } from "@/components/progress/progress-tracker";
 import { ProgressSummary } from "@/components/progress/progress-summary";
+import { ProgressSidebar } from "@/components/progress/progress-sidebar";
 import type { MegaTag, SubTag } from "@/lib/types";
 
 export default function ProgressPage() {
@@ -24,7 +25,7 @@ export default function ProgressPage() {
 
   return (
     <main className="min-h-screen bg-ground px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="mx-auto max-w-6xl">
         <header className="space-y-2">
           <Link
             href="/zadania"
@@ -40,18 +41,26 @@ export default function ProgressPage() {
           </p>
         </header>
 
-        <Suspense>
-          <ProgressSummary tasks={tasks} />
-        </Suspense>
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
+          <div className="min-w-0 space-y-6">
+            <Suspense>
+              <ProgressSummary tasks={tasks} />
+            </Suspense>
 
-        <Suspense>
-          <ProgressTracker
-            tasks={tasks}
-            years={years}
-            megaTags={megaTags}
-            subTagsByMega={subTagsByMega}
-          />
-        </Suspense>
+            <Suspense>
+              <ProgressTracker
+                tasks={tasks}
+                years={years}
+                megaTags={megaTags}
+                subTagsByMega={subTagsByMega}
+              />
+            </Suspense>
+          </div>
+
+          <Suspense>
+            <ProgressSidebar tasks={tasks} megaTags={megaTags} />
+          </Suspense>
+        </div>
       </div>
     </main>
   );

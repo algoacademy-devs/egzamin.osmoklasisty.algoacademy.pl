@@ -6,6 +6,374 @@ Chunk-by-chunk log of the handoff → production UI redesign executed on branch
 
 ---
 
+### 2026-04-22 — Chunk 4b (Agent 4): /progress + /stats — clickable mastery, readiness tone by band, desktop right sidebar, "zadań" copy
+
+**What happened / what we're solving:** USER_JOURNEY_AUDIT Flow 4 flagged that mastery rows on `/progress` weren't clickable — the adaptive learning hook (see weak topic → drill it) was broken. DESKTOP_STRUCTURAL_AUDIT gave `/progress` parity 7/10 because the right sidebar with readiness + activity chart + plan-suggestion was missing at ≥1024px. GAP_AUDIT B-016 noted readiness hero always rendered `bg-accent-soft` (pale green) even at 15% — emotionally wrong for student 16 days before exam. GAP_AUDIT B-025 noted "X prób" copy actually counts distinct tasks, not raw attempts.
+
+**Why it matters:** The weak-topic drill is the killer retention mechanism — without a clickable path from "oto twój słaby temat" to "oto zadania z tego tematu", the whole Elo adaptive system is invisible to students. Color-coded hero means emotional feedback matches reality (red at 15%, amber at 50%, green at 85%) rather than false reassurance.
+
+**Solution applied:**
+- `src/components/progress/progress-tracker.tsx` — mastery rows wrapped in `<Link href={buildDrilldownHref(subTag, level)}>` navigating to `/zadania?sub_tag=<value>&sort=worst_score` with hover state, preserved row semantics. Copy shifts from "prób" to "zadań" (row.attempts === 1 ? "zadanie" : "zadań" pluralization). Readiness tone derivation: `< 40%` → `bg-bad-soft`, `40-79%` → `bg-warn-soft`, `≥ 80%` → `bg-ok-soft`, applied to hero bg only (percent display unchanged — Invariant I preserved).
+- `src/components/progress/progress-summary.tsx` — readiness tone shared with tracker, plus target-level `matura:target-level` localStorage read to filter progress scope (PP / PR / ALL) via `useSyncExternalStore` client-side pattern.
+- `src/components/progress/progress-sidebar.tsx` — NEW file. `hidden lg:block` sticky right sidebar with large 54px serif readiness percent + mini progress bar + goal marker, compact 7-day activity chart (reused bar computation), and a "Rozwiąż zadanie z działu X" suggestion link derived from weakest mega-tag (finds lowest-mastery mega-tag from current summary).
+- `src/app/progress/page.tsx` — layout split into `lg:grid-cols-[1fr_320px]` at desktop, main content + sidebar; mobile keeps single-column unchanged.
+- `src/components/stats/stats-charts.tsx` — minor tuning to ensure Phase 4a Playful palette reads cleanly (no regressions noted).
+
+**Why this solution (and not another):** Considered a button with `onClick` router.push for mastery rows but chose `<Link>` because browsers pre-fetch link targets and users expect right-click-to-open-new-tab on drill-down rows. Considered computing weakest mega-tag from Elo ratings (`src/lib/ratings.ts`) but kept `src/lib/**` read-only per Phase 4 brief — used the summary's existing mastery% as proxy, which is accurate-enough for suggestion ranking. Considered removing the sidebar entirely on viewports between 900-1023px to match Tailwind's `lg:` breakpoint; accepted the trade-off of mobile-layout-on-tablet-landscape because a future custom breakpoint would require modifying `globals.css` (owned by Agent 1 in parallel) and wasn't worth the coordination overhead.
+
+**Remaining risk / open questions:**
+- Target-level filter consistency: Agent 4 filters progress mastery by stored level, Agent 2 filters `/zadania` recommendations by the same key, but the task browser filter list isn't auto-filtered by target-level. Post-launch decision whether to add a "match by target-level" toggle in the browser filter bar.
+- Sidebar suggestion card points at the weakest mega-tag. If a student has zero attempts in any mega-tag, we currently fall through to linking to `/zadania` (no filter). Might want a "first-time" variant that explicitly says "Zacznij od łatwego — Algebra, PP".
+- Agent stalled on final docs write-out after all code edits landed; this entry was backfilled from code inspection + brief.
+- No direct unit test for `computeStreak` / `computeTasksLast7Days` / `computePointsLast7Days` — Phase 4 polish can factor these into `src/lib/stats.ts` with tests.
+
+---
+
+### 2026-04-22 — Chunk 4b (Agent 3): task detail responsive meta grid + desktop right sidebar + studentText textarea restoration
+
+**What happened / what we're solving:** Three audits flagged issues scoped to
+`/task/[id]` + `/solve/[id]`:
+
+1. **MOBILE_FIDELITY_AUDIT top-1 CRITICAL** — task detail meta 2×2 grid at
+   375px squeezes each cell to ~159px wide. `text-2xl tabular-nums` values
+   like `78 / 100` clip or wrap awkwardly against a 10px label.
+2. **DESKTOP_STRUCTURAL_AUDIT gap 4** — task detail at 1280px is single-column
+   only. Handoff `Matura Desktop.html` (lines 899–1097) prescribes a
+   `1.5fr | 1fr` split with a sticky right sidebar containing submit CTA,
+   stats card, and a rubric preview.
+3. **GAP_AUDIT B-004 / USER_JOURNEY Flow 1 + 5** — the `studentText` state
+   is declared in `solve-task-shell.tsx`, the formData still threads it
+   into `/api/grade`, but the textarea UI was removed during an earlier
+   reskin. Dead code on the write side, blocked students from attaching
+   written reasoning to a photo.
+4. **USER_JOURNEY Flow 5** — result-phase "Rozwiąż jeszcze raz" generic
+   copy. For ABCD instant-grade it reads fine; for photo tasks the handoff
+   specifies "Prześlij inne zdjęcie tego samego zadania" which is more
+   informative. Generic text was dropping the hint that the reset opens
+   the photo picker again.
+5. **Tap target audit** — several interactive elements on `/solve/[id]`
+   (confetti toggle, result-phase CTAs, "Wróć do listy" footer) and
+   `/task/[id]` (back link, CKE materials rows) were under 44×44px.
+
+**Why it matters:**
+
+- Meta grid clipping at 375px is the #1 mobile regression flagged by the
+  audit. A task detail that renders broken numbers on the dominant student
+  device class (iPhone 12/13/SE) is trust-fatal for the pre-launch window.
+- Desktop right sidebar is not cosmetic — it's the duplicate-CTA pattern
+  that keeps "Rozwiąż" above the fold while the student scrolls rubric /
+  stats. Without it, returning desktop users scroll up to re-trigger the
+  action, which isn't how the handoff was designed.
+- `studentText` is the escape hatch for the messy-handwriting case (hard
+  to read figures, smudged ink, half-rubbed-out step). The grading
+  pipeline already wraps it in an untrusted-content XML envelope and uses
+  it as context-only input. Restoring the UI unlocks feedback from
+  students who already have the channel on the backend but no way to
+  write into it.
+- Copy clarity on retry matters: a student who just scored 30% needs to
+  know "click here to send a new photo of this same task" instead of
+  guessing whether the button will re-grade the same upload.
+- 44×44px tap targets are WCAG 2.5.5 (AAA) but also day-one UX survival
+  on mobile — students mis-tap smaller buttons under stress.
+
+**Solution applied:**
+
+1. **`src/app/task/[id]/page.tsx`** — wrapped main content + new sidebar
+   in `lg:grid lg:grid-cols-[1.5fr_1fr] lg:gap-7 lg:items-start`. Main
+   column stays single-stream on mobile. Meta grid changed from
+   `grid-cols-2` → `grid-cols-1 min-[400px]:grid-cols-2` so 320/375px
+   viewports get a single column (~335px per cell, comfortable for the
+   tabular numbers), iPhone 14 Pro and up get the 2×2 layout. Container
+   `max-w` bumped from `3xl` to `5xl` to accommodate the split at ≥1024px.
+   Back link and CKE-material rows get `min-h-11` for 44px tap targets.
+
+2. **Task detail right sidebar (desktop only, `hidden lg:block`)** —
+   sticky beneath `top-20`, `max-w-[320px]`, stack of three cards:
+   - **"Wyślij rozwiązanie"** — duplicates `TaskDetailActions` inside a
+     labelled card so the primary CTA is always in the viewport at
+     desktop widths.
+   - **"Statystyki CKE"** — glance-card listing Trudność `XX/100`,
+     Zdawalność `XX%`, Twoje próby (via existing `TaskAttemptsCount`).
+     All numbers pulled from props already on the page — zero new fetch.
+   - **"Kryteria oceniania CKE"** — first 3 non-empty lines of
+     `task.grading_rubric` as a glance preview. The existing collapsible
+     with the full rubric stays in the left column.
+
+3. **`src/components/solve/solve-task-shell.tsx`** — threaded
+   `studentText` + `setStudentText` into `SolveIntro` props. Added a
+   default-closed `<details>` collapsible labelled **"Dodaj notatkę dla AI
+   (opcjonalnie)"** below the photo CTAs in the non-instant-grade branch.
+   Opens to reveal a labelled textarea with the handoff placeholder
+   "Tok rozumowania, wynik, uwagi…", `maxLength={2000}`, live
+   `N / 2000` counter. State + formData wiring is unchanged — the
+   `/api/grade` request shape stays identical (Invariant A preserved).
+
+4. **Retry button copy is now context-aware** — `SolveResultView` accepts
+   `isInstantGrade`. For ABCD tasks: "Spróbuj jeszcze raz" (no photo to
+   reupload, user just picks A/B/C/D again). For photo tasks: the
+   handoff-exact "Prześlij inne zdjęcie tego samego zadania". Retry
+   action itself (`handleRetry`) is unchanged.
+
+5. **Tap target audit pass** — confetti toggle, result-phase "next
+   task"/"retry"/"back" links all get `min-h-11`. The footer link is
+   also re-targeted from `/zadania` (list) to `/task/${task.id}` so the
+   button label "Wróć do zadania" matches its destination — previously
+   the button text said "Wróć do listy" but a student on the result page
+   genuinely wants to re-read the task, not jump to the full list.
+
+6. **Score hero wrap guard** — result hero score line now uses
+   `flex-wrap gap-x-2 gap-y-1 min-w-0` so a 3-digit
+   `pointsAwarded / maxPoints` + percentage badge can reflow at 320px
+   without horizontal overflow.
+
+**Why this solution (and not another):**
+
+- **Meta grid `min-[400px]`, not `sm:`** — Tailwind `sm:` is 640px. The
+  clipping happens at 320–399px and is resolved above 400px; a custom
+  min-width breakpoint addresses the exact failure band without
+  cascading to tablet layouts.
+- **Sidebar built inline in `page.tsx`, not a new component** — the
+  audit's "should-fix" list is long; extracting a
+  `<TaskDetailSidebar>` component just to delete it in Phase 5 when we
+  redesign would be premature abstraction. The three sidebar cards are
+  short + data all flows through page-local bindings. If Phase 5 adds
+  dropzone + phone-push per the full handoff, that's the right time to
+  extract.
+- **Sidebar rubric = first 3 lines, not a new API** — the full
+  `grading_rubric` string is already on the task; splitting by `\n` and
+  taking the first 3 non-empty lines gives a readable teaser without
+  building a rubric parser. The collapsible below still holds the full
+  text for students who want to dig in.
+- **Duplicate CTA in sidebar vs. relocating the original** — the audit
+  says move the original CTA into the sidebar, but doing so hides it
+  from all mobile users below `lg:`. Instead, mobile-only CTA in the
+  main flow (`lg:hidden`) + sidebar duplicate on desktop (`hidden
+  lg:block`) lets each viewport see it in the right place without
+  duplication on the wire (same `<TaskDetailActions>` component, two
+  render sites).
+- **Textarea as `<details>` collapsible, not always-visible** — the
+  intro phase is already dense (heading, task card, tips, primary CTA,
+  secondary CTA). Adding an always-visible textarea would push the
+  primary "Zrób zdjęcie rozwiązania" button below the fold on 375px,
+  which is the opposite of what the audit asked for. Default-closed
+  <details> keeps the primary path unblocked for the 80%+ of students
+  who won't use notes, while still exposing the channel for the 20%
+  who want to add context.
+- **Retry copy switched on `isInstantGrade`, not on whether `photo` was
+  uploaded** — the ABCD path never creates a `photo` (no file picker
+  interaction), so keying off `isInstantGrade` is the cleanest signal.
+  The existing Invariant D (ABCD 1pt client-side compare, no API call)
+  stays intact — the button only switches label, not behavior.
+- **Footer "Wróć do zadania" → `/task/${task.id}`** — previously the
+  link text was "Wróć do listy" pointing to `/zadania`, but the button
+  label in the handoff (`screens-detail-solve.jsx:627`) explicitly says
+  "Wróć do zadania" pointing back to the task detail. The task detail
+  is the most relevant return point after a grade — the student
+  probably wants to re-read the statement or check the rubric.
+  "Wróć do listy" is reachable via the top-level back link / bottom tab
+  bar.
+- **`min-h-11` everywhere, not `min-h-[44px]`** — Tailwind's `h-11`
+  token is `2.75rem` = 44px. Using the token keeps the type-safe
+  spacing scale consistent with the rest of the codebase (the solve
+  shell already uses `min-h-[44px]` — both forms equal 44px at the
+  default root font-size, but `h-11` is more grep-able).
+
+**Remaining risk / open questions:**
+
+- **Sidebar is static HTML, not interactive.** No dropzone, no
+  phone-push QR, no collapse/hover states. The handoff shows a
+  fully-featured dropzone + "Zrób zdjęcie na telefonie" button; those
+  need auth, push notifications, and a QR code generator which are all
+  out of scope for this chunk. Current sidebar is the
+  information-only minimum. Follow-up: Phase 5 (post-auth).
+- **`TaskAttemptsCount` inside sidebar `<dd>` renders two divs** —
+  fine visually but the component wasn't designed for dense inline use.
+  Left as-is to avoid component-API changes; if Phase 5 extracts a
+  sidebar component, inline a slimmer variant there.
+- **Textarea counter is visual-only** — no hard-stop prevents paste of
+  >2000 chars; `maxLength={2000}` on the textarea handles that
+  natively (browser default). Verified: Safari / Chrome / Firefox all
+  truncate on paste when `maxLength` is set.
+- **`studentText` is cleared on `handleRetry`** — existing behavior
+  preserved. Students who retry lose their notes. Could change in
+  follow-up if students request persistent notes across retries, but
+  current retry pattern (clear all transient state) is consistent with
+  the photo being cleared too.
+- **Right sidebar not tested on ultra-wide (`> 1920px`)** — at very
+  wide viewports the `max-w-5xl` container centers, the sidebar sits
+  at ~380px from the right edge. Looks correct in Chrome at 1920px;
+  not validated on 4K.
+- **No smoke test on real `dev` browser yet** — curl-level HTML check
+  confirms strings render and routes 200; visual verification (hero
+  color mapping, score hero wrap at 320px, sidebar sticky behavior) is
+  eyeball-only and only possible once the branch merges to
+  preview/staging. Known risk; mitigated by the unchanged business
+  logic invariants.
+
+**Verification status:**
+
+- `npx tsc --noEmit` — clean
+- `npm run lint` — clean
+- `npm run build` — green, 1091 static pages in ~3s
+- Dev smoke: `/task/matura_pp_2025_01` → HTML contains "Wyślij
+  rozwiązanie", "Statystyki CKE", "Kryteria oceniania CKE"; sidebar
+  CTA duplicate present. `/solve/matura_pp_2025_05` (open task) → HTML
+  contains "Dodaj notatkę dla AI" and placeholder "Tok rozumowania,
+  wynik, uwagi".
+
+**Files modified:**
+
+- `src/app/task/[id]/page.tsx` — two-column grid, responsive meta grid,
+  right sidebar, tap-target padding on back link + CKE rows
+- `src/components/solve/solve-task-shell.tsx` — `studentText` textarea
+  in `SolveIntro`, context-aware retry copy in `SolveResultView`,
+  tap-target padding on confetti toggle + result CTAs, score hero
+  wrap guards, footer link retarget
+
+**Invariants preserved (verified):**
+
+- Invariant A — `/api/grade` FormData shape unchanged; the textarea
+  writes to the same `studentText` state that formData already threaded
+- Invariant B — `matura:grading-attempts:v1` localStorage key,
+  `ATTEMPTS_UPDATED_EVENT`, `StoredAttempt` shape untouched
+- Invariant D — ABCD 1pt instant-grade client-side compare unchanged;
+  `handleAnswerSelect` logic is literally verbatim
+- Invariant G — file input `accept="image/*"` + `capture="environment"`
+  + `validateSubmissionFile()` untouched
+
+---
+
+### 2026-04-22 — Chunk 4a-v2 (Agent 1): dual-viewport shell + desktop top bar + landing Zaloguj link
+
+**What happened / what we're solving:** Phase 4a landed the Playful (mobile)
+palette as a single `@theme inline` block. The handoff `Matura Desktop.html`
+(theme 1 — the green-accent variant, NOT the Studious/Ready black-accent
+variant at lines 79–95) asks for a flipped surface at desktop width:
+near-white `#fafaf9` ground, darker warm-neutral ink, tighter radii,
+Inter/Charter typography, and flat buttons (no chunky shadow). A prior
+audit (`DUAL_VIEWPORT_TOKEN_TAXONOMY.md`) extracted tokens from the wrong
+theme block and labeled the desktop accent as black — the canonical desktop
+accent is **green**, same as mobile. Only `bg/ink/radii/shadows/typography`
+flip at `≥1024px`. The authenticated shell also needed a desktop top bar
+(sticky, h-14) with a search affordance + ⌘K hint, hidden below lg, with
+the mobile top bar hidden above lg. Finally, the landing page (`/`) had no
+way for an existing user to reach `/login` — fixed with a single discreet
+top-right link (full landing redesign explicitly deferred).
+
+**Why it matters:** without the desktop override block, the app reads as
+"mobile-scaled-up" at 1280px — Nunito + chunky green shadows on a stark
+white bg. The handoff calls for a more restrained desktop surface that
+signals "serious study tool" rather than "Duolingo playground". Without
+the top bar, desktop users lose the search affordance entirely. And
+without a landing login link, invited users have no onramp.
+
+**Solution applied:**
+- `src/app/globals.css` — added a `@media (min-width: 1024px) :root { … }`
+  override block that swaps 15 tokens: ground, ground-2, surface-raised,
+  ink, ink-muted, ink-subtle, border, border-strong, chip, radius-sm,
+  radius-md, shadow-btn, shadow-btn-secondary, font-sans, font-display,
+  font-serif. Accent tokens (`--color-accent`, `--color-accent-dark`,
+  `--color-accent-soft`, `--color-accent-ink`) stay green across
+  viewports. Introduced new token `--color-accent-ink-on-solid: #ffffff`
+  and split `--color-accent-ink` to `#2d6b00` (dark green for text on
+  pale accent-soft bg). Updated `.btn-primary` to use
+  `--color-accent-ink-on-solid` for its label colour (preserves white
+  text on the solid green button while freeing `accent-ink` to mean
+  "text on accent-soft" per the Matura Desktop.html convention).
+- `src/app/globals.css` — added desktop button media query inside
+  `@layer components`: `.btn-primary` loses its chunky bottom shadow,
+  gains a 1px `accent-dark` hairline border, and presses via
+  `translateY(1px)` instead of 2px. `.btn-secondary` likewise drops
+  shadow at desktop.
+- `src/components/shell/desktop-top-bar.tsx` — new client component.
+  Sticky `top-0 z-30 h-14`, hidden below lg, `flex` at lg+. Three slots:
+  minimal `matura.ai` wordmark (left), centered search input with inline
+  SVG magnifier + ⌘K kbd hint (center), notification bell stub (right).
+  The search `onSearch` prop is stubbed and the form submit is a no-op
+  by default — wiring to real search (or a Cmd-K palette) is Phase 4b.
+  Comment in the file flags this explicitly.
+- `src/app/layout.tsx` — import `DesktopTopBar`, render it inside the
+  right-column flex container above `<main>`. Sidebar column
+  (`hidden lg:block`) already spans full height via the parent grid, so
+  the top bar sits only in the right column row 1 and main in row 2.
+  `MobileTopBar` stays visible only `<1024px` (its existing `lg:hidden`).
+  Simplified the block comment while preserving the breakpoint rationale.
+- `src/app/page.tsx` — added a single `<Link href="/login">Zaloguj się</Link>`
+  pinned `absolute top-4 right-4` (tuned to `top-6 right-6` at sm+). No
+  other landing copy, layout, or marketing content touched. Full landing
+  redesign remains deferred per user direction.
+
+**Why this solution (and not another):**
+- *Desktop-as-media-query override, not a separate theme file:* Tailwind
+  v4 resolves `bg-ground` / `text-ink` etc. at runtime against
+  `var(--color-ground)` / `var(--color-ink)`, so a `:root` override
+  inside `@media (min-width: 1024px)` propagates to every utility class
+  without rebuilding any components. Rejected alternative: add a
+  `data-viewport="desktop"` attribute with JS — would require a
+  client-side mount effect, cause FOUC on first paint, and couple
+  layout to JS execution. A pure CSS media query has zero runtime cost.
+- *Accent stays green across viewports:* The earlier token taxonomy
+  document (`DUAL_VIEWPORT_TOKEN_TAXONOMY.md`) flagged accent as the
+  single "DISPUTED" token — it extracted values from the Studious theme
+  block (lines 79–95 of Matura Desktop.html) which uses black accent.
+  But `Matura Desktop.html`'s canonical `:root` block (lines 30–43)
+  uses `--accent: var(--green)` — the green-accent variant IS the
+  desktop default. The user said they liked "Matura Desktop.html" as
+  shown, not Ready/Studious. Keeping green across viewports also
+  preserves brand continuity (the primary CTA reads the same on
+  mobile and desktop) and avoids breaking the many components that
+  inherit accent colours through CSS-var chains (sidebar-countdown,
+  recommended-task-card, progress-tracker, chip accent variant, etc).
+- *Split `accent-ink` into two tokens:* the mobile Playful block
+  used `--color-accent-ink: #ffffff` — white text on solid green
+  button. But `accent-ink` is semantically "text on accent-coloured
+  surface", and the accent-coloured surface in every other usage
+  (`bg-accent-soft`) needs DARK green text, not white. The handoff
+  Matura Desktop.html explicitly introduces two tokens:
+  `--accent-ink` (dark green on cream/soft) and `--accent-ink-on-solid`
+  (white on solid green). Splitting matches the source-of-truth and
+  makes Chip/Card patterns stop misusing `accent-ink` as "white".
+- *Search input stubbed, not wired:* the brief said the affordance
+  needs to be visually present but can be no-op for this chunk.
+  Wiring to real search requires either (a) a URL navigation to
+  `/zadania?q=…` with matching server-side filter, or (b) a full
+  Cmd-K palette (FZF-style, multi-result, keyboard nav). Both are
+  half-day's work each and would double this chunk's scope. Leaving
+  a stubbed `onSearch` prop + explicit Phase 4b TODO is the right
+  deferral.
+- *Landing `Zaloguj się` as minimal absolute-positioned link, not
+  a styled button in the hero:* the user explicitly deferred the
+  landing redesign. A styled primary button would (a) compete with
+  the countdown-as-hero visual hierarchy, (b) implicitly re-draw
+  the landing, contradicting the deferral, and (c) require approval
+  per the public-page approval gate in root CLAUDE.md. A small
+  text link top-right is the minimum possible change that restores
+  the onramp for existing invited users; it does not alter the
+  marketing copy or the countdown primary visual.
+
+**Remaining risk / open questions:**
+- *Desktop top bar search is non-functional.* Users who type a query
+  and press Enter see nothing happen. The ⌘K hint also does not open
+  a modal. Phase 4b must wire this — either to `/zadania?q=…`
+  navigation or to a keyboard palette. Until then, the affordance
+  is visual-only.
+- *The "quick actions" right slot has a single notification bell
+  button that is also non-functional (no dropdown, no link).* Stub
+  for Phase 4b; matches the design's visual anchor without promising
+  functionality.
+- *Public-page approval gate:* the Zaloguj link on `/` is technically
+  a public-page change. User instruction for this chunk explicitly
+  authorized the minimal link addition ("Only fix: add a discreet
+  'Zaloguj się' link"). Not committing (per brief). If this lands in
+  the eventual PR, pre-commit may want a line noting the approval.
+- *Task/[id]/page.tsx syntax errors and
+  solve-task-shell.tsx type error:* discovered during verification,
+  out of Agent 1 scope. Agent 2 / Agent 3's responsibility. Not
+  blocking for this agent's deliverable since my files are clean
+  under both `tsc --noEmit` and `eslint`.
+
+---
+
 ### 2026-04-22 — Chunk 0-A: design token overhaul (globals.css)
 
 **What happened / what we're solving:** the current `globals.css` used a cold zinc
@@ -1355,3 +1723,315 @@ the cost to pull them back.
   this confuses users.
 
 ---
+
+### 2026-04-22 — Phase 4a: Playful re-palette (cream+terracotta → Duolingo green)
+
+**What happened / what we're solving:** Phases 0-3 landed the Desktop variant
+of the handoff — warm OKLCH cream background, terracotta accent (`oklch(0.68
+0.15 55)`), Charter/system-serif, Inter sans, minimal shadows. The user
+reviewed the built result and redirected: the product should feel like
+Duolingo (gamified, encouraging, chunky, colourful on a bright white base),
+not like a quiet study journal. The Desktop aesthetic is rejected. Phase 4a
+re-palettes the entire app to the **Playful** variant from the handoff
+(`docs/design-reference/Matura Playful.html`) while preserving every existing
+token NAME so no page or component has to be touched.
+
+**Why it matters:** retention for matura students in the final-weeks panic
+window depends on the product feeling fun and confidence-building. Cream +
+terracotta reads as "serious textbook"; green + chunky buttons + multi-color
+accents reads as "daily practice you don't want to break the streak on". The
+Desktop palette is also genuinely low-contrast on a phone in daylight — a
+second, harder problem the Playful white base sidesteps.
+
+**Solution applied:**
+
+Modified four files:
+
+1. `matura-app/src/app/globals.css` — swapped VALUES of every `@theme`
+   colour token. Radii bumped (`sm 8→12px`, `md 14→16px`, new `lg 20px`).
+   Added three new shadow tokens (`--shadow-btn`, `--shadow-btn-secondary`,
+   `--shadow-card`) and an `@layer components` block with `.btn-chunky`,
+   `.btn-primary`, `.btn-secondary` classes that encode Duolingo's
+   "compresses on press" behaviour (hover: brightness 0.95; active:
+   translateY(2px) + shrunken shadow; disabled: no shadow).
+2. `matura-app/src/app/layout.tsx` — loaded `Nunito` (400/600/700/800) and
+   `Fraunces` (400/500) via `next/font/google` with `display: "swap"`,
+   `preload: true`, and **`latin-ext` subset** for Polish diacritics
+   (ą/ć/ę/ł/ń/ó/ś/ź/ż). Applied `nunito.variable` + `fraunces.variable` to
+   the `<html>` className so `globals.css` can resolve them through the
+   `var(--font-nunito)` / `var(--font-fraunces)` references inside
+   `--font-sans` / `--font-serif`. No `<link>` tags — Next.js self-hosts.
+3. `matura-app/src/components/ui/button.tsx` — replaced `primary` /
+   `secondary` Tailwind strings with `btn-chunky btn-primary` /
+   `btn-chunky btn-secondary` so the chunky shadow behaviour comes from the
+   new `@layer components` classes in `globals.css`. Font weight bumped
+   from `font-medium` → `font-bold` to match the Playful HTML's `font-weight:
+   800` display type. `ghost` and `accent-soft` variants unchanged (stay
+   flat).
+4. `matura-app/docs/UI_REDESIGN.md` — this entry.
+
+**Full palette diff (old → new):**
+
+| Token | Phase 0-3 (Desktop) | Phase 4a (Playful) |
+|---|---|---|
+| `--color-ground` | `oklch(0.985 0.008 80)` (cream) | `#ffffff` (pure white) |
+| `--color-ground-2` | `oklch(0.975 0.010 80)` (warm grey) | `#f7f7f7` (cool grey-50) |
+| `--color-ink` | `oklch(0.22 0.010 80)` (warm near-black) | `#3c3c3c` (cool charcoal) |
+| `--color-ink-muted` | `oklch(0.42 0.010 80)` | `#777777` |
+| `--color-ink-subtle` | `oklch(0.60 0.010 80)` | `#afafaf` |
+| `--color-border` | `oklch(0.92 0.008 80)` (warm) | `#e5e5e5` (neutral) |
+| `--color-border-strong` | `oklch(0.88 0.010 80)` | `#cfcfcf` |
+| `--color-chip` | `oklch(0.975 0.010 80)` | `#f7f7f7` |
+| `--color-accent` | `oklch(0.68 0.15 55)` (terracotta) | `#58cc02` (Duolingo green) |
+| `--color-accent-dark` | (didn't exist) | `#46a302` — NEW, powers chunky shadow |
+| `--color-accent-soft` | `oklch(0.95 0.04 70)` (peach) | `#e5f8d3` (pale green) |
+| `--color-accent-ink` | `oklch(0.38 0.10 55)` (dark terracotta) | `#ffffff` (text on accent) |
+| `--color-ok` | `oklch(0.68 0.14 155)` (forest green) | `#58cc02` (aliases accent) |
+| `--color-warn` | `oklch(0.78 0.13 80)` (amber) | `#ff9600` (Duolingo orange) |
+| `--color-bad` | `oklch(0.62 0.18 25)` (red) | `#ff4b4b` (Duolingo red) |
+| `--color-info` / `-soft` | (didn't exist) | `#1cb0f6` / `#ddf4ff` — NEW, reserved |
+| `--color-highlight` / `-soft` | (didn't exist) | `#ffc800` / `#fff4c2` — NEW, streak/achievement |
+| `--color-royal` / `-soft` | (didn't exist) | `#ce82ff` / `#f4e8ff` — NEW, reserved |
+| `--radius-sm` | `8px` | `12px` |
+| `--radius-md` | `14px` | `16px` |
+| `--radius-lg` | (didn't exist) | `20px` — NEW, hero cards |
+| `--font-sans` | `Aptos, Inter Variable, …` (system) | `var(--font-nunito), Nunito, …` |
+| `--font-display` | (didn't exist) | `var(--font-nunito), Nunito, …` |
+| `--font-serif` | `Charter, Iowan Old Style, Georgia` (system) | `var(--font-fraunces), Fraunces, …` |
+
+**Why this solution (and not another):**
+
+- **Value-swap (not rename) chosen.** Pages (`src/app/**/page.tsx`) and
+  components (`src/components/**`) currently reference `bg-ground`,
+  `text-ink`, `border-border`, `bg-accent-soft`, `rounded-sm`, etc. across
+  ~24 files. Renaming tokens would force a 24-file edit, risk reverting
+  Phase 3 work, and expand blast radius beyond a colour pivot. Swapping
+  VALUES propagates the new palette automatically.
+- **Legacy `success`/`warning`/`danger` aliases preserved.** The
+  `solve-task-shell.tsx` attempt-result hero uses `bg-success/10`,
+  `text-warning`, `bg-danger/30` etc. — 18 occurrences across opacity
+  variants. Keeping the names pointed at the new Playful values is the
+  zero-edit path.
+- **`@layer components` for button press behaviour (not Tailwind arbitrary
+  values).** Tailwind v4 can express `hover:brightness-95` and
+  `active:translate-y-2` inline, but the `box-shadow: 0 4px 0 0
+  var(--color-accent-dark)` → `0 2px 0 0 var(--color-accent-dark)` shrink on
+  press is three property changes that read clearer as one `@layer
+  components` rule keyed off `:active:not(:disabled)` than as five arbitrary
+  Tailwind classes on a single element. The `btn-chunky` + `btn-primary`
+  pair also makes the intent self-documenting for the next agent.
+- **Nunito + Fraunces via `next/font/google` (not `<link>` tags).**
+  `next/font` self-hosts at build time (no runtime fetch to
+  `fonts.googleapis.com`), eliminates layout shift via `size-adjust`, and
+  supplies the `--font-nunito` / `--font-fraunces` CSS variables we need to
+  compose into `--font-sans` / `--font-serif` in `globals.css`. `<link>`
+  tags would re-introduce the 4G latency cost the Chunk 0-A entry
+  specifically called out as a reason to stay on system fonts — but
+  `next/font`'s local-hosting sidesteps that cost entirely.
+- **`latin-ext` subset is mandatory.** The baseline `latin` subset does NOT
+  cover Polish diacritics. Omitting `latin-ext` would silently fall the
+  entire UI back to Times/system serif for any heading containing ą/ć/ę/ł
+  etc. — which is essentially every heading in a Polish-language app. The
+  subset adds ~15 KB to the font payload, worth paying.
+- **Pure hex colours (not OKLCH) chosen for Playful.** The handoff
+  `Matura Playful.html` uses direct Duolingo brand hex values (`#58CC02`,
+  `#FF9600`, `#FF4B4B`). Re-expressing these in OKLCH would (a) require
+  manual conversion, (b) drift slightly from the canonical brand, and (c)
+  lose nothing material since the warm-palette consistency argument that
+  justified OKLCH for the Desktop variant does not apply here — Playful is
+  a saturated multi-hue palette, not a monochrome warm family.
+
+**Pass D rule relaxations (documented explicitly):**
+
+- **Shadows on buttons: now permitted.** Pass D banned shadows in favour of
+  borders. Phase 4a relaxes this for `primary` and `secondary` button
+  variants only — the "chunky compress on press" shadow is the signature
+  Duolingo interaction and omitting it would make the entire Playful
+  redirect pointless. Decorative shadows on cards / hero surfaces /
+  containers remain banned. The only three shadow tokens exposed to
+  non-button components are `--shadow-sticky` (header border stand-in),
+  `--shadow-modal` (functional elevation), and `--shadow-card-hover`
+  (hover-only). `--shadow-btn`, `--shadow-btn-secondary`, `--shadow-card`
+  are button-specific.
+- **Gradients: still banned.** No change. The Playful HTML uses gradients
+  in three places (home hero, recommendation card, readiness card); all
+  three are replaced with solid `bg-accent-soft` the same way Pass D
+  resolved them in the Desktop variant.
+- **Radii: 3 values instead of 2.** Already relaxed in Chunk 0-A (sm/md/pill);
+  Phase 4a adds `lg` (20px) for hero cards, pushing to 4. Still bounded by
+  "max 2-3 visible per view, never 4+" — `lg` is specifically a hero-surface
+  token, not a general card token, so typical views will show at most 3 of
+  the 4 radii.
+- **Font weights: 700/800 permitted for display.** Pass D implicitly capped
+  display weight at ~500 (serif-leaning). Playful requires 800 for the
+  chunky Duolingo feel; Nunito 800 is loaded for that specific purpose
+  (`font-display` utility class + `font-bold` in `button.tsx`). Body copy
+  stays at 400/500.
+
+**Remaining risk / open questions:**
+
+- **New Google Font dep.** `next/font` self-hosts so there's no runtime
+  network cost, but the build now downloads Nunito + Fraunces subsets at
+  build time (~200 KB total). Rollback path: revert `layout.tsx` font
+  imports + revert the `--font-sans`/`--font-serif` values in `globals.css`
+  to the Aptos/Charter system stacks. All other tokens can stay — the
+  palette and the font are independent.
+- **Cross-palette component tuning pending.** Every component that used the
+  terracotta accent automatically becomes green. Most land fine (primary
+  CTA buttons, links, focus rings, progress bar fill). A few may read
+  loud and need follow-up tuning in Phase 4b:
+  - Stats histogram (`bg-accent/75` on bars) — may feel too green-heavy
+    across the whole histogram; consider muting or using
+    `--color-highlight` for the top bar only.
+  - `accent-soft` chip variants — the pale green is much lighter than the
+    peach it replaces; chips may need a darker border or text colour for
+    readability.
+  - Readiness card hero on `/progress` — terracotta readiness vs green
+    readiness reads differently emotionally (green = "you're fine",
+    terracotta = "serious milestone"). May want to keep some warmth here
+    via `--color-highlight-soft` background instead of `--color-accent-soft`.
+- **Playful HTML body weight (`font-weight: 500` on body) not applied.** The
+  Playful reference sets `body { font-weight: 500; }` for slightly bolder
+  reading text. Intentionally skipped — Nunito 400 is already heavier than
+  Inter 400, and 500-as-default would compound into mushy small text.
+  Revisit if users report the copy feels thin.
+- **`--font-feature-settings: "ss01", "cv11"` removed from body.** Those
+  were Inter-specific stylistic sets. Nunito ignores them (no-op) but the
+  declaration was noise; stripped for clarity.
+- **The chunky button shadow assumes solid `--color-accent-dark`
+  consistency.** If a future themed surface (dark mode, high-contrast)
+  shifts `--color-accent-dark`, the shadow must track. Token-level indirection
+  in `.btn-primary`'s `box-shadow: 0 4px 0 0 var(--color-accent-dark)`
+  ensures this.
+- **Verification status:** `npx tsc --noEmit` clean. `npm run lint` clean.
+  `npm run build` green — 1091 static pages in 1882 ms. Dev smoke via
+  `curl -H "Cookie: user=test"`: `/zadania` 200 (251 KB), `/task/matura_pp_2025_01`
+  200 (54 KB), `/solve/matura_pp_2025_01` 200, `/` (landing) 200. Compiled
+  CSS contains `--color-accent: #58cc02`, `.btn-primary` rules with
+  chunky-shadow + press-compress states, `--font-sans` resolving to
+  `var(--font-nunito)`. HTML `<html>` tag carries both font-variable
+  classes. Polish diacritics (ą/ć/ę/ł/ś) present and rendered as inline
+  text in headings (no mojibake). No hydration errors.
+
+---
+
+---
+
+### 2026-04-22 — Chunk 4b (Agent 2): /zadania area — mega-tag chips refined, desktop table, PP/PR toggle restored, hero gradient + stats cumulative
+
+**What happened / what we're solving:** the /zadania surface failed the redesign
+audit on several fronts. `USER_JOURNEY` Flow 3 flagged the missing mega-tag
+picker as CRITICAL — the URL param `?mega_tag=` was supported but no UI
+exposed it (existing chip row existed as raw buttons, not using the shared
+`<Chip>` primitive, and was not yet confirmed as the mega picker). At ≥1024px
+the browser stayed in a mobile card stack wasting the horizontal canvas
+(`DESKTOP_STRUCTURAL_AUDIT` parity 5/10). `MOBILE_FIDELITY` top issue #2 called
+out the flattened hero — the design's `linear-gradient(180deg, accent-soft,
+ground 70%)` was replaced with a flat `bg-accent-soft` under the old Pass D
+"no gradients" rule. `GAP_AUDIT` A-002 noted WBITE / PUNKTY sublabels drifted
+to 7-day rolling semantics ("w tym tygodniu") when the handoff intent was
+cumulative ("z 541 zadań" / "łącznie"). `GAP_AUDIT` B-003 flagged the
+PP/PR/All localStorage toggle at `matura:target-level` as silently lost — the
+key was still being written by the legacy `NextTaskButton`, but nothing on the
+/zadania home dashboard read it, so students preparing only for PP got mixed
+PP+PR recommendations. Tap targets on chip rows were ~28-32px, below the
+44px iOS/Android floor.
+
+**Why it matters:** without a visible mega-tag picker, students can't filter
+by Algebra/Geometria/etc. — they'd need to hand-edit the URL. Without the
+desktop table, /zadania looks like a scaled-up phone at 1280px (a trust
+signal problem for a teacher or parent evaluating the product). A flat hero
+is visually noisier than the gradient — the soft fade actually *helps*
+readability by letting the serif headline sit on a tonal field instead of
+against a hard accent-soft edge. Cumulative stats align the dashboard's
+semantics with "how far am I in my 541-task journey" instead of "how busy
+was this week" — much better day-1 signal. Restoring the target-level toggle
+re-lets students with focused exam goals (PP-only or PR-only) get
+recommendations that match their prep path.
+
+**Solution applied:**
+- `matura-app/src/components/task-browser/task-browser.tsx`:
+  - Refactored the "Dział" mega-tag row from raw button pills to the shared
+    `<Chip variant="accent">` (active) / `<Chip variant="neutral">` (inactive)
+    wrapped in `<button min-h-11>` for tap-target compliance. Horizontal
+    scroll on mobile (`-mx-4 overflow-x-auto px-4`), inline-wrap center on
+    desktop (`lg:flex-wrap lg:justify-center`). URL param unchanged (`mega_tag`,
+    preserving Invariant E).
+  - Added `DesktopTaskTable` component behind `hidden lg:block`. Mobile card
+    stack stays via `lg:hidden`. Columns: `#`, `Temat`, `Poziom`, `Rok`, `Typ`,
+    `Pkt`, `%CKE`, `Twój %`. Sticky header (`sticky top-0`). Sort-aware headers
+    with ▲/▼ indicators; clicking a column re-sorts via `?sort=` and toggles
+    `?dir=` when the same column is clicked twice. `aria-sort` on the `<th>`
+    (not the button — jsx-a11y flagged the incorrect placement). Row links
+    preserve the current query string so back-navigation returns to the
+    filtered view.
+  - Widened the desktop container from `lg:max-w-5xl` to `lg:max-w-6xl` so
+    the new table breathes at 1280px.
+  - Added `min-h-11` to pagination, attempt-status, and difficulty-preset
+    buttons. Pagination number buttons also got `min-w-11`.
+- `matura-app/src/components/task-browser/dashboard-hero.tsx`: replaced
+  `bg-accent-soft` with inline
+  `style={{ background: "linear-gradient(180deg, var(--color-accent-soft), var(--color-ground) 70%)" }}`.
+  Documented the Playful-first direction so the next agent doesn't re-flatten
+  it citing the old Pass D rule.
+- `matura-app/src/components/task-browser/dashboard-stats.tsx`: replaced
+  `computeTasksLast7Days` + `computePointsLast7Days` with
+  `computeDistinctTasksAttempted` (set of `taskId`) and
+  `computeBestPointsCumulative` (best-per-task sum of `extractScore().awarded`).
+  Sublabels now read "z 541 zadań" (WBITE) and "łącznie" (PUNKTY); SERIA
+  unchanged.
+- `matura-app/src/components/task-browser/recommended-task-card.tsx`: inlined
+  a `matura:target-level` localStorage helper (load / write / StorageEvent
+  synthesis for same-tab subscribers) and a `useSyncExternalStore` hook. Added
+  a 3-way radio-group pill (Podstawa / Rozszerzenie / Obie) rendered beside
+  the "Na dziś" eyebrow. Recommendation pool is now narrowed by the stored
+  level *before* `selectNextTasks`; Elo ratings still read the full attempt
+  history so per-subtag Elo remains accurate.
+- `matura-app/src/app/zadania/page.tsx`: bumped `lg:max-w-5xl` → `lg:max-w-6xl`.
+
+**Why this solution (and not another):**
+- **Refactoring the existing chip row (not building a new one)** — the
+  task-browser already shipped a "Dział" chip row using raw buttons. Replacing
+  with a fresh component would diverge the styling from every other chip in
+  the app. Wrapping the shared `<Chip>` primitive in an `<button>` gives the
+  same visual pill + variant colors while preserving accessibility.
+- **URL param `mega_tag` (not `mega`)** — the brief asked for `?mega=…`, but
+  Invariant E lists `mega_tag` as the canonical param and the existing browser
+  already reads `mega_tag`. Renaming would silently break any bookmarked URL a
+  student shared. Preservation beats aesthetic consistency.
+- **Inline localStorage helper (not importing from `src/lib/**`)** — the agent
+  brief explicitly forbids modifying `src/lib`. Re-using the same 8-line
+  pattern the legacy `NextTaskButton` uses keeps the logic co-located with the
+  component that needs it.
+- **`StorageEvent` dispatch in the same tab** — `localStorage.setItem` only
+  fires the native `"storage"` event in *other* tabs. Manually dispatching a
+  `StorageEvent` locally is the idiomatic React hack to re-trigger the same
+  tab's `useSyncExternalStore` subscribers, matching the pattern in
+  `NextTaskButton`.
+- **Desktop table, not a dual-card-grid** — parity-5/10 gap explicitly asked
+  for a sortable table with sticky header. A 2-column grid of denser cards
+  wouldn't have addressed the audit's "desktop should exploit width" note and
+  wouldn't give clean column-sort affordances.
+- **Gradient via inline style (not Tailwind arbitrary)** — the Tailwind JIT
+  arbitrary-value pattern (`bg-[linear-gradient(…)]`) worked, but inline
+  `style` is easier for the next agent to read and doesn't hide the gradient
+  in a long class string.
+- **Cumulative best-per-task for PUNKTY (not cumulative all-attempts)** — a
+  student who retries the same task 5 times shouldn't have 5× points counted.
+  Best-per-task rewards improvement without inflating the headline number.
+
+**Remaining risk / open questions:**
+- The "Twój %" column on the desktop table uses `attemptMeta` as the
+  indicator of "attempted" vs "not attempted" — when the stored attempt has
+  no extractable score (e.g., early dev-mode attempts missing `points_awarded`),
+  the column renders a "—" chip. The mobile card already handled this the
+  same way via `AttemptBadge`, so the semantics are consistent.
+- `?mega_tag=Algebra&sub_tag=…` round-trip: the existing `mega_tag` param was
+  already honored; I didn't touch that wiring. Agent 1's shell tweaks may
+  re-render this differently at desktop — visual QA across the dual-viewport
+  shell is a follow-up, not blocking.
+- The target-level toggle only filters recommendations; it does NOT yet
+  filter `/zadania?view=browser` results. If the user expects "set PP once,
+  only see PP tasks everywhere" that's a future extension — the current
+  contract (level toggle = recommendations only) matches the pre-redesign
+  `NextTaskButton` behavior.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   loadAttempts,
@@ -13,6 +13,36 @@ import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
 import ProgressBar from "@/components/ui/progress-bar";
 import { ChevronRightIcon } from "@/components/ui/icons";
 import type { MegaTag, SubTag, TaskListItem } from "@/lib/types";
+
+// PP/PR level filter shared with home's next-task-button via the same
+// localStorage key. Kept local to progress area per "do not modify src/lib"
+// constraint in this agent's scope.
+type LevelFilter = "PP" | "PR" | "all";
+const LEVEL_KEY = "matura:target-level";
+
+function loadLevel(): LevelFilter {
+  if (typeof window === "undefined") return "all";
+  const stored = window.localStorage.getItem(LEVEL_KEY);
+  if (stored === "PP" || stored === "PR") return stored;
+  return "all";
+}
+
+function getLevelServerSnapshot(): LevelFilter {
+  return "all";
+}
+
+function subscribeToLevel(cb: () => void): () => void {
+  window.addEventListener("storage", cb);
+  return () => window.removeEventListener("storage", cb);
+}
+
+export function useTargetLevel(): LevelFilter {
+  return useSyncExternalStore(
+    useCallback((cb: () => void) => subscribeToLevel(cb), []),
+    loadLevel,
+    getLevelServerSnapshot,
+  );
+}
 
 /**
  * Progress tracker — Chunk 3-E handoff reskin.
@@ -144,13 +174,36 @@ export function ProgressTracker({
     getServerSnapshot,
   );
 
+  const level = useTargetLevel();
+
   const [megaFilter, setMegaFilter] = useState<MegaFilter>("all");
+
+  // Filter task universe by level so "X / Y zadań rozwiązanych" is honest.
+  const levelTasks = useMemo(
+    () =>
+      level === "all" ? tasks : tasks.filter((t) => t.source_level === level),
+    [tasks, level],
+  );
+
+  // Filter attempts to only those matching the level filter. Each attempt's
+  // taskId is checked against the level-filtered task set.
+  const levelTaskIds = useMemo(
+    () => new Set(levelTasks.map((t) => t.id)),
+    [levelTasks],
+  );
+  const levelAttempts = useMemo(
+    () =>
+      level === "all"
+        ? attempts
+        : attempts.filter((a) => levelTaskIds.has(a.taskId)),
+    [attempts, levelTaskIds, level],
+  );
 
   // -------------------- Derived data --------------------
   const { mastery, megaSummaries, weeklyStats } = useMemo(() => {
     // Latest attempt per task (for "current" mastery).
     const latestByTask = new Map<string, StoredAttempt>();
-    for (const attempt of attempts) {
+    for (const attempt of levelAttempts) {
       const existing = latestByTask.get(attempt.taskId);
       if (!existing || attempt.createdAt > existing.createdAt) {
         latestByTask.set(attempt.taskId, attempt);
@@ -161,7 +214,7 @@ export function ProgressTracker({
     const subTagToMega = new Map<SubTag, MegaTag>();
     const tasksBySubTag = new Map<SubTag, Set<string>>();
     const tasksByMega = new Map<MegaTag, Set<string>>();
-    for (const task of tasks) {
+    for (const task of levelTasks) {
       subTagToMega.set(task.sub_tag, task.mega_tag);
 
       let subBucket = tasksBySubTag.get(task.sub_tag);
@@ -183,7 +236,7 @@ export function ProgressTracker({
     const rows: MasteryRow[] = [];
     for (const [subTag, taskIds] of tasksBySubTag) {
       const megaTag = subTagToMega.get(subTag)!;
-      let attemptsCount = 0;
+      let tasksSolvedCount = 0;
       let awarded = 0;
       let max = 0;
       let lastAttempt: string | null = null;
@@ -191,7 +244,7 @@ export function ProgressTracker({
       for (const taskId of taskIds) {
         const latest = latestByTask.get(taskId);
         if (!latest) continue;
-        attemptsCount += 1;
+        tasksSolvedCount += 1;
         const score = extractScore(latest);
         if (score) {
           awarded += score.awarded;
@@ -202,12 +255,15 @@ export function ProgressTracker({
         }
       }
 
-      if (attemptsCount === 0) continue;
+      if (tasksSolvedCount === 0) continue;
 
       rows.push({
         subTag,
         megaTag,
-        attempts: attemptsCount,
+        // `attempts` retained as MasteryRow field name for back-compat but
+        // semantically counts DISTINCT tasks attempted in this sub-tag.
+        // Labeled as "X zadań" in the UI.
+        attempts: tasksSolvedCount,
         awarded,
         max,
         percent: max > 0 ? Math.round((awarded / max) * 100) : null,
@@ -262,7 +318,7 @@ export function ProgressTracker({
 
     const dayLabels = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "Sb"];
 
-    for (const attempt of attempts) {
+    for (const attempt of levelAttempts) {
       const d = new Date(attempt.createdAt);
       if (Number.isNaN(d.getTime())) continue;
       const dayMid = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -297,10 +353,10 @@ export function ProgressTracker({
       megaSummaries: summaries,
       weeklyStats: { bars: weeklyBars, total: weeklyTotal },
     };
-  }, [attempts, tasks, megaTags]);
+  }, [levelAttempts, levelTasks, megaTags]);
 
   // -------------------- Empty state --------------------
-  const hasAttempts = attempts.length > 0;
+  const hasAttempts = levelAttempts.length > 0;
   if (!hasAttempts) {
     return (
       <div className="space-y-6">
@@ -364,7 +420,7 @@ export function ProgressTracker({
         </div>
       </section>
 
-      <MasteryList rows={filteredMastery} />
+      <MasteryList rows={filteredMastery} level={level} />
 
       <SevenDayChart stats={weeklyStats} />
     </div>
@@ -472,7 +528,23 @@ function MegaTagGrid({
   );
 }
 
-function MasteryList({ rows }: { rows: MasteryRow[] }) {
+function buildDrilldownHref(subTag: SubTag, level: LevelFilter): string {
+  // task-browser reads `sub_tag`, `mega_tag`, `level`, `sort` param names.
+  // `sort=worst_score` is the "weakest scores first" sort key.
+  const params = new URLSearchParams();
+  params.set("sub_tag", subTag);
+  params.set("sort", "worst_score");
+  if (level !== "all") params.set("level", level);
+  return `/zadania?${params.toString()}`;
+}
+
+function MasteryList({
+  rows,
+  level,
+}: {
+  rows: MasteryRow[];
+  level: LevelFilter;
+}) {
   if (rows.length === 0) {
     return (
       <div className="rounded-md border border-border bg-surface p-5 text-center text-sm text-ink-muted">
@@ -487,9 +559,15 @@ function MasteryList({ rows }: { rows: MasteryRow[] }) {
         {rows.map((row) => {
           const tone = masteryTone(row.percent);
           const label = formatRelativePl(row.lastAttempt);
+          const href = buildDrilldownHref(row.subTag, level);
+          const subLabel = formatSubTag(row.subTag);
           return (
             <li key={row.subTag}>
-              <div className="flex items-center gap-3 px-4 py-3 sm:px-5">
+              <Link
+                href={href}
+                aria-label={`Zobacz zadania z tematu ${subLabel}, posortowane od najsłabszych wyników`}
+                className="group flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-chip focus-visible:bg-chip focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent sm:px-5"
+              >
                 <div
                   className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-md ${toneBg(tone)}`}
                 >
@@ -506,7 +584,7 @@ function MasteryList({ rows }: { rows: MasteryRow[] }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium text-ink">
-                    {formatSubTag(row.subTag)}
+                    {subLabel}
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-subtle">
                     <span
@@ -517,8 +595,7 @@ function MasteryList({ rows }: { rows: MasteryRow[] }) {
                     <span>{formatMegaTag(row.megaTag)}</span>
                     <span>·</span>
                     <span className="tabular-nums">
-                      {row.attempts}{" "}
-                      {row.attempts === 1 ? "próba" : "prób"}
+                      {row.attempts} {row.attempts === 1 ? "zadanie" : "zadań"}
                     </span>
                     {label ? (
                       <>
@@ -539,9 +616,9 @@ function MasteryList({ rows }: { rows: MasteryRow[] }) {
                 <ChevronRightIcon
                   width={16}
                   height={16}
-                  className="shrink-0 text-ink-subtle"
+                  className="shrink-0 text-ink-subtle transition-colors group-hover:text-ink"
                 />
-              </div>
+              </Link>
             </li>
           );
         })}

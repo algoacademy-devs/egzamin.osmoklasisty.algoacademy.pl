@@ -562,7 +562,7 @@ export function TaskBrowser({
               key={f.id}
               type="button"
               onClick={() => updateSearchParam("attempt_status", f.id)}
-              className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex min-h-11 items-center rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
                 active
                   ? "border-ink bg-ink text-surface"
                   : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
@@ -574,37 +574,43 @@ export function TaskBrowser({
         })}
       </div>
 
-      {/* Mega-tag row */}
+      {/* Mega-tag row — dział picker (USER_JOURNEY Flow 3 CRITICAL fix).
+         URL param is `mega_tag` (preserving Invariant E). Chips use the
+         shared <Chip> primitive wrapped in a button so the visual variant
+         (accent for active, neutral for inactive) stays consistent with
+         every other pill across the app. min-h-11 guarantees the 44px
+         iOS/Android tap-target floor. */}
       <div className="space-y-2">
         <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
           Dział
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:justify-center lg:overflow-visible lg:px-0 lg:pb-0">
           <button
-            className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
-              megaTag === "all"
-                ? "border-ink bg-ink text-surface"
-                : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-            }`}
+            aria-pressed={megaTag === "all"}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={() => updateSearchParam("mega_tag", "all")}
             type="button"
           >
-            Wszystkie
+            <Chip variant={megaTag === "all" ? "accent" : "neutral"} size="md">
+              Wszystkie
+            </Chip>
           </button>
-          {megaTags.map((tag) => (
-            <button
-              key={tag}
-              className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
-                megaTag === tag
-                  ? "border-ink bg-ink text-surface"
-                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-              }`}
-              onClick={() => updateSearchParam("mega_tag", tag)}
-              type="button"
-            >
-              {formatMegaTag(tag)}
-            </button>
-          ))}
+          {megaTags.map((tag) => {
+            const active = megaTag === tag;
+            return (
+              <button
+                key={tag}
+                aria-pressed={active}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={() => updateSearchParam("mega_tag", tag)}
+                type="button"
+              >
+                <Chip variant={active ? "accent" : "neutral"} size="md">
+                  {formatMegaTag(tag)}
+                </Chip>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -620,7 +626,7 @@ export function TaskBrowser({
             return (
               <button
                 key={preset.label}
-                className={`rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex min-h-11 items-center rounded-pill border px-3 py-1.5 text-xs font-medium transition ${
                   isActive
                     ? "border-ink bg-ink text-surface"
                     : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
@@ -757,19 +763,46 @@ export function TaskBrowser({
             Zmień dział, temat albo poziom, żeby wrócić do pełnej listy.
           </p>
         </div>
-      ) : groupByYear ? (
-        <YearGroupedList
-          tasks={paginatedTasks}
-          currentQuery={currentQuery}
-          getAttemptScoreMeta={getAttemptScoreMeta}
-          yearGroupStats={yearGroupStats}
-        />
       ) : (
-        <FlatTaskList
-          tasks={paginatedTasks}
-          currentQuery={currentQuery}
-          getAttemptScoreMeta={getAttemptScoreMeta}
-        />
+        <>
+          {/* Mobile / tablet — card stack (< lg). Preserves year grouping. */}
+          <div className="lg:hidden">
+            {groupByYear ? (
+              <YearGroupedList
+                tasks={paginatedTasks}
+                currentQuery={currentQuery}
+                getAttemptScoreMeta={getAttemptScoreMeta}
+                yearGroupStats={yearGroupStats}
+              />
+            ) : (
+              <FlatTaskList
+                tasks={paginatedTasks}
+                currentQuery={currentQuery}
+                getAttemptScoreMeta={getAttemptScoreMeta}
+              />
+            )}
+          </div>
+          {/* Desktop ≥1024px — dense table. Sticky header, sortable columns. */}
+          <div className="hidden lg:block">
+            <DesktopTaskTable
+              tasks={paginatedTasks}
+              currentQuery={currentQuery}
+              getAttemptScoreMeta={getAttemptScoreMeta}
+              sort={sort}
+              dir={dir}
+              onSort={(nextSort) => {
+                if (sort === nextSort) {
+                  updateSearchParam("dir", dir === "desc" ? "asc" : "desc");
+                } else {
+                  navigateSearchParams({
+                    sort: nextSort,
+                    dir: nextSort === "number" || nextSort === "year" ? "asc" : "desc",
+                  });
+                }
+              }}
+            />
+          </div>
+        </>
       )}
 
       {filteredTasks.length > 0 ? (
@@ -997,6 +1030,190 @@ function TaskRow({
   );
 }
 
+/**
+ * DesktopTaskTable — DESKTOP_STRUCTURAL_AUDIT gap 2 fix.
+ *
+ * At ≥1024px the card stack wasted horizontal space (parity 5/10). Design
+ * calls for a dense sortable table. Columns: #, Temat, Poziom, Rok, Typ, Pkt,
+ * %CKE, Twój %.
+ *
+ * - Sort-aware header: clicking a column swaps `?sort=` and toggles `?dir=`.
+ * - Sticky header stays visible as the body scrolls in-page.
+ * - Row click navigates to /task/[id], preserving the current query string
+ *   so back-navigation returns to the same filtered browser view.
+ * - Preserves Invariant I (exact-% score badges) and Invariant E (URL params).
+ */
+function DesktopTaskTable({
+  tasks,
+  currentQuery,
+  getAttemptScoreMeta,
+  sort,
+  dir,
+  onSort,
+}: {
+  tasks: TaskListItem[];
+  currentQuery: string;
+  getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+  sort: SortKey;
+  dir: SortDir;
+  onSort: (nextSort: SortKey) => void;
+}) {
+  const columns: Array<{
+    key: SortKey | null;
+    label: string;
+    align?: "left" | "right" | "center";
+    width?: string;
+  }> = [
+    { key: "number", label: "#", align: "left", width: "w-16" },
+    { key: null, label: "Temat", align: "left" },
+    { key: null, label: "Poziom", align: "center", width: "w-20" },
+    { key: "year", label: "Rok", align: "center", width: "w-20" },
+    { key: null, label: "Typ", align: "center", width: "w-24" },
+    { key: "points", label: "Pkt", align: "right", width: "w-14" },
+    { key: "solve_rate", label: "%CKE", align: "right", width: "w-20" },
+    { key: "worst_score", label: "Twój %", align: "right", width: "w-20" },
+  ];
+
+  return (
+    <div className="overflow-hidden rounded-md border border-border bg-surface">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead className="sticky top-0 z-10 bg-surface">
+          <tr className="border-b border-border">
+            {columns.map((col, i) => {
+              const sortable = col.key !== null;
+              const isActive = sortable && sort === col.key;
+              const alignClass =
+                col.align === "right"
+                  ? "text-right"
+                  : col.align === "center"
+                    ? "text-center"
+                    : "text-left";
+              return (
+                <th
+                  key={`${col.label}-${i}`}
+                  scope="col"
+                  aria-sort={
+                    sortable && isActive
+                      ? dir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : undefined
+                  }
+                  className={`${col.width ?? ""} ${alignClass} px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle`}
+                >
+                  {sortable ? (
+                    <button
+                      type="button"
+                      onClick={() => col.key && onSort(col.key)}
+                      className={`inline-flex min-h-11 items-center gap-1 transition hover:text-ink ${
+                        isActive ? "text-ink" : ""
+                      }`}
+                    >
+                      {col.label}
+                      <span
+                        aria-hidden="true"
+                        className={`text-[10px] ${isActive ? "text-ink" : "text-ink-subtle/60"}`}
+                      >
+                        {isActive ? (dir === "asc" ? "▲" : "▼") : "▲▼"}
+                      </span>
+                    </button>
+                  ) : (
+                    <span>{col.label}</span>
+                  )}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {tasks.map((task) => {
+            const meta = getAttemptScoreMeta(task.id);
+            const href =
+              currentQuery.length > 0
+                ? `/task/${task.id}?${currentQuery}`
+                : `/task/${task.id}`;
+            // Invariant I — compute exact percent, no bucketing.
+            const pct =
+              meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
+                ? Math.round((meta.awardedPoints / meta.maxPoints) * 100)
+                : null;
+            const pctVariant: "ok" | "warn" | "bad" | "neutral" =
+              pct == null
+                ? "neutral"
+                : pct >= 80
+                  ? "ok"
+                  : pct >= 50
+                    ? "warn"
+                    : "bad";
+            return (
+              <tr
+                key={task.id}
+                className="border-b border-border last:border-b-0 transition hover:bg-chip/50"
+              >
+                <td className="px-3 py-2.5 tabular-nums">
+                  <Link
+                    href={href}
+                    className="block font-semibold text-ink hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    {task.number}
+                  </Link>
+                </td>
+                <td className="px-3 py-2.5">
+                  <Link
+                    href={href}
+                    className="line-clamp-1 text-ink hover:text-accent"
+                    title={task.title}
+                  >
+                    {task.title}
+                  </Link>
+                  <div className="mt-0.5 text-[11px] text-ink-subtle">
+                    {formatSubTag(task.sub_tag)}
+                  </div>
+                </td>
+                <td className="px-3 py-2.5 text-center">
+                  <Chip
+                    variant={task.source_level === "PR" ? "accent" : "neutral"}
+                    size="sm"
+                  >
+                    {task.source_level}
+                  </Chip>
+                </td>
+                <td className="px-3 py-2.5 text-center tabular-nums text-ink-muted">
+                  {task.source_year}
+                </td>
+                <td className="px-3 py-2.5 text-center">
+                  <Chip variant="outline" size="sm">
+                    {task.task_type === "open" ? "otwarte" : formatTaskType(task.task_type)}
+                  </Chip>
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-ink">
+                  {task.max_points}
+                </td>
+                <td className="px-3 py-2.5 text-right tabular-nums text-ink-muted">
+                  {task.cke_percent.toFixed(0)}%
+                </td>
+                <td className="px-3 py-2.5 text-right">
+                  {pct != null ? (
+                    <Chip variant={pctVariant} size="sm">
+                      {pct}%
+                    </Chip>
+                  ) : meta ? (
+                    <Chip variant="neutral" size="sm">
+                      —
+                    </Chip>
+                  ) : (
+                    <span className="text-[11px] text-ink-subtle">—</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function AttemptBadge({ meta }: { meta: AttemptMeta }) {
   const { awardedPoints, maxPoints } = meta;
 
@@ -1055,7 +1272,7 @@ function PaginationControls({
 
       <div className="flex flex-wrap items-center gap-2">
         <button
-          className="rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
@@ -1074,7 +1291,7 @@ function PaginationControls({
           ) : (
             <button
               key={item}
-              className={`min-w-10 rounded-sm border px-3 py-2 text-sm font-semibold transition ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition ${
                 item === currentPage
                   ? "border-ink bg-ink text-surface"
                   : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
@@ -1088,7 +1305,7 @@ function PaginationControls({
         )}
 
         <button
-          className="rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"

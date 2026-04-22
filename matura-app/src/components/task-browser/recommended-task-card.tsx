@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -16,6 +16,38 @@ import { formatSubTag } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 import Chip from "@/components/ui/chip";
 import { ArrowRightIcon, SparkIcon } from "@/components/ui/icons";
+
+/**
+ * Target level persistence — restored per GAP_AUDIT B-003.
+ *
+ * Pre-redesign, the old `NextTaskButton` wrote this key so students preparing
+ * only for PP (base) never saw PR (extended) tasks in recommendations. The
+ * redesign silently dropped it. We re-inline the helpers here (not in
+ * `src/lib/**` — that's out of scope for this agent) and filter the
+ * recommendation pool before Elo selection runs.
+ */
+type TargetLevel = "PP" | "PR" | "all";
+const TARGET_LEVEL_KEY = "matura:target-level";
+
+function loadTargetLevel(): TargetLevel {
+  if (typeof window === "undefined") return "all";
+  const stored = window.localStorage.getItem(TARGET_LEVEL_KEY);
+  if (stored === "PP" || stored === "PR") return stored;
+  return "all";
+}
+
+function getServerLevel(): TargetLevel {
+  return "all";
+}
+
+function writeTargetLevel(next: TargetLevel): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(TARGET_LEVEL_KEY, next);
+  // Dispatch a StorageEvent so same-tab subscribers re-read. localStorage's
+  // native "storage" event only fires in *other* tabs — so we synthesize one
+  // in this tab too. Matches the pattern the old NextTaskButton used.
+  window.dispatchEvent(new StorageEvent("storage", { key: TARGET_LEVEL_KEY }));
+}
 
 /**
  * Recommended task card — Chunk 3-B (handoff redesign).
@@ -41,24 +73,76 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
     getServerSnapshot,
   );
 
+  const targetLevel = useSyncExternalStore<TargetLevel>(
+    useCallback((cb: () => void) => {
+      window.addEventListener("storage", cb);
+      return () => window.removeEventListener("storage", cb);
+    }, []),
+    loadTargetLevel,
+    getServerLevel,
+  );
+
+  // Apply level filter *before* Elo selection: ratings are computed over the
+  // user's full attempt history (so per-subtag Elo remains accurate), but the
+  // candidate pool passed into `selectNextTasks` is narrowed to the chosen
+  // level so recommendations respect the student's exam goal.
   const taskLookup = buildTaskLookup(tasks);
   const eloRatings = computeEloRatings(attempts, taskLookup);
-  const selectable: SelectableTask[] = tasks.map((t) => ({
+  const levelFilteredTasks =
+    targetLevel === "all"
+      ? tasks
+      : tasks.filter((t) => t.source_level === targetLevel);
+  const selectable: SelectableTask[] = levelFilteredTasks.map((t) => ({
     id: t.id,
     sub_tag: t.sub_tag,
     difficulty_rating: t.difficulty_rating,
   }));
   const suggestions = selectNextTasks(selectable, eloRatings, attempts);
   const top = suggestions[0];
-  const topTask = top ? tasks.find((t) => t.id === top.taskId) : undefined;
+  const topTask = top
+    ? levelFilteredTasks.find((t) => t.id === top.taskId)
+    : undefined;
 
   return (
     <section aria-labelledby="reco-heading" className="space-y-2">
-      <div
-        id="reco-heading"
-        className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle"
-      >
-        Na dziś · dobrane do Ciebie
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          id="reco-heading"
+          className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle"
+        >
+          Na dziś · dobrane do Ciebie
+        </div>
+        <div
+          role="radiogroup"
+          aria-label="Poziom matury dla rekomendacji"
+          className="inline-flex rounded-pill border border-border bg-surface p-0.5"
+        >
+          {(
+            [
+              { id: "PP", label: "Podstawa" },
+              { id: "PR", label: "Rozszerzenie" },
+              { id: "all", label: "Obie" },
+            ] as const
+          ).map((opt) => {
+            const active = targetLevel === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => writeTargetLevel(opt.id)}
+                className={`inline-flex min-h-11 items-center rounded-pill px-3 text-xs font-medium transition ${
+                  active
+                    ? "bg-ink text-surface"
+                    : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
       {topTask ? (
         <Link

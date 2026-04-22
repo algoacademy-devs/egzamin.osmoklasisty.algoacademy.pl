@@ -108,18 +108,24 @@ export default async function TaskDetailPage({
 
   return (
     <main className="min-h-screen bg-ground">
-      <div className="mx-auto max-w-3xl px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
-        {/* Back link */}
+      <div className="mx-auto max-w-5xl px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
+        {/* Back link — min-h-11 for 44px tap target (WCAG 2.5.5) */}
         <div className="pb-2">
           <Link
             href="/zadania"
-            className="inline-flex items-center gap-1 text-sm text-ink-muted transition-colors hover:text-ink"
+            className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-sm text-ink-muted transition-colors hover:text-ink"
           >
             <BackIcon aria-hidden="true" width={14} height={14} />
             Lista zadań
           </Link>
         </div>
 
+        {/* Two-column layout at lg+: main 1.5fr | sidebar 1fr.
+            Mobile stays single column (the grid collapses because lg:
+            breakpoint only kicks in at 1024px). */}
+        <div className="lg:grid lg:grid-cols-[1.5fr_1fr] lg:gap-7 lg:items-start">
+          {/* LEFT / main column */}
+          <div className="min-w-0">
         {/* Chip header row */}
         <div className="flex flex-wrap items-center gap-1.5 pb-3">
           <Chip variant="solid" mono size="sm">
@@ -151,8 +157,11 @@ export default async function TaskDetailPage({
           ) : null}
         </div>
 
-        {/* Primary CTA — Rozwiąż i sprawdź z AI */}
-        <div className="pb-5">
+        {/* Primary CTA — Rozwiąż i sprawdź z AI.
+            On desktop, the CTA also renders in the right sidebar (sticky),
+            but we keep it above the fold in the main flow for mobile and
+            early-scroll desktop users — the sidebar copy is the duplicate. */}
+        <div className="pb-5 lg:hidden">
           <Suspense
             fallback={<div className="h-12 w-full rounded-sm bg-chip" />}
           >
@@ -160,8 +169,11 @@ export default async function TaskDetailPage({
           </Suspense>
         </div>
 
-        {/* Meta 2x2 grid */}
-        <div className="grid grid-cols-2 gap-2 pb-4">
+        {/* Meta grid: single-col at < 400px (cramped iPhone SE / 375px widths,
+            where 2-col leaves each cell ~159px — too narrow for the tabular
+            22px numbers + label), 2-col at ≥400px, back to 2-col on desktop.
+            min-w-0 keeps children from overflowing long sub_tag strings. */}
+        <div className="grid grid-cols-1 gap-2 pb-4 min-[400px]:grid-cols-2">
           <MetaCard label="Dział">
             <div className="mt-2 text-sm font-medium text-ink">
               {formatMegaTag(task.mega_tag)}
@@ -225,7 +237,7 @@ export default async function TaskDetailPage({
                 target="_blank"
                 rel="noreferrer"
                 className={
-                  "flex w-full items-center gap-3 px-4 py-3 text-left " +
+                  "flex w-full min-h-11 items-center gap-3 px-4 py-3 text-left " +
                   "transition-colors duration-150 ease-out hover:bg-chip " +
                   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent" +
                   (i < ckeMaterials.length - 1
@@ -329,6 +341,98 @@ export default async function TaskDetailPage({
             <TaskAttempts taskId={task.id} />
           </Suspense>
         </section>
+          </div>
+          {/* END main column */}
+
+          {/* RIGHT / sidebar — desktop only (≥1024px). Sticky beneath the
+              app shell header (top-20 ≈ 80px offset, consistent with the
+              sticky top bar handoff). Max-width capped to ~320px per
+              Desktop.html. */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-20 flex max-w-[320px] flex-col gap-4">
+              {/* Duplicate CTA — the "Wyślij rozwiązanie" sidebar card.
+                  Same link target as the mobile CTA; reshapes as a card
+                  framing the action with upload helper copy. */}
+              <div className="rounded-md border border-border bg-surface p-4">
+                <div className="pb-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+                  Wyślij rozwiązanie
+                </div>
+                <Suspense
+                  fallback={<div className="h-12 w-full rounded-sm bg-chip" />}
+                >
+                  <TaskDetailActions taskId={task.id} />
+                </Suspense>
+              </div>
+
+              {/* Stats summary — solve rate + difficulty echo. Uses the
+                  same data already on the page; this is a glance card,
+                  not a new data fetch. */}
+              <div className="rounded-md border border-border bg-surface p-4">
+                <div className="pb-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+                  Statystyki CKE
+                </div>
+                <dl className="space-y-3 text-sm">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-ink-muted">Trudność</dt>
+                    <dd className="font-serif text-lg leading-none tabular-nums text-ink">
+                      {difficultyScore}
+                      <span className="ml-1 text-xs text-ink-subtle">
+                        / 100
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-ink-muted">Zdawalność</dt>
+                    <dd className="font-serif text-lg leading-none tabular-nums text-ink">
+                      {hasSolveRate ? `${Math.round(task.cke_percent)}%` : "—"}
+                    </dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="pt-1 text-ink-muted">Twoje próby</dt>
+                    <dd>
+                      <Suspense
+                        fallback={
+                          <span className="text-sm text-ink-subtle">…</span>
+                        }
+                      >
+                        <TaskAttemptsCount taskId={task.id} />
+                      </Suspense>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Rubric preview — first 3 criteria lines of the full
+                  grading_rubric. The full rubric stays in the collapsible
+                  on the left column. */}
+              {task.grading_rubric ? (
+                <div className="rounded-md border border-border bg-surface p-4">
+                  <div className="pb-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+                    Kryteria oceniania CKE
+                  </div>
+                  <ul className="space-y-1.5 text-xs leading-relaxed text-ink-muted">
+                    {task.grading_rubric
+                      .split("\n")
+                      .map((line) => line.trim())
+                      .filter((line) => line.length > 0)
+                      .slice(0, 3)
+                      .map((line, i) => (
+                        <li
+                          key={i}
+                          className="line-clamp-2 before:mr-1.5 before:text-ink-subtle before:content-['·']"
+                        >
+                          {line}
+                        </li>
+                      ))}
+                  </ul>
+                  <p className="mt-3 text-[11px] text-ink-subtle">
+                    Pełna rubryka w sekcji poniżej.
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

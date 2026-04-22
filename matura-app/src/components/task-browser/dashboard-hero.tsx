@@ -5,9 +5,12 @@ import { useSyncExternalStore } from "react";
 /**
  * Dashboard hero — greeting + "X dni do matury" headline.
  *
- * Per MISMATCH-005 in the plan, the handoff's `linear-gradient(180deg,
- * var(--accent-soft), var(--bg) 70%)` is replaced with a flat `bg-accent-soft`
- * background on the hero block (no gradient).
+ * Restored to handoff gradient per Phase 4b (MOBILE_FIDELITY issue #2): the
+ * original `linear-gradient(180deg, var(--accent-soft), var(--bg) 70%)` was
+ * flattened to `bg-accent-soft` under the old Pass D "no gradients" rule.
+ * Direction is now Playful-first, gradient allowed; the soft fade matches the
+ * design reference and visually anchors the hero without the stark edge flat
+ * accent-soft produced at mobile widths.
  *
  * Days count is computed client-side against the official PP matura date
  * (2026-05-05 09:00) — same constant used by `src/components/shell/sidebar-countdown.tsx`
@@ -43,7 +46,13 @@ export function DashboardHero() {
     tick === 0 ? null : daysUntil(MATURA_PP_TARGET, tick * 1000 * 60 * 60);
 
   return (
-    <div className="rounded-md bg-accent-soft px-5 py-5 sm:px-6 sm:py-6">
+    <div
+      className="rounded-md px-5 py-5 sm:px-6 sm:py-6"
+      style={{
+        background:
+          "linear-gradient(180deg, var(--color-accent-soft), var(--color-ground) 70%)",
+      }}
+    >
       <div className="text-[13px] text-ink-muted">Cześć, Maturzysto</div>
       <h1 className="mt-1 font-serif text-[28px] leading-tight text-ink sm:text-[32px]">
         {days === null ? (

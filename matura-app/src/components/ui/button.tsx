@@ -1,13 +1,16 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 /**
- * Button primitive — Phase 2-A (handoff UI redesign).
+ * Button primitive — Phase 4a (Playful re-palette).
  *
  * Variants:
- *   - primary: solid terracotta accent, white text, for the one dominant CTA per screen
- *   - secondary: surface bg + border, for neutral actions
- *   - ghost: no bg, hover bg-chip, for inline actions
- *   - accent-soft: accent-soft bg + accent-ink text, for secondary accent CTAs
+ *   - primary: solid Duolingo-green accent + chunky bottom shadow (compresses on
+ *     press). The shadow/press behaviour is driven by the `.btn-primary` class
+ *     defined in `globals.css` @layer components — keeps pseudo-state logic out
+ *     of Tailwind arbitrary values where it's painful to read.
+ *   - secondary: white surface + 2px border + lighter chunky shadow.
+ *   - ghost: flat, no bg, hover bg-chip. Stays flat (no chunky shadow).
+ *   - accent-soft: accent-soft bg + accent-ink text. Stays flat.
  *
  * Sizes:
  *   - sm: h-8  px-3 text-sm
@@ -15,7 +18,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
  *   - lg: h-12 px-5 text-base
  *
  * Focus ring: outline outline-2 outline-offset-2 outline-accent (visible, token-driven).
- * Disabled: opacity-50 + cursor-not-allowed.
+ * Disabled: opacity-50 + cursor-not-allowed + no shadow (handled in globals.css).
  */
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "accent-soft";
@@ -34,10 +37,12 @@ function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
 
+// Primary + secondary get Playful's chunky shadow from `.btn-primary` /
+// `.btn-secondary` classes defined in globals.css. Ghost + accent-soft stay
+// flat (Tailwind-only).
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-white hover:brightness-105",
-  secondary:
-    "bg-surface text-ink border border-border hover:bg-chip",
+  primary: "btn-chunky btn-primary",
+  secondary: "btn-chunky btn-secondary",
   ghost: "bg-transparent text-ink hover:bg-chip",
   "accent-soft": "bg-accent-soft text-accent-ink hover:brightness-[0.98]",
 };
@@ -49,8 +54,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 };
 
 const BASE_CLASSES =
-  "inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap " +
-  "transition-[background-color,color,filter,opacity] duration-150 ease-out " +
+  "inline-flex items-center justify-center gap-2 rounded-sm font-bold whitespace-nowrap " +
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
   "disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none";
 

@@ -1,65 +1,107 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Fonts — system stacks, no font-load (no Google Fonts by design) */
+  /* Fonts — Nunito (display/sans) + Fraunces (serif) loaded via next/font in
+     src/app/layout.tsx. The --font-nunito / --font-fraunces CSS variables are
+     set on <html> by the font loader; we consume them here. Polish diacritics
+     are covered by the `latin-ext` subset included in the font loader call. */
   --font-sans:
-    "Aptos",
+    var(--font-nunito),
+    "Nunito",
     "Inter Variable",
     "Inter",
     "Segoe UI",
-    "Helvetica Neue",
     sans-serif;
-  --font-serif: "Charter", "Iowan Old Style", "Georgia", serif;
+  --font-display:
+    var(--font-nunito),
+    "Nunito",
+    "Inter Variable",
+    "Inter",
+    "Segoe UI",
+    sans-serif;
+  --font-serif:
+    var(--font-fraunces),
+    "Fraunces",
+    "Charter",
+    "Iowan Old Style",
+    "Georgia",
+    serif;
   --font-mono: ui-monospace, "JetBrains Mono", "Menlo", monospace;
 
-  /* Surfaces — warm OKLCH cream, handoff canonical */
-  --color-ground: oklch(0.985 0.008 80);
-  --color-ground-2: oklch(0.975 0.010 80);
+  /* Surfaces — Duolingo-inspired: white base, no cream. */
+  --color-ground: #ffffff;
+  --color-ground-2: #f7f7f7;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
 
   /* Ink (text) */
-  --color-ink: oklch(0.22 0.010 80);
-  --color-ink-muted: oklch(0.42 0.010 80);
-  --color-ink-subtle: oklch(0.60 0.010 80);
+  --color-ink: #3c3c3c;
+  --color-ink-muted: #777777;
+  --color-ink-subtle: #afafaf;
 
   /* Borders & chips */
-  --color-border: oklch(0.92 0.008 80);
-  --color-border-strong: oklch(0.88 0.010 80);
-  --color-chip: oklch(0.975 0.010 80);
+  --color-border: #e5e5e5;
+  --color-border-strong: #cfcfcf;
+  --color-chip: #f7f7f7;
 
-  /* Accent — terracotta, used sparingly */
-  --color-accent: oklch(0.68 0.15 55);
-  --color-accent-soft: oklch(0.95 0.04 70);
-  --color-accent-ink: oklch(0.38 0.10 55);
+  /* Accent — Duolingo green; `accent-dark` powers the chunky button shadow.
+     Accent stays green across viewports; only bg/ink/radii/shadows/typography
+     flip at the desktop breakpoint (see @media (min-width: 1024px) below). */
+  --color-accent: #58cc02;
+  --color-accent-dark: #46a302;
+  --color-accent-soft: #e5f8d3;
+  /* `accent-ink` is the body/paragraph colour on accent-soft backgrounds
+     (dark green reads on the pale-green tint). `accent-ink-on-solid` is the
+     label colour on solid green buttons (white on green). Mobile historically
+     used white here for both — keep the split explicit per handoff. */
+  --color-accent-ink: #2d6b00;
+  --color-accent-ink-on-solid: #ffffff;
 
   /* Status — canonical (ok/warn/bad) + legacy aliases (success/warning/danger)
-     point to the same values so existing components keep working without edits. */
-  --color-success: oklch(0.68 0.14 155);
-  --color-success-soft: oklch(0.94 0.05 155);
-  --color-ok: oklch(0.68 0.14 155);
-  --color-ok-soft: oklch(0.94 0.05 155);
+     point to the same values so existing components keep working without edits.
+     In Playful, `ok` aliases `accent` (green = success is the signature move). */
+  --color-success: #58cc02;
+  --color-success-soft: #e5f8d3;
+  --color-ok: #58cc02;
+  --color-ok-soft: #e5f8d3;
 
-  --color-warning: oklch(0.78 0.13 80);
-  --color-warning-soft: oklch(0.96 0.06 85);
-  --color-warn: oklch(0.78 0.13 80);
-  --color-warn-soft: oklch(0.96 0.06 85);
+  --color-warning: #ff9600;
+  --color-warning-soft: #fff1dc;
+  --color-warn: #ff9600;
+  --color-warn-soft: #fff1dc;
 
-  --color-danger: oklch(0.62 0.18 25);
-  --color-danger-soft: oklch(0.95 0.05 25);
-  --color-bad: oklch(0.62 0.18 25);
-  --color-bad-soft: oklch(0.95 0.05 25);
+  --color-danger: #ff4b4b;
+  --color-danger-soft: #ffe5e5;
+  --color-bad: #ff4b4b;
+  --color-bad-soft: #ffe5e5;
 
-  /* Radii — Pass D's 2-value system relaxed to 3 (see IMPLEMENTATION_PLAN §1).
-     Max 2-3 visible per view, never 4+. */
-  --radius-sm: 8px;
-  --radius-md: 14px;
+  /* New accent colours reserved for future Playful components (info chips,
+     achievement/streak badges, premium/royal accents). Not yet consumed by any
+     component; added now so Phase 4b tuning can reach for them without
+     reopening globals.css. */
+  --color-info: #1cb0f6;
+  --color-info-soft: #ddf4ff;
+  --color-highlight: #ffc800;
+  --color-highlight-soft: #fff4c2;
+  --color-royal: #ce82ff;
+  --color-royal-soft: #f4e8ff;
+
+  /* Radii — Playful is chunkier than Pass D / Desktop. Max 2-3 visible per view. */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
   --radius-pill: 9999px;
 
-  /* Shadows — only when functional (sticky / modal). Default is borders. */
-  --shadow-sticky: 0 1px 0 oklch(0.22 0.010 80 / 0.06);
-  --shadow-modal: 0 8px 24px -8px oklch(0.22 0.010 80 / 0.18);
-  --shadow-card-hover: 0 2px 6px oklch(0.22 0.010 80 / 0.06), 0 8px 24px oklch(0.22 0.010 80 / 0.06);
+  /* Shadows — Pass D's "borders over shadows" rule is relaxed for Playful:
+     chunky Duolingo shadows are permitted on primary/secondary buttons to
+     give the signature "button compresses on press" feel. Decorative drop
+     shadows on cards/hero surfaces are still banned. */
+  --shadow-sticky: 0 1px 0 rgba(60, 60, 60, 0.06);
+  --shadow-modal: 0 8px 24px -8px rgba(60, 60, 60, 0.18);
+  --shadow-card-hover: 0 2px 6px rgba(60, 60, 60, 0.06), 0 8px 24px rgba(60, 60, 60, 0.06);
+  --shadow-btn: 0 4px 0 0 var(--color-accent-dark);
+  --shadow-btn-secondary: 0 4px 0 0 var(--color-border-strong);
+  --shadow-card: 0 2px 0 0 var(--color-border);
 }
 
 /* Motion durations — used inline via style or as transition-duration overrides. */
@@ -76,10 +118,131 @@ body {
 
 body {
   margin: 0;
-  background: var(--color-surface);
+  background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Playful button layer — Duolingo-style chunky shadow primitives.
+   Consumed by src/components/ui/button.tsx via .btn-primary / .btn-secondary
+   class names applied alongside the existing Tailwind utility classes. The
+   shadow compresses on :active (press-down feel); disabled state drops the
+   shadow entirely. */
+@layer components {
+  .btn-chunky {
+    transition:
+      transform 60ms ease-out,
+      box-shadow 60ms ease-out,
+      filter 150ms ease-out;
+  }
+
+  .btn-primary {
+    background-color: var(--color-accent);
+    /* White on solid green — distinct from `accent-ink` (dark green on pale
+       accent-soft tint). */
+    color: var(--color-accent-ink-on-solid);
+    box-shadow: 0 4px 0 0 var(--color-accent-dark);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 0 var(--color-accent-dark);
+  }
+  .btn-primary:disabled {
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border: 2px solid var(--color-border);
+    box-shadow: 0 2px 0 0 var(--color-border);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-ground-2);
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 0 var(--color-border);
+  }
+  .btn-secondary:disabled {
+    box-shadow: none;
+  }
+
+  /* ─── DESKTOP BUTTON OVERRIDES (≥1024px) ──────────────────────────────
+     Flat buttons at desktop — drop the chunky bottom shadow for a refined
+     Studious-surface feel. Primary keeps green bg + white text but gains a
+     subtle accent-dark hairline; secondary stays bordered but loses the
+     chunky shadow. :active compresses via scale instead of translate so
+     there's no layout shift at the breakpoint. */
+  @media (min-width: 1024px) {
+    .btn-primary {
+      box-shadow: none;
+      border: 1px solid var(--color-accent-dark);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      box-shadow: none;
+    }
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+  }
+}
+
+/* ─── DESKTOP PALETTE OVERRIDE (≥1024px) ──────────────────────────────────
+   At desktop width, the shell flips to the Matura Desktop.html "theme 1"
+   surface: near-white `#fafaf9` ground, darker warm-neutral ink, tighter
+   radii, Inter + Charter typography. Accent STAYS green across viewports —
+   only ground/ink/border/radii/shadow/typography change. Keeps mobile
+   Playful tokens (above) as the base; this block just overrides at lg+.
+
+   Note: these are `:root` CSS variable overrides of the same names defined
+   in `@theme inline` above. Tailwind v4 resolves utility classes like
+   `bg-ground` / `text-ink` at runtime against `var(--color-*)`, so the
+   media-query swap propagates without rebuilding any utility. */
+@media (min-width: 1024px) {
+  :root {
+    /* Surfaces — Desktop theme 1 (the green-accent Studious variant). */
+    --color-ground: #fafaf9;
+    --color-ground-2: #f3f3f1;
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;
+
+    /* Ink — slightly darker, warmer than mobile. */
+    --color-ink: #1c1c1c;
+    --color-ink-muted: #5c5c5c;
+    --color-ink-subtle: #9a9a9a;
+
+    /* Borders — cooler, crisper. */
+    --color-border: #e7e7e4;
+    --color-border-strong: #c9c9c4;
+    --color-chip: #f3f3f1;
+
+    /* Radii — tighter, more refined. */
+    --radius-sm: 10px;
+    --radius-md: 14px;
+
+    /* Shadows — flat surfaces at desktop; buttons lose chunky underline.
+       Card shadows collapse to the existing subtle border. */
+    --shadow-btn: none;
+    --shadow-btn-secondary: none;
+
+    /* Typography — system Charter (serif) + system Inter (sans). Drop
+       Nunito and Fraunces web fonts at desktop: they're still loaded
+       globally for mobile, but the CSS variable resolution means desktop
+       never paints them. */
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-serif: "Charter", "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  }
 }

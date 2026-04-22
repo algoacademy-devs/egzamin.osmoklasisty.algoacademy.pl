@@ -51,6 +51,17 @@ export function DifficultyHistogram({ stats }: { stats: GlobalStats }) {
   const maxBinCount = Math.max(...bins.map((b) => b.count));
   const chartHeight = 120;
 
+  // Vary bar opacity by relative height so the histogram reads as a curve,
+  // not a solid wall of green. Tallest bar = full accent; smallest = 35%.
+  // (Phase 4a Playful palette: green is the only hue here.)
+  function barOpacity(count: number): string {
+    const ratio = count / maxBinCount;
+    if (ratio >= 0.85) return "bg-accent";
+    if (ratio >= 0.55) return "bg-accent/80";
+    if (ratio >= 0.3) return "bg-accent/60";
+    return "bg-accent/40";
+  }
+
   return (
     <div className="space-y-4">
       <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
@@ -60,7 +71,7 @@ export function DifficultyHistogram({ stats }: { stats: GlobalStats }) {
         {bins.map((bin) => (
           <div
             key={bin.bin}
-            className="group relative flex-1 rounded-sm bg-accent/75 transition-colors hover:bg-accent"
+            className={`group relative flex-1 rounded-sm transition-colors hover:bg-accent ${barOpacity(bin.count)}`}
             style={{ height: `${(bin.count / maxBinCount) * chartHeight}px` }}
           >
             <div className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-sm bg-ink px-2 py-1 text-[10px] text-surface tabular-nums group-hover:block">

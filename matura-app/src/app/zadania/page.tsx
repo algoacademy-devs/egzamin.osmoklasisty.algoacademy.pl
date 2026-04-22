@@ -43,7 +43,7 @@ export default async function ZadaniaPage({
   );
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-5xl">
+    <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-6xl">
       <div className="space-y-5">
         <Suspense fallback={<div className="h-10 rounded-md bg-chip" />}>
           <PageTabs current={view} />

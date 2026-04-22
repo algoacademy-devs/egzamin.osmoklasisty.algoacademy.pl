@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -11,6 +11,55 @@ import { extractScore } from "@/lib/score";
 import ProgressBar from "@/components/ui/progress-bar";
 import { FireIcon } from "@/components/ui/icons";
 import type { TaskListItem } from "@/lib/types";
+import { useTargetLevel } from "@/components/progress/progress-tracker";
+
+/** Readiness tone derivation — shared with ReadinessSidebar.
+ *
+ * Per GAP_AUDIT B-016: a pale-green readiness at 15% reads "you're fine",
+ * which is emotionally wrong 16 days before the exam. Shift to warn (amber)
+ * in the 40-79 band and bad (terracotta) below 40. Green is reserved for
+ * ≥80% — the goal band.
+ */
+export type ReadinessTone = "bad" | "warn" | "ok";
+
+export function readinessTone(percent: number): ReadinessTone {
+  if (percent < 40) return "bad";
+  if (percent < 80) return "warn";
+  return "ok";
+}
+
+export function readinessToneClasses(tone: ReadinessTone): {
+  bg: string;
+  num: string;
+  pct: string;
+  variant: "accent" | "ok" | "warn" | "bad";
+} {
+  switch (tone) {
+    case "bad":
+      // bad-ink not in token set; text-bad on bad-soft is AA readable.
+      return {
+        bg: "bg-bad-soft",
+        num: "text-bad",
+        pct: "text-bad",
+        variant: "bad",
+      };
+    case "warn":
+      return {
+        bg: "bg-warn-soft",
+        num: "text-warn",
+        pct: "text-warn",
+        variant: "warn",
+      };
+    case "ok":
+    default:
+      return {
+        bg: "bg-ok-soft",
+        num: "text-accent-ink",
+        pct: "text-accent-ink",
+        variant: "ok",
+      };
+  }
+}
 
 /**
  * Readiness hero — Chunk 3-E.
@@ -69,17 +118,28 @@ function computeStreak(attempts: StoredAttempt[]): number {
 
 // `tasks` kept in the prop interface for caller compatibility with the
 // previous API; the readiness metric is derived purely from attempts.
-export function ProgressSummary(_props: ProgressSummaryProps) {
-  void _props;
+export function ProgressSummary({ tasks }: ProgressSummaryProps) {
   const attempts = useSyncExternalStore(
     subscribeToAttempts,
     loadAttempts,
     getServerSnapshot,
   );
+  const level = useTargetLevel();
+
+  // Filter attempts by the selected PP/PR/All target level. Attempts whose
+  // taskId isn't in the filtered task set are dropped. This mirrors the
+  // tracker's behaviour so hero, sidebar, and mastery list stay in sync.
+  const filteredAttempts = useMemo(() => {
+    if (level === "all") return attempts;
+    const allowed = new Set(
+      tasks.filter((t) => t.source_level === level).map((t) => t.id),
+    );
+    return attempts.filter((a) => allowed.has(a.taskId));
+  }, [attempts, tasks, level]);
 
   // Latest attempt per task → overall %.
   const latestByTask = new Map<string, StoredAttempt>();
-  for (const attempt of attempts) {
+  for (const attempt of filteredAttempts) {
     const existing = latestByTask.get(attempt.taskId);
     if (!existing || attempt.createdAt > existing.createdAt) {
       latestByTask.set(attempt.taskId, attempt);
@@ -97,14 +157,30 @@ export function ProgressSummary(_props: ProgressSummaryProps) {
   }
 
   const readiness = max > 0 ? Math.round((awarded / max) * 100) : 0;
-  const streak = computeStreak(attempts);
-  const hasAttempts = attempts.length > 0;
+  const streak = computeStreak(filteredAttempts);
+  const hasAttempts = filteredAttempts.length > 0;
   const gap = Math.max(0, READINESS_GOAL - readiness);
+
+  // Before any attempts exist we keep the old neutral accent-soft tone —
+  // switching directly to "bad" tone at 0% would feel hostile for a new
+  // user who hasn't solved anything yet.
+  const tone: ReadinessTone | "neutral" = hasAttempts
+    ? readinessTone(readiness)
+    : "neutral";
+  const toneClasses =
+    tone === "neutral"
+      ? {
+          bg: "bg-accent-soft",
+          num: "text-ink",
+          pct: "text-ink-muted",
+          variant: "accent" as const,
+        }
+      : readinessToneClasses(tone);
 
   return (
     <section
       aria-label="Gotowość do matury"
-      className="rounded-md bg-accent-soft p-5 sm:p-7"
+      className={`rounded-md p-5 sm:p-7 ${toneClasses.bg}`}
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
@@ -117,10 +193,12 @@ export function ProgressSummary(_props: ProgressSummaryProps) {
       </div>
 
       <div className="mt-2 flex items-baseline gap-1.5">
-        <span className="font-serif tabular-nums text-5xl leading-none text-ink sm:text-6xl">
+        <span
+          className={`font-serif tabular-nums text-5xl leading-none sm:text-6xl ${toneClasses.num}`}
+        >
           {readiness}
         </span>
-        <span className="font-serif text-2xl text-ink-muted sm:text-3xl">
+        <span className={`font-serif text-2xl sm:text-3xl ${toneClasses.pct}`}>
           %
         </span>
         {streak > 0 && (
@@ -134,7 +212,7 @@ export function ProgressSummary(_props: ProgressSummaryProps) {
       <div className="mt-4">
         <ProgressBar
           value={readiness}
-          variant="accent"
+          variant={toneClasses.variant}
           height="md"
           goalMarker={READINESS_GOAL}
           aria-label={`Gotowość: ${readiness} procent, cel ${READINESS_GOAL} procent`}

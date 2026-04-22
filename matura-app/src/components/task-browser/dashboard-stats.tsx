@@ -76,25 +76,38 @@ function computeStreak(attempts: StoredAttempt[]): number {
   return streak;
 }
 
-/** WBITE — count of distinct task attempts in last 7 days. */
-function computeTasksLast7Days(attempts: StoredAttempt[]): number {
-  const cutoff = Date.now() - 7 * MS_PER_DAY;
-  return attempts.filter((a) => {
-    const t = new Date(a.createdAt).getTime();
-    return Number.isFinite(t) && t >= cutoff;
-  }).length;
+/**
+ * WBITE — count of distinct tasks the student has ever attempted.
+ * Per GAP_AUDIT A-002: the handoff intent is cumulative ("z 541 zadań"), not
+ * a 7-day rolling window. The 7-day variant undersold progress on day 1 and
+ * drifted the dashboard's semantics from "how far am I in my journey" to
+ * "how busy was this week."
+ */
+function computeDistinctTasksAttempted(attempts: StoredAttempt[]): number {
+  const seen = new Set<string>();
+  for (const a of attempts) {
+    if (a.taskId) seen.add(a.taskId);
+  }
+  return seen.size;
 }
 
-/** PUNKTY — sum of pointsAwarded in last 7 days. */
-function computePointsLast7Days(attempts: StoredAttempt[]): number {
-  const cutoff = Date.now() - 7 * MS_PER_DAY;
-  let sum = 0;
+/**
+ * PUNKTY — sum of the student's best awarded points across every attempted
+ * task (best-per-task, not total-attempts). Cumulative per GAP_AUDIT A-002.
+ */
+function computeBestPointsCumulative(attempts: StoredAttempt[]): number {
+  const bestByTask = new Map<string, number>();
   for (const a of attempts) {
-    const t = new Date(a.createdAt).getTime();
-    if (!Number.isFinite(t) || t < cutoff) continue;
+    if (!a.taskId) continue;
     const score = extractScore(a);
-    if (score) sum += score.awarded;
+    if (!score) continue;
+    const prev = bestByTask.get(a.taskId) ?? 0;
+    if (score.awarded > prev) {
+      bestByTask.set(a.taskId, score.awarded);
+    }
   }
+  let sum = 0;
+  for (const v of bestByTask.values()) sum += v;
   return sum;
 }
 
@@ -106,8 +119,8 @@ export function DashboardStats() {
   );
 
   const streak = computeStreak(attempts);
-  const tasks7d = computeTasksLast7Days(attempts);
-  const points7d = computePointsLast7Days(attempts);
+  const tasksTotal = computeDistinctTasksAttempted(attempts);
+  const pointsTotal = computeBestPointsCumulative(attempts);
 
   return (
     <div className="grid grid-cols-3 gap-2">
@@ -126,8 +139,8 @@ export function DashboardStats() {
         value={streak}
         sublabel="dni z rzędu"
       />
-      <StatCard label="WBITE" value={tasks7d} sublabel="w tym tygodniu" />
-      <StatCard label="PUNKTY" value={points7d} sublabel="w tym tygodniu" />
+      <StatCard label="WBITE" value={tasksTotal} sublabel="z 541 zadań" />
+      <StatCard label="PUNKTY" value={pointsTotal} sublabel="łącznie" />
     </div>
   );
 }

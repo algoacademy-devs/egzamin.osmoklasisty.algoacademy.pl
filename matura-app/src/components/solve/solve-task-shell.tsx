@@ -555,7 +555,7 @@ export function SolveTaskShell({
               Lista zadań
             </Link>
             <button
-              className="text-xs text-ink-subtle hover:text-ink-muted"
+              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted"
               style={{ transition: "color var(--motion-fast) ease-out" }}
               onClick={toggleConfetti}
               title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
@@ -595,6 +595,8 @@ export function SolveTaskShell({
             roman={ROMAN}
             selectedAnswer={selectedAnswer}
             selectedVersion={selectedVersion}
+            studentText={studentText}
+            onStudentTextChange={setStudentText}
             onAnswerSelect={handleAnswerSelect}
             onVersionSelect={(idx) => setSelectedVersion(idx)}
             onOpenPicker={handleOpenPicker}
@@ -619,6 +621,7 @@ export function SolveTaskShell({
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
+              isInstantGrade={isInstantGrade}
               onRetry={handleRetry}
             />
 
@@ -725,6 +728,8 @@ function SolveIntro({
   roman,
   selectedAnswer,
   selectedVersion,
+  studentText,
+  onStudentTextChange,
   onAnswerSelect,
   onVersionSelect,
   onOpenPicker,
@@ -737,6 +742,8 @@ function SolveIntro({
   roman: readonly string[];
   selectedAnswer: AnswerLetter | null;
   selectedVersion: number | null;
+  studentText: string;
+  onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
   onVersionSelect: (idx: number) => void;
   onOpenPicker: () => void;
@@ -915,6 +922,42 @@ function SolveIntro({
               Załącz z galerii
             </Button>
           </div>
+
+          {/* Optional student notes — restored from [B-004] (dead code).
+              Default-closed <details> so students who only want to snap
+              a photo aren't pressured to type; the `studentText` state
+              + formData wiring are unchanged (Invariant A). */}
+          <details className="group rounded-sm border border-border bg-surface">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
+              <span>Dodaj notatkę dla AI (opcjonalnie)</span>
+              <span
+                aria-hidden="true"
+                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
+              >
+                ▶
+              </span>
+            </summary>
+            <div className="border-t border-border px-4 py-3">
+              <label
+                className="mb-1.5 block text-xs text-ink-subtle"
+                htmlFor="student-text"
+              >
+                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć
+                co zapisałeś na kartce.
+              </label>
+              <textarea
+                id="student-text"
+                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent"
+                maxLength={2000}
+                onChange={(e) => onStudentTextChange(e.target.value)}
+                placeholder="Tok rozumowania, wynik, uwagi…"
+                value={studentText}
+              />
+              <div className="mt-1 text-right text-[11px] tabular-nums text-ink-subtle">
+                {studentText.length} / 2000
+              </div>
+            </div>
+          </details>
 
           {error ? (
             <div className="rounded-sm border border-bad/30 bg-bad-soft px-4 py-3 text-sm text-bad">
@@ -1098,11 +1141,13 @@ function SolveResultView({
   task,
   result,
   nextTaskId,
+  isInstantGrade,
   onRetry,
 }: {
   task: Task;
   result: NormalizedGradeResult;
   nextTaskId: string | undefined;
+  isInstantGrade: boolean;
   onRetry: () => void;
 }) {
   const tone = deriveResultTone(result);
@@ -1144,7 +1189,7 @@ function SolveResultView({
 
         {typeof result.pointsAwarded === "number" &&
         typeof result.maxPoints === "number" ? (
-          <div className="mt-3 flex items-baseline gap-2">
+          <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="font-serif tabular-nums text-5xl leading-none text-ink">
               {result.pointsAwarded}
             </span>
@@ -1276,12 +1321,15 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {/* Actions */}
+        {/* Actions — all CTAs min-h-11 for 44px tap targets. Retry label
+            switches between "Spróbuj jeszcze raz" (ABCD instant-grade,
+            no photo to re-upload) and the handoff "Prześlij inne
+            zdjęcie tego samego zadania" for photo-based grading. */}
         <div className="flex flex-col gap-2 pt-2">
           {nextTaskId ? (
             <Link
               href={`/solve/${nextTaskId}`}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-accent px-5 py-3.5 text-sm font-medium text-white hover:brightness-105"
+              className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-sm bg-accent px-5 py-3.5 text-sm font-medium text-white hover:brightness-105"
               style={{ transition: "filter var(--motion-fast) ease-out" }}
             >
               Zobacz następne zadanie
@@ -1289,19 +1337,21 @@ function SolveResultView({
             </Link>
           ) : null}
           <button
-            className="inline-flex w-full items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
+            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
             style={{ transition: "background-color var(--motion-fast) ease-out" }}
             onClick={onRetry}
             type="button"
           >
-            Rozwiąż jeszcze raz
+            {isInstantGrade
+              ? "Spróbuj jeszcze raz"
+              : "Prześlij inne zdjęcie tego samego zadania"}
           </button>
           <Link
-            href="/zadania"
-            className="inline-flex w-full items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
+            href={`/task/${task.id}`}
+            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
-            Wróć do listy
+            Wróć do zadania
           </Link>
         </div>
       </div>
