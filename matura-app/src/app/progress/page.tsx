@@ -9,6 +9,7 @@ import {
 import { ProgressTracker } from "@/components/progress/progress-tracker";
 import { ProgressSummary } from "@/components/progress/progress-summary";
 import { ProgressSidebar } from "@/components/progress/progress-sidebar";
+import { MaturaProgressGrid } from "@/components/progress/matura-progress-grid";
 import type { MegaTag, SubTag } from "@/lib/types";
 
 export default function ProgressPage() {
@@ -45,6 +46,10 @@ export default function ProgressPage() {
           <div className="min-w-0 space-y-6">
             <Suspense>
               <ProgressSummary tasks={tasks} />
+            </Suspense>
+
+            <Suspense>
+              <MaturaProgressGrid tasks={tasks} />
             </Suspense>
 
             <Suspense>

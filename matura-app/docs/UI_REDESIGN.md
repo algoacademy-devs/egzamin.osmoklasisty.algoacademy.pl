@@ -6,6 +6,33 @@ Chunk-by-chunk log of the handoff → production UI redesign executed on branch
 
 ---
 
+### 2026-04-22 — Per-matura progress grid (Twoje matury) on /progress
+
+**What happened / what we're solving:** The Chunk 3-E redesign of `/progress` kept the readiness hero, the 2×2 mega-tag grid, the sub-tag mastery list, and the 7-day activity chart — but dropped the per-matura breakdown that existed pre-redesign. A student wanting to see "how am I doing on matura PP 2024 vs PR 2022" had no surface left for that question. User flagged it as a regression. The 22 maturas (PP 2015-2025 + PR 2015-2025) are the canonical mental model students use for exam prep; omitting them made `/progress` feel shallow.
+
+**Why it matters:** Matura preparation in Polish high school is session-indexed — teachers assign "rozwiąż matura PP 2023", students talk about "która matura była najtrudniejsza". A progress view that ignores the per-session axis forces students into `/zadania` filters to answer a retention question. Also serves as a browse aid: even zero-attempt users can see "here are the 22 matura sessions that exist" and pick one.
+
+**Solution applied:**
+- `src/components/progress/matura-progress-grid.tsx` — NEW client component. Loads tasks via the `tasks: TaskListItem[]` prop (server component passes the cached `getTaskListItems()` result; same pattern as `ProgressTracker` / `ProgressSummary` / `ProgressSidebar` — no new `src/lib/**` helpers added). Buckets tasks into a `Map<"${level}-${year}", { year, level, taskIds }>`, sorted newest-year-first then PP-before-PR. Per group: total = `taskIds.length`, solved = unique IDs with ≥1 attempt in localStorage, solved % rounded, avgPercent = arithmetic mean of `bestScorePercent(attempts)` across scored tasks only (null-safe per score.ts semantics). Attempts read via `useSyncExternalStore(subscribeToAttempts, loadAttempts, getServerSnapshot)` — identical to every other progress client component. Level filter read via the shared `useTargetLevel()` hook exported from `progress-tracker.tsx` (same `matura:target-level` localStorage key, same `useSyncExternalStore` pattern).
+- Responsive grid: `grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4`. Each card is a whole-card `<Link>` to `/zadania?view=browser&level={PP|PR}&year={Y}&sort=year&dir=desc`, carrying a PP solid chip / PR neutral chip + mono year, serif "X / Y zadań" big number, `<ProgressBar variant="accent" height="sm">`, "Średnio X%" or "Nie zaczęto", and a subtle "Zobacz zadania →" footer. Border on `bg-surface`, `rounded-md`, hover bumps border to `border-border-strong`.
+- `src/app/progress/page.tsx` — inserted `<MaturaProgressGrid tasks={tasks} />` between `<ProgressSummary>` (readiness hero) and `<ProgressTracker>` (DZIAŁY 2×2 + mastery list). Wrapped in `<Suspense>` to match the other progress sections.
+
+**Why this solution (and not another):**
+- Position (between hero and DZIAŁY) was specified by the task handoff and aligns with info architecture: overall readiness → per-matura breakdown → per-dział mastery → 7-day activity. Alternative (top of page) rejected because the readiness hero is the emotional anchor and must stay in the first viewport.
+- Level-filter honoured at the task-universe level (filter `tasks` by `source_level` before grouping) so the grid halves to 11 cards when `target-level === "PP"` or `"PR"`. Alternative (show all 22 cards always, dim the other half) rejected — halving the grid is cleaner and matches the behaviour of `ProgressSummary` / `ProgressTracker` / `ProgressSidebar`.
+- AvgPercent uses `bestScorePercent` per task (not latest-attempt %) so a student who retried and improved doesn't get punished by their weakest attempt being averaged in. Matches the semantics of the attempt badge on `/zadania` rows. Alternative (latest-per-task like the mastery list) rejected because the mastery list IS the "current standing" surface; the per-matura card should read as "how well can I do these tasks at my best".
+- Data-loading pattern (prop drilling from server component) reused verbatim from the other three progress clients. Rejected creating `loadAllTasks()` helper in `src/lib/tasks.ts` per agent scope ("do not touch `src/lib/**`"); the existing `getTaskListItems()` already returns the `TaskListItem[]` shape the grid needs, and the server component calls it once for all four children.
+- Zero-attempt fallback: we render the full grid with every card in "Nie zaczęto" state (solved = 0, no avg). The task prompt explicitly called this out as a secondary browse surface for new users. Alternative (hide the grid until first attempt) rejected because that defeats half the discovery purpose.
+- URL `?sort=year&dir=desc` matches the task-browser's existing params (`view=browser&level=&year=` already supported per `[B-021]` Invariant E in GAP_AUDIT). No new URL contract introduced.
+
+**Remaining risk / open questions:**
+- The grid adds another 22 `<Link>` rows to `/progress` — negligible perf cost but worth noting for future mobile scroll-length reviews. With the level filter active (PP or PR only) the count drops to 11.
+- "Średnio X%" uses whichever attempts exist in localStorage; if a student resets browser data mid-prep they lose the average. Consistent with the rest of the attempt-based UI — flagged but not fixed here (belongs to Phase 2 auth migration).
+- Card footer chevron is a static glyph, not the handoff-style animated arrow. Consistent with the mastery-list row treatment in `progress-tracker.tsx` so no visual regression; matches Pass D restraint rules.
+- Visual QA at 375px (iPhone SE / folded) — the grid collapses to single-column cleanly; cards are dense but within the Phase 4c mobile typography guidelines.
+
+---
+
 ### 2026-04-22 — GAP residuals A: /zadania worst-topics widget, 3-suggestion grid, collapsible year groups
 
 **What happened / what we're solving:** The `feat/ui-redesign-handoff` branch reduced three pieces of dashboard density to single-item / non-interactive forms: (a) the pre-redesign worst-topics signal disappeared from `/zadania?view=home` (it only lives on `/progress` now — GAP_AUDIT B-001); (b) `RecommendedTaskCard` shows only 1 card even though `selectNextTasks` still produces up to 4 (B-002); (c) year-grouped task list headers in the browser render as static rows — there is no way to collapse 2015 and focus on recent years (A-006). Bucket: Should-have per GAP_AUDIT §4.2. Agent A scope: /zadania area only; Agent B owns /solve items in parallel.
