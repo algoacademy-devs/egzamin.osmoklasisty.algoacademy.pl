@@ -37,6 +37,7 @@ import {
   CloseIcon,
   SparkIcon,
 } from "@/components/ui/icons";
+import { GradeFeedback } from "@/components/solve/grade-feedback";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -350,6 +351,9 @@ export function SolveTaskShell({
       ? normalizeGradeResult(latestAttempt.result)
       : null;
   const currentResult = result ?? fallbackResult;
+  /** ID of the attempt whose result is currently on screen — used by
+   *  GradeFeedback to scope thumbs-up/down signals per attempt. */
+  const currentAttemptId = attempts[0]?.id ?? null;
 
   // On mount: if we have a cached attempt and we're not in a fresh-pick
   // instant-grade state, jump straight to result so returning users see
@@ -735,6 +739,19 @@ export function SolveTaskShell({
               isInstantGrade={isInstantGrade}
               onRetry={handleRetry}
             />
+
+            {/* Thumbs-up/thumbs-down feedback — fresh attempts only.
+                Historical views (returning to a past attempt) hide the
+                controls so we don't collect retroactive / noisy signals.
+                Scoped per attemptId so a retry produces a new slot.
+                See audit #25 + prs/pr-i-feedback-loop.md. */}
+            {currentAttemptId ? (
+              <GradeFeedback
+                attemptId={currentAttemptId}
+                taskId={task.id}
+                isHistorical={result === null}
+              />
+            ) : null}
 
             {/* Task details (collapsed, after result) */}
             <details className="group bg-surface border border-border rounded-md">
