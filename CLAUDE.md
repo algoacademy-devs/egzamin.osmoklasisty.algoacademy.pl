@@ -41,6 +41,26 @@ uv run matura-scraper run --all --level ALL
 cd ../matura-app && npm run sync-data
 ```
 
+**Only when working on the grading-eval fixture set** (sprawozdanie PNGs are gitignored, ~254 MB
+when regenerated locally):
+
+```bash
+cd matura-scraper
+# Regenerate all 828 student-solution PNGs from sprawozdania PDFs
+for Y in 2015 2016 2017 2019 2021 2022 2023 2024 2025; do
+  uv run python scripts/per_year/extract_sprawozdanie_${Y}.py
+done
+# 2018 + 2020 use Maisho's universal extractor:
+uv run matura-scraper extract-sprawozdanie-solutions \
+  --tasks-json data/processed/matura/pp_2018.json \
+  --pdf data/raw/matura/sprawozdanie_2018.pdf
+uv run matura-scraper extract-sprawozdanie-solutions \
+  --tasks-json data/processed/matura/pp_2020.json \
+  --pdf data/raw/matura/sprawozdanie_2020.pdf
+```
+
+Full doc: [matura-scraper/docs/SPRAWOZDANIE_EXTRACTION.md](matura-scraper/docs/SPRAWOZDANIE_EXTRACTION.md).
+
 **Environment variables** (for AI grading — Phase 2):
 - `GEMINI_API_KEY` — preferred provider (`matura-app/.env.local`)
 - `OPENAI_API_KEY` — fallback provider (`matura-app/.env.local`)
