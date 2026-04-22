@@ -13,7 +13,49 @@ set -euo pipefail
 state_file="docs/state/current.md"
 active_dir="docs/tasks/active"
 
-context="Handoff-first docs system (enforced — see docs/adr/0005-handoff-first-docs-enforcement.md):
+# ----------------------------------------------------------------------
+# Setup freshness check — detect missing artifacts that indicate a fresh
+# clone or an unreconciled pull. If any are missing, we prepend an urgent
+# instruction to run scripts/resync.sh as the agent's first action.
+# ----------------------------------------------------------------------
+
+setup_missing=()
+if [[ ! -d "matura-app/node_modules" ]]; then
+  setup_missing+=("matura-app/node_modules missing (npm install not run)")
+fi
+if [[ ! -d "matura-scraper/.venv" ]]; then
+  setup_missing+=("matura-scraper/.venv missing (uv sync not run)")
+fi
+if [[ ! -f ".git/hooks/commit-msg" ]]; then
+  setup_missing+=(".git/hooks/commit-msg missing (pre-commit --install-hooks not run — docs-discipline check is INACTIVE)")
+fi
+if [[ ! -d "matura-app/src/data/tasks" ]]; then
+  setup_missing+=("matura-app/src/data/tasks missing (npm run sync-data not run)")
+fi
+
+setup_alert=""
+if (( ${#setup_missing[@]} > 0 )); then
+  setup_alert="🚨 SETUP NOT SYNCED — run \`scripts/resync.sh\` as your FIRST action before any other work. The script is idempotent and safe. Missing artifacts:
+"
+  for item in "${setup_missing[@]}"; do
+    setup_alert+="  - ${item}
+"
+  done
+  setup_alert+="
+Without a synced setup:
+  - pre-commit hooks won't run → docs-discipline won't enforce on commit
+  - TypeScript compile will fail (no node_modules)
+  - Scraper operations will fail (no .venv)
+  - App build will fail (no synced task JSON)
+
+Run this NOW, before reading further context:
+
+    bash scripts/resync.sh
+
+"
+fi
+
+context="${setup_alert}Handoff-first docs system (enforced — see docs/adr/0005-handoff-first-docs-enforcement.md):
 
 SESSION START CHECKLIST (do this before touching any code):
   1. Read docs/state/current.md — that is your 30-second brief on what is in

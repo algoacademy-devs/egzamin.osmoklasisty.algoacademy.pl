@@ -7,28 +7,67 @@ grading reliability all need to land before then. The app currently runs locally
 or a database (localStorage only); "single-user" describes the current infra state, not the
 target audience. Ship fast, don't over-engineer.
 
-## Agent setup protocol (run this on first session in a fresh checkout)
+## Agent setup protocol — `scripts/resync.sh` on fresh clone AND after every `git pull`
 
-When the user asks to "start the app", "run dev", "setup", or otherwise wants to work here for
-the first time after a fresh `git pull`, the agent should execute these steps autonomously
-without asking. Each step is idempotent — safe to re-run.
+**One command covers every sync situation:**
 
 ```bash
-# 1) App deps (ALWAYS needed)
-cd matura-app && npm install && cd ..
-
-# 2) Pre-commit hooks (ALWAYS needed — blocks broken commits locally; matches CI
-#    AND enforces the handoff-first docs discipline via the commit-msg stage).
-#    --install-hooks installs both pre-commit and commit-msg hook types.
-cd matura-scraper && uv sync --extra dev && cd ..
-matura-scraper/.venv/bin/pre-commit install --install-hooks
-
-# 3) Sync task JSON from scraper → app
-cd matura-app && npm run sync-data && cd ..
-
-# 4) Start dev server on http://localhost:3000
-cd matura-app && npm run dev
+bash scripts/resync.sh
 ```
+
+This is idempotent (safe to re-run any time) and does everything that
+`npm install`, `uv sync`, `pre-commit install --install-hooks`, and
+`npm run sync-data` would do — wrapped so there's no chance of running
+them in the wrong order.
+
+### When you MUST run it (agent rule — no asking)
+
+Run `scripts/resync.sh` **immediately, before any other work**, when ANY of:
+
+1. **Fresh clone.** The `SessionStart` Claude Code hook auto-detects this
+   (missing `node_modules`, missing `.venv`, missing `.git/hooks/commit-msg`,
+   missing `matura-app/src/data/tasks/`) and injects an urgent instruction.
+   Follow it.
+
+2. **After `git pull` / `git merge` / `git rebase` / `git checkout <branch>`
+   / `git reset --hard`** that changed any of:
+   - `.pre-commit-config.yaml` (hook chain changed)
+   - `matura-app/package.json` or `matura-app/package-lock.json`
+   - `matura-scraper/pyproject.toml` or `matura-scraper/uv.lock`
+   - `matura-scraper/data/processed/` (scraper JSON outputs)
+   - `.claude/settings.json` (Claude Code hooks — **also requires session
+     restart**, resync alone isn't enough for hook-level changes)
+
+   The `PostToolUse` hook (`scripts/claude-hook-post-git-sync.sh`) detects
+   these automatically and injects a targeted instruction with the actual
+   changed file list. **Act on the instruction IMMEDIATELY** — running
+   anything else first (edits, builds, tests) risks stale deps / broken
+   hooks / stale data.
+
+3. **User asks to "start the app", "run dev", "setup", or equivalent.**
+   Run resync, then `cd matura-app && npm run dev`.
+
+### When `scripts/resync.sh` alone is NOT enough
+
+- **`.claude/settings.json` changed in the pull** → the current Claude Code
+  session does NOT pick up new/changed hook definitions. Tell the user to
+  restart the session (close + reopen Claude Code) so
+  SessionStart/PreToolUse/PostToolUse/Stop reflect the updated config.
+
+- **Environment variables changed** (new entry in `matura-app/.env.local.example`)
+  → agent can't rewrite `.env.local` (it's gitignored and may contain
+  secrets). Flag the diff to the user so they provision the new var.
+
+### What resync.sh does, for reference
+
+Steps are idempotent and ordered for correctness:
+
+1. `cd matura-scraper && uv sync --extra dev` — Python venv + dev deps
+2. `matura-scraper/.venv/bin/pre-commit install --install-hooks` — git
+   hooks (both `pre-commit` stage AND `commit-msg` stage for the
+   docs-discipline check)
+3. `cd matura-app && npm install` — Node deps
+4. `cd matura-app && npm run sync-data` — copy scraper JSON into app
 
 **Only when working on the scraper pipeline** (regenerating JSON from PDFs):
 
