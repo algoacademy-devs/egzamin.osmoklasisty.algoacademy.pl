@@ -4,6 +4,7 @@ import { PageTabs } from "@/components/task-browser/page-tabs";
 import { DashboardHero } from "@/components/task-browser/dashboard-hero";
 import { DashboardStats } from "@/components/task-browser/dashboard-stats";
 import { RecommendedTaskCard } from "@/components/task-browser/recommended-task-card";
+import { WelcomeHint } from "@/components/task-browser/welcome-hint";
 import { WorstTopicsWidget } from "@/components/task-browser/worst-topics-widget";
 import { getSubTagsForMega, getTaskListItems, getUniqueMegaTags, getYears } from "@/lib/tasks";
 import type { MegaTag, SubTag } from "@/lib/types";
@@ -77,6 +78,7 @@ function HomeView({
   return (
     <div className="space-y-5">
       <DashboardHero />
+      <WelcomeHint />
       <DashboardStats />
       <WorstTopicsWidget tasks={tasks} />
       <RecommendedTaskCard tasks={tasks} />

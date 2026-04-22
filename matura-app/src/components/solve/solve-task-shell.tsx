@@ -1425,8 +1425,13 @@ function SolveResultView({
 
   return (
     <div className="overflow-hidden bg-surface border border-border rounded-md">
-      {/* Color-coded hero */}
-      <div className={`px-5 pt-5 pb-6 ${heroBg[tone]}`}>
+      {/* Color-coded hero — short scale-in so the score feels like it "lands"
+          rather than flashing in. 300ms ease-out, CSS-only, reduced-motion-safe
+          (users with `prefers-reduced-motion: reduce` get the final state). */}
+      <div
+        className={`px-5 pt-5 pb-6 ${heroBg[tone]}`}
+        style={{ animation: "score-in 300ms ease-out both" }}
+      >
         <div className="text-xs text-ink-muted">
           Zadanie {task.number} · {task.source_year} {task.source_level}
         </div>
@@ -1616,6 +1621,15 @@ function SolveResultView({
           </Link>
         </div>
       </div>
+      <style>{`
+        @keyframes score-in {
+          from { opacity: 0; transform: scale(0.94) }
+          to { opacity: 1; transform: scale(1) }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          [style*="score-in"] { animation: none !important }
+        }
+      `}</style>
     </div>
   );
 }

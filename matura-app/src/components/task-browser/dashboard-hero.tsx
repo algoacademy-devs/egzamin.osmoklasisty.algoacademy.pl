@@ -59,7 +59,14 @@ export function DashboardHero() {
           <>Zostało kilka dni do matury.</>
         ) : (
           <>
-            Zostało <em className="italic">{days} dni</em> do matury.
+            {/* Polish: 1 → dzień; 2-4 (excl. 12-14) → dni; else → dni
+                (only "1 dzień" breaks the plural rhythm — the others all
+                take "dni" so a single branch is enough). */}
+            Zostało{" "}
+            <em className="italic">
+              {days} {days === 1 ? "dzień" : "dni"}
+            </em>{" "}
+            do matury.
           </>
         )}
       </h1>

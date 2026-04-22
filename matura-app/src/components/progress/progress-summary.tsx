@@ -193,14 +193,27 @@ export function ProgressSummary({ tasks }: ProgressSummaryProps) {
       </div>
 
       <div className="mt-2 flex items-baseline gap-1.5">
-        <span
-          className={`font-serif tabular-nums text-4xl leading-none sm:text-5xl lg:text-6xl ${toneClasses.num}`}
-        >
-          {readiness}
-        </span>
-        <span className={`font-serif text-xl sm:text-2xl lg:text-3xl ${toneClasses.pct}`}>
-          %
-        </span>
+        {hasAttempts ? (
+          <>
+            <span
+              className={`font-serif tabular-nums text-4xl leading-none sm:text-5xl lg:text-6xl ${toneClasses.num}`}
+            >
+              {readiness}
+            </span>
+            <span className={`font-serif text-xl sm:text-2xl lg:text-3xl ${toneClasses.pct}`}>
+              %
+            </span>
+          </>
+        ) : (
+          // Before any attempts: show a dashed placeholder instead of "0%"
+          // so the surface doesn't read as "you tried and failed".
+          <span
+            aria-label="Brak danych — rozwiąż pierwsze zadanie"
+            className={`font-serif tabular-nums text-4xl leading-none sm:text-5xl lg:text-6xl ${toneClasses.num}`}
+          >
+            —
+          </span>
+        )}
         {streak > 0 && (
           <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-accent-ink tabular-nums">
             <FireIcon width={14} height={14} />
@@ -231,7 +244,10 @@ export function ProgressSummary({ tasks }: ProgressSummaryProps) {
             <>Osiągnięto cel — trzymaj tempo i rozwiązuj codziennie.</>
           )
         ) : (
-          <>Rozwiąż pierwsze zadanie, żeby zobaczyć swoją gotowość.</>
+          <>
+            <b className="text-ink">Gotów na pierwszą próbę?</b> Wybierz
+            zadanie i sprawdź, gdzie już jesteś.
+          </>
         )}
       </p>
     </section>

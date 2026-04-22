@@ -233,7 +233,15 @@ export function TaskAttempts({ taskId }: { taskId: string }) {
       headerMeta={
         <span className="tabular-nums">
           {attempts.length}{" "}
-          {attempts.length === 1 ? "próba" : "prób"}
+          {/* Polish pluralization: 1 → próba, 2-4 (excl. 12-14) → próby,
+              else → prób. Matches filter-sheet "zadanie/zadania/zadań". */}
+          {attempts.length === 1
+            ? "próba"
+            : attempts.length % 10 >= 2 &&
+                attempts.length % 10 <= 4 &&
+                (attempts.length % 100 < 10 || attempts.length % 100 >= 20)
+              ? "próby"
+              : "prób"}
         </span>
       }
     >

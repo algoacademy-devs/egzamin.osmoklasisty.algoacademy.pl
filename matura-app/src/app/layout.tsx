@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Nunito, Fraunces } from "next/font/google";
 import "./globals.css";
+import { AttemptToast } from "@/components/shell/attempt-toast";
 import { BottomTabBar } from "@/components/shell/bottom-tab-bar";
 import { DesktopTopBar } from "@/components/shell/desktop-top-bar";
 import { MobileTopBar } from "@/components/shell/mobile-top-bar";
@@ -74,6 +75,7 @@ export default async function RootLayout({
               </main>
               <BottomTabBar />
             </div>
+            <AttemptToast />
           </div>
         ) : (
           children
