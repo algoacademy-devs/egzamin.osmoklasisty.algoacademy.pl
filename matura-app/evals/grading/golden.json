@@ -1,3 +1,28 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "id": "pr2020-z07-student28",
+      "task_id": "matura_pr_2020_07",
+      "fixture": "fixtures/2020__pr__7__28_01.png",
+      "expected_points": 1,
+      "uncertain": true,
+      "notes": "Geometry (trójkąt ABC): similar-triangle path, writes proportions but does not reach |AM|:|MC|=4:5. Rough bootstrap — likely 1/3 per Sonnet reference in Discord (rubric criterion 1 only). Awaiting manual grade."
+    },
+    {
+      "id": "pp2020-z29-student01",
+      "task_id": "matura_pp_2020_29",
+      "fixture": "fixtures/2020__pp__29__1_01.png",
+      "expected_points": 0,
+      "uncertain": true,
+      "notes": "Bootstrap placeholder — NOT manually graded yet. Seed entry from first auto-extracted attempt of task 29."
+    },
+    {
+      "id": "pr2020-z13-student43",
+      "task_id": "matura_pr_2020_13",
+      "fixture": "fixtures/2020__pr__13__43_01.png",
+      "expected_points": 0,
+      "uncertain": true,
+      "notes": "Bootstrap placeholder — NOT manually graded yet. Seed entry from first auto-extracted attempt of task 13."
+    }
+  ]
 }
