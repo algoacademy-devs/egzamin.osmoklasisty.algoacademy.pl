@@ -112,6 +112,27 @@ silently and proceed. Also mirror the question in the task file's
 `Open questions / needs user input` section so it survives session
 boundaries if not answered immediately.
 
+### Source-of-truth hierarchy: `[HUMAN]` > `[AGENT]` > `[INFERRED]`
+
+Every decision in `docs/tasks/**` and `docs/state/current.md` is
+prefixed with a provenance marker (see
+[`docs/tasks/README.md`](docs/tasks/README.md) § Provenance markers).
+Rules:
+
+- **`[HUMAN]` items have overriding authority.** The user / founder / CEO
+  said it directly. Never silently overwrite. If your work conflicts
+  with a `[HUMAN]` fact, surface the conflict in-chat before proceeding.
+- **`[AGENT]` items are working defaults**, not ground truth. Before any
+  significant downstream decision depends on one, re-confirm with the
+  user.
+- **`[INFERRED]` items are derived from other artifacts** and may be
+  outdated. Verify the source before trusting.
+
+When you record a new decision, prefix with the appropriate tag. When
+the user confirms or refutes an `[AGENT]` or `[INFERRED]` item, upgrade
+it to `[HUMAN]` (or remove it if rejected) explicitly — do not leave it
+ambiguous.
+
 ### Commit time — docs are part of the commit, not an afterthought
 
 Every commit that touches `matura-app/src/` or `matura-scraper/src/`

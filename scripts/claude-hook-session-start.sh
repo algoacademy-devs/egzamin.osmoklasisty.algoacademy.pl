@@ -31,6 +31,21 @@ WHILE WORKING:
   - If you hit a real uncertainty about scope / intent / tradeoff, STOP and
     ask the user. Do not silently pick one interpretation.
 
+SOURCE-OF-TRUTH HIERARCHY (read docs/tasks/README.md § Provenance markers):
+  Every decision in docs/ is tagged with provenance:
+    [HUMAN]    — user/founder confirmed directly. OVERRIDING AUTHORITY.
+                 Never silently overwrite. If your work conflicts, STOP
+                 and surface the conflict in-chat before proceeding.
+    [AGENT]    — agent picked without explicit human confirmation. Treat
+                 as working default; re-confirm with the user before any
+                 significant downstream commit depends on it.
+    [INFERRED] — derived from CLAUDE.md / ADRs / existing code. Lowest
+                 confidence. Verify the source is still current before
+                 trusting it.
+  When you record a new decision, prefix it with the appropriate tag. When
+  the user confirms or refutes an [AGENT] or [INFERRED] item, upgrade or
+  downgrade it explicitly (do not leave it ambiguous).
+
 COMMIT TIME:
   - Every commit that touches matura-app/src/ or matura-scraper/src/ MUST
     also touch docs/tasks/, docs/adr/, docs/state/current.md, or

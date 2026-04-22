@@ -9,21 +9,33 @@ blocked-by: [openrouter-migration, geometry-multimodal-crops]
 owner: —
 ---
 
-# Cost-efficiency eval — pick cheapest model ≥90% human agreement
+# Cost-efficiency eval — prove Sonnet 4.6 or find a cheaper model that holds quality
 
 ## Cel
-Run the grading eval harness (`npm run eval:grading`) across 4 OpenRouter
-model candidates on the full golden fixture set, pick the cheapest model
-that holds ≥90% agreement with human-graded verdicts, and make that the
-default `GRADING_MODEL` for launch.
+Run the grading eval harness (`npm run eval:grading`) across the launch
+default (`anthropic/claude-sonnet-4-6`) and 3 cheaper candidates on the
+full golden fixture set. Either **confirm Sonnet 4.6 is worth the cost
+premium**, or **identify a cheaper model that still holds ≥90% agreement
+with human-graded verdicts** and swap it in post-launch.
+
+Note: Launch ships with Sonnet 4.6 as default (user call — "zajebiście
+ocenia"). This eval is a cost-optimisation pass, **not a blocker for
+launch** — launching with the pricier model is a deliberate choice
+(trust > cost through market window), we are just keeping the option to
+downgrade visible.
 
 ## Dlaczego to się robi TERAZ (intencja + wartość biznesowa)
-Real students = real API bills. See
-[docs/grading-cost-model.md](../../grading-cost-model.md) for the
-per-user / per-month economics. Currently the grading flow uses whatever
-direct-SDK provider happens to respond; picking the right model at launch
-keeps the unit economics survivable. Accuracy floor of 90% is non-negotiable
-(trust). Cost below floor decides the tie.
+Real students = real API bills. Sonnet 4.6 is ~10–15× more expensive per
+graded call than Gemini Flash (~$0.016 vs ~$0.0025). At 30 free graded
+tasks per account, freemium cost is **~$0.48 per signup on Sonnet**
+vs ~$0.075 on Flash. If a cheaper model can hold 90% agreement with
+human verdicts, swapping post-launch reclaims ~85% of the freemium cost
+without hurting trust. See
+[docs/capacity-and-cost-model.md](../../capacity-and-cost-model.md) and
+[docs/grading-cost-model.md](../../grading-cost-model.md).
+
+Accuracy floor of 90% is non-negotiable (trust). Cost below floor decides
+the tie.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 - 2026-04-22 — task file created. Eval harness exists at
@@ -51,14 +63,18 @@ keeps the unit economics survivable. Accuracy floor of 90% is non-negotiable
 ## Acceptance criteria
 - [ ] OpenRouter migration landed (precondition)
 - [ ] Geometry crops wired into multimodal grading (precondition)
-- [ ] Eval harness run against `google/gemini-2.5-flash`,
-      `google/gemini-2.5-pro`, `openai/gpt-5-mini`,
-      `anthropic/claude-haiku-4-5` — each 3+ runs on full golden set
+- [ ] Eval harness run against **`anthropic/claude-sonnet-4-6` (baseline,
+      launch default)**, `google/gemini-2.5-flash`, `google/gemini-2.5-pro`,
+      `openai/gpt-5-mini`, `anthropic/claude-haiku-4-5` — each 3+ runs on
+      full golden set
 - [ ] Report table: model × {human-agreement %, p50 latency, p95 latency,
-      cost per graded task, cost per 1k students/month}
-- [ ] Winner selected per rule: cheapest model at ≥90% agreement. Ties
-      broken on p95 latency.
-- [ ] Default `GRADING_MODEL` env var set to the winner in Dokploy config
+      cost per graded task, cost per 1k students/month, cost per freemium
+      signup at 30 free grades}
+- [ ] Winner selected per rule: **if Sonnet 4.6 is the only model at ≥90%
+      → keep it; else cheapest model at ≥90% wins**. Ties broken on p95
+      latency, then trust-proximity to Sonnet baseline.
+- [ ] `GRADING_MODEL` env var updated in Dokploy config if a swap is
+      justified
 - [ ] Report committed to `docs/eval-reports/<date>-grading-cost.md`
 
 ## Next concrete step (if I walked away right now)

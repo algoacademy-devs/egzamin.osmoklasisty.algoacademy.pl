@@ -36,8 +36,15 @@ surprising, the higher the value of writing it down._
 
 ## Decyzje podjęte w trakcie (inline)
 _Session-level decisions that don't warrant a separate ADR. Format:
-"chose X over Y because Z". If it transcends one task (stack, schema,
-hosting, pricing, scope), promote it to docs/adr/NNNN-*.md instead._
+"`[PROVENANCE]` chose X over Y because Z". If it transcends one task
+(stack, schema, hosting, pricing, scope), promote it to
+docs/adr/NNNN-*.md instead._
+
+_**Provenance markers** (see `docs/tasks/README.md`):_
+- _`[HUMAN]` — user/founder confirmed directly. Do NOT silently overwrite._
+- _`[AGENT]` — agent's call, pending user confirmation._
+- _`[INFERRED]` — derived from CLAUDE.md / ADR / existing code; lowest_
+  _confidence, verify if significant downstream dependency._
 
 - (none yet)
 

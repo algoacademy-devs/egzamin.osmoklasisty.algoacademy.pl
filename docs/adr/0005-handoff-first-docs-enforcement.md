@@ -95,6 +95,47 @@ rediscover any of what's in my head?
    + the list of active task files into the model's first-turn context.
    Ensures the agent never starts cold.
 
+### Provenance markers — `[HUMAN]` > `[AGENT]` > `[INFERRED]`
+
+_Added 2026-04-22 after first decision-review round surfaced the gap:
+without markers, the next session can't tell which facts to trust._
+
+Every decision in a task file's **Decyzje podjęte w trakcie** section,
+and every line in the **Decisions locked** section of
+`docs/state/current.md`, is prefixed with one of three provenance tags:
+
+- `[HUMAN]` — the user / founder / CEO said or confirmed this directly.
+  Includes soft approvals ("tez seems", "lec"). **Overriding authority.**
+  Agents must not silently overwrite a `[HUMAN]` fact; surface conflicts
+  in-chat before proceeding.
+- `[AGENT]` — an agent picked it without explicit human input. Working
+  default, not ground truth. Re-confirm with the user before any
+  significant downstream commit depends on it.
+- `[INFERRED]` — derived from `CLAUDE.md`, an ADR, existing code, or
+  another doc. May be outdated if the source has changed. Lowest trust;
+  verify before treating as authoritative.
+
+**Why not frontmatter-level confidence per file?** Granularity is wrong.
+A single task file routinely mixes user-confirmed decisions with
+agent-picked defaults with inferred context. Per-bullet marking lets
+each fact carry its own authority.
+
+**Why only three levels?** Earlier drafts proposed four or five
+(agent-proposed-and-acked, agent-pure-picked, human-direct-statement,
+human-implicit-approval). In practice, agents don't reliably distinguish
+implicit vs explicit human approval mid-chat. The three-level system
+compresses that reliably: if the user saw it and didn't push back,
+it's `[HUMAN]`. If they never saw it, it's `[AGENT]`. If an agent pulled
+it from somewhere else, it's `[INFERRED]`. Cognitive simplicity beats
+theoretical precision when the classifier is another agent.
+
+**Upgrade / downgrade path.** When the user confirms an `[AGENT]` or
+`[INFERRED]` item in-chat, the agent rewrites the tag to `[HUMAN]`
+and notes the date. When an earlier `[HUMAN]` decision is explicitly
+revoked, it's rewritten with a strike-through + the replacement
+decision below it. Never silently mutate a `[HUMAN]` item without
+recording the change.
+
 ### What doesn't get a file
 
 - Every user prompt does NOT get a research doc. We capture **intent and

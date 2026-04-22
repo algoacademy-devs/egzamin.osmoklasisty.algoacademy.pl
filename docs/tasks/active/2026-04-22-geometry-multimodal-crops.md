@@ -33,6 +33,21 @@ This is a **trust-killer** bug, discovered in the 2026-04-20 data audit
   `matura-scraper/src/matura_scraper/task_figure_clip.py` and
   `task_region_crop.py` (landed 2026-04-22 on main). Wiring into the app's
   grading path is the open end.
+- 2026-04-22 — **SCOPE AMBIGUITY DISCOVERED:** user mentioned "na mobilce
+  po prostu miec tresci tych zadan w jpg i po prostu je cale pokazywać
+  zamiast jak na pc linkowac do arkusza". That is a DIFFERENT feature
+  from this task. Two related-but-distinct needs:
+    (a) **Grading multimodal input** (THIS TASK) — figure cropped from
+        the CKE PDF passed into the grading LLM call for 49 blind
+        geometry tasks. Fixes trust-killer where model grades without
+        seeing the figure.
+    (b) **Mobile task display** (likely `feat/mobile-task-images`
+        branch) — whole task rendered as JPG shown inline on phones,
+        replacing the "link to the CKE arkusz PDF" that works on
+        desktop but is awful on mobile.
+  Both probably share extraction infra (same scraper output, different
+  consumers). User to confirm: is this task really (a), is it really
+  (b), or is it BOTH now? See Open questions.
 
 ## Edge cases / gotchas odkryte podczas pracy
 - Figures sometimes span a page break in the source PDF. The crop logic
@@ -75,14 +90,19 @@ This is a **trust-killer** bug, discovered in the 2026-04-20 data audit
    right JSON field.
 
 ## Open questions / needs user input
-- Output format: PNG (easy, model-friendly) or SVG (crisper)? Default PNG
-  unless pushback.
-- Where should crops live in the app? `matura-app/public/task-figures/...`
-  (served statically, cached by Next.js) vs. bundled into task JSON as
-  base64 (simpler but bloats JSON). Suggest: static files.
-- Is there a separate "task has figure but it's just a protractor / generic
-  shape" category where we can SKIP the figure to save tokens? Worth an
-  audit second pass.
+- **SCOPE: is this task (a) grading-only, (b) mobile-display-only, or
+  (c) both, sharing infra?** If (c), either (i) rename this task to cover
+  both and close `feat/mobile-task-images`, or (ii) keep this task at
+  (a) and open a sibling task for (b). My recommendation: (ii), because
+  the acceptance criteria and blast radius differ — grading = blind
+  fix, mobile UX = quality bump, different priorities for launch.
+- Output format for grading input: **PNG** (model-friendly, default) —
+  locked unless reason emerges.
+- Crops location: `matura-app/public/task-figures/<year>/<id>.png`,
+  served statically. Locked.
+- Is there a "task has figure but it's a generic shape (protractor,
+  coordinate axes)" category where we can SKIP figure in grading to save
+  tokens? Worth a second-pass audit post-launch, not a launch blocker.
 
 ## Research / sources actually used
 - [matura-scraper/docs/DATA_AUDIT_2026-04-20.md](../../../matura-scraper/docs/DATA_AUDIT_2026-04-20.md)

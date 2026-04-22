@@ -85,6 +85,71 @@ they do THAT" moment, log it.
 5. Update `docs/state/current.md` — move the line from **In progress** to
    **Recently done** with the date + commit short-SHA.
 
+## Provenance markers — where a fact came from (read before editing a task)
+
+Not every line in a task file carries the same trust. A decision that the
+founder explicitly made has overriding authority. A guess the agent made
+between edits should be re-checked before a launch depends on it. We mark
+provenance inline so the next session can tell them apart:
+
+- **`[HUMAN]`** — the user / founder / CEO said or confirmed this directly,
+  verbally or in chat. Includes "tez seems" / "ok" / "lec" style implicit
+  approvals of an agent proposal, because the human saw and didn't push
+  back. **Treat as ground truth. Do NOT silently overwrite.** If work is
+  pushing against a `[HUMAN]` call, stop and surface the conflict to the
+  user in-chat before proceeding.
+
+- **`[AGENT]`** — an agent (this Claude, a sub-agent, or a previous
+  session) picked it without explicit human input. Useful default for
+  "had to pick something to keep moving". Not ground truth. If a
+  significant downstream decision depends on it, re-confirm with the user
+  before acting.
+
+- **`[INFERRED]`** — derived from other artifacts (CLAUDE.md, an ADR,
+  existing code, the product-backlog, prior commits). May be outdated if
+  the source has changed since. Lowest confidence. Verify the source is
+  still current before treating it as authoritative.
+
+### Where to use markers
+
+**"Decyzje podjęte w trakcie"** (every task file) — **always** prefix
+each bullet with one of the three. If you can't tell, it's probably
+`[INFERRED]`.
+
+**"Stan pracy" rolling log** — not required, but use when a log entry
+captures a decision as well as a status (e.g. "switched approach from X
+to Y because the library exploded — `[AGENT]` call unless user weighs in").
+
+**`docs/state/current.md` "Decisions locked" section** — required, mark
+each.
+
+**Acceptance criteria** — not required, but if one criterion is a judgement
+call by the user (e.g. "launches before 2026-05-01" is `[HUMAN]` because
+deadline is business-side), marking helps.
+
+### Example
+
+```markdown
+## Decyzje podjęte w trakcie (inline)
+- [HUMAN] Default grading model: `anthropic/claude-sonnet-4-6`. User said
+  "zajebiście ocenia, zwłaszcza na launch" 2026-04-22.
+- [AGENT] Deprecate `GEMINI_API_KEY` / `OPENAI_API_KEY` env vars as hard
+  break rather than fallback. No existing prod users → no migration cost.
+  User has not weighed in; re-confirm if a third party depends on the
+  old env shape.
+- [INFERRED] Rate limit set at 30 req/hour/IP. Derived from the cost
+  model in docs/capacity-and-cost-model.md assuming Sonnet pricing; if
+  cost-efficiency-eval swaps the model, this number should be re-checked.
+```
+
+### The meta-rule agents follow
+
+> **Source-of-truth hierarchy:** HUMAN > AGENT > INFERRED. Never silently
+> downgrade a `[HUMAN]` fact to something you think is better. Always
+> upgrade confidence when the user explicitly confirms an `[AGENT]` or
+> `[INFERRED]` fact (re-mark to `[HUMAN]` and note the date). If in
+> doubt, ask.
+
 ## Dropping a task
 
 If you decide a task isn't worth doing (wrong priority, superseded, out of
