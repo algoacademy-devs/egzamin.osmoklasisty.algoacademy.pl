@@ -1,3 +1,35 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "id": "pr2020-z07-student28",
+      "task_id": "matura_pr_2020_07",
+      "fixture": "fixtures/2020__pr__7__28_01.png",
+      "expected_points": 1,
+      "expected_matched_path": "Zasady oceniania I i II sposobu",
+      "expected_key_mistake": "Przyjmuje konkretne wartości liczbowe (CK=2) zamiast ogólnego rozumowania — criterion 1 OK (podobieństwo trójkątów), criterion 2/3 nie spełnione.",
+      "graders": ["gemini-2.5-pro@2026-04-22", "gemini-2.5-flash@2026-04-22"],
+      "uncertain": true,
+      "notes": "Bootstrap seed: Gemini Pro i Flash niezależnie dały 1/3 (spójne). Cross-ref z Discord Sonnet reference też 1/3. Weryfikacja przez człowieka nadal potrzebna, ale wysokie prawdopodobieństwo że punkt jest poprawny."
+    },
+    {
+      "id": "pp2020-z29-student01",
+      "task_id": "matura_pp_2020_29",
+      "fixture": "fixtures/2020__pp__29__1_01.png",
+      "expected_points": 2,
+      "expected_matched_path": "jedyna ścieżka w rubryce",
+      "graders": ["gemini-2.5-pro@2026-04-22", "gemini-2.5-flash@2026-04-22"],
+      "uncertain": true,
+      "notes": "Bootstrap seed: Pro i Flash niezależnie dały 2/2 (full marks). Zgodne ze ścieżką I z klucza. Weryfikacja przez człowieka."
+    },
+    {
+      "id": "pr2020-z13-student43",
+      "task_id": "matura_pr_2020_13",
+      "fixture": "fixtures/2020__pr__13__43_01.png",
+      "expected_points": 4,
+      "expected_matched_path": "Zasady oceniania I sposobu rozwiązania",
+      "graders": ["gemini-2.5-pro@2026-04-22"],
+      "uncertain": true,
+      "notes": "Bootstrap seed: tylko Gemini Pro (Flash padł na 504). Dał 4/4 — uczeń poprawnie rozpatrzył 3 przypadki wg pierwszej cyfry. Weryfikacja przez człowieka — single-grader seed, niższa pewność niż przy cross-model agreement."
+    }
+  ]
 }

@@ -1,0 +1,267 @@
+{
+  "year": 2017,
+  "level": "PP",
+  "extraction_method": "2017-specific: single-stream narrative (pages 15–31) covering both PP and PR tasks; Przykład→Zadanie association via hand-verified narrative mapping table; raster-image anchor with horizontal proximity to handle side-by-side sibling headings.",
+  "stats": {
+    "przyklad_total": 18,
+    "png_extracted": 20,
+    "commentary_extracted": 18,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2017__pp__28__1",
+      "task_number": "28",
+      "task_id": "matura_pp_2017_28",
+      "przyklad_n": 1,
+      "png_paths": [
+        "solution/2017__pp__28__1_01.png"
+      ],
+      "commentary": "Poziom rozszerzony\nNa poziomie rozszerzonym najłatwiejsze okazały się zadania, w których trzeba było wykazać się\numiejętnościami, przypisanymi w podstawie programowej do zakresu rozszerzonego, ale\nwystępującymi w typowych kontekstach lub odwołującymi się do popularnych wzorów lub\nwymagającymi zastosowania konkretnego twierdzenia.\nNajłatwiejsze okazało się zadanie 2., wymagające umiejętności obliczania granic ciągów\n1 1\nz wykorzystaniem granic ciągów typu , oraz twierdzeń o działaniach na granicach ciągów –\nn n2\npoziom wykonania zadania 81%.\nPodstawa programowa nauczania matematyki wyraźnie precyzuje zakres wymagań minimalnych przy\nobliczaniu granic ciągów przez podanie typów granic i twierdzeń o działaniach na granicach ciągów.\nWyniki egzaminu na poziomie rozszerzonym świadczą o solidnym opanowaniu przez zdających\nwyznaczonego zakresu. Sukces odniesiony przy rozwiązaniu zadania z granicą ciągu jest kolejnym\ndowodem na to, że uczniowie dobrze odnajdują się w sytuacjach pozwalających na stosowanie\nnieskomplikowanych algorytmów.\nKolejnym łatwym dla zdających zadaniem okazało się zadanie 3. Wymagało ono stosowania zależności\nmiędzy kątem środkowym a kątem wpisanym, ale w sytuacji, wymagającej dodatkowej analizy długości\nboków i miar kątów w trójkącie. Zdający również w tym przypadku osiągnęli poziom wykonania – 81%.\nUMIEJĘTNOŚCI SPRAWIAJĄCE TRUDNOŚCI\nW 2017 roku największym wyzwaniem dla maturzystów okazały się zadania, w których należało\nwykazać prawdziwość wzoru lub uzasadnić własności figur geometrycznych. Częstą reakcją na samo\nsformułowanie, zawierające polecenie „wykaż” lub „uzasadnij”, jest opuszczenie zadania. Liczna grupa\nzdających w ogóle nie podjęła próby rozwiązania takich zadań, wymagających uzasadnienia tezy.\nW tegorocznym egzaminie maturalnym na poziomie podstawowym najtrudniejsze okazało się zadanie\n28., które wymagało przeprowadzenia dowodu geometrycznego (poziom wykonania zadania – 21%).\nAby wykazać zapisaną w treści zadania zależność między kątami α i β, można było skorzystać\nz twierdzenia o sumie miar kątów w trójkącie i czworokącie albo z twierdzenia o kącie między styczną\na cięciwą, a także z twierdzenia o odcinkach stycznych. Na Poniżej zamieszczono przykładowe\npoprawne rozwiązania zadania, w których wykorzystano twierdzenia o sumie miar kątów\nw czworokącie (przykład 1. i 2.).\nPrzykład 1. Przykład 2.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pp__28__2",
+      "task_number": "28",
+      "task_id": "matura_pp_2017_28",
+      "przyklad_n": 2,
+      "png_paths": [
+        "solution/2017__pp__28__2_01.png"
+      ],
+      "commentary": "Część zdających przy dowodzie zależności korzystała z podobieństwa trójkątów, co ilustruje przykład 3.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__28__3",
+      "task_number": "28",
+      "task_id": "matura_pp_2017_28",
+      "przyklad_n": 3,
+      "png_paths": [
+        "solution/2017__pp__28__3_01.png"
+      ],
+      "commentary": "D\nWielu zdających nie podjęło w ogóle próby zmierzenia się z problemem zaproponowanym w treści\nzadania. Duża grupa tych, którzy postanowili go rozwiązać, popełniała błąd, polegający na\nprzyjmowaniu, że trójkąt ABC jest równoramienny. Oto przykładowe rozwiązanie zawierające ten błąd.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__28__4",
+      "task_number": "28",
+      "task_id": "matura_pp_2017_28",
+      "przyklad_n": 4,
+      "png_paths": [
+        "solution/2017__pp__28__4_01.png"
+      ],
+      "commentary": "Zdarzały się często próby rozwiązania problemu przez analizę konkretnych sytuacji, czyli ustaleniu\nkonkretnych miar kątów. Ilustrują to przykłady 5. i 6.\nPrzykład 5. Przykład 6.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__28__5",
+      "task_number": "28",
+      "task_id": "matura_pp_2017_28",
+      "przyklad_n": 5,
+      "png_paths": [
+        "solution/2017__pp__28__5_01.png"
+      ],
+      "commentary": "Zdarzały się często próby rozwiązania problemu przez analizę konkretnych sytuacji, czyli ustaleniu\nkonkretnych miar kątów. Ilustrują to przykłady 5. i 6.\nPrzykład 5. Przykład 6.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pp__28__6",
+      "task_number": "28",
+      "task_id": "matura_pp_2017_28",
+      "przyklad_n": 6,
+      "png_paths": [
+        "solution/2017__pp__28__6_01.png"
+      ],
+      "commentary": "Również duża grupa zdających rozpoczynała rozwiązanie od zapisania tylko części warunków,\npotrzebnych do udowodnienia równości\nα=180°−2β\n, tak jak w przykładzie 7.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__28__7",
+      "task_number": "28",
+      "task_id": "matura_pp_2017_28",
+      "przyklad_n": 7,
+      "png_paths": [
+        "solution/2017__pp__28__7_01.png"
+      ],
+      "commentary": "Kolejnym zadaniem sprawiającym trudności maturzystom na poziomie podstawowym było zadanie 34.\n(poziom wykonania zadania – 23%).\nTrudnością w tym zadaniu, którą zdający musieli pokonać już na samym początku rozwiązania, było\nzapisanie równania z wykorzystaniem pola powierzchni bocznej ostrosłupa. Do pokonania zasadniczych\ntrudności zadania potrzebne było obliczenie wysokości ostrosłupa.\nNiektórzy zdający popełniali błędy rachunkowe, które obniżały ocenę rozwiązania, np. przy\nwyznaczaniu wysokości ostrosłupa, tak jak w przykładzie 8.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__34__8",
+      "task_number": "34",
+      "task_id": "matura_pp_2017_34",
+      "przyklad_n": 8,
+      "png_paths": [
+        "solution/2017__pp__34__8_01.png"
+      ],
+      "commentary": "Zdarzały się rozwiązania, w których zdający traktowali pole powierzchni bocznej ostrosłupa jako pole\njednej ściany. To uniemożliwiało poprawne rozwiązanie mimo prowadzenia rozumowania do końca\n(jak w przypadku zilustrowanym w przykładzie 9.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__34__9",
+      "task_number": "34",
+      "task_id": "matura_pp_2017_34",
+      "przyklad_n": 9,
+      "png_paths": [
+        "solution/2017__pp__34__9_01.png",
+        "solution/2017__pp__34__9_02.png"
+      ],
+      "commentary": "Wielu maturzystów błędnie interpretowało treść zadania, przyjmując, że jeśli wysokość ściany bocznej\njest prostopadła do krawędzi podstawy, to ta ściana również jest prostopadła do płaszczyzny podstawy.\nTaką niewłaściwą interpretację treści zadania ilustruje przykład 10.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__34__10",
+      "task_number": "34",
+      "task_id": "matura_pp_2017_34",
+      "przyklad_n": 10,
+      "png_paths": [
+        "solution/2017__pp__34__10_01.png",
+        "solution/2017__pp__34__10_02.png"
+      ],
+      "commentary": "W tym przypadku zdający osiągnął w rozwiązaniu niewielki postęp, zapisał poprawnie równanie\nz niewiadomą a, z którego wyznaczył wartość liczbową a. W następnym etapie rozwiązania błędnie\nprzyjął, że ściana boczna jest prostopadła do płaszczyzny podstawy ostrosłupa.\nZdarzały się również rozwiązania, w których zdający popełniali błędy zarówno rachunkowe, jak\ni rzeczowe (ilustruje to przykład 11.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__34__11",
+      "task_number": "34",
+      "task_id": "matura_pp_2017_34",
+      "przyklad_n": 11,
+      "png_paths": [
+        "solution/2017__pp__34__11_01.png"
+      ],
+      "commentary": "Zdający popełnia tym razem błąd rachunkowy przy obliczaniu długości a, a następnie już przy\n2 a 3 1 a 3\nwyznaczaniu długości x popełnia błąd rzeczowy, zapisując\nx= ⋅\nzamiast\nx= ⋅\n.\n3 2 3 2\nZ przedstawionych przykładów rozwiązania zadania 34. można wnioskować, że maturzyści mieli duże\ntrudności z interpretacją treści zadania. Obok wspomnianego już błędu merytorycznego, polegającego\nna wnioskowaniu z faktu, że wysokość ściany bocznej jest prostopadła do krawędzi podstawy,\no prostopadłości ściany bocznej do płaszczyzny podstawy, popularną nieprawidłowością było\nwyznaczanie długość krawędzi podstawy po przyjęciu, że pole jednej ściany bocznej stanowi pole całej\npowierzchni bocznej. Potwierdza to przeświadczenie, że absolwenci szkół, kończących się maturą mają\nkłopoty z zadaniami ze stereometrii, wymagającymi wykorzystania wyobraźni przestrzennej\ni prawidłowego interpretowania pojęć, zwłaszcza w sytuacjach złożonych.\nDużą trudność zdającym na poziomie podstawowym sprawiło również zadanie 29. (poziom wykonania\nzadania – 26%).\nZadanie badało umiejętność wyznaczania wzoru funkcji kwadratowej na podstawie informacji o tej\nfunkcji. Trudnością dla zdających było zinterpretowanie podanej w treści zadania równości\nf\n(−6 )=\nf\n(\n0\n)= 3\n. Niski poziom wykonania zadania potwierdza, że maturzystom, także tym, którzy\n2\nstosunkowo dobrze radzą sobie w sytuacjach typowych przy stosowaniu prostych własności, trudność\nsprawiają zadania wymagające stosowania umiejętności złożonych i opracowania strategii rozwiązania\nw sytuacjach nietypowych.\nBłędne rozwiązania zadania 29., przedstawione poniżej w przykładach 12. i 13. dobrze ilustrują\nproblem. Zdający nie potrafią właściwie zinterpretować równania z treści zadania (przykład. 12.) lub\nnie potrafią skorygować własnego rozwiązania z powodu braku refleksji nad sprzecznością między\notrzymanym wynikiem a treścią zadania (przykład 13.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__29__12",
+      "task_number": "29",
+      "task_id": "matura_pp_2017_29",
+      "przyklad_n": 12,
+      "png_paths": [
+        "solution/2017__pp__29__12_01.png"
+      ],
+      "commentary": "Zdający popełnia tym razem błąd rachunkowy przy obliczaniu długości a, a następnie już przy\n2 a 3 1 a 3\nwyznaczaniu długości x popełnia błąd rzeczowy, zapisując\nx= ⋅\nzamiast\nx= ⋅\n.\n3 2 3 2\nZ przedstawionych przykładów rozwiązania zadania 34. można wnioskować, że maturzyści mieli duże\ntrudności z interpretacją treści zadania. Obok wspomnianego już błędu merytorycznego, polegającego\nna wnioskowaniu z faktu, że wysokość ściany bocznej jest prostopadła do krawędzi podstawy,\no prostopadłości ściany bocznej do płaszczyzny podstawy, popularną nieprawidłowością było\nwyznaczanie długość krawędzi podstawy po przyjęciu, że pole jednej ściany bocznej stanowi pole całej\npowierzchni bocznej. Potwierdza to przeświadczenie, że absolwenci szkół, kończących się maturą mają\nkłopoty z zadaniami ze stereometrii, wymagającymi wykorzystania wyobraźni przestrzennej\ni prawidłowego interpretowania pojęć, zwłaszcza w sytuacjach złożonych.\nDużą trudność zdającym na poziomie podstawowym sprawiło również zadanie 29. (poziom wykonania\nzadania – 26%).\nZadanie badało umiejętność wyznaczania wzoru funkcji kwadratowej na podstawie informacji o tej\nfunkcji. Trudnością dla zdających było zinterpretowanie podanej w treści zadania równości\nf\n(−6 )=\nf\n(\n0\n)= 3\n. Niski poziom wykonania zadania potwierdza, że maturzystom, także tym, którzy\n2\nstosunkowo dobrze radzą sobie w sytuacjach typowych przy stosowaniu prostych własności, trudność\nsprawiają zadania wymagające stosowania umiejętności złożonych i opracowania strategii rozwiązania\nw sytuacjach nietypowych.\nBłędne rozwiązania zadania 29., przedstawione poniżej w przykładach 12. i 13. dobrze ilustrują\nproblem. Zdający nie potrafią właściwie zinterpretować równania z treści zadania (przykład. 12.) lub\nnie potrafią skorygować własnego rozwiązania z powodu braku refleksji nad sprzecznością między\notrzymanym wynikiem a treścią zadania (przykład 13.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pp__29__13",
+      "task_number": "29",
+      "task_id": "matura_pp_2017_29",
+      "przyklad_n": 13,
+      "png_paths": [
+        "solution/2017__pp__29__13_01.png"
+      ],
+      "commentary": "Ponadto w wielu przypadkach o braku poprawności decydują błędy w końcowej części rozumowania.\nZagadnienia wymagające przeprowadzenia kilkuetapowego rozumowania są istotnym wyzwaniem dla\nzdających. W przedstawionym poniżej przykładzie (przykład 14.), pomimo bezbłędnego wykonania\nw pierwszym etapie rozwiązania, zdający nie doprowadza poprawnie rozumowania do końca.\nWprawdzie w przedstawionym rozwiązaniu wyznaczono poprawnie wzór funkcji kwadratowej, lecz\npotem wstawiono do tego wzoru niewłaściwą wartość argumentu, co uniemożliwiło uzyskanie\npoprawnego rozwiązania.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__29__14",
+      "task_number": "29",
+      "task_id": "matura_pp_2017_29",
+      "przyklad_n": 14,
+      "png_paths": [
+        "solution/2017__pp__29__14_01.png"
+      ],
+      "commentary": "Typowe błędy popełniane przez maturzystów ilustrują przykłady 15. i 16.\nPrzykład 15. Przykład 16.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__29__15",
+      "task_number": "29",
+      "task_id": "matura_pp_2017_29",
+      "przyklad_n": 15,
+      "png_paths": [
+        "solution/2017__pp__29__15_01.png"
+      ],
+      "commentary": "Typowe błędy popełniane przez maturzystów ilustrują przykłady 15. i 16.\nPrzykład 15. Przykład 16.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pp__29__16",
+      "task_number": "29",
+      "task_id": "matura_pp_2017_29",
+      "przyklad_n": 16,
+      "png_paths": [
+        "solution/2017__pp__29__16_01.png"
+      ],
+      "commentary": "W przykładzie 15. zdający we wzorze funkcji kwadratowej opuszcza wykładnik, natomiast\nw przykładzie 16. przy rozwiązywaniu układu równań zdający popełnia błąd rachunkowy.\nWarto podkreślić, że wśród maturzystów zdarzają się osoby poszukujące własne sposoby rozwiązania,\nbudujące nieschematyczną, poprawną strategię rozwiązania problemu. Należy tym bardziej docenić\ntakie działania, zwłaszcza w przypadku zadań postrzeganych przez większość zdających jako trudne.\nTakie godne uwagi rozwiązania przedstawiają przykłady 17. i 18.\nPrzykład 17. (wykorzystanie pochodnej) Przykład 18. (wykorzystanie przesunięcia układu",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pp__29__17",
+      "task_number": "29",
+      "task_id": "matura_pp_2017_29",
+      "przyklad_n": 17,
+      "png_paths": [
+        "solution/2017__pp__29__17_01.png"
+      ],
+      "commentary": "W przykładzie 15. zdający we wzorze funkcji kwadratowej opuszcza wykładnik, natomiast\nw przykładzie 16. przy rozwiązywaniu układu równań zdający popełnia błąd rachunkowy.\nWarto podkreślić, że wśród maturzystów zdarzają się osoby poszukujące własne sposoby rozwiązania,\nbudujące nieschematyczną, poprawną strategię rozwiązania problemu. Należy tym bardziej docenić\ntakie działania, zwłaszcza w przypadku zadań postrzeganych przez większość zdających jako trudne.\nTakie godne uwagi rozwiązania przedstawiają przykłady 17. i 18.\nPrzykład 17. (wykorzystanie pochodnej) Przykład 18. (wykorzystanie przesunięcia układu",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pp__29__18",
+      "task_number": "29",
+      "task_id": "matura_pp_2017_29",
+      "przyklad_n": 18,
+      "png_paths": [
+        "solution/2017__pp__29__18_01.png"
+      ],
+      "commentary": "współrzędnych)\nRozwiązania te cechuje szybkie znalezienie odpowiedzi, zastosowanie własności obiektów z różnych\ndziałów matematyki i wnikliwe rozumienie pojęć oraz możliwości ich nieszablonowego wykorzystania.\nNa poziomie rozszerzonym najwięcej trudności tegoroczni maturzyści mieli z rozwiązaniem zadania 8.\nŚwiadczy o tym niski poziom wykonania zadania – 11%. Zadanie dotyczyło wymagań z obszaru\nRozumowanie i argumentacja. Zdający mieli przeprowadzić dowód geometryczny. Ci maturzyści,\nktórzy rozwiązali zadanie, najczęściej zauważali, że do przeprowadzenia dowodu wystarczy\nwykorzystać wzór na pole trójkąta z sinusem kąta β oraz na zapisać pole trójkąta podzielonego\ndwusieczną kąta β jako sumę pól dwóch trójkątów. Nietrudne obliczenia pozwalały na ogół tej grupie\nzdających łatwo i szybko udowodnić tezę twierdzenia. Część maturzystów, którzy z sukcesem\nrozwiązali to zadanie, zastosowała w dowodzie twierdzenie cosinusów i twierdzenie o dwusiecznej kąta.\nTen sposób rozwiązania był dla zdających nieco trudniejszy w obliczeniach, a ponadto wymagał\nrozpatrzenia przypadku gdy boki a i c są tej samej długości, czyli gdy trójkąt ABC jest równoramienny.\nDuża grupa maturzystów, dowodząc tezy tym drugim sposobem, nie rozpatrywała przypadku trójkąta\nrównoramiennego. Wśród zdających znaleźli się również tacy, którzy dowodzili tezę tylko w oparciu\no trójkąt równoramienny.\nOto przykład poprawnego rozwiązania z wykorzystaniem wzoru na pole trójkąta.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "year": 2015,
+  "level": "PP",
+  "extraction_method": "2015-specific: continuous Przykład numbering (no NR. suffix); PP/PR interleaved in narrative — mapping hardcoded from narrative walk; raster images anchored below 'Przykład N.' heading.",
+  "stats": {
+    "przyklad_total": 17,
+    "przyklad_extracted": 17,
+    "png_extracted": 18,
+    "commentary_extracted": 16,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2015__pp__27__2",
+      "task_number": "27",
+      "task_id": "matura_pp_2015_27",
+      "przyklad_n": 2,
+      "png_paths": [
+        "solution/2015__pp__27__2_01.png"
+      ],
+      "commentary": "Warto zauważyć, że wśród błędów popełnianych w rozwiązaniach tego zadania dwa dominowały.\nPierwszy − to sprawdzanie prawdziwości tej nierówności dla konkretnych liczb x i y – zdający po\npodstawieniu jednej, dwóch, czasem trzech par liczb, zapisywali „wniosek”, że nierówność jest\nprawdziwa dla dowolnej liczby rzeczywistej x i dla dowolnej liczby rzeczywistej y (przykłady\nponiżej). Co ciekawe, mimo corocznego publikowania schematów oceniania, w których są wyraźnie\nzapisane uwagi o przyznawaniu 0 punktów za takie rozwiązania w zadaniach na dowodzenie, wcale\nnie zmniejsza się liczba tego typu błędów w kolejnych sesjach egzaminacyjnych.\nPrzykład 3. Przykład 4.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__27__3",
+      "task_number": "27",
+      "task_id": "matura_pp_2015_27",
+      "przyklad_n": 3,
+      "png_paths": [],
+      "commentary": "Warto zauważyć, że wśród błędów popełnianych w rozwiązaniach tego zadania dwa dominowały.\nPierwszy − to sprawdzanie prawdziwości tej nierówności dla konkretnych liczb x i y – zdający po\npodstawieniu jednej, dwóch, czasem trzech par liczb, zapisywali „wniosek”, że nierówność jest\nprawdziwa dla dowolnej liczby rzeczywistej x i dla dowolnej liczby rzeczywistej y (przykłady\nponiżej). Co ciekawe, mimo corocznego publikowania schematów oceniania, w których są wyraźnie\nzapisane uwagi o przyznawaniu 0 punktów za takie rozwiązania w zadaniach na dowodzenie, wcale\nnie zmniejsza się liczba tego typu błędów w kolejnych sesjach egzaminacyjnych.\nPrzykład 3. Przykład 4.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "low",
+      "notes": "no PNG extracted; commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2015__pp__27__4",
+      "task_number": "27",
+      "task_id": "matura_pp_2015_27",
+      "przyklad_n": 4,
+      "png_paths": [
+        "solution/2015__pp__27__4_01.png",
+        "solution/2015__pp__27__4_02.png"
+      ],
+      "commentary": "Drugi typ błędu, charakterystyczny dla tego zadania, to nieprawidłowa, często nieprecyzyjna\nargumentacja. Zdający stwierdzali na przykład, że kwadrat liczby rzeczywistej jest liczbą dodatnią lub\nże suma kwadratów dwóch liczb rzeczywistych jest liczbą dodatnią albo też, że dla dowolnych dwóch\nliczb rzeczywistych x i y „musi” być prawdziwa nierówność 4x2 +5y2 ≥8xy. Zdarzały się ponadto\nrozwiązania, w których zdający usiłowali przekonać egzaminatorów, że lewa strona podanej\nnierówności jest dokładnym zastosowaniem wzoru na kwadrat różnicy dwóch wyrażeń. Oto przykłady\ntakich prób.\nPrzykład 5. Przykład 6.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__27__5",
+      "task_number": "27",
+      "task_id": "matura_pp_2015_27",
+      "przyklad_n": 5,
+      "png_paths": [],
+      "commentary": "Drugi typ błędu, charakterystyczny dla tego zadania, to nieprawidłowa, często nieprecyzyjna\nargumentacja. Zdający stwierdzali na przykład, że kwadrat liczby rzeczywistej jest liczbą dodatnią lub\nże suma kwadratów dwóch liczb rzeczywistych jest liczbą dodatnią albo też, że dla dowolnych dwóch\nliczb rzeczywistych x i y „musi” być prawdziwa nierówność 4x2 +5y2 ≥8xy. Zdarzały się ponadto\nrozwiązania, w których zdający usiłowali przekonać egzaminatorów, że lewa strona podanej\nnierówności jest dokładnym zastosowaniem wzoru na kwadrat różnicy dwóch wyrażeń. Oto przykłady\ntakich prób.\nPrzykład 5. Przykład 6.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "low",
+      "notes": "no PNG extracted; commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2015__pp__27__6",
+      "task_number": "27",
+      "task_id": "matura_pp_2015_27",
+      "przyklad_n": 6,
+      "png_paths": [
+        "solution/2015__pp__27__6_01.png",
+        "solution/2015__pp__27__6_02.png"
+      ],
+      "commentary": "Niektórzy zdający potraktowali tę nierówność jak nierówność kwadratową z jedną niewiadomą, co\nmogło stanowić punkt wyjścia do poprawnego rozwiązania, ale nie zauważali, że obliczany wyróżnik\nbędzie zależał od zmiennej (jak w poniższym przykładzie).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__27__7",
+      "task_number": "27",
+      "task_id": "matura_pp_2015_27",
+      "przyklad_n": 7,
+      "png_paths": [
+        "solution/2015__pp__27__7_01.png",
+        "solution/2015__pp__27__7_02.png"
+      ],
+      "commentary": "Zadanie 8., z poziomem wykonania równym 22%, było drugim w kolejności (po dowodzie\nalgebraicznym) najtrudniejszym zadaniem w arkuszu. Wydawać się mogło, że umiejętność\npoprawnego odczytania zbioru wartości funkcji z jej wykresu nie może zaskoczyć maturzystów,\numiejętność odczytywania wartości funkcji z wykresu jest zapisana w podstawie programowej\nz matematyki już na III etapie edukacyjnym.\nMniej niż czwarta część maturzystów zauważyła, że równanie f\n(\nx\n)=2\nma rozwiązanie (a nawet\n( )\nnieskończenie wiele rozwiązań) i „puste” kółeczko w punkcie o współrzędnych 0,2 nie może\nstanowić jedynego punktu odniesienia do ustalenia czy liczba 2 jest lub nie jest wartością funkcji.\nNiezadowalające rezultaty zdający osiągnęli również w zadaniu 34., które badało umiejętności\nz zakresu użycia i tworzenia strategii. Do rozwiązania zadania wystarczało zastosowanie własności,\ndobrze znanych z nauki szkolnej, ciągów liczbowych: arytmetycznego oraz geometrycznego.\nW nieskończonym ciągu arytmetycznym ( a ) , określonym dla n≥1, suma jedenastu początkowych\nn\nwyrazów tego ciągu jest równa 187. Średnia arytmetyczna pierwszego, trzeciego i dziewiątego wyrazu\n( )\ntego ciągu, jest równa 12. Wyrazy a , a , a ciągu a , w podanej kolejności, tworzą nowy ciąg –\n1 3 k n\n( )\ntrzywyrazowy ciąg geometryczny b . Oblicz k.\nn\nStosunkowo niski wskaźnik poziomu wykonania tego zadania (31%) należy najprawdopodobniej\nwiązać z połączeniem w jednym zadaniu informacji o dwóch ciągach (arytmetycznym\ni geometrycznym). Tego typu zadanie nie występowało w ostatnich latach w arkuszach\negzaminacyjnych. Nie może to być jednak żadnym usprawiedliwieniem słabego wyniku, tym bardziej,\nże około 50% maturzystów nie uzyskało za rozwiązanie tego zadania nawet jednego punktu\n(z pięciu możliwych do zdobycia). Oznacza, że połowa zdających nie potrafiła dostrzec możliwości\nzapisania równań z tymi samymi niewiadomymi, a i r, wynikających z faktu, że w podanym ciągu\n1\na +a +a\narytmetycznym były spełnione dwa warunki: S =187 i 1 3 9 =12. Pełne, poprawne\n11 3\nrozwiązanie zadania zaprezentował zaledwie co piąty maturzysta. Część zdających nie uzyskała\nmaksymalnej liczby punktów z powodu błędów rachunkowych, popełnianych podczas rozwiązywania\nukładu równań albo też z powodu ułożenia niepoprawnej zależności dotyczącej ciągu\ngeometrycznego. Częstym błędem było też nieodróżnianie numeru wyrazu a od samego wyrazu.\nk\nOto przykłady takiego zagubienia się w rozumowaniu.\nPrzykład 8. Przykład 9.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__34__8",
+      "task_number": "34",
+      "task_id": "matura_pp_2015_34",
+      "przyklad_n": 8,
+      "png_paths": [],
+      "commentary": "Zadanie 8., z poziomem wykonania równym 22%, było drugim w kolejności (po dowodzie\nalgebraicznym) najtrudniejszym zadaniem w arkuszu. Wydawać się mogło, że umiejętność\npoprawnego odczytania zbioru wartości funkcji z jej wykresu nie może zaskoczyć maturzystów,\numiejętność odczytywania wartości funkcji z wykresu jest zapisana w podstawie programowej\nz matematyki już na III etapie edukacyjnym.\nMniej niż czwarta część maturzystów zauważyła, że równanie f\n(\nx\n)=2\nma rozwiązanie (a nawet\n( )\nnieskończenie wiele rozwiązań) i „puste” kółeczko w punkcie o współrzędnych 0,2 nie może\nstanowić jedynego punktu odniesienia do ustalenia czy liczba 2 jest lub nie jest wartością funkcji.\nNiezadowalające rezultaty zdający osiągnęli również w zadaniu 34., które badało umiejętności\nz zakresu użycia i tworzenia strategii. Do rozwiązania zadania wystarczało zastosowanie własności,\ndobrze znanych z nauki szkolnej, ciągów liczbowych: arytmetycznego oraz geometrycznego.\nW nieskończonym ciągu arytmetycznym ( a ) , określonym dla n≥1, suma jedenastu początkowych\nn\nwyrazów tego ciągu jest równa 187. Średnia arytmetyczna pierwszego, trzeciego i dziewiątego wyrazu\n( )\ntego ciągu, jest równa 12. Wyrazy a , a , a ciągu a , w podanej kolejności, tworzą nowy ciąg –\n1 3 k n\n( )\ntrzywyrazowy ciąg geometryczny b . Oblicz k.\nn\nStosunkowo niski wskaźnik poziomu wykonania tego zadania (31%) należy najprawdopodobniej\nwiązać z połączeniem w jednym zadaniu informacji o dwóch ciągach (arytmetycznym\ni geometrycznym). Tego typu zadanie nie występowało w ostatnich latach w arkuszach\negzaminacyjnych. Nie może to być jednak żadnym usprawiedliwieniem słabego wyniku, tym bardziej,\nże około 50% maturzystów nie uzyskało za rozwiązanie tego zadania nawet jednego punktu\n(z pięciu możliwych do zdobycia). Oznacza, że połowa zdających nie potrafiła dostrzec możliwości\nzapisania równań z tymi samymi niewiadomymi, a i r, wynikających z faktu, że w podanym ciągu\n1\na +a +a\narytmetycznym były spełnione dwa warunki: S =187 i 1 3 9 =12. Pełne, poprawne\n11 3\nrozwiązanie zadania zaprezentował zaledwie co piąty maturzysta. Część zdających nie uzyskała\nmaksymalnej liczby punktów z powodu błędów rachunkowych, popełnianych podczas rozwiązywania\nukładu równań albo też z powodu ułożenia niepoprawnej zależności dotyczącej ciągu\ngeometrycznego. Częstym błędem było też nieodróżnianie numeru wyrazu a od samego wyrazu.\nk\nOto przykłady takiego zagubienia się w rozumowaniu.\nPrzykład 8. Przykład 9.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "low",
+      "notes": "no PNG extracted; commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2015__pp__34__9",
+      "task_number": "34",
+      "task_id": "matura_pp_2015_34",
+      "przyklad_n": 9,
+      "png_paths": [
+        "solution/2015__pp__34__9_01.png",
+        "solution/2015__pp__34__9_02.png"
+      ],
+      "commentary": "Część zdających zapisywała w odpowiedzi liczby, które nie były całkowitymi dodatnimi (jak\nw poniższym przykładzie). To także może potwierdzać przypuszczenie, że niektórzy zdający mieli\nkłopoty z interpretacją liczby „k” w zapisie symbolicznym „a ”.\nk",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__34__10",
+      "task_number": "34",
+      "task_id": "matura_pp_2015_34",
+      "przyklad_n": 10,
+      "png_paths": [
+        "solution/2015__pp__34__10_01.png"
+      ],
+      "commentary": "Do zadań, w których zdający egzamin na poziomie podstawowym osiągnęli słaby wynik, należy też\nzadanie 28. (poziom wykonania − 32%). Dotyczyło ono wymagań z obszaru Rozumowanie\ni argumentacja. Zdający mieli przeprowadzić dowód geometryczny. Ci maturzyści, którzy rozwiązali\nzadanie, zauważyli i zrozumieli, że dowód polega na zapisaniu pola kwadratu oraz pola czworokąta\nw zależności od tej samej zmiennej. Prowadzone na różne sposoby poprawne i nietrudne obliczenia\n(obliczanie pól figur płaskich to przecież umiejętność z zakresu gimnazjum), pozwalały na ogół tej\ngrupie zdających łatwo i szybko udowodnić tezę twierdzenia. Z drugiej jednak strony trzeba\nzauważyć, że większość zdających nie poradziła sobie z problemem, wykazując brak elementarnych\numiejętności, kształconych już na poziomie gimnazjum. Dlaczego tak trudne okazało się dla\nmaturzystów oznaczenie długości boku kwadratu i poprawne wyznaczenie w zależności od tej samej\nzmiennej pola kwadratu i pola innej figury, np. trójkąta? Część maturzystów wprowadziła do swojego\nrozwiązania konkretne wartości liczbowe. Jeżeli tylko potrafili przeprowadzić całe rozumowanie, to\negzaminatorzy, zgodnie ze schematem, przyznawali im 1 punkt.\nOto przykład takiego rozwiązania.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__28__11",
+      "task_number": "28",
+      "task_id": "matura_pp_2015_28",
+      "przyklad_n": 11,
+      "png_paths": [
+        "solution/2015__pp__28__11_01.png"
+      ],
+      "commentary": "Wśród błędnych rozwiązań były i takie, w których zdający próbowali przemycić tezę\ntwierdzenia, której prawdziwości dowodzili (jak w przykładowych rozwiązaniach poniżej).\nTakie „dowody” wyglądały zgrabnie, a co ważniejsze, zupełnie nie były potrzebne wówczas\ndodatkowe założenia zawarte w treści zadania.\nPrzykład 12. Przykład 13.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__28__12",
+      "task_number": "28",
+      "task_id": "matura_pp_2015_28",
+      "przyklad_n": 12,
+      "png_paths": [],
+      "commentary": "Wśród błędnych rozwiązań były i takie, w których zdający próbowali przemycić tezę\ntwierdzenia, której prawdziwości dowodzili (jak w przykładowych rozwiązaniach poniżej).\nTakie „dowody” wyglądały zgrabnie, a co ważniejsze, zupełnie nie były potrzebne wówczas\ndodatkowe założenia zawarte w treści zadania.\nPrzykład 12. Przykład 13.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "low",
+      "notes": "no PNG extracted; commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2015__pp__28__13",
+      "task_number": "28",
+      "task_id": "matura_pp_2015_28",
+      "przyklad_n": 13,
+      "png_paths": [
+        "solution/2015__pp__28__13_01.png",
+        "solution/2015__pp__28__13_02.png"
+      ],
+      "commentary": "Wyniki matury z matematyki na poziomie rozszerzonym wskazują, że najtrudniejszym okazało się\nzadanie 15., dotyczące wielomianu stopnia trzeciego, którego pierwiastki tworzyły ciąg arytmetyczny.\nPoziom wykonania tego zadania to zaledwie 19%, zadanie było bardzo trudne dla zdających. Aż 65%\nzdających nie dokonało przy jego rozwiazywaniu nawet niewielkiego postępu. Z kolei niespełna 6%\nmaturzystów przedstawiło rozwiązania poprawne i kompletne. Rozwiązania niepełne wielokrotnie zawierały\nznakomity pomysł, aby pierwiastki wielomianu zapisywać w postaci:p−3,p,p+3. Niestety,\nw rozwiązaniach często pojawiały się błędy rachunkowe przy przekształcaniu postaci iloczynowej\nwielomianu do postaci, pozwalającej porównywać współczynniki. To najczęściej powodowało, że otrzymane\nrównanie stopnia trzeciego było trudne do rozwiązania (poniżej przykład takiego rozwiązania).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__31__20",
+      "task_number": "31",
+      "task_id": "matura_pp_2015_31",
+      "przyklad_n": 20,
+      "png_paths": [],
+      "commentary": "Strategia rozwiązania tego zadania nie została zrealizowana przez większość zdających z powodu\nnieopanowania przez nich pojęcia kąta dwuściennego w ostrosłupie i nieumiejętnego posługiwania się\nnim, pomimo że sytuacja opisana w zadaniu była typowa.\nProblem „pod lupą”\nMODELOWANIE MATEMATYCZNE – TRUDNE DLA MATURZYSTÓW\nWarto pochylić się nad zagadnieniem modelowania matematycznego, czyli opisywaniem w języku\nmatematyki przebiegu zjawisk i cech badanych obiektów. Dla zdających maturę z matematyki,\nzarówno na poziomie podstawowym, jak i rozszerzonym, stanowi to poważne wyzwanie.\nNa przykład w zadaniu 31. z arkusza dla poziomu podstawowego maturzyści osiągnęli poziom\nwykonania 37%.\nJeżeli do licznika i do mianownika nieskracalnego dodatniego ułamka dodamy połowę jego licznika,\n4 1\nto otrzymamy , a jeżeli do licznika i do mianownika dodamy 1, to otrzymamy . Wyznacz ten\n7 2\nułamek.\nZdający najczęściej budowali układ równań stopnia pierwszego z dwiema niewiadomymi, następnie\nrozwiązywali ten układ i zapisywali w odpowiedzi ułamek nieskracalny spełniający warunki opisane\nw treści zadania. Dużo rzadziej zdarzało się oglądać rozwiązania prowadzone trudniejszą drogą –\npoprzez zbudowanie równania stopnia pierwszego z dwiema niewiadomymi i takie jego\nprzekształcenie, aby można było z tego równania od razu wyznaczyć wartość szukanego ułamka\nnieskracalnego. Wyniki zdających nie mogą nastrajać optymistycznie, tym bardziej, że w pełni\npoprawnym rozwiązaniem mogło się pochwalić 29% zdających. Kluczowym zagadnieniem okazało\nsię tutaj przełożenie treści zadania na język równań lub układów równań. Trudne dla niektórych\nzdających było zwłaszcza zapisanie pierwszego zdania w języku równań. Obserwowaliśmy wiele\nróżnych prób takich zapisów. Kilka przykładów nietrafionych pomysłów umieszczamy poniżej.\nPrzykład 20. Przykład 21.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "low",
+      "notes": "no PNG extracted; commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2015__pp__31__21",
+      "task_number": "31",
+      "task_id": "matura_pp_2015_31",
+      "przyklad_n": 21,
+      "png_paths": [
+        "solution/2015__pp__31__21_01.png",
+        "solution/2015__pp__31__21_02.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    },
+    {
+      "example_id": "2015__pp__31__22",
+      "task_number": "31",
+      "task_id": "matura_pp_2015_31",
+      "przyklad_n": 22,
+      "png_paths": [
+        "solution/2015__pp__31__22_01.png"
+      ],
+      "commentary": "Część zdających była w stanie zbudować odpowiedni do treści zadania model, ale nie poradziła sobie\nz rozwiązaniem układu równań liniowych. Poniżej przykład takiego rozwiązania.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__31__23",
+      "task_number": "31",
+      "task_id": "matura_pp_2015_31",
+      "przyklad_n": 23,
+      "png_paths": [
+        "solution/2015__pp__31__23_01.png"
+      ],
+      "commentary": "Podczas analizy rozwiązań przedstawionych przez zdających można zaobserwować w części prac\nmaturalnych brak oceny realności otrzymywanych wyników. Wcale nierzadko maturzyści otrzymywali\nbłędną odpowiedź i często zabrakło nawyku (albo odwagi), aby sprawdzić, czy są spełnione oba warunki\nopisane w treści tego zadania. Oto przykład błędnego rozwiązania z wynikiem 2 .\n5",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2015__pp__31__24",
+      "task_number": "31",
+      "task_id": "matura_pp_2015_31",
+      "przyklad_n": 24,
+      "png_paths": [
+        "solution/2015__pp__31__24_01.png"
+      ],
+      "commentary": "Przykładowym zadaniem, które badało umiejętność zbudowania i zbadania modelu matematycznego\nna poziomie rozszerzonym jest zadanie optymalizacyjne (zadanie 16.):\nZagadnienie optymalizacyjne nie było nowością w arkuszu dla poziomu rozszerzonego. Na kolejnych\nmaturach, począwszy od 2010, roku takie zadania (treściowo osadzone w funkcjach kwadratowych)\nbyły zamieszczane w arkuszach. Teraz do rozwiązania takiego zadania były potrzebne umiejętności\nzastosowania rachunku pochodnych – nowy dział w podstawie programowej z matematyki. Ponadto,\nza rozwiązanie zadania 16. można było uzyskać najwięcej punktów spośród wszystkich zadań\nz arkusza maturalnego – tj. 7 punktów (3 punkty za zbudowanie modelu, 3 punkty za zbadanie tego\nmodelu oraz 1 punkt za końcowe obliczenia). Niestety, poziom wykonania zadania – 35% – oznacza,\nże zdający słabo opanowali sprawdzane umiejętności.\nW zadaniu należało zbudować model, będący funkcją jednej zmiennej, opisującą objętość stożka.\nWykorzystanie twierdzenia Pitagorasa oraz danego obwodu trójkąta wystarczyło, aby objętość\nuzależnić od promienia podstawy stożka (albo od wysokości stożka).\nPrzy rozwiązywaniu tego zadania powtarzały się najczęściej dwa błędy, ale za to szczególnej wagi dla\npoprawności prowadzonych rozumowań w zagadnieniach optymalizacyjnych.\nPierwszy z nich to źle określana albo wręcz pomijana dziedzina budowanej funkcji. Drugi to\nnieprawidłowe uzasadnienie albo pomijanie uzasadnienia, że maksimum lokalne zbudowanej funkcji\njest jednocześnie największą wartością tej funkcji.\nMożna nawet zaryzykować stwierdzenie, że dla wielu zdających zadanie optymalizacyjne stało się\nokazją do realizacji pewnego algorytmu: zbudowanie funkcji – wyznaczenie pochodnej tej funkcji –\nobliczenie miejsc zerowych pochodnej – zapisanie odpowiedzi końcowej. Tak bardzo odzierano to\nzagadnienie z elementów rozumowania – w zapisach rozwiązań pozostawała czysta algebra.\nPrzykładem niech będzie poniższe rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    }
+  ]
+}

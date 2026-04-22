@@ -92,10 +92,7 @@ def test_pipeline_carries_grading_rubric_into_final_task() -> None:
                     task_type=TaskType.OPEN,
                     answer="B",
                     grading_rubric=(
-                        "Zadanie 1.\n"
-                        "Zasady oceniania\n"
-                        "1 pkt - poprawna odpowiedz.\n"
-                        "0 pkt - odpowiedz niepoprawna.\n"
+                        "Zadanie 1.\nZasady oceniania\n1 pkt - poprawna odpowiedz.\n0 pkt - odpowiedz niepoprawna.\n"
                     ),
                     pdf_page=1,
                     source_text="full rubric body",
@@ -131,9 +128,7 @@ def test_pipeline_carries_grading_rubric_into_final_task() -> None:
     assert task.grading_rubric.endswith("0 pkt - odpowiedz niepoprawna.\n")
 
 
-def _source_for(
-    level: str, year: int, task_number: str, *, formula: str = "F2015"
-) -> SourceDefinition:
+def _source_for(level: str, year: int, task_number: str, *, formula: str = "F2015") -> SourceDefinition:
     """Helper: minimal SourceDefinition for testing override behavior per (level, year, task)."""
     return SourceDefinition.model_validate(
         {
@@ -232,9 +227,7 @@ def test_pipeline_override_replaces_empty_extracted_answer_wpisz_cyfre() -> None
         ("PR", 2017, "5", "125"),
         ("PR", 2018, "5", "166"),
     ]:
-        got, _warnings = _run_override_pipeline(
-            level, year, number, extracted_answer="", max_points=2
-        )
+        got, _warnings = _run_override_pipeline(level, year, number, extracted_answer="", max_points=2)
         assert got == expected, f"override failed for {level}_{year}_{number}"
 
 
@@ -264,12 +257,9 @@ def test_pipeline_override_replaces_garbage_extracted_answer() -> None:
         # pr_2022_05: wpisz cyfrę task, extractor picked up "Uwagi ogólne:" header
         ("PR", 2022, "5", "Uwagi ogólne:", "411"),
     ]:
-        got, _warnings = _run_override_pipeline(
-            level, year, number, extracted_answer=garbage, max_points=2
-        )
+        got, _warnings = _run_override_pipeline(level, year, number, extracted_answer=garbage, max_points=2)
         assert got == expected, (
-            f"override did not replace garbage for {level}_{year}_{number}: "
-            f"got {got!r}, expected {expected!r}"
+            f"override did not replace garbage for {level}_{year}_{number}: got {got!r}, expected {expected!r}"
         )
 
 
@@ -277,9 +267,7 @@ def test_pipeline_no_override_keeps_extracted_answer() -> None:
     """Regression guard: for tasks NOT in the override dict, the extracted
     answer must pass through untouched (even if it looks suspicious). The
     override mechanism must not accidentally become a global filter."""
-    got, _warnings = _run_override_pipeline(
-        "PP", 2099, "99", extracted_answer="original answer", max_points=2
-    )
+    got, _warnings = _run_override_pipeline("PP", 2099, "99", extracted_answer="original answer", max_points=2)
     assert got == "original answer"
 
 
@@ -523,10 +511,7 @@ def test_clean_title_noise_strips_duplicate_prefix() -> None:
     leading table-row number must be removed, keeping the Zadanie header."""
     from matura_scraper.pipeline import _clean_title_noise
 
-    assert (
-        _clean_title_noise("10. Zadanie 10. (0-3) Rozwiaz nierownosc.")
-        == "Zadanie 10. (0-3) Rozwiaz nierownosc."
-    )
+    assert _clean_title_noise("10. Zadanie 10. (0-3) Rozwiaz nierownosc.") == "Zadanie 10. (0-3) Rozwiaz nierownosc."
     assert _clean_title_noise("12.1. Zadanie 12.1. (0-2) Oblicz.") == "Zadanie 12.1. (0-2) Oblicz."
     # Only strips when the prefix matches the Zadanie number
     assert _clean_title_noise("5. Zadanie 10. (0-3)") == "5. Zadanie 10. (0-3)"

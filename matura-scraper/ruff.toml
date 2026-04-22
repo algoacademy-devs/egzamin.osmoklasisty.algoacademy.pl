@@ -1,5 +1,5 @@
 target-version = "py312"
-line-length = 100
+line-length = 120
 
 [lint]
 select = [
@@ -18,6 +18,12 @@ select = [
 ignore = [
     "ANN401",
     "UP046",
+    # Polish-language codebase: en-dash "–", Polish quotes „", and ambiguous
+    # Cyrillic-looking glyphs are legitimate and common in docstrings/strings/
+    # comments that mirror CKE document wording. False positives for us.
+    "RUF001",
+    "RUF002",
+    "RUF003",
 ]
 
 [lint.isort]

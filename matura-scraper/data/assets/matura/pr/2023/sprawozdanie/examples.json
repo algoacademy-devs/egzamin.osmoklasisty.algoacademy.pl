@@ -1,0 +1,585 @@
+{
+  "year": 2023,
+  "level": "PR",
+  "extraction_method": "2023-specific fork of 2022 extractor: raster-image anchor below 'Przykład N.'/'Przykład NR.' heading; PP/PR split via 'Analiza jakościowa' banners at p17/p49; four-task mapping per level; commentary = text between hits.",
+  "stats": {
+    "przyklad_total": 40,
+    "png_extracted": 65,
+    "commentary_extracted": 39,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2023__pr__5__1",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 1,
+      "png_paths": [
+        "solution/2023__pr__5__1_01.png",
+        "solution/2023__pr__5__1_02.png"
+      ],
+      "commentary": "Drugi z najczęściej obieranych sposób dowodu polegał na wykorzystaniu twierdzenia\no polach figur równoważnych. Maturzyści rozwiązujący zadanie tym sposobem obliczali\ndługość odcinka 𝐵𝐷, miarę kąta 𝑁𝐵𝐿 oraz miarę kąta 𝐾𝐵𝑁. Następnie zauważali, że pole\n1\ntrójkąta 𝐾𝐵𝐿 (równe ) jest sumą pól trójkątów 𝐵𝐿𝑁 oraz 𝐾𝐵𝑁 i zapisywali równość\n2\n1 1 1\n∙|𝐵𝐿|∙|𝐵𝑁|∙sin60°+ ∙|𝐵𝑁|∙|𝐵𝐾|∙sin30°= . Z tej równości wyliczali długość odcinka\n2 2 2\n𝐵𝑁. Tezę otrzymywali po zauważeniu, że długość odcinka 𝑁𝐷 jest różnicą długości odcinków\n𝐵𝐷 oraz 𝐵𝑁.\nPrzykład 2R. ilustruje taki sposób rozwiązania.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__2",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 2,
+      "png_paths": [
+        "solution/2023__pr__5__2_01.png",
+        "solution/2023__pr__5__2_02.png"
+      ],
+      "commentary": "Liczna grupa zdających w rozwiązaniu skorzystała z twierdzenia cosinusów.\nMaturzyści rozwiązujący zadanie tym sposobem dwukrotnie zastosowali twierdzenie\ncosinusów do trójkątów 𝐾𝐵𝑁 oraz 𝐵𝐿𝑁 i otrzymali równości\n|𝐵𝑁|2 = |𝐵𝐾|2+|𝐾𝑁|2−2∙|𝐵𝐾|∙|𝐾𝑁|∙cos45°\ni\n|𝐵𝑁|2 =|𝐵𝐿|2+|𝐿𝑁|2−2∙|𝐵𝐿|∙|𝐿𝑁|∙cos45°\noraz\n|𝐾𝑁|2 = |𝐵𝐾|2+|𝐵𝑁|2−2∙|𝐵𝐾|∙|𝐵𝑁|∙cos30°\ni\n|𝐿𝑁|2 = |𝐵𝐿|2+|𝐵𝑁|2−2∙|𝐵𝐿|∙|𝐵𝑁|∙cos60°\nPo uwzględnieniu danych |𝐵𝐾|= |𝐵𝐿|= 1 i dodaniu stronami równań otrzymali równości\n2∙|𝐵𝑁|2 = |𝐿𝑁|2+|𝐾𝑁|2\noraz\n|𝐿𝑁|2+|𝐾𝑁|2 = 2+2∙|𝐵𝑁|2−|𝐵𝑁|∙√3−|𝐵𝑁|.\nNastępnie po przekształceniach otrzymali równanie z jedną niewiadomą\n2∙|𝐵𝑁|2 =2+2∙|𝐵𝑁|2−|𝐵𝑁|∙√3−|𝐵𝑁|.\nZ tego równania obliczali długość odcinka 𝐵𝑁. Następnie zapisywali związek\n|𝑁𝐷|= |𝐵𝐷|−|𝐵𝑁| i stąd otrzymywali tezę.\nPrzykładem 3R. ilustrujemy rozwiązanie sposobem z wykorzystaniem twierdzenia cosinusów.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__3",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 3,
+      "png_paths": [
+        "solution/2023__pr__5__3_01.png",
+        "solution/2023__pr__5__3_02.png"
+      ],
+      "commentary": "Ten zdający, pomimo poprawnego rozumowania i poprawnych przekształceń, nie otrzymał\n2\ntezy, a wystarczyło zauważyć, że √4−2√3 = √(√3−1) = |√3−1|= √3−1 i stąd\n|𝑁𝐷|= √3+1.\nNależy podkreślić, że wśród maturzystów zdarzają się osoby poszukujące własnych\nsposobów rozwiązań, prowadzące nieschematyczne rozumowanie. Kolejnymi trzema\nprzykładami ilustrujemy takie nieszablonowe rozwiązania, potwierdzające umiejętność\nstosowania trafnych obiektów matematycznych i ich reprezentacji, dobierania trafnych\nargumentów oraz zapisywania dowodu.\nNiektórzy zdający dorysowali na rysunku prostą równoległą do odcinka 𝐾𝐿 przechodzącą\nprzez 𝐷, co znacząco ułatwiło im przeprowadzenie pełnego dowodu – w rozwiązaniu\nskorzystali z podobieństwa trójkątów BLN i BGD (Przykład 4R.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__4",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 4,
+      "png_paths": [
+        "solution/2023__pr__5__4_01.png"
+      ],
+      "commentary": "Jeszcze inni zdający również dorysowali ułatwiający element na rysunku (ale inny niż\nw poprzednim sposobie). Ci maturzyści poprowadzili prostą równoległą do 𝐵𝐶\nprzechodzącą przez punkt 𝐾, obliczyli boki otrzymanego trójkąta prostokątnego o kątach\nostrych 30°,60°, skorzystali z podobieństwa trójkątów i otrzymali tezę (Przykład 5R.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__5",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 5,
+      "png_paths": [
+        "solution/2023__pr__5__5_01.png"
+      ],
+      "commentary": "Wśród rozwiązań znalazły się i takie, w których zdający dorysowali odcinek równoległy do\nboku 𝐵𝐶 przechodzący przez punkt 𝑁 i korzystali w dowodzeniu z własności trójkąta\nrównobocznego (jego połowy) oraz równoramiennego trójkąta prostokątnego (Przykład 6R.)",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__6",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 6,
+      "png_paths": [
+        "solution/2023__pr__5__6_01.png"
+      ],
+      "commentary": "Niemała część zdających poprawnie rozpoczynała rozumowanie, a nawet zapisywała\npoprawne zależności, jednak wskutek błędów rachunkowych lub nieuwagi przy\nprzepisywaniu, nie potrafiła doprowadzić rozumowania do końca.\nPrzykład 7R. ilustruje rozwiązanie, w którym zdający popełnił błąd w usuwaniu",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__7",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 7,
+      "png_paths": [
+        "solution/2023__pr__5__7_01.png",
+        "solution/2023__pr__5__7_02.png"
+      ],
+      "commentary": "niewymierności z mianownika.\nPrzykład 8R. ilustruje rozwiązanie, w którym zdający przy obliczaniu długości odcinka",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__8",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 8,
+      "png_paths": [
+        "solution/2023__pr__5__8_01.png",
+        "solution/2023__pr__5__8_02.png"
+      ],
+      "commentary": "nieuważnie przepisał 2 zamiast √2 i w konsekwencji nie przeprowadził rozumowania do\nkońca.\nNiekiedy tegoroczni maturzyści podstawiali niepoprawne wartości funkcji\ntrygonometrycznych – jak zdający w Przykładzie 9R., który za sinus 60° w rozwiązaniu\n1\npodstawił wartość – pomimo możliwości korzystania podczas egzaminu z Wybranych\n2\nwzorów matematycznych na egzamin maturalny z matematyki, w których są zamieszczone\nwartości funkcji trygonometrycznych podstawowych kątów.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__9",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 9,
+      "png_paths": [
+        "solution/2023__pr__5__9_01.png"
+      ],
+      "commentary": "Niektórzy zdający umieszczali trójkąt 𝐴𝐵𝐶 w kartezjańskim układzie współrzędnych (𝑥,𝑦),\nprzyjmując: 𝐴 = (0,4), 𝐵 = (0,0), 𝐾 = (0,1) oraz 𝐿 = (1,0). Następnie wyznaczali\nrównania prostych 𝐾𝐿, 𝐵𝐷 oraz 𝐴𝐶. Korzystając z tych równań, obliczali współrzędne\npunktów 𝑁 oraz 𝐷. Po zastosowaniu wzoru na odległość między dwoma punktami\notrzymywali tezę.\nZdający w Przykładzie 10R. przyjął błędne współrzędne punktu 𝐶 i, mimo dobrej idei\ndowodu, ostatecznie nie przeprowadził pełnego rozumowania.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__10",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 10,
+      "png_paths": [
+        "solution/2023__pr__5__10_01.png",
+        "solution/2023__pr__5__10_02.png"
+      ],
+      "commentary": "Wśród tegorocznych maturzystów byli tacy, którzy poprawnie rozpoczynali rozumowanie,\njednak w dalszej części rozwiązania po prostu kończyli rozwiązanie, ponieważ nie potrafili\nwykorzystać otrzymanych zależności (Przykład 11R).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__11",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 11,
+      "png_paths": [
+        "solution/2023__pr__5__11_01.png"
+      ],
+      "commentary": "Wśród zdających, którzy podjęli rozwiązanie tego zadania, byli też i tacy, którzy w trakcie\nprowadzonego rozumowania korzystali z tezy, którą mieli udowodnić, jak zdający\nw Przykładzie 12R.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__5__12",
+      "task_number": "5",
+      "task_id": "matura_pr_2023_05",
+      "przyklad_n": 12,
+      "png_paths": [
+        "solution/2023__pr__5__12_01.png"
+      ],
+      "commentary": "Wśród rozwiązań, niemało było takich, które świadczyły o braku pomysłu na\nprzeprowadzenie dowodu. W Przykładzie 13R. zdający stwierdził podobieństwo trójkątów\n𝐴𝐵𝐶 i 𝐴𝐵𝐷 oraz wykorzystał twierdzenie o wysokości opuszczonej z wierzchołka kąta\nprostego w trójkącie prostokątnym, jednak żadne z nich nie miało zastosowania\nw udowodnieniu tezy.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__13",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 13,
+      "png_paths": [
+        "solution/2023__pr__10__13_01.png",
+        "solution/2023__pr__10__13_02.png"
+      ],
+      "commentary": "Po analizie rozwiązań zadania 5. nasuwa się spostrzeżenie, że wśród tegorocznych\nmaturzystów byli zarówno zdający, którzy potrafili przeprowadzić pełne rozumowanie,\nczasami nawet w kreatywny sposób, ale również i tacy, którzy nie potrafią właściwie\nwykorzystać znanych im twierdzeń, albo rozważają szczególne przypadki, przyjmując\nnieuprawnione założenia o figurach geometrycznych. W swych rozwiązaniach powoływali się\nna twierdzenia, które przy ich metodzie rozwiązania nie miały zastosowania lub nie\ndoprowadziły ich do pełnego uzasadnienia tezy. Przeszkodą w przeprowadzeniu pełnego\nrozumowania były też błędy rachunkowe, które uniemożliwiały udowodnienie tezy.\nDrugim zadaniem (z grupy najtrudniejszych), które sprawiło najwięcej kłopotów tegorocznym\nmaturzystom zdającym egzamin na poziomie rozszerzonym było zadanie 10. Poziom\nwykonania tego zadania to 39%. Było to zadanie z obszaru Wykorzystanie i interpretowanie\nreprezentacji, wymagające umiejętności dobierania i tworzenia modeli matematycznych przy\nrozwiązywaniu problemów praktycznych i teoretycznych. W zadaniu 10. maturzyści zmierzyli\nsię z zagadnieniem zbieżnych szeregów geometrycznych i obliczania ich sumy. Zdający\nwykorzystywali definicję ciągu geometrycznego, podział proporcjonalny odcinka oraz\nstosowali twierdzenie o istnieniu granicy ciągu sum częściowych ciągu geometrycznego\nzbieżnego.\nAby obliczyć sumę obwodów wszystkich kwadratów otrzymanych w opisany w treści zadania\nsposób, zdający musieli poprawnie obliczyć długości odcinków, na jakie został podzielony\nbok pierwszego kwadratu, następnie zastosować twierdzenie Pitagorasa i obliczyć długość\nboku kolejnego kwadratu i ten algorytm stosować do obliczania długości boków kolejnych\nkwadratów. Dalej musieli zauważyć, że obwody kolejnych kwadratów tworzą nieskończony\n√10\nciąg geometryczny o ilorazie i zauważyć, że ciąg obwodów jest zbieżny. W ostatnim\n4\netapie rozwiązania zdający musieli zastosować wzór na sumę szeregu geometrycznego\ni obliczyć sumę wszystkich obwodów.\nPrzykład 14R. ilustruje rozwiązanie, w którym zdający dokładnie opisał swoje rozumowanie",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__14",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 14,
+      "png_paths": [
+        "solution/2023__pr__10__14_01.png",
+        "solution/2023__pr__10__14_02.png"
+      ],
+      "commentary": "przy tworzeniu modelu do przedstawionej sytuacji zadaniowej – wydzielił obiekty i relacje\nmiędzy nimi. Wyznaczył poprawne długości odcinków w zależności od długości boku\npierwszego kwadratu – wykorzystał algorytm w tworzeniu kolejnych kwadratów, w każdym z\nnich poprawnie obliczył bok oraz obwód. Następnie stwierdził, że obliczony iloraz ciągu\nspełnia założenia twierdzenia o istnieniu sumy zbieżnego szeregu geometrycznego i\npoprawnie obliczył sumę wszystkich obwodów. Całe rozwiązanie świadczy o wysokim\npoziomie opanowania umiejętności konstruowania modelu matematycznego danego\nproblemu oraz funkcjonalnego stosowania poznanych twierdzeń.\nNiektórzy zdający, którzy poprawnie rozwiązali to zadanie, nie uzależniali od 𝑎 długości\nodcinków, na jakie zostały podzielone boki kolejnych kwadratów. Poprawnie zinterpretowali\nstosunek 1:3 podziału boku pierwszego kwadratu i zapisywali długości otrzymanych\nodcinków 𝑥, 3𝑥 i konsekwentnie, z zachowaniem podziału kolejnych odcinków w takim\nstosunku, wyznaczyli sumę wszystkich obwodów w zależności od 𝑥. Takie rozwiązanie\nilustruje Przykład 15R.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__15",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 15,
+      "png_paths": [
+        "solution/2023__pr__10__15_01.png",
+        "solution/2023__pr__10__15_02.png"
+      ],
+      "commentary": "√10\nCzęść zdających poprawnie obliczyła długość boku drugiego kwadratu: 𝑎 = 𝑎 oraz\n2\n4\n√10\niloraz 𝑞 ciągu: 𝑞 = i na tym kończyła rozwiązanie.\n4\nWśród zdających byli tacy, którzy nie potrafili operować na wyrażeniach algebraicznych,\nprzyjmowali konkretną liczbę jako długość boku pierwszego kwadratu i z tym założeniem\nrozwiązywali zadanie. Zdający w Przykładzie 16R. przyjął, że bok pierwszego kwadratu ma\n√10\ndługość 4 i z tym założeniem obliczył 𝑞 = , a następnie obliczył sumę wszystkich\n4\nobwodów z przybliżeniem dziesiętnym liczby niewymiernej.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__16",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 16,
+      "png_paths": [
+        "solution/2023__pr__10__16_01.png"
+      ],
+      "commentary": ".\nBłędy rachunkowe były częstą przyczyną nieotrzymania poprawnej sumy lub kończenia\nrozwiązania przed jej obliczeniem. Przykładem 17R. ilustrujemy jedno z takich rozwiązań,\n√10\nw którym maturzysta poprawnie obliczył długość boku drugiego kwadratu: 𝑎 = 𝑎 oraz\n2\n4\n√10 1 √10\niloraz ciągu: 𝑞 = . Następnie popełnił błąd rachunkowy w mnożeniu ∙ 𝑎 i zapisał\n4 4 4\niloczyn w postaci √10𝑎. W konsekwencji tego błędu zdający zaniechał dalszego\nrozwiązania, ponieważ podczas zapisywania sumy obwodów kolejnych kwadratów zauważył,\nże kolejny wyraz ciągu obwodów 4∙\n5√106\n𝑎 nie jest wyrazem ciągu geometrycznego.\n16",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__17",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 17,
+      "png_paths": [
+        "solution/2023__pr__10__17_01.png",
+        "solution/2023__pr__10__17_02.png"
+      ],
+      "commentary": "Jednak największą trudnością w rozwiązaniu zadania 10. dla licznej grupy zdających było\ndokonanie poprawnej interpretacji podziału odcinka w danym stosunku 1:3 i poprawnego\npodziału proporcjonalnego odcinka. Tegoroczni maturzyści najczęściej przyjmowali stosunek\n1:2 i w efekcie tego błędu zapisywali długości odcinków, na jakie został podzielony bok\n1 2\npierwszego kwadratu, jako 𝑎, 𝑎, konsekwentnie do popełnionego błędu otrzymywali iloraz\n3 3\n√5\n𝑞 = i rozwiązywali zadanie do końca. Przykład 18R. ilustruje rozwiązanie, w którym\n3\nzdający, pomimo błędnego podziału proporcjonalnego, był świadomy konieczności\nsprawdzenia, czy otrzymany iloraz spełnia założenie |𝑞|< 1 twierdzenia o istnieniu sumy\nwszystkich wyrazów ciągu geometrycznego.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__18",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 18,
+      "png_paths": [
+        "solution/2023__pr__10__18_01.png"
+      ],
+      "commentary": "Zdarzały się również rozwiązania, w których zdający ze stosunku 1:3 zapisywali odcinki\n3 1 3 1\no długościach 𝑎 i 𝑎 i nie korygowali otrzymanych ułamków mimo, że suma + nie\n4 3 4 3\njest równa 1. Z takim błędem rozwiązywali zadanie do końca.\nNiektórzy z tegorocznych maturzystów na podstawie stosunku 1:3 podziału odcinka błędnie\n3\nwnioskowali, że iloraz 𝑞 ciągu obwodów jest równy .\n4\nNieliczna grupa maturzystów, nie tylko błędnie zinterpretowała stosunek podziału 1:3, ale\nrównież zamiast ciągu obwodów wyznaczyła ciąg pól (Przykład 19R.)",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__19",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 19,
+      "png_paths": [
+        "solution/2023__pr__10__19_01.png"
+      ],
+      "commentary": "Zdarzały się również rozwiązania, w których zdający poprawnie obliczyli długość boku\ndrugiego kwadratu, ale wskutek błędu przekształcenia wyrażenia algebraicznego\notrzymywali iloraz 𝑞 ciągu, który był liczbą spoza przedziału (0,1), nie korygowali\notrzymanego wyniku i obliczali sumę wszystkich wyrazów ciągu. Ci zdający nie byli świadomi\nzałożenia twierdzenia o istnieniu granicy ciągu sum częściowych. Przykładem 20R.\nilustrujemy takie błędne bezrefleksyjnie rozwiązanie, w którym nawet otrzymana ujemna\n„suma obwodów” nie skłoniła zdającego do weryfikacji otrzymanego wyniku.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__20",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 20,
+      "png_paths": [
+        "solution/2023__pr__10__20_01.png",
+        "solution/2023__pr__10__20_02.png"
+      ],
+      "commentary": "Jeszcze inni zdający, jak ten w Przykładzie 21R., obliczyli tylko sumę długości boków (po\njednym z każdego kwadratu).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__10__21",
+      "task_number": "10",
+      "task_id": "matura_pr_2023_10",
+      "przyklad_n": 21,
+      "png_paths": [
+        "solution/2023__pr__10__21_01.png",
+        "solution/2023__pr__10__21_02.png"
+      ],
+      "commentary": "Na podstawie analizy rozwiązań zadania 10. stwierdzić można, że wcale niemała część\nzdających miała problem z weryfikacją poprawności stworzonego przez siebie\nmatematycznego modelu sytuacji zadaniowej.\nKolejnym zadaniem, które sprawiło najwięcej kłopotów tegorocznym maturzystom zdającym\negzamin na poziomie rozszerzonym było zadanie 8., poziom wykonania tego zadania –\n42%. Było to zadanie z obszaru Wykorzystanie i interpretowanie reprezentacji, wymagające\numiejętności stosowania obiektów matematycznych i operowania nimi, interpretowania pojęć\nmatematycznych. Zdający, aby rozwiązać to zadanie, musieli wykazać się umiejętnością\nzastosowania własności czworokątów opisanych na okręgu.\nAby obliczyć obwód czworokąta 𝐴𝐵𝐶𝐷 opisanego na okręgu, można było skorzystać\nz twierdzenia sinusów w trójkącie 𝐴𝐵𝐶 i stąd obliczyć długość boku 𝐴𝐵. Następnie,\nkorzystając z twierdzenia o okręgu wpisanym w czworokąt, należało obliczyć długość boku\n𝐴𝐷 oraz obwód czworokąta 𝐴𝐵𝐶𝐷.\nPrzykładem 22R. Ilustrujemy takie rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__22",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 22,
+      "png_paths": [
+        "solution/2023__pr__8__22_01.png"
+      ],
+      "commentary": "Inny sposób obliczenia długości boku 𝐴𝐵 bazował na zauważeniu, że pole 𝑃 trójkąta 𝐴𝐵𝐶\n1 1 √3\nmożna zapisać na dwa sposoby: 𝑃 = ⋅|𝐵𝐶|⋅|𝐴𝐶|⋅sin60°= ⋅4⋅|𝐴𝐶|⋅ oraz\n2 2 2\n1 1\n𝑃 = ⋅|𝐴𝐶|⋅|𝐴𝐵|⋅ .\n2 4\nPoniżej zamieszczamy poprawne rozwiązanie zadania tym sposobem (Przykład 23R.)",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__23",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 23,
+      "png_paths": [
+        "solution/2023__pr__8__23_01.png",
+        "solution/2023__pr__8__23_02.png"
+      ],
+      "commentary": "Część zdających, którzy poprawnie rozwiązali to zadanie, poprowadzili wysokość 𝐵𝐸\ntrójkąta 𝐴𝐵𝐶 i zauważyli, że trójkąt prostokątny 𝐵𝐶𝐸 ma kąty ostre o miarach 30° i 60°,\nwięc jest „połową” trójkąta równobocznego o boku długości 4 i z własności takiego trójkąta\nobliczyli długość przyprostokątnej |𝐸𝐵| = 2√3. Następnie skorzystali z definicji sinusa\nw trójkącie prostokątnym 𝐴𝐵𝐸 i obliczyli długość boku |𝐴𝐵| = 8√3. Zastosowali twierdzenie\no okręgu wpisanym w czworokąt i obliczyli obwód 𝑂𝑏 = 16√3+10.\n𝐴𝐵𝐶𝐷\nPrzykład 24R. ilustruje rozwiązanie zadania wyżej omówionym sposobem.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__24",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 24,
+      "png_paths": [
+        "solution/2023__pr__8__24_01.png"
+      ],
+      "commentary": "Liczna część zdających poprawnie rozpoczynała rozwiązanie i zapisywała poprawne\nzależności, jednak wskutek błędów rachunkowych nie otrzymywała poprawnego wyniku.\n|𝐴𝐵|\nPrzykład 25R. ilustruje rozwiązanie, w którym zdający błędnie przekształcił ułamek oraz",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__25",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 25,
+      "png_paths": [
+        "solution/2023__pr__8__25_01.png"
+      ],
+      "commentary": "√3\n2\n4\nbłędnie pomnożył 4∙ i w efekcie otrzymał błędną długość boku 𝐴𝐵, ale z tymi błędami\n1\nkonsekwentnie rozwiązał zadanie do końca.\nNiemała grupa zdających poprawnie rozpoczynała rozwiązanie, ale nie potrafiła poprawnie\nzinterpretować i wykorzystać pozostałych informacji podanych w treści zadania i kończyła\nrozwiązanie.\nZdający, którego rozwiązanie prezentujemy w Przykładzie 26R., poprawnie zinterpretował\ntreść zadania – zastosował twierdzenie o okręgu wpisanym w czworokąt i zapisał zależność,\nz której wyznaczył |𝐴𝐵| = |𝐴𝐷|−1. Następnie zakończył rozwiązanie, choć skreślenia\nwskazują, że zdający miał dobry pomysł na rozwiązanie tego zadania i próbował\nwykorzystać pozostałe informacje podane w treści zadania.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__26",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 26,
+      "png_paths": [
+        "solution/2023__pr__8__26_01.png"
+      ],
+      "commentary": "Inni zdający próbowali rozwiązać zadanie z wykorzystaniem twierdzenia cosinusów, ale\nnajczęściej nie potrafili rozwiązać układu równań stopnia drugiego. Zdający, którego\nrozwiązanie prezentujemy w Przykładzie 27R., podjął próbę rozwiązania i obliczył cosinus\nkąta, którego dany był sinus oraz skorzystał z twierdzenia o okręgu wpisanym w czworokąt\ni zapisał zależność |𝐴𝐵|+5 = 4+|𝐴𝐷|. Zastosował dwukrotnie twierdzenie cosinusów,\njednak nie przekształcił otrzymanego układu równań do równania z jedną niewiadomą\n(długością boku 𝐴𝐵) i zakończył rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__27",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 27,
+      "png_paths": [
+        "solution/2023__pr__8__27_01.png",
+        "solution/2023__pr__8__27_02.png"
+      ],
+      "commentary": "Przykład 28R. ilustruje rozwiązanie, w którym zdający zastosował twierdzenie sinusów",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__28",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 28,
+      "png_paths": [
+        "solution/2023__pr__8__28_01.png"
+      ],
+      "commentary": "i obliczył długość boku 𝐴𝐵 czworokąta, ale nie potrafił zastosować twierdzenia o okręgu\nwpisanym w czworokąt.\nZ kolei zdający, którego rozwiązanie zaprezentowane jest w Przykładzie 29R. zastosował\ntwierdzenie o okręgu wpisanym w czworokąt, ale nie potrafił obliczyć długości boku 𝐴𝐵\nczworokąta.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__29",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 29,
+      "png_paths": [
+        "solution/2023__pr__8__29_01.png"
+      ],
+      "commentary": "Nieliczna grupa zdających błędnie zinterpretowała treść zadania i przyjmowała błędne\nzałożenia o niektórych obiektach matematycznych. Niektórzy spośród nich przyjmowali, że\ntrójkąt 𝐴𝐵𝐶 jest prostokątny (Przykład 30R.), inni zaś, że środek okręgu leży na przekątnej\n𝐴𝐶 (Przykład 31R.) i na takim błędnym założeniu opierali całe swoje rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__8__30",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 30,
+      "png_paths": [
+        "solution/2023__pr__8__30_01.png"
+      ],
+      "commentary": "Nieliczna grupa zdających błędnie zinterpretowała treść zadania i przyjmowała błędne\nzałożenia o niektórych obiektach matematycznych. Niektórzy spośród nich przyjmowali, że\ntrójkąt 𝐴𝐵𝐶 jest prostokątny (Przykład 30R.), inni zaś, że środek okręgu leży na przekątnej\n𝐴𝐶 (Przykład 31R.) i na takim błędnym założeniu opierali całe swoje rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2023__pr__8__31",
+      "task_number": "8",
+      "task_id": "matura_pr_2023_08",
+      "przyklad_n": 31,
+      "png_paths": [
+        "solution/2023__pr__8__31_01.png",
+        "solution/2023__pr__8__31_02.png"
+      ],
+      "commentary": "Zdarzały się również i takie rozwiązania, w których zdający przyjął, że to okrąg jest opisany\nna czworokącie i próbował rozwiązać zadanie z wykorzystaniem rachunku miar kątów\nczworokąta (Przykład 32R.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__32",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 32,
+      "png_paths": [
+        "solution/2023__pr__13__32_01.png"
+      ],
+      "commentary": "Po analizie rozwiązań zadania 8. można sformułować wniosek, że zdający egzamin na\npoziomie rozszerzonym mieli trudności z poprawną analizą treści zadania, wyodrębnianiem\nzależności między obiektami matematycznymi i funkcjonalnym ich stosowaniem.\nPodobnie stosunkowo niski poziom wykonania ma również zadanie 13. (42%) sprawdzające\numiejętności z obszaru Rozumowanie i argumentacja, w którym maturzyści musieli wykazać\nsię umiejętnością zastosowania i tworzenia strategii przy jego rozwiązywaniu. W poprawnym\nrozwiązaniu zadania wymagającego umiejętności stosowania i tworzenia strategii występują\nstałe elementy:\n• analiza zadania (określenie relacji między wielkością poszukiwaną a danymi)\n• ustalenie kolejnych kroków prowadzących do rozwiązania (ułożenie planu działania)\n• realizacja przyjętej strategii i zweryfikowaniu wyniku.\nChodzi o to, aby zdający potrafił podzielić dany problem na kilka mniejszych problemów\ncząstkowych i nadał im taką strukturę, która pozwoli w wyniku rozwiązania kolejnych\nproblemów cząstkowych, rozwiązać wyjściowy problem.\nPrzedmiotem rozważań w zadaniu 13. było obliczenie współrzędnych punktu C leżącego na\nokręgu o średnicy 𝐴𝐵 nad prostą 𝐴𝐵, gdzie punkty 𝐴 i 𝐵 są punktami wspólnymi paraboli\ni prostej o podanych równaniach. Zadanie to stanowiło poważne wyzwanie dla wielu\nzdających. Poprawne rozwiązanie tego zadania wymagało umiejętności znajdowania\npunktów wspólnych prostej i paraboli będącej wykresem funkcji kwadratowej oraz\nstosowania równania okręgu.\nZdający, którzy poprawnie rozwiązali to zadanie, najczęściej: rozwiązywali układ równań,\nw którym jednym z równań było równanie prostej 𝑙, a drugim równanie paraboli i w ten\nsposób obliczali współrzędne punktów 𝐴 i 𝐵, następnie obliczali współrzędne środka\n𝑆 odcinka 𝐴𝐵. Kolejnym etapem było obliczenie długości odcinka 𝐴𝐵 i zapisanie równania\nokręgu o średnicy 𝐴𝐵 i środku 𝑆. Korzystali z własności kąta wpisanego opartego na\npółokręgu i zauważali, ze kąt 𝐴𝐶𝐵 jest prosty. Wykorzystali podany w treści zadania\ntangens kąta ostrego 𝐶𝐴𝐵 w trójkącie 𝐴𝐵𝐶 i po zastosowaniu twierdzenia Pitagorasa\nobliczali długość przyprostokątnej 𝐵𝐶. Po rozwiązaniu układu równań, z których jednym było\nrównanie okręgu o środku w punkcie 𝐵 i promieniu 𝐵𝐶, a drugim równanie okręgu o środku\n√2\nw punkcie 𝑆 i promieniu , zdający dokonywali krytycznej oceny wyniku i stwierdzali, że\n2\njednym z rozwiązań jest odcięta punktu 𝐴, zatem szukanym punktem 𝐶 jest punkt\n11 3\no współrzędnych ( ,− ). Ci zdający mieli świadomość warunków położenia punktu\n10 10\n𝐶 prowadzących do rozwiązania problemu.\nPrzykładem 33R. zilustrowano takie poprawne rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__33",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 33,
+      "png_paths": [
+        "solution/2023__pr__13__33_01.png",
+        "solution/2023__pr__13__33_02.png",
+        "solution/2023__pr__13__33_03.png"
+      ],
+      "commentary": "Inni zdający, jak ten z Przykładu 34R., zrealizowali strategię w początkowej fazie\nw analogiczny sposób jak w poprzednim przykładzie. W dalszym rozwiązaniu zauważyli, że\nkąt 𝐴𝐶𝐵 jest prosty jako kąt wpisany oparty na średnicy okręgu. Skorzystali z definicji\ntangensa kąta ostrego w trójkącie prostokątnym oraz twierdzenia Pitagorasa do obliczenia\n3√5 √5\ndługości boków 𝐴𝐶 i 𝐵𝐶 trójkąta prostokątnego 𝐴𝐵𝐶: |𝐴𝐶|= i |𝐵𝐶|= . Następnie\n5 5\nwykorzystali obliczone długości przyprostokątnych trójkąta 𝐴𝐵𝐶 oraz wzór na długość\nodcinka i zapisali równania z wykorzystaniem długości odcinków 𝐵𝐶 i 𝐴𝐶. Z otrzymanego\nukładu równań stopnia drugiego z dwiema niewiadomymi wyznaczyli zależność liniową\n4\nmiędzy rzędną i odciętą punktu 𝐶: 𝑦 = −𝑥+ . Po podstawieniu tej zależności do jednego\n5\nz równań stopnia drugiego obliczyli współrzędne punktu 𝐶. Dokonali krytycznej oceny\nwyniku i stwierdzili, że jedno z rozwiązań nie spełnia warunków zadania, zatem szukanym\n11 3\npunktem 𝐶 jest punkt o współrzędnych ( ,− ).\n10 10",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__34",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 34,
+      "png_paths": [
+        "solution/2023__pr__13__34_01.png",
+        "solution/2023__pr__13__34_02.png"
+      ],
+      "commentary": "Niektórzy zdający po zrealizowaniu strategii w początkowej fazie w analogiczny sposób jak\nw poprzednich przykładach i obliczeniu promienia okręgu o środku 𝑆, korzystali z danego\nw treści zadania tangensa kąta 𝛼 i obliczali wysokość trójkąta 𝐴𝑆𝐶 opuszczoną\nz wierzchołka 𝑆, następnie korzystali z równoramienności trójkąta 𝐴𝑆𝐶 i obliczali długość 𝐴𝐶.\nNastępnie z układu równań, wyznaczyli związek między współrzędnymi puntu 𝐶, by po\npodstawieniu do jednego z równań otrzymać współrzędne szukanego punktu 𝐶.\nWśród poprawnych rozwiązań były i takie, w których zdający zrealizowali strategię\nw początkowej fazie w analogiczny sposób jak w poprzednim przykładzie, ale następnie\nz układu równań (w którym jednym z równań było równanie okręgu o środku w punkcie 𝑆\ni promieniu 𝑆𝐶, a drugim równanie okręgu o środku w punkcie 𝐵 i promieniu 𝐵𝐶)\nwyznaczyli związek między współrzędnymi puntu 𝐶. Dalej zapisali pole trójkąta 𝐴𝐵𝐶 na dwa\nsposoby i z porównania pól obliczyli wysokość trójkąta 𝐴𝐵𝐶 opuszczoną z wierzchołka 𝐶.\nNastępnie, wykorzystując wzór na odległość punktu od prostej, zapisywali równanie\nz wartością bezwzględną. Po rozwiązaniu równania dokonywali krytycznej oceny wyniku\ni stwierdzali, że jedno z rozwiązań nie spełnia warunków zadania, zatem szukanym punktem\n11 3\n𝐶 jest punkt o współrzędnych ( ,− ).\n10 10\nJedno z takich rozwiązań prezentujemy w Przykładzie 35R.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__35",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 35,
+      "png_paths": [
+        "solution/2023__pr__13__35_01.png",
+        "solution/2023__pr__13__35_02.png",
+        "solution/2023__pr__13__35_03.png"
+      ],
+      "commentary": "Inny sposób, często stosowany przez zdających, którzy poprawnie rozwiązali zadanie 13.,\npolegał na rozwiązaniu układu równań, z których jednym jest równanie okręgu\no środku w punkcie 𝑆, a drugim równanie prostej 𝐴𝐶. Maturzyści obliczyli współrzędne\npunktów przecięcia paraboli z prostą 𝑙. Zauważyli, że skoro prosta 𝑙 ma równanie\nkierunkowe 𝑦 = 𝑥−2, więc jest nachylona do osi 𝑂𝑥 układu współrzędnych pod kątem\n45°, zatem prosta przechodząca przez punkty 𝐴 i 𝐶 jest nachylona do osi 𝑂𝑥 układu pod\n1 3\nkątem 𝛼+45°. Obliczyli tg(𝛼+45°) i wyznaczyli równanie prostej 𝐴𝐶: 𝑦 = 2(𝑥− )− .\n2 2\nW kolejnym kroku obliczyli długość odcinka 𝐴𝐵 oraz współrzędne środka 𝑆 okręgu\ni zapisali równanie okręgu. Następnie obliczyli współrzędne punktów przecięcia tego okręgu\nz prostą 𝐴𝐶, dokonali krytycznej oceny wyniku i stwierdzili, że jedno z rozwiązań nie spełnia\n11 3\nwarunków zadania, zatem szukanym punktem 𝐶 jest punkt o współrzędnych ( ,− ).\n10 10\nJedno z rozwiązań takim sposobem prezentujemy w Przykładzie 36R.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__36",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 36,
+      "png_paths": [
+        "solution/2023__pr__13__36_01.png",
+        "solution/2023__pr__13__36_02.png"
+      ],
+      "commentary": "Część maturzystów rozwiązywała zadanie, korzystając z własności kąta wpisanego opartego\nna średnicy. Abiturienci obliczyli współrzędne punktów przecięcia paraboli z prostą 𝑙.\nZauważyli, że skoro prosta 𝑙 ma równanie kierunkowe 𝑦 = 𝑥−2, więc jest nachylona do\nosi 𝑂𝑥 układu współrzędnych pod kątem 45°, zatem prosta przechodząca przez punkty\n𝐴 i 𝐶 jest nachylona do osi 𝑂𝑥 układu pod kątem 𝛼+45°. Obliczyli tg(𝛼+45°)= 2,\npoprawnie korzystając ze wzoru na tangens sumy kątów i wyznaczyli równanie prostej\n1 3\n𝐴𝐶: 𝑦 =2(𝑥− )− . Skorzystali z własności kąta wpisanego opartego na średnicy 𝐴𝐵\n2 2\ni wnioskowali, że kąt 𝐴𝐶𝐵 jest prosty. Wobec tego współczynnik kierunkowy prostej 𝐵𝐶\n1 1 3 1\njest równy 𝑎 = − i prosta 𝐵𝐶 ma równanie 𝑦 = − (𝑥− )− . Następnie z tego, że\n𝐵𝐶\n2 2 2 2\npunkt 𝐶 = (𝑥 ,𝑦 ) leży na prostych 𝐴𝐶 i 𝐵𝐶 i z przyrównania 𝑦 z obu równań obliczyli\n𝐶 𝐶 𝐶\n11 3\nodciętą 𝑥 i otrzymali 𝐶 = ( ,− ).\n𝐶\n10 10\nNiemałej części maturzystów, którzy poprawnie zaplanowali sposób rozwiązania zadania,\nw osiągnięciu pełnego sukcesu przeszkodziły braki w podstawowych umiejętnościach.\nCzęści maturzystów, pomimo zrozumienia istoty zagadnienia, popełniony błąd rachunkowy\nuniemożliwiał otrzymanie poprawnych współrzędnych punktu 𝐶 (Przykład 37R.).",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__37",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 37,
+      "png_paths": [
+        "solution/2023__pr__13__37_01.png",
+        "solution/2023__pr__13__37_02.png",
+        "solution/2023__pr__13__37_03.png",
+        "solution/2023__pr__13__37_04.png"
+      ],
+      "commentary": "Część zdających popełniła błędy już na początku rozwiązania przy wyznaczaniu\nwspółrzędnych środka okręgu i konsekwentnie do popełnionego błędu rozwiązywała zadanie\ndo końca. Niekiedy jednak popełnione błędy rachunkowe, popełnione już w początkowej\nfazie rozwiązania zadania, powodowały tak duże utrudnienie dla zdających, że nie potrafili\noni pokonać kolejnych etapów rozwiązania.\nDość liczną grupę wśród tegorocznych maturzystów, których rozwiązanie świadczy\no zrozumieniu rozważnego problemu i utworzeniu strategii prowadzącej do jego rozwiązania,\nstanowili zdający, którzy nie rozumieją związku współczynnika kierunkowego prostej\nz tangensem kąta nachylenia prostej do dodatniej półosi układu współrzędnych. Niektórzy\nspośród tych zdających błędnie przyjmowali, że współczynnik kierunkowy prostej 𝐴𝐶 jest\n1\nrówny i z tym błędem rozwiązywali zadnia do końca.\n3\nWśród zdających, którzy w rozwiązaniu korzystali z równania prostej 𝐴𝐶, byli i tacy, którzy\nco prawda słusznie zauważali, że nie jest ona nachylona do osi 𝑂𝑋 pod kątem 𝛼, którego\n1\ntangens jest równy , a jej kąt nachylenia jest sumą kąta 𝛼 i kąta o mierze 45°. Jednak\n3\nprzy obliczaniu współczynnika kierunkowego prostej 𝐴𝐶 błędnie obliczali tangens sumy\nkątów jako sumę tangensów.\nInni obliczyli długość średnicy 𝐴𝐵 i zauważyli, że trójkąt 𝐴𝐵𝐶 jest prostokątny.\nWykorzystali podany w treści zadania tangens kąta ostrego 𝐶𝐴𝐵 w trójkącie 𝐴𝐵𝐶, po\nzastosowaniu twierdzenia Pitagorasa obliczyli długości przyprostokątnych tego trójkąta, ale\nz powodu braku umiejętności tworzenia strategii rozwiązania zadania, nie potrafili\nwykorzystać otrzymanych wyników do dalszego rozwiązania. Jeszcze inni zapisali poprawne\nrównanie okręgu, zapisali związek między przyprostokątnymi trójkąta 𝐴𝐵𝐶, ale nie potrafili\nrozwiązać układu równań stopnia drugiego.\nWcale niemała część maturzystów nie miała żadnego pomysłu na rozwiązanie postawionego\nproblemu, potrafiła poprawnie obliczyć jedynie współrzędne punktów 𝐴 i 𝐵 oraz środka\n𝑆 okręgu i obliczyć promień okręgu. Pośród tej grupy rozwiązań, były i takie, które kończyły\nsię po obliczeniu tylko współrzędnych punktów 𝐴 i 𝐵, a nawet takie, w których zdający\npopełnił błąd już przy obliczaniu wyróżnika trójmianu kwadratowego i na tym zakończył\nrozwiązanie.\nPrzykładem 38R. ilustrujemy częste rozwiązania zdających, którzy poprawnie rozpoczynali\nrozwiązanie zadania. Nie potrafili jednak wykorzystać otrzymanych zależności w dalszej\nczęści rozwiązania z powodu braku całościowej koncepcji rozwiązania problemu.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__38",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 38,
+      "png_paths": [
+        "solution/2023__pr__13__38_01.png",
+        "solution/2023__pr__13__38_02.png"
+      ],
+      "commentary": "Większość maturzystów, którzy podjęli to zadanie, ale nie stworzyli strategii prowadzącej do\nrozwiązania problemu, kończyło rozwiązanie na zapisaniu równania okręgu o środku 𝑆, choć\nnie zawsze było one poprawne, gdyż zamiast promienia do równania okręgu podstawiali\nśrednicę. Takie rozwiązanie ilustruje Przykład 39R.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2023__pr__13__39",
+      "task_number": "13",
+      "task_id": "matura_pr_2023_13",
+      "przyklad_n": 39,
+      "png_paths": [
+        "solution/2023__pr__13__39_01.png",
+        "solution/2023__pr__13__39_02.png"
+      ],
+      "commentary": "Większość maturzystów, którzy podjęli to zadanie, ale nie stworzyli strategii prowadzącej do\nrozwiązania problemu, kończyło rozwiązanie na zapisaniu równania okręgu o środku 𝑆, choć\nnie zawsze było one poprawne, gdyż zamiast promienia do równania okręgu podstawiali\nśrednicę. Takie rozwiązanie ilustruje Przykład 39R.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    }
+  ]
+}

@@ -73,9 +73,7 @@ def _split_blocks(text: str) -> list[tuple[str, str]]:
 
 def _drop_group_headers(tasks: list[RawArkuszTask]) -> list[RawArkuszTask]:
     numbers = {task.number for task in tasks}
-    return [
-        task for task in tasks if not any(other.startswith(f"{task.number}.") for other in numbers)
-    ]
+    return [task for task in tasks if not any(other.startswith(f"{task.number}.") for other in numbers)]
 
 
 def _dedupe_tasks(tasks: list[RawArkuszTask]) -> list[RawArkuszTask]:
@@ -104,11 +102,7 @@ def _dedupe_blocks(blocks: list[ArkuszBlock]) -> list[ArkuszBlock]:
 
 def _drop_group_headers_blocks(blocks: list[ArkuszBlock]) -> list[ArkuszBlock]:
     numbers = {block.number for block in blocks}
-    return [
-        block
-        for block in blocks
-        if not any(other.startswith(f"{block.number}.") for other in numbers)
-    ]
+    return [block for block in blocks if not any(other.startswith(f"{block.number}.") for other in numbers)]
 
 
 def _find_heading_line(lines: list[str], number: str) -> str:
@@ -155,9 +149,7 @@ def _extract_parent_stems_per_page(lines: list[str]) -> dict[str, str]:
     for i, (number, line_idx, points) in enumerate(markers):
         if points is not None:
             continue  # has points => is a real task, not a parent header
-        has_children = any(
-            other_number.startswith(f"{number}.") for other_number, _, _ in markers[i + 1 :]
-        )
+        has_children = any(other_number.startswith(f"{number}.") for other_number, _, _ in markers[i + 1 :])
         if not has_children:
             continue
         next_marker_idx = markers[i + 1][1] if i + 1 < len(markers) else len(lines)

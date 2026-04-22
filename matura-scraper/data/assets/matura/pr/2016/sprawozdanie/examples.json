@@ -1,0 +1,128 @@
+{
+  "year": 2016,
+  "level": "PR",
+  "extraction_method": "2016-specific: continuous Przykład numbering (no NR. suffix) across both levels; single PR block for Zad 13; raster images anchored below 'Przykład N.' heading (two-column layout on p27 handled via sibling-heading inline-allowance).",
+  "stats": {
+    "przyklad_total": 8,
+    "przyklad_extracted": 8,
+    "png_extracted": 11,
+    "commentary_extracted": 8,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2016__pr__13__23",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 23,
+      "png_paths": [
+        "solution/2016__pr__13__23_01.png",
+        "solution/2016__pr__13__23_02.png",
+        "solution/2016__pr__13__23_03.png"
+      ],
+      "commentary": "Często w arkuszach maturalnych, wypełnionych przez zdających, którzy podjęli próbę rozwiązania\nomawianego zadania, można zauważyć wypisanie wszystkich potrzebnych do rozwiązania zadania\nwzorów i równocześnie brak jakiegokolwiek poprawnego połączenia ich z konkretnymi danymi. Taka\nsytuacja była popularna także w przypadku uczniów, którzy bez szczególnych trudności rozwiązali\nwiększą część zadań z arkusza maturalnego. Dla absolwentów liceów i techników matematyka okazała\nsię sferą oderwaną od rzeczywistych zjawisk. Jest to ważny sygnał, że nauczanie matematyki nie\npowinno być jedynie ćwiczeniem w posługiwaniu się algorytmami i wzorami, a zapisy symboliczne nie\nmogą stanowić wyłącznie abstrakcyjnego opisu pojęć lub działań matematycznych.\nGEOMETRIA NA PŁASZCZYŹNIE KARTEZJAŃSKIEJ\nInaczej niż w poprzednich latach najtrudniejszym zadaniem maturalnym z matematyki nie było zadanie\nwymagające dowodu czy przeprowadzenia rozumowania uzasadniającego sformułowaną w treści\nzadania tezę. Tym razem najniższy wynik (poziom wykonania zadania – 15%) osiągnęło zadanie\nz geometrii na płaszczyźnie kartezjańskiej. Zdający nie mają większych kłopotów ze stosowaniem\nwłasności obiektów geometrycznych w układzie kartezjańskim w sytuacjach, gdy do rozwiązania\nzadania potrzebna jest pojedyncza umiejętność, pozwalająca na wskazanie właściwej odpowiedzi.\nZadania wymagające jedynie wyznaczenia współrzędnych środka odcinka lub obliczenia\nwspółrzędnych punktu przecięcia dwóch prostych należą zawsze do najłatwiejszych i najbardziej przez\nmaturzystów lubianych. Jednak zadanie, w którym wymaga się przeprowadzenia kilkuetapowego\nrozumowania, dla ogromnej większości maturzystów staje się przeszkodą nie do pokonania.\nOto zadanie, które przysporzyło zdającym matematykę najwięcej trudności.\nZadanie 13. (0–5)\nPunkty\nA=(\n30,32\n)\ni\nB=(\n0,8\n)\nsą sąsiednimi wierzchołkami czworokąta ABCD wpisanego w okrąg.\nProsta o równaniu x− y+2=0 jest jedyną osią symetrii tego czworokąta i zawiera przekątną AC.\nOblicz współrzędne wierzchołków C i D tego czworokąta.\nAby rozwiązać zadanie, należało wykazać się umiejętnościami wyznaczania równania prostej, która jest\nprostopadła do prostej danej w postaci kierunkowej i przechodzi przez dany punkt, obliczania\nwspółrzędnych punktu przecięcia dwóch prostych, a także wyznaczania współrzędnych środka odcinka.\nNależało jednak umiejętnie opracować strategię prowadzącą do znalezienia współrzędnych punktów C\ni D dwóch sąsiednich wierzchołków deltoidu (tj. czworokąta mającego dokładnie jedną oś symetrii).\nAby obliczyć współrzędne punktu D, który jest obrazem danego punktu B w symetrii osiowej względem\ndanej prostej zawierającej odcinek AC, wystarczyło znaleźć równanie prostej prostopadłej do danej,\nprzechodzącej przez dany punkt, a następnie wyznaczyć współrzędne punktu przecięcia obu prostych.\nTak wyznaczony punkt przecięcia prostych jest środkiem odcinka BD, którego jeden z końców podano\nw treści zadania. Zatem wyznaczenie współrzędnych drugiego końca odcinka przy znanych\nwspółrzędnych środka odcinka i pierwszego z końców nie powinno stanowić trudności dla\nprzystępujących do matury, zwłaszcza że ta część rozwiązania wymagała prowadzenia rachunków\njedynie na liczbach całkowitych.\nDo ustalenia wartości współrzędnych punktu C wystarczyło wyznaczyć współrzędne punktu S – środka\nokręgu opisanego na deltoidzie, na przykład z wykorzystaniem równości długości odcinków AS i BS,\noraz fakt, że punkt S leży na osi symetrii figury. Następnie można było dodatkowo wykorzystać\ninformację o tym, że punkt S jest środkiem odcinka AC lub równość długości odcinków AS i CS. Tym\nrazem rachunki wymagały działań na liczbach wymiernych (ułamki o mianowniku 3).\nZ powyższego opisu wynika, że umiejętności niezbędne do rozwiązania zadania nie wykraczały poza\nzakres podstawowy. Kolejne etapy rozwiązania zaś są naturalną konsekwencją własności obiektów\ngeometrycznych wskazanych w zadaniu.\nPoniżej zamieszczono przykładowe poprawne rozwiązania zadania. W przykładzie 23. zdający\nprzedstawił rozwiązanie w ujęciu takim, jak opisano powyżej, w przykładzie 24. zdający wykorzystał\nrównanie okręgu przechodzącego przez punkty ABD do wyznaczenia współrzędnych punktu C.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2016__pr__13__24",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 24,
+      "png_paths": [
+        "solution/2016__pr__13__24_01.png",
+        "solution/2016__pr__13__24_02.png"
+      ],
+      "commentary": "Do wyznaczenia współrzędnych wierzchołka C część zdających korzystała z faktu, że trójkąt ABC jest\nprostokątny (konsekwencja wpisania deltoidu w okrąg). Poniżej przykład takiego rozwiązania\n(przykład 25.), w którym, długość odcinka AC została policzona błędnie. Zdający zastosował\ntwierdzenie Pitagorasa. Z kolei w przykładzie 26. zdający zapisuje równanie prostej BC, prostopadłej\ndo prostej AB, ale popełnia błąd rachunkowy (1+10 = 26) .\n8 8",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2016__pr__13__25",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 25,
+      "png_paths": [
+        "solution/2016__pr__13__25_01.png"
+      ],
+      "commentary": "Do wyznaczenia współrzędnych wierzchołka C część zdających korzystała z faktu, że trójkąt ABC jest\nprostokątny (konsekwencja wpisania deltoidu w okrąg). Poniżej przykład takiego rozwiązania\n(przykład 25.), w którym, długość odcinka AC została policzona błędnie. Zdający zastosował\ntwierdzenie Pitagorasa. Z kolei w przykładzie 26. zdający zapisuje równanie prostej BC, prostopadłej\ndo prostej AB, ale popełnia błąd rachunkowy (1+10 = 26) .\n8 8",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2016__pr__13__26",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 26,
+      "png_paths": [
+        "solution/2016__pr__13__26_01.png"
+      ],
+      "commentary": "Oprócz błędów rachunkowych maturzyści popełniali też błędy merytoryczne. W poniższym przykładzie\nzdający umieścił punkt B błędnie na osi Ox.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2016__pr__13__27",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 27,
+      "png_paths": [
+        "solution/2016__pr__13__27_01.png"
+      ],
+      "commentary": "W kolejnym zamieszczonym tu rozwiązaniu zdający wykorzystał poprawnie fakt występowania kąta\nprostego przy wierzchołku B i wyznaczył współrzędne punktu C. Niestety, w dalszej części błędnie\nprzyjął, że kąt przy wierzchołku C również jest prosty.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2016__pr__13__28",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 28,
+      "png_paths": [
+        "solution/2016__pr__13__28_01.png"
+      ],
+      "commentary": "Rozwiązania, w których zastosowano poprawne rozumowanie do wyznaczenia jednego wierzchołka\ni korzystano z błędnych wniosków przy wyznaczaniu drugiego wierzchołka, zdarzały się stosunkowo\nczęsto. Najbardziej powszechne jednak było opuszczanie zadania, a także brak nawet niewielkiego\npostępu przy podejmowanych próbach rozwiązania. W przykładzie 29. zdający obliczył jedynie długość\nodcinka AB. W kolejnym rozwiązaniu (przykład 30.) zdający podjął próbę zapisania prostej prostopadłej\ndo danej, ale przyjął niewłaściwy współczynnik kierunkowy.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2016__pr__13__29",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 29,
+      "png_paths": [],
+      "commentary": "Rozwiązania, w których zastosowano poprawne rozumowanie do wyznaczenia jednego wierzchołka\ni korzystano z błędnych wniosków przy wyznaczaniu drugiego wierzchołka, zdarzały się stosunkowo\nczęsto. Najbardziej powszechne jednak było opuszczanie zadania, a także brak nawet niewielkiego\npostępu przy podejmowanych próbach rozwiązania. W przykładzie 29. zdający obliczył jedynie długość\nodcinka AB. W kolejnym rozwiązaniu (przykład 30.) zdający podjął próbę zapisania prostej prostopadłej\ndo danej, ale przyjął niewłaściwy współczynnik kierunkowy.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "low",
+      "notes": "no PNG extracted; commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2016__pr__13__30",
+      "task_number": "13",
+      "task_id": "matura_pr_2016_13",
+      "przyklad_n": 30,
+      "png_paths": [
+        "solution/2016__pr__13__30_01.png",
+        "solution/2016__pr__13__30_02.png"
+      ],
+      "commentary": "Analiza rozwiązań zadania maturalnego z geometrii analitycznej nie może prowadzić do\noptymistycznych wniosków. Uzyskany przez maturzystów niski wynik jest ważnym sygnałem\ndotyczącym konieczności zmiany podejścia do nauczania umiejętności potrzebnych do rozwiązywania\nzagadnień geometrycznych na płaszczyźnie kartezjańskiej.\nWnioski i rekomendacje\nEgzamin maturalny z matematyki na poziomie podstawowym potwierdził, że zadania sprawdzające\npojedyncze, nieskomplikowane, umiejętności na ogół nie sprawiają trudności absolwentom liceów\ni techników. W tym roku najlepsze wyniki zdający uzyskali za zadania geometryczne. W skali kraju\n88% zdających poprawnie zastosowało zależność między kątem środkowym i kątem wpisanym, przy\nczym dodać należy, że w zadaniu trzeba było też wykazać się znajomością własności kątów\nwierzchołkowych i znajomością sumy miar kątów w trójkącie. Wysoki odsetek maturzystów (87%)\npotrafi wykorzystać fakt, że współrzędne środka odcinka są średnimi arytmetycznymi odpowiednich\nwspółrzędnych końców odcinka. Ustalenie miar długości odcinków w figurach podobnych, zwłaszcza,\njeśli rozważana sytuacja przedstawiona jest na rysunku, również nie stanowi problemu dla",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    }
+  ]
+}

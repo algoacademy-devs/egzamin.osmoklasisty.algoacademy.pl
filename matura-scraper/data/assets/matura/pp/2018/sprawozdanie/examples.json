@@ -1,0 +1,121 @@
+{
+  "year": 2018,
+  "level": "PP",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 33,
+    "png_extracted": 0,
+    "commentary_extracted": 9,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2018__pp__28__6",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 6,
+      "png_paths": [],
+      "commentary": "Analizując rozwiązania błędne, zaprezentowane przez maturzystów, można było dostrzec takie,\nw których błąd powstawał już na etapie dodawania ułamków (jak w przykładzie 7.). Powodowało to na\nogół istotne uproszczenie problemu.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__7",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 7,
+      "png_paths": [],
+      "commentary": "Matematyka 21\nBłąd popełniony przez zdającego w trzecim wierszu rozwiązania doprowadził do sytuacji, w której\nzrealizował on dowód omijający konieczność sprowadzenia lewej strony nierówności do kwadratu\nróżnicy dwóch wyrażeń, co było istotą dowodu wyjściowego twierdzenia.\nTymczasem zdający zamieszczali w arkuszach egzaminacyjnych takie rozwiązania, w których\nrozumowanie urywa się po dwóch, trzech przekształceniach tezy, jak w poniższym przykładzie 8.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__8",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 8,
+      "png_paths": [],
+      "commentary": "Wnioskowanie o słuszności tezy z nierówności, której prawdziwość wcale nie jest bardziej oczywista\nniż poprawność wyjściowej nierówności, nie może przynieść satysfakcjonującego wyniku na\negzaminie.\nW poniższym przykładzie 9. można zauważyć, oprócz zapisania nierówności w postaci niewygodnej do\nwnioskowania, jeszcze niewłaściwą czynność, którą wielu zdających wykonywało bezrefleksyjnie:\nsprawdzanie poprawności nierówności jedynie dla wybranych wartości. Takie próby rozwiązania są\no tyle zaskakujące, że co roku w schematach punktowania na stronach internetowych Centralnej\nKomisji Egzaminacyjnej zamieszczana jest uwaga o zerowaniu rozwiązań, w których zdający sprawdza\nprawdziwość tezy jedynie dla konkretnych wartości.\nNiestety, na egzaminie pojawiło się wiele prac, w których takie sprawdzenie prawidłowości dla\nwybranych pojedynczych liczb było jedyną aktywnością zdającego.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__9",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 9,
+      "png_paths": [],
+      "commentary": "22 Sprawozdanie z egzaminu maturalnego 2018\nZdający potrafili też, po przeprowadzeniu bezbłędnych przekształceń nierówności do postaci, z której\nmożna w łatwy sposób wnioskować o prawdziwości tezy, opatrzyć rozwiązanie niewłaściwym\nkomentarzem lub niepoprawnym wnioskiem. Poniżej takie właśnie rozwiązanie (przykład 10.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__10",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 10,
+      "png_paths": [],
+      "commentary": "Po ciągu równoważnych przekształceń i doprowadzeniu nierówności do postaci, z której teza jest\nnatychmiastowym wnioskiem, zdający zapisuje stwierdzenie niemające pokrycia w rzeczywistości\nmatematycznej.\nOprócz dowodów w arkuszu egzaminacyjnym na poziomie podstawowym z tegorocznej majowej\nmatury jeszcze jedno zadanie stanowiło poważne wyzwanie dla wielu zdających. To zadanie 32., ze\nstosunkowo niskim poziomem wykonania (29%). Poprawne rozwiązanie tego zadania nie wymagało\nwielu obliczeń i dawało się zapisać krótki sposobem. Świadczy o tym rozwiązanie z przykładu 11.\nMatematyka 23",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__12",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 12,
+      "png_paths": [],
+      "commentary": "24 Sprawozdanie z egzaminu maturalnego 2018\nGdzie zatem należy szukać źródeł niskiego wyniku w zadaniu, które nie należało do zadań szczególnie\nopuszczanych, jak każdy z dowodów w arkuszu, a strategia rozwiązania zadania dość jasno wynikała\nz jego treści. Oto możliwe odpowiedzi.\nCzęść zdających, sporządzała tylko ilustrację graficzną do zadania – rysowali oni układ współrzędnych,\nzaznaczali punkty A i B, czasem też prostą o równaniu y =2x+3. Inspiracją do takiego działania jest\nnajczęściej przekonanie o możliwości uzyskania przy ocenie rozwiązania pojedynczego punktu za sam\nrysunek. Tymczasem w treści zadania nie wystąpiło polecenie „sporządź rysunek”. Zrobienie ilustracji\nzawierającej jedynie treść zadania w formie graficznej nie stanowi na tyle istotnego postępu w zadaniu,\nby przybliżać znacząco rozwiązanie.\nInną grupę zdających stanowili ci, którzy po przeczytaniu treści zadania, nie rozpoznawali położenia\nkąta prostego w trójkącie ABC. Stąd na rysunkach prosta prostopadła do prostej AB czasem przechodziła\nprzez punkt A (jak w przykładzie 13.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__13",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 13,
+      "png_paths": [],
+      "commentary": "Zdarzało się też (jak w przykładzie 14.), że zdający prowadzili prostą prostopadłą do prostej o równaniu\ny =2x+3. Jeśli jeszcze towarzyszyła temu zamiana miejscami współrzędnych punktu B, to ilustracja\ngraficzna takiej sytuacji była całkowicie sugestywna dla zdających. Było to jednak rozwiązanie odległe\nod właściwego.\nMatematyka 25",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__14",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 14,
+      "png_paths": [],
+      "commentary": "Jeszcze inną grupę stanowili zdający, którzy prowadzili proste prostopadłe do prostej AB, przechodzące\nprzez punkty A oraz B, otrzymując dwa możliwe położenia punktu C (przykład 15.)",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2018__pp__28__15",
+      "task_number": "28",
+      "task_id": "matura_pp_2018_28",
+      "przyklad_n": 15,
+      "png_paths": [],
+      "commentary": "26 Sprawozdanie z egzaminu maturalnego 2018\nTakie rozwiązanie świadczy o braku zrozumienia treści zadania. Ze wszystkich przedstawionych\nbłędnych rozwiązań wynika, że dla wielu maturzystów prawdziwym problemem jest brak zrozumienia\nsformułowania „kąt ABC jest prosty”, a przecież jest to umiejętność kształcona już od szkoły\npodstawowej.\nNa poziomie rozszerzonym najwięcej trudności tegoroczni maturzyści mieli z rozwiązaniem\nzadania 8., o czym świadczy niski poziom wykonania tego zadania – 4%. Zadanie to sprawdzało\numiejętności z obszaru Rozumowanie i argumentacja, a wymagało przeprowadzenia dowodu\nalgebraicznego dotyczącego podzielności liczb.\nW zależności od przyjętej strategii rozwiązania, zdający przekształcali wyrażenie opisujące podaną\nw treści zadania liczbę do różnych postaci. Zdecydowana większość maturzystów, którzy rozwiązali to\nzadanie wyłączając wspólny czynnik przed nawias zapisywała liczbę k3m−km3 w postaci\nkm ( k+m )( k−m ) , a następnie uzasadniała podzielność tego iloczynu przez 6 poprzez analizę\npodzielności przez 2 i przez 3 poszczególnych jego czynników.\nMatematyka 27\nTakie rozwiązanie zilustrowano przykładem 16.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

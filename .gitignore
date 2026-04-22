@@ -62,3 +62,6 @@ TODO.md
 
 # Logs
 *.log
+
+# Eval fixture PNGs are intentionally committed (seed ground-truth set for grading eval)
+!matura-app/evals/grading/fixtures/*.png

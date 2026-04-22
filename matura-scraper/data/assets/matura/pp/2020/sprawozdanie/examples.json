@@ -1,0 +1,157 @@
+{
+  "year": 2020,
+  "level": "PP",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 57,
+    "png_extracted": 0,
+    "commentary_extracted": 12,
+    "points_extracted": 1
+  },
+  "examples": [
+    {
+      "example_id": "2020__pp__28__13",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 13,
+      "png_paths": [],
+      "commentary": "Niemała część zdających, którzy potrafili przeprowadzić bezbłędne przekształcenia\nnierówności do postaci, z której można w łatwy sposób wnioskować o prawdziwości tezy,\nopatrzyła rozwiązanie niewłaściwym komentarzem. Istotna część takich niepoprawnych\nStrona 31 z 78\nEgzamin maturalny – matematyka\nkomentarzy wynikała w faktu, iż zdający nie uwzględniali założenia dla każdych dwóch różnych\nliczb rzeczywistych a i b; prawdopodobnie zdający nieuważnie czytali treść zadania lub\nw ogóle nie zauważali tego założenia bądź uznali je za nieistotne. Poniżej takie właśnie\nrozwiązania (przykład 14. i przykład 15.)",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__15",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 15,
+      "png_paths": [],
+      "commentary": "Strona 32 z 78\nSprawozdanie za rok 2020\nNiektórzy zdający, mimo że w swoich rozwiązaniach zapisywali założenie ab, nie\nuwzględnili go w formułowaniu uzasadnienia i zapisali niepoprawny wniosek o przyjmowaniu\nwartości nieujemnych przez kwadrat różnicy liczb rzeczywistych a i b, jednocześnie zapisując\nniepoprawny wniosek o przyjmowaniu tylko wartości dodatnich przez kwadrat każdej liczby\nrzeczywistej (przykład 16.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__16",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 16,
+      "png_paths": [],
+      "commentary": "Strona 33 z 78\nEgzamin maturalny – matematyka\nCzęść zdających przedstawiła niepełne rozwiązanie zadania, najczęściej przerywając\nrozumowanie na etapie przekształcenia nierówności, na podstawie której można już\nsformułować komentarz uzasadniający przyjmowanie wyłącznie nieujemnych wartości przez\nwyrażenie b2 oraz, wobec założenia ab, wyłącznie dodatnich wartości przez wyrażenie\nab2\n. Jednak zdający takich adekwatnych argumentów nie przytaczali i nie formułowali\nodpowiedniego wniosku o prawdziwości tezy. Takie rozwiązanie również nie pozwalało na\nprzyznanie zdającym maksymalnej liczby punktów (przykład 17.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__17",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 17,
+      "png_paths": [],
+      "commentary": "Wśród niepełnych rozwiązań były również takie, w których zdający przekształcali lewą stronę\nnierówności do postaci, która wymagała rozważenia kilku przypadków. Poniżej przykład\ntakiego rozwiązania, w którym zdający rozważył dwa przypadki: 1) gdy liczby rzeczywiste a i b\nsą jednakowych i 2) gdy liczby rzeczywiste a i b są różnych znaków. Brakuje tutaj trzeciego\nprzypadku – gdy jedno z wyrażeń jest równe 0 (przykład 18.)",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__18",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 18,
+      "png_paths": [],
+      "commentary": "Za takie rozwiązania można było otrzymać tylko 1 punkt.\nStrona 34 z 78\nSprawozdanie za rok 2020\nAnalizując rozwiązania błędne, zaprezentowane przez maturzystów, można było dostrzec\nrównież takie, w których błąd powstawał już na etapie przekształcania nierówności. Typowym\ndla tegorocznych maturzystów błędem było zapisywanie wyrażenia po lewej stronie\nnierówności w postaci kwadratu różnicy liczby a oraz liczby b 2 (przykład 19.), albo kwadratu\nróżnicy liczby a 2 oraz liczby b 2 (przykład 20.). Część zdających zapisywała lewą stronę\nnierówności tylko w postaci ab2 , pomijając składnik b2 (jak w przykładzie 21.).\nPowodowało to istotne uproszczenie problemu.",
+      "cke_points": 1,
+      "cke_max_points": null,
+      "extraction_confidence": "medium",
+      "notes": "commentary-first extractor; points pattern=za_takie_rozwiazanie; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__21",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 21,
+      "png_paths": [],
+      "commentary": "W każdym z tych przypadków błąd popełniony przez zdających doprowadził do sytuacji,\nw której zrealizowali oni rozumowanie pomijające konieczność sprowadzenia lewej strony\nnierówności do sumy kwadratu różnicy liczb rzeczywistych a i b oraz kwadratu liczby b, co było\nistotą dowodu wyjściowego twierdzenia i wymagało przytoczenia odpowiedniego komentarza\nuzasadniającego prawdziwość nierówności.\nPo analizie rozwiązań niektórych zdających, którzy popełnili błędy przy przekształcaniu\nnierówności, wnioskować można o rozumieniu przez nich znaczenia założenia ab do\nuzasadnienia prawdziwości twierdzenia (przykład 22.). Jednak istotne uproszczenie problemu\npoprzez pominięcie b2 w przekształconej nierówności powodowało, że za takie rozwiązania\nzdający nie otrzymywali punktów.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__22",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 22,
+      "png_paths": [],
+      "commentary": "Strona 36 z 78\nSprawozdanie za rok 2020\nNależy podkreślić, że wśród maturzystów zdarzają się osoby poszukujące własnych sposobów\nrozwiązań, prowadzący nieschematyczne rozumowanie. Warto docenić takie działania,\nzwłaszcza w przypadku zadań postrzeganych przez większość zdających jako trudne.\nW poniższym przykładzie 23. zdający potraktował lewą stronę nierówności jako trójmian\nkwadratowy zmiennej a z parametrem b, obliczył wyróżnik tego trójmianu, ale rozważył tylko\njeden z przypadków, gdy 0, pominął jednak drugi, gdy 0. Przeprowadzenie\nrozumowania w tym właśnie przypadku wymagało od zdającego uwzględnienia założenia\nab.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__23",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 23,
+      "png_paths": [],
+      "commentary": "Strona 37 z 78\nEgzamin maturalny – matematyka\nNiektórzy uczniowie podejmowali próbę rozwiązania zadania, łącząc dwie metody.\nW poniższym przykładzie 24. można zauważyć, że zdający poprawnie przekształcił lewą\nstronę nierówności do postaci umożliwiającej wnioskowanie o jej znaku. Następnie zapisał\nwniosek o przyjmowaniu przez kwadraty liczb rzeczywistych wartości nieujemnych i zauważył,\nże otrzymana suma jest nieujemna. Potem traktuje lewą stronę nierówności jako trójmian\nkwadratowy zmiennej a z parametrem b i stara się wykazać, że nie może on przyjmować\nwartości równej zero. Jednak w końcowym wniosku nie jest konsekwentny w stosowaniu\nwzorów skróconego mnożenia.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__25",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 25,
+      "png_paths": [],
+      "commentary": "ilustrujemy takie rozwiązanie, w którym jednak zdający zapisał niepoprawne zaprzeczenie\ntezy, co w konsekwencji znacznie ułatwiło jego rozumowanie, ponadto nie uwzględnił\nw rozumowaniu założenia ab.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__25",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 25,
+      "png_paths": [],
+      "commentary": "Strona 39 z 78\nEgzamin maturalny – matematyka\nWśród błędnych rozwiązań, niestety jeszcze często, były również takie, w których wielu\nzdających wykonywało sprawdzanie poprawności nierówności jedynie dla konkretnych\nwartości liczb a i b (przykład 26.). Co roku w zasadach oceniania na stronie internetowej\nCentralnej Komisji Egzaminacyjnej zamieszczana jest uwaga o nieakceptowaniu rozwiązań,\nw których zdający sprawdza prawdziwość tezy jedynie dla wybranych wartości, więc tym\nbardziej niepokoi fakt stosowania przez zdających takiego niepoprawnego sposobu\nrozwiązania zadania na dowodzenie.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__26",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 26,
+      "png_paths": [],
+      "commentary": "Strona 40 z 78\nSprawozdanie za rok 2020\nZdarzały się również rozwiązania, w których zdający podejmowali próbę przekształcenia\nnierówności, jednak w końcowej fazie rozwiązania podstawiali konkretne liczby, które w ich\nmniemaniu miały świadczyć o prawdziwości tezy (przykład 27.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2020__pp__28__27",
+      "task_number": "28",
+      "task_id": "matura_pp_2020_28",
+      "przyklad_n": 27,
+      "png_paths": [],
+      "commentary": "W powyższym rozwiązaniu wystarczyło, po doprowadzeniu nierówności do postaci\na2 2b2 2ab, zapisać, że dla dowolnych liczb rzeczywistych a i b prawdziwe są nierówności\na2 2b2 a2 b2 oraz a2 b2 2ab i uwzględniając założenie ab zapisać, że\na2 b2 2ab, skąd a2 2b2 a2 b2 2ab.\nStrona 41 z 78\nEgzamin maturalny – matematyka\nNależy podkreślić, że na poziomie podstawowym niski poziom wykonania mają również\nzadania: 34. (21%) oraz 32. (22%), w których maturzyści musieli wykazać się umiejętnością\nzastosowania strategii wynikającej wprost z treści zadania. W przypadku tych zadań,\nw odróżnieniu od dwóch zadań na dowodzenie, to nie opuszczenia wpłynęły na wskaźnik\nłatwości. Główną przyczynę niskich wyników stanowił brak całościowej koncepcji rozwiązania\nzadania, błędy w interpretacji treści tych zadań oraz brak funkcjonalnego opanowania pojęcia\nkątów w przestrzeni (zadanie 34.) oraz własności przekątnych kwadratu (zadanie 32.).\nW poprawnym rozwiązaniu zadania wymagającego umiejętności stosowania i tworzenia\nstrategii występują stałe elementy: analiza zadania (określenie relacji między wielkością\nposzukiwaną a danymi), ustalenie kolejnych kroków prowadzących do rozwiązania (ułożenie\nplanu działania), realizacja przyjętej strategii i zweryfikowaniu wyniku. Chodzi o to, aby zdający\npotrafił podzielić dany problem na kilka mniejszych problemów cząstkowych i nadał im taką\nstrukturę, która pozwoli mu, w wyniku rozwiązania kolejnych problemów cząstkowych,\nrozwiązać wyjściowy problem.\nNa poziomie rozszerzonym najwięcej trudności tegoroczni maturzyści mieli z rozwiązaniem\nzadania 7., o czym świadczy niski poziom wykonania tego zadania – 19%. Sprawdzało ono\numiejętności z obszaru Rozumowanie i argumentacja, a wymagało przeprowadzenia dowodu\ngeometrycznego z wykorzystaniem podobieństwa trójkątów i twierdzenia o odcinkach\nstycznych.\nAM 4\nAby udowodnić, że  , wystarczyło z twierdzenia odwrotnego do twierdzenia Talesa\nMC 5\nwywnioskować, że odcinek KL jest równoległy do odcinka AB. Zauważyć, że trójkąty CKP\n(gdzie P jest punktem styczności odcinka KL z okręgiem) i CAD są na mocy cechy (kat, kąt,\nkąt) podobne w skali 1:3, jak również że trójkąty CPK i CMD są podobne na mocy cechy (kat,\nPK MD\nkąt, kąt). Następnie zapisać zależności między długościami odpowiednich boków  ,\nCK CD\nPK 2x\nczyli  . A stąd po przekształceniach i wykorzystaniu AC 6 otrzymać tezę\n2 3x\nAM 4\n .\nMC 5\nDrugi sposób dowodu polegał na skorzystaniu z twierdzenia o równości odcinków stycznych.\nNależało z twierdzenia odwrotnego do twierdzenia Talesa wywnioskować, że odcinek KL jest\nrównoległy do odcinka AB. Zauważyć, że KM  KP (na mocy twierdzenia o równości\nodcinków stycznych, łączących punkt leżący poza okręgiem z punktami styczności), gdzie P\njest środkiem odcinka KL. Następnie dostrzec, że trójkąt ADM jest podobny do trójkąta ACD,\nna mocy cechy (kąt, kąt, kąt), i zapisać zależność między długościami odpowiednich boków:\nAM AD\n . Wreszcie wyznaczyć długości AM i AD w zależności od długości odcinka KM\nAD AC\ni rozwiązać równanie, którego rozwiązanie po podstawieniu prowadziło do otrzymania tezy.\nStrona 42 z 78\nSprawozdanie za rok 2020\nZdający mógł wybierać różne drogi rozumowania. Zdecydowana większość maturzystów,\nktórzy rozwiązali to zadanie, poprawnie skorzystała z twierdzenia o odcinkach stycznych,\nłączących punkt leżący poza okręgiem z punktami styczności, a następnie wykorzystała\npodobieństwo, powołując się na cechę podobieństwa (kąt, kąt, kąt) i zapisała właściwe\nproporcje, z których to wyprowadzała tezę (przykład 28.).",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

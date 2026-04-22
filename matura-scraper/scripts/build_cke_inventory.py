@@ -121,9 +121,7 @@ def _write_markdown(payload: dict[str, Any]) -> None:
     ]
     for source in payload["sources"]:
         unique_codes = {
-            code["code"]
-            for task in source["tasks"]
-            for code in task["cke_requirement_codes"]
+            code["code"] for task in source["tasks"] for code in task["cke_requirement_codes"]
         }
         expected = source["expected_task_count"]
         extracted = source["extracted_task_count"]

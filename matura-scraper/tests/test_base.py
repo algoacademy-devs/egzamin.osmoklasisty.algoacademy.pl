@@ -5,7 +5,6 @@ substitution targets (parens, minus sign, math element-of, etc.) — those are
 the correct values to assert against, not their ASCII lookalikes.
 """
 
-# ruff: noqa: RUF001
 from __future__ import annotations
 
 from matura_scraper.extractors.base import (
@@ -37,9 +36,7 @@ def test_substitute_symbol_font_glyphs_preserves_regular_text() -> None:
     """Regression guard: text without PUA codepoints must pass through
     byte-for-byte (fast-path should skip the translate call)."""
     text = "Regular text with Polish: żółć, √2 = 1.41..., a ∈ (−∞, 0)"
-    assert (
-        substitute_symbol_font_glyphs(text) is text or substitute_symbol_font_glyphs(text) == text
-    )
+    assert substitute_symbol_font_glyphs(text) is text or substitute_symbol_font_glyphs(text) == text
 
 
 def test_substitute_symbol_font_glyphs_handles_empty_and_none_like() -> None:

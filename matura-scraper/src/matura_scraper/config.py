@@ -79,10 +79,7 @@ def load_source_registry() -> dict[str, SourceDefinition]:
         dict[str, dict[str, object]],
         read_json_file(SOURCES_PATH, reject_duplicates=True),
     )
-    return {
-        source_key: SourceDefinition.model_validate(payload)
-        for source_key, payload in raw_registry.items()
-    }
+    return {source_key: SourceDefinition.model_validate(payload) for source_key, payload in raw_registry.items()}
 
 
 def build_source_key(year: int, level: str) -> str:

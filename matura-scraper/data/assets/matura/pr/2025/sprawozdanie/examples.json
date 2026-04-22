@@ -1,0 +1,109 @@
+{
+  "year": 2025,
+  "level": "PR",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 61,
+    "png_extracted": 0,
+    "commentary_extracted": 8,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2025__pr__5__22",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 22,
+      "png_paths": [],
+      "commentary": "Niski poziom wykonania tego zadania (43%) może wynikać z faktu, że część maturzystów\nmiała problem z poprawną analizą treści zadania i podanych w niej warunków, a podejmując\npróbę rozwiązania zadania, stosowali model matematyczny najbardziej im znany, odnoszący\nsię do prostopadłościanu o podstawie kwadratu. Rozwiązanie z tego rodzaju błędem\nobrazuje",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pr__5__23",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 23,
+      "png_paths": [],
+      "commentary": "Część zdających zamiast pola powierzchni całkowitej prostopadłościanu rozpatrywała tylko\njego połowę bez jakiegokolwiek komentarza (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pr__5__25",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 25,
+      "png_paths": [],
+      "commentary": "Rozwiązujący zadanie 31. nie ustrzegli się również innego rodzaju błędów, które wykluczały\nuzyskanie maksymalnej liczby (4) punktów za rozwiązanie tego zadania.\nNiepełną punktację otrzymali zdający, którzy nie wypełnili wszystkich elementów polecenia,\nnp. nie wyznaczyli dziedziny funkcji 𝑃(𝑥) – obiektu niezbędnego dla skonstruowania funkcji\n(",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pr__5__26",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 26,
+      "png_paths": [],
+      "commentary": "Strona 34 z 87\nSprawozdanie za rok 2025\nNiektórym zdającym w poprawnym rozwiązaniu zadania przeszkodził brak podstawowych\numiejętności matematycznych niezbędnych przy przekształcaniu wyrażeń algebraicznych\n(",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pr__5__28",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 28,
+      "png_paths": [],
+      "commentary": "Pojawiły się również rozwiązania, w których zdający jedynie obliczali wartość pola\ndla wybranych wartości 𝑥 i na tej podstawie wskazywali największą wartość pola\n(",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pr__5__29",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 29,
+      "png_paths": [],
+      "commentary": "Strona 36 z 87\nSprawozdanie za rok 2025\nDuża część zdających, która podjęła próby rozwiązania zadania, albo poprzestawała\nna zapisaniu warunku 𝑥+4+|𝐵𝐹| = 15 (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pr__5__30",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 30,
+      "png_paths": [],
+      "commentary": "), albo w dalszej części swojego\nrozwiązania podejmowała nieudane próby wyznaczenia dziedziny lub zapisania wzoru\nfunkcji pola (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pr__5__32",
+      "task_number": "5",
+      "task_id": "matura_pr_2025_05",
+      "przyklad_n": 32,
+      "png_paths": [],
+      "commentary": "Strona 38 z 87\nSprawozdanie za rok 2025\nZadania, z którymi zdający poradzili sobie najlepiej\nSpośród umiejętności sprawdzanych poprzez zadania tworzące arkusz obowiązkowego\negzaminu maturalnego z matematyki na poziomie podstawowym w maju 2025 roku\nmaturzyści bardzo dobrze opanowali:\n• obliczanie średniej arytmetycznej\n• obliczanie prawdopodobieństwa w modelu klasycznym\n• wykorzystanie własności funkcji kwadratowej do interpretacji zagadnień geometrycznych\n• wykorzystanie definicji funkcji tangens dla kątów od 0° do 180°\n• zastosowanie własności kątów wpisanych i środkowych.\nUmiejętności te były badane w zadaniach zamkniętych, jedno- lub dwuczynnościowych. Aby\nje rozwiązać wystarczyło znać podstawowe pojęcia matematyczne czy też własności\nrozważanych obiektów, zrozumieć prosty tekst matematyczny, wykonać elementarne\nobliczenia lub odczytać dane z rysunków i diagramów, czyli wykazać się umiejętnościami\nstosowania pojęć oraz wykorzystania elementarnych własności obiektów matematycznych\nw sytuacjach typowych.\nNajwyższy poziom wykonania wśród zadań arkusza maturalnego z matematyki na poziomie\npodstawowym odnotowano dla zadania 29. Było to zadanie zamknięte, w którym należało\nwykorzystać definicję średniej arytmetycznej do wyznaczenia sumy dwóch liczb.\nZdecydowana większość zdających poradziła sobie z poprawnym rozwiązaniem tego\nzadania (poziom wykonania 91%).\nNieco słabiej (poziom wykonania 84%) maturzyści poradzili sobie z zadaniem 28. To zadanie\nzamknięte wymagało zastosowania klasycznej definicji prawdopodobieństwa. W zadaniu\nopisane było doświadczenie polegające na dwukrotnym rzucie symetryczną sześcienną\nkostką do gry, która na każdej ściance ma inną liczbę oczek – od jednego do sześciu oczek.\nAby wskazać poprawną odpowiedź, należało obliczyć prawdopodobieństwo zdarzenia 𝐴,\npolegającego na tym, że suma liczb wyrzuconych oczek będzie równa 11.\nPodobny poziom wykonania (85%) odnotowano dla zadania 12.2., w którym należało\nwskazać równanie osi symetrii wykresu funkcji kwadratowej.\nNiewiele niższy poziom wykonania (81% i 82%) odnotowano dla zadań 18.1. i 19.\nW pierwszym z nich zdający mieli obliczyć tangens kąta ostrego, który powstał w trójkącie\nprostokątnym po opuszczeniu środkowej na jedną z przyprostokątnych tego trójkąta.\nElementem pomocniczym w tym zadaniu był rysunek trójkąta prostokątnego z wszystkimi\noznaczeniami.\nNatomiast w rozwiązaniu drugiego z wymienionych zadań maturzyści musieli wykorzystać\nzwiązek między miarą kąta wpisanego i kąta środkowego (opartych na tym samym łuku\nokręgu) do obliczenia miary kąta ostrego w trójkącie równoramiennym, którego jednym\nz kątów był kąt środkowy. Do zadania dołączony był rysunek, dzięki któremu obliczenie\nszukanej miary kąta okazało się dla zdających stosunkowo łatwą czynnością.\nWśród zadań otwartych najłatwiejszym dla tegorocznych maturzystów było zadanie 30.\nz luką (poziom wykonania 70%), w którym należało wyznaczyć dominantę i medianę\nzestawu danych przedstawionych na dołączonym do treści zadania wykresie słupkowym.\nNiewiele niższy poziom wykonania (68%) odnotowano w otwartym zadaniu 10. krótkiej\nodpowiedzi, które sprawdzało umiejętność rozwiązywania nierówności kwadratowej.\nStrona 39 z 87\nEgzamin maturalny – matematyka. Komentarz\nByło ono umiarkowanie trudne dla tegorocznych maturzystów, choć pojawienie się zadania\nz tego zakresu nie powinno stanowić zaskoczenia dla zdających.\nPorównywalny do poziomu wykonania zadania 10. osiągnięto w zadaniu 11. Było to zadanie\nz luką otwartą, złożone z czterech podpunktów, w których na podstawie dołączonego\ndo zadania wzoru oraz wykresu funkcji 𝑓 należało określić jej dziedzinę i zbiór wartości,\nzbiór wszystkich argumentów, dla których funkcja 𝑓 przyjmuje wartości dodatnie, oraz zbiór\nwszystkich rozwiązań równania 𝑓(𝑥) = 3. Poziom wykonania tego zadania to 69%.\nAnaliza wskaźników poziomu wykonania poszczególnych zadań arkusza egzaminacyjnego\nz matematyki na poziomie podstawowym pozwala zauważyć, że – podobnie jak w latach\npoprzednich – maturz",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

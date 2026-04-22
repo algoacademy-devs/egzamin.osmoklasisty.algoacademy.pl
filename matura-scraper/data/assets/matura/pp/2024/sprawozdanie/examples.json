@@ -1,0 +1,25 @@
+{
+  "year": 2024,
+  "level": "PP",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 49,
+    "png_extracted": 0,
+    "commentary_extracted": 1,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2024__pp__31__20",
+      "task_number": "31",
+      "task_id": "matura_pp_2024_31",
+      "przyklad_n": 20,
+      "png_paths": [],
+      "commentary": "Strona 29 z 78\nEgzamin maturalny – matematyka. Komentarz\nPonieważ zadania z tego arkusza rozwiązywali także ci zdający, którzy wybrali matematykę\njako przedmiot dodatkowy na egzaminie maturalnym na poziomie rozszerzonym, więc\nniektórzy ze zdających wprowadzali elementy rachunku różniczkowego do rozwiązania tego\nzadania (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

@@ -28,6 +28,9 @@ there. **You must read the relevant docs before making or reviewing meaningful c
 
 ### Read when relevant to your task:
 
+- **[docs/SPRAWOZDANIE_EXTRACTION.md](docs/SPRAWOZDANIE_EXTRACTION.md)** — how to regenerate
+  the 828 PNG student-solution scans (gitignored) from sprawozdania PDFs. Required reading
+  before running or modifying anything in `scripts/per_year/` or `extract_sprawozdanie_*`.
 - **[docs/EXTRACTION_EDGE_CASES.md](docs/EXTRACTION_EDGE_CASES.md)** — per-extractor quirks:
   regex patterns, fallback chains, magic markers, deduplication, answer classification heuristics.
 - **[docs/RESEARCH.md](docs/RESEARCH.md)** — CKE/OKE coverage, curriculum structure, extraction
