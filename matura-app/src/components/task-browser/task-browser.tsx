@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -20,7 +20,7 @@ import {
 } from "@/lib/task-presentation";
 import Chip from "@/components/ui/chip";
 import ProgressBar from "@/components/ui/progress-bar";
-import { SearchIcon } from "@/components/ui/icons";
+import { ChevronDownIcon, SearchIcon } from "@/components/ui/icons";
 
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
@@ -359,6 +359,22 @@ export function TaskBrowser({
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
   const groupByYear = sort === "year" || sort === "number";
+
+  // A-006 — per-year-group collapse state. Key shape: `${year}-${level}`.
+  // Default: undefined (treated as open). Local `useState` per handoff spec —
+  // no URL persistence; the state is ephemeral across filter changes. We
+  // don't reset it on filter change either, so if the same year-level key
+  // reappears after the user toggled it, their last choice is respected.
+  const [collapsedGroups, setCollapsedGroups] = useState<Map<string, boolean>>(
+    () => new Map(),
+  );
+  const toggleGroup = (key: string) => {
+    setCollapsedGroups((previous) => {
+      const next = new Map(previous);
+      next.set(key, !(previous.get(key) ?? false));
+      return next;
+    });
+  };
 
   const hasActiveFilters =
     taskQuery.length > 0 ||
@@ -782,6 +798,8 @@ export function TaskBrowser({
                 currentQuery={currentQuery}
                 getAttemptScoreMeta={getAttemptScoreMeta}
                 yearGroupStats={yearGroupStats}
+                collapsedGroups={collapsedGroups}
+                onToggleGroup={toggleGroup}
               />
             ) : (
               <FlatTaskList
@@ -809,6 +827,10 @@ export function TaskBrowser({
                   });
                 }
               }}
+              groupByYear={groupByYear}
+              yearGroupStats={yearGroupStats}
+              collapsedGroups={collapsedGroups}
+              onToggleGroup={toggleGroup}
             />
           </div>
         </>
@@ -869,12 +891,16 @@ function YearGroupedList({
   currentQuery,
   getAttemptScoreMeta,
   yearGroupStats,
+  collapsedGroups,
+  onToggleGroup,
 }: {
   tasks: TaskListItem[];
   yearGroupStats: Map<
     number,
     { total: number; solved: number; partial: number; percentSolved: number }
   >;
+  collapsedGroups: Map<string, boolean>;
+  onToggleGroup: (key: string) => void;
 } & TaskRowGetters) {
   // Group in encounter order — preserves whichever sort direction is active.
   const groups: { year: number; level: string; items: TaskListItem[] }[] = [];
@@ -892,12 +918,25 @@ function YearGroupedList({
     <div className="space-y-3">
       {groups.map((group) => {
         const stats = yearGroupStats.get(group.year);
+        const groupKey = `${group.year}-${group.level}`;
+        const isCollapsed = collapsedGroups.get(groupKey) ?? false;
+        const headerLabel = `${group.year} ${group.level}${
+          stats ? ` — ${stats.total} zadań, ${stats.solved} rozwiązanych ${stats.percentSolved}%` : ""
+        }`;
         return (
           <div
-            key={`${group.year}-${group.level}`}
+            key={groupKey}
             className="overflow-hidden rounded-md border border-border bg-surface"
           >
-            <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
+            <button
+              type="button"
+              onClick={() => onToggleGroup(groupKey)}
+              aria-expanded={!isCollapsed}
+              aria-label={`${isCollapsed ? "Rozwiń" : "Zwiń"}: ${headerLabel}`}
+              className={`flex w-full flex-col gap-2 px-4 py-3 text-left transition hover:bg-chip/40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                isCollapsed ? "" : "border-b border-border"
+              }`}
+            >
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="font-serif text-[20px] leading-none tabular-nums text-ink">
                   {group.year}
@@ -913,6 +952,14 @@ function YearGroupedList({
                     </span>
                   </span>
                 ) : null}
+                <ChevronDownIcon
+                  width={14}
+                  height={14}
+                  aria-hidden="true"
+                  className={`ml-auto shrink-0 text-ink-subtle transition-transform ${
+                    isCollapsed ? "-rotate-90" : ""
+                  }`}
+                />
               </div>
               {stats ? (
                 <ProgressBar
@@ -923,18 +970,20 @@ function YearGroupedList({
                   aria-label={`Postęp dla ${group.year} ${group.level}`}
                 />
               ) : null}
-            </div>
-            <div>
-              {group.items.map((task, i) => (
-                <TaskRow
-                  key={task.id}
-                  task={task}
-                  currentQuery={currentQuery}
-                  attemptMeta={getAttemptScoreMeta(task.id)}
-                  divider={i < group.items.length - 1}
-                />
-              ))}
-            </div>
+            </button>
+            {!isCollapsed ? (
+              <div>
+                {group.items.map((task, i) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    currentQuery={currentQuery}
+                    attemptMeta={getAttemptScoreMeta(task.id)}
+                    divider={i < group.items.length - 1}
+                  />
+                ))}
+              </div>
+            ) : null}
           </div>
         );
       })}
@@ -1059,6 +1108,10 @@ function DesktopTaskTable({
   sort,
   dir,
   onSort,
+  groupByYear,
+  yearGroupStats,
+  collapsedGroups,
+  onToggleGroup,
 }: {
   tasks: TaskListItem[];
   currentQuery: string;
@@ -1066,6 +1119,13 @@ function DesktopTaskTable({
   sort: SortKey;
   dir: SortDir;
   onSort: (nextSort: SortKey) => void;
+  groupByYear: boolean;
+  yearGroupStats: Map<
+    number,
+    { total: number; solved: number; partial: number; percentSolved: number }
+  >;
+  collapsedGroups: Map<string, boolean>;
+  onToggleGroup: (key: string) => void;
 }) {
   const columns: Array<{
     key: SortKey | null;
@@ -1135,26 +1195,111 @@ function DesktopTaskTable({
           </tr>
         </thead>
         <tbody>
-          {tasks.map((task) => {
-            const meta = getAttemptScoreMeta(task.id);
-            const href =
-              currentQuery.length > 0
-                ? `/task/${task.id}?${currentQuery}`
-                : `/task/${task.id}`;
-            // Invariant I — compute exact percent, no bucketing.
-            const pct =
-              meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
-                ? Math.round((meta.awardedPoints / meta.maxPoints) * 100)
-                : null;
-            const pctVariant: "ok" | "warn" | "bad" | "neutral" =
-              pct == null
-                ? "neutral"
-                : pct >= 80
-                  ? "ok"
-                  : pct >= 50
-                    ? "warn"
-                    : "bad";
-            return (
+          {(() => {
+            // Build row list. When grouping by year, interleave collapsible
+            // year-header rows before each year-level block and hide the body
+            // rows of a collapsed group. colSpan spans all 8 table columns.
+            const rows: Array<
+              | { kind: "header"; year: number; level: string; key: string }
+              | { kind: "task"; task: TaskListItem; groupKey: string | null }
+            > = [];
+            if (groupByYear) {
+              let lastKey: string | null = null;
+              for (const task of tasks) {
+                const key = `${task.source_year}-${task.source_level}`;
+                if (key !== lastKey) {
+                  rows.push({
+                    kind: "header",
+                    year: task.source_year,
+                    level: task.source_level,
+                    key,
+                  });
+                  lastKey = key;
+                }
+                rows.push({ kind: "task", task, groupKey: key });
+              }
+            } else {
+              for (const task of tasks) {
+                rows.push({ kind: "task", task, groupKey: null });
+              }
+            }
+            return rows.map((row) => {
+              if (row.kind === "header") {
+                const stats = yearGroupStats.get(row.year);
+                const isCollapsed = collapsedGroups.get(row.key) ?? false;
+                return (
+                  <tr
+                    key={`hdr-${row.key}`}
+                    className="border-b border-border bg-chip/40"
+                  >
+                    <td colSpan={8} className="px-3 py-2">
+                      <button
+                        type="button"
+                        onClick={() => onToggleGroup(row.key)}
+                        aria-expanded={!isCollapsed}
+                        className="flex w-full items-center gap-3 text-left transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <ChevronDownIcon
+                          width={14}
+                          height={14}
+                          aria-hidden="true"
+                          className={`shrink-0 text-ink-subtle transition-transform ${
+                            isCollapsed ? "-rotate-90" : ""
+                          }`}
+                        />
+                        <span className="font-serif text-[16px] tabular-nums text-ink">
+                          {row.year}
+                        </span>
+                        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+                          {row.level}
+                        </span>
+                        {stats ? (
+                          <>
+                            <span className="text-[11px] text-ink-subtle tabular-nums">
+                              · {stats.total} zadań ·{" "}
+                              <span className="text-ink-muted">
+                                {stats.solved} rozwiązanych {stats.percentSolved}%
+                              </span>
+                            </span>
+                            <div className="ml-auto w-48 shrink-0">
+                              <ProgressBar
+                                value={stats.solved}
+                                max={Math.max(stats.total, 1)}
+                                variant="ok"
+                                height="sm"
+                                aria-label={`Postęp dla ${row.year} ${row.level}`}
+                              />
+                            </div>
+                          </>
+                        ) : null}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              }
+              const task = row.task;
+              if (row.groupKey && collapsedGroups.get(row.groupKey)) {
+                return null;
+              }
+              const meta = getAttemptScoreMeta(task.id);
+              const href =
+                currentQuery.length > 0
+                  ? `/task/${task.id}?${currentQuery}`
+                  : `/task/${task.id}`;
+              // Invariant I — compute exact percent, no bucketing.
+              const pct =
+                meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
+                  ? Math.round((meta.awardedPoints / meta.maxPoints) * 100)
+                  : null;
+              const pctVariant: "ok" | "warn" | "bad" | "neutral" =
+                pct == null
+                  ? "neutral"
+                  : pct >= 80
+                    ? "ok"
+                    : pct >= 50
+                      ? "warn"
+                      : "bad";
+              return (
               <tr
                 key={task.id}
                 className="border-b border-border last:border-b-0 transition hover:bg-chip/50"
@@ -1215,8 +1360,9 @@ function DesktopTaskTable({
                   )}
                 </td>
               </tr>
-            );
-          })}
+              );
+            });
+          })()}
         </tbody>
       </table>
     </div>

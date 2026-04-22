@@ -97,11 +97,20 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
     sub_tag: t.sub_tag,
     difficulty_rating: t.difficulty_rating,
   }));
-  const suggestions = selectNextTasks(selectable, eloRatings, attempts);
-  const top = suggestions[0];
-  const topTask = top
-    ? levelFilteredTasks.find((t) => t.id === top.taskId)
-    : undefined;
+  // Restored per GAP_AUDIT B-002: render the top 3 suggestions in a grid
+  // (mobile stack, `lg:` three columns). `selectNextTasks` already returns up
+  // to 4 suggestions from different sub-tags; slicing to 3 matches the
+  // handoff + gives the student meaningful choice without clutter.
+  const allSuggestions = selectNextTasks(selectable, eloRatings, attempts);
+  const suggestions = allSuggestions
+    .slice(0, 3)
+    .map((s) => ({
+      selection: s,
+      task: levelFilteredTasks.find((t) => t.id === s.taskId),
+    }))
+    .filter((item): item is { selection: typeof allSuggestions[number]; task: TaskListItem } =>
+      Boolean(item.task),
+    );
 
   return (
     <section aria-labelledby="reco-heading" className="space-y-2">
@@ -144,42 +153,92 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
           })}
         </div>
       </div>
-      {topTask ? (
-        <Link
-          href={`/solve/${topTask.id}`}
-          className="block rounded-md border border-[var(--color-accent-soft)] bg-surface p-4 transition hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <div className="mb-2 flex flex-wrap items-center gap-1.5">
-            <Chip variant="accent" size="sm" leadingIcon={<SparkIcon />}>
-              {top?.isRetry ? "Powtórka" : "Słabe miejsce"}
-            </Chip>
-            <Chip variant="neutral" size="sm">
-              {topTask.max_points} pkt ·{" "}
-              {topTask.task_type === "open" ? "otwarte" : "zamknięte"}
-            </Chip>
-          </div>
-          <div className="font-serif text-[18px] leading-snug text-ink text-pretty sm:text-[20px]">
-            {topTask.title}
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-subtle">
-              <span>
-                Zadanie {topTask.number} · {topTask.source_year}{" "}
-                {topTask.source_level}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{formatSubTag(topTask.sub_tag)}</span>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink">
-              Zaczynamy <ArrowRightIcon width={16} height={16} />
-            </span>
-          </div>
-        </Link>
+      {suggestions.length > 0 ? (
+        <div className="grid gap-3 lg:grid-cols-3">
+          {suggestions.map(({ selection, task }, index) => (
+            <SuggestionCard
+              key={task.id}
+              task={task}
+              isRetry={selection.isRetry}
+              variant={index === 0 ? "primary" : "secondary"}
+            />
+          ))}
+        </div>
       ) : (
         <div className="rounded-md border border-border bg-surface p-5 text-sm text-ink-muted">
           Brak rekomendacji — zacznij rozwiązywać zadania, a wrócimy z sugestiami.
         </div>
       )}
     </section>
+  );
+}
+
+function SuggestionCard({
+  task,
+  isRetry,
+  variant,
+}: {
+  task: TaskListItem;
+  isRetry: boolean;
+  variant: "primary" | "secondary";
+}) {
+  const borderClass =
+    variant === "primary"
+      ? "border-[var(--color-accent-soft)] hover:border-accent"
+      : "border-border hover:border-border-strong";
+  // Primary keeps the "Słabe miejsce" / "Powtórka" affordance (B-002 spec);
+  // secondary cards carry a neutral "Następne" chip so the lead card still
+  // reads as the day's hero recommendation.
+  const chipLabel =
+    variant === "primary"
+      ? isRetry
+        ? "Powtórka"
+        : "Słabe miejsce"
+      : "Następne";
+
+  return (
+    <Link
+      href={`/solve/${task.id}`}
+      className={`block h-full rounded-md border bg-surface p-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${borderClass}`}
+    >
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        {variant === "primary" ? (
+          <Chip variant="accent" size="sm" leadingIcon={<SparkIcon />}>
+            {chipLabel}
+          </Chip>
+        ) : (
+          <Chip variant="neutral" size="sm">
+            {chipLabel}
+          </Chip>
+        )}
+        <Chip variant="neutral" size="sm">
+          {task.max_points} pkt ·{" "}
+          {task.task_type === "open" ? "otwarte" : "zamknięte"}
+        </Chip>
+      </div>
+      <div className="font-serif text-[17px] leading-snug text-ink text-pretty sm:text-[18px]">
+        {task.title}
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-subtle">
+          <span>
+            Zadanie {task.number} · {task.source_year} {task.source_level}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{formatSubTag(task.sub_tag)}</span>
+        </div>
+        {variant === "primary" ? (
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink">
+            Zaczynamy <ArrowRightIcon width={16} height={16} />
+          </span>
+        ) : (
+          <ArrowRightIcon
+            width={16}
+            height={16}
+            className="shrink-0 text-ink-muted"
+          />
+        )}
+      </div>
+    </Link>
   );
 }

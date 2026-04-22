@@ -11,7 +11,11 @@ import {
 } from "react";
 import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
-import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
+import {
+  formatMegaTag,
+  formatSubTag,
+  difficultyLabel,
+} from "@/lib/task-presentation";
 import {
   loadAttemptsForTask,
   loadAttempts,
@@ -31,6 +35,7 @@ import {
   CameraIcon,
   CheckIcon,
   CloseIcon,
+  SparkIcon,
 } from "@/components/ui/icons";
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -217,6 +222,57 @@ type AnswerLetter = (typeof INSTANT_GRADE_LETTERS)[number];
 
 type Phase = "intro" | "capture" | "grading" | "result";
 
+// A-030 — structured grading-error state. Distinct from the existing string
+// `error` (used for pre-upload validation messages from validateSubmissionFile)
+// so we can render a friendly Polish error card with headline + body + retry
+// buttons on grading failures (502/503/timeout/413/network/other) without
+// regressing validation UX.
+type GradingErrorKind = "unavailable" | "too_large" | "network";
+interface GradingError {
+  kind: GradingErrorKind;
+  status?: number;
+  /** Raw server/transport message, retained for the "Zgłoś błąd" mail body. */
+  detail?: string;
+}
+
+function classifyGradingError(
+  status: number | null,
+  rawMessage: string | undefined,
+): GradingError {
+  if (status === 502 || status === 503 || status === 504) {
+    return { kind: "unavailable", status, detail: rawMessage };
+  }
+  if (status === 413) {
+    return { kind: "too_large", status, detail: rawMessage };
+  }
+  if (status !== null && status >= 500) {
+    return { kind: "unavailable", status, detail: rawMessage };
+  }
+  // null status = network/fetch threw = offline / timeout / CORS.
+  // Other 4xx (413 already handled) we surface as network — copy nudges the
+  // user to check connection, which also covers timeouts that come back as
+  // AbortError with no status.
+  return { kind: "network", status: status ?? undefined, detail: rawMessage };
+}
+
+const GRADING_ERROR_COPY: Record<
+  GradingErrorKind,
+  { headline: string; body: string }
+> = {
+  unavailable: {
+    headline: "Ocenianie się nie powiodło",
+    body: "Serwis AI jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
+  },
+  too_large: {
+    headline: "Zdjęcie jest za duże",
+    body: "Spróbuj zrobić mniejsze zdjęcie lub wybrać inne z galerii.",
+  },
+  network: {
+    headline: "Ocenianie się nie powiodło",
+    body: "Coś poszło nie tak. Sprawdź połączenie internetowe i spróbuj ponownie.",
+  },
+};
+
 export function SolveTaskShell({
   task,
   allTasks,
@@ -238,6 +294,12 @@ export function SolveTaskShell({
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A-030: grading-pipeline error (distinct from validation `error`). When set,
+  // SolveIntro renders a branded error card above the CTAs; `lastSubmittedFile`
+  // keeps the original File around so "Spróbuj ponownie z tym samym zdjęciem"
+  // can resubmit without asking the user to re-pick.
+  const [gradingError, setGradingError] = useState<GradingError | null>(null);
+  const [lastSubmittedFile, setLastSubmittedFile] = useState<File | null>(null);
   const [result, setResult] = useState<NormalizedGradeResult | null>(null);
   const [attempts, setAttempts] = useState<StoredAttempt[]>([]);
   const [studentText, setStudentText] = useState("");
@@ -323,6 +385,15 @@ export function SolveTaskShell({
     return selectNextTask(selectableTasks, eloRatings, allAttempts);
   })();
 
+  // A-017: resolve the full TaskListItem for the suggested next task so the
+  // "Podobny temat" card on the result page can render task number + title
+  // excerpt + sub_tag label + difficulty chip. Null when there's no next
+  // task to suggest (all-done edge case) — SolveResultView hides the card.
+  const nextTaskItem =
+    nextTask !== null
+      ? (allTasks.find((t) => t.id === nextTask.taskId) ?? null)
+      : null;
+
   // ── Instant-grade ABCD path (Invariant D) ──────────────────────────────
   const handleAnswerSelect = useCallback(
     (letter: AnswerLetter) => {
@@ -399,6 +470,7 @@ export function SolveTaskShell({
   const handleFileSelected = useCallback(
     async (file: File) => {
       setError(null);
+      setGradingError(null);
       setResult(null);
 
       // Invariant G: validate before any network call.
@@ -410,12 +482,20 @@ export function SolveTaskShell({
       }
 
       setPhoto(file);
+      // Remember the file so A-030 "Spróbuj ponownie z tym samym zdjęciem"
+      // can resubmit without re-prompting the picker.
+      setLastSubmittedFile(file);
       setPhase("capture");
 
       // Give the preview URL effect a paint tick, then start grading.
       await new Promise((r) => setTimeout(r, 180));
 
       setPhase("grading");
+
+      // `responseStatus` is hoisted so the catch block can tell network
+      // failures (null) from non-2xx server responses (number) and map them
+      // to the right error-card copy via classifyGradingError.
+      let responseStatus: number | null = null;
 
       try {
         // Invariant A: request body is identical to the previous implementation.
@@ -430,6 +510,7 @@ export function SolveTaskShell({
           method: "POST",
           body: formData,
         });
+        responseStatus = response.status;
 
         const payload = (await response.json().catch(() => null)) as unknown;
 
@@ -475,14 +556,15 @@ export function SolveTaskShell({
         const nextAttempts = saveAttempt(attempt);
         setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
       } catch (submissionError) {
-        setError(
-          submissionError instanceof Error
-            ? submissionError.message
-            : "Nie udało się ocenić rozwiązania.",
-        );
-        // Return to intro so the user can retry with a new file.
+        // A-030: classify into a structured error so SolveIntro can render
+        // the branded error card (vs the pre-A-030 behavior of throwing the
+        // raw message into the validation `error` banner).
+        const rawMessage =
+          submissionError instanceof Error ? submissionError.message : undefined;
+        setGradingError(classifyGradingError(responseStatus, rawMessage));
+        // Return to intro (keeps the error card visible); photo state kept
+        // so the retry button can re-post the same file via lastSubmittedFile.
         setPhase("intro");
-        setPhoto(null);
       }
     },
     [
@@ -506,10 +588,29 @@ export function SolveTaskShell({
     setPhoto(null);
     setStudentText("");
     setError(null);
+    setGradingError(null);
+    setLastSubmittedFile(null);
     setSelectedAnswer(null);
     setSelectedVersion(isMultiVersion ? null : 0);
     setPhase("intro");
   }, [isMultiVersion]);
+
+  // A-030: "Spróbuj ponownie z tym samym zdjęciem" — re-submit the same File
+  // without re-prompting the picker. Uses lastSubmittedFile snapshot so the
+  // photo preview + FormData stay identical.
+  const handleRetrySamePhoto = useCallback(() => {
+    if (!lastSubmittedFile) return;
+    void handleFileSelected(lastSubmittedFile);
+  }, [lastSubmittedFile, handleFileSelected]);
+
+  // A-030: "Zrób nowe zdjęcie" — clear the failed-photo state and open the
+  // file picker. Keeps studentText + history intact; only the photo is reset.
+  const handleChooseNewPhoto = useCallback(() => {
+    setGradingError(null);
+    setLastSubmittedFile(null);
+    setPhoto(null);
+    fileInputRef.current?.click();
+  }, []);
 
   const toggleConfetti = useCallback(() => {
     const next = !confettiEnabled;
@@ -605,6 +706,10 @@ export function SolveTaskShell({
             onVersionSelect={(idx) => setSelectedVersion(idx)}
             onOpenPicker={handleOpenPicker}
             error={error}
+            gradingError={gradingError}
+            canRetrySamePhoto={lastSubmittedFile !== null}
+            onRetrySamePhoto={handleRetrySamePhoto}
+            onChooseNewPhoto={handleChooseNewPhoto}
           />
         ) : null}
 
@@ -625,6 +730,8 @@ export function SolveTaskShell({
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
+              nextTaskItem={nextTaskItem}
+              nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
               isInstantGrade={isInstantGrade}
               onRetry={handleRetry}
             />
@@ -738,6 +845,10 @@ function SolveIntro({
   onVersionSelect,
   onOpenPicker,
   error,
+  gradingError,
+  canRetrySamePhoto,
+  onRetrySamePhoto,
+  onChooseNewPhoto,
 }: {
   task: Task;
   isInstantGrade: boolean;
@@ -752,6 +863,10 @@ function SolveIntro({
   onVersionSelect: (idx: number) => void;
   onOpenPicker: () => void;
   error: string | null;
+  gradingError: GradingError | null;
+  canRetrySamePhoto: boolean;
+  onRetrySamePhoto: () => void;
+  onChooseNewPhoto: () => void;
 }) {
   return (
     <div className="space-y-3">
@@ -879,6 +994,21 @@ function SolveIntro({
         </section>
       ) : (
         <>
+          {/* A-030 — grading-pipeline error card. Renders only when a POST
+              /api/grade round-trip failed (network error OR non-2xx response).
+              Copy is mapped from status code to friendly Polish in
+              GRADING_ERROR_COPY; retry button re-submits the same FormData
+              via onRetrySamePhoto (disabled if the File was lost). */}
+          {gradingError ? (
+            <GradingErrorCard
+              error={gradingError}
+              canRetrySamePhoto={canRetrySamePhoto}
+              taskId={task.id}
+              onRetrySamePhoto={onRetrySamePhoto}
+              onChooseNewPhoto={onChooseNewPhoto}
+            />
+          ) : null}
+
           {/* Tips card */}
           <section className="bg-surface border border-border rounded-md p-4">
             <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle mb-2">
@@ -974,6 +1104,112 @@ function SolveIntro({
   );
 }
 
+// A-030 — branded grading-error card. Replaces the pre-A-030 raw message
+// banner. Icon + headline + mapped body + retry/new-photo buttons + small
+// "Zgłoś błąd" mailto (followup — plain mailto for now; a proper feedback
+// channel is tracked under docs/user-feedback-strategy.md).
+function GradingErrorCard({
+  error,
+  canRetrySamePhoto,
+  taskId,
+  onRetrySamePhoto,
+  onChooseNewPhoto,
+}: {
+  error: GradingError;
+  canRetrySamePhoto: boolean;
+  taskId: string;
+  onRetrySamePhoto: () => void;
+  onChooseNewPhoto: () => void;
+}) {
+  const copy = GRADING_ERROR_COPY[error.kind];
+  const statusTag = error.status ? ` [${error.status}]` : "";
+  const mailSubject = encodeURIComponent(
+    `Zgłoszenie błędu ocenienia — ${taskId}${statusTag}`,
+  );
+  const mailBody = encodeURIComponent(
+    [
+      "Opis tego, co się stało (opcjonalnie):",
+      "",
+      "",
+      "— diagnostyka —",
+      `Zadanie: ${taskId}`,
+      `Typ błędu: ${error.kind}`,
+      `Status: ${error.status ?? "brak (network)"}`,
+      error.detail ? `Szczegóły: ${error.detail}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+
+  return (
+    <section
+      role="alert"
+      aria-live="polite"
+      className="rounded-md border border-bad/30 bg-bad-soft p-4"
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bad/15 text-bad"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-serif text-base leading-tight text-ink">
+            {copy.headline}
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+            {copy.body}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-2">
+        {canRetrySamePhoto ? (
+          <Button
+            variant="primary"
+            size="md"
+            fullWidth
+            onClick={onRetrySamePhoto}
+          >
+            Spróbuj ponownie z tym samym zdjęciem
+          </Button>
+        ) : null}
+        <Button
+          variant="secondary"
+          size="md"
+          fullWidth
+          onClick={onChooseNewPhoto}
+        >
+          Zrób nowe zdjęcie
+        </Button>
+      </div>
+
+      <div className="mt-2 text-right">
+        <a
+          href={`mailto:devs@algoacademy.pl?subject=${mailSubject}&body=${mailBody}`}
+          className="inline-flex min-h-[32px] items-center text-xs text-ink-subtle underline-offset-2 hover:text-ink-muted hover:underline"
+        >
+          Zgłoś błąd
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function SolveCapturing({
   photoPreviewUrl,
   fileName,
@@ -1006,12 +1242,15 @@ function SolveCapturing({
   );
 }
 
+// A-015 — handoff canonical stages (INVENTORY §Screen D Step 3 lines 479-483,
+// mobile-home-list.jsx:297-300). Four active stages + terminal "Gotowe".
+// Timing preserved at 1400ms/stage per Chunk 3-D.
 const GRADING_STAGES = [
-  { label: "Analizuję zdjęcie", sub: "prostuję i kadruję kartkę" },
-  { label: "Odczytuję pismo", sub: "OCR matematyczny" },
-  { label: "Wczytuję rubrykę CKE", sub: "zasady oceniania" },
-  { label: "Sprawdzam kryterium po kryterium", sub: "częściowe punkty" },
-  { label: "Gotowe", sub: "przygotowuję raport" },
+  { label: "Odczytuję Twoje pismo", sub: "OCR matematyczny" },
+  { label: "Porównuję z rubryką CKE", sub: "zasady oceniania CKE" },
+  { label: "Oceniam punkty kryterium po kryterium", sub: "częściowe punkty" },
+  { label: "Przygotowuję feedback", sub: "zbieram uwagi i wskazówki" },
+  { label: "Gotowe", sub: "otwieram raport" },
 ] as const;
 
 function SolveGrading({
@@ -1145,12 +1384,16 @@ function SolveResultView({
   task,
   result,
   nextTaskId,
+  nextTaskItem,
+  nextTaskIsWeakSpot,
   isInstantGrade,
   onRetry,
 }: {
   task: Task;
   result: NormalizedGradeResult;
   nextTaskId: string | undefined;
+  nextTaskItem: TaskListItem | null;
+  nextTaskIsWeakSpot: boolean;
   isInstantGrade: boolean;
   onRetry: () => void;
 }) {
@@ -1325,6 +1568,20 @@ function SolveResultView({
           </div>
         ) : null}
 
+        {/* A-017 — "Podobny temat" similar-task card. Uses the Elo-adaptive
+            selection from lib/task-selection.ts (selectNextTask). The chip
+            flips to "Słabe miejsce" when the suggestion is a retry-for-lower-
+            mastery sub_tag (weak-spot path) vs "Podobny temat" for the
+            level-matched exploration path. Hidden gracefully when there's
+            no next task (all-done edge case). */}
+        {nextTaskId && nextTaskItem ? (
+          <SimilarTaskCard
+            nextTask={nextTaskItem}
+            nextTaskId={nextTaskId}
+            isWeakSpot={nextTaskIsWeakSpot}
+          />
+        ) : null}
+
         {/* Actions — all CTAs min-h-11 for 44px tap targets. Retry label
             switches between "Spróbuj jeszcze raz" (ABCD instant-grade,
             no photo to re-upload) and the handoff "Prześlij inne
@@ -1359,6 +1616,64 @@ function SolveResultView({
           </Link>
         </div>
       </div>
+    </div>
+  );
+}
+
+// A-017 — similar-task suggestion card on the result screen.
+// Matches the handoff "Podobny temat" / "Słabe miejsce" chip + serif title
+// excerpt + "Zadanie X · YEAR LEVEL" + difficulty chip + "Zaczynamy →" CTA.
+// Source of the suggestion: `selectNextTask` from lib/task-selection.ts.
+function SimilarTaskCard({
+  nextTask,
+  nextTaskId,
+  isWeakSpot,
+}: {
+  nextTask: TaskListItem;
+  nextTaskId: string;
+  isWeakSpot: boolean;
+}) {
+  return (
+    <div>
+      <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+        Następne zadanie — dobrane do Ciebie
+      </div>
+      <Link
+        href={`/solve/${nextTaskId}`}
+        className="mt-2 block rounded-md border border-border bg-surface p-4 hover:bg-chip"
+        style={{ transition: "background-color var(--motion-fast) ease-out" }}
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          {isWeakSpot ? (
+            <Chip variant="accent" size="sm" leadingIcon={<SparkIcon width={10} height={10} />}>
+              Słabe miejsce
+            </Chip>
+          ) : (
+            <Chip variant="accent" size="sm">
+              Podobny temat
+            </Chip>
+          )}
+          <Chip variant="neutral" size="sm">
+            {nextTask.max_points} pkt
+          </Chip>
+          <Chip variant="neutral" size="sm">
+            {difficultyLabel(nextTask.difficulty_rating)}
+          </Chip>
+        </div>
+        <h3 className="mt-2 font-serif text-base leading-snug text-ink text-pretty line-clamp-2">
+          {nextTask.title}
+        </h3>
+        <div className="mt-2 flex items-center justify-between text-xs text-ink-subtle">
+          <span>
+            Zadanie {nextTask.number} · {nextTask.source_year}{" "}
+            {nextTask.source_level} · {formatSubTag(nextTask.sub_tag)}
+          </span>
+          <span className="inline-flex items-center gap-1 font-medium text-accent-ink">
+            Zaczynamy
+            <ArrowRightIcon width={12} height={12} />
+          </span>
+        </div>
+      </Link>
     </div>
   );
 }

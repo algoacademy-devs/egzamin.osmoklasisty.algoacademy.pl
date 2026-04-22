@@ -6,6 +6,33 @@ Chunk-by-chunk log of the handoff → production UI redesign executed on branch
 
 ---
 
+### 2026-04-22 — GAP residuals A: /zadania worst-topics widget, 3-suggestion grid, collapsible year groups
+
+**What happened / what we're solving:** The `feat/ui-redesign-handoff` branch reduced three pieces of dashboard density to single-item / non-interactive forms: (a) the pre-redesign worst-topics signal disappeared from `/zadania?view=home` (it only lives on `/progress` now — GAP_AUDIT B-001); (b) `RecommendedTaskCard` shows only 1 card even though `selectNextTasks` still produces up to 4 (B-002); (c) year-grouped task list headers in the browser render as static rows — there is no way to collapse 2015 and focus on recent years (A-006). Bucket: Should-have per GAP_AUDIT §4.2. Agent A scope: /zadania area only; Agent B owns /solve items in parallel.
+
+**Why it matters:** Home dashboard density in week 1 of market window drives retention. Students who sign in once, see a single recommendation + sparse stats, then bounce are lost. The worst-topics widget restores the "at-a-glance weak spots" signal that drives next-click into a filtered browser view; 3 suggestions restore agency ("not that one, try another") without requiring a browser round-trip; collapsible years make the 541-task wall navigable at scale (handoff designed for this but didn't ship).
+
+**Solution applied:**
+- `src/components/task-browser/worst-topics-widget.tsx` — new slim client component. Uses `useSyncExternalStore(subscribeToAttempts, loadAttempts, getServerSnapshot)` (pattern matches `task-browser.tsx` + `progress-tracker.tsx`). Mastery formula: for each sub-tag, walk LATEST attempt per task, sum `extractScore().awarded / .max` across tasks with scored attempts, divide, `Math.round(× 100)`. Sort by percent ASC (tiebreaker: more tasks first). Take top 3. Hidden entirely if 0 scored attempts (no placeholder). Each row: mega-tag colored dot + sub-tag name + "N zadań · poniżej celu" + "Rozwiąż" link to `/zadania?view=browser&sub_tag=<tag>&sort=worst_score`. Color token ramp reuses progress-tracker's ok-soft / warn-soft / bad-soft classes at <40 / <70 / ≥70 thresholds.
+- `src/components/task-browser/recommended-task-card.tsx` — slices `selectNextTasks(...).slice(0, 3)`, joins each selection with its `TaskListItem`, filters out misses. Renders in a `grid gap-3 lg:grid-cols-3` — stacks on mobile, 3 columns at ≥1024px. Extracted `SuggestionCard` subcomponent. First card (`variant="primary"`) keeps the `<Chip variant="accent" leadingIcon={<SparkIcon/>}>` with "Słabe miejsce"/"Powtórka" label + accent-soft border + "Zaczynamy →" CTA. Cards 2–3 (`variant="secondary"`) use neutral "Następne" chip, neutral border, bare arrow glyph. Level toggle + B-003 `matura:target-level` wiring preserved unchanged — all three suggestions honor the stored PP/PR/all filter because the filter runs on `levelFilteredTasks` BEFORE `selectNextTasks`.
+- `src/components/task-browser/task-browser.tsx` — added `collapsedGroups: Map<string, boolean>` via local `useState<Map<...>>` (no URL persistence, ephemeral across filter changes). Key shape: `${year}-${level}`. Default missing-key = open. Active only when `groupByYear` (`sort === "year" || sort === "number"`, unchanged). `YearGroupedList` (mobile) now wraps the whole header row in a `<button aria-expanded={...}>` with a `ChevronDownIcon` that rotates −90° when collapsed; clicking toggles the key; body rows only render when not collapsed. `DesktopTaskTable` `<tbody>` refactored into an IIFE that builds an interleaved row list (`kind:"header"` / `kind:"task"`) when `groupByYear`; header rows use `<td colSpan={8}>` containing a button + mini ProgressBar (w-48, right-aligned), task rows skip render when their `groupKey` is in the collapsed set. Desktop header click targets still have min tap size via the full-row button.
+- `src/app/zadania/page.tsx` — `HomeView` now renders `<WorstTopicsWidget tasks={tasks} />` between `DashboardStats` and `RecommendedTaskCard`.
+
+**Why this solution (and not another):**
+- Worst-topics widget sits BETWEEN stats and recommendations (not at top / not at bottom) because the handoff mobile-home layout in `screens-home-list.jsx` places "Słabe tematy" AFTER the recommendation card. We kept it before to restore pre-redesign information architecture (stats → weak signal → CTA). Alternative: put it below the recommendation card — rejected because students should see both the weak-topic signal AND the hero CTA in the first viewport, and on mobile the hero is the larger block, so it gets second position.
+- Inline mastery computation in the widget (not extracting into `src/lib/mastery.ts`) because: (a) the agent's scope forbids modifying `src/lib/**`, (b) progress-tracker's version is tangled with 7-day chart + mega-summary logic, and (c) a 20-line helper is not worth a shared module. Using `extractScore` (read-only import from `src/lib/score.ts`) + local reducer avoids duplicating that field-name invariant.
+- `selectNextTasks` already returns up to 4 via `SUGGESTION_COUNT = 4`. We call ONCE and `.slice(0, 3)` rather than a parametric count — the helper is read-only (in `src/lib/task-selection.ts` which the agent shouldn't modify). Alternative: call 3× with exclusions — rejected because the helper already de-duplicates by `usedSubTags`, so a single call giving 4 diverse suggestions is strictly better.
+- Collapsible state via local `useState<Map>` rather than URL param because the plan explicitly says "no URL persistence needed". Alternative: `localStorage` like the level toggle — rejected because year-group collapse is a per-session reading preference (no value in cross-session persistence), and adding another key would pollute the storage model. Mobile + desktop share the same `collapsedGroups` Map so a user who collapses 2015 on their phone keeps it collapsed when they rotate to landscape / laptop.
+- Desktop header uses `<td colSpan={8}>` instead of moving the table into a series of per-group `<table>` elements — keeps the sticky thead aligned across all groups and preserves the single-scroll body semantics.
+
+**Remaining risk / open questions:**
+- The widget treats instant-grade ABCD attempts (`extractScore` returns non-null because `points_awarded` + `max_points` are set) identically to photo-graded attempts. If the user only instant-graded, the widget still appears. This is consistent with progress-tracker behavior, so flagged but not fixed here.
+- When a tbody row returns `null` from the IIFE map (collapsed row), React renders no node. This means paginated row counts within a page don't account for collapse — the "Pokazujesz X-Y" footer still reads the full filtered count. This matches mobile behavior and is correct (collapse is presentation, pagination is data).
+- Desktop year-group header button is wrapped in a `<td>` inside a `<tr>` — keyboard focus order follows reading order across groups. Verified aria-expanded toggles; no a11y regressions expected.
+- Visual QA on Playful palette not yet performed — Phase 4a may interact with the header bg-chip/40 tint differently in dark/contrast modes, but the project is light-mode only today.
+
+---
+
 ### 2026-04-22 — Phase 4c polish: empty states, a11y, mobile typography, stats histogram hierarchy
 
 **What happened / what we're solving:** Phase 4c is the final polish pass before pre-launch E2E. Three audits (USER_JOURNEY, MOBILE_FIDELITY, DESKTOP_STRUCTURAL) flagged residual gaps the bucket-A/B/C fixes didn't cover: (a) task browser empty state lacked a "Wyczyść filtry" escape hatch when filters returned 0 tasks; (b) `/progress` empty state rendered a bare paragraph with no CTA row — new users landing there with zero attempts saw a dead page after the mega-tag grid; (c) serif hero numbers at 5xl/6xl (`Zostało X dni`, readiness %, solve result "X / Y pkt") overflowed narrow viewports at 375px width; (d) stats histogram rendered all bars in uniform `bg-accent/75` shades, collapsing the peak-of-distribution into a flat green wall with no visual hierarchy; (e) icon-only pagination + sort-direction + confetti toggle buttons lacked aria-labels and focus-visible outlines for keyboard users.
@@ -2064,3 +2091,70 @@ recommendations that match their prep path.
   only see PP tasks everywhere" that's a future extension — the current
   contract (level toggle = recommendations only) matches the pre-redesign
   `NextTaskButton` behavior.
+
+---
+
+### 2026-04-22 — GAP residuals Agent B: /solve error states + grading stage copy + "Podobny temat" card (A-015, A-017, A-030)
+
+**What happened / what we're solving:** Three Should-have gaps from `docs/design-reference/GAP_AUDIT.md` §4.2, all in the /solve area:
+
+- **A-015**: `GRADING_STAGES` drifted from the handoff — 5 stages in code ("Analizuję zdjęcie" / "Odczytuję pismo" / "Wczytuję rubrykę CKE" / "Sprawdzam kryterium po kryterium" / "Gotowe") vs 4 canonical handoff stages (per `INVENTORY.md §Screen D Step 3` lines 479-483 and `mobile-home-list.jsx:297-300`).
+- **A-017**: The result page had only a flat "Zobacz następne zadanie" link — no "Podobny temat" / "Słabe miejsce" chip + serif title excerpt card matching `screens-detail-solve.jsx:600-617`.
+- **A-030**: Grading-pipeline failures (502, network timeout, 413 too-large) surfaced as a raw `Error.message` string shoved into the pre-upload validation banner — ugly, status-agnostic, and didn't preserve the uploaded photo so users had to re-pick it from scratch. No branded Polish error card, no retry-with-same-photo, no feedback channel.
+
+**Why it matters:** All three shape first-impression trust:
+- **A-030** is a launch blocker — the first time the grading API hiccups under real traffic, every student sees an unfriendly error. Trust compounds on recovery UX.
+- **A-017** converts "I just got a grade" moments into "let me do one more" — the retention loop the app is built on. A plain link undersells the adaptive suggestion.
+- **A-015** is smaller (copy-only) but keeps the loading-state grammar consistent with how the handoff marketing reads.
+
+**Solution applied:**
+
+- **A-030 (error states)** — `solve-task-shell.tsx`:
+  - New structured state `gradingError: GradingError | null` with `GradingErrorKind = "unavailable" | "too_large" | "network"` living alongside the existing `error: string | null` (preserved — still used for pre-upload validation messages).
+  - New `lastSubmittedFile: File | null` snapshots the original `File` so "Spróbuj ponownie z tym samym zdjęciem" re-runs `handleFileSelected(lastSubmittedFile)` without re-prompting the picker (retry path re-posts identical FormData — Invariant A).
+  - `classifyGradingError(status, rawMessage)` maps status → kind: 502/503/504/≥500 → `unavailable`; 413 → `too_large`; null status (network/timeout/CORS) or other → `network`.
+  - `GRADING_ERROR_COPY` holds the Polish headline + body per kind.
+  - New `<GradingErrorCard>` component: `role="alert"` + `aria-live="polite"`, red-bordered card on `bg-bad-soft` with exclamation-circle SVG icon, serif headline, body, two buttons (primary "Spróbuj ponownie z tym samym zdjęciem" shown only when `canRetrySamePhoto`; secondary "Zrób nowe zdjęcie"), and a small "Zgłoś błąd" `mailto:` stub linking to `devs@algoacademy.pl` with pre-filled subject + diagnostic body (task ID, error kind, status, raw message).
+  - `handleFileSelected` catch block now calls `setGradingError(classifyGradingError(...))` instead of stuffing the raw message into `setError(...)`. `responseStatus` hoisted outside the try/catch so the classifier can tell network failures (null) from non-2xx (number).
+  - Instant-grade ABCD path untouched (no `/api/grade` call, no error card).
+- **A-015 (grading stage copy)** — `GRADING_STAGES` rewritten to 4 active stages + terminal "Gotowe":
+  1. "Odczytuję Twoje pismo" · "OCR matematyczny"
+  2. "Porównuję z rubryką CKE" · "zasady oceniania CKE"
+  3. "Oceniam punkty kryterium po kryterium" · "częściowe punkty"
+  4. "Przygotowuję feedback" · "zbieram uwagi i wskazówki"
+  5. "Gotowe" · "otwieram raport" (terminal, sits until parent transitions)
+
+  Timing preserved at 1400ms/stage. Subs diverge slightly from handoff (which has task-specific like "zad. 4") — kept generic so they don't lie on a per-task basis.
+- **A-017 (similar-task card)** — `solve-task-shell.tsx`:
+  - `SolveTaskShell` now resolves `nextTaskItem = allTasks.find(t => t.id === nextTask.taskId)` so the full `TaskListItem` (title, max_points, difficulty_rating, sub_tag) is available on the result screen.
+  - New `<SimilarTaskCard>` component renders beneath `confidence` and above the bottom action group. Layout: eyebrow "Następne zadanie — dobrane do Ciebie" + `<Link>` wrapping a bordered card with three chips (accent `Słabe miejsce` with spark icon when `isWeakSpot`, else accent `Podobny temat`; neutral `X pkt`; neutral `difficultyLabel(...)`), serif task title (line-clamped at 2), and a footer row with "Zadanie N · YEAR LEVEL · subtag" on the left + "Zaczynamy →" in accent-ink on the right.
+  - Weak-spot detection uses `nextTask.isRetry` from `selectNextTask` in `lib/task-selection.ts` (read-only, not modified). When the selector returned `isRetry: true`, the chosen sub_tag is the weakest the student has practiced — matches the handoff "Słabe miejsce" semantic.
+  - Card is hidden when `nextTaskId` or `nextTaskItem` is null (all-tasks-attempted edge case).
+  - The pre-existing primary "Zobacz następne zadanie" button in the Actions block is preserved — handoff `screens-detail-solve.jsx:620-623` also shows both the suggestion card AND a `btn-accent` "Kolejne zadanie" below.
+
+**Invariant check (per brief):**
+- **A** (`/api/grade` FormData + Gemini/OpenAI fallback): unchanged. Retry-with-same-photo re-invokes `handleFileSelected(lastSubmittedFile)` which rebuilds identical FormData.
+- **B** (`saveAttempt` + `StoredAttempt` shape + localStorage key): unchanged — error path doesn't save an attempt at all.
+- **D** (instant-grade ABCD client-side path): completely untouched. ABCD branch in `SolveIntro` doesn't render the error card (the `<GradingErrorCard>` is inside the `else` branch that owns photo-grading).
+- **G** (15MB / 1600px / EXIF / `capture="environment"`): unchanged. `validateSubmissionFile` still runs first in `handleFileSelected`; validation errors still go through `setError` (not `setGradingError`) and render in the existing red banner below the student-notes textarea.
+
+**Why this solution (and not another):**
+- **Separate `gradingError` state instead of overloading `error`**: the brief explicitly said "preserve the existing error state variable names". Overloading a single `string | null` would force runtime string parsing to decide which UI to render. A structured `{ kind, status, detail }` object makes the mapping to copy trivial and lets validation errors and pipeline errors coexist without a bug where one clears the other at the wrong time.
+- **Storing `File` for retry (instead of re-prompting)**: mobile students switching away to the OS camera and back lose state. Stashing the `File` costs nothing (GC runs when phase resets).
+- **`mailto:` for "Zgłoś błąd" (not a proper endpoint)**: the root CLAUDE.md flags a proper feedback endpoint under `docs/user-feedback-strategy.md` as pending — shipping a stub mailto that already includes diagnostics lets early users reach the team, and the real channel can replace this href without another UX shift.
+- **Generic stage-sub copy** instead of handoff-exact subs like "OCR matematyczny · LaTeX" or "zasady oceniania · 2025 PP · zad. 4": those subs reference literal task numbers that would lie for 540 of 541 tasks.
+- **4 active stages + 1 terminal "Gotowe" (total 5 items)**: treating "Gotowe" as a visual terminal that sits until the parent transitions (phase → result) is the honest rendering vs claiming "done" while the API is mid-flight. Matches `Matura Playful.html:1610` which uses `{ label: 'Gotowe', sub: 'otwieram raport' }` as sit-until-done terminal.
+- **Not removing the pre-existing primary "Zobacz następne zadanie" CTA**: handoff result screen has BOTH the suggestion card AND a `btn-accent` "Kolejne zadanie" in the action block. Keeping both matches the handoff and gives the user two affordances — "I like this suggestion" (card), "just give me next" (primary button).
+- **Weak-spot detection via `selectNextTask.isRetry`**: the task-selection library's `isRetry: true` semantically means "all tasks in this weak sub_tag are attempted; we're retrying the worst-scored one" — that's the handoff "Słabe miejsce" case exactly. Re-using existing semantics avoids inventing a new mastery signal.
+
+**Verification:**
+- `npx tsc --noEmit` → 0 errors
+- `npm run lint` → 0 errors
+- `npm run build` → 1091 static pages generated successfully
+- Dev smoke not run in this session (no live `/api/grade` key). Parent agent should open `/solve/matura_pp_2025_01` (ABCD) to confirm no error card on instant-grade; open a non-ABCD task and submit a photo — without a live API key, `/api/grade` will 500 → maps to `unavailable` kind → "Serwis AI jest chwilowo niedostępny."
+
+**Remaining risk / open questions:**
+- "Zgłoś błąd" goes to `devs@algoacademy.pl` as a mailto. The proper inbound channel (tracked in `docs/user-feedback-strategy.md`) will replace this.
+- Error classification is heuristic — if `/api/grade` rejects at a different layer (Cloudflare / reverse proxy on Dokploy) the status may come back as 502/500 instead of 413 for too-large; copy still makes sense but underlying cause is masked. Revisit after real deploy.
+- Retry-with-same-photo doesn't show a spinner in the error card itself — clicking it transitions to `capture` → `grading` phase like a fresh submission. If the retry also fails the card re-renders. Acceptable per brief.
+- Stage 4's "Przygotowuję feedback" slightly extends the animation chain (4 active × 1400ms = 5600ms). If the real API call finishes before stage 4, the user briefly sees "Przygotowuję feedback…" then a hard jump to result. Previous 5-stage chain had the same total duration — no regression.
