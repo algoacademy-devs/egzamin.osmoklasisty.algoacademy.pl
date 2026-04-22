@@ -132,7 +132,18 @@ export function getAllFeedback(): GradingFeedback[] {
 // React integration — `useSyncExternalStore` hook for reactive reads. Mirrors
 // the pattern used by `src/lib/attempts.ts` so cross-tab updates land in the
 // UI without polling.
+//
+// IMPORTANT: `getSnapshot` must return a STABLE reference when the underlying
+// storage hasn't changed. React uses Object.is to detect change; returning a
+// freshly-parsed array every call yields "always-different" → infinite loop
+// ("The result of getSnapshot should be cached to avoid an infinite loop").
+// We cache the raw-JSON string and the parsed result, only re-parsing when
+// the raw changes.
 // ---------------------------------------------------------------------------
+
+let cachedRawJson: string | null = null;
+let cachedSnapshot: GradingFeedback[] = [];
+const EMPTY_SNAPSHOT: GradingFeedback[] = [];
 
 function subscribe(listener: () => void): () => void {
   if (!isBrowser()) return () => undefined;
@@ -144,11 +155,27 @@ function subscribe(listener: () => void): () => void {
 }
 
 function getSnapshot(): GradingFeedback[] {
-  return readRaw();
+  if (!isBrowser()) return EMPTY_SNAPSHOT;
+  const raw = window.localStorage.getItem(STORAGE_KEY) ?? "";
+  if (raw === cachedRawJson) return cachedSnapshot;
+  cachedRawJson = raw;
+  if (!raw) {
+    cachedSnapshot = EMPTY_SNAPSHOT;
+    return cachedSnapshot;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    cachedSnapshot = Array.isArray(parsed)
+      ? parsed.filter(isValidFeedback)
+      : EMPTY_SNAPSHOT;
+  } catch {
+    cachedSnapshot = EMPTY_SNAPSHOT;
+  }
+  return cachedSnapshot;
 }
 
 function getServerSnapshot(): GradingFeedback[] {
-  return [];
+  return EMPTY_SNAPSHOT;
 }
 
 /** Hook: reactive access to the feedback for a specific attempt. */

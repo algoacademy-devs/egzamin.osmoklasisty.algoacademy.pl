@@ -826,17 +826,30 @@ function YearGroupedList({
   collapsedGroups: Map<string, boolean>;
   onToggleGroup: (key: string) => void;
 } & TaskRowGetters) {
-  // Group in encounter order — preserves whichever sort direction is active.
-  const groups: { year: number; level: string; items: TaskListItem[] }[] = [];
+  // Group tasks by (year, level). We dedupe by key via a Map so that sorts
+  // which interleave the same year/level (e.g. by difficulty, by points)
+  // don't produce multiple groups with identical keys — that previously
+  // crashed React with "Encountered two children with the same key,
+  // `2020-PP`". Insertion order is preserved (first encounter wins), so
+  // the overall feel still tracks the active sort direction.
+  const groupMap = new Map<
+    string,
+    { year: number; level: string; items: TaskListItem[] }
+  >();
   for (const t of tasks) {
-    const last = groups[groups.length - 1];
     const key = `${t.source_year}-${t.source_level}`;
-    if (!last || `${last.year}-${last.level}` !== key) {
-      groups.push({ year: t.source_year, level: t.source_level, items: [t] });
+    const existing = groupMap.get(key);
+    if (existing) {
+      existing.items.push(t);
     } else {
-      last.items.push(t);
+      groupMap.set(key, {
+        year: t.source_year,
+        level: t.source_level,
+        items: [t],
+      });
     }
   }
+  const groups = Array.from(groupMap.values());
 
   return (
     <div className="space-y-3">
