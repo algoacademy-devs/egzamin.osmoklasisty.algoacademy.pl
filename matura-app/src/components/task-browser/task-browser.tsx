@@ -603,9 +603,14 @@ export function TaskBrowser({
         query={taskQuery}
         level={level}
         megaTag={megaTag}
+        subTag={subTag}
         year={year}
+        ratingMin={ratingMin}
+        ratingMax={ratingMax}
         megaTags={megaTags}
+        availableSubTags={availableSubTags}
         years={years}
+        ratingPresets={RATING_PRESETS}
         activeFilterCount={activeFilterCount}
         onQueryChange={(value) => updateSearchParam("q", value)}
         onLevelChange={(value) => updateSearchParam("level", value)}
@@ -613,7 +618,17 @@ export function TaskBrowser({
           // Clearing mega also clears the sub-tag selection (which is scoped to mega).
           navigateSearchParams({ mega_tag: value, sub_tag: "all", page: "1" });
         }}
+        onSubTagChange={(value) => {
+          navigateSearchParams({ sub_tag: value, page: "1" });
+        }}
         onYearChange={(value) => updateSearchParam("year", value)}
+        onRatingPresetChange={(min, max) => {
+          navigateSearchParams({
+            rating_min: String(min),
+            rating_max: String(max),
+            page: "1",
+          });
+        }}
         onOpenSheet={() => setSheetOpen(true)}
         desktopPopoverContent={
           <FilterPanel

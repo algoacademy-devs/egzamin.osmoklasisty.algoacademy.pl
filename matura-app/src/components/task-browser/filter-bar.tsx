@@ -16,24 +16,38 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SearchIcon, FilterIcon, CloseIcon } from "@/components/ui/icons";
-import { formatMegaTag } from "@/lib/task-presentation";
+import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
 type LevelFilter = "all" | "PP" | "PR";
 type MegaFilter = TaskListItem["mega_tag"] | "all";
+type SubFilter = TaskListItem["sub_tag"] | "all";
+
+interface RatingPreset {
+  label: string;
+  min: number;
+  max: number;
+}
 
 export interface FilterBarProps {
   query: string;
   level: LevelFilter;
   megaTag: MegaFilter;
+  subTag: SubFilter;
   year: string;
+  ratingMin: number;
+  ratingMax: number;
   megaTags: TaskListItem["mega_tag"][];
+  availableSubTags: TaskListItem["sub_tag"][];
   years: number[];
+  ratingPresets: readonly RatingPreset[];
   activeFilterCount: number;
   onQueryChange: (value: string) => void;
   onLevelChange: (level: LevelFilter) => void;
   onMegaChange: (mega: MegaFilter) => void;
+  onSubTagChange: (sub: SubFilter) => void;
   onYearChange: (year: string) => void;
+  onRatingPresetChange: (min: number, max: number) => void;
   /** Called on mobile (<lg) when the user taps "Więcej filtrów". Parent renders the bottom sheet. */
   onOpenSheet: () => void;
   /** Content of the desktop popover (≥lg) — typically the same `FilterPanel`. */
@@ -44,14 +58,21 @@ export function FilterBar({
   query,
   level,
   megaTag,
+  subTag,
   year,
+  ratingMin,
+  ratingMax,
   megaTags,
+  availableSubTags,
   years,
+  ratingPresets,
   activeFilterCount,
   onQueryChange,
   onLevelChange,
   onMegaChange,
+  onSubTagChange,
   onYearChange,
+  onRatingPresetChange,
   onOpenSheet,
   desktopPopoverContent,
 }: FilterBarProps) {
@@ -273,6 +294,74 @@ export function FilterBar({
               </option>
             ))}
           </select>
+        </div>
+      </div>
+
+      {/* Conditional: Temat chips when a Dział is picked — default "Wszystkie"
+         so all tasks in that mega show, but students can narrow to a specific
+         sub-tag (e.g. Algebra → Wielomiany) with one click. */}
+      {megaTag !== "all" && availableSubTags.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+            Temat:
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => onSubTagChange("all")}
+              className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
+                subTag === "all"
+                  ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+              }`}
+            >
+              Wszystkie
+            </button>
+            {availableSubTags.map((sub) => {
+              const active = subTag === sub;
+              return (
+                <button
+                  key={sub}
+                  type="button"
+                  onClick={() => onSubTagChange(sub)}
+                  className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
+                    active
+                      ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                      : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+                  }`}
+                >
+                  {formatSubTag(sub)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Trudność chips — always visible. Uses RATING_PRESETS from task-browser:
+         Wszystkie / Bardzo łatwe / Łatwe / Średnie / Trudne / Bardzo trudne. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+          Trudność:
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {ratingPresets.map((preset) => {
+            const active = preset.min === ratingMin && preset.max === ratingMax;
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => onRatingPresetChange(preset.min, preset.max)}
+                className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
+                  active
+                    ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
