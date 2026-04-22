@@ -64,10 +64,10 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: "profile",
     label: "Profil",
-    // Placeholder per MISMATCH-003 — full Profile page is deferred to post-auth.
-    href: "/progress",
+    // Minimal placeholder page at /profil (avatar, username, links,
+    // "więcej pojawi się z kontem") until auth + user model land.
+    href: "/profil",
     icon: ProfileIcon,
-    // Profile has no dedicated route yet, so it never reads as "active".
-    matcher: () => false,
+    matcher: (pathname) => pathname === "/profil",
   },
 ];

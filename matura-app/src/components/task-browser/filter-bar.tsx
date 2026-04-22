@@ -249,7 +249,7 @@ export function FilterBar({
             onClick={() => onMegaChange("all")}
             className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
               megaTag === "all"
-                ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                ? "border-ink bg-ink text-surface"
                 : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
             }`}
           >
@@ -264,7 +264,7 @@ export function FilterBar({
                 onClick={() => onMegaChange(mega)}
                 className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
                   active
-                    ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                    ? "border-ink bg-ink text-surface"
                     : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
                 }`}
               >
@@ -274,26 +274,47 @@ export function FilterBar({
           })}
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
-          <label
-            htmlFor="filter-bar-year"
-            className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle"
-          >
-            Rok:
+        {/* Right-aligned compact dropdowns — Trudność + Rok. Keeps the row
+           visually balanced: chips on the left, selects on the right. */}
+        <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+          <label className="flex items-center gap-2">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+              Trudność:
+            </span>
+            <select
+              value={activeRatingPresetKey(ratingPresets, ratingMin, ratingMax)}
+              onChange={(event) => {
+                const preset = ratingPresets[Number(event.target.value)];
+                if (preset) onRatingPresetChange(preset.min, preset.max);
+              }}
+              className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {ratingPresets.map((preset, idx) => (
+                <option key={preset.label} value={String(idx)}>
+                  {preset.label}
+                </option>
+              ))}
+            </select>
           </label>
-          <select
-            id="filter-bar-year"
-            value={year}
-            onChange={(event) => onYearChange(event.target.value)}
-            className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <option value="all">Wszystkie</option>
-            {years.map((y) => (
-              <option key={y} value={String(y)}>
-                {y}
-              </option>
-            ))}
-          </select>
+
+          <label htmlFor="filter-bar-year" className="flex items-center gap-2">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+              Rok:
+            </span>
+            <select
+              id="filter-bar-year"
+              value={year}
+              onChange={(event) => onYearChange(event.target.value)}
+              className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <option value="all">Wszystkie</option>
+              {years.map((y) => (
+                <option key={y} value={String(y)}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </div>
 
@@ -311,7 +332,7 @@ export function FilterBar({
               onClick={() => onSubTagChange("all")}
               className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
                 subTag === "all"
-                  ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                  ? "border-ink bg-ink text-surface"
                   : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
               }`}
             >
@@ -326,7 +347,7 @@ export function FilterBar({
                   onClick={() => onSubTagChange(sub)}
                   className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
                     active
-                      ? "border-accent-dark bg-accent text-accent-ink-on-solid"
+                      ? "border-ink bg-ink text-surface"
                       : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
                   }`}
                 >
@@ -337,33 +358,15 @@ export function FilterBar({
           </div>
         </div>
       ) : null}
-
-      {/* Trudność chips — always visible. Uses RATING_PRESETS from task-browser:
-         Wszystkie / Bardzo łatwe / Łatwe / Średnie / Trudne / Bardzo trudne. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-          Trudność:
-        </span>
-        <div className="flex flex-wrap gap-1.5">
-          {ratingPresets.map((preset) => {
-            const active = preset.min === ratingMin && preset.max === ratingMax;
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => onRatingPresetChange(preset.min, preset.max)}
-                className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
-                  active
-                    ? "border-accent-dark bg-accent text-accent-ink-on-solid"
-                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
+}
+
+function activeRatingPresetKey(
+  presets: readonly RatingPreset[],
+  min: number,
+  max: number,
+): string {
+  const index = presets.findIndex((p) => p.min === min && p.max === max);
+  return index >= 0 ? String(index) : "0";
 }
