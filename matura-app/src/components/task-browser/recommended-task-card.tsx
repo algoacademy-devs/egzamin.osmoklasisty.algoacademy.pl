@@ -158,7 +158,7 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
               {topTask.task_type === "open" ? "otwarte" : "zamknięte"}
             </Chip>
           </div>
-          <div className="font-serif text-[20px] leading-snug text-ink">
+          <div className="font-serif text-[18px] leading-snug text-ink text-pretty sm:text-[20px]">
             {topTask.title}
           </div>
           <div className="mt-3 flex items-center justify-between gap-3">

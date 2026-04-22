@@ -729,7 +729,7 @@ export function TaskBrowser({
                   ? "Zmień kierunek sortowania na rosnący"
                   : "Zmień kierunek sortowania na malejący"
               }
-              className="mt-[22px] rounded-sm border border-border px-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
+              className="mt-[22px] min-h-11 min-w-11 rounded-sm border border-border px-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               onClick={() =>
                 updateSearchParam("dir", dir === "desc" ? "asc" : "desc")
               }
@@ -755,13 +755,22 @@ export function TaskBrowser({
 
       {/* Results */}
       {filteredTasks.length === 0 ? (
-        <div className="rounded-md border border-border bg-surface px-5 py-10 text-center">
-          <div className="text-base font-semibold text-ink">
-            Brak zadań dla wybranych filtrów
+        <div className="rounded-md border border-border bg-surface px-5 py-8 text-center sm:py-10">
+          <div className="text-pretty text-base font-semibold text-ink">
+            Brak zadań pasujących do filtrów
           </div>
-          <p className="mt-2 text-sm text-ink-muted">
+          <p className="mt-2 text-pretty text-sm text-ink-muted">
             Zmień dział, temat albo poziom, żeby wrócić do pełnej listy.
           </p>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-4 inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Wyczyść filtry
+            </button>
+          ) : null}
         </div>
       ) : (
         <>
@@ -1270,9 +1279,13 @@ function PaginationControls({
         z <span className="font-semibold text-ink tabular-nums">{totalPages}</span>
       </p>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <nav
+        aria-label="Paginacja"
+        className="flex flex-wrap items-center gap-2"
+      >
         <button
-          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
+          aria-label="Poprzednia strona"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
@@ -1285,13 +1298,16 @@ function PaginationControls({
             <span
               key={`ellipsis-${index}`}
               className="px-1 text-sm text-ink-subtle"
+              aria-hidden="true"
             >
               …
             </span>
           ) : (
             <button
               key={item}
-              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition ${
+              aria-label={`Strona ${item}`}
+              aria-current={item === currentPage ? "page" : undefined}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 item === currentPage
                   ? "border-ink bg-ink text-surface"
                   : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
@@ -1305,14 +1321,15 @@ function PaginationControls({
         )}
 
         <button
-          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
+          aria-label="Następna strona"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
         >
           Następna →
         </button>
-      </div>
+      </nav>
     </div>
   );
 }

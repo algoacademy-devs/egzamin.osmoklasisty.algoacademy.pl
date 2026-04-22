@@ -84,7 +84,7 @@ export function DesktopTopBar({ onSearch }: DesktopTopBarProps) {
         <button
           type="button"
           aria-label="Powiadomienia"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-ink-muted transition hover:bg-chip hover:text-ink"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-ink-muted transition hover:bg-chip hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <svg
             aria-hidden="true"

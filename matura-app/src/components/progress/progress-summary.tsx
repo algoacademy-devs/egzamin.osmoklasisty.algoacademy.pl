@@ -194,11 +194,11 @@ export function ProgressSummary({ tasks }: ProgressSummaryProps) {
 
       <div className="mt-2 flex items-baseline gap-1.5">
         <span
-          className={`font-serif tabular-nums text-5xl leading-none sm:text-6xl ${toneClasses.num}`}
+          className={`font-serif tabular-nums text-4xl leading-none sm:text-5xl lg:text-6xl ${toneClasses.num}`}
         >
           {readiness}
         </span>
-        <span className={`font-serif text-2xl sm:text-3xl ${toneClasses.pct}`}>
+        <span className={`font-serif text-xl sm:text-2xl lg:text-3xl ${toneClasses.pct}`}>
           %
         </span>
         {streak > 0 && (

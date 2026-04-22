@@ -365,13 +365,17 @@ export function ProgressTracker({
           megaFilter={megaFilter}
           onSelect={() => {}}
         />
-        <div className="rounded-md border border-border bg-surface p-6 text-center text-sm text-ink-muted">
-          Nie rozwiązano jeszcze żadnego zadania. Zacznij od dowolnego zadania
-          z{" "}
-          <Link href="/zadania" className="text-accent hover:underline">
-            bazy zadań
-          </Link>{" "}
-          — postęp pojawi się tutaj automatycznie.
+        <div className="rounded-md border border-border bg-surface p-6 text-center">
+          <p className="text-pretty text-sm text-ink-muted">
+            Rozwiąż pierwsze zadanie, żeby zobaczyć opanowanie tematów.
+          </p>
+          <Link
+            href="/zadania?view=browser"
+            className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold text-[var(--color-accent-ink-on-solid)] transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Przejdź do bazy zadań
+            <ChevronRightIcon width={14} height={14} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     );

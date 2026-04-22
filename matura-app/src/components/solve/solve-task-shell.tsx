@@ -555,7 +555,11 @@ export function SolveTaskShell({
               Lista zadań
             </Link>
             <button
-              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted"
+              aria-label={
+                confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"
+              }
+              aria-pressed={confettiEnabled}
+              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               style={{ transition: "color var(--motion-fast) ease-out" }}
               onClick={toggleConfetti}
               title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
@@ -753,13 +757,13 @@ function SolveIntro({
     <div className="space-y-3">
       {/* Heading */}
       <div className="px-1 pt-1">
-        <h1 className="font-serif text-2xl leading-tight tracking-[-0.01em] text-ink">
+        <h1 className="font-serif text-2xl leading-tight tracking-[-0.01em] text-ink text-pretty">
           {isInstantGrade
             ? "Wybierz odpowiedź."
             : "Rozwiąż zadanie na kartce."}
         </h1>
         {!isInstantGrade ? (
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+          <p className="mt-1.5 text-pretty text-sm leading-relaxed text-ink-muted">
             Gdy skończysz — zrób zdjęcie. AI oceni je zgodnie z oficjalną
             rubryką CKE i pokaże, gdzie tracisz punkty.
           </p>
@@ -779,7 +783,7 @@ function SolveIntro({
             {task.max_points} pkt
           </Chip>
         </div>
-        <h2 className="mt-3 font-serif text-lg leading-snug text-ink line-clamp-4">
+        <h2 className="mt-3 font-serif text-lg leading-snug text-ink text-pretty line-clamp-4">
           {task.title}
         </h2>
         <a
@@ -1183,17 +1187,17 @@ function SolveResultView({
         <div className="text-xs text-ink-muted">
           Zadanie {task.number} · {task.source_year} {task.source_level}
         </div>
-        <h2 className="mt-1 font-serif text-[26px] leading-tight tracking-[-0.01em] text-ink">
+        <h2 className="mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink text-pretty sm:text-[26px]">
           {headline[tone]}
         </h2>
 
         {typeof result.pointsAwarded === "number" &&
         typeof result.maxPoints === "number" ? (
           <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-serif tabular-nums text-5xl leading-none text-ink">
+            <span className="font-serif tabular-nums text-4xl leading-none text-ink sm:text-5xl">
               {result.pointsAwarded}
             </span>
-            <span className="font-serif tabular-nums text-xl text-ink-subtle">
+            <span className="font-serif tabular-nums text-lg text-ink-subtle sm:text-xl">
               / {result.maxPoints} pkt
             </span>
             {pct !== null ? (
@@ -1344,7 +1348,7 @@ function SolveResultView({
           >
             {isInstantGrade
               ? "Spróbuj jeszcze raz"
-              : "Prześlij inne zdjęcie tego samego zadania"}
+              : "Rozwiąż jeszcze raz — nowe zdjęcie"}
           </button>
           <Link
             href={`/task/${task.id}`}

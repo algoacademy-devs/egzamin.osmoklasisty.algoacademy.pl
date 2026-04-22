@@ -54,7 +54,7 @@ export function DashboardHero() {
       }}
     >
       <div className="text-[13px] text-ink-muted">Cześć, Maturzysto</div>
-      <h1 className="mt-1 font-serif text-[28px] leading-tight text-ink sm:text-[32px]">
+      <h1 className="mt-1 font-serif text-[24px] leading-tight text-ink text-pretty sm:text-[32px]">
         {days === null ? (
           <>Zostało kilka dni do matury.</>
         ) : (

@@ -51,15 +51,18 @@ export function DifficultyHistogram({ stats }: { stats: GlobalStats }) {
   const maxBinCount = Math.max(...bins.map((b) => b.count));
   const chartHeight = 120;
 
-  // Vary bar opacity by relative height so the histogram reads as a curve,
-  // not a solid wall of green. Tallest bar = full accent; smallest = 35%.
-  // (Phase 4a Playful palette: green is the only hue here.)
-  function barOpacity(count: number): string {
+  // Histogram hierarchy (Phase 4c polish): peak bin uses solid accent-dark
+  // for emphasis so the tallest bar reads as "the mode" at a glance. Mid
+  // bars use accent/accent-soft transitions; tail bins fade to chip so the
+  // eye scans the distribution as a curve, not a wall of equal green.
+  function barColor(count: number): string {
+    if (count === 0) return "bg-chip";
     const ratio = count / maxBinCount;
-    if (ratio >= 0.85) return "bg-accent";
-    if (ratio >= 0.55) return "bg-accent/80";
-    if (ratio >= 0.3) return "bg-accent/60";
-    return "bg-accent/40";
+    if (ratio >= 0.95) return "bg-[var(--color-accent-dark)]";
+    if (ratio >= 0.7) return "bg-accent";
+    if (ratio >= 0.45) return "bg-accent/70";
+    if (ratio >= 0.2) return "bg-accent/45";
+    return "bg-accent/25";
   }
 
   return (
@@ -71,8 +74,10 @@ export function DifficultyHistogram({ stats }: { stats: GlobalStats }) {
         {bins.map((bin) => (
           <div
             key={bin.bin}
-            className={`group relative flex-1 rounded-sm transition-colors hover:bg-accent ${barOpacity(bin.count)}`}
-            style={{ height: `${(bin.count / maxBinCount) * chartHeight}px` }}
+            className={`group relative flex-1 rounded-sm transition-colors hover:bg-[var(--color-accent-dark)] ${barColor(bin.count)}`}
+            style={{
+              height: `${Math.max(3, (bin.count / maxBinCount) * chartHeight)}px`,
+            }}
           >
             <div className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-sm bg-ink px-2 py-1 text-[10px] text-surface tabular-nums group-hover:block">
               {bin.bin}: {bin.count}

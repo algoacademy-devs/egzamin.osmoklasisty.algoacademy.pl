@@ -159,7 +159,7 @@ function StatCard({
       <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
         {label}
       </div>
-      <div className="mt-1 font-serif text-[28px] leading-none tabular-nums text-ink">
+      <div className="mt-1 font-serif text-[22px] leading-none tabular-nums text-ink sm:text-[28px]">
         {value}
       </div>
       <div className="mt-1 text-[10px] text-ink-subtle">{sublabel}</div>

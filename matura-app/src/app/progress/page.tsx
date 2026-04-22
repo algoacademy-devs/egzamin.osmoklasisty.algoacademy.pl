@@ -33,10 +33,10 @@ export default function ProgressPage() {
           >
             ← Wróć do bazy zadań
           </Link>
-          <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+          <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
             Postęp
           </h1>
-          <p className="text-sm text-ink-muted">
+          <p className="text-balance text-sm text-ink-muted">
             Opanowanie tematów · zgodnie z wymaganiami CKE
           </p>
         </header>

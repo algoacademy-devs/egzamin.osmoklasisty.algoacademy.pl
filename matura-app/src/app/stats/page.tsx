@@ -24,10 +24,10 @@ export default function StatsPage() {
             >
               ← Wróć do bazy zadań
             </Link>
-            <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+            <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
               Statystyki i Trendy
             </h1>
-            <p className="text-sm text-ink-muted sm:text-base">
+            <p className="text-pretty text-sm text-ink-muted sm:text-base">
               Głęboka analiza 541 zadań z lat 2015-2025. Dowiedz się, co pojawia się najczęściej.
             </p>
           </div>
