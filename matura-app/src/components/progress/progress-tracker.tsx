@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/attempts";
 import { extractScore } from "@/lib/score";
 import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
+import ProgressBar from "@/components/ui/progress-bar";
 import {
   TaskTileStrip,
   buildTaskTileData,
@@ -140,19 +142,41 @@ export function ProgressTracker({
             <div className="space-y-3">
               {activeSubs.map((sub) => {
                 const subTasks = tasksBySubTag.get(sub) ?? [];
+                let solved = 0;
                 const tiles = subTasks.map((task) => {
                   const attempt = latest.get(task.id);
                   const score = attempt ? extractScore(attempt) : null;
+                  if (score && score.max > 0 && score.awarded === score.max) {
+                    solved += 1;
+                  }
                   return buildTaskTileData(task, score);
                 });
+                const total = subTasks.length;
+                const subHref = `/zadania?mega_tag=${encodeURIComponent(mega)}&sub_tag=${encodeURIComponent(sub)}`;
                 return (
                   <article
                     key={sub}
                     className="rounded-md border border-border bg-surface p-4 sm:p-5"
                   >
-                    <h3 className="mb-3 text-sm font-medium text-ink">
-                      {formatSubTag(sub)}
-                    </h3>
+                    <Link
+                      href={subHref}
+                      aria-label={`Otwórz bazę zadań z tematem ${formatSubTag(sub)}`}
+                      className="mb-2 flex items-center justify-between gap-3 rounded-sm hover:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <h3 className="text-sm font-medium text-ink hover:text-accent-ink">
+                        {formatSubTag(sub)}
+                      </h3>
+                      <span className="text-xs text-ink-muted tabular-nums">
+                        {solved}/{total}
+                      </span>
+                    </Link>
+                    <ProgressBar
+                      value={total > 0 ? (solved / total) * 100 : 0}
+                      variant="accent"
+                      height="sm"
+                      aria-label={`Postęp w temacie ${formatSubTag(sub)}`}
+                      className="mb-3"
+                    />
                     <TaskTileStrip tiles={tiles} />
                   </article>
                 );

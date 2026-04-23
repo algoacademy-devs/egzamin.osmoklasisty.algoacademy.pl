@@ -22,6 +22,7 @@ import {
   difficultyTo100,
   formatMegaTag,
   formatSubTag,
+  stripTaskPrefix,
   formatTaskType,
 } from "@/lib/task-presentation";
 
@@ -156,7 +157,7 @@ export default async function TaskDetailPage({
         {/* Task text in serif */}
         <div className="pb-4">
           <h1 className="font-serif text-2xl leading-tight text-ink text-pretty sm:text-3xl">
-            {task.title}
+            {stripTaskPrefix(task.title)}
           </h1>
           {taskLooksTruncated ? (
             <p className="mt-3 text-xs text-ink-subtle">

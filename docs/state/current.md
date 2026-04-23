@@ -69,6 +69,14 @@ the unblocking task is either in progress or on the Next-up queue)_
 
 _Move closed tasks here with date + commit short-SHA._
 
+- 2026-04-23 — declutter audit across every student-facing surface.
+  26 findings, 1 cross-cutting pattern (`Zadanie N. (0–M)` prefix
+  duplication on 5 surfaces), recommended first commit: add
+  `stripTaskPrefix(title)` helper in `src/lib/task-presentation.ts`.
+  Report:
+  [`matura-app/docs/declutter-audit-2026-04-23.md`](../../matura-app/docs/declutter-audit-2026-04-23.md).
+  Fixes queued under public-ia-bloat-cut clutter pass — not P0, but
+  the `stripTaskPrefix` commit is cheap and high-signal (do first).
 - 2026-04-23 — in-app feedback widget shipped end-to-end (commits
   `51d0f46`, `705c40e`). Persistent bottom-right "Feedback" pill → popover
   (bug/idea/other, nickname + email persist w localStorage, friendly

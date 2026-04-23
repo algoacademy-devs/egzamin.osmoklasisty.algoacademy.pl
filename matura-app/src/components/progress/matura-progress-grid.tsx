@@ -9,6 +9,7 @@ import {
 } from "@/lib/attempts";
 import { extractScore } from "@/lib/score";
 import { useTargetLevel } from "@/components/progress/progress-tracker";
+import ProgressBar from "@/components/ui/progress-bar";
 import {
   TaskTileStrip,
   buildTaskTileData,
@@ -134,7 +135,7 @@ export function MaturaProgressGrid({ tasks }: MaturaProgressGridProps) {
           key={`${row.level}-${row.year}`}
           className="rounded-md border border-border bg-surface p-4 sm:p-5"
         >
-          <header className="mb-3 flex items-center justify-between gap-3">
+          <header className="mb-2 flex items-center justify-between gap-3">
             <h3 className="text-sm font-semibold text-ink">
               {row.level} {row.year}
             </h3>
@@ -142,6 +143,13 @@ export function MaturaProgressGrid({ tasks }: MaturaProgressGridProps) {
               {row.solved}/{row.total}
             </span>
           </header>
+          <ProgressBar
+            value={row.total > 0 ? (row.solved / row.total) * 100 : 0}
+            variant="accent"
+            height="sm"
+            aria-label={`Postęp w matura ${row.level} ${row.year}`}
+            className="mb-3"
+          />
           <TaskTileStrip tiles={row.tiles} />
         </article>
       ))}

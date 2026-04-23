@@ -12,10 +12,13 @@ import {
   computeEloRatings,
 } from "@/lib/ratings";
 import { selectNextTasks, type SelectableTask } from "@/lib/task-selection";
-import { formatSubTag } from "@/lib/task-presentation";
+import {
+  difficultyTo100,
+  formatSubTag,
+  stripTaskPrefix,
+} from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
-import Chip from "@/components/ui/chip";
-import { ArrowRightIcon, SparkIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/icons";
 
 /**
  * Target level persistence — restored per GAP_AUDIT B-003.
@@ -195,51 +198,68 @@ function SuggestionCard({
   isRetry: boolean;
   variant: "primary" | "secondary";
 }) {
+  // Accent border on the primary card preserves the "this is your weak
+  // spot / today's pick" signal visually. Identity moved into the serif
+  // title (matura-native "Zadanie N. (0–M)" prefix, matching the browser
+  // table) per founder 2026-04-23 consistency pass. Chips below carry
+  // secondary info: trudność (tier pill) + sub_tag + arkusz.
   const borderClass =
     variant === "primary"
       ? "border-[var(--color-accent-soft)] hover:border-accent"
       : "border-border hover:border-border-strong";
-  // Primary keeps the "Słabe miejsce" / "Powtórka" affordance (B-002 spec);
-  // secondary cards carry a neutral "Następne" chip so the lead card still
-  // reads as the day's hero recommendation.
-  const chipLabel =
-    variant === "primary"
-      ? isRetry
-        ? "Powtórka"
-        : "Słabe miejsce"
-      : "Następne";
+
+  void isRetry;
+
+  const diff100 = difficultyTo100(task.difficulty_rating);
+  const diffTier: "easy" | "medium" | "hard" | "extreme" =
+    diff100 < 30
+      ? "easy"
+      : diff100 < 70
+        ? "medium"
+        : diff100 < 90
+          ? "hard"
+          : "extreme";
+  const diffTierLabel: Record<typeof diffTier, string> = {
+    easy: "łatwe",
+    medium: "średnie",
+    hard: "trudne",
+    extreme: "b. trudne",
+  };
+  const diffTierClass: Record<typeof diffTier, string> = {
+    easy: "bg-ok text-surface",
+    medium: "bg-highlight text-ink",
+    hard: "bg-bad text-surface",
+    extreme: "bg-[#8b1538] text-surface",
+  };
 
   return (
     <Link
       href={`/solve/${task.id}`}
       className={`block h-full rounded-md border bg-surface p-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${borderClass}`}
     >
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
-        {variant === "primary" ? (
-          <Chip variant="accent" size="sm" leadingIcon={<SparkIcon />}>
-            {chipLabel}
-          </Chip>
-        ) : (
-          <Chip variant="neutral" size="sm">
-            {chipLabel}
-          </Chip>
-        )}
-        <Chip variant="neutral" size="sm">
-          {task.max_points} pkt ·{" "}
-          {task.task_type === "open" ? "otwarte" : "zamknięte"}
-        </Chip>
+      <div className="mb-3 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
+        <span
+          className={`inline-flex shrink-0 items-center rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
+        >
+          {diffTierLabel[diffTier]}
+        </span>
+        <span className="inline-flex h-6 shrink-0 items-center rounded-pill bg-chip px-2.5 text-xs font-medium text-ink-muted whitespace-nowrap">
+          {task.source_year} {task.source_level}
+        </span>
+        <span
+          className="inline-flex h-6 min-w-0 items-center rounded-pill bg-chip px-2.5 text-xs font-medium text-ink-muted"
+          title={formatSubTag(task.sub_tag)}
+        >
+          <span className="truncate">{formatSubTag(task.sub_tag)}</span>
+        </span>
       </div>
-      <div className="font-serif text-[17px] leading-snug text-ink text-pretty sm:text-[18px]">
-        {task.title}
+      <div className="font-serif text-[18px] font-semibold leading-tight text-ink sm:text-[19px]">
+        Zadanie {task.number}. (0–{task.max_points})
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-subtle">
-          <span>
-            Zadanie {task.number} · {task.source_year} {task.source_level}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{formatSubTag(task.sub_tag)}</span>
-        </div>
+      <div className="mt-1.5 line-clamp-3 text-[13px] leading-snug text-ink-muted text-pretty">
+        {stripTaskPrefix(task.title)}
+      </div>
+      <div className="mt-3 flex items-center justify-end">
         {variant === "primary" ? (
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink">
             Zaczynamy <ArrowRightIcon width={16} height={16} />

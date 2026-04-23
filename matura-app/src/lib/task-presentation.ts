@@ -39,6 +39,16 @@ export function formatSolveRate(ckePercent: number): string {
   return `${ckePercent}% uczniów rozwiązało`;
 }
 
+// CKE statements arrive as `"Zadanie N. (0–M) <actual content>"`. Every
+// surface that renders the title already shows the number and point total
+// as separate chips/cells, so the prefix is pure noise. Strips leading
+// "Zadanie N." / "Zadanie N.M." with optional "(0–M)" or "(0-M)" tail.
+const TASK_PREFIX_RE = /^Zadanie\s+\d+(?:\.\d+)?\.?\s*(?:\(0[–-]\d+\))?\s*/;
+
+export function stripTaskPrefix(title: string): string {
+  return title.replace(TASK_PREFIX_RE, "").trim();
+}
+
 const RATING_FLOOR = 800;
 const RATING_CEIL = 2200;
 

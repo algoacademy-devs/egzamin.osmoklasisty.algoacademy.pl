@@ -11,12 +11,13 @@ import {
 } from "@/lib/attempts";
 import type { TaskListItem } from "@/lib/types";
 import {
-  difficultyClass,
   difficultyColor,
   difficultyLabel,
   difficultyTo100,
   formatMegaTag,
   formatSubTag,
+  formatTaskTypeGroup,
+  stripTaskPrefix,
   formatTaskType,
 } from "@/lib/task-presentation";
 import Chip from "@/components/ui/chip";
@@ -34,7 +35,15 @@ import {
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
 type AttemptFilter = "all" | "attempted" | "not_attempted";
-type SortKey = "year" | "difficulty" | "solve_rate" | "points" | "worst_score" | "number";
+type SortKey =
+  | "year"
+  | "difficulty"
+  | "solve_rate"
+  | "points"
+  | "worst_score"
+  | "number"
+  | "topic"
+  | "task_type";
 type SortDir = "asc" | "desc";
 
 const RATING_MIN = 800;
@@ -188,6 +197,12 @@ function compareTasks(
         ? left.cke_percent - right.cke_percent
       : sortKey === "worst_score"
         ? 0
+      : sortKey === "topic"
+        ? left.mega_tag !== right.mega_tag
+          ? left.mega_tag.localeCompare(right.mega_tag, "pl-PL")
+          : left.sub_tag.localeCompare(right.sub_tag, "pl-PL")
+      : sortKey === "task_type"
+        ? left.task_type.localeCompare(right.task_type, "pl-PL")
       : left.max_points - right.max_points;
 
   if (primary !== 0) {
@@ -369,15 +384,13 @@ export function TaskBrowser({
   const visibleRangeEnd = Math.min(pageEndIndex, filteredTasks.length);
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
-  // Year grouping only when the active sort IS year. Sorting by "number"
-  // previously also triggered year-grouping, but tasks are then ordered
-  // globally by number — meaning a 2020 task sits next to a 2019 task
-  // with the same number, which the lastKey-based interleave in
-  // DesktopTaskTable (line ~1160) renders as a duplicated "2020 PP"
-  // header every time the loop wraps back to 2020. Only group when
-  // tasks are actually sorted by year so same-year rows stay
-  // consecutive.
-  const groupByYear = sort === "year";
+  // Year grouping disabled 2026-04-23 — founder: "nie podoba mi sie jak
+  // sie kliknie rok ze nagle sa jakby podzielowane zgrupowane w arkusz
+  // z danego roku. Dziwne, nieintuicyjne, overcomplicated". Clicking
+  // the Arkusz column header now just sorts flat by year, no per-matura
+  // collapsible blocks. Collapse-state machinery left in place in case
+  // we re-enable for a future "Grupuj" toggle, but defaulted off.
+  const groupByYear = false;
 
   // A-006 — per-year-group collapse state. Key shape: `${year}-${level}`.
   // Default: undefined (treated as open). Local `useState` per handoff spec —
@@ -961,14 +974,14 @@ function TaskRow({
 
       <div className="min-w-0 flex-1">
         <div className="line-clamp-2 text-[13px] leading-snug text-ink">
-          {task.title}
+          {stripTaskPrefix(task.title)}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
           <span>{task.source_year}</span>
           <span aria-hidden="true">·</span>
           <span>{task.source_level}</span>
           <span aria-hidden="true">·</span>
-          <span>{formatTaskType(task.task_type)}</span>
+          <span>{formatTaskTypeGroup(task.task_type)}</span>
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">{task.max_points} pkt</span>
           <span aria-hidden="true">·</span>
@@ -1049,12 +1062,10 @@ function DesktopTaskTable({
     align?: "left" | "right" | "center";
     width?: string;
   }> = [
-    { key: "number", label: "Zadanie", align: "left" },
-    { key: "year", label: "Rok", align: "center", width: "w-20" },
-    { key: null, label: "Poziom", align: "center", width: "w-20" },
-    { key: null, label: "Temat", align: "left", width: "w-36" },
-    { key: null, label: "Typ", align: "center", width: "w-28" },
-    { key: "points", label: "Pkt", align: "right", width: "w-14" },
+    { key: "number", label: "Zadanie", align: "left", width: "w-96" },
+    { key: "year", label: "Arkusz", align: "center", width: "w-24" },
+    { key: "topic", label: "Temat", align: "left", width: "w-56" },
+    { key: "task_type", label: "Typ", align: "center", width: "w-28" },
     { key: "difficulty", label: "Trudność", align: "right", width: "w-24" },
     { key: "solve_rate", label: "Rozwiązało", align: "right", width: "w-24" },
   ];
@@ -1235,20 +1246,21 @@ function DesktopTaskTable({
                     : pct >= 50
                       ? "bg-warn-soft text-warn"
                       : "bg-bad-soft text-bad";
-              // Difficulty tier pill — 5-tier internal class collapsed into
-              // 4 display tiers (very_easy + easy → łatwe). Tint progresses
-              // neutral → warn → accent (terracotta) → bad, per browser
-              // redesign Gap 7 + founder decisions #2 ("b. trudne" label)
-              // and #3 (reuse `bg-accent-soft` for hard tier). This is
-              // functional ordered-scale viz — Pass-D "no rainbow tags"
-              // carve-out documented in the redesign plan doc.
-              const rawDiffClass = difficultyClass(task.difficulty_rating);
+              // Difficulty tier pill — binned by the display 0-100 number
+              // (not the logit-banded DifficultyClass) so the color ramp
+              // aligns with what students actually see in the "X/100" cell.
+              // Thresholds chosen by founder 2026-04-23:
+              //   0-29  → łatwe     (green)
+              //   30-69 → średnie   (yellow)
+              //   70-89 → trudne    (red)
+              //   90+   → b. trudne (dark garnet)
+              const diff100 = difficultyTo100(task.difficulty_rating);
               const diffTier: "easy" | "medium" | "hard" | "extreme" =
-                rawDiffClass === "very_easy" || rawDiffClass === "easy"
+                diff100 < 30
                   ? "easy"
-                  : rawDiffClass === "medium"
+                  : diff100 < 70
                     ? "medium"
-                    : rawDiffClass === "hard"
+                    : diff100 < 90
                       ? "hard"
                       : "extreme";
               const diffTierLabel: Record<typeof diffTier, string> = {
@@ -1257,18 +1269,18 @@ function DesktopTaskTable({
                 hard: "trudne",
                 extreme: "b. trudne",
               };
-              // All 4 tiers now use the "solid color bg + white/surface text"
-              // inverted style the founder loved on "b. trudne" — 2026-04-23
-              // third pass: "w środku białe, na zewnątrz kolor — o to chodzi
-              // tak ma być". Gradient green → amber → red with extreme
-              // keeping the same solid-red shape as hard (label "b. trudne"
-              // carries the extreme-level distinction; visual sameness is
-              // acceptable per founder).
+              // 4-tier heat-map gradient — founder 2026-04-23:
+              // "od zieleni do czerwieni generalnie, bardzo trudne jakas
+              // brudna czerwien taka ciemna". Each tier distinct:
+              //   łatwe   → ok (green)
+              //   średnie → highlight (yellow, needs dark ink on it)
+              //   trudne  → warn (orange)
+              //   b.trudne → dark garnet red (custom, no token — one-off)
               const diffTierClass: Record<typeof diffTier, string> = {
                 easy: "bg-ok text-surface",
-                medium: "bg-warn text-surface",
+                medium: "bg-highlight text-ink",
                 hard: "bg-bad text-surface",
-                extreme: "bg-bad text-surface",
+                extreme: "bg-[#8b1538] text-surface",
               };
               return (
               <tr
@@ -1282,7 +1294,7 @@ function DesktopTaskTable({
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink">
-                        Zadanie {task.number}
+                        Zadanie {task.number}. (0–{task.max_points})
                       </span>
                       {meta ? (
                         <span
@@ -1296,38 +1308,26 @@ function DesktopTaskTable({
                     </div>
                     <div
                       className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-muted transition-colors group-hover:text-ink"
-                      title={task.title}
+                      title={stripTaskPrefix(task.title)}
                     >
-                      {task.title}
+                      {stripTaskPrefix(task.title)}
                     </div>
                   </Link>
                 </td>
-                <td className="px-3 py-4 text-center tabular-nums text-ink-muted">
-                  {task.source_year}
-                </td>
-                <td className="px-3 py-4 text-center text-[13px] font-medium text-ink">
-                  {task.source_level}
+                <td className="px-3 py-4 text-center text-[13px] tabular-nums text-ink-muted">
+                  {task.source_year} {task.source_level}
                 </td>
                 <td className="px-3 py-4 text-left">
-                  <div className="text-[13px] font-medium text-ink">
+                  <div className="text-[13px] text-ink-muted">
                     {formatSubTag(task.sub_tag)}
-                  </div>
-                  <div className="mt-0.5 text-[11px] leading-tight text-ink-subtle">
-                    {formatMegaTag(task.mega_tag)}
                   </div>
                 </td>
                 <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
-                  {formatTaskType(task.task_type)}
-                </td>
-                <td className="px-3 py-4 text-right tabular-nums font-semibold text-ink">
-                  {task.max_points}
+                  {formatTaskTypeGroup(task.task_type)}
                 </td>
                 <td className="px-3 py-4 text-right">
-                  <div className="text-[13px] tabular-nums text-ink">
-                    <span className="font-semibold">
-                      {difficultyTo100(task.difficulty_rating)}
-                    </span>
-                    <span className="text-ink-subtle"> / 100</span>
+                  <div className="text-[13px] tabular-nums text-ink-subtle">
+                    {difficultyTo100(task.difficulty_rating)} / 100
                   </div>
                   <div className="mt-1 flex justify-end">
                     <span

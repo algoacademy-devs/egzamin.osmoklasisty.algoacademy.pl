@@ -36,7 +36,7 @@ export function SidebarCountdown() {
   return (
     <div className="rounded-md bg-accent-soft px-3.5 py-3 text-accent-ink">
       <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-        Do matury
+        Do matury zostało
       </div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span className="font-serif text-2xl leading-none tabular-nums">

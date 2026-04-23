@@ -270,7 +270,7 @@ export function FilterBar({
           sub-tag semantics require a parent mega context. When Dział is
           "Wszystkie", the select is disabled rather than hidden, so the
           affordance doesn't jump around as the student changes mega. */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <label htmlFor="filter-bar-subtag" className="flex items-center gap-2">
           <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
             Temat:
