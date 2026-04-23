@@ -1,4 +1,4 @@
-default_install_hook_types: [pre-commit]
+default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
 repos:
@@ -49,3 +49,11 @@ repos:
         entry: bash -c 'cd matura-app && npm test --silent'
         files: ^matura-app/(src|scripts|vitest.config\.ts).*$
         pass_filenames: false
+
+      - id: docs-discipline
+        name: handoff-first docs discipline (src/ commits must update docs/tasks|adr|state|changelog)
+        language: system
+        entry: scripts/check-docs-discipline.sh
+        stages: [commit-msg]
+        always_run: true
+        pass_filenames: true

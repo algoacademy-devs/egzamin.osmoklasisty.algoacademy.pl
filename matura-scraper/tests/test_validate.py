@@ -11,7 +11,6 @@ returns a list of warning strings, never raises. CI + pipeline log these
 so silent regression in data quality becomes visible.
 """
 
-# ruff: noqa: RUF001
 from __future__ import annotations
 
 from matura_scraper.schemas import (

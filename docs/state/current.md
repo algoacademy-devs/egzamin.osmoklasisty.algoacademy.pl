@@ -1,0 +1,144 @@
+# Current state — what's in flight right now
+
+_Updated: 2026-04-22 (post decision-round: Sonnet 4.6 default, freemium 30/acct, X-Forwarded-For)_
+
+> This file is the 30-second brief on what's happening. Every session should
+> read this BEFORE touching code, and update it whenever in-progress / blocked /
+> done / next-up state changes. It's the index into `docs/tasks/active/*.md`
+> where the real detail lives.
+>
+> **Rule:** when a commit changes in-flight state (new task started, task
+> moved to blocked, task finished), this file must be updated in the same
+> commit. Enforced by `scripts/check-docs-discipline.sh`.
+
+## In progress (active work, parallelised across branches/worktrees)
+
+- **`feat/ui-redesign-handoff`** — UI redesign handoff pass. Owner: user.
+  Recent commits on main: `f0b7be4`, `d628e19`, `b066136`, `2e46131`,
+  `e848704` — progress tracker rework, Tematy/Matury view toggle, per-matura
+  grid, various UI waves. **No task file yet** — consider backfilling one
+  in `docs/tasks/active/` if this work continues past this week.
+- [`openrouter-migration`](../tasks/active/2026-04-22-openrouter-migration.md) —
+  **active on a separate worktree** (user-driven, not this agent). "Prawie
+  zmigrowane". When it lands, move task file to `docs/tasks/done/` and
+  record commit SHA in Stan pracy. Default model: **Sonnet 4.6** (not
+  Flash — see task file + `docs/capacity-and-cost-model.md`).
+
+## Next up (priority-ordered — pick top of queue)
+
+**P0 pre-launch blockers (nothing ships without these):**
+
+1. [`dokploy-dockerfile`](../tasks/active/2026-04-22-dokploy-dockerfile.md) —
+   containerise `matura-app` so Dokploy can serve it. Gates everything else
+   that requires a live URL. Note: root-level `Dockerfile` already exists,
+   verify it matches standalone-build shape before writing new.
+2. [`geometry-multimodal-crops`](../tasks/active/2026-04-22-geometry-multimodal-crops.md) —
+   wire figure crops into grading for 49 blind geometry tasks. Trust-killer
+   if skipped. **Scope needs clarification** — see task's Open questions
+   (grading input vs mobile task display — probably both, but split).
+3. [`landing-page`](../tasks/active/2026-04-22-landing-page.md) —
+   free-try CTA into task browser. **Public-page approval gate applies.**
+   Blocked-by (1).
+4. [`launch-readiness-ops`](../tasks/active/2026-04-22-launch-readiness-ops.md) —
+   monitoring / contact / kill switch / rate limit / staging / changelog.
+   Sentry + in-memory rate limit decided. **🚨 X-Forwarded-For setup is
+   PRE-LAUNCH CRITICAL** — see task + `docs/capacity-and-cost-model.md`.
+
+**P1 pre-launch must-haves:**
+
+5. [`cost-efficiency-eval`](../tasks/active/2026-04-22-cost-efficiency-eval.md) —
+   **repointed**: prove Sonnet 4.6 worth the cost premium, or find cheaper
+   model holding ≥90% agreement. Blocked-by openrouter-migration +
+   geometry-crops. Not a launch blocker (launch ships on Sonnet).
+6. [`e2e-verification`](../tasks/active/2026-04-22-e2e-verification.md) —
+   Playwright critical-path spec against Dokploy staging with real keys.
+   Blocked-by (1) + openrouter-migration.
+
+## Blocked
+
+_(none right now — every blocker has a clear `blocked-by` chain above and
+the unblocking task is either in progress or on the Next-up queue)_
+
+## Recently done (7-day rolling window)
+
+_Move closed tasks here with date + commit short-SHA._
+
+- 2026-04-22 — handoff-first docs + enforcement hooks shipped (commit
+  `a253542`). See
+  [`docs/adr/0005-handoff-first-docs-enforcement.md`](../adr/0005-handoff-first-docs-enforcement.md).
+
+## Open questions needing a user / CEO decision
+
+_Things agents flagged as "don't pick silently". Move to a task's
+'Decyzje podjęte w trakcie' once the user answers._
+
+### Escalated to CEO (blocking landing-page SLA copy)
+
+- **Contact channel + SLA commitment for launch week.** Email
+  `kontakt@matura.algoacademy.pl` with <1h reply vs <24h reply vs a
+  form+Slack setup. Email to CEO proposed — copy draft:
+
+  > **Temat:** Decision needed: contact channel + SLA promise na launch
+  > matura.algoacademy.pl
+  >
+  > Ship do studentów maturalnych jest planowany przed maj 2026
+  > (panic-study peak to ostatnie 2 tygodnie przed egzaminem).
+  > Launch-readiness checklist wymaga jednego widocznego kanału kontaktu
+  > z promowanym SLA — inaczej użytkownicy których coś zablokuje po
+  > cichu odpadają i nie wiemy o tym.
+  >
+  > Do decyzji — wybierz jedno:
+  >
+  > 1. email `kontakt@matura.algoacademy.pl`, SLA <1h launch week,
+  >    <24h normalnie. Plus: zero nowego software. Minus: wymaga że
+  >    ktoś realnie sprawdza przez launch week.
+  > 2. email j.w. ale SLA <24h cały czas. Łatwiejszy commitment.
+  > 3. formularz na stronie + backend do Slacka/Linear, SLA <1h launch
+  >    week. Więcej setupu, nikt nie musi skrzynki pilnować.
+  >
+  > Kto dowozi SLA? Ja (devs@) mogę launch week pilnować w 9–23.
+  > Potrzebuję decyzji czy tego chcesz, czy rozdzielamy dyżur.
+  >
+  > Termin odpowiedzi: do [data].
+
+### Pending user decision (non-escalated)
+
+- **Cost-eval accuracy floor** (`cost-efficiency-eval`) — 90% human
+  agreement. If no cheaper model hits it, stick with Sonnet 4.6 as
+  launched. Decision revisited post-eval, not pre-launch.
+- **Scope of `geometry-multimodal-crops`** — is this task covering grading
+  input only, mobile task display only, or both? User hinted "both share
+  infra" — needs confirmation to avoid parallel-work collisions with
+  `feat/mobile-task-images`.
+- **Countdown target** on landing — fixed "do matury 2026-05-07" vs rolling
+  "dni do następnej matury". Park until landing work starts.
+- **First-fold on landing** — proof-driven (stats, logos) vs
+  emotion-driven (stakes, promise). Park until landing work starts.
+
+### Decisions locked in 2026-04-22 round — see source task(s)
+
+_Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
+`[HUMAN]` facts have overriding authority — do not silently change._
+
+- `[HUMAN]` Monitoring: Sentry cloud EU ("tak mamy gdzie indziej" — 2026-04-22) → `launch-readiness-ops`
+- `[HUMAN]` Rate limit: in-memory single replica 30 req/h/IP ("tez seems" after cost analysis — 2026-04-22) → `launch-readiness-ops`
+- `[AGENT]` Kill switch: `GRADING_ENABLED` env flag. Not user-confirmed; agent picked based on simpler attack surface. → `launch-readiness-ops`
+- `[HUMAN]` Default model: `anthropic/claude-sonnet-4-6` ("chyba grading default chcielismy sonneta 4.6 bo zajebiscie ocenia" — 2026-04-22) → `openrouter-migration`
+- `[AGENT]` Deprecate `GEMINI_API_KEY` / `OPENAI_API_KEY` env vars: hard break. No user confirmation; pre-launch low-cost call. → `openrouter-migration`
+- `[HUMAN]` Freemium: 30 free graded/account then paywall ("per konto 30 ocen za free a potem paywall zrobimy" — 2026-04-22) → `docs/capacity-and-cost-model.md`
+- `[INFERRED]` Crops format: PNG, stored at `matura-app/public/task-figures/`. Derived from "model-friendly + Next static serve". User did not explicitly pick format. → `geometry-multimodal-crops`
+- `[HUMAN]` Postgres for persistence (user accounts + attempts): confirmed ("na pewno postgres uzywamy" — 2026-04-22). Task data stays in JSON files (unchanged from prior decision).
+- `[HUMAN]` X-Forwarded-For extraction is PRE-LAUNCH CRITICAL — user flagged "koniecznie musisz to tam gdzieś dopisać" 2026-04-22. → `docs/capacity-and-cost-model.md`, `launch-readiness-ops`
+
+## How to use this file
+
+**Agents at session start** — read this top to bottom. Then open the
+relevant task file in `docs/tasks/active/*.md`. Don't start coding cold.
+
+**Agents when in-flight state changes** — amend the relevant section
+(move a task from Next-up to In-progress, from In-progress to Recently
+done, etc.) in the same commit as the code change.
+
+**Humans doing `git pull` after a break** — read this file, then the top
+of `docs/changelog-daily.md` for the prose log of recent days, then the
+task file(s) you're picking up.

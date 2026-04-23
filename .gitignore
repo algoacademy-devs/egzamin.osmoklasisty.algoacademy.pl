@@ -6,10 +6,12 @@
 *.swo
 
 # AI tooling sentinels and sessions
-# Track project subagents + their README; keep everything else (settings.local.json, etc.) private.
+# Track project subagents + their README and team-wide settings (hooks, permissions);
+# keep personal stuff (settings.local.json, session caches) private.
 .claude/*
 !.claude/agents/
 !.claude/agents/**
+!.claude/settings.json
 .codex/
 .codex
 .playwright-mcp/
@@ -63,3 +65,6 @@ TODO.md
 
 # Logs
 *.log
+
+# Eval fixture PNGs are intentionally committed (seed ground-truth set for grading eval)
+!matura-app/evals/grading/fixtures/*.png

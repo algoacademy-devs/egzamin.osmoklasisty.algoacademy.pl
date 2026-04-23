@@ -1,0 +1,109 @@
+{
+  "year": 2025,
+  "level": "PP",
+  "extraction_method": "commentary-first: capture text between consecutive Przykład headings; regex-detect CKE points",
+  "stats": {
+    "przyklad_total": 61,
+    "png_extracted": 0,
+    "commentary_extracted": 8,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2025__pp__5__9",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 9,
+      "png_paths": [],
+      "commentary": "Inny pomysł na wykazanie postawionej w zadaniu 5. tezy mieli ci maturzyści, którzy\nzapisywali liczbę 3𝑛2 +2𝑛+7 w postaci sumy algebraicznej liczb i uzasadniali\npodzielność składników sumy przez 4 (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pp__5__11",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 11,
+      "png_paths": [],
+      "commentary": "Stosunkowo liczną grupę wśród zdających stanowili ci, którzy pomimo początkowo dobrego\npomysłu na rozwiązanie, nie osiągali w nim sukcesu – popełniali błędy, np. nieprawidłowo\nstosowali wzory skróconego mnożenia (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pp__5__16",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 16,
+      "png_paths": [],
+      "commentary": "). W takich sytuacjach,\njeśli doprowadzili rozwiązanie do końca i uzyskali całkowitą wielokrotność liczby 4 postaci\n4⋅(𝑎⋅𝑙2 +𝑏 ⋅𝑙 +𝑐), gdzie 𝑎,𝑏,𝑐 ∈ ℤ i 𝑎 ≠ 0, mogli otrzymać 1 punkt za całe\nrozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pp__5__16",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 16,
+      "png_paths": [],
+      "commentary": "Część zdających, pomimo przekształcenia wyrażenia 3𝑛2+2𝑛+7 do postaci, która była\nwystarczająca do zakończenia dowodu, albo nie była świadoma jego zakończenia, albo\npopełniała błędy w końcowym etapie rozwiązania, tj. w uzasadnieniu podzielności liczby\n3𝑛2+2𝑛+7 przez 4 (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pp__5__17",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 17,
+      "png_paths": [],
+      "commentary": "Niektórzy zdający obierali błędną metodę rozwiązania zadania, polegającą na sprawdzeniu\nprawdziwości tezy tylko dla wybranych wartości 𝑛 (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pp__5__18",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 18,
+      "png_paths": [],
+      "commentary": "Wśród zadań trudnych dla tegorocznych maturzystów znalazło się również zadanie otwarte\nrozszerzonej odpowiedzi – zadanie 31. (poziom wykonania 43%). Zadanie to badało\nStrona 27 z 87\nEgzamin maturalny – matematyka. Komentarz\numiejętność dobierania i tworzenia modeli matematycznych przy rozwiązywaniu problemów\npraktycznych z zakresu wykorzystania i interpretowania reprezentacji (III obszar wymagań\nogólnych).\nW zadaniu 31. zdający mieli wykazać się umiejętnością rozwiązywania zadania\noptymalizacyjnego, dotyczącego problemu teoretycznego, który da się opisać funkcją\nkwadratową. Postawiony problem dotyczył rodziny prostopadłościanów 𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻,\nw których krawędź podstawy 𝐵𝐶 ma długość 4 oraz suma długości wszystkich krawędzi\nwychodzących z wierzchołka 𝐵 jest równa 15. Należało wyznaczyć wzór i dziedzinę funkcji\n𝑃 pola powierzchni całkowitej takiego prostopadłościanu w zależności od długości 𝑥\nkrawędzi 𝐴𝐵 oraz obliczyć długość 𝑥 krawędzi 𝐴𝐵 tego z rozważanych\nprostopadłościanów, którego pole powierzchni całkowitej jest największe. Elementem\npomocniczym w zadaniu był przykładowy rysunek takiego prostopadłościanu z opisanymi\nkrawędziami.\nAby rozwiązać zadanie 31. należało zbudować model matematyczny sytuacji opisanej\nw zadaniu, aby następnie zbadać własności tego modelu. Wyznaczenie poprawnego wzoru\nfunkcji opisującej pole powierzchni całkowitej prostopadłościanu umożliwiało obliczenie\nargumentu, dla którego funkcja kwadratowa (funkcja pola) przyjmuje największą wartość.\nWyznaczenie wzoru funkcji 𝑃 zmiennej 𝑥, określającej pole powierzchni całkowitej\nprostopadłościanu, wymagało wykorzystania zależności pomiędzy długościami trzech\nkrawędzi wychodzących z wierzchołka 𝐵 określonej w treści zadania (𝑥 +4+|𝐵𝐹| = 15).\nUstalenie poprawnej zależności między tymi krawędziami prowadziło dalej do wyznaczenia\ndługości krawędzi 𝐵𝐹 (wysokości prostopadłościanu) w zależności od długości krawędzi\n𝐴𝐵 (czyli zmiennej 𝑥) a w konsekwencji – do wyznaczenia wzoru na pole powierzchni\ncałkowitej prostopadłościanu jako funkcji zmiennej 𝑥 i określenia jej dziedziny. Następnie\nwystarczyło zauważyć, że wykresem funkcji 𝑃 był fragment paraboli skierowanej ramionami\ndo dołu, obliczyć pierwszą współrzędną wierzchołka tej paraboli i stwierdzić, że należy ona\ndo dziedziny funkcji 𝑃.\nCzęść rozwiązujących to zadanie maturzystów poprawnie interpretowała treść zadania\ni prawidłowo budowała model – wyznaczała właściwy wzór funkcji i jej dziedzinę, a następnie\nwyznaczała długość 𝑥 krawędzi 𝐴𝐵 prostopadłościanu, dla której pole powierzchni\ncałkowitej bryły jest największe (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pp__5__19",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 19,
+      "png_paths": [],
+      "commentary": "Strona 29 z 87\nEgzamin maturalny – matematyka. Komentarz\nNiektórzy rozwiązujący zadanie 31. dodatkowo – poza wymaganymi elementami określonymi\nw treści zadania – obliczali jeszcze np. wartość największą funkcji 𝑃 (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    },
+    {
+      "example_id": "2025__pp__5__20",
+      "task_number": "5",
+      "task_id": "matura_pp_2025_05",
+      "przyklad_n": 20,
+      "png_paths": [],
+      "commentary": "Strona 30 z 87\nSprawozdanie za rok 2025\nDo obowiązkowego egzaminu maturalnego z matematyki na poziomie podstawowym\nprzystępowali także ci zdający, którzy wybrali matematykę jako przedmiot dodatkowy\nna poziomie rozszerzonym. Niektórzy z nich rozwiązywali zadanie 31. z wykorzystaniem\nelementów rachunku różniczkowego (",
+      "cke_points": null,
+      "cke_max_points": null,
+      "extraction_confidence": "low",
+      "notes": "commentary-first extractor; points pattern=none; no PNG extraction attempted"
+    }
+  ]
+}

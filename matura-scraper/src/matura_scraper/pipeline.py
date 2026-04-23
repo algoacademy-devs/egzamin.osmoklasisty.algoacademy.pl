@@ -219,9 +219,7 @@ _TITLE_STRIP_DUPLICATE_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)?)\.\s+(?=Zadanie\
 # "0-1-2-3" point-ladder visual from the CKE margin (both ASCII hyphen and
 # en-dash variants). Strip when embedded in the title. Match >=3 numbers
 # (0-1-2 minimum) to avoid false positive on the standard "(0-1)" annotation.
-_TITLE_STRIP_LADDER_RE = re.compile(
-    r"\s*\b0\s*[-\u2013]\s*1\s*[-\u2013]\s*\d(?:\s*[-\u2013]\s*\d){0,4}\b\s*"
-)
+_TITLE_STRIP_LADDER_RE = re.compile(r"\s*\b0\s*[-\u2013]\s*1\s*[-\u2013]\s*\d(?:\s*[-\u2013]\s*\d){0,4}\b\s*")
 
 
 def _clean_title_noise(text: str) -> str:
@@ -264,17 +262,13 @@ class MaturaPipeline:
         # DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
         arkusz_path = raw_pdf_path(source, "arkusz")
         if hasattr(self._arkusz_extractor, "extract_with_stems"):
-            arkusz_tasks, arkusz_parent_stems = self._arkusz_extractor.extract_with_stems(
-                arkusz_path
-            )
+            arkusz_tasks, arkusz_parent_stems = self._arkusz_extractor.extract_with_stems(arkusz_path)
         else:
             arkusz_tasks = self._arkusz_extractor.extract(arkusz_path)
             arkusz_parent_stems = {}
         raw_answers = self._zasady_extractor.extract(raw_pdf_path(source, "zasady"))
         answers = {number: raw_answer.answer for number, raw_answer in raw_answers.items()}
-        grading_rubrics = {
-            number: raw_answer.grading_rubric for number, raw_answer in raw_answers.items()
-        }
+        grading_rubrics = {number: raw_answer.grading_rubric for number, raw_answer in raw_answers.items()}
         answer_types = {number: raw_answer.task_type for number, raw_answer in raw_answers.items()}
         return ExtractionBundle(
             sprawozdanie_tasks=sprawozdanie_tasks,
@@ -290,9 +284,7 @@ class MaturaPipeline:
         arkusz_by_number = {task.number: task for task in bundle.arkusz_tasks}
         tasks: list[Task] = []
 
-        for raw_task in sorted(
-            bundle.sprawozdanie_tasks, key=lambda task: _number_sort_key(task.number)
-        ):
+        for raw_task in sorted(bundle.sprawozdanie_tasks, key=lambda task: _number_sort_key(task.number)):
             requirement_codes = [code.code for code in raw_task.cke_requirement_codes]
             mapped = map_first_known_code(requirement_codes)
             if mapped is None:
@@ -304,9 +296,7 @@ class MaturaPipeline:
             arkusz_task = arkusz_by_number.get(raw_task.number)
             task_type = bundle.answer_types.get(
                 raw_task.number,
-                arkusz_task.task_type
-                if arkusz_task is not None and arkusz_task.task_type
-                else TaskType.OPEN,
+                arkusz_task.task_type if arkusz_task is not None and arkusz_task.task_type else TaskType.OPEN,
             )
             task_type_override_key = (source.level, source.year, raw_task.number)
             if task_type_override_key in _TASK_TYPE_OVERRIDES:
@@ -350,10 +340,7 @@ class MaturaPipeline:
                 # blank it so the LLM and UI don't see a section header as
                 # the "correct answer". The rubric body retains the full
                 # solution, so downstream grading is unaffected.
-                warnings.append(
-                    f"blanking dirty answer_key for OPEN task {raw_task.number}: "
-                    f"{answer_key[:60]!r}"
-                )
+                warnings.append(f"blanking dirty answer_key for OPEN task {raw_task.number}: {answer_key[:60]!r}")
                 answer_key = ""
             # Collapse identical multi-version answers: "A / A" -> "A" so the
             # app's version picker doesn't render a redundant choice. Applied
@@ -386,9 +373,7 @@ class MaturaPipeline:
             parent_stem = bundle.arkusz_parent_stems.get(parent_num, "") if parent_num else ""
             if parent_stem:
                 grading_rubric = (
-                    f"Kontekst zadania nadrzędnego (Zadanie {parent_num}.):\n"
-                    f"{parent_stem}\n\n"
-                    f"{base_rubric}"
+                    f"Kontekst zadania nadrzędnego (Zadanie {parent_num}.):\n{parent_stem}\n\n{base_rubric}"
                 )
             else:
                 grading_rubric = base_rubric
@@ -448,14 +433,11 @@ class MaturaPipeline:
             output_path = processed_json_path(source)
             output_path.parent.mkdir(parents=True, exist_ok=True)
             output_path.write_text(
-                json.dumps(result.task_set.model_dump(mode="json"), ensure_ascii=False, indent=2)
-                + "\n",
+                json.dumps(result.task_set.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
             result.output_path = output_path
         return result
 
-    def run_for_year(
-        self, year: int, level: str = "PP", *, write_output: bool = True
-    ) -> PipelineResult:
+    def run_for_year(self, year: int, level: str = "PP", *, write_output: bool = True) -> PipelineResult:
         return self.run(get_source(year, level), write_output=write_output)

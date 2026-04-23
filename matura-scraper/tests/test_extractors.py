@@ -40,11 +40,7 @@ def test_extract_sprawozdanie_falls_back_to_text(monkeypatch: pytest.MonkeyPatch
         [
             FakePage(
                 tables=[],
-                text=(
-                    "TABELA 5 Poziom wykonania zadania\n"
-                    "2 | III | I.9 logarytmy | 80\n"
-                    "14.2 | IV | VI.4 ciagi | 51"
-                ),
+                text=("TABELA 5 Poziom wykonania zadania\n2 | III | I.9 logarytmy | 80\n14.2 | IV | VI.4 ciagi | 51"),
             )
         ]
     )
@@ -151,9 +147,7 @@ def test_extract_sprawozdanie_handles_legacy_codes_and_page_continuation(
         level="PP",
     )
 
-    codes_by_number = {
-        task.number: [code.code for code in task.cke_requirement_codes] for task in tasks
-    }
+    codes_by_number = {task.number: [code.code for code in task.cke_requirement_codes] for task in tasks}
     assert codes_by_number["18"] == ["SP9.2"]
     assert codes_by_number["3"] == ["R10.3"]
     assert codes_by_number["14"] == ["6.4"]
@@ -939,9 +933,7 @@ def test_extract_zasady_labeled_wersja_ignores_header_labels(
     # "Wersja A:" / "Wersja B:" as standalone answer candidates.
     assert answers["5"].answer == "D / B"
     # Defensive: the answer must not start with "A" (which was the bug)
-    assert not answers["5"].answer.startswith("A"), (
-        f"Label letter leaked into answer: {answers['5'].answer!r}"
-    )
+    assert not answers["5"].answer.startswith("A"), f"Label letter leaked into answer: {answers['5'].answer!r}"
 
 
 def test_extract_zasady_preserves_f2015_version_row_format(

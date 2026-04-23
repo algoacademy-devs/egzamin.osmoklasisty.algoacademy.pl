@@ -1,0 +1,593 @@
+{
+  "year": 2021,
+  "level": "PP",
+  "extraction_method": "2021-specific: raster-image anchor below 'Przykład N.' (no 'R' suffix); PP/PR split via 'Analiza jakościowa' banners p16/p34; cross-level routing when PR-section narrative discusses PP tasks.",
+  "stats": {
+    "przyklad_total": 41,
+    "png_extracted": 47,
+    "commentary_extracted": 36,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2021__pp__30__1",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 1,
+      "png_paths": [
+        "solution/2021__pp__30__1_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nKomentarz\nAnaliza jakościowa zadań – poziom podstawowy\nAnaliza wskaźników poziomu wykonania zadań z matury na poziomie podstawowym\nzamieszczonych w Tabeli 5. na stronach 8–10 pozwala sformułować wniosek, że maturzyści\nnajlepiej opanowali umiejętności:\n1. wykonywania obliczeń procentowych\n2. stosowania wzoru na n-ty wyraz i na sumę n-początkowych wyrazów ciągu\narytmetycznego\n3. stosowania twierdzenia Pitagorasa\n4. wyznaczania średniej i mediany zestawu danych\n5. korzystania z własności kątów i przekątnych w równoległobokach.\nNajłatwiejszym zadaniem w arkuszu (poziom wykonania – 93%) okazało się zadanie 2.,\nw którym należało obliczyć liczbę z danego jej procentu. Zdecydowana większość zdających\nnie ma problemu z wykonywaniem obliczeń procentowych.\nKolejnym zadaniem, którego rozwiązanie nie sprawiło zdającym problemów, było\nzadanie 15. (poziom wykonania – 80%). W zadaniu tym zdający musieli wyznaczyć czwarty\nwyraz ciągu arytmetycznego, znając sumę wyrazów trzeciego i piątego tego ciągu.\nZdecydowana większość zdających poprawnie stosowała wzór na n-ty wyraz ciągu\narytmetycznego, a nieliczni wykorzystywali związek między sąsiednimi wyrazami ciągu\narytmetycznego.\nPorównywalny wynik maturzyści osiągnęli w zadaniu 20. (poziom wykonania – 79%),\nw którym należało obliczyć długość jednego z boków trójkąta, mając daną długość drugiego\nboku i wiedząc, że wysokość trójkąta padająca na trzeci bok dzieli go na odcinki\no określonych długościach. Zadanie wymagało umiejętności zastosowania twierdzenia\nPitagorasa i nie sprawiło zdającym zbyt dużego kłopotu.\nNiewiele niższy poziom wykonania (77%) odnotowano w zadaniu 22., w którym maturzyści,\nmając dany jeden z kątów równoległoboku, mieli policzyć, jaką miarę ma kąt między dwiema\nwysokościami opuszczonymi na sąsiednie boki tego równoległoboku. Do zadania dołączony\nbył rysunek, dzięki któremu zbilansowanie kątów okazywało się prostą czynnością.\nTaki sam poziom wykonania (77%) miało zadanie 28., w którym zdający, mając dany\nsześciowyrazowy niemalejący ciąg liczbowy i znając medianę wyrazów ciągu, musieli\nwyznaczyć niewiadomą użytą w opisie wyrazów tego ciągu.\nNietrudno zauważyć, że tegoroczni abiturienci na poziomie podstawowym, analogicznie do\nlat ubiegłych, najlepiej opanowali umiejętności stosowania pojęć oraz wykorzystywania\nelementarnych własności obiektów matematycznych w sytuacjach typowych. Zauważmy, że\nwymienione wyżej zadania, które zostały bezbłędnie rozwiązane przez blisko 80% i więcej\nzdających, są zadaniami jedno- lub dwuczynnościowymi. Zadania te nie mają szerszego\nkontekstu, a ich rozwiązanie nie wymaga wykonania dodatkowych czynności. Umiejętności\nsprawdzane tymi zadaniami zostały precyzyjnie opisane, a dodatkowo zadania\ngeometryczne były opatrzone rysunkami. Do rozwiązania zadań wystarczyło znać\npodstawowe pojęcia matematyczne i najważniejsze własności rozważanych obiektów,\nzrozumieć nieskomplikowany tekst matematyczny, zastosować właściwy algorytm i wykonać\nelementarne rachunki.\nZadania, z którymi zdający poradzili sobie najsłabiej\nNa poziomie podstawowym nadal największe trudności sprawiają maturzystom zadania\npolegające na przeprowadzeniu dowodu twierdzenia. W maju 2021 roku trudne dla\nmaturzystów okazało się zadanie 30. Było to zadanie z obszaru Rozumowanie\ni argumentacja, w którego rozwiązaniu zdający mieli wykazać się opanowaniem umiejętności\npodawania matematycznych argumentów uzasadniających poprawność rozumowania.\nW zadaniu 30. zdający osiągnęli poziom wykonania 27%. Przyczyną tak niskich wyników jest\nzarówno niski poziom opanowania umiejętności przeprowadzania i zapisywania prostego\nrozumowania składającego się z kilku kroków, brak umiejętności poprawnego\nprzekształcania wyrażeń algebraicznych, jak również opuszczenia zadania typu „wykaż”\nprzez część maturzystów. Zauważyć jednak trzeba, że w porównaniu do lat ubiegłych coraz\nwiększy odsetek zdających podejmuje się rozwiązania tego typu zadań, choć są także tacy,\nktórzy sprawdzają prawdziwość tezy dla konkretnych wybranych wartości liczbowych\nspełniających założenia.\nPrzeanalizujmy zatem poprawne sposoby rozwiązań oraz błędy, jakie wystąpiły w tym\n𝑎 𝑎+𝑐\nzadaniu. Maturzyści zmierzyli się w nim z dowodem nierówności < , której\n𝑏 𝑏+𝑐\nprawdziwość należało uzasadnić dla każdych trzech dodatnich liczb rzeczywistych 𝑎, b i 𝑐\ntakich, że 𝑎 < 𝑏.\nNajczęściej stosowanym sposobem dowodzenia było równoważne przekształcanie\n𝑎 𝑎+𝑐\nnierówności < do postaci, z której po zastosowaniu założenia 𝑎 < 𝑏 można\n𝑏 𝑏+𝑐\nprzeprowadzić bezpośrednie wnioskowanie prawdziwości tezy.\nW przykładach 1. i 2. przedstawiono rozwiązania zdających, w których są prawidłowo\nprzeprowadzone rozumowania.\nEgzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pp__30__2",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 2,
+      "png_paths": [
+        "solution/2021__pp__30__2_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nNiestety część z piszących egzamin maturalny w 2021 roku przyjmowało założenia, które nie\nwystępowały w treści zadnia i na podstawie tych błędnych założeń wnioskowało\no prawdziwości tezy. Tego typu błędy zawierają rozwiązania z przykładów 3. i 4.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__30__3",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 3,
+      "png_paths": [
+        "solution/2021__pp__30__3_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nNiestety część z piszących egzamin maturalny w 2021 roku przyjmowało założenia, które nie\nwystępowały w treści zadnia i na podstawie tych błędnych założeń wnioskowało\no prawdziwości tezy. Tego typu błędy zawierają rozwiązania z przykładów 3. i 4.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pp__30__4",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 4,
+      "png_paths": [
+        "solution/2021__pp__30__4_01.png"
+      ],
+      "commentary": "Wśród błędnych rozwiązań występowały również takie, w których wielu zdających\nwykonywało sprawdzanie prawdziwości nierówności jedynie dla konkretnych wartości liczb\n𝑎, 𝑏 i 𝑐 (przykłady 5.–7.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__30__5",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 5,
+      "png_paths": [
+        "solution/2021__pp__30__5_01.png"
+      ],
+      "commentary": "Wśród błędnych rozwiązań występowały również takie, w których wielu zdających\nwykonywało sprawdzanie prawdziwości nierówności jedynie dla konkretnych wartości liczb\n𝑎, 𝑏 i 𝑐 (przykłady 5.–7.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pp__30__6",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 6,
+      "png_paths": [
+        "solution/2021__pp__30__6_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__30__7",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 7,
+      "png_paths": [
+        "solution/2021__pp__30__7_01.png"
+      ],
+      "commentary": "Zgodnie z przyjętymi zasadami, zamieszczanymi corocznie w Zasadach oceniania rozwiązań\nzadań, publikowanych na stronie https://cke.gov.pl/, za rozwiązania, w których zdający\nsprawdza prawdziwość tezy jedynie dla wybranych wartości liczbowych przyznaje się 0 pkt.\nNiemała część zdających nie potrafiła przekształcić równoważnie danej nierówności\ndo postaci, z której można w łatwy sposób wnioskować o prawdziwości tezy i zaczynała\nwnioskować z takiej postaci, z której nie da się tezy uzasadnić (przykłady 8. oraz 9.) albo\nswojego rozumowania nie doprowadzała do końca. Niektórzy zdający rozpoczynali\nwnioskowanie o prawdziwości tezy z otrzymanej nierówności, która wcale nie była oczywista\n(przykłady 10. i 11.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__30__8",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 8,
+      "png_paths": [
+        "solution/2021__pp__30__8_01.png"
+      ],
+      "commentary": "Zgodnie z przyjętymi zasadami, zamieszczanymi corocznie w Zasadach oceniania rozwiązań\nzadań, publikowanych na stronie https://cke.gov.pl/, za rozwiązania, w których zdający\nsprawdza prawdziwość tezy jedynie dla wybranych wartości liczbowych przyznaje się 0 pkt.\nNiemała część zdających nie potrafiła przekształcić równoważnie danej nierówności\ndo postaci, z której można w łatwy sposób wnioskować o prawdziwości tezy i zaczynała\nwnioskować z takiej postaci, z której nie da się tezy uzasadnić (przykłady 8. oraz 9.) albo\nswojego rozumowania nie doprowadzała do końca. Niektórzy zdający rozpoczynali\nwnioskowanie o prawdziwości tezy z otrzymanej nierówności, która wcale nie była oczywista\n(przykłady 10. i 11.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pp__30__9",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 9,
+      "png_paths": [
+        "solution/2021__pp__30__9_01.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    },
+    {
+      "example_id": "2021__pp__30__10",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 10,
+      "png_paths": [
+        "solution/2021__pp__30__10_01.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    },
+    {
+      "example_id": "2021__pp__30__11",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 11,
+      "png_paths": [
+        "solution/2021__pp__30__11_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęsto zdający, prowadząc przekształcenia tezy do postaci równoważnej, popełniali błędy\nmerytoryczne (przykłady 12.–15.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__30__12",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 12,
+      "png_paths": [
+        "solution/2021__pp__30__12_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęsto zdający, prowadząc przekształcenia tezy do postaci równoważnej, popełniali błędy\nmerytoryczne (przykłady 12.–15.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pp__30__13",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 13,
+      "png_paths": [
+        "solution/2021__pp__30__13_01.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    },
+    {
+      "example_id": "2021__pp__30__14",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 14,
+      "png_paths": [
+        "solution/2021__pp__30__14_01.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    },
+    {
+      "example_id": "2021__pp__30__15",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 15,
+      "png_paths": [
+        "solution/2021__pp__30__15_01.png"
+      ],
+      "commentary": "Wśród dowodów pojawiały się błędne metody, np. błędne wnioskowanie z faktu, że każda ze\nstron danej nierówności jest mniejsza od 1 (przykład 16.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__30__16",
+      "task_number": "30",
+      "task_id": "matura_pp_2021_30",
+      "przyklad_n": 16,
+      "png_paths": [
+        "solution/2021__pp__30__16_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nNie mniejszy problem zdającym sprawiło zadanie 35. Było to zadanie z obszaru Użycie\ni tworzenie strategii, w którego rozwiązaniu zdający mieli wykazać się opanowaniem\numiejętności z zakresu geometrii analitycznej, m.in. umiejętnością wyznaczania równania\nprostej przechodzącej przez dwa punkty, prostej prostopadłej do danej prostej, znajdowania\npunktów przecięcia dwóch prostych, obliczania długości odcinka i obwodu trójkąta, a także\nobliczania odległości punktu od prostej.\nW zadaniu 35. zdający osiągnęli poziom wykonania 29%. Przyczyną tak niskich wyników jest\nniski poziom opanowania umiejętności z zakresu geometrii na płaszczyźnie kartezjańskiej,\njak i brak umiejętności tworzenia strategii rozwiązania przez zdającego, co jest szczególnie\nistotne właśnie podczas rozwiązywania zadań rozszerzonej odpowiedzi, gdzie należy użyć\n(łącząc w spójną, logicznie uporządkowaną całość) kilka pojedynczych umiejętności.\nPrzyczyn niepowodzeń zdających w takich zadaniach należy również po części upatrywać\nw braku umiejętności czytania treści zadania ze zrozumieniem i poprawnej jej interpretacji,\nktórych to opanowanie umożliwia stworzenie całościowej koncepcji rozwiązania.\nNajczęstszym sposobem rozwiązania zadania 35. było wyznaczenie równania symetralnej\nodcinka 𝐴𝐵, skorzystanie z faktu, że wierzchołek 𝐶 leży na osi 𝑂𝑦 oraz na symetralnej\ni wyznaczenie jego współrzędnych. Następnie obliczano długości boków trójkąta 𝐴𝐵𝐶 oraz\njego obwód. Oto przykład prawidłowego rozwiązania zdającego (przykład 17.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__35__17",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 17,
+      "png_paths": [
+        "solution/2021__pp__35__17_01.png"
+      ],
+      "commentary": "Innym sposobem rozwiązania zadania było skorzystanie z faktu, że wierzchołek 𝐶 trójkąta\nrównoramiennego 𝐴𝐵𝐶 leży na osi 𝑂𝑦, obliczenie jego współrzędnych przez porównanie\ndługości ramion 𝐴𝐶 i 𝐵𝐶, a następnie obliczenie długości boków trójkąta i jego obwodu\n(przykład 18.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__35__18",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 18,
+      "png_paths": [
+        "solution/2021__pp__35__18_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nKolejnym sposobem prezentowanym przez zdających było wykorzystanie własności\nwektorów (przykład 19.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__35__19",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 19,
+      "png_paths": [
+        "solution/2021__pp__35__19_01.png",
+        "solution/2021__pp__35__19_02.png"
+      ],
+      "commentary": "Błędne rozwiązania zadania 35. wynikały z braku znajomości położenia punktów w układzie\nkartezjańskim i mylenia przez zdających kolejności współrzędnych wierzchołka 𝐶\n(przykład 20.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__35__20",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 20,
+      "png_paths": [
+        "solution/2021__pp__35__20_01.png",
+        "solution/2021__pp__35__20_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających nie ustrzegła się błędów rachunkowych (przykłady 21. i 22.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__35__21",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 21,
+      "png_paths": [
+        "solution/2021__pp__35__21_01.png",
+        "solution/2021__pp__35__21_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających nie ustrzegła się błędów rachunkowych (przykłady 21. i 22.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pp__35__22",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 22,
+      "png_paths": [
+        "solution/2021__pp__35__22_01.png",
+        "solution/2021__pp__35__22_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzasem błędy popełnione przez zdających prowadziły do zaskakujących wyników, np. do\notrzymania dwóch wierzchołków 𝐶, których zdający nie potrafili zinterpretować i wybrać\nwłaściwego rozwiązania (przykłady 23. i 24.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2021__pp__35__23",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 23,
+      "png_paths": [
+        "solution/2021__pp__35__23_01.png",
+        "solution/2021__pp__35__23_02.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzasem błędy popełnione przez zdających prowadziły do zaskakujących wyników, np. do\notrzymania dwóch wierzchołków 𝐶, których zdający nie potrafili zinterpretować i wybrać\nwłaściwego rozwiązania (przykłady 23. i 24.).",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2021__pp__35__24",
+      "task_number": "35",
+      "task_id": "matura_pp_2021_35",
+      "przyklad_n": 24,
+      "png_paths": [
+        "solution/2021__pp__35__24_01.png",
+        "solution/2021__pp__35__24_02.png"
+      ],
+      "commentary": "",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "medium",
+      "notes": "commentary empty"
+    },
+    {
+      "example_id": "2021__pp__31__55",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 55,
+      "png_paths": [
+        "solution/2021__pp__31__55_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nLiczna grupa zdających najpierw poprawnie wyznaczała wartości funkcji liniowej dla\nargumentów 4 i 2: 𝑓(4) = 4𝑎 +𝑏 oraz 𝑓(2) = 2𝑎 +𝑏 i wyznaczone wartości funkcji\npodstawiali do danego w treści zadania równania 𝑓(4)−𝑓(2) = 6. Po rozwiązaniu tego\nrównania z niewiadomą 𝑎 otrzymywali wartość współczynnika kierunkowego 𝑎 = 3\ni zapisywali 𝑓(𝑥) = 3𝑥 +𝑏. Następnie poprawnie interpretowali informację, że funkcja 𝑓\nprzyjmuje wartość 2 dla argumentu 0 i zapisywali równanie 2 = 3∙0+𝑏. Po rozwiązaniu\notrzymywali 𝑏 = 2 i zapisywali poprawny wzór funkcji liniowej 𝑓(𝑥) = 3𝑥+2\n(przykład 56.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__56",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 56,
+      "png_paths": [
+        "solution/2021__pp__31__56_01.png"
+      ],
+      "commentary": "Niektórzy zdający poprawnie zinterpretowali obie informacje podane w treści zadania\ni obliczali współczynniki 𝑎 i 𝑏 niezależnie (przykład 57.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__57",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 57,
+      "png_paths": [
+        "solution/2021__pp__31__57_01.png"
+      ],
+      "commentary": "Część zdających poprawnie interpretowała informację, że funkcja 𝑓 przyjmuje wartość 2\ndla argumentu 0, a następnie właściwie zinterpretowała równanie 𝑓(4)−𝑓(2) = 6\n𝑓(4)−𝑓(2)\ni obliczyła współczynnik kierunkowy 𝑎 jako iloraz różnicowy 𝑎 = , uzasadniając\n4−2\nobliczenie 𝑎 własnością funkcji liniowej o stałym stosunku przyrostu wartości funkcji do\nprzyrostu argumentu (przykład 58.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__58",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 58,
+      "png_paths": [
+        "solution/2021__pp__31__58_01.png"
+      ],
+      "commentary": "Wśród zdających byli i tacy, którzy poprawnie obliczyli współczynnik 𝑏, natomiast\nwspółczynnik kierunkowy 𝑎 wyznaczyli metodą prób i błędów, a wskazaną wartość\nsprawdzili z warunkami zadania. Takie rozwiązanie prezentujemy w przykładzie 59.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__59",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 59,
+      "png_paths": [
+        "solution/2021__pp__31__59_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nCzęść zdających, w modelowaniu wykorzystała własność funkcji liniowej, że stosunek\nprzyrostu wartości do przyrostu argumentu jest stały. Ci zdający właściwie zinterpretowali\ndane w treści zadania równanie 𝑓(4)−𝑓(2) = 6 i poprawnie wnioskowali, że każdy\nprzyrost argumentu o dwa implikować będzie przyrost wartości funkcji o sześć. Następnie\nsporządzali ilustrację graficzną do zadania – rysowali układ współrzędnych, kreślili prostą\ni, korzystając z rysunku, podejmowali próbę dopasowania współczynników 𝑎 i 𝑏 wzoru\nfunkcji 𝑓, po czym sprawdzali, czy punkty prostej spełniają zależność 𝑓(4)−𝑓(2) = 6\n(przykład 60.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__60",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 60,
+      "png_paths": [
+        "solution/2021__pp__31__60_01.png"
+      ],
+      "commentary": "Niektórzy zdający podawali poprawny wzór funkcji od razu – bez żadnych obliczeń\n(przykład 61.). Jednak za takie rozwiązanie zdający mógł otrzymać tylko 1 punkt.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__61",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 61,
+      "png_paths": [
+        "solution/2021__pp__31__61_01.png"
+      ],
+      "commentary": "Zagadnienia wymagające przeprowadzenia modelowania w kilku etapach są istotnym\nwyzwaniem dla zdających. Nierzadko, pomimo bezbłędnego wykonania pierwszego etapu\nrozwiązania, zdający nie doprowadzali poprawnie modelowania do końca.\nJakie są zatem prawdopodobne przyczyny niskiego wyniku w zadaniu, które nie należało do\nzadań szczególnie opuszczanych, jak zadanie typu „wykaż, że”, a w podanych w treści\nzadania informacjach wyraźnie wskazano na wydzielone obiekty i relacje między nimi,\nz czego jasno wynikała droga postępowania? Oto możliwe odpowiedzi.\nNajwiększą trudność dla zdających stanowiło zinterpretowanie danej w treści zadania\ninformacji, że funkcja przyjmuje wartość 2 dla argumentu 0.\nLiczna grupa zdających myliła argument funkcji z jej wartością i błędnie zapisywała tę\ninformację jako 𝑓(2) = 0, co świadczy o braku znajomości podstawowych pojęć\nzwiązanych z funkcją (przykład 62.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__62",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 62,
+      "png_paths": [
+        "solution/2021__pp__31__62_01.png"
+      ],
+      "commentary": "Z dalszego rozwiązania zdającego wynika, że rozumie zapis 𝑓(4) i 𝑓(2), ponieważ\nwłaściwie zinterpretował dane w treści zadania równanie 𝑓(4)−𝑓(2) = 6.\nNiemałej części maturzystów, pomimo zrozumienia istoty zagadnienia, znajomości\ni rozumienia pojęcia funkcji liniowej, zapisania poprawnego równania z niewiadomą 𝑎,\npopełniony błąd rachunkowy w jego rozwiązaniu uniemożliwiał otrzymanie poprawnego\nwzoru funkcji 𝑓.\nW wielu przypadkach, w których zdający prawidłowo wyznaczyli współczynnik 𝑏, o braku\npoprawności wyznaczenia wzoru funkcji liniowej decydowały błędy w dalszym etapie\nrozwiązania zadania. Typowe błędy popełniane przez maturzystów ilustrują przykłady 63.\ni 64. Wprawdzie w przedstawionych poniżej rozwiązaniach wyznaczono poprawnie\nwspółczynnik 𝑏, lecz potem zapisano niepoprawne równanie z niewiadomą 𝑎, co\nuniemożliwiło uzyskanie poprawnej wartości współczynnika kierunkowego.\nEgzamin maturalny – matematyka. Komentarz.\nPrzykładem 63. ilustrujemy bardzo częsty błąd zdających polegający na pominięciu nawiasu",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__63",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 63,
+      "png_paths": [
+        "solution/2021__pp__31__63_01.png"
+      ],
+      "commentary": "w zapisie równania z niewiadomą 𝑎.\nW przykładzie 64. zdający nie wyznaczył poprawnej wartości funkcji 𝑓 dla argumentu 2\ni w konsekwencji otrzymał błędną wartość współczynnika kierunkowego 𝑎.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__64",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 64,
+      "png_paths": [
+        "solution/2021__pp__31__64_01.png"
+      ],
+      "commentary": "Część zdających, pomimo obliczenia poprawnej wartości współczynnika 𝑏 oraz właściwej\ninterpretacji równania danego w treści zadania, zapisywała błędne równanie z niewiadomą 𝑎,\nprzestawiając odjemną i odjemnik (przykład 65.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__65",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 65,
+      "png_paths": [
+        "solution/2021__pp__31__65_01.png"
+      ],
+      "commentary": "Część zdających poprawnie wyznaczyła wartość współczynnika 𝑏, ale błędnie\nzinterpretowała równanie 𝑓(4)−𝑓(2) = 6, ponieważ sformułowała błędny wniosek, że\n𝑓(4) = 8 i 𝑓(2) = 2 i na tym błędnym wniosku oparła dalsze rozwiązanie. Wśród\nzdających byli i tacy, którzy nie potrafili zinterpretować danego w treści zadania równania i tylko\nzapisali 𝑓(0)= 2 , więc 𝑏 = 2 i na tym kończyli rozwiązanie.\nDuża grupa zdających, którzy właściwie zinterpretowali równanie z treści zadania\n𝑓(4)−𝑓(2) = 6 i rozpoczynali rozwiązywanie zadania od obliczenia współczynnika\nkierunkowego 𝑎 funkcji liniowej 𝑓 i otrzymali 𝑎 = 3, popełniała błędy w obliczeniu\nwspółczynnika 𝑏. Przykładem 66. ilustrujemy takie błędne rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__66",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 66,
+      "png_paths": [
+        "solution/2021__pp__31__66_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nNiektórzy spośród zdających, którzy właściwie zinterpretowali dane równanie i zapisali\npoprawne równanie z niewiadomą 𝑎, popełniali błąd rachunkowy w jego rozwiązaniu.\nNastępnie błędnie interpretowali informację, że funkcja 𝑓 przyjmuje wartość 2 dla\nargumentu 0 i zapisywali niepoprawne równanie 0 = 2𝑎 +𝑏 (przykład 67.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__67",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 67,
+      "png_paths": [
+        "solution/2021__pp__31__67_01.png"
+      ],
+      "commentary": "Wśród rozwiązań były również takie, w których zdający właściwie zinterpretowali dane\nrównanie, zapisali poprawne równanie z niewiadomą 𝑎, poprawnie zinterpretowali\ninformację, że funkcja 𝑓 przyjmuje wartość 2 dla argumentu 0, ale popełniali błąd\nrachunkowy w obliczeniu iloczynu 𝑎 oraz 0 i zapisywali błędne równanie 2 = 𝑎 +𝑏\n(przykład 68.).",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__68",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 68,
+      "png_paths": [
+        "solution/2021__pp__31__68_01.png"
+      ],
+      "commentary": "Niektórzy maturzyści w procesie konstrukcji modelu matematycznego danej sytuacji,\nprzeprowadzali jej badanie, a następnie dokonywali wydzielenia obiektów i relacji między\nnimi, zapisywali dostrzeżone związki i zależności, ale nie potrafili ich odpowiednio połączyć,\nby osiągnąć choćby niewielki postęp na drodze do rozwiązania zadania. Przykład 69.\nstanowi takie właśnie rozwiązanie. Zdający poprawnie zinterpretował informację, że funkcja\nprzyjmuje wartość 2 dla argumentu 0, ale nie wywnioskował z tego, że 𝑏 = 2, obliczył\nwartości funkcji dla argumentów 4 i 2, ale nie zapisał poprawnego równania z niewiadomą 𝑎.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__69",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 69,
+      "png_paths": [
+        "solution/2021__pp__31__69_01.png"
+      ],
+      "commentary": "Egzamin maturalny – matematyka. Komentarz.\nInni zdający nie potrafili skorygować własnego rozwiązania pomimo refleksji nad\nsprzecznością między otrzymanym wynikiem a treścią zadania. Takie rozwiązania\nilustrujemy przykładem 70., w którym zdający sporządził ilustrację graficzną do otrzymanego\nwyniku i zauważył sprzeczność, że dla otrzymanego współczynnika kierunkowego 𝑎, nie\nbędzie spełniony warunek 𝑓(4)−𝑓(2) = 6 . Podjął zatem ponownie próbę rozwiązania\nzadania, ale nie był świadomy, że błędnie zapisał równanie z niewiadomą 𝑎.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__70",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 70,
+      "png_paths": [
+        "solution/2021__pp__31__70_01.png"
+      ],
+      "commentary": "Przykładem 71. ilustrujemy nieliczne rozwiązania, które świadczą o nieznajomości pojęcia",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    },
+    {
+      "example_id": "2021__pp__31__71",
+      "task_number": "31",
+      "task_id": "matura_pp_2021_31",
+      "przyklad_n": 71,
+      "png_paths": [
+        "solution/2021__pp__31__71_01.png"
+      ],
+      "commentary": "funkcji liniowej.\nMaturzystom na poziomie rozszerzonym trudność sprawiło zadanie 15. – optymalizacyjne,\nwymagające zbudowania modelu matematycznego dla sytuacji realistycznej. W dużym\nstopniu na taki wynik wpłynął brak umiejętności budowania modelu matematycznego sytuacji\nrealistycznej (wyznaczenie funkcji kosztu), wyznaczania dziedziny, uzasadniania, że wartość\nminimalna jest wartością najmniejszą, oraz fakt opuszczenia zadania przez niemały odsetek\nzdających. Kolejna duża grupa zdających była w stanie poprawnie wykonać tylko jeden\nz etapów zadania.\nZadanie optymalizacyjne, badające umiejętność modelowania matematycznego\nz wykorzystaniem rachunku różniczkowego, funkcjonuje w arkuszu egzaminacyjnym dla\npoziomu rozszerzonego od początku istnienia nowej formuły egzaminu, tj. od roku 2015.\nW poprawnym rozwiązaniu takiego zadania występują stałe elementy: określenie –\nnajczęściej przez opis wzorem funkcji – konkretnego modelu matematycznego rozważanej\nsytuacji, uwzględnienie ograniczeń i zastrzeżeń wynikających z uwarunkowań\ngeometrycznych lub algebraicznych, na przykład przez wyznaczenie dziedziny funkcji,\nzastosowanie rachunku różniczkowego do wyznaczenia wartości ekstremalnych\nprzyjmowanych przez funkcję, ustalenie wartości największych lub najmniejszych\nz uwzględnieniem dziedziny badanej funkcji. Zadania te dotyczą zawsze badania sytuacji,\nw której występuje możliwość zmiany wartości lub rozmiarów pewnego obiektu.\nNa tegorocznym egzaminie przedmiotem rozważań było poszukiwanie wymiarów\nprostopadłościennego pojemnika o podstawie kwadratowej o najmniejszym możliwym\nkoszcie jego wykonania (zadanie 15.). Zdający mieli ustalić zakres wartości liczbowych dla\npodstawy i wysokości pojemnika, przy których zadany pojemnik istnieje, zbudować\nmatematyczny model realnej sytuacji opisanej w postaci funkcji opisującej zależność kosztu\nwytworzenia pojemnika od krawędzi podstawy pojemnika, wyznaczyć wymiary pojemnika\nz najmniejszym możliwym kosztem jego wytworzenia. Zatem do poprawnego rozwiązania,\npo zbudowaniu modelu matematycznego danej sytuacji, wystarczyło konsekwentnie\nzrealizować strategię, uwzględniającą typowe etapy rozwiązania zadania optymalizacyjnego.\nEgzamin maturalny – matematyka. Komentarz.\nOto poprawne rozwiązanie zadania (przykład 72.). Zdający w pierwszej kolejności rozważył\nwłaściwe geometryczne uwarunkowania oraz ograniczenia co do wymiarów pojemnika\npodane w treści zadania i wyznaczył zakres wartości, które mogą być przyjmowane jako\nkrawędź podstawy prostopadłościanu o podstawie kwadratowej. Następnie wykorzystał\ninformację o kosztach wytworzenia poszczególnych ścian pojemnika i wyznaczył zależność\nkosztu wytworzenia pojemnika od krawędzi jego podstawy. Na koniec wykorzystał rachunek\nróżniczkowy do wyznaczenia wartości ekstremalnych, ustalił wartość zmiennej, przy której\nfunkcja kosztu przyjmuje wartość najmniejszą i wyznaczył wymiary prostopadłościennego\npojemnika o podstawie kwadratowej o najmniejszych kosztach wytworzenia.",
+      "cke_points": null,
+      "cke_max_points": 2,
+      "extraction_confidence": "high",
+      "notes": "cross-level: sits in PDF PR section but belongs to PP task 31"
+    }
+  ]
+}

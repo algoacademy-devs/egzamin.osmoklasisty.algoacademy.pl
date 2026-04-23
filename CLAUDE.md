@@ -7,26 +7,67 @@ grading reliability all need to land before then. The app currently runs locally
 or a database (localStorage only); "single-user" describes the current infra state, not the
 target audience. Ship fast, don't over-engineer.
 
-## Agent setup protocol (run this on first session in a fresh checkout)
+## Agent setup protocol — `scripts/resync.sh` on fresh clone AND after every `git pull`
 
-When the user asks to "start the app", "run dev", "setup", or otherwise wants to work here for
-the first time after a fresh `git pull`, the agent should execute these steps autonomously
-without asking. Each step is idempotent — safe to re-run.
+**One command covers every sync situation:**
 
 ```bash
-# 1) App deps (ALWAYS needed)
-cd matura-app && npm install && cd ..
-
-# 2) Pre-commit hooks (ALWAYS needed — blocks broken commits locally; matches CI)
-cd matura-scraper && uv sync --extra dev && cd ..
-matura-scraper/.venv/bin/pre-commit install
-
-# 3) Sync task JSON from scraper → app
-cd matura-app && npm run sync-data && cd ..
-
-# 4) Start dev server on http://localhost:3000
-cd matura-app && npm run dev
+bash scripts/resync.sh
 ```
+
+This is idempotent (safe to re-run any time) and does everything that
+`npm install`, `uv sync`, `pre-commit install --install-hooks`, and
+`npm run sync-data` would do — wrapped so there's no chance of running
+them in the wrong order.
+
+### When you MUST run it (agent rule — no asking)
+
+Run `scripts/resync.sh` **immediately, before any other work**, when ANY of:
+
+1. **Fresh clone.** The `SessionStart` Claude Code hook auto-detects this
+   (missing `node_modules`, missing `.venv`, missing `.git/hooks/commit-msg`,
+   missing `matura-app/src/data/tasks/`) and injects an urgent instruction.
+   Follow it.
+
+2. **After `git pull` / `git merge` / `git rebase` / `git checkout <branch>`
+   / `git reset --hard`** that changed any of:
+   - `.pre-commit-config.yaml` (hook chain changed)
+   - `matura-app/package.json` or `matura-app/package-lock.json`
+   - `matura-scraper/pyproject.toml` or `matura-scraper/uv.lock`
+   - `matura-scraper/data/processed/` (scraper JSON outputs)
+   - `.claude/settings.json` (Claude Code hooks — **also requires session
+     restart**, resync alone isn't enough for hook-level changes)
+
+   The `PostToolUse` hook (`scripts/claude-hook-post-git-sync.sh`) detects
+   these automatically and injects a targeted instruction with the actual
+   changed file list. **Act on the instruction IMMEDIATELY** — running
+   anything else first (edits, builds, tests) risks stale deps / broken
+   hooks / stale data.
+
+3. **User asks to "start the app", "run dev", "setup", or equivalent.**
+   Run resync, then `cd matura-app && npm run dev`.
+
+### When `scripts/resync.sh` alone is NOT enough
+
+- **`.claude/settings.json` changed in the pull** → the current Claude Code
+  session does NOT pick up new/changed hook definitions. Tell the user to
+  restart the session (close + reopen Claude Code) so
+  SessionStart/PreToolUse/PostToolUse/Stop reflect the updated config.
+
+- **Environment variables changed** (new entry in `matura-app/.env.local.example`)
+  → agent can't rewrite `.env.local` (it's gitignored and may contain
+  secrets). Flag the diff to the user so they provision the new var.
+
+### What resync.sh does, for reference
+
+Steps are idempotent and ordered for correctness:
+
+1. `cd matura-scraper && uv sync --extra dev` — Python venv + dev deps
+2. `matura-scraper/.venv/bin/pre-commit install --install-hooks` — git
+   hooks (both `pre-commit` stage AND `commit-msg` stage for the
+   docs-discipline check)
+3. `cd matura-app && npm install` — Node deps
+4. `cd matura-app && npm run sync-data` — copy scraper JSON into app
 
 **Only when working on the scraper pipeline** (regenerating JSON from PDFs):
 
@@ -41,6 +82,26 @@ uv run matura-scraper run --all --level ALL
 cd ../matura-app && npm run sync-data
 ```
 
+**Only when working on the grading-eval fixture set** (sprawozdanie PNGs are gitignored, ~254 MB
+when regenerated locally):
+
+```bash
+cd matura-scraper
+# Regenerate all 828 student-solution PNGs from sprawozdania PDFs
+for Y in 2015 2016 2017 2019 2021 2022 2023 2024 2025; do
+  uv run python scripts/per_year/extract_sprawozdanie_${Y}.py
+done
+# 2018 + 2020 use Maisho's universal extractor:
+uv run matura-scraper extract-sprawozdanie-solutions \
+  --tasks-json data/processed/matura/pp_2018.json \
+  --pdf data/raw/matura/sprawozdanie_2018.pdf
+uv run matura-scraper extract-sprawozdanie-solutions \
+  --tasks-json data/processed/matura/pp_2020.json \
+  --pdf data/raw/matura/sprawozdanie_2020.pdf
+```
+
+Full doc: [matura-scraper/docs/SPRAWOZDANIE_EXTRACTION.md](matura-scraper/docs/SPRAWOZDANIE_EXTRACTION.md).
+
 **Environment variables** (for AI grading — Phase 2):
 - `GEMINI_API_KEY` — preferred provider (`matura-app/.env.local`)
 - `OPENAI_API_KEY` — fallback provider (`matura-app/.env.local`)
@@ -51,6 +112,83 @@ cd ../matura-app && npm run sync-data
 cd matura-app && npx tsc --noEmit && npm run lint && npm run build
 ```
 
+## Session-start protocol (run on EVERY session — fresh or warm)
+
+Before touching any code, every agent (and every returning human after a
+`git pull`) executes this checklist. The Claude Code `SessionStart` hook
+injects it into the first turn automatically, but the rules apply regardless.
+
+1. **Read [`docs/state/current.md`](docs/state/current.md).** That's the
+   30-second brief — what's in progress, blocked, next up, recently done,
+   and which questions are waiting on a user decision.
+2. **Open the relevant task file.** Every in-flight piece of work lives at
+   `docs/tasks/active/<id>.md`. Read the whole thing before coding —
+   especially **Stan pracy** (rolling log), **Edge cases / gotchas**, and
+   **Next concrete step**. The point of the handoff notes is exactly so
+   you don't start cold.
+3. **If it's brand-new work:** copy [`docs/tasks/TEMPLATE.md`](docs/tasks/TEMPLATE.md)
+   to `docs/tasks/active/YYYY-MM-DD-<slug>.md` and fill in **Cel** +
+   **Dlaczego to się robi TERAZ** (intent + business value) BEFORE writing
+   code. Also add a stub entry under **In progress** in
+   [`docs/state/current.md`](docs/state/current.md).
+
+### During work — capture milestones live, not at commit time
+
+After **every milestone** (gotcha learned, approach pivot, sub-step done,
+decision made), update the task file immediately — append to `Stan pracy`,
+update `Edge cases / gotchas` if relevant, refresh `Next concrete step`.
+Don't wait for commit. The `PostToolUse` hook nudges you every 3rd edit
+to `src/**` without a `docs/tasks/` touch, but that's your safety net,
+not your plan. Token cost of live-updating is explicitly accepted — the
+payoff is commit-time zero-overhead and a handoff note that's always
+usable if you walk away.
+
+### When uncertain, ASK — don't silently pick
+
+If you hit a real ambiguity about **scope**, **intent**, **tradeoff**,
+or **spec gap**, stop and ask the user. Don't pick one interpretation
+silently and proceed. Also mirror the question in the task file's
+`Open questions / needs user input` section so it survives session
+boundaries if not answered immediately.
+
+### Source-of-truth hierarchy: `[HUMAN]` > `[AGENT]` > `[INFERRED]`
+
+Every decision in `docs/tasks/**` and `docs/state/current.md` is
+prefixed with a provenance marker (see
+[`docs/tasks/README.md`](docs/tasks/README.md) § Provenance markers).
+Rules:
+
+- **`[HUMAN]` items have overriding authority.** The user / founder / CEO
+  said it directly. Never silently overwrite. If your work conflicts
+  with a `[HUMAN]` fact, surface the conflict in-chat before proceeding.
+- **`[AGENT]` items are working defaults**, not ground truth. Before any
+  significant downstream decision depends on one, re-confirm with the
+  user.
+- **`[INFERRED]` items are derived from other artifacts** and may be
+  outdated. Verify the source before trusting.
+
+When you record a new decision, prefix with the appropriate tag. When
+the user confirms or refutes an `[AGENT]` or `[INFERRED]` item, upgrade
+it to `[HUMAN]` (or remove it if rejected) explicitly — do not leave it
+ambiguous.
+
+### Commit time — docs are part of the commit, not an afterthought
+
+Every commit that touches `matura-app/src/` or `matura-scraper/src/`
+MUST also touch one of:
+
+- `docs/tasks/**/*.md` — per-task handoff note (the usual path)
+- `docs/adr/*.md` — architectural decision record
+- `docs/state/current.md` — project-level state change
+- `docs/changelog-daily.md` — daily prose log
+
+Enforced by **pre-commit** (`scripts/check-docs-discipline.sh`, `commit-msg`
+stage) AND **Claude Code `PreToolUse`** (`scripts/claude-hook-pre-commit.sh`).
+Escape hatch for truly trivial non-src commits: append `[docs: trivial]`
+to the commit message (only valid for non-src changes under 5 lines total).
+
+See [`docs/adr/0005-handoff-first-docs-enforcement.md`](docs/adr/0005-handoff-first-docs-enforcement.md)
+for the full rationale.
 
 ## Structure
 

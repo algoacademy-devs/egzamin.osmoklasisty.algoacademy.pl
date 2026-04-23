@@ -1,0 +1,225 @@
+{
+  "year": 2017,
+  "level": "PR",
+  "extraction_method": "2017-specific: single-stream narrative (pages 15–31) covering both PP and PR tasks; Przykład→Zadanie association via hand-verified narrative mapping table; raster-image anchor with horizontal proximity to handle side-by-side sibling headings.",
+  "stats": {
+    "przyklad_total": 14,
+    "png_extracted": 30,
+    "commentary_extracted": 14,
+    "points_extracted": 0
+  },
+  "examples": [
+    {
+      "example_id": "2017__pr__8__19",
+      "task_number": "8",
+      "task_id": "matura_pr_2017_08",
+      "przyklad_n": 19,
+      "png_paths": [
+        "solution/2017__pr__8__19_01.png"
+      ],
+      "commentary": "W przykładzie 20., zamieszczonym poniżej, zdający stosuje w dowodzie twierdzenie cosinusów\ni twierdzenie o dwusiecznej kąta, jednak nie rozpatruje przypadku, gdy trójkąt ABC jest równoramienny.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__8__20",
+      "task_number": "8",
+      "task_id": "matura_pr_2017_08",
+      "przyklad_n": 20,
+      "png_paths": [
+        "solution/2017__pr__8__20_01.png",
+        "solution/2017__pr__8__20_02.png"
+      ],
+      "commentary": "Wśród błędnych rozwiązań były także takie, w których zdający zapisywali niepoprawnie twierdzenie\ncosinusów, tak jak w przykładzie 21. W przykładzie 22. zdający przeprowadza rozumowanie tylko dla\ntrójkąta równoramiennego.\nPrzykład 21. Przykład 22.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__8__21",
+      "task_number": "8",
+      "task_id": "matura_pr_2017_08",
+      "przyklad_n": 21,
+      "png_paths": [
+        "solution/2017__pr__8__21_01.png"
+      ],
+      "commentary": "Wśród błędnych rozwiązań były także takie, w których zdający zapisywali niepoprawnie twierdzenie\ncosinusów, tak jak w przykładzie 21. W przykładzie 22. zdający przeprowadza rozumowanie tylko dla\ntrójkąta równoramiennego.\nPrzykład 21. Przykład 22.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pr__8__22",
+      "task_number": "8",
+      "task_id": "matura_pr_2017_08",
+      "przyklad_n": 22,
+      "png_paths": [
+        "solution/2017__pr__8__22_01.png"
+      ],
+      "commentary": "Trudnym zadaniem dla maturzystów okazało się również zadanie 9. (poziom wykonania zadania –\n12%). Dotyczyło ono wymagań z obszaru Użycie i tworzenie strategii.\nAby rozwiązać zadanie, należało wykazać się umiejętnościami stosowania twierdzenia Pitagorasa\nw przypadku obliczenia wysokości czworościanu, a także korzystania z własności trójkątów podobnych\ni stosowania skali podobieństwa. Należało również umiejętnie opracować strategię prowadzącą do\nznalezienia odległości środka kuli od określonej w treści zadania płaszczyzny.\nPoniżej zamieszczono przykładowe poprawne rozwiązania zadania. W przykładzie 23. zdający\nprzedstawił rozwiązanie, w którym wyznaczył promień kuli przy zastosowaniu twierdzenia Pitagorasa,\na w przykładzie 24. zdający przedstawił rozwiązanie, w którym wyznaczył promień kuli\nz wykorzystaniem podobieństwa figur.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__9__23",
+      "task_number": "9",
+      "task_id": "matura_pr_2017_09",
+      "przyklad_n": 23,
+      "png_paths": [
+        "solution/2017__pr__9__23_01.png",
+        "solution/2017__pr__9__23_02.png",
+        "solution/2017__pr__9__23_03.png"
+      ],
+      "commentary": "Trudnym zadaniem dla maturzystów okazało się również zadanie 9. (poziom wykonania zadania –\n12%). Dotyczyło ono wymagań z obszaru Użycie i tworzenie strategii.\nAby rozwiązać zadanie, należało wykazać się umiejętnościami stosowania twierdzenia Pitagorasa\nw przypadku obliczenia wysokości czworościanu, a także korzystania z własności trójkątów podobnych\ni stosowania skali podobieństwa. Należało również umiejętnie opracować strategię prowadzącą do\nznalezienia odległości środka kuli od określonej w treści zadania płaszczyzny.\nPoniżej zamieszczono przykładowe poprawne rozwiązania zadania. W przykładzie 23. zdający\nprzedstawił rozwiązanie, w którym wyznaczył promień kuli przy zastosowaniu twierdzenia Pitagorasa,\na w przykładzie 24. zdający przedstawił rozwiązanie, w którym wyznaczył promień kuli\nz wykorzystaniem podobieństwa figur.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pr__9__24",
+      "task_number": "9",
+      "task_id": "matura_pr_2017_09",
+      "przyklad_n": 24,
+      "png_paths": [
+        "solution/2017__pr__9__24_01.png",
+        "solution/2017__pr__9__24_02.png",
+        "solution/2017__pr__9__24_03.png"
+      ],
+      "commentary": "Częstym błędem zdających było przyjęcie założenia, że kula ma punkty wspólne z krawędziami\nczworościanu (ilustruje to przykład 25.) albo niepoprawne rozumowanie oparte na niewłaściwym\nzałożeniu, że środek kuli jest środkiem wysokości danego czworościanu (przykład 26).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__9__25",
+      "task_number": "9",
+      "task_id": "matura_pr_2017_09",
+      "przyklad_n": 25,
+      "png_paths": [
+        "solution/2017__pr__9__25_01.png",
+        "solution/2017__pr__9__25_02.png",
+        "solution/2017__pr__9__25_03.png"
+      ],
+      "commentary": "Częstym błędem zdających było przyjęcie założenia, że kula ma punkty wspólne z krawędziami\nczworościanu (ilustruje to przykład 25.) albo niepoprawne rozumowanie oparte na niewłaściwym\nzałożeniu, że środek kuli jest środkiem wysokości danego czworościanu (przykład 26).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2017__pr__9__26",
+      "task_number": "9",
+      "task_id": "matura_pr_2017_09",
+      "przyklad_n": 26,
+      "png_paths": [
+        "solution/2017__pr__9__26_01.png"
+      ],
+      "commentary": "Oprócz błędów wymienionych wcześniej zdający niepoprawnie interpretowali treść zadania,\nnp. płaszczyznę π dzielącą czworościan na dwie bryły traktowali jako powierzchnię podstawy\nostrosłupa ściętego, jak w poniższym przykładzie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__9__27",
+      "task_number": "9",
+      "task_id": "matura_pr_2017_09",
+      "przyklad_n": 27,
+      "png_paths": [
+        "solution/2017__pr__9__27_01.png"
+      ],
+      "commentary": "Analiza rozwiązań zadań maturalnych: 8. (dowód geometryczny) i 9. (zastosowanie własności brył\nw złożonej sytuacji – geometria przestrzenna) nie może prowadzić do optymistycznych wniosków.\nUzyskany przez maturzystów niski wynik w tych zadaniach jest ważnym sygnałem, że konieczna jest\nzmiana podejścia do nauczania umiejętności potrzebnych do rozwiązywania zagadnień geometrycznych\nzarówno w przypadku geometrii płaszczyzny jak i geometrii przestrzeni.\n2. Problem „pod lupą”\nOPIS SYTUACJI W JĘZYKU MATEMATYCZNYM TRUDNYM WYZWANIEM\nWarto pochylić się nad zagadnieniem modelowania matematycznego, czyli opisywaniem w języku\nmatematyki przebiegu zjawisk i cech badanych obiektów. Dla zdających maturę z matematyki, zarówno\nna poziomie podstawowym, jak i rozszerzonym, stanowiło to poważne wyzwanie.\nNa przykład w zadaniu 12. z arkusza dla poziomu rozszerzonego maturzyści osiągnęli poziom\nwykonania 28%. Zadanie to nie powinno być zaskoczeniem dla maturzystów. Należało w nim bowiem\nodpowiednio dobrać wartość parametru ze wzoru, opisującego trójmian kwadratowy, tak by pierwiastki\ntrójmianu spełniały określony warunek. Ten typ zadania był obecny na każdej z majowych matur, począwszy\nod 2010 roku. Do rozwiązania tego zadania wystarcza znajomość wzorów Viète’a, pewna skrupulatność\nw zapisywaniu wszystkich założeń oraz staranne prowadzenie obliczeń. Tymczasem zdający często błędnie\nrozwiązywali nierówność ( 4x −4x −1 )( 4x −4x +1 )<0. Dość popularne były niestety błędy rachunkowe\n1 2 1 2\nprzy doprowadzaniu lewej strony nierówności do wyrażenia z jedną zmienną, co powodowało, że nawet\npoprawne dokończenie takiego rozwiązania dawało zdającemu ocenę mniejszą od maksymalnej. Przykład 28.\nprzedstawia takie właśnie rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__12__28",
+      "task_number": "12",
+      "task_id": "matura_pr_2017_12",
+      "przyklad_n": 28,
+      "png_paths": [
+        "solution/2017__pr__12__28_01.png",
+        "solution/2017__pr__12__28_02.png"
+      ],
+      "commentary": "Dość liczna grupa zdających przy rozwiązywaniu rozpatrywała warunek x −x <0 zapisany w treści\n1 2\nzadania i popełniała przy tym błędy, które wpływały na wynik rozwiązania. Poniżej skan ilustrujący\ntakie błędne rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__12__29",
+      "task_number": "12",
+      "task_id": "matura_pr_2017_12",
+      "przyklad_n": 29,
+      "png_paths": [
+        "solution/2017__pr__12__29_01.png",
+        "solution/2017__pr__12__29_02.png",
+        "solution/2017__pr__12__29_03.png",
+        "solution/2017__pr__12__29_04.png"
+      ],
+      "commentary": "Przykładowym zadaniem w arkuszu na poziomie rozszerzonym, które również badało umiejętność\nbudowania i analizy modelu matematycznego jest zadanie 15. (poziom wykonania zadania – 24%).\nZagadnienie optymalizacyjne nie było nowością w arkuszu dla poziomu rozszerzonego. Począwszy od\n2010 roku takie zadanie występuje na każdym egzaminie maturalnym z matematyki na poziomie\nrozszerzonym. Do rozwiązania takiego zadania potrzebne są umiejętności zastosowania rachunku\npochodnych. Za rozwiązanie zadania 15. można było uzyskać najwięcej punktów spośród wszystkich\nzadań z arkusza maturalnego – tj. 7 punktów (3 punkty za zbudowanie modelu, 3 punkty za zbadanie\ntego modelu oraz 1 punkt za końcowe obliczenia). W zadaniu należało zbudować model, będący funkcją\njednej zmiennej, opisującą objętość walca. Wystarczyło wykorzystać pola powierzchni całkowitej\nwalca, aby objętość uzależnić od promienia podstawy walca (albo od wysokości walca).\nPrzy rozwiązywaniu tego zadania powtarzały się najczęściej dwa błędy, ale za to szczególnej wagi dla\npoprawności prowadzonych rozumowań w zagadnieniach optymalizacyjnych. Pierwszy z nich to źle\nokreślana albo wręcz pomijana dziedzina budowanej funkcji. Drugi to nieprawidłowe uzasadnienie albo\npomijanie uzasadnienia, że maksimum lokalne zbudowanej funkcji jest jednocześnie największą\nwartością tej funkcji.\nDla wielu zdających zadanie optymalizacyjne stało się okazją do realizacji pewnego algorytmu:\nzbudowanie funkcji wyznaczenie pochodnej tej funkcji obliczenie miejsc zerowych pochodnej\nzapisanie odpowiedzi końcowej (bez uwzględnienia uzasadnienia największej wartości), czyli\nrozwiązanie pozbawiane elementów rozumowania. Przykładem niech będzie poniższe rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 5,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__15__30",
+      "task_number": "15",
+      "task_id": "matura_pr_2017_15",
+      "przyklad_n": 30,
+      "png_paths": [
+        "solution/2017__pr__15__30_01.png",
+        "solution/2017__pr__15__30_02.png",
+        "solution/2017__pr__15__30_03.png"
+      ],
+      "commentary": "I jeszcze jeden przykład takiego rozwiązania, w którym błędy pojawiają się na każdym etapie\nrozwiązania. W tym rozwiązaniu zdający błędnie określa dziedzinę funkcji, błędnie oblicza pochodną\nfunkcji i miejsca zerowe, nie uzasadnia, że V osiąga wartość największą oraz błędnie oblicza tę objętość.",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__15__31",
+      "task_number": "15",
+      "task_id": "matura_pr_2017_15",
+      "przyklad_n": 31,
+      "png_paths": [
+        "solution/2017__pr__15__31_01.png",
+        "solution/2017__pr__15__31_02.png",
+        "solution/2017__pr__15__31_03.png"
+      ],
+      "commentary": "Zdarzały się również rozwiązania w których zdający od początku popełniali błędy, np. niepoprawnie\nwyznaczając wysokość walca i objętość walca jako funkcję zmiennej r.",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2017__pr__15__32",
+      "task_number": "15",
+      "task_id": "matura_pr_2017_15",
+      "przyklad_n": 32,
+      "png_paths": [
+        "solution/2017__pr__15__32_01.png",
+        "solution/2017__pr__15__32_02.png"
+      ],
+      "commentary": "Szczególną trudnością dla tegorocznych maturzystów okazało się w zadaniu 15. określenie wielkości\ndanej, tj. pola powierzchni całkowitej walca, literą (P). Niski poziom wykonalności zadania może\nwynikać stąd, że zdający przy opanowywaniu koniecznych umiejętności analizowali zagadnienia,\nw których wielkości dane przyjmują konkretne wartości liczbowe lub pozwalają na wykorzystanie\nszczególnych własności badanych obiektów. Konieczność rozważenia wszystkich możliwych sytuacji\ni określenia zakresu wartości liczbowych, jakie mogą przyjmować rozważane wielkości, stanowiło\npoważna przeszkodę na drodze poszukiwania rozwiązania. Podkreślić trzeba, że cała sytuacja dotyczy\nzadania, które jest uznawane za klasykę w zakresie stosowania rachunku różniczkowego do\nwyznaczania wartości ekstremalnych w zagadnieniach geometrycznych.",
+      "cke_points": null,
+      "cke_max_points": 7,
+      "extraction_confidence": "high",
+      "notes": ""
+    }
+  ]
+}

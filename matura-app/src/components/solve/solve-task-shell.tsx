@@ -38,6 +38,7 @@ import {
   SparkIcon,
 } from "@/components/ui/icons";
 import { GradeFeedback } from "@/components/solve/grade-feedback";
+import { prepareUploadImage } from "@/lib/image-processing";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -67,11 +68,16 @@ type NormalizedGradeResult = {
   extractedSolution?: string;
   scoreRationale?: string;
   matchedRubricClause?: string;
+  rejectionReason?: string;
   mistakesFound: string[];
   strengths: string[];
   criteria: GradeCriterion[];
   raw: Record<string, unknown>;
 };
+
+// Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
+// bundle doesn't pull in the server-side Gemini SDK via grading.ts.
+const BLOCKING_REJECTIONS = new Set(["blank", "unreadable", "not_a_solution", "wrong_task"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -160,6 +166,7 @@ function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
     extractedSolution: asString(raw.extracted_solution),
     scoreRationale,
     matchedRubricClause,
+    rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
     mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),
     strengths: asStringArray(raw.strengths),
     criteria: asCriteria(raw.criteria),
@@ -428,6 +435,10 @@ export function SolveTaskShell({
 
       setResult(normalized);
       setPhase("result");
+      // Note: ABCD instant-grade path never produces a rejectionReason
+      // (no model call), so the blocking-rejection gate main introduced
+      // here would always be false; we keep our phase state machine and
+      // apply the gate on the LLM grading path instead.
 
       if (confettiEnabled && correct) {
         setShowConfetti(true);
@@ -477,18 +488,31 @@ export function SolveTaskShell({
       setGradingError(null);
       setResult(null);
 
-      // Invariant G: validate before any network call.
-      const validationError = validateSubmissionFile(file);
+      // Merge from main (commit 6a66c2c): EXIF rotation + resize to 1600px +
+      // JPEG re-encode BEFORE validation. iPhone photos come out rotated 90°
+      // in their raw EXIF and are multi-MB; the prepared file is what we
+      // upload and persist. Falls back to the original on any browser-API
+      // failure (Canvas unavailable, OOM, etc) so the pipeline never dies.
+      let uploadFile = file;
+      try {
+        uploadFile = await prepareUploadImage(file);
+      } catch {
+        uploadFile = file;
+      }
+
+      // Invariant G: validate before any network call (now applied to the
+      // prepared file).
+      const validationError = validateSubmissionFile(uploadFile);
       if (validationError) {
         setError(validationError);
         setPhoto(null);
         return;
       }
 
-      setPhoto(file);
-      // Remember the file so A-030 "Spróbuj ponownie z tym samym zdjęciem"
-      // can resubmit without re-prompting the picker.
-      setLastSubmittedFile(file);
+      setPhoto(uploadFile);
+      // Remember the prepared file so A-030 "Spróbuj ponownie z tym samym
+      // zdjęciem" can resubmit without re-prompting the picker.
+      setLastSubmittedFile(uploadFile);
       setPhase("capture");
 
       // Give the preview URL effect a paint tick, then start grading.
@@ -503,9 +527,11 @@ export function SolveTaskShell({
 
       try {
         // Invariant A: request body is identical to the previous implementation.
+        // Upload the PREPARED file (EXIF-normalised + resized) so the server
+        // sees what we validated, not the raw camera bytes.
         const formData = new FormData();
         formData.set("taskId", task.id);
-        formData.set("photo", file);
+        formData.set("photo", uploadFile);
         if (studentText.trim()) {
           formData.set("studentText", studentText.trim());
         }
@@ -539,26 +565,38 @@ export function SolveTaskShell({
           setTimeout(() => setShowConfetti(false), 5000);
         }
 
-        // Invariant B: attempt shape unchanged. localStorage key unchanged
-        // (owned by src/lib/attempts.ts).
-        const attempt: StoredAttempt = {
-          id:
-            typeof crypto !== "undefined" && "randomUUID" in crypto
-              ? crypto.randomUUID()
-              : `${task.id}-${Date.now()}`,
-          taskId: task.id,
-          taskNumber: task.number,
-          taskTitle: task.title,
-          sourceYear: task.source_year,
-          sourceLevel: task.source_level,
-          fileName: file.name,
-          fileSize: file.size,
-          createdAt: new Date().toISOString(),
-          result: normalized,
-        };
+        // Merge from main (commit ecb1506): blocking rejections (blank /
+        // unreadable / not_a_solution / wrong_task) are NOT persisted as
+        // attempts. Photo-quality zeros would pollute per-tag stats and
+        // Elo with things that aren't math-skill signals. The result view
+        // still renders so the student sees the scrubbed rejection
+        // message from the server and can hit retry.
+        const isBlockingRejection =
+          typeof normalized.rejectionReason === "string" &&
+          BLOCKING_REJECTIONS.has(normalized.rejectionReason);
 
-        const nextAttempts = saveAttempt(attempt);
-        setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+        if (!isBlockingRejection) {
+          // Invariant B: attempt shape unchanged. localStorage key unchanged
+          // (owned by src/lib/attempts.ts).
+          const attempt: StoredAttempt = {
+            id:
+              typeof crypto !== "undefined" && "randomUUID" in crypto
+                ? crypto.randomUUID()
+                : `${task.id}-${Date.now()}`,
+            taskId: task.id,
+            taskNumber: task.number,
+            taskTitle: task.title,
+            sourceYear: task.source_year,
+            sourceLevel: task.source_level,
+            fileName: uploadFile.name,
+            fileSize: uploadFile.size,
+            createdAt: new Date().toISOString(),
+            result: normalized,
+          };
+
+          const nextAttempts = saveAttempt(attempt);
+          setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+        }
       } catch (submissionError) {
         // A-030: classify into a structured error so SolveIntro can render
         // the branded error card (vs the pre-A-030 behavior of throwing the

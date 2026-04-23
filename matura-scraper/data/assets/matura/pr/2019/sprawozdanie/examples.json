@@ -1,0 +1,379 @@
+{
+  "year": 2019,
+  "level": "PR",
+  "extraction_method": "2019-specific: raster-image anchor below 'Przykład N.' heading; no R-suffix and no 'Analiza jakościowa' section banners, so PP/PR split derived from narrative-verified Przykład-number mapping (PP={1..20, 45..54}, PR={21..44, 55..56}). Commentary = text between consecutive hits.",
+  "stats": {
+    "przyklad_total": 26,
+    "png_extracted": 28,
+    "commentary_extracted": 26,
+    "points_extracted": 1
+  },
+  "examples": [
+    {
+      "example_id": "2019__pr__9__21",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 21,
+      "png_paths": [
+        "solution/2019__pr__9__21_01.png"
+      ],
+      "commentary": "Na poziomie rozszerzonym najwięcej trudności tegoroczni maturzyści mieli z rozwiązaniem\nzadania 9., o czym świadczy niski poziom wykonania tego zadania – 25%. Sprawdzało ono umiejętności\nz obszaru Rozumowanie i argumentacja, a wymagało przeprowadzenia dowodu geometrycznego\ndotyczącego zależności między długościami odcinków w podstawie trójkąta.\nZdający przyjmowali różne drogi rozumowania, jednak w przeważającej liczbie korzystali\nz podobieństwa trójkątów. Zdecydowana większość maturzystów, którzy rozwiązali to zadanie\npoprawnie z wykorzystaniem podobieństwa, wskazywała trójkąty podobne, powołując się na cechę\npodobieństwa (kąt, kąt, kąt), następnie zapisywała stosunki odpowiednich boków, z których to\nzwiązków wyprowadzała tezę (przykład 22. i przykład 23.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__22",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 22,
+      "png_paths": [
+        "solution/2019__pr__9__22_01.png"
+      ],
+      "commentary": "32 Sprawozdanie z egzaminu maturalnego 2019",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__23",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 23,
+      "png_paths": [
+        "solution/2019__pr__9__23_01.png"
+      ],
+      "commentary": "Duża grupa zdających, która rozwiązała to zadanie poprawnie, korzystała z przystawania trójkątów.\nTakie rozwiązania zilustrowano przykładem 24. i przykładem 25.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__24",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 24,
+      "png_paths": [
+        "solution/2019__pr__9__24_01.png"
+      ],
+      "commentary": "Duża grupa zdających, która rozwiązała to zadanie poprawnie, korzystała z przystawania trójkątów.\nTakie rozwiązania zilustrowano przykładem 24. i przykładem 25.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2019__pr__9__25",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 25,
+      "png_paths": [
+        "solution/2019__pr__9__25_01.png"
+      ],
+      "commentary": "Niektórzy maturzyści przeprowadzili dowód z zastosowaniem zależności trygonometrycznych.\nOto przykład poprawnego rozwiązania z wykorzystaniem takiej drogi rozumowania.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__26",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 26,
+      "png_paths": [
+        "solution/2019__pr__9__26_01.png"
+      ],
+      "commentary": "Wśród maturzystów poprawnie prowadzących rozumowanie, byli tacy, którzy jednak nie\nprzeprowadzili pełnego rozumowania. Poniżej przykład takiego rozwiązania, w którym zdający nie\nuzasadnił przystawania trójkątów (przykład 27.).\n34 Sprawozdanie z egzaminu maturalnego 2019",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__27",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 27,
+      "png_paths": [
+        "solution/2019__pr__9__27_01.png"
+      ],
+      "commentary": "Analogicznie, jak w ocenie rozwiązań zadań na dowodzenie z arkusza poziomu podstawowego,\npodkreślić należy, że w zadaniach, w których trzeba wykazać prawdziwość tezy, maksymalną liczbę\npunktów można otrzymać tylko za rozwiązanie zawierające pełne uzasadnienie. Oznacza\nto w szczególności, że w zadaniu 9. trzy punkty za rozwiązanie były przyznawane jedynie zdającym,\nktórzy przedstawili w pełni poprawne rozumowanie wykazywanej prawidłowości.\nDuża grupa maturzystów nie podjęła próby rozwiązania tego zadania, a spośród tych, którzy próbowali\nwykazać tezę, wielu nie potrafiło poprawnie zweryfikować jej prawdziwości.\nCzęść zdających poprawnie rozpoczynała rozumowanie, jednak w dalszej części rozwiązania albo\nprzyjmowała błędne założenia (przykład 28.), albo po prostu kończyła rozwiązanie, ponieważ nie\npotrafiła wykorzystać otrzymanych zależności (przykład 29.).",
+      "cke_points": 3,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": "points=medium_conf"
+    },
+    {
+      "example_id": "2019__pr__9__28",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 28,
+      "png_paths": [
+        "solution/2019__pr__9__28_01.png",
+        "solution/2019__pr__9__28_02.png"
+      ],
+      "commentary": "Zdający rozpoczął dowód, poprawnie wskazując trójkąty podobne, jednak później przyjął błędne\nzałożenie, że punkty Si Tsą środkami boków.\n36 Sprawozdanie z egzaminu maturalnego 2019",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__29",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 29,
+      "png_paths": [
+        "solution/2019__pr__9__29_01.png"
+      ],
+      "commentary": "Analogicznie jak na poziomie podstawowym, częstym błędem popełnianym przez zdających, było\nprzyjmowanie szczególnych założeń o rozważanych obiektach matematycznych. Przykładem 30.\nilustrujemy oparcie dowodu na nieuprawnionym założeniu, że trójkąt ABCjest trójkątem\nrównobocznym.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__30",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 30,
+      "png_paths": [
+        "solution/2019__pr__9__30_01.png"
+      ],
+      "commentary": "Inni zdający przyjmowali również nieuprawnione szczególne założenie, że punkty M i N są środkami\nboków ACi BCodpowiednio (przykład 31. ).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__31",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 31,
+      "png_paths": [
+        "solution/2019__pr__9__31_01.png"
+      ],
+      "commentary": "Czasami zdający nie zakładali wprost o położeniu punktów M i N w środkach boków,\nale przyjmowali założenie, że prosta MN jest równoległa do podstawy AB trójkąta.\nRównie często zdarzało się, że zdający dowody opierali na nieprawdziwych zależnościach między\ntrójkątami, stwierdzając, że trójkąty ASM i BNT są przystające. Takie rozwiązanie prezentujemy\nw przykładzie 32.",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__9__32",
+      "task_number": "9",
+      "task_id": "matura_pr_2019_09",
+      "przyklad_n": 32,
+      "png_paths": [
+        "solution/2019__pr__9__32_01.png"
+      ],
+      "commentary": "Po analizie rozwiązań zadania 9. nasuwa się spostrzeżenie, że tegoroczni maturzyści nie potrafią\nwłaściwie wykorzystać znanych im twierdzeń, albo rozważają szczególne przypadki, przyjmując\n38 Sprawozdanie z egzaminu maturalnego 2019\nnieuprawnione założenia o figurach geometrycznych. W swych rozwiązaniach powoływali się\nna twierdzenia, które przy ich metodzie rozwiązania nie miały zastosowania.\nPodkreślić należy, że na poziomie rozszerzonym niski poziom wykonania (30%) ma również zadanie\n11., w którym maturzyści musieli wykazać się umiejętnością tworzenia strategii rozwiązania\nniewynikającej wprost z treści zadania. Głównej przyczyny niskiego wyniku należy dopatrywać się\nw braku opanowania zagadnienia wzajemnego położenia okręgów oraz braku całościowej koncepcji\nrozwiązania zadania. Analiza poprawnych sposobów rozwiązań tego zadania oraz błędów najczęściej\npopełnianych przez zdających została zamieszczona w części 2. „Problem pod lupą”.\nPodobnie niski poziom wykonania zadania (31%) ma zadanie 10., wymagające zastosowania\ntwierdzenia sinusów i twierdzenia cosinusów do obliczenia obwodu trójkąta.\nKolejnym zadaniem, które sprawiło najwięcej kłopotów tegorocznym maturzystom zdającym egzamin\nna poziomie rozszerzonym było zadanie 14., poziom wykonania tego zadania – 31%. Maturzyści\nzmierzyli się w tym zadaniu z równaniem trygonometrycznym.\nZdający, którzy poprawnie je rozwiązali, w początkowej fazie rozwiązania stosowali albo wzór na sumę\nsinusów albo wzory na sinus sumy oraz różnicy kątów. Następnie najczęściej przekształcali równanie\n 1\ndo następującej postaci sin x⋅ cosx− = 0i rozwiązywali elementarne równania trygonometryczne\n \n 2\n(przykład 33. i 34.).",
+      "cke_points": null,
+      "cke_max_points": 3,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__33",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 33,
+      "png_paths": [
+        "solution/2019__pr__14__33_01.png"
+      ],
+      "commentary": "Zdający zastosował wzór na sumę sinusów, ponadto stwierdził, że funkcja cosinus jest parzysta, zatem\nπ π\ncos(− )=cos( ). Następnie w wyniku poprawnych przekształceń uzyskał alternatywę\n3 3\nelementarnych równań trygonometrycznych, które poprawnie rozwiązał.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__34",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 34,
+      "png_paths": [
+        "solution/2019__pr__14__34_01.png",
+        "solution/2019__pr__14__34_02.png"
+      ],
+      "commentary": "Inni zdający analogicznie wykonywali początkowy etap rozwiązania, ale dalej stosowali wzór na sinus\nkąta podwojonego. Takie poprawne rozwiązania ilustrujemy przykładami 35. i 36.\n40 Sprawozdanie z egzaminu maturalnego 2019",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__35",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 35,
+      "png_paths": [
+        "solution/2019__pr__14__35_01.png"
+      ],
+      "commentary": "Zdający doprowadził równanie do postaci sin2x =sin x, a następnie zapisał kąty, dla których wartości\nfunkcji sin2xoraz sinxsą równe.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__36",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 36,
+      "png_paths": [
+        "solution/2019__pr__14__36_01.png"
+      ],
+      "commentary": "Ten zdający również zastosował wzór na sinus kąta podwojonego, ale w następnym etapie rozwiązania\n3x x\n– wzór na różnicę sinusów, doprowadzając równanie do postaci iloczynu 2cos ⋅sin =0\n2 2\n3x x\ni poprawnie rozwiązał równania cos =0, sin =0.\n2 2\nNiektórzy zdający popełniali błąd polegający na dzieleniu obu stron równania przez sinx i nie\nrozważali przypadku\nsinx=0\n(przykład 37. i 38.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__37",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 37,
+      "png_paths": [
+        "solution/2019__pr__14__37_01.png"
+      ],
+      "commentary": "Ten zdający również zastosował wzór na sinus kąta podwojonego, ale w następnym etapie rozwiązania\n3x x\n– wzór na różnicę sinusów, doprowadzając równanie do postaci iloczynu 2cos ⋅sin =0\n2 2\n3x x\ni poprawnie rozwiązał równania cos =0, sin =0.\n2 2\nNiektórzy zdający popełniali błąd polegający na dzieleniu obu stron równania przez sinx i nie\nrozważali przypadku\nsinx=0\n(przykład 37. i 38.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    },
+    {
+      "example_id": "2019__pr__14__38",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 38,
+      "png_paths": [
+        "solution/2019__pr__14__38_01.png"
+      ],
+      "commentary": "Innym błędem, często popełnianym przez zdających, było traktowanie funkcji cosinus jako funkcji\nπ π 1\nnieparzystej i podawanie wartości\ncos(− )=−cos =−\n, co w konsekwencji prowadziło\n3 3 2\n1\ndo otrzymania błędnego równania elementarnego cosx+ =0 (przykład 39.).\n2\n42 Sprawozdanie z egzaminu maturalnego 2019",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__39",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 39,
+      "png_paths": [
+        "solution/2019__pr__14__39_01.png"
+      ],
+      "commentary": "Jeszcze innym, ale również częstym błędem popełnianym przez zdających, był błąd w stosowaniu wzoru\nna sumę sinusów – najczęściej zdający pomijali liczbę 2. Ten błąd tym bardziej dziwi, że poprawny\nwzór znajduje się w Zestawie wybranych wzorów matematycznych, z których zdający może korzystać\npodczas egzaminu. W przykładzie 40. prezentujemy takie błędne rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__40",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 40,
+      "png_paths": [
+        "solution/2019__pr__14__40_01.png"
+      ],
+      "commentary": "Część zdających, po otrzymaniu równań elementarnych, podawała tylko rozwiązania szczegółowe tych\nrównań, pomijając część z wielokrotnością kątaπ (przykład 41.)",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__41",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 41,
+      "png_paths": [
+        "solution/2019__pr__14__41_01.png"
+      ],
+      "commentary": "Niektórzy zdający, którzy podjęli się rozwiązania tego zadania, popełniali błędy rachunkowe\nskutkujące otrzymaniem niepoprawnych równań elementarnych (przykłady 42. i 43.).",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__42",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 42,
+      "png_paths": [
+        "solution/2019__pr__14__42_01.png"
+      ],
+      "commentary": "44 Sprawozdanie z egzaminu maturalnego 2019\nZdający popełnił błąd rachunkowy w obliczeniu α−β .\n2",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__43",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 43,
+      "png_paths": [
+        "solution/2019__pr__14__43_01.png"
+      ],
+      "commentary": "Zdający popełnił błędy rachunkowe w obliczeniu\nα−β\noraz przy wyłączaniu liczby 4 poza nawias,\n2\n2\nπ\npodstawił błędną wartość cosinusa kąta , wskutek czego jedno z otrzymanych równań było\n3\nsprzeczne.\nZ powodu nieczytelnych zapisów i błędnych interpretacji niektórzy zdający otrzymywali równania,\nktórych nie potrafili rozwiązać i nie doprowadzali rozwiązania do końca (przykład 44.)",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__14__44",
+      "task_number": "14",
+      "task_id": "matura_pr_2019_14",
+      "przyklad_n": 44,
+      "png_paths": [
+        "solution/2019__pr__14__44_01.png"
+      ],
+      "commentary": "Maturzystom na poziomie rozszerzonym znaczną trudność sprawiło też zadanie optymalizacyjne.\nW dużym stopniu na taki wynik wpłynął brak umiejętności uzasadniania, że wartość minimalna jest\nwartością najmniejszą, wyznaczania dziedziny oraz fakt opuszczenia zadania przez wysoki odsetek\nzdających. Kolejna duża grupa zdających była w stanie rozwiązać tylko jeden z etapów zadania. Ten\ntyp zadania był wnikliwie omówiony w ubiegłym roku jako Problem „pod lupą”.\n2. Problem „pod lupą”\nZadania wymagające tworzenia i użycia strategii – zagadnienia z geometrii analitycznej\nZadanie wymagające użycia lub tworzenia strategii rozwiązania funkcjonuje w arkuszu\negzaminacyjnym dla poziomu podstawowego oraz rozszerzonego od początku istnienia nowej formuły\negzaminu, tj. od roku 2015. W poprawnym rozwiązaniu zadania wymagającego umiejętności tworzenia\nstrategii występują stałe elementy: analiza zadania (określenie relacji między wielkością poszukiwaną\na danymi), ustalenie kolejnych kroków prowadzących do rozwiązania (ułożenie planu działania),\nrealizacja przyjętej strategii i weryfikacja wyniku. Chodzi o to, aby zdający potrafił podzielić dany\nproblem na kilka mniejszych problemów cząstkowych i nadał im taką strukturę, która pozwoli mu,\nw wyniku rozwiązania kolejnych problemów cząstkowych, rozwiązać wyjściowy problem. Z tą różnicą,\nże na poziomie podstawowym zdający ma wykazać się umiejętnością stosowania strategii jasno\nwynikającej z treści zadania, natomiast na poziomie rozszerzonym ma zaplanować i wykonać ciąg\nczynności nie wynikający wprost z treści zadania.\nNa tegorocznym egzaminie na poziomie podstawowym przedmiotem rozważań w zadaniu 33.,\nze stosunkowo niskim poziomem wykonania – 24%, było wyznaczenie współrzędnych punktu B\nbędącego jednym z końców odcinka AB, gdy dane są współrzędne punktu A oraz równanie symetralnej\nodcinka AB. Zadanie to, oprócz dowodów, stanowiło poważne wyzwanie dla wielu zdających.\nPoprawne rozwiązanie tego zadania wymagało znajomości pojęcia symetralnej odcinka i utworzenia\nstrategii rozwiązania zadania wymagającej niewielkiej liczby kroków. Zdający, którzy poprawnie\nrozwiązali to zadanie, najczęściej: wyznaczali równanie prostej AB jako prostej prostopadłej\ndo symetralnej o równaniu y =3x i przechodzącej przez punkt A=(−18,10), następnie rozwiązywali\nukład równań, w którym jednym z równań było równanie symetralnej, a drugim równanie prostej AB\ni w ten sposób obliczali współrzędne środka odcinka AB. Kolejnym etapem było wykorzystanie\nwzorów na współrzędne środka odcinka i zapisanie układu równań z niewiadomymi x i y , którego\nB B\nrozwiązanie prowadziło do obliczenia współrzędnych punktu B.\nPrzykładem 45. zilustrowano takie poprawne rozwiązanie.",
+      "cke_points": null,
+      "cke_max_points": 4,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__11__55",
+      "task_number": "11",
+      "task_id": "matura_pr_2019_11",
+      "przyklad_n": 55,
+      "png_paths": [
+        "solution/2019__pr__11__55_01.png"
+      ],
+      "commentary": ".\nNiektórzy maturzyści przeprowadzali analizę treści zadania, jednak zapisywali błędne zależności,\njak zdający w przykładzie 56., który błędnie zapisał warunek styczności wewnętrznej.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": ""
+    },
+    {
+      "example_id": "2019__pr__11__56",
+      "task_number": "11",
+      "task_id": "matura_pr_2019_11",
+      "przyklad_n": 56,
+      "png_paths": [
+        "solution/2019__pr__11__56_01.png"
+      ],
+      "commentary": ".\nNiektórzy maturzyści przeprowadzali analizę treści zadania, jednak zapisywali błędne zależności,\njak zdający w przykładzie 56., który błędnie zapisał warunek styczności wewnętrznej.",
+      "cke_points": null,
+      "cke_max_points": 6,
+      "extraction_confidence": "high",
+      "notes": "commentary is shared context from preceding prose (stacked Przykład)"
+    }
+  ]
+}

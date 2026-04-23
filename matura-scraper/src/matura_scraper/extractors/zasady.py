@@ -265,9 +265,7 @@ def _extract_version_answer_rows(block: str) -> list[str] | None:
             continue
         # New-format PP "Oceń prawdziwość" tasks (2023+) use 2-4 char P/F
         # sequences per version, e.g. "PF FP" for Wersja A / Wersja B.
-        if len(tokens) == 2 and all(
-            set(token) <= {"P", "F"} and 1 <= len(token) <= 4 for token in tokens
-        ):
+        if len(tokens) == 2 and all(set(token) <= {"P", "F"} and 1 <= len(token) <= 4 for token in tokens):
             started = True
             rows.append(" / ".join(tokens))
             continue
@@ -409,15 +407,9 @@ class ZasadyExtractor(BasePdfExtractor[dict[str, RawAnswer]]):
         for marker_index, (number, start, page) in enumerate(markers):
             if number in answers:
                 continue  # first occurrence wins (was setdefault before)
-            end = (
-                markers[marker_index + 1][1]
-                if marker_index + 1 < len(markers)
-                else len(lines_with_page)
-            )
+            end = markers[marker_index + 1][1] if marker_index + 1 < len(markers) else len(lines_with_page)
             body = "\n".join(
-                line
-                for line, _ in lines_with_page[start:end]
-                if _PDF_CHROME_RE.match(line.strip()) is None
+                line for line, _ in lines_with_page[start:end] if _PDF_CHROME_RE.match(line.strip()) is None
             ).strip()
             answer_text, answer_type = _extract_answer(body)
             task_type = answer_type or _classify_answer(answer_text)
