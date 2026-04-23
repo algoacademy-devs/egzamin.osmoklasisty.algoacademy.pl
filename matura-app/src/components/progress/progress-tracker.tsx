@@ -87,7 +87,12 @@ const MEGA_SHORT_LABEL: Record<MegaTag, string> = {
 type MasteryRow = {
   subTag: SubTag;
   megaTag: MegaTag;
+  /** Count of tasks with ≥1 attempt on record. Rendered as "X / Y zadań". */
   attempts: number;
+  /** Count of tasks where the LATEST attempt earned full points
+   *  (awarded === max). Drives `percent`. Founder decision Q-A
+   *  2026-04-23: "zrobione" means full score, not just attempted. */
+  solved: number;
   totalTasks: number;
   awarded: number;
   max: number;
@@ -234,10 +239,18 @@ export function ProgressTracker({
     }
 
     // Sub-tag mastery rows.
+    //
+    // Mastery formula fixed 2026-04-23 per audit #29 watch-out + Gap 4 +
+    // founder Q-A. Previous: `percent = sum(awarded) / sum(max)` across
+    // latest attempts — a student who tried 2 of 15 tasks and got full
+    // points on both read as "100% mastery" even though 13 tasks were
+    // untouched. New: `percent = solved_tasks / total_tasks_in_subtag`
+    // where "solved" means the latest attempt earned full points.
     const rows: MasteryRow[] = [];
     for (const [subTag, taskIds] of tasksBySubTag) {
       const megaTag = subTagToMega.get(subTag)!;
-      let tasksSolvedCount = 0;
+      let attemptedCount = 0;
+      let solvedCount = 0;
       let awarded = 0;
       let max = 0;
       let lastAttempt: string | null = null;
@@ -245,28 +258,32 @@ export function ProgressTracker({
       for (const taskId of taskIds) {
         const latest = latestByTask.get(taskId);
         if (!latest) continue;
-        tasksSolvedCount += 1;
+        attemptedCount += 1;
         const score = extractScore(latest);
         if (score) {
           awarded += score.awarded;
           max += score.max;
+          if (score.max > 0 && score.awarded === score.max) {
+            solvedCount += 1;
+          }
         }
         if (!lastAttempt || latest.createdAt > lastAttempt) {
           lastAttempt = latest.createdAt;
         }
       }
 
+      const totalTasks = taskIds.size;
       rows.push({
         subTag,
         megaTag,
-        // `attempts` retained as MasteryRow field name for back-compat but
-        // semantically counts DISTINCT tasks attempted in this sub-tag.
-        // Labeled as "X / Y zadań" in the UI (attempted / total in sub-tag).
-        attempts: tasksSolvedCount,
-        totalTasks: taskIds.size,
+        attempts: attemptedCount,
+        solved: solvedCount,
+        totalTasks,
         awarded,
         max,
-        percent: max > 0 ? Math.round((awarded / max) * 100) : null,
+        percent: totalTasks > 0
+          ? Math.round((solvedCount / totalTasks) * 100)
+          : null,
         lastAttempt,
       });
     }
@@ -279,27 +296,28 @@ export function ProgressTracker({
       return b.attempts - a.attempts;
     });
 
-    // Mega-tag summaries.
+    // Mega-tag summaries. Same formula fix as sub-tag rows — "solved" now
+    // means "tasks where the LATEST attempt earned full points", and
+    // `percent = solved / total_tasks_in_mega`. Previously "solved" counted
+    // merely-attempted tasks and the displayed "X rozwiązanych" label was
+    // technically wrong (it said rozwiązanych but showed attempted count).
     const summaries: MegaSummary[] = megaTags.map((mega) => {
       const taskIds = tasksByMega.get(mega) ?? new Set<string>();
       let solved = 0;
-      let awarded = 0;
-      let max = 0;
       for (const id of taskIds) {
         const latest = latestByTask.get(id);
         if (!latest) continue;
-        solved += 1;
         const score = extractScore(latest);
-        if (score) {
-          awarded += score.awarded;
-          max += score.max;
+        if (score && score.max > 0 && score.awarded === score.max) {
+          solved += 1;
         }
       }
+      const total = taskIds.size;
       return {
         megaTag: mega,
         solved,
-        total: taskIds.size,
-        percent: max > 0 ? Math.round((awarded / max) * 100) : null,
+        total,
+        percent: total > 0 ? Math.round((solved / total) * 100) : null,
       };
     });
 
