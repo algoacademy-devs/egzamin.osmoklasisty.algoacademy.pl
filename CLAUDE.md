@@ -373,6 +373,14 @@ typo fixes or "obvious" improvements.
 
 **Workflow:**
 
+0. **Audit** — run the draft through the brand-playbook rubric
+   ([`docs/brand-playbook/00-landing-page-audit-checklist.md`](docs/brand-playbook/00-landing-page-audit-checklist.md))
+   and for any UI surface through the UI rubric
+   ([`matura-app/docs/design-reference/rules-ui-audit-checklist.md`](matura-app/docs/design-reference/rules-ui-audit-checklist.md)).
+   Attach the score + worst-performing section to the proposal. **Do not
+   propose copy/design without a score.** Brief additions (1-line CTA tweak,
+   typo fix) can skip the full audit but must still pass the "must-pass floor"
+   subset (checklist's bottom table).
 1. **Propose** — paste the draft copy, show the proposed diff, or describe the design shift
 2. **Wait** for explicit approval (`ok`, `zatwierdzam`, `commit`, etc) — on the actual content
 3. **Ship** — only after approval, run `git add` + `git commit` + `git push`
@@ -381,7 +389,9 @@ typo fixes or "obvious" improvements.
 claims, or messaging drift are visible to the world and signal product immaturity.
 Unlike internal code where "iterate in next deploy" is fine, the public-facing
 accountability bar is higher. The user explicitly wants eyes on every public
-character before it goes live.
+character before it goes live. The audit step is what catches the *invisible*
+problems — positioning drift, missing proof, empty stakes — that an eyeball review
+doesn't surface because they're failures of absence, not presence.
 
 **Out of scope (normal commit cadence applies):**
 

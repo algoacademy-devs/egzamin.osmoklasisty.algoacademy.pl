@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Matura Ready · Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  button { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; }
+
+  :root {
+    --green: #58CC02;
+    --green-dark: #46a302;
+    --green-soft: #e5f8d3;
+    --orange: #FF9600;
+    --orange-soft: #fff1dc;
+    --orange-dark: #c36a00;
+    --red: #FF4B4B;
+    --red-soft: #ffe5e5;
+    --red-dark: #c52929;
+    --blue: #1CB0F6;
+    --blue-soft: #ddf4ff;
+
+    /* Variant tokens — overwritten by [data-variant] on body */
+    --bg: #fafaf9;
+    --bg-2: #f3f3f1;
+    --surface: #ffffff;
+    --ink: #1c1c1c;
+    --ink-2: #5c5c5c;
+    --ink-3: #9a9a9a;
+    --line: #e7e7e4;
+    --line-2: #d0d0cc;
+
+    --accent: var(--green);
+    --accent-dark: var(--green-dark);
+    --accent-soft: var(--green-soft);
+    --accent-ink: #2d6b00;
+    --accent-ink-on-solid: #ffffff;
+
+    --font-display: 'Nunito', system-ui, sans-serif;
+    --font-sans: 'Nunito', 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --radius: 14px;
+    --radius-sm: 10px;
+
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  /* Variant A — Playful (green, nunito display, chunky) */
+  body[data-variant="playful"] {
+    --bg: #ffffff;
+    --bg-2: #f7f7f7;
+    --surface: #ffffff;
+    --ink: #3c3c3c;
+    --ink-2: #777777;
+    --ink-3: #afafaf;
+    --line: #e5e5e5;
+    --line-2: #cfcfcf;
+    --accent: var(--green);
+    --accent-dark: var(--green-dark);
+    --accent-soft: var(--green-soft);
+    --accent-ink: #2d6b00;
+    --accent-ink-on-solid: #ffffff;
+    --font-display: 'Nunito', system-ui, sans-serif;
+    --font-sans: 'Nunito', system-ui, sans-serif;
+    --radius: 14px;
+    --display-weight: 900;
+    --display-tracking: -0.02em;
+  }
+
+  /* Variant B — Studious (neutral ink, Fraunces serif display, tight grid) */
+  body[data-variant="studious"] {
+    --bg: #fcfbf8;
+    --bg-2: #f4f2ec;
+    --surface: #ffffff;
+    --ink: #1c1a17;
+    --ink-2: #56524c;
+    --ink-3: #908b82;
+    --line: #e8e5de;
+    --line-2: #cdc8bd;
+    --accent: #1c1a17;
+    --accent-dark: #000;
+    --accent-soft: #f4f2ec;
+    --accent-ink: #1c1a17;        /* readable on accent-soft (cream) */
+    --accent-ink-on-solid: #fcfbf8; /* readable on accent (black) — used by solid buttons */
+    --font-display: 'Fraunces', 'Instrument Serif', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --radius: 6px;
+    --radius-sm: 4px;
+    --display-weight: 500;
+    --display-tracking: -0.025em;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); }
+
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 5px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* Shared atoms */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    background: var(--surface);
+    color: var(--ink-2);
+    letter-spacing: 0.1px;
+  }
+  body[data-variant="studious"] .chip {
+    border-radius: 4px; font-weight: 500; text-transform: lowercase;
+    letter-spacing: 0.3px;
+  }
+  .chip-accent {
+    background: var(--accent-soft); color: var(--accent-ink);
+    border-color: color-mix(in oklch, var(--accent) 30%, transparent);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    font-weight: 800;
+    font-size: 13px;
+    transition: transform .08s, background .15s;
+    letter-spacing: 0.1px;
+  }
+  body[data-variant="studious"] .btn { font-weight: 500; letter-spacing: 0.2px; }
+  .btn-accent {
+    background: var(--accent); color: var(--accent-ink-on-solid);
+    border: 1px solid var(--accent-dark);
+  }
+  body[data-variant="playful"] .btn-accent {
+    color: #fff;
+    border-bottom: 3px solid var(--accent-dark);
+    font-weight: 900;
+    text-transform: none;
+  }
+  .btn-accent:hover { filter: brightness(1.05); }
+  .btn-ghost {
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: var(--bg-2); }
+
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; }
+  .dot-ok { background: var(--green); }
+  .dot-warn { background: var(--orange); }
+  .dot-bad { background: var(--red); }
+  .dot-none { background: var(--line-2); }
+
+  em { font-style: italic; }
+  body[data-variant="studious"] em {
+    font-family: 'Fraunces', 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    background: var(--bg-2);
+    color: var(--ink-2);
+  }
+
+  /* Data viz */
+  .progress-bar {
+    height: 6px; border-radius: 3px;
+    background: var(--bg-2); overflow: hidden;
+  }
+  body[data-variant="studious"] .progress-bar { border-radius: 0; height: 4px; }
+  .progress-bar > div { height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s; }
+
+  /* Variant switcher */
+  .vswitch {
+    display: inline-flex; gap: 0; padding: 3px;
+    background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .vswitch button {
+    padding: 5px 12px; border-radius: calc(var(--radius-sm) - 2px);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
+    color: var(--ink-2);
+  }
+  .vswitch button.active {
+    background: var(--surface); color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  /* Layout */
+  .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .sidebar {
+    background: var(--bg-2);
+    border-right: 1px solid var(--line);
+    padding: 22px 14px 18px;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  body[data-variant="studious"] .sidebar { background: var(--bg); border-right: 1px solid var(--line); }
+
+  .nav-btn {
+    display: flex; align-items: center; gap: 11px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-2);
+    font-size: 13px; font-weight: 600;
+    text-align: left; width: 100%;
+    transition: background .15s;
+  }
+  .nav-btn:hover { background: rgba(0,0,0,0.04); color: var(--ink); }
+  .nav-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--line);
+  }
+  body[data-variant="studious"] .nav-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    box-shadow: none;
+    border: 1px solid var(--ink);
+  }
+  body[data-variant="playful"] .nav-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    font-weight: 800;
+  }
+
+  .main {
+    min-width: 0;
+    display: flex; flex-direction: column;
+  }
+  .topbar {
+    height: 60px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .content { padding: 24px 28px 40px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+  /* Tables */
+  table.mastery { width: 100%; border-collapse: collapse; }
+  table.mastery th, table.mastery td {
+    padding: 10px 14px; text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  table.mastery th {
+    font-size: 10px; font-weight: 700; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+  }
+  body[data-variant="studious"] table.mastery th {
+    background: var(--surface); font-weight: 500;
+  }
+  table.mastery tr:hover td { background: var(--bg-2); }
+
+  /* Tweaks panel */
+  #tweaks {
+    position: fixed; bottom: 20px; right: 20px; z-index: 100;
+    background: var(--surface); border: 1px solid var(--line-2);
+    border-radius: var(--radius); padding: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    min-width: 240px;
+    display: none;
+  }
+  #tweaks.on { display: block; }
+  #tweaks h3 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-3);
+  }
+  #tweaks label { display: block; font-size: 11px; color: var(--ink-2); margin: 6px 0 3px; font-weight: 600; }
+  #tweaks .row { display: flex; gap: 4px; margin-bottom: 8px; }
+  #tweaks .row button {
+    flex: 1; padding: 6px 8px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface);
+    font-size: 11px; font-weight: 700; color: var(--ink-2);
+  }
+  #tweaks .row button.on { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+
+  /* Heatmap */
+  .heat-cell {
+    width: 100%; height: 100%; border-radius: 3px;
+    background: var(--bg-2);
+    transition: transform .1s;
+    cursor: pointer;
+  }
+  body[data-variant="studious"] .heat-cell { border-radius: 0; }
+  .heat-cell:hover { transform: scale(1.3); z-index: 5; position: relative; outline: 1px solid var(--ink); }
+</style>
+</head>
+<body data-variant="playful">
+  <div id="root"></div>
+
+  <div id="tweaks">
+    <h3>Tweaks</h3>
+    <label>Wariant estetyki</label>
+    <div class="row" id="tw-variant">
+      <button data-v="playful">Playful</button>
+      <button data-v="studious">Studious</button>
+    </div>
+    <label>Ekran startowy</label>
+    <div class="row" id="tw-screen">
+      <button data-s="dashboard">Dashboard</button>
+      <button data-s="base">Baza</button>
+    </div>
+    <div class="row" id="tw-screen2">
+      <button data-s="task">Zadanie</button>
+      <button data-s="progress">Postęp</button>
+    </div>
+  </div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="react">
+// ─── DATA ─────────────────────────────────────────────────────
+const USER = {
+  name: 'Maja Kowalska',
+  school: 'IV LO im. Marii Skłodowskiej · 3c',
+  goal: { level: 'PR', target: 80, exam: '6 maja 2026', daysLeft: 16 },
+  streak: 11,
+  solvedCount: 127,
+  totalPoints: 284,
+};
+
+const MEGA_TAGS = [
+  { id: 'algebra', label: 'Algebra', color: '#e1a35f' },
+  { id: 'funkcje', label: 'Funkcje i ciągi', color: '#3fa3d6' },
+  { id: 'geometria', label: 'Geometria', color: '#5db06e' },
+  { id: 'dyskretna', label: 'Dyskretna', color: '#9b7dc4' },
+];
+
+const MASTERY = [
+  { tag: 'Funkcja liniowa', mega: 'funkcje', score: 91, attempts: 18, target: 90, trend: 2 },
+  { tag: 'Potęgi i pierwiastki', mega: 'algebra', score: 88, attempts: 14, target: 85, trend: 3 },
+  { tag: 'Funkcja kwadratowa', mega: 'funkcje', score: 82, attempts: 15, target: 85, trend: 1 },
+  { tag: 'Planimetria', mega: 'geometria', score: 78, attempts: 12, target: 85, trend: 4 },
+  { tag: 'Prawdopodobieństwo', mega: 'dyskretna', score: 74, attempts: 9, target: 80, trend: -1 },
+  { tag: 'Wartość bezwzględna', mega: 'algebra', score: 72, attempts: 8, target: 80, trend: 0 },
+  { tag: 'Nierówności', mega: 'algebra', score: 69, attempts: 10, target: 80, trend: 5 },
+  { tag: 'Funkcje trygonometryczne', mega: 'funkcje', score: 65, attempts: 7, target: 80, trend: 2 },
+  { tag: 'Ciągi', mega: 'funkcje', score: 61, attempts: 8, target: 80, trend: 3 },
+  { tag: 'Kombinatoryka', mega: 'dyskretna', score: 58, attempts: 6, target: 75, trend: 0 },
+  { tag: 'Geometria analityczna', mega: 'geometria', score: 54, attempts: 6, target: 80, trend: 4 },
+  { tag: 'Funkcja wykładnicza i logarytmiczna', mega: 'funkcje', score: 47, attempts: 5, target: 75, trend: 1 },
+  { tag: 'Stereometria', mega: 'geometria', score: 32, attempts: 3, target: 70, trend: 2 },
+  { tag: 'Pochodne', mega: 'funkcje', score: 28, attempts: 2, target: 65, trend: 0 },
+  { tag: 'Optymalizacja', mega: 'funkcje', score: 22, attempts: 1, target: 60, trend: 0 },
+];
+
+const YEARS = [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015];
+
+const TASKS = [
+  { id: 't1', num: '1', year: 2025, level: 'PP', type: 'Zamknięte', points: 1, text: 'Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.', mega: 'algebra', sub: 'Potęgi i pierwiastki', difficulty: 39, solveRate: 71, status: 'ok', best: 1 },
+  { id: 't2', num: '2', year: 2025, level: 'PP', type: 'Zamknięte', points: 1, text: 'Liczba log₂ 48 − log₂ 3 jest równa…', mega: 'funkcje', sub: 'Funkcja wykładnicza i logarytmiczna', difficulty: 45, solveRate: 62, status: 'ok', best: 1 },
+  { id: 't3', num: '3', year: 2025, level: 'PP', type: 'Otwarte', points: 2, text: 'Rozwiąż nierówność 2x² − 5x − 3 ≥ 0.', mega: 'algebra', sub: 'Nierówności', difficulty: 62, solveRate: 43, status: 'warn', best: 1 },
+  { id: 't4', num: '4', year: 2025, level: 'PP', type: 'Otwarte', points: 3, text: 'Dany jest trójkąt o wierzchołkach A = (−2, 1), B = (4, 3), C = (0, 5). Oblicz pole trójkąta.', mega: 'geometria', sub: 'Geometria analityczna', difficulty: 58, solveRate: 48, status: 'none', best: 0 },
+  { id: 't5', num: '5', year: 2025, level: 'PP', type: 'Otwarte', points: 4, text: 'Wykaż, że dla każdej liczby rzeczywistej x zachodzi nierówność x² + 4 ≥ 4x.', mega: 'algebra', sub: 'Nierówności', difficulty: 71, solveRate: 34, status: 'none', best: 0 },
+  { id: 't6', num: '6', year: 2024, level: 'PP', type: 'Zamknięte', points: 1, text: 'Wskaż równanie prostej prostopadłej do prostej y = 2x − 3.', mega: 'geometria', sub: 'Geometria analityczna', difficulty: 42, solveRate: 66, status: 'ok', best: 1 },
+  { id: 't7', num: '7', year: 2024, level: 'PP', type: 'Otwarte', points: 2, text: 'Oblicz granicę ciągu aₙ = (3n² + 2n)/(n² − 1).', mega: 'funkcje', sub: 'Ciągi', difficulty: 55, solveRate: 49, status: 'warn', best: 1 },
+  { id: 't8', num: '8', year: 2024, level: 'PP', type: 'Otwarte', points: 4, text: 'Wyznacz wszystkie wartości parametru m, dla których równanie x² − 2mx + m² − 4 = 0 ma dwa rozwiązania.', mega: 'algebra', sub: 'Funkcja kwadratowa', difficulty: 68, solveRate: 38, status: 'none', best: 0 },
+  { id: 't9', num: '9', year: 2024, level: 'PP', type: 'Zamknięte', points: 1, text: 'Prawdopodobieństwo, że w rzucie kostką wypadnie liczba podzielna przez 3 wynosi…', mega: 'dyskretna', sub: 'Prawdopodobieństwo', difficulty: 35, solveRate: 74, status: 'ok', best: 1 },
+  { id: 't10', num: '10', year: 2023, level: 'PP', type: 'Otwarte', points: 5, text: 'W ostrosłupie prawidłowym czworokątnym krawędź podstawy ma długość 6, a krawędź boczna — 10. Oblicz objętość.', mega: 'geometria', sub: 'Stereometria', difficulty: 74, solveRate: 32, status: 'none', best: 0 },
+];
+
+const RECOMMENDATION = {
+  task: TASKS[3], // triangle area
+  reasons: [
+    'Geometria analityczna u Ciebie 54% — poniżej celu 80%',
+    'Ostatnie 2 zadania z tego działu: 2/2 i 2/2 pkt',
+    'Typowe zadanie za 3 pkt — krok naprzód po zadaniach za 2 pkt',
+  ],
+};
+
+// ─── ICONS ────────────────────────────────────────────────────
+const Icon = {
+  home: (p={}) => <svg width="18" height="18" viewBox="0 0 20 20" fill="none" {...p}><path d="M3 10l7-6 7 6v7h-5v-5H8v5H3v-7z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>,
+  grid: (p={}) => <svg width="18" height="18" viewBox="0 0 20 20" fill="none" {...p}><rect x="3" y="3" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.5"/><rect x="11" y="3" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.5"/><rect x="3" y="11" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.5"/><rect x="11" y="11" width="6" height="6" rx="1" stroke="currentColor" strokeWidth="1.5"/></svg>,
+  chart: (p={}) => <svg width="18" height="18" viewBox="0 0 20 20" fill="none" {...p}><path d="M3 17V9M8 17V5M13 17v-6M18 17v-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  book: (p={}) => <svg width="18" height="18" viewBox="0 0 20 20" fill="none" {...p}><path d="M4 4h5a3 3 0 013 3v9a3 3 0 00-3-3H4V4zM16 4h-5a3 3 0 00-3 3v9a3 3 0 013-3h5V4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>,
+  search: (p={}) => <svg width="16" height="16" viewBox="0 0 20 20" fill="none" {...p}><circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.6"/><path d="M13.5 13.5L17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>,
+  arrow: (p={}) => <svg width="14" height="14" viewBox="0 0 20 20" fill="none" {...p}><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  back: (p={}) => <svg width="14" height="14" viewBox="0 0 20 20" fill="none" {...p}><path d="M16 10H4M8 6l-4 4 4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  chevR: (p={}) => <svg width="14" height="14" viewBox="0 0 20 20" fill="none" {...p}><path d="M7 5l6 5-6 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  spark: (p={}) => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" {...p}><path d="M7 1l1.2 3.5L12 6l-3.8 1.5L7 11 5.8 7.5 2 6l3.8-1.5z" fill="currentColor"/></svg>,
+  trend: (p={}) => <svg width="14" height="14" viewBox="0 0 16 16" fill="none" {...p}><path d="M2 12l4-4 3 3 5-6M10 5h3v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  target: (p={}) => <svg width="16" height="16" viewBox="0 0 20 20" fill="none" {...p}><circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.6"/><circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg>,
+  camera: (p={}) => <svg width="16" height="16" viewBox="0 0 20 20" fill="none" {...p}><path d="M4 7h2l1.5-2h5L14 7h2a1.5 1.5 0 011.5 1.5v6A1.5 1.5 0 0116 16H4a1.5 1.5 0 01-1.5-1.5v-6A1.5 1.5 0 014 7z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="10" cy="11" r="2.5" stroke="currentColor" strokeWidth="1.5"/></svg>,
+  phone: (p={}) => <svg width="16" height="16" viewBox="0 0 20 20" fill="none" {...p}><rect x="6" y="2" width="8" height="16" rx="2" stroke="currentColor" strokeWidth="1.5"/><path d="M9 15h2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  check: (p={}) => <svg width="14" height="14" viewBox="0 0 20 20" fill="none" {...p}><path d="M4 10l4 4 8-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  close: (p={}) => <svg width="14" height="14" viewBox="0 0 20 20" fill="none" {...p}><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>,
+  pdf: (p={}) => <svg width="16" height="16" viewBox="0 0 20 20" fill="none" {...p}><path d="M5 3h7l3 3v11H5V3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M12 3v3h3" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>,
+  upload: (p={}) => <svg width="16" height="16" viewBox="0 0 20 20" fill="none" {...p}><path d="M4 13v3a1 1 0 001 1h10a1 1 0 001-1v-3M10 3v10M6 7l4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  paper: (p={}) => <svg width="16" height="16" viewBox="0 0 20 20" fill="none" {...p}><rect x="4" y="3" width="12" height="14" rx="1" stroke="currentColor" strokeWidth="1.5"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>,
+  dot: (p={}) => <svg width="6" height="6" viewBox="0 0 6 6" {...p}><circle cx="3" cy="3" r="3" fill="currentColor"/></svg>,
+};
+
+// ─── SIDEBAR + TOPBAR ─────────────────────────────────────────
+function Sidebar({ screen, setScreen }) {
+  const items = [
+    { id: 'dashboard', label: 'Dashboard', icon: Icon.home },
+    { id: 'base', label: 'Baza zadań', icon: Icon.grid, badge: '541' },
+    { id: 'progress', label: 'Postęp', icon: Icon.chart },
+  ];
+  return (
+    <nav className="sidebar">
+      {/* Logo */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 6px 22px' }}>
+        <div style={{
+          width: 30, height: 30, borderRadius: 'var(--radius-sm)',
+          background: 'var(--accent)', color: 'var(--accent-ink-on-solid)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 16,
+          border: '1px solid var(--accent-dark)',
+        }}>M</div>
+        <div className="font-display" style={{ fontSize: 18, lineHeight: 1 }}>Matura Ready</div>
+      </div>
+
+      {/* Primary nav */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {items.map(it => {
+          const IconC = it.icon;
+          const active = screen === it.id;
+          return (
+            <button key={it.id} onClick={() => setScreen(it.id)} className={`nav-btn ${active ? 'active' : ''}`}>
+              <IconC style={{ color: active ? 'inherit' : 'var(--ink-3)', flexShrink: 0 }}/>
+              <span style={{ flex: 1 }}>{it.label}</span>
+              {it.badge && <span style={{ fontSize: 10, color: 'var(--ink-3)', fontVariantNumeric: 'tabular-nums' }}>{it.badge}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Divider */}
+      <div style={{ height: 1, background: 'var(--line)', margin: '14px 4px' }}/>
+
+      {/* Goal card */}
+      <div style={{
+        padding: 12, borderRadius: 'var(--radius)',
+        background: 'var(--surface)', border: '1px solid var(--line)',
+      }}>
+        <div style={{ fontSize: 10, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700 }}>
+          Do matury
+        </div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 4 }}>
+          <div className="font-display tabular" style={{ fontSize: 26, lineHeight: 1 }}>{USER.goal.daysLeft}</div>
+          <div style={{ fontSize: 12, color: 'var(--ink-2)' }}>dni</div>
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 2 }}>{USER.goal.exam}</div>
+        <div style={{
+          marginTop: 10, padding: 8, borderRadius: 'var(--radius-sm)',
+          background: 'var(--bg-2)',
+          fontSize: 11, color: 'var(--ink-2)', lineHeight: 1.4,
+        }}>
+          Cel: matura <b>{USER.goal.level}</b> z wynikiem <b className="tabular">{USER.goal.target}%</b>
+        </div>
+      </div>
+
+      {/* User */}
+      <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 10, padding: '6px 4px' }}>
+        <div style={{
+          width: 30, height: 30, borderRadius: 8,
+          background: 'var(--accent)', color: 'var(--accent-ink-on-solid)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontWeight: 800, fontSize: 13, flexShrink: 0,
+        }}>M</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{USER.name}</div>
+          <div style={{ fontSize: 10, color: 'var(--ink-3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{USER.school}</div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function Topbar({ screen, setScreen, variant, setVariant, onTask }) {
+  const titles = {
+    dashboard: 'Dashboard',
+    base: 'Baza zadań',
+    task: 'Zadanie',
+    progress: 'Postęp',
+  };
+  return (
+    <header className="topbar">
+      <div className="font-display" style={{ fontSize: 19, lineHeight: 1 }}>{titles[screen]}</div>
+      {screen === 'base' && <div style={{ fontSize: 12, color: 'var(--ink-3)', fontWeight: 600 }} className="tabular">· 541 zadań z lat 2015–2025</div>}
+      <div style={{ flex: 1 }}/>
+
+      {/* Search */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        padding: '7px 12px', borderRadius: 'var(--radius-sm)',
+        background: 'var(--bg-2)', border: '1px solid var(--line)',
+        minWidth: 280,
+      }}>
+        <Icon.search style={{ color: 'var(--ink-3)' }}/>
+        <input placeholder="Szukaj zadania, roku, działu…" style={{
+          flex: 1, border: 'none', outline: 'none', background: 'transparent',
+          fontSize: 12, color: 'var(--ink)',
+        }}/>
+        <kbd>⌘K</kbd>
+      </div>
+
+      {/* Variant switcher */}
+      <div className="vswitch">
+        <button onClick={() => setVariant('playful')} className={variant === 'playful' ? 'active' : ''}>Playful</button>
+        <button onClick={() => setVariant('studious')} className={variant === 'studious' ? 'active' : ''}>Studious</button>
+      </div>
+    </header>
+  );
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────
+function Dashboard({ onTask, setScreen }) {
+  const overallAvg = Math.round(MASTERY.reduce((a, x) => a + x.score, 0) / MASTERY.length);
+  const weakestByMega = MEGA_TAGS.map(m => {
+    const items = MASTERY.filter(x => x.mega === m.id).sort((a, b) => a.score - b.score);
+    const avg = Math.round(items.reduce((a, x) => a + x.score, 0) / items.length);
+    return { ...m, avg, weakest: items[0] };
+  });
+  const rec = RECOMMENDATION;
+
+  return (
+    <div className="content">
+      {/* Greeting */}
+      <div style={{ marginBottom: 22 }}>
+        <div style={{ fontSize: 13, color: 'var(--ink-2)' }}>Cześć, {USER.name.split(' ')[0]} 👋</div>
+        <h1 className="font-display" style={{ fontSize: 34, lineHeight: 1.05, margin: '4px 0 0' }}>
+          Zostało <em>{USER.goal.daysLeft} dni</em> do matury.
+        </h1>
+      </div>
+
+      {/* Grid: rec + mega tiles + readiness */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: 20, alignItems: 'start' }}>
+        {/* LEFT: Recommendation (hero) */}
+        <div>
+          <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8, fontWeight: 700 }}>
+            Na dziś — dobrane do Ciebie
+          </div>
+          <button onClick={() => onTask(rec.task)} className="card" style={{
+            width: '100%', padding: 22, textAlign: 'left', display: 'block',
+            transition: 'border-color .15s',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+              <span className="chip chip-accent"><Icon.spark/> {rec.task.sub}</span>
+              <span className="chip">{rec.task.points} pkt</span>
+              <span className="chip">{rec.task.type}</span>
+              <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--ink-3)', fontWeight: 600 }} className="tabular">
+                Zad. {rec.task.num} · {rec.task.year} {rec.task.level}
+              </span>
+            </div>
+            <div className="font-display" style={{ fontSize: 22, lineHeight: 1.3, color: 'var(--ink)', marginBottom: 14, textWrap: 'pretty' }}>
+              {rec.task.text}
+            </div>
+
+            {/* Why this task */}
+            <div style={{
+              padding: '12px 14px', borderRadius: 'var(--radius-sm)',
+              background: 'var(--bg-2)', border: '1px solid var(--line)',
+            }}>
+              <div style={{ fontSize: 11, color: 'var(--ink-3)', fontWeight: 700, letterSpacing: 0.3, textTransform: 'uppercase', marginBottom: 6 }}>
+                Dlaczego to zadanie?
+              </div>
+              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {rec.reasons.map((r, i) => (
+                  <li key={i} style={{ fontSize: 12.5, color: 'var(--ink-2)', paddingLeft: 14, position: 'relative', lineHeight: 1.4 }}>
+                    <span style={{ position: 'absolute', left: 0, top: 8, width: 5, height: 5, borderRadius: '50%', background: 'var(--accent)' }}/>
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 14 }}>
+              <div className="btn btn-accent" style={{ pointerEvents: 'none' }}>
+                Otwórz zadanie <Icon.arrow/>
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--ink-3)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Icon.upload style={{ width: 12, height: 12 }}/> Zdjęcie rozwiązania wyślesz tutaj lub z telefonu
+              </div>
+            </div>
+          </button>
+
+          {/* Recent activity */}
+          <div style={{ marginTop: 24 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8, fontWeight: 700 }}>
+              Ostatnia aktywność
+            </div>
+            <div className="card" style={{ overflow: 'hidden' }}>
+              {[
+                { num: '1', year: 2025, level: 'PP', pts: '1/1', status: 'ok', when: 'wczoraj, 18:22', text: 'Dokończ zdanie…' },
+                { num: '7', year: 2024, level: 'PP', pts: '1/2', status: 'warn', when: 'wczoraj, 18:04', text: 'Oblicz granicę ciągu…' },
+                { num: '11', year: 2023, level: 'PP', pts: '3/3', status: 'ok', when: '2 dni temu', text: 'W ciągu arytmetycznym…' },
+                { num: '4', year: 2023, level: 'PR', pts: '0/3', status: 'bad', when: '3 dni temu', text: 'Wykaż, że funkcja…' },
+              ].map((r, i) => (
+                <div key={i} style={{
+                  display: 'grid', gridTemplateColumns: '60px 1fr auto auto auto',
+                  gap: 14, alignItems: 'center',
+                  padding: '11px 16px',
+                  borderTop: i > 0 ? '1px solid var(--line)' : 'none',
+                }}>
+                  <div className="tabular" style={{ fontSize: 12, color: 'var(--ink-3)', fontWeight: 700 }}>
+                    #{r.num}
+                  </div>
+                  <div style={{ fontSize: 13, color: 'var(--ink-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.text}</div>
+                  <div className="tabular" style={{ fontSize: 11, color: 'var(--ink-3)' }}>{r.year} {r.level}</div>
+                  <div className="tabular" style={{
+                    fontSize: 12, fontWeight: 800,
+                    color: r.status === 'ok' ? 'var(--green-dark)' : r.status === 'warn' ? 'var(--orange-dark)' : 'var(--red-dark)',
+                  }}>{r.pts}</div>
+                  <div style={{ fontSize: 11, color: 'var(--ink-3)', width: 90, textAlign: 'right' }}>{r.when}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT: readiness + mega tiles */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Readiness */}
+          <div className="card" style={{ padding: 18 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700 }}>
+              Gotowość
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 6 }}>
+              <div className="font-display tabular" style={{ fontSize: 46, lineHeight: 1 }}>{overallAvg}</div>
+              <div className="font-display" style={{ fontSize: 20, color: 'var(--ink-3)' }}>%</div>
+              <div style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, color: 'var(--green-dark)', fontWeight: 700 }}>
+                <Icon.trend/> <span className="tabular">+4</span> w tyg.
+              </div>
+            </div>
+            <div style={{ position: 'relative', marginTop: 12 }}>
+              <div className="progress-bar">
+                <div style={{ width: `${overallAvg}%` }}/>
+              </div>
+              <div style={{ position: 'absolute', top: -3, left: `${USER.goal.target}%`, width: 2, height: 12, background: 'var(--ink)' }}/>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 10, color: 'var(--ink-3)', fontWeight: 600 }}>
+              <span className="tabular">{overallAvg}%</span>
+              <span className="tabular">cel {USER.goal.target}%</span>
+            </div>
+            <div style={{ marginTop: 12, fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5, textWrap: 'pretty' }}>
+              Do celu brakuje <b className="tabular">{Math.max(0, USER.goal.target - overallAvg)} pkt</b>.
+              W 16 dni: skupiamy się na <b>pochodnych</b> i <b>stereometrii</b>.
+            </div>
+          </div>
+
+          {/* Mega-tag tiles */}
+          <div>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8, fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}>
+              <span>Działy</span>
+              <button onClick={() => setScreen('progress')} style={{ color: 'var(--ink-2)', fontSize: 11, textTransform: 'none', letterSpacing: 0 }}>
+                Szczegóły →
+              </button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              {weakestByMega.map(m => (
+                <div key={m.id} className="card" style={{ padding: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--ink-2)', fontWeight: 600 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: m.color }}/>
+                    {m.label}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 3, marginTop: 4 }}>
+                    <div className="font-display tabular" style={{ fontSize: 24, lineHeight: 1 }}>{m.avg}</div>
+                    <div style={{ fontSize: 11, color: 'var(--ink-3)' }}>%</div>
+                  </div>
+                  <div className="progress-bar" style={{ marginTop: 8 }}>
+                    <div style={{ width: `${m.avg}%`, background: m.color }}/>
+                  </div>
+                  <div style={{ fontSize: 10, color: 'var(--ink-3)', marginTop: 6 }}>
+                    słabo: <b style={{ fontWeight: 700, color: 'var(--ink-2)' }}>{m.weakest.tag}</b>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── BAZA ZADAŃ ───────────────────────────────────────────────
+function Base({ onTask }) {
+  const [level, setLevel] = React.useState('PP');
+  const [year, setYear] = React.useState(2025);
+  const [mega, setMega] = React.useState('all');
+  const [status, setStatus] = React.useState('all');
+
+  const tasks = TASKS.filter(t => t.level === level && t.year === year && (mega === 'all' || t.mega === mega) && (status === 'all' || t.status === status));
+
+  return (
+    <div className="content">
+      {/* Filter bar */}
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
+        <div style={{
+          display: 'inline-flex', padding: 3, background: 'var(--bg-2)',
+          border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)',
+        }}>
+          {['PP', 'PR'].map(l => (
+            <button key={l} onClick={() => setLevel(l)} style={{
+              padding: '5px 14px', borderRadius: 'calc(var(--radius-sm) - 2px)',
+              fontSize: 12, fontWeight: 700,
+              background: level === l ? 'var(--surface)' : 'transparent',
+              color: level === l ? 'var(--ink)' : 'var(--ink-3)',
+              boxShadow: level === l ? 'var(--shadow-card)' : 'none',
+            }}>{l === 'PP' ? 'Podstawa' : 'Rozszerzenie'}</button>
+          ))}
+        </div>
+        <div style={{ width: 1, height: 20, background: 'var(--line)' }}/>
+        <span style={{ fontSize: 11, color: 'var(--ink-3)', fontWeight: 600 }}>DZIAŁ</span>
+        <div style={{ display: 'flex', gap: 4 }}>
+          {['all', ...MEGA_TAGS.map(m => m.id)].map(id => {
+            const m = MEGA_TAGS.find(x => x.id === id);
+            const label = id === 'all' ? 'Wszystkie' : m.label;
+            const active = mega === id;
+            return (
+              <button key={id} onClick={() => setMega(id)} className="chip" style={{
+                background: active ? (m ? 'var(--accent-soft)' : 'var(--bg-2)') : 'var(--surface)',
+                color: active ? 'var(--ink)' : 'var(--ink-2)',
+                borderColor: active ? 'var(--accent)' : 'var(--line)',
+                cursor: 'pointer', fontWeight: 700,
+              }}>
+                {m && <span style={{ width: 6, height: 6, borderRadius: '50%', background: m.color, marginRight: 4 }}/>}
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ flex: 1 }}/>
+        <div style={{ display: 'flex', gap: 4 }}>
+          {[
+            { id: 'all', label: 'Wszystkie' },
+            { id: 'none', label: 'Nierozwiązane' },
+            { id: 'warn', label: 'Częściowo', dot: 'warn' },
+            { id: 'ok', label: 'Wbite', dot: 'ok' },
+          ].map(s => (
+            <button key={s.id} onClick={() => setStatus(s.id)} className="chip" style={{
+              background: status === s.id ? 'var(--bg-2)' : 'var(--surface)',
+              borderColor: status === s.id ? 'var(--ink-3)' : 'var(--line)',
+              color: status === s.id ? 'var(--ink)' : 'var(--ink-2)',
+              cursor: 'pointer',
+            }}>
+              {s.dot && <span className={`dot dot-${s.dot}`} style={{ width: 6, height: 6 }}/>}
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Year × task matrix */}
+      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        {/* Year row */}
+        <div style={{ display: 'flex', overflowX: 'auto', borderBottom: '1px solid var(--line)', background: 'var(--bg-2)' }}>
+          {YEARS.map(y => {
+            const total = level === 'PP' ? (y === 2025 ? 35 : 35) : 16;
+            const okCount = Math.round(total * 0.35);
+            return (
+              <button key={y} onClick={() => setYear(y)} style={{
+                padding: '12px 18px',
+                borderRight: '1px solid var(--line)',
+                background: year === y ? 'var(--surface)' : 'transparent',
+                textAlign: 'left',
+                minWidth: 116, flexShrink: 0,
+                position: 'relative',
+              }}>
+                <div className="font-display tabular" style={{ fontSize: 17, lineHeight: 1, color: year === y ? 'var(--ink)' : 'var(--ink-2)' }}>{y}</div>
+                <div style={{ fontSize: 10, color: 'var(--ink-3)', marginTop: 3, display: 'flex', gap: 6, fontWeight: 600 }}>
+                  <span className="tabular">{okCount}/{total}</span>
+                  <span>·</span>
+                  <span className="tabular">{Math.round((okCount / total) * 100)}%</span>
+                </div>
+                <div className="progress-bar" style={{ marginTop: 6, height: 3 }}>
+                  <div style={{ width: `${(okCount / total) * 100}%`, background: 'var(--accent)' }}/>
+                </div>
+                {year === y && <div style={{ position: 'absolute', bottom: -1, left: 0, right: 0, height: 2, background: 'var(--accent)' }}/>}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Table header */}
+        <div style={{
+          display: 'grid', gridTemplateColumns: '52px 80px 1fr 150px 90px 70px 64px 90px',
+          gap: 14, alignItems: 'center',
+          padding: '10px 16px',
+          fontSize: 10, color: 'var(--ink-3)', fontWeight: 700,
+          letterSpacing: 0.5, textTransform: 'uppercase',
+          borderBottom: '1px solid var(--line)',
+          background: 'var(--surface)',
+        }}>
+          <span>#</span>
+          <span>Typ</span>
+          <span>Treść</span>
+          <span>Dział · podtemat</span>
+          <span>Trudność</span>
+          <span>% CKE</span>
+          <span>Pkt</span>
+          <span>Status</span>
+        </div>
+
+        {/* Tasks */}
+        {tasks.map(t => (
+          <button key={t.id} onClick={() => onTask(t)} style={{
+            width: '100%', textAlign: 'left',
+            display: 'grid', gridTemplateColumns: '52px 80px 1fr 150px 90px 70px 64px 90px',
+            gap: 14, alignItems: 'center',
+            padding: '12px 16px',
+            borderBottom: '1px solid var(--line)',
+            background: 'var(--surface)',
+            transition: 'background .12s',
+          }} onMouseEnter={e => e.currentTarget.style.background = 'var(--bg-2)'}
+             onMouseLeave={e => e.currentTarget.style.background = 'var(--surface)'}>
+            <div className="font-display tabular" style={{ fontSize: 16, color: 'var(--ink)' }}>{t.num}</div>
+            <span className="chip" style={{ fontSize: 10 }}>{t.type}</span>
+            <div style={{ fontSize: 13, color: 'var(--ink)', lineHeight: 1.4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.text}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-2)', display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: MEGA_TAGS.find(m => m.id === t.mega).color, flexShrink: 0 }}/>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.sub}</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ width: 44, height: 4, borderRadius: 2, background: 'var(--bg-2)', overflow: 'hidden' }}>
+                <div style={{ width: `${t.difficulty}%`, height: '100%', background: t.difficulty > 65 ? 'var(--red)' : t.difficulty > 45 ? 'var(--orange)' : 'var(--green)' }}/>
+              </div>
+              <span className="tabular" style={{ fontSize: 10, color: 'var(--ink-3)' }}>{t.difficulty}</span>
+            </div>
+            <div className="tabular" style={{ fontSize: 11, color: 'var(--ink-3)' }}>{t.solveRate}%</div>
+            <div className="tabular" style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)' }}>{t.points}</div>
+            <div>
+              {t.status === 'ok' && <span className="chip" style={{ background: 'var(--green-soft)', color: 'var(--green-dark)', borderColor: '#b9ebad' }}><Icon.check style={{ width: 10, height: 10 }}/>{t.best}/{t.points}</span>}
+              {t.status === 'warn' && <span className="chip" style={{ background: 'var(--orange-soft)', color: 'var(--orange-dark)', borderColor: '#ffd9a2' }}>{t.best}/{t.points}</span>}
+              {t.status === 'none' && <span className="chip" style={{ fontSize: 10 }}>—</span>}
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* Bottom actions */}
+      <div style={{ marginTop: 16, display: 'flex', gap: 10 }}>
+        <button className="btn btn-ghost"><Icon.pdf/> Pobierz arkusz {year} {level} (PDF)</button>
+        <div style={{ flex: 1 }}/>
+        <div style={{ fontSize: 11, color: 'var(--ink-3)', fontWeight: 600 }}>
+          <span className="tabular">{tasks.length}</span> z {level === 'PP' ? 35 : 16} zadań arkusza · filtry: {mega === 'all' ? 'wszystkie' : MEGA_TAGS.find(m => m.id === mega).label} · {status === 'all' ? 'wszystkie statusy' : status}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── ZADANIE (detail) ─────────────────────────────────────────
+function TaskDetail({ task, onBack }) {
+  const mega = MEGA_TAGS.find(m => m.id === task.mega);
+  return (
+    <div className="content" style={{ maxWidth: 1100 }}>
+      {/* Breadcrumb + back */}
+      <button onClick={onBack} style={{ fontSize: 12, color: 'var(--ink-2)', display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
+        <Icon.back/> Baza zadań · {task.year} {task.level}
+      </button>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 28, alignItems: 'start' }}>
+        {/* LEFT — task */}
+        <div>
+          {/* Header */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+            <div className="font-display" style={{ fontSize: 32, lineHeight: 1 }}>Zadanie {task.num}</div>
+            <span className="chip" style={{ fontSize: 11 }}>{task.year} {task.level}</span>
+            <span className="chip" style={{ fontSize: 11 }}>{task.type}</span>
+            <span className="chip chip-accent" style={{ fontSize: 11 }}>{task.points} pkt</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ink-2)', marginBottom: 22, fontWeight: 600 }}>
+            <span style={{ width: 8, height: 8, borderRadius: '50%', background: mega.color }}/>
+            {mega.label} · {task.sub}
+          </div>
+
+          {/* Task statement */}
+          <div className="card" style={{ padding: 22, marginBottom: 16 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>
+              Treść zadania
+            </div>
+            <div className="font-display" style={{ fontSize: 20, lineHeight: 1.45, color: 'var(--ink)', textWrap: 'pretty' }}>
+              {task.text}
+            </div>
+
+            {task.id === 't4' && (
+              <svg viewBox="-3 -1 10 8" width="240" height="180" style={{ marginTop: 20, display: 'block' }}>
+                <defs>
+                  <pattern id="g" width="1" height="1" patternUnits="userSpaceOnUse">
+                    <path d="M0 0H1V1" fill="none" stroke="#e5e5e5" strokeWidth="0.02"/>
+                  </pattern>
+                </defs>
+                <rect x="-3" y="-1" width="10" height="8" fill="url(#g)"/>
+                <path d="M-3 3H7M2 -1V7" stroke="#c0c0c0" strokeWidth="0.04"/>
+                <polygon points="-2,2 4,0 0,-2" transform="translate(0,3) scale(1,-1)" fill="rgba(88,204,2,0.15)" stroke="var(--accent)" strokeWidth="0.06" strokeLinejoin="round"/>
+                <g fontFamily="var(--font-mono)" fontSize="0.35" fill="var(--ink)">
+                  <circle cx="-2" cy="5" r="0.08" fill="var(--ink)"/><text x="-2.4" y="5.6">A</text>
+                  <circle cx="4" cy="3" r="0.08" fill="var(--ink)"/><text x="4.2" y="3" dy="-0.2">B</text>
+                  <circle cx="0" cy="1" r="0.08" fill="var(--ink)"/><text x="-0.4" y="0.7">C</text>
+                </g>
+              </svg>
+            )}
+          </div>
+
+          {/* Your attempts */}
+          <div className="card" style={{ padding: 18, marginBottom: 16 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700, marginBottom: 12 }}>
+              Twoje podejścia
+            </div>
+            {task.status === 'none' ? (
+              <div style={{ fontSize: 13, color: 'var(--ink-3)', padding: '10px 0' }}>
+                Jeszcze nie rozwiązane. Użyj apki na telefonie, żeby wysłać zdjęcie rozwiązania.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {[
+                  { when: '18 kwi, 14:22', pts: '1/3', detail: 'Brak uzasadnienia wyboru metody pola.' },
+                  { when: '15 kwi, 19:08', pts: '2/3', detail: 'Poprawne |AB|, błąd w rachunku pola.' },
+                ].map((a, i) => (
+                  <div key={i} style={{
+                    display: 'flex', alignItems: 'center', gap: 14,
+                    padding: 12,
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--bg-2)',
+                    border: '1px solid var(--line)',
+                  }}>
+                    <div style={{
+                      width: 44, height: 44, flexShrink: 0,
+                      background: 'var(--surface)', border: '1px solid var(--line)',
+                      borderRadius: 4,
+                      backgroundImage: 'repeating-linear-gradient(0deg, #fafafa, #fafafa 4px, #ededed 4px, #ededed 5px)',
+                    }}/>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 12.5, color: 'var(--ink)', fontWeight: 600 }}>{a.detail}</div>
+                      <div style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 2 }}>{a.when}</div>
+                    </div>
+                    <div className="tabular" style={{ fontSize: 18, fontWeight: 800, fontFamily: 'var(--font-display)' }}>
+                      {a.pts}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT — actions + stats */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, position: 'sticky', top: 80 }}>
+          {/* Submit CTA — desktop: drop/upload */}
+          <div className="card" style={{ padding: 18 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700, marginBottom: 4 }}>
+              Wyślij rozwiązanie
+            </div>
+            <div className="font-display" style={{ fontSize: 17, lineHeight: 1.2, marginBottom: 10 }}>
+              Zrób zdjęcie kartki — wyślij<em> tak samo jak na maturze</em>.
+            </div>
+
+            {/* Dropzone */}
+            <label style={{
+              display: 'block', cursor: 'pointer',
+              border: '1.5px dashed var(--line-2)',
+              borderRadius: 'var(--radius-sm)',
+              padding: '18px 12px',
+              textAlign: 'center',
+              background: 'var(--bg-2)',
+              transition: 'border-color .15s, background .15s',
+            }}
+            onDragOver={e => { e.preventDefault(); e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.background = 'var(--accent-soft)'; }}
+            onDragLeave={e => { e.currentTarget.style.borderColor = 'var(--line-2)'; e.currentTarget.style.background = 'var(--bg-2)'; }}
+            onDrop={e => { e.preventDefault(); e.currentTarget.style.borderColor = 'var(--line-2)'; e.currentTarget.style.background = 'var(--bg-2)'; }}>
+              <input type="file" accept="image/*,application/pdf" style={{ display: 'none' }} onChange={() => {}}/>
+              <div style={{
+                width: 34, height: 34, margin: '0 auto 8px',
+                borderRadius: 8,
+                background: 'var(--surface)', border: '1px solid var(--line)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: 'var(--ink-2)',
+              }}>
+                <Icon.upload style={{ width: 16, height: 16 }}/>
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)' }}>
+                Upuść zdjęcie tutaj
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 2 }}>
+                lub <span style={{ color: 'var(--ink-2)', textDecoration: 'underline', fontWeight: 600 }}>wybierz plik</span> · JPG, PNG, PDF
+              </div>
+            </label>
+
+            {/* Divider "or" */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '12px 0 10px' }}>
+              <div style={{ flex: 1, height: 1, background: 'var(--line)' }}/>
+              <span style={{ fontSize: 10, color: 'var(--ink-3)', fontWeight: 700, letterSpacing: 0.5 }}>ALBO</span>
+              <div style={{ flex: 1, height: 1, background: 'var(--line)' }}/>
+            </div>
+
+            {/* Phone push */}
+            <button className="btn btn-ghost" style={{ width: '100%', justifyContent: 'center', gap: 8 }}>
+              <Icon.phone/> Zrób zdjęcie na telefonie
+            </button>
+            <div style={{ fontSize: 10, color: 'var(--ink-3)', marginTop: 6, textAlign: 'center' }}>
+              push do apki Matura Ready · iOS / Android
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="card" style={{ padding: 16 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700, marginBottom: 12 }}>
+              Statystyki CKE
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                  <span style={{ color: 'var(--ink-2)' }}>Trudność</span>
+                  <span className="tabular" style={{ fontWeight: 700 }}>{task.difficulty}/100</span>
+                </div>
+                <div className="progress-bar">
+                  <div style={{ width: `${task.difficulty}%`, background: task.difficulty > 65 ? 'var(--red)' : task.difficulty > 45 ? 'var(--orange)' : 'var(--green)' }}/>
+                </div>
+              </div>
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+                  <span style={{ color: 'var(--ink-2)' }}>Zdawalność w PL</span>
+                  <span className="tabular" style={{ fontWeight: 700 }}>{task.solveRate}%</span>
+                </div>
+                <div className="progress-bar">
+                  <div style={{ width: `${task.solveRate}%`, background: 'var(--ink-2)' }}/>
+                </div>
+              </div>
+              <div style={{ padding: '10px 12px', borderRadius: 'var(--radius-sm)', background: 'var(--bg-2)', fontSize: 11, color: 'var(--ink-2)', lineHeight: 1.4 }}>
+                Mniej niż połowa maturzystów rozwiązała to zadanie w całości.
+                <br/><b>Typowy błąd:</b> brak uzasadnienia wyboru metody.
+              </div>
+            </div>
+          </div>
+
+          {/* Rubryka */}
+          <div className="card" style={{ padding: 16 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>
+              Kryteria oceniania CKE
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {[
+                { label: 'Obliczenie długości |AB|', pts: 1 },
+                { label: 'Zastosowanie wzoru na pole', pts: 1 },
+                { label: 'Uzasadnienie + poprawny wynik', pts: 1 },
+              ].map((c, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, padding: '4px 0' }}>
+                  <div style={{
+                    width: 18, height: 18, borderRadius: 4,
+                    background: 'var(--bg-2)', border: '1px solid var(--line)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 10, fontWeight: 700, color: 'var(--ink-2)', flexShrink: 0,
+                  }} className="tabular">+{c.pts}</div>
+                  <span style={{ color: 'var(--ink-2)' }}>{c.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── POSTĘP ───────────────────────────────────────────────────
+function Progress() {
+  const overallAvg = Math.round(MASTERY.reduce((a, x) => a + x.score, 0) / MASTERY.length);
+  const sorted = [...MASTERY].sort((a, b) => a.score - b.score);
+
+  // Fake 30-day activity heatmap
+  const days = Array.from({ length: 35 }).map((_, i) => {
+    if (i < 3) return null; // leading blank cells
+    const n = Math.round(Math.abs(Math.sin(i * 2.3) * 8));
+    return { count: n };
+  });
+
+  return (
+    <div className="content">
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 24, alignItems: 'start' }}>
+        {/* LEFT: mastery table + mega summary */}
+        <div>
+          {/* Mega summary tiles */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 10, marginBottom: 20 }}>
+            {MEGA_TAGS.map(m => {
+              const items = MASTERY.filter(x => x.mega === m.id);
+              const avg = Math.round(items.reduce((a, x) => a + x.score, 0) / items.length);
+              return (
+                <div key={m.id} className="card" style={{ padding: 14 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--ink-2)', fontWeight: 600 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: m.color }}/>
+                    {m.label}
+                  </div>
+                  <div className="font-display tabular" style={{ fontSize: 28, lineHeight: 1, marginTop: 4 }}>
+                    {avg}<span style={{ fontSize: 15, color: 'var(--ink-3)' }}>%</span>
+                  </div>
+                  <div className="progress-bar" style={{ marginTop: 8 }}>
+                    <div style={{ width: `${avg}%`, background: m.color }}/>
+                  </div>
+                  <div style={{ fontSize: 10, color: 'var(--ink-3)', marginTop: 6 }} className="tabular">
+                    {items.length} tematów · {items.reduce((a, x) => a + x.attempts, 0)} prób
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Mastery table */}
+          <div className="card" style={{ overflow: 'hidden' }}>
+            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+              <div>
+                <div className="font-display" style={{ fontSize: 16, lineHeight: 1 }}>Opanowanie tematów</div>
+                <div style={{ fontSize: 11, color: 'var(--ink-3)', marginTop: 2 }}>15 tematów · sortowane od najsłabszych</div>
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--ink-3)' }}>■ cel · pasek = twój wynik</div>
+            </div>
+            <table className="mastery">
+              <thead>
+                <tr>
+                  <th style={{ width: 32 }}>#</th>
+                  <th>Temat</th>
+                  <th style={{ width: 140 }}>Dział</th>
+                  <th style={{ width: 230 }}>Wynik / cel</th>
+                  <th style={{ width: 60 }}>Prób</th>
+                  <th style={{ width: 60 }}>Trend</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((m, i) => {
+                  const mega = MEGA_TAGS.find(x => x.id === m.mega);
+                  const statusColor = m.score < 40 ? 'var(--red)' : m.score < 70 ? 'var(--orange)' : 'var(--green)';
+                  return (
+                    <tr key={m.tag}>
+                      <td className="tabular" style={{ color: 'var(--ink-3)', fontSize: 11 }}>{i + 1}</td>
+                      <td style={{ fontWeight: 600 }}>{m.tag}</td>
+                      <td>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--ink-2)' }}>
+                          <span style={{ width: 7, height: 7, borderRadius: '50%', background: mega.color }}/>
+                          {mega.label}
+                        </span>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <div className="tabular" style={{ fontSize: 12, fontWeight: 800, color: statusColor, minWidth: 32 }}>
+                            {m.score}%
+                          </div>
+                          <div style={{ flex: 1, position: 'relative', height: 6, borderRadius: 3, background: 'var(--bg-2)' }}>
+                            <div style={{ width: `${m.score}%`, height: '100%', borderRadius: 3, background: statusColor }}/>
+                            <div style={{ position: 'absolute', top: -2, left: `${m.target}%`, width: 2, height: 10, background: 'var(--ink)' }}/>
+                          </div>
+                          <div className="tabular" style={{ fontSize: 10, color: 'var(--ink-3)' }}>cel {m.target}%</div>
+                        </div>
+                      </td>
+                      <td className="tabular" style={{ fontSize: 12, color: 'var(--ink-2)' }}>{m.attempts}</td>
+                      <td>
+                        {m.trend > 0 && <span className="tabular" style={{ fontSize: 11, color: 'var(--green-dark)', fontWeight: 700 }}>+{m.trend}</span>}
+                        {m.trend === 0 && <span style={{ fontSize: 11, color: 'var(--ink-3)' }}>—</span>}
+                        {m.trend < 0 && <span className="tabular" style={{ fontSize: 11, color: 'var(--red-dark)', fontWeight: 700 }}>{m.trend}</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* RIGHT: readiness + activity + next steps */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Readiness big */}
+          <div className="card" style={{ padding: 20 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700 }}>
+              Gotowość do matury
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 6 }}>
+              <div className="font-display tabular" style={{ fontSize: 54, lineHeight: 1 }}>{overallAvg}</div>
+              <div className="font-display" style={{ fontSize: 22, color: 'var(--ink-3)' }}>%</div>
+              <div style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, color: 'var(--green-dark)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <Icon.trend/> <span className="tabular">+4</span> w tyg.
+              </div>
+            </div>
+            <div style={{ position: 'relative', marginTop: 14 }}>
+              <div className="progress-bar" style={{ height: 8 }}>
+                <div style={{ width: `${overallAvg}%` }}/>
+              </div>
+              <div style={{ position: 'absolute', top: -3, left: `${USER.goal.target}%`, width: 2, height: 14, background: 'var(--ink)' }}/>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 5, fontSize: 10, color: 'var(--ink-3)', fontWeight: 600 }}>
+              <span>0%</span><span className="tabular">cel {USER.goal.target}%</span><span>100%</span>
+            </div>
+          </div>
+
+          {/* Activity heatmap */}
+          <div className="card" style={{ padding: 18 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>
+              Aktywność · 30 dni
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 3 }}>
+              {days.map((d, i) => (
+                <div key={i} style={{ aspectRatio: '1', padding: 1 }}>
+                  {d ? (
+                    <div className="heat-cell" style={{
+                      background: d.count === 0 ? 'var(--bg-2)' :
+                                  d.count < 3 ? 'color-mix(in srgb, var(--accent) 25%, var(--bg-2))' :
+                                  d.count < 6 ? 'color-mix(in srgb, var(--accent) 55%, var(--bg-2))' :
+                                  'var(--accent)',
+                    }}/>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, fontSize: 10, color: 'var(--ink-3)' }}>
+              mniej
+              <div style={{ display: 'flex', gap: 2 }}>
+                {[0, 25, 55, 100].map(v => (
+                  <div key={v} style={{
+                    width: 10, height: 10, borderRadius: 2,
+                    background: v === 0 ? 'var(--bg-2)' : `color-mix(in srgb, var(--accent) ${v}%, var(--bg-2))`,
+                  }}/>
+                ))}
+              </div>
+              więcej
+            </div>
+          </div>
+
+          {/* Next steps */}
+          <div className="card" style={{ padding: 18 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-3)', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>
+              Plan na najbliższe dni
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {[
+                { day: 'dziś', tasks: '3 zadania', topic: 'Geometria analityczna · 3 pkt' },
+                { day: 'jutro', tasks: '2 zadania', topic: 'Pochodne · wstęp · 2 pkt' },
+                { day: 'pojutrze', tasks: '3 zadania', topic: 'Stereometria · 4 pkt' },
+              ].map((p, i) => (
+                <div key={i} style={{
+                  display: 'flex', alignItems: 'center', gap: 10,
+                  padding: '8px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: i === 0 ? 'var(--accent-soft)' : 'var(--bg-2)',
+                  border: '1px solid ' + (i === 0 ? 'color-mix(in srgb, var(--accent) 40%, var(--line))' : 'var(--line)'),
+                }}>
+                  <div style={{ fontSize: 10, color: 'var(--ink-3)', width: 60, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.3 }}>{p.day}</div>
+                  <div style={{ flex: 1, fontSize: 12, color: 'var(--ink-2)' }}>
+                    <b style={{ color: 'var(--ink)' }}>{p.tasks}</b> · {p.topic}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP SHELL ────────────────────────────────────────────────
+function App() {
+  const [screen, setScreen] = React.useState(() => localStorage.getItem('mr-dsk-screen') || 'dashboard');
+  const [task, setTask] = React.useState(null);
+  const [variant, setVariantState] = React.useState(() => localStorage.getItem('mr-dsk-variant') || 'playful');
+
+  const setVariant = v => {
+    setVariantState(v);
+    document.body.setAttribute('data-variant', v);
+    localStorage.setItem('mr-dsk-variant', v);
+  };
+
+  React.useEffect(() => {
+    document.body.setAttribute('data-variant', variant);
+  }, []);
+
+  React.useEffect(() => {
+    localStorage.setItem('mr-dsk-screen', screen);
+  }, [screen]);
+
+  const openTask = t => { setTask(t); setScreen('task'); };
+
+  let body;
+  if (screen === 'dashboard') body = <Dashboard onTask={openTask} setScreen={setScreen}/>;
+  else if (screen === 'base') body = <Base onTask={openTask}/>;
+  else if (screen === 'task' && task) body = <TaskDetail task={task} onBack={() => setScreen('base')}/>;
+  else if (screen === 'progress') body = <Progress/>;
+  else body = <Dashboard onTask={openTask} setScreen={setScreen}/>;
+
+  return (
+    <div className="app">
+      <Sidebar screen={screen === 'task' ? 'base' : screen} setScreen={setScreen}/>
+      <div className="main">
+        <Topbar screen={screen} setScreen={setScreen} variant={variant} setVariant={setVariant}/>
+        {body}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<script>
+// Tweaks wiring (edit mode)
+(function() {
+  const panel = document.getElementById('tweaks');
+  function on() { panel.classList.add('on'); refresh(); }
+  function off() { panel.classList.remove('on'); }
+  window.addEventListener('message', e => {
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === '__activate_edit_mode') on();
+    if (e.data.type === '__deactivate_edit_mode') off();
+  });
+  window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+  function refresh() {
+    const v = document.body.getAttribute('data-variant');
+    panel.querySelectorAll('#tw-variant button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    const s = localStorage.getItem('mr-dsk-screen');
+    panel.querySelectorAll('#tw-screen button, #tw-screen2 button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  }
+  panel.querySelectorAll('#tw-variant button').forEach(b => {
+    b.onclick = () => { document.body.setAttribute('data-variant', b.dataset.v); localStorage.setItem('mr-dsk-variant', b.dataset.v); refresh(); location.reload(); };
+  });
+  panel.querySelectorAll('#tw-screen button, #tw-screen2 button').forEach(b => {
+    b.onclick = () => { localStorage.setItem('mr-dsk-screen', b.dataset.s); refresh(); location.reload(); };
+  });
+})();
+</script>
+</body>
+</html>

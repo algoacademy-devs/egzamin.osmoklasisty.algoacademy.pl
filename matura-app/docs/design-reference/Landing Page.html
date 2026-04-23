@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Matura Trainer — AI korepetytor zgodny z CKE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"/>
+<style>
+/* ─── Design tokens (inlined from src/styles.css) ──────── */
+:root {
+  --bg: oklch(0.985 0.008 80);
+  --bg-2: oklch(0.975 0.010 80);
+  --surface: oklch(1 0 0);
+  --ink: oklch(0.22 0.010 80);
+  --ink-2: oklch(0.42 0.010 80);
+  --ink-3: oklch(0.60 0.010 80);
+  --line: oklch(0.92 0.008 80);
+  --line-2: oklch(0.88 0.010 80);
+  --accent: oklch(0.68 0.15 55);
+  --accent-ink: oklch(0.38 0.10 55);
+  --accent-soft: oklch(0.95 0.04 70);
+  --ok: oklch(0.68 0.14 155);
+  --ok-soft: oklch(0.94 0.05 155);
+  --warn: oklch(0.78 0.13 80);
+  --warn-soft: oklch(0.96 0.06 85);
+  --bad: oklch(0.62 0.18 25);
+  --bad-soft: oklch(0.95 0.05 25);
+  --info: oklch(0.62 0.12 230);
+  --info-soft: oklch(0.95 0.04 230);
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Inter', -apple-system, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-xl: 24px;
+  --shadow-sm: 0 1px 2px oklch(0.20 0.01 80 / 0.04), 0 2px 6px oklch(0.20 0.01 80 / 0.04);
+  --shadow-md: 0 2px 6px oklch(0.20 0.01 80 / 0.06), 0 8px 24px oklch(0.20 0.01 80 / 0.06);
+  --shadow-lg: 0 10px 40px oklch(0.20 0.01 80 / 0.12);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--sans); color: var(--ink);
+  background: oklch(0.96 0.008 80);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+.font-serif { font-family: var(--serif); letter-spacing: -0.01em; }
+.font-mono { font-family: var(--mono); }
+.tabular { font-variant-numeric: tabular-nums; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 500; font-size: 14px; padding: 10px 16px; border-radius: 10px;
+  transition: all .15s ease; white-space: nowrap; text-decoration: none;
+}
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary:hover { background: oklch(0.14 0.01 80); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { filter: brightness(1.05); }
+.btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.btn-ghost:hover { background: var(--bg-2); }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 9999px;
+  font-size: 12px; font-weight: 500;
+  background: var(--bg-2); color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.chip-solid { background: var(--ink); color: var(--bg); border-color: transparent; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+</style>
+<style>
+  html, body { background: var(--bg); scroll-behavior: smooth; }
+  body { min-height: 100vh; }
+  :root.dark {
+    --bg: oklch(0.16 0.010 80);
+    --bg-2: oklch(0.20 0.012 80);
+    --surface: oklch(0.22 0.012 80);
+    --ink: oklch(0.96 0.008 80);
+    --ink-2: oklch(0.78 0.010 80);
+    --ink-3: oklch(0.58 0.012 80);
+    --line: oklch(0.30 0.012 80);
+    --line-2: oklch(0.36 0.014 80);
+    --accent-soft: oklch(0.30 0.08 55);
+  }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .wrap-narrow { max-width: 880px; margin: 0 auto; padding: 0 32px; }
+
+  /* nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    background: oklch(from var(--bg) l c h / 0.78);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s, background .3s;
+  }
+  .nav.scrolled { border-bottom-color: var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; max-width: 1280px; margin: 0 auto; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 19px; letter-spacing: -0.01em; }
+  .brand-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; transform: translateY(-5px); }
+  .nav-links { display: flex; gap: 26px; align-items: center; font-size: 13.5px; }
+  .nav-links a { color: var(--ink-2); text-decoration: none; transition: color .15s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { display: inline-flex; gap: 10px; align-items: center; }
+
+  /* hero */
+  .hero { padding: 72px 0 80px; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; right: -200px; width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+    opacity: 0.6; pointer-events: none;
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; position: relative; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 9999px; font-size: 12px; color: var(--ink-2); font-weight: 500;
+    margin-bottom: 22px;
+  }
+  .eyebrow .dot-pulse {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 oklch(0.68 0.15 55 / 0.5); }
+    70% { box-shadow: 0 0 0 8px oklch(0.68 0.15 55 / 0); }
+    100% { box-shadow: 0 0 0 0 oklch(0.68 0.15 55 / 0); }
+  }
+  h1.headline {
+    font-family: var(--serif); font-size: clamp(42px, 5.4vw, 76px); line-height: 0.98;
+    letter-spacing: -0.025em; margin: 0; color: var(--ink);
+    font-weight: 400;
+  }
+  h1.headline em { font-style: italic; color: var(--accent); }
+  .lead {
+    font-size: 18px; color: var(--ink-2); line-height: 1.55; margin-top: 24px;
+    max-width: 560px; text-wrap: pretty;
+  }
+  .hero-ctas { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+  .btn-big { padding: 15px 26px; font-size: 15.5px; border-radius: 12px; font-weight: 500; }
+  .hero-trust { display: flex; gap: 22px; margin-top: 28px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-3); }
+  .hero-trust span { display: inline-flex; align-items: center; gap: 6px; }
+  .hero-trust .check { color: var(--ok); }
+
+  /* hero visual = "the grading moment" */
+  .hero-visual { position: relative; min-height: 460px; }
+  .paper-card {
+    position: absolute; top: 0; left: 0; width: 78%;
+    padding: 22px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; box-shadow: var(--shadow-lg);
+    transform: rotate(-2deg);
+  }
+  .paper-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: 16px;
+    background: repeating-linear-gradient(0deg, transparent, transparent 22px, oklch(from var(--ink-3) l c h / 0.08) 22px, oklch(from var(--ink-3) l c h / 0.08) 23px);
+    pointer-events: none; opacity: 0.35;
+  }
+  .hand {
+    font-family: 'Caveat', 'Bradley Hand', cursive; font-size: 18px; line-height: 1.4;
+    color: var(--ink); position: relative;
+  }
+  .result-card {
+    position: absolute; bottom: 0; right: 0; width: 72%;
+    padding: 18px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; box-shadow: var(--shadow-lg);
+    transform: rotate(1.5deg);
+  }
+  .stamp {
+    position: absolute; top: -14px; right: -10px; transform: rotate(8deg);
+    padding: 6px 10px; background: var(--ink); color: var(--bg);
+    border-radius: 6px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.5px;
+    box-shadow: var(--shadow-sm);
+  }
+  .arrow-connector {
+    position: absolute; left: 32%; top: 42%; width: 120px; height: 80px;
+    pointer-events: none; opacity: 0.45;
+  }
+
+  /* section heading */
+  section { scroll-margin-top: 80px; }
+  .sec-eyebrow { font-size: 11.5px; color: var(--ink-3); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; font-weight: 500; }
+  .sec-title { font-family: var(--serif); font-size: clamp(32px, 4vw, 52px); line-height: 1.05; letter-spacing: -0.02em; margin: 0; font-weight: 400; color: var(--ink); }
+  .sec-title em { font-style: italic; color: var(--accent); }
+  .sec-sub { font-size: 17px; color: var(--ink-2); margin-top: 14px; max-width: 680px; line-height: 1.55; text-wrap: pretty; }
+
+  /* how it works */
+  .how { padding: 96px 0; border-top: 1px solid var(--line); }
+  .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+  .step {
+    padding: 28px; border: 1px solid var(--line); border-radius: 18px;
+    background: var(--surface); position: relative; transition: transform .2s, box-shadow .2s;
+  }
+  .step:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .step-n {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 1px;
+    color: var(--accent); font-weight: 500; margin-bottom: 14px;
+  }
+  .step h3 { font-family: var(--serif); font-size: 24px; margin: 0 0 10px; font-weight: 400; letter-spacing: -0.01em; }
+  .step p { font-size: 14px; color: var(--ink-2); line-height: 1.55; margin: 0; }
+
+  /* killer feature - the diagram */
+  .killer { padding: 96px 0; background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .killer-diagram {
+    margin-top: 56px; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 20px; align-items: stretch;
+  }
+  .killer-card {
+    padding: 22px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; position: relative; min-height: 320px;
+    display: flex; flex-direction: column;
+  }
+  .killer-card .tag {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 1px;
+    color: var(--ink-3); text-transform: uppercase; margin-bottom: 12px;
+  }
+  .killer-card h4 { font-family: var(--serif); font-size: 20px; margin: 0 0 12px; font-weight: 400; letter-spacing: -0.01em; }
+  .killer-connector {
+    align-self: center; color: var(--ink-3); display: flex; align-items: center;
+  }
+  .killer-connector svg { width: 32px; height: 32px; }
+
+  .rubric-excerpt {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.6;
+    color: var(--ink-2); flex: 1; overflow: hidden;
+    background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--line);
+  }
+  .rubric-excerpt b { color: var(--ink); }
+  .rubric-excerpt .warn { color: oklch(0.55 0.15 25); }
+
+  .grading-verdict { flex: 1; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .grading-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; }
+  .grading-row .check-badge { width: 16px; height: 16px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* comparison table */
+  .compare { padding: 96px 0; border-top: 1px solid var(--line); }
+  .compare-table {
+    margin-top: 48px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+    background: var(--surface);
+  }
+  .compare-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+  .compare-row > div { padding: 18px 22px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+  .compare-row > div:last-child { border-right: none; }
+  .compare-row:last-child > div { border-bottom: none; }
+  .compare-row.head > div {
+    background: var(--bg-2); font-weight: 600; font-size: 13px;
+    color: var(--ink); letter-spacing: -0.01em;
+  }
+  .compare-row.head .us { color: var(--accent-ink); }
+  .compare-cell-label { font-weight: 500; color: var(--ink); font-size: 13.5px; }
+  .compare-row > .us { background: oklch(from var(--accent-soft) l c h / 0.5); color: var(--ink); }
+  .compare-row.head > .us { background: var(--accent-soft); }
+  .compare-x { color: var(--bad); font-weight: 500; }
+  .compare-tilde { color: var(--warn); }
+  .compare-check { color: var(--ok); font-weight: 500; }
+
+  /* proof strip */
+  .proof { padding: 80px 0; }
+  .proof-inner {
+    background: var(--ink); color: oklch(0.95 0.008 80); border-radius: 24px;
+    padding: 52px 48px; position: relative; overflow: hidden;
+  }
+  .proof-inner::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, oklch(from var(--accent) l c h / 0.18), transparent 40%),
+      radial-gradient(circle at 85% 70%, oklch(from var(--accent) l c h / 0.1), transparent 45%);
+    pointer-events: none;
+  }
+  .proof-inner > * { position: relative; z-index: 1; }
+  .proof-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 32px; }
+  .proof-num { font-family: var(--serif); font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .proof-label { font-size: 13px; color: oklch(0.70 0.008 80); margin-top: 8px; line-height: 1.45; }
+  .proof-title { font-family: var(--serif); font-size: 34px; line-height: 1.1; letter-spacing: -0.015em; max-width: 640px; }
+
+  /* pricing */
+  .pricing { padding: 96px 0; border-top: 1px solid var(--line); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; }
+  .tier {
+    padding: 32px 28px; border: 1px solid var(--line); border-radius: 20px;
+    background: var(--surface); display: flex; flex-direction: column; min-height: 380px;
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+  }
+  .tier.featured { border-color: var(--accent); box-shadow: 0 0 0 3px oklch(from var(--accent) l c h / 0.1); }
+  .tier:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .tier-badge {
+    position: absolute; top: -10px; left: 28px;
+    padding: 4px 10px; background: var(--accent); color: #fff;
+    border-radius: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .tier-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; margin-bottom: 4px; }
+  .tier-tagline { font-size: 13px; color: var(--ink-3); margin-bottom: 24px; min-height: 36px; }
+  .tier-price { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+  .tier-price .num { font-family: var(--serif); font-size: 52px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tier-price .per { font-size: 14px; color: var(--ink-3); }
+  .tier-note { font-size: 12px; color: var(--ink-3); margin-bottom: 20px; }
+  .tier-features { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+  .tier-features li { display: flex; gap: 8px; align-items: flex-start; color: var(--ink-2); line-height: 1.4; }
+  .tier-features .check { color: var(--ok); flex-shrink: 0; margin-top: 3px; }
+  .tier-features .dim { color: var(--ink-3); }
+  .tier-cta { margin-top: auto; }
+
+  /* FAQ */
+  .faq { padding: 96px 0; border-top: 1px solid var(--line); background: var(--bg-2); }
+  .faq-list { margin-top: 48px; display: flex; flex-direction: column; gap: 2px; }
+  .faq-item {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden;
+  }
+  .faq-q {
+    width: 100%; padding: 20px 24px; text-align: left; display: flex; justify-content: space-between; align-items: center;
+    font-size: 15px; font-weight: 500; color: var(--ink); cursor: pointer; gap: 16px;
+  }
+  .faq-q .plus { font-size: 20px; color: var(--ink-3); transition: transform .25s; flex-shrink: 0; }
+  .faq-item.open .faq-q .plus { transform: rotate(45deg); }
+  .faq-a {
+    max-height: 0; overflow: hidden; transition: max-height .35s ease;
+    padding: 0 24px; font-size: 14px; color: var(--ink-2); line-height: 1.6;
+  }
+  .faq-item.open .faq-a { max-height: 400px; padding-bottom: 22px; }
+
+  /* Final CTA */
+  .final-cta { padding: 120px 0 100px; text-align: center; position: relative; }
+  .final-cta h2 { font-family: var(--serif); font-size: clamp(42px, 5vw, 68px); line-height: 1.02; letter-spacing: -0.025em; margin: 0; font-weight: 400; }
+  .final-cta h2 em { font-style: italic; color: var(--accent); }
+  .final-cta p { font-size: 17px; color: var(--ink-2); margin-top: 18px; }
+  .countdown {
+    margin-top: 36px; display: inline-flex; gap: 12px; padding: 14px 20px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    font-family: var(--mono); font-size: 13px; color: var(--ink-2); align-items: center;
+  }
+  .countdown .num { color: var(--accent); font-weight: 500; font-size: 15px; }
+
+  /* footer */
+  footer { border-top: 1px solid var(--line); padding: 64px 0 32px; background: var(--surface); }
+  .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; margin-bottom: 48px; }
+  .footer-col h5 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-3); margin: 0 0 16px; font-weight: 500; }
+  .footer-col a { display: block; color: var(--ink-2); text-decoration: none; font-size: 13.5px; padding: 4px 0; transition: color .15s; }
+  .footer-col a:hover { color: var(--ink); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 28px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); flex-wrap: wrap; gap: 16px; }
+  .footer-made { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+  /* tweaks panel */
+  .tweaks {
+    position: fixed; bottom: 20px; right: 20px; z-index: 100;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: var(--shadow-lg); padding: 16px; width: 280px;
+    display: none; flex-direction: column; gap: 12px;
+  }
+  .tweaks.open { display: flex; }
+  .tweaks h6 { font-family: var(--serif); font-size: 16px; margin: 0 0 4px; display: flex; justify-content: space-between; align-items: center; }
+  .tweaks h6 button { background: none; border: none; color: var(--ink-3); cursor: pointer; font-size: 14px; }
+  .tweak-row { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .tweak-row label { color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.8px; font-size: 10.5px; font-weight: 500; }
+  .tweak-row select, .tweak-row input[type="text"] {
+    padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--ink); font-family: inherit; font-size: 12.5px;
+  }
+  .swatch-row { display: flex; gap: 6px; }
+  .swatch { width: 28px; height: 28px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+  .swatch.active { border-color: var(--ink); }
+  .tweak-toggle { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .switch { position: relative; width: 36px; height: 20px; background: var(--line); border-radius: 10px; cursor: pointer; transition: background .15s; }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform .18s; }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { transform: translateX(16px); }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-visual { min-height: 400px; }
+    .how-grid, .killer-diagram, .pricing-grid, .proof-grid, .footer-grid { grid-template-columns: 1fr; }
+    .killer-connector { display: none; }
+    .compare-row { grid-template-columns: 1fr; }
+    .compare-row > div { border-right: none; }
+    .nav-links a:not(.nav-cta-link) { display: none; }
+    .proof-inner { padding: 36px 28px; }
+    .wrap, .wrap-narrow { padding: 0 20px; }
+  }
+
+  /* utility */
+  .italic { font-style: italic; }
+  .muted { color: var(--ink-3); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand" style="text-decoration:none; color: var(--ink);">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 20 L10 6 L17 20 M6 15 L14 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="5" r="1.8" fill="var(--accent)"/></svg>
+      <span>matura<span class="brand-dot"></span>ai</span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">Jak działa</a>
+      <a href="#killer">Ocenianie</a>
+      <a href="#compare">Porównanie</a>
+      <a href="#pricing">Cennik</a>
+      <a href="#faq">FAQ</a>
+      <button class="btn btn-ghost" style="padding: 7px 14px; font-size: 13px;" onclick="location.href='#cta'">Zaloguj</button>
+      <button class="btn btn-accent nav-cta-link" style="padding: 7px 14px; font-size: 13px;" onclick="location.href='#cta'">Zacznij za darmo</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">
+        <span class="dot-pulse"></span>
+        <span>Matura 6 maja · zostało <span class="tabular" id="hero-days">—</span> dni</span>
+      </div>
+      <h1 class="headline" id="hero-headline">
+        Oceni Cię <em>tak samo</em> jak egzaminator <em>CKE</em>.
+      </h1>
+      <p class="lead" id="hero-lead">
+        Rozwiąż oficjalne zadanie na kartce. Zrób zdjęcie. AI czyta pismo i sprawdza kryterium po kryterium wg oficjalnej rubryki CKE — w 15 sekund, o 3 w nocy, bez tutora.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-accent btn-big" href="#cta">
+          <span id="hero-cta-primary">Sprawdź swoje rozwiązanie</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost btn-big" href="#how">
+          Zobacz jak to działa
+        </a>
+      </div>
+      <div class="hero-trust">
+        <span><span class="check">✓</span> 541 oficjalnych zadań CKE 2015–2025</span>
+        <span><span class="check">✓</span> Podstawa + rozszerzenie</span>
+        <span><span class="check">✓</span> Bez karty, bez rejestracji na start</span>
+      </div>
+    </div>
+
+    <!-- hero visual -->
+    <div class="hero-visual">
+      <!-- paper: student solution -->
+      <div class="paper-card">
+        <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+          <span class="chip chip-solid" style="font-size: 10.5px;">Zadanie 4</span>
+          <span class="chip" style="font-size: 10.5px;">2025 PP · 3 pkt</span>
+        </div>
+        <div style="font-family: var(--serif); font-size: 15px; line-height: 1.3; color: var(--ink-2); margin-bottom: 16px; position: relative;">
+          Dany jest trójkąt o wierzchołkach A = (−2, 1), B = (4, 3), C = (0, 5). Oblicz pole.
+        </div>
+        <div class="hand">
+          <div>|AB| = √(6² + 2²) = √40</div>
+          <div>P = ½·|−2(3−5)+4(5−1)+0(1−3)|</div>
+          <div>P = ½·|4 + 16| = <b>10</b></div>
+        </div>
+      </div>
+
+      <!-- result card -->
+      <div class="result-card">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;">
+          <div class="tabular" style="font-family: var(--serif); font-size: 42px; line-height: 1; color: var(--ink);">
+            2<span style="color: var(--ink-3); font-size: 20px;">/3 pkt</span>
+          </div>
+          <div style="font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);">14.2s</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2);">
+            <div style="width: 14px; height: 14px; border-radius: 50%; background: var(--ok); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 9px;">✓</div>
+            <span>Obliczenie |AB| — 1/1</span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2);">
+            <div style="width: 14px; height: 14px; border-radius: 50%; background: var(--ok); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 9px;">✓</div>
+            <span>Wzór na pole — 1/1</span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2);">
+            <div style="width: 14px; height: 14px; border-radius: 50%; background: var(--bad); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 9px;">✕</div>
+            <span>Uzasadnienie formalne — 0/1</span>
+          </div>
+        </div>
+        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); line-height: 1.5;">
+          Brak komentarza do wyboru metody — najczęstszy błąd na tym zadaniu (~42% zdających).
+        </div>
+      </div>
+      <div class="stamp">OCENIONE · 14s</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-eyebrow">Jak to działa</div>
+    <h2 class="sec-title">Trzy kroki. <em>Zero</em> przepisywania.</h2>
+    <p class="sec-sub">Piszesz tak, jak na prawdziwej maturze — na kartce, długopisem. Reszta dzieje się sama.</p>
+    <div class="how-grid">
+      <div class="step">
+        <div class="step-n">01 — WYBIERZ</div>
+        <h3>Jedno z 541 zadań CKE</h3>
+        <p>Od 2015 do 2025. Podstawa i rozszerzenie. Filtruj po temacie, roku, trudności. System sugeruje zadanie „trochę za trudne" — takie, które najszybciej Cię rozwinie.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">02 — ROZWIĄŻ</div>
+        <h3>Na kartce. Zrób zdjęcie.</h3>
+        <p>Żadnego LaTeX, żadnego przepisywania. Pisz tak, jak umiesz — drukowanymi, kursywą, z poprawkami. AI odczyta pismo i matematykę.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">03 — DOSTAJESZ RAPORT</div>
+        <h3>Punkt po punkcie. Wg rubryki CKE.</h3>
+        <p>W 15 sekund: które kryteria zaliczone, gdzie straciłeś punkt, dlaczego. Z cytatem z oficjalnych Zasad oceniania CKE.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KILLER FEATURE -->
+<section class="killer" id="killer">
+  <div class="wrap">
+    <div class="sec-eyebrow">Dlaczego to działa</div>
+    <h2 class="sec-title">Nie zgadujemy. <em>Czytamy</em> oficjalną rubrykę CKE.</h2>
+    <p class="sec-sub">
+      Każdego roku CKE publikuje <b>Zasady oceniania rozwiązań zadań</b> — dokument z dokładnym algorytmem punktacji. Dajemy go modelowi jako prompt. Ten sam dokument, który ma w rękach prawdziwy egzaminator.
+    </p>
+
+    <div class="killer-diagram">
+      <!-- 1: photo of solution -->
+      <div class="killer-card">
+        <div class="tag">01 — INPUT</div>
+        <h4>Zdjęcie kartki</h4>
+        <div style="flex: 1; position: relative; background: repeating-linear-gradient(0deg, oklch(0.97 0.008 80), oklch(0.97 0.008 80) 12px, oklch(0.88 0.012 80) 12px, oklch(0.88 0.012 80) 13px); border-radius: 8px; padding: 14px; font-family: 'Caveat', cursive; font-size: 15px; line-height: 1.5; color: #1a1a1a; border: 1px solid var(--line); overflow: hidden;">
+          Zadanie 4.<br/>
+          |AB| = √40<br/>
+          P = ½·|4+16|<br/>
+          P = <b>10</b>
+        </div>
+        <div style="margin-top: 10px; font-size: 11px; color: var(--ink-3); font-family: var(--mono);">multimodal LLM · vision</div>
+      </div>
+
+      <div class="killer-connector">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M6 20h26M24 10l10 10-10 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- 2: rubric -->
+      <div class="killer-card" style="border-color: var(--accent); box-shadow: 0 0 0 3px oklch(from var(--accent) l c h / 0.08);">
+        <div class="tag" style="color: var(--accent-ink);">02 — SYSTEM PROMPT</div>
+        <h4>Rubryka CKE · 2025</h4>
+        <div class="rubric-excerpt">
+          <div><b>Zadanie 4. (0–3 pkt)</b></div>
+          <div style="margin-top: 6px;">• <b>1 pkt</b> — obliczenie długości odcinka |AB|.</div>
+          <div>• <b>1 pkt</b> — zastosowanie wzoru na pole trójkąta.</div>
+          <div>• <b>1 pkt</b> — uzasadnienie wyboru metody.</div>
+          <div style="margin-top: 10px; color: var(--ink-3);">Typowe błędy:</div>
+          <div class="warn">• przyjęcie, że trójkąt równoboczny → 0 pkt</div>
+          <div class="warn">• brak komentarza → −1 pkt</div>
+        </div>
+        <div style="margin-top: 10px; font-size: 11px; color: var(--ink-3); font-family: var(--mono);">cytat dosłowny · 191 kodów</div>
+      </div>
+
+      <div class="killer-connector">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M6 20h26M24 10l10 10-10 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+
+      <!-- 3: verdict -->
+      <div class="killer-card">
+        <div class="tag">03 — OUTPUT</div>
+        <h4>Decyzja egzaminatora</h4>
+        <div class="grading-verdict">
+          <div class="grading-row">
+            <div class="check-badge" style="background: var(--ok);"><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div style="flex: 1;">|AB| obliczone</div>
+            <div class="tabular" style="color: var(--ok); font-weight: 600;">1/1</div>
+          </div>
+          <div class="grading-row">
+            <div class="check-badge" style="background: var(--ok);"><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div style="flex: 1;">Wzór na pole</div>
+            <div class="tabular" style="color: var(--ok); font-weight: 600;">1/1</div>
+          </div>
+          <div class="grading-row" style="background: var(--bad-soft); border-color: oklch(from var(--bad) l c h / 0.3);">
+            <div class="check-badge" style="background: var(--bad);"><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M3 3l6 6M9 3l-6 6" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div>
+            <div style="flex: 1;">Uzasadnienie</div>
+            <div class="tabular" style="color: var(--bad); font-weight: 600;">0/1</div>
+          </div>
+        </div>
+        <div style="margin-top: 10px; padding: 8px 10px; background: var(--bg-2); border-radius: 6px; font-size: 11px; color: var(--ink-2); line-height: 1.5;">
+          <b>Gdzie straciłeś punkt:</b> brak zdania o wyborze metody. Wystarczy jedno.
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 48px; padding: 24px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center;">
+      <div style="font-family: var(--serif); font-size: 64px; line-height: 1; color: var(--accent); font-style: italic;">„</div>
+      <div style="font-size: 15px; color: var(--ink-2); line-height: 1.6; text-wrap: pretty;">
+        Generyczny „AI tutor" zgaduje. Matura Trainer <b>dostaje kryteria gotowe</b>. Różnica: ocena powtarza decyzję prawdziwego egzaminatora CKE — <b>z cytatem z dokumentu</b>, dzięki któremu wiesz, <em>co dokładnie</em> masz poprawić.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="compare" id="compare">
+  <div class="wrap">
+    <div class="sec-eyebrow">Porównanie</div>
+    <h2 class="sec-title">Tańszy niż pizza. <em>Dokładniejszy</em> niż tutor.</h2>
+    <p class="sec-sub">Dlaczego nie wystarczy zwykły ChatGPT, generyczny kurs online, ani nawet dobry korepetytor.</p>
+
+    <div class="compare-table">
+      <div class="compare-row head">
+        <div></div>
+        <div>Korepetytor 1:1</div>
+        <div>Kursy online</div>
+        <div class="us">Matura Trainer</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">Koszt</div>
+        <div>~2000 zł/msc<br/><span class="muted">120 zł/h × 16h</span></div>
+        <div>300–1500 zł<br/><span class="muted">jednorazowo za kurs</span></div>
+        <div class="us"><b>29 zł</b> jednorazowo<br/><span class="muted">lub 19 zł/msc</span></div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">Zgodność oceny z CKE</div>
+        <div><span class="compare-tilde">~</span> interpretacja nauczyciela</div>
+        <div><span class="compare-x">✕</span> generyczne klucze</div>
+        <div class="us"><span class="compare-check">✓</span> dosłowna rubryka CKE</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">Feedback na zadania otwarte</div>
+        <div><span class="compare-tilde">~</span> raz w tygodniu</div>
+        <div><span class="compare-x">✕</span> zwykle tylko ABCD</div>
+        <div class="us"><span class="compare-check">✓</span> on-demand, 24/7, strukturalny</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">Czas odpowiedzi</div>
+        <div>dni</div>
+        <div><span class="muted">—</span></div>
+        <div class="us"><b>~15 sekund</b></div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">Adaptacja do Twoich słabości</div>
+        <div><span class="compare-tilde">~</span> nauczyciel pamięta</div>
+        <div><span class="compare-x">✕</span> statyczna ścieżka</div>
+        <div class="us"><span class="compare-check">✓</span> Elo + per-tag, realny sygnał</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">Pokrycie bazy zadań</div>
+        <div>co nauczyciel przyniesie</div>
+        <div>wybrane przykłady</div>
+        <div class="us"><b>541</b> oficjalnych · 2015–2025</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">Kalibracja trudności</div>
+        <div><span class="compare-tilde">~</span> „ja uważam, że trudne"</div>
+        <div><span class="compare-tilde">~</span> ręcznie typowane</div>
+        <div class="us"><span class="compare-check">✓</span> logit z prawdziwej populacji CKE</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell-label">PP vs PR</div>
+        <div>tutor musi znać różnicę</div>
+        <div><span class="compare-x">✕</span> często wymieszane</div>
+        <div class="us"><span class="compare-check">✓</span> rozdzielone, nieporównywane</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF STRIP -->
+<section class="proof">
+  <div class="wrap">
+    <div class="proof-inner">
+      <div class="proof-title font-serif">Dane, na których stoi Matura Trainer.</div>
+      <div class="proof-grid">
+        <div>
+          <div class="proof-num">541</div>
+          <div class="proof-label">oficjalnych zadań CKE<br/>z 22 sesji głównych</div>
+        </div>
+        <div>
+          <div class="proof-num">191</div>
+          <div class="proof-label">unikalnych kodów wymagań CKE<br/>zmapowanych deterministycznie</div>
+        </div>
+        <div>
+          <div class="proof-num">25</div>
+          <div class="proof-label">sub-tagów w 4 działach<br/>z oficjalnego informatora</div>
+        </div>
+        <div>
+          <div class="proof-num">~14s</div>
+          <div class="proof-label">średni czas oceny<br/>kryterium po kryterium</div>
+        </div>
+      </div>
+      <div style="margin-top: 40px; padding-top: 28px; border-top: 1px solid oklch(from var(--ink) calc(l + 0.15) c h / 0.2); font-size: 13px; color: oklch(0.75 0.008 80); font-family: var(--mono); line-height: 1.6;">
+        <b style="color: oklch(0.95 0.008 80);">Formuła trudności:</b> 1500 − 400·log₁₀(p/(100−p)), gdzie <b>p</b> to odsetek zdających, którzy rozwiązali zadanie (źródło: oficjalne sprawozdania CKE). Nie z sufitu — z prawdziwej populacji.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="sec-eyebrow">Cennik</div>
+    <h2 class="sec-title">Jedna pizza. Cała matura.</h2>
+    <p class="sec-sub">Bez subskrypcji-pułapki, bez karty na start. Zaczynasz z 3 darmowymi zadaniami.</p>
+
+    <div class="pricing-grid">
+      <div class="tier">
+        <div class="tier-name">Próbka</div>
+        <div class="tier-tagline">Sprawdź czy to dla Ciebie. Bez karty.</div>
+        <div class="tier-price">
+          <span class="num">0<span style="font-size: 22px;">zł</span></span>
+        </div>
+        <div class="tier-note">na zawsze</div>
+        <ul class="tier-features">
+          <li><span class="check">✓</span> 3 zadania z AI ocenianiem</li>
+          <li><span class="check">✓</span> Dostęp do bazy 541 zadań (podgląd)</li>
+          <li><span class="check">✓</span> Statystyki mastery per temat</li>
+          <li class="dim">✕ Ocenianie AI po 3 zadaniach</li>
+          <li class="dim">✕ Historia prób + re-drill</li>
+        </ul>
+        <button class="btn btn-ghost tier-cta">Zacznij za darmo</button>
+      </div>
+
+      <div class="tier featured">
+        <div class="tier-badge">Polecane</div>
+        <div class="tier-name">Sprint · 4 tygodnie</div>
+        <div class="tier-tagline">Dla maturzysty w ostatnim miesiącu. Jednorazowo.</div>
+        <div class="tier-price">
+          <span class="num">29<span style="font-size: 22px;">zł</span></span>
+          <span class="per">jednorazowo</span>
+        </div>
+        <div class="tier-note">dostęp do 5 maja 2026 · tańsze niż 1 godzina korepetycji</div>
+        <ul class="tier-features">
+          <li><span class="check">✓</span> <b>Bez limitu</b> ocenianych rozwiązań</li>
+          <li><span class="check">✓</span> Cała baza 541 zadań, PP + PR</li>
+          <li><span class="check">✓</span> Adaptacyjne sugestie (Elo per-tag)</li>
+          <li><span class="check">✓</span> Historia prób, re-drill słabych</li>
+          <li><span class="check">✓</span> Eksport postępu dla rodzica</li>
+        </ul>
+        <button class="btn btn-accent tier-cta">Odblokuj za 29 zł</button>
+      </div>
+
+      <div class="tier">
+        <div class="tier-name">Roczny</div>
+        <div class="tier-tagline">Dla osób, które zaczynają wcześniej. Rok przygotowań.</div>
+        <div class="tier-price">
+          <span class="num">19<span style="font-size: 22px;">zł</span></span>
+          <span class="per">/ miesiąc</span>
+        </div>
+        <div class="tier-note">anulujesz kiedy chcesz · 12 × 19 zł = 228 zł</div>
+        <ul class="tier-features">
+          <li><span class="check">✓</span> Wszystko ze Sprintu</li>
+          <li><span class="check">✓</span> Próbne matury on-demand</li>
+          <li><span class="check">✓</span> Tryb „symulacja egzaminu"</li>
+          <li><span class="check">✓</span> Priorytetowy model (Gemini Pro)</li>
+          <li><span class="check">✓</span> Panel rodzica (opcjonalnie)</li>
+        </ul>
+        <button class="btn btn-ghost tier-cta">Wybierz plan roczny</button>
+      </div>
+    </div>
+
+    <div style="margin-top: 36px; text-align: center; font-size: 13px; color: var(--ink-3);">
+      Wszystkie ceny brutto. Faktura na życzenie. Gwarancja zwrotu w 14 dni — bez pytań.
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="wrap-narrow">
+    <div class="sec-eyebrow" style="text-align: center;">Pytania</div>
+    <h2 class="sec-title" style="text-align: center;">Czego się <em>zwykle</em> obawiacie.</h2>
+
+    <div class="faq-list">
+      <div class="faq-item" data-faq>
+        <button class="faq-q">Skąd pewność, że ocena AI jest zgodna z CKE?<span class="plus">+</span></button>
+        <div class="faq-a">Nie zgadujemy kryteriów. Model (Gemini 2.x / GPT-4o) dostaje jako system prompt <b>dosłowny tekst oficjalnej rubryki</b> z dokumentu „Zasady oceniania rozwiązań zadań" CKE — dla konkretnego zadania, które rozwiązujesz. To ten sam dokument, według którego punktuje prawdziwy egzaminator. Plus: cytujemy fragment rubryki w każdym uzasadnieniu, więc sam widzisz, skąd decyzja.</div>
+      </div>
+      <div class="faq-item" data-faq>
+        <button class="faq-q">Czy muszę przepisywać rozwiązanie na komputer?<span class="plus">+</span></button>
+        <div class="faq-a">Nie. Piszesz na kartce — drukowanymi, kursywą, z poprawkami, jak Ci wygodnie. Robisz zdjęcie telefonem (mobile-first: od razu aparat, nie upload plików). Reszta to nasza sprawa. AI czyta zarówno tekst, jak i zapis matematyczny.</div>
+      </div>
+      <div class="faq-item" data-faq>
+        <button class="faq-q">Czy to zastąpi mi korepetytora?<span class="plus">+</span></button>
+        <div class="faq-a">Zastąpi część pracy, którą korepetytor wykonuje między spotkaniami — czyli sprawdzanie, co umiesz, a czego nie, i które zadanie dać Ci następnego dnia. Jeśli potrzebujesz kogoś, kto wyjaśni Ci temat od zera, korepetytor jest lepszy. Jeśli potrzebujesz <b>więcej prób + natychmiastowy feedback</b> — tu wygrywamy.</div>
+      </div>
+      <div class="faq-item" data-faq>
+        <button class="faq-q">Ile zadań realnie zrobię przez 29 zł?<span class="plus">+</span></button>
+        <div class="faq-a">Bez limitu. Plan Sprint daje pełny dostęp do 5 maja 2026 — możesz zrobić wszystkie 541 zadań z bazy, każde dowolną ilość razy. Koszt jednej oceny AI to po naszej stronie ~0.01 zł; nie musimy limitować.</div>
+      </div>
+      <div class="faq-item" data-faq>
+        <button class="faq-q">Skąd bierzecie zadania?<span class="plus">+</span></button>
+        <div class="faq-a">Wszystkie 541 zadań pochodzą z <b>oficjalnych arkuszy CKE z lat 2015–2025</b> — 22 sesje główne, podstawa i rozszerzenie. Są publiczne na stronie CKE. Nasza praca to: pełna taksonomia (191 kodów → 25 sub-tagów → 4 mega-tagi), logitowa kalibracja trudności z prawdziwej populacji zdających, dosłowne rubryki oceniania, unifikacja formuł F2015 i F2023 z zachowaniem provenance.</div>
+      </div>
+      <div class="faq-item" data-faq>
+        <button class="faq-q">A jeśli AI popełni błąd w ocenie?<span class="plus">+</span></button>
+        <div class="faq-a">Zdarza się — obecna zgodność z ocenami egzaminatorów to ~94% dla zadań ABCD i ~87% dla otwartych. Przy każdej decyzji jest przycisk „nie zgadzam się" → zadanie trafia do review. Co więcej: <b>widzisz dokładnie cytat z rubryki</b>, który uzasadnia decyzję — jeśli AI przytoczył zły fragment, od razu to zauważysz.</div>
+      </div>
+      <div class="faq-item" data-faq>
+        <button class="faq-q">Matura to 6 maja — czy jeszcze zdążę?<span class="plus">+</span></button>
+        <div class="faq-a">Produkt jest skalibrowany pod ostatnie <b>4–6 tygodni</b>. W 4 tygodniach realistycznie rozwiążesz 80–120 zadań z AI feedbackiem, domkniesz 3–5 słabych tematów i zrobisz 2 próbne arkusze. To więcej pracy niż daje większość korepetycji. Jeśli zostało mniej niż 2 tygodnie — wciąż sensowne, ale skupiamy się tylko na szybkich wygranych.</div>
+      </div>
+      <div class="faq-item" data-faq>
+        <button class="faq-q">Czy moje dane są bezpieczne?<span class="plus">+</span></button>
+        <div class="faq-a">Zdjęcia rozwiązań przechowujemy szyfrowane na serwerach w UE. Nie sprzedajemy danych, nie używamy Twoich rozwiązań do trenowania modeli. Możesz je usunąć w dowolnym momencie. Historia ocen zostaje w Twoim koncie (albo lokalnie w przeglądarce, jeśli wolisz).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta" id="cta">
+  <div class="wrap-narrow">
+    <h2>
+      <span id="final-cta-days">16</span> dni to <em>wystarczająco dużo</em><br/>— jeśli wiesz, gdzie tracisz punkty.
+    </h2>
+    <p>Zacznij od jednego zadania. Zobacz, jak wygląda ocena zgodna z CKE. Bez karty, bez konta.</p>
+    <div class="hero-ctas" style="justify-content: center; margin-top: 32px;">
+      <a class="btn btn-accent btn-big" href="#">
+        Rozwiąż pierwsze zadanie
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn btn-ghost btn-big" href="#pricing">Zobacz cennik</a>
+    </div>
+    <div class="countdown">
+      <span>⌛</span>
+      <span>Matura podstawowa: 6 maja 2026 · <span class="num" id="final-days">—</span> dni, <span class="num" id="final-hours">—</span> godzin</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="brand" style="margin-bottom: 14px; font-size: 20px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 20 L10 6 L17 20 M6 15 L14 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="5" r="1.8" fill="var(--accent)"/></svg>
+          <span>matura<span class="brand-dot"></span>ai</span>
+        </div>
+        <div style="font-size: 13px; color: var(--ink-2); line-height: 1.55; max-width: 320px;">
+          Adaptacyjna platforma do przygotowania do matury matematycznej, oceniana wg oficjalnej rubryki CKE.
+        </div>
+        <div class="footer-made" style="margin-top: 18px;">
+          ⚙ Zbudowane w Polsce · algoacademy.pl
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Produkt</h5>
+        <a href="#how">Jak to działa</a>
+        <a href="#killer">Ocenianie AI</a>
+        <a href="#pricing">Cennik</a>
+        <a href="#faq">FAQ</a>
+        <a href="#">Changelog</a>
+      </div>
+      <div class="footer-col">
+        <h5>Dla maturzystów</h5>
+        <a href="#">Baza 541 zadań</a>
+        <a href="#">Przewodnik: 4 tygodnie</a>
+        <a href="#">Kody CKE</a>
+        <a href="#">Dla rodziców</a>
+        <a href="#">Dla szkół</a>
+      </div>
+      <div class="footer-col">
+        <h5>Firma</h5>
+        <a href="mailto:kontakt@algoacademy.pl">Kontakt</a>
+        <a href="#">Regulamin</a>
+        <a href="#">Polityka prywatności</a>
+        <a href="#">Status</a>
+        <a href="#">Blog</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 algoacademy sp. z o.o. · <span class="muted">Niezależny projekt, niezwiązany z CKE.</span></div>
+      <div style="display: flex; gap: 14px;">
+        <a href="#" style="color: var(--ink-3);">Instagram</a>
+        <a href="#" style="color: var(--ink-3);">TikTok</a>
+        <a href="#" style="color: var(--ink-3);">GitHub</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- TWEAKS PANEL -->
+<div class="tweaks" id="tweaks">
+  <h6>Tweaks <button id="close-tweaks">✕</button></h6>
+
+  <div class="tweak-row">
+    <label>Headline</label>
+    <select id="tw-headline">
+      <option value="0">Oceni Cię tak samo jak egzaminator CKE.</option>
+      <option value="1">Twój korepetytor z matematyki — 24/7, w telefonie.</option>
+      <option value="2">Matura za 16 dni. Zdąż.</option>
+      <option value="3">Nie zgaduj. Sprawdź jak oceni Cię CKE.</option>
+    </select>
+  </div>
+
+  <div class="tweak-row">
+    <label>CTA w hero</label>
+    <select id="tw-cta">
+      <option value="0">Sprawdź swoje rozwiązanie</option>
+      <option value="1">Zacznij za darmo</option>
+      <option value="2">Rozwiąż pierwsze zadanie</option>
+      <option value="3">Zobacz demo na jednym zadaniu</option>
+    </select>
+  </div>
+
+  <div class="tweak-row">
+    <label>Kolor akcentu</label>
+    <div class="swatch-row" id="tw-swatches">
+      <div class="swatch active" data-hue="55" style="background: oklch(0.68 0.15 55);"></div>
+      <div class="swatch" data-hue="155" style="background: oklch(0.68 0.15 155);"></div>
+      <div class="swatch" data-hue="230" style="background: oklch(0.62 0.15 230);"></div>
+      <div class="swatch" data-hue="310" style="background: oklch(0.60 0.15 310);"></div>
+      <div class="swatch" data-hue="25" style="background: oklch(0.62 0.18 25);"></div>
+    </div>
+  </div>
+
+  <div class="tweak-toggle">
+    <span>Pokaż cennik</span>
+    <div class="switch on" id="tw-pricing"></div>
+  </div>
+
+  <div class="tweak-toggle">
+    <span>Tryb ciemny</span>
+    <div class="switch" id="tw-dark"></div>
+  </div>
+</div>
+
+<script>
+  // ── countdown to Matura (6 maja 2026) ───────────────────────
+  function updateCountdown() {
+    const matura = new Date('2026-05-06T09:00:00+02:00');
+    const now = new Date();
+    const diff = matura - now;
+    const days = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+    const hours = Math.max(0, Math.floor((diff / (1000 * 60 * 60)) % 24));
+    document.querySelectorAll('#hero-days, #final-cta-days, #final-days').forEach(el => el.textContent = days);
+    const h = document.getElementById('final-hours');
+    if (h) h.textContent = hours;
+  }
+  updateCountdown(); setInterval(updateCountdown, 60_000);
+
+  // ── nav scroll state ────────────────────────────────────────
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 10));
+
+  // ── FAQ accordion ───────────────────────────────────────────
+  document.querySelectorAll('[data-faq]').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      item.classList.toggle('open');
+    });
+  });
+
+  // ── Tweaks ──────────────────────────────────────────────────
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "headline": 1,
+    "cta": 1,
+    "accentHue": 55,
+    "showPricing": true,
+    "dark": false
+  }/*EDITMODE-END*/;
+
+  const HEADLINES = [
+    `Oceni Cię <em>tak samo</em> jak egzaminator <em>CKE</em>.`,
+    `Twój <em>korepetytor</em> z matematyki — <em>24/7</em>, w telefonie.`,
+    `Matura za <em>16 dni</em>. Zdąż.`,
+    `Nie zgaduj. Sprawdź, <em>jak</em> oceni Cię <em>CKE</em>.`,
+  ];
+  const CTAS = [
+    'Sprawdź swoje rozwiązanie',
+    'Zacznij za darmo',
+    'Rozwiąż pierwsze zadanie',
+    'Zobacz demo na 1 zadaniu',
+  ];
+
+  const state = { ...TWEAK_DEFAULTS };
+
+  function applyState() {
+    document.getElementById('hero-headline').innerHTML = HEADLINES[state.headline];
+    document.getElementById('hero-cta-primary').textContent = CTAS[state.cta];
+    document.documentElement.style.setProperty('--accent', `oklch(0.68 0.15 ${state.accentHue})`);
+    document.documentElement.style.setProperty('--accent-ink', `oklch(0.38 0.10 ${state.accentHue})`);
+    document.documentElement.style.setProperty('--accent-soft', `oklch(0.95 0.04 ${state.accentHue + 15})`);
+    document.querySelectorAll('#tw-swatches .swatch').forEach(s => s.classList.toggle('active', +s.dataset.hue === state.accentHue));
+    document.getElementById('pricing').style.display = state.showPricing ? '' : 'none';
+    document.getElementById('tw-pricing').classList.toggle('on', state.showPricing);
+    document.documentElement.classList.toggle('dark', state.dark);
+    document.getElementById('tw-dark').classList.toggle('on', state.dark);
+  }
+  applyState();
+
+  document.getElementById('tw-headline').addEventListener('change', e => { state.headline = +e.target.value; applyState(); push({headline: state.headline}); });
+  document.getElementById('tw-cta').addEventListener('change', e => { state.cta = +e.target.value; applyState(); push({cta: state.cta}); });
+  document.getElementById('tw-swatches').addEventListener('click', e => {
+    const sw = e.target.closest('.swatch'); if (!sw) return;
+    state.accentHue = +sw.dataset.hue; applyState(); push({accentHue: state.accentHue});
+  });
+  document.getElementById('tw-pricing').addEventListener('click', () => { state.showPricing = !state.showPricing; applyState(); push({showPricing: state.showPricing}); });
+  document.getElementById('tw-dark').addEventListener('click', () => { state.dark = !state.dark; applyState(); push({dark: state.dark}); });
+  document.getElementById('tw-headline').value = state.headline;
+  document.getElementById('tw-cta').value = state.cta;
+
+  function push(edits) { try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*'); } catch(e){} }
+
+  // ── edit mode contract ──────────────────────────────────────
+  window.addEventListener('message', e => {
+    if (e.data?.type === '__activate_edit_mode') document.getElementById('tweaks').classList.add('open');
+    if (e.data?.type === '__deactivate_edit_mode') document.getElementById('tweaks').classList.remove('open');
+  });
+  document.getElementById('close-tweaks').addEventListener('click', () => {
+    document.getElementById('tweaks').classList.remove('open');
+    try { window.parent.postMessage({ type: '__edit_mode_toggle', active: false }, '*'); } catch(e){}
+  });
+  try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch(e){}
+</script>
+</body>
+</html>

@@ -1,60 +1,34 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { ProgressSummary } from "@/components/progress/progress-summary";
 import { TaskBrowser } from "@/components/task-browser/task-browser";
-import { NextTaskButton } from "@/components/home/next-task-button";
+import { RecommendedTaskCard } from "@/components/task-browser/recommended-task-card";
+import { WorstTopicsWidget } from "@/components/task-browser/worst-topics-widget";
 import { getSubTagsForMega, getTaskListItems, getUniqueMegaTags, getYears } from "@/lib/tasks";
 import type { MegaTag, SubTag } from "@/lib/types";
 
-function TaskBrowserSkeleton() {
-  return (
-    <div className="space-y-6">
-      <section className="overflow-hidden rounded-[1.75rem] border border-zinc-200 bg-white shadow-[0_24px_60px_-48px_rgba(15,23,42,0.35)]">
-        <div className="px-5 py-6 sm:px-8">
-          <div className="h-10 max-w-3xl rounded-3xl bg-zinc-100" />
-          <div className="mt-3 h-5 max-w-2xl rounded-full bg-zinc-100" />
-          <div className="mt-3 h-5 max-w-xl rounded-full bg-zinc-100" />
-        </div>
-        <div className="border-t border-zinc-200 px-5 py-5 sm:px-8">
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-10 w-28 rounded-full border border-zinc-100 bg-zinc-50"
-              />
-            ))}
-          </div>
+/**
+ * `/zadania` — combined Home (Dashboard) + Baza (Browser) surface.
+ *
+ * Single route with a `?view=` search param: `view=browser` renders the task
+ * browser, default renders the dashboard. Navigation comes from the sidebar +
+ * bottom tab bar (2026-04-23: in-page `PageTabs` removed because they
+ * duplicated the sidebar labels "Home" / "Baza"; hero countdown, welcome hint
+ * and SERIA/WBITE/PUNKTY stats removed because they pushed the primary action
+ * below the fold — see docs/ux-audit-2026-04-22.md Pains #1-#3, #6).
+ */
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-20 rounded-[1.25rem] border border-zinc-100 bg-zinc-50"
-              />
-            ))}
-          </div>
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1fr_auto]">
-            <div className="h-20 rounded-[1.25rem] border border-zinc-100 bg-zinc-50" />
-            <div className="h-20 rounded-[1.25rem] border border-zinc-100 bg-zinc-50" />
-            <div className="h-12 rounded-2xl border border-zinc-100 bg-zinc-50" />
-          </div>
-        </div>
-      </section>
+export default async function ZadaniaPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const rawView = params.view;
+  const view = (Array.isArray(rawView) ? rawView[0] : rawView) === "browser"
+    ? "browser"
+    : "home";
 
-      <div className="space-y-3 lg:hidden">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-64 rounded-[1.5rem] border border-zinc-200 bg-white"
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default function Home() {
   const tasks = getTaskListItems();
   const megaTags = getUniqueMegaTags();
   const years = getYears();
@@ -67,29 +41,13 @@ export default function Home() {
   );
 
   return (
-    <main className="min-h-screen px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-7xl space-y-5">
-        <div className="flex flex-wrap justify-end gap-2">
-          <Link
-            href="/progress"
-            className="rounded-pill border border-border px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
-          >
-            Postęp nauki →
-          </Link>
-          <Link
-            href="/stats"
-            className="rounded-pill border border-border px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
-          >
-            Statystyki →
-          </Link>
-        </div>
-        <Suspense>
-          <NextTaskButton tasks={tasks} />
+    <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-6xl">
+      {view === "home" ? (
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
+          <HomeView tasks={tasks} />
         </Suspense>
-        <Suspense>
-          <ProgressSummary tasks={tasks} />
-        </Suspense>
-        <Suspense fallback={<TaskBrowserSkeleton />}>
+      ) : (
+        <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
           <TaskBrowser
             megaTags={megaTags}
             subTagsByMega={subTagsByMega}
@@ -97,7 +55,20 @@ export default function Home() {
             years={years}
           />
         </Suspense>
-      </div>
-    </main>
+      )}
+    </div>
+  );
+}
+
+function HomeView({
+  tasks,
+}: {
+  tasks: ReturnType<typeof getTaskListItems>;
+}) {
+  return (
+    <div className="space-y-6">
+      <RecommendedTaskCard tasks={tasks} />
+      <WorstTopicsWidget tasks={tasks} />
+    </div>
   );
 }

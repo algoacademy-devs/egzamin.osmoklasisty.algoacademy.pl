@@ -95,6 +95,189 @@ Rzeczy które można zrobić żeby obciąć koszt / polepszyć jakość / uproś
 
 Rzeczy na które jeszcze nie zdecydowaliśmy "jak to robimy".
 
+### ⚠️ Progress tracking regression vs pre-branch main — must restore
+
+- **Co?** Founder 2026-04-24: *"progress tracking tutaj na stronie, btw
+  na mainie był dużo lepiej ten progress śledzenie subpage zrobione — to
+  wyglądało zajebiście"*. Our branch's `/progress` (after the sprint
+  deleted "Szacowana gotowość" + fixed mastery formula + trimmed
+  header + flipped default) still **visually and functionally regresses**
+  vs whatever the pre-branch `/progress` looked like. Founder remembers
+  the older shape and wants it back (as reference, not literal copy).
+- **Reference recording:** founder captured a screen recording of the
+  old `/progress` at
+  `~/Desktop/Screen Recording 2026-04-23 at 13.37.22.mov`. **Watch
+  that first** before attempting the restore — it's the ground truth
+  for "zajebiste feel" we're matching. (Not committed to repo; local
+  file on founder's machine.)
+- **Next action:**
+  1. Watch the screen recording. Capture 3-5 frame screenshots of key
+     interactions + write a structured note ("what I saw" → file /
+     state / animation) in
+     `matura-app/docs/progress-page-restore-2026-04-24.md`.
+  2. Cross-reference with founder's existing ask: Gap 5 matura
+     task-tile rows (one row per matura, green/yellow/neutral tiles,
+     direct `/solve/{id}` links) — full spec in
+     `matura-app/docs/progress-page-redesign-2026-04-23.md`.
+  3. Decide: restore as-was + iterate, or take the recording as
+     reference for a Gap-5-style tile grid that's in the same
+     spirit but cleaner.
+  4. Also cross-reference Radek's round-2 review feedback captured
+     below (public task base + info-overwhelm trim).
+- **Why it matters:** losing the visually-satisfying progress hit to
+  a plainer layout while the scoreboard-feel was founder's
+  retention-gold-moment is a step back. Cannot ship launch without
+  restoring it. Related: founder had called Gap 5 "my #1 remaining
+  ask" twice already.
+- **Status:** 🔴 TODO tomorrow (= 2026-04-24 session). Don't ship
+  launch without this.
+
+### Radek's round-2 strategic feedback (2026-04-24) — capture before it slips
+
+- **Public task base on main page.** Radek: *"zadania chcemy mieć
+  wyświetlane bezpośrednio na stronie, pokazałem tą stronkę kilku
+  osobom i wszystkie mówiły to samo"*. So `/zadania` (or an excerpt)
+  should be reachable without login; currently hidden behind auth gate
+  + landing countdown page. Raises landing-page question: *"dobrze, to
+  gdzie landing page"* — need a story for public-task-base + landing
+  coexistence.
+- **Info-overwhelm trim.** Radek: *"design jest ładny, ale liczba
+  informacji przytłacza. Wyrzućmy wszystkie info, które nie daje
+  wartości dla użytkownika"*. Cross-reference with founder's round-3
+  UX audit which already trimmed a lot, but clearly more to go. Every
+  field on every page needs the "does this earn its pixel" re-audit.
+- **SSO przez algoacademy.pl.** Radek is wiring algoacademy.pl login
+  into this app. Keeps the auth story out of our branch; we just
+  consume the token when it's ready.
+- **Next action:** separate task in
+  `docs/tasks/active/2026-04-24-public-task-base-info-trim.md` —
+  decide landing vs `/zadania` story, run another info-audit pass,
+  prep for Radek's SSO endpoint integration.
+- **Status:** 🟡 Parking-lot for 2026-04-24 session (day after tomorrow
+  from 2026-04-23 evening session).
+
+### ⚠️ STRICT TODO IMPORTANT — AI grading thumbs-down: model fallback + diagnostic pipeline
+
+**Status:** 🔴 MUST before scaled launch. Captured 2026-04-23 per founder
+explicit ask ("chcę żeby to nie przepadło generalnie"). Cross-referenced
+in `matura-app/src/lib/grading-feedback.ts`, `matura-app/src/lib/grading.ts`,
+and `matura-app/docs/prs/pr-i-feedback-loop.md`.
+
+**Context.** Since commit `576b41a` (thumbs up/down feedback loop) we
+capture user agreement/disagreement with AI grades in localStorage. The
+signal exists but NO ONE ON THE TEAM CAN SEE IT and the grader NEVER
+RETRIES when the user flags an error. Both of those need to land before
+we open the floodgates.
+
+**Two sub-todos:**
+
+#### A. Fallback to stronger model on thumbs-down
+
+- **Trigger:** user submits thumbs-down with reason ∈ {`score_too_low`,
+  `score_too_high`, `bad_transcription`, `rubric_error`}.
+- **Behavior (target):** offer *"Poproś o ponowną ocenę"* CTA → re-run
+  `/api/grade` with a stronger model (e.g. current default = Gemini
+  Flash; fallback = Gemini Pro, or via OpenRouter `anthropic/claude-
+  sonnet-4-6`). Compare outputs. If they agree on revised score → update
+  attempt + record both. If they disagree → keep both graded results,
+  expose to team as anomaly.
+- **Why it matters:** single model gets the wrong rubric call ~10-15%
+  of edge cases (OCR misses, non-standard methods, partial credit
+  ambiguity). One retry with a stronger model catches most of these and
+  recovers student trust INSTEAD of them silently churning.
+- **Where it goes:** `matura-app/src/lib/grading.ts` (new
+  `regradeWithFallback()` helper) + `/api/grade` route (new query param
+  or POST body field `model: "fallback"`) + UI integration in
+  `solve-task-shell.tsx` after thumbs-down submit.
+- **Cost gate:** stronger model costs ~5× more per call. Gate by explicit
+  user action (not auto-retry). See cost model in
+  [`docs/deployment-roadmap.md`](deployment-roadmap.md) Phase 1b.
+- **Open Qs:** do we log both results, keep the user's preferred, or
+  surface a diff view? Does the regrade cost count against future rate
+  limits?
+
+#### B. Diagnostic info pipeline (user → team)
+
+- **Current state:** `saveFeedback()` writes to
+  `matura.grading-feedback.v1` localStorage key ONLY. The `CustomEvent`
+  `matura-grading-feedback-submitted` fires on each submission but
+  nothing listens server-side.
+- **Target state:** once auth + Postgres land (Phase 2+), a small sync
+  job batches unsent localStorage feedback → POST `/api/feedback/sync`
+  → Postgres `grading_feedback` table. Team gets:
+  - Dashboard query: grading_ids with >30% thumbs-down rate over last
+    N days → prompt audit candidates
+  - Anomaly alert: sudden thumbs-down spike (> 2σ over 24h rolling) →
+    Sentry/Slack
+  - Eval-harness cross-reference: correlate user feedback with eval
+    benchmark scores to detect model regression before users churn
+- **Interim before auth lands:** add a manual "export feedback" button
+  in an admin-only debug view (`?debug=feedback`) that serializes the
+  localStorage entries as JSON so the founder can email-send a day's
+  feedback for manual review.
+- **Where it goes:**
+  - `matura-app/src/lib/grading-feedback.ts` — add `exportAllFeedback()`
+    + future `syncPendingFeedback()` once endpoint exists
+  - New `/api/feedback/sync` route (Phase 2+)
+  - New Postgres migration for `grading_feedback` table
+  - Observability wiring per
+    [`docs/launch-readiness.md`](launch-readiness.md)
+
+- **Privacy note:** feedback is anonymized (no student identity in
+  localStorage), but uploaded content includes `extractedSolution`
+  (OCR of student handwriting) via `attemptId` join. When backend
+  pipeline lands: add one-line disclaimer in the feedback form
+  ("Twoja notatka i przetworzone zdjęcie mogą być użyte do poprawy
+  AI — anonimowo").
+
+**Why this CAN'T wait much past launch:**
+
+Every thumbs-down without a fallback path = silent churn + zero insight
+for us. 100 students × 10% bad gradings × 0 escape hatch = 10 people
+who leave angry and tell 50 others *"AI od matury nie działa"*. Both A
+and B together make grading quality self-healing (auto-regrade via
+stronger model) AND self-observable (team sees what users don't like).
+
+**Priority:** If forced to pick ONE, B > A — without B we literally have
+no idea if A is needed or where to aim it. Ship B first (even as CSV
+export if needed), then A after a week of data.
+
+### User-grading fallback + strengthened Elo-per-tag loop jako core value prop
+
+- **Co?** Gdy AI grading nie zadziała / daje kiepski wynik, pozwolić
+  uczniowi **self-gradować** attempt (sam przyznaje punkty z rubryki).
+  Attempt trafia do tego samego storage co AI-graded, zasila Elo per
+  sub-tag, wzmacnia visual progress — apka daje value niezależnie od
+  tego czy AI akurat zawiodło.
+- **Szerszy kontekst:** founder zauważył że mimo iż AI grading jest
+  killer-acquisition-feature, *"cenne dla ucznia"* jest też samo
+  śledzenie progresu + adaptive Elo. Z self-grade fallback pętla
+  solve→grade→Elo-update→next-task zawsze się domyka, nawet gdy
+  AI failuje (bad photo, timeout, cost blowout, weird handwriting).
+- **Related — difficulty ASC sorting within sub-tag:** w obrębie
+  danego sub-taga zadania powinny być sortowane rosnąco po
+  trudności. Recommender (Elo-based) powinien dobierać zadanka ~15%
+  above user's current rating — nie losowe, nie zawsze ten sam
+  easy — żeby dać *"progress feel"*.
+- **Status:** Open decision — pomysł. NIE w scope launch MVP. Warto
+  rozstrzygnąć post-launch gdy zmierzymy rzeczywistą rate AI
+  failure'ów.
+- **Źródło:** founder mid-walkthrough 2026-04-23 (po /progress audit);
+  explicit "nie traktuj jako część design teraz, bardziej docs".
+- **Open questions:**
+  1. Self-grade jako osobny flow (*"AI nie zadziałało, oceń sam"*)
+     czy zawsze dostępny ("override AI score")? #1 prostsze, #2
+     elastyczniejsze.
+  2. Self-graded attempt — pełny weight do Elo czy discounted (0.5x)?
+     Discount chroni przed Dunning-Kruger, pełny ufa userowi.
+  3. UI — klikalne rubric criteria (match AI accordion) czy slider
+     *"ile byś sobie dał"*? Checkboxy edukacyjne, slider szybki.
+  4. Difficulty-ASC sort default — gdzie widoczny? `/zadania?view=browser`
+     z filtrem sub-tag, `/progress` tile strip, recommended-task-card?
+     Prawdopodobnie wszędzie gdzie lista tasks-per-sub-tag.
+- **Impact:** MEDIUM — graceful degradation gdy AI zawodzi + retention
+  via progress ownership. Nie launch blocker.
+
 ### Czy per-task figure crops są viable approach dla Phase 1B?
 - **Kontekst:** prototype render z `wip: scraper per-task render` działa dla typical cases,
   ale nie wiemy jaki jest % sukcesu na full corpus

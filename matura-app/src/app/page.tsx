@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Countdown } from "@/components/landing/countdown";
 
 const CONTACT_EMAIL = "kontakt@algoacademy.pl";
@@ -15,7 +16,16 @@ const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-ground flex items-center justify-center px-6 py-16 sm:py-24">
+    <main className="relative min-h-screen bg-ground flex items-center justify-center px-6 py-16 sm:py-24">
+      {/* Minimal "Zaloguj się" affordance — the landing itself stays as the
+          countdown page; this link is the only CTA into the app for users
+          who already have access. Full landing redesign deferred. */}
+      <Link
+        href="/login"
+        className="absolute top-4 right-4 text-sm text-ink-muted transition hover:text-ink sm:top-6 sm:right-6"
+      >
+        Zaloguj się
+      </Link>
       <div className="max-w-2xl w-full mx-auto text-center space-y-12 sm:space-y-16">
         <p className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
           Matura Matematyka · 2026

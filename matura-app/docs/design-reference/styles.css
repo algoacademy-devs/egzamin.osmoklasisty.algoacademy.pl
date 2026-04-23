@@ -1,0 +1,120 @@
+/* ─── Matura Trainer design tokens ─────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: oklch(0.985 0.008 80);
+  --bg-2: oklch(0.975 0.010 80);
+  --surface: oklch(1 0 0);
+  --ink: oklch(0.22 0.010 80);
+  --ink-2: oklch(0.42 0.010 80);
+  --ink-3: oklch(0.60 0.010 80);
+  --line: oklch(0.92 0.008 80);
+  --line-2: oklch(0.88 0.010 80);
+
+  --accent: oklch(0.68 0.15 55);
+  --accent-ink: oklch(0.38 0.10 55);
+  --accent-soft: oklch(0.95 0.04 70);
+
+  --ok: oklch(0.68 0.14 155);
+  --ok-soft: oklch(0.94 0.05 155);
+  --warn: oklch(0.78 0.13 80);
+  --warn-soft: oklch(0.96 0.06 85);
+  --bad: oklch(0.62 0.18 25);
+  --bad-soft: oklch(0.95 0.05 25);
+  --info: oklch(0.62 0.12 230);
+  --info-soft: oklch(0.95 0.04 230);
+
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Inter', -apple-system, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+
+  --shadow-sm: 0 1px 2px oklch(0.20 0.01 80 / 0.04), 0 2px 6px oklch(0.20 0.01 80 / 0.04);
+  --shadow-md: 0 2px 6px oklch(0.20 0.01 80 / 0.06), 0 8px 24px oklch(0.20 0.01 80 / 0.06);
+  --shadow-lg: 0 10px 40px oklch(0.20 0.01 80 / 0.12);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: oklch(0.96 0.008 80);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea { font-family: inherit; }
+.font-serif { font-family: var(--serif); letter-spacing: -0.01em; }
+.font-mono { font-family: var(--mono); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Scrollbar inside device frames */
+.scroll-area { overflow-y: auto; overscroll-behavior: contain; }
+.scroll-area::-webkit-scrollbar { width: 0; }
+
+/* common button styles */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-weight: 500; font-size: 14px; padding: 10px 16px; border-radius: 10px;
+  transition: all .15s ease; white-space: nowrap;
+}
+.btn-primary { background: var(--ink); color: var(--bg); }
+.btn-primary:hover { background: oklch(0.14 0.01 80); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { filter: brightness(1.05); }
+.btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.btn-ghost:hover { background: var(--bg-2); }
+
+/* chips / pills */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 9999px;
+  font-size: 12px; font-weight: 500;
+  background: var(--bg-2); color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+.chip-solid { background: var(--ink); color: var(--bg); border-color: transparent; }
+.chip-ok { background: var(--ok-soft); color: oklch(0.35 0.10 155); border-color: transparent; }
+.chip-warn { background: var(--warn-soft); color: oklch(0.42 0.09 70); border-color: transparent; }
+.chip-bad { background: var(--bad-soft); color: oklch(0.40 0.15 25); border-color: transparent; }
+.chip-accent { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+
+/* attempt state dots */
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.dot-ok { background: var(--ok); }
+.dot-warn { background: var(--warn); }
+.dot-none { background: var(--line-2); }
+
+/* sheet card */
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+/* small helpers */
+.hairline { border-top: 1px solid var(--line); }
+
+/* math-y texture */
+.paper {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, oklch(0.9 0.01 80 / 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.9 0.01 80 / 0.5) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* progress cell */
+.cell {
+  aspect-ratio: 1; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 500; color: var(--ink-3);
+  background: oklch(0.94 0.005 80); border: 1px solid transparent;
+}
+.cell-ok { background: oklch(0.85 0.09 155); color: oklch(0.30 0.10 155); border-color: oklch(0.78 0.12 155); }
+.cell-warn { background: oklch(0.92 0.08 85); color: oklch(0.40 0.10 70); border-color: oklch(0.86 0.12 80); }
+.cell-bad { background: oklch(0.92 0.05 25); color: oklch(0.45 0.12 25); border-color: oklch(0.85 0.09 25); }

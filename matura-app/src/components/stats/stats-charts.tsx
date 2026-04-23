@@ -4,6 +4,14 @@ import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
 import type { GlobalStats } from "@/lib/stats";
 import type { MegaTag, SubTag } from "@/lib/types";
 
+/**
+ * Stats charts — Chunk 3-E token reskin.
+ *
+ * Structure preserved from the original. Hardcoded zinc/sky/amber/emerald
+ * Tailwind colors swapped for the Pass D warm OKLCH tokens. No chart library
+ * in use — all bars are CSS divs, so no external palette bridge needed.
+ */
+
 export function MegaTagChart({ stats }: { stats: GlobalStats }) {
   const data = Object.entries(stats.byMegaTag).map(([tag, count]) => ({
     tag: tag as MegaTag,
@@ -13,19 +21,21 @@ export function MegaTagChart({ stats }: { stats: GlobalStats }) {
 
   return (
     <div className="space-y-4">
-      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
         Liczba zadań według działu
       </div>
       <div className="grid gap-3">
         {data.map((item) => (
           <div key={item.tag} className="space-y-1">
             <div className="flex justify-between text-sm">
-              <span className="font-medium text-zinc-950">{formatMegaTag(item.tag)}</span>
-              <span className="text-zinc-500">{item.count}</span>
+              <span className="font-medium text-ink">
+                {formatMegaTag(item.tag)}
+              </span>
+              <span className="text-ink-muted tabular-nums">{item.count}</span>
             </div>
-            <div className="h-4 w-full overflow-hidden rounded-full bg-zinc-100">
+            <div className="h-3 w-full overflow-hidden rounded-pill bg-chip">
               <div
-                className="h-full rounded-full bg-sky-600 transition-all duration-500"
+                className="h-full rounded-pill bg-accent transition-all duration-200"
                 style={{ width: `${(item.count / maxCount) * 100}%` }}
               />
             </div>
@@ -41,27 +51,43 @@ export function DifficultyHistogram({ stats }: { stats: GlobalStats }) {
   const maxBinCount = Math.max(...bins.map((b) => b.count));
   const chartHeight = 120;
 
+  // Histogram hierarchy (Phase 4c polish): peak bin uses solid accent-dark
+  // for emphasis so the tallest bar reads as "the mode" at a glance. Mid
+  // bars use accent/accent-soft transitions; tail bins fade to chip so the
+  // eye scans the distribution as a curve, not a wall of equal green.
+  function barColor(count: number): string {
+    if (count === 0) return "bg-chip";
+    const ratio = count / maxBinCount;
+    if (ratio >= 0.95) return "bg-[var(--color-accent-dark)]";
+    if (ratio >= 0.7) return "bg-accent";
+    if (ratio >= 0.45) return "bg-accent/70";
+    if (ratio >= 0.2) return "bg-accent/45";
+    return "bg-accent/25";
+  }
+
   return (
     <div className="space-y-4">
-      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
         Rozkład trudności (rating)
       </div>
       <div className="flex h-40 items-end gap-1">
         {bins.map((bin) => (
           <div
             key={bin.bin}
-            className="group relative flex-1 bg-amber-400/80 transition-all hover:bg-amber-500"
-            style={{ height: `${(bin.count / maxBinCount) * chartHeight}px` }}
+            className={`group relative flex-1 rounded-sm transition-colors hover:bg-[var(--color-accent-dark)] ${barColor(bin.count)}`}
+            style={{
+              height: `${Math.max(3, (bin.count / maxBinCount) * chartHeight)}px`,
+            }}
           >
-            <div className="absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded bg-zinc-900 px-2 py-1 text-[10px] text-white group-hover:block">
+            <div className="pointer-events-none absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-sm bg-ink px-2 py-1 text-[10px] text-surface tabular-nums group-hover:block">
               {bin.bin}: {bin.count}
             </div>
           </div>
         ))}
       </div>
-      <div className="flex justify-between border-t border-zinc-200 pt-2 text-[10px] font-medium text-zinc-400">
+      <div className="flex justify-between border-t border-border pt-2 text-[10px] font-medium text-ink-subtle tabular-nums">
         <span>Min: {min}</span>
-        <span className="text-zinc-600">Średnia: {avg}</span>
+        <span className="text-ink-muted">Średnia: {avg}</span>
         <span>Max: {max}</span>
       </div>
     </div>
@@ -69,33 +95,45 @@ export function DifficultyHistogram({ stats }: { stats: GlobalStats }) {
 }
 
 export function SubTagStatList({ stats }: { stats: GlobalStats }) {
-  const sortedTags = Object.values(stats.bySubTag).sort((a, b) => b.count - a.count);
+  const sortedTags = Object.values(stats.bySubTag).sort(
+    (a, b) => b.count - a.count,
+  );
 
   return (
     <div className="space-y-4">
-      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
         Najczęstsze tematy (sub-tagi)
       </div>
-      <div className="overflow-x-auto rounded-[1.5rem] border border-zinc-200 bg-white">
+      <div className="overflow-x-auto rounded-md border border-border bg-surface">
         <table className="min-w-full text-left text-sm">
-          <thead className="bg-zinc-50 text-xs uppercase tracking-wider text-zinc-500">
+          <thead className="bg-chip text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
             <tr>
-              <th className="px-4 py-3 font-semibold">Temat</th>
-              <th className="px-4 py-3 font-semibold text-right">Zadań</th>
-              <th className="px-4 py-3 font-semibold text-right">Śr. Trudność</th>
-              <th className="px-4 py-3 font-semibold text-right">Punkty</th>
+              <th className="px-4 py-3">Temat</th>
+              <th className="px-4 py-3 text-right">Zadań</th>
+              <th className="px-4 py-3 text-right">Śr. Trudność</th>
+              <th className="px-4 py-3 text-right">Punkty</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-border">
             {sortedTags.map((tag) => (
-              <tr key={tag.subTag} className="hover:bg-zinc-50">
+              <tr key={tag.subTag} className="hover:bg-chip/60">
                 <td className="px-4 py-3">
-                  <div className="font-medium text-zinc-950">{formatSubTag(tag.subTag)}</div>
-                  <div className="text-[10px] text-zinc-400">{formatMegaTag(tag.megaTag)}</div>
+                  <div className="font-medium text-ink">
+                    {formatSubTag(tag.subTag)}
+                  </div>
+                  <div className="text-[10px] text-ink-subtle">
+                    {formatMegaTag(tag.megaTag)}
+                  </div>
                 </td>
-                <td className="px-4 py-3 text-right text-zinc-700">{tag.count}</td>
-                <td className="px-4 py-3 text-right font-medium text-zinc-900">{tag.avgDifficulty}</td>
-                <td className="px-4 py-3 text-right text-zinc-500">{tag.totalPoints}</td>
+                <td className="px-4 py-3 text-right text-ink-muted tabular-nums">
+                  {tag.count}
+                </td>
+                <td className="px-4 py-3 text-right font-medium text-ink tabular-nums">
+                  {tag.avgDifficulty}
+                </td>
+                <td className="px-4 py-3 text-right text-ink-muted tabular-nums">
+                  {tag.totalPoints}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -105,24 +143,44 @@ export function SubTagStatList({ stats }: { stats: GlobalStats }) {
   );
 }
 
-export function TrendWidget({ trends }: { trends: Array<{ subTag: string; megaTag: string; ratio: number; recentAvg: number }> }) {
-  const topTrends = trends.filter(t => t.recentAvg > 0.5).slice(0, 5);
+export function TrendWidget({
+  trends,
+}: {
+  trends: Array<{
+    subTag: string;
+    megaTag: string;
+    ratio: number;
+    recentAvg: number;
+  }>;
+}) {
+  const topTrends = trends.filter((t) => t.recentAvg > 0.5).slice(0, 5);
 
   return (
     <div className="space-y-4">
-      <div className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+      <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
         Trendy: Rosnąca obecność w ostatnich 3 latach
       </div>
       <div className="grid gap-3">
         {topTrends.map((trend) => (
-          <div key={trend.subTag} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm border border-zinc-100">
-            <div>
-              <div className="font-semibold text-zinc-950">{formatSubTag(trend.subTag as SubTag)}</div>
-              <div className="text-xs text-zinc-400">{formatMegaTag(trend.megaTag as MegaTag)}</div>
+          <div
+            key={trend.subTag}
+            className="flex items-center justify-between rounded-md border border-border bg-surface p-4"
+          >
+            <div className="min-w-0">
+              <div className="truncate font-medium text-ink">
+                {formatSubTag(trend.subTag as SubTag)}
+              </div>
+              <div className="text-xs text-ink-subtle">
+                {formatMegaTag(trend.megaTag as MegaTag)}
+              </div>
             </div>
-            <div className="text-right">
-              <div className="text-lg font-bold text-emerald-600">+{Math.round((trend.ratio - 1) * 100)}%</div>
-              <div className="text-[10px] text-zinc-400 text-uppercase">wzrost częstotliwości</div>
+            <div className="shrink-0 text-right">
+              <div className="font-serif tabular-nums text-lg text-ok">
+                +{Math.round((trend.ratio - 1) * 100)}%
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.08em] text-ink-subtle">
+                wzrost częstotliwości
+              </div>
             </div>
           </div>
         ))}

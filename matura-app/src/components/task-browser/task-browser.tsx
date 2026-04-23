@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useSyncExternalStore } from "react";
-import { loadAttempts, subscribeToAttempts, getServerSnapshot, type StoredAttempt } from "@/lib/attempts";
+import { useState, useSyncExternalStore } from "react";
+import {
+  loadAttempts,
+  subscribeToAttempts,
+  getServerSnapshot,
+  type StoredAttempt,
+} from "@/lib/attempts";
 import type { TaskListItem } from "@/lib/types";
 import {
+  difficultyClass,
   difficultyColor,
   difficultyLabel,
   difficultyTo100,
@@ -13,6 +19,17 @@ import {
   formatSubTag,
   formatTaskType,
 } from "@/lib/task-presentation";
+import Chip from "@/components/ui/chip";
+import ProgressBar from "@/components/ui/progress-bar";
+import { ChevronDownIcon } from "@/components/ui/icons";
+import { FilterBar } from "@/components/task-browser/filter-bar";
+// FilterPanel + FilterSheet dropped from active imports 2026-04-23 with
+// the "Więcej filtrów" button deletion. Files retained as dead code
+// until we decide whether to resurface Typ / Status / Sortowanie filters.
+import {
+  ActiveFilterPills,
+  type ActivePill,
+} from "@/components/task-browser/active-filter-pills";
 
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
@@ -22,19 +39,16 @@ type SortDir = "asc" | "desc";
 
 const RATING_MIN = 800;
 const RATING_MAX = 2200;
-const RATING_STEP = 50;
 const RATING_PRESETS = [
-  { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN, color: null },
-  { label: "Bardzo łatwe", max: 1079, min: RATING_MIN, color: "#16a34a" },
-  { label: "Łatwe", max: 1429, min: 1080, color: "#65a30d" },
-  { label: "Średnie", max: 1709, min: 1430, color: "#ca8a04" },
-  { label: "Trudne", max: 1989, min: 1710, color: "#c2410c" },
-  { label: "Bardzo trudne", max: RATING_MAX, min: 1990, color: "#b91c1c" },
+  { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN },
+  { label: "Bardzo łatwe", max: 1079, min: RATING_MIN },
+  { label: "Łatwe", max: 1429, min: 1080 },
+  { label: "Średnie", max: 1709, min: 1430 },
+  { label: "Trudne", max: 1989, min: 1710 },
+  { label: "Bardzo trudne", max: RATING_MAX, min: 1990 },
 ] as const;
 
 const TASKS_PER_PAGE = 24;
-const FIELD_CLASS_NAME =
-  "w-full rounded-sm border border-border bg-surface px-4 py-3 text-sm text-ink outline-none transition focus:border-border-strong focus-visible:ring-2 focus-visible:ring-border-strong";
 
 export interface TaskBrowserProps {
   tasks: TaskListItem[];
@@ -62,8 +76,12 @@ function parseRating(value: string | null, fallback: number): number {
 }
 
 function clampRating(value: number): number {
-  const rounded = Math.round(value / RATING_STEP) * RATING_STEP;
-  return Math.min(RATING_MAX, Math.max(RATING_MIN, rounded));
+  // Preset bucket boundaries (1079, 1429, 1709, 1989) are NOT multiples
+  // of any step, so we must not step-round here — otherwise preset values
+  // shift on URL round-trip and `activeRatingPresetKey` can't match them,
+  // making the Trudność <select> always display "Wszystkie" regardless
+  // of the actual filter. Clamp to range only.
+  return Math.min(RATING_MAX, Math.max(RATING_MIN, value));
 }
 
 function normalizeRatingRange(min: number, max: number): [number, number] {
@@ -102,6 +120,7 @@ function parsePage(value: string | null): number {
 }
 
 function normalizeSearchValue(value: string): string {
+  // Invariant H — pl-PL locale lowercasing for Polish diacritics.
   return value.toLocaleLowerCase("pl-PL").replace(/\s+/g, " ").trim();
 }
 
@@ -250,7 +269,6 @@ export function TaskBrowser({
       latestAttemptByTaskId.set(attempt.taskId, attempt);
     }
   }
-  const attemptedCount = latestAttemptByTaskId.size;
 
   function getAttemptScoreMeta(taskId: string): {
     attempt: StoredAttempt;
@@ -265,6 +283,8 @@ export function TaskBrowser({
     }
 
     const raw = attempt.result as Record<string, unknown>;
+    // Invariant I — score badges extract pointsAwarded / maxPoints and display
+    // the exact ratio; no bucketing, no rounding beyond the percent cast.
     const awardedPointsRaw = raw.points_awarded ?? raw.pointsAwarded;
     const maxPointsRaw = raw.max_points ?? raw.maxPoints;
     const awardedPoints =
@@ -349,6 +369,32 @@ export function TaskBrowser({
   const visibleRangeEnd = Math.min(pageEndIndex, filteredTasks.length);
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
+  // Year grouping only when the active sort IS year. Sorting by "number"
+  // previously also triggered year-grouping, but tasks are then ordered
+  // globally by number — meaning a 2020 task sits next to a 2019 task
+  // with the same number, which the lastKey-based interleave in
+  // DesktopTaskTable (line ~1160) renders as a duplicated "2020 PP"
+  // header every time the loop wraps back to 2020. Only group when
+  // tasks are actually sorted by year so same-year rows stay
+  // consecutive.
+  const groupByYear = sort === "year";
+
+  // A-006 — per-year-group collapse state. Key shape: `${year}-${level}`.
+  // Default: undefined (treated as open). Local `useState` per handoff spec —
+  // no URL persistence; the state is ephemeral across filter changes. We
+  // don't reset it on filter change either, so if the same year-level key
+  // reappears after the user toggled it, their last choice is respected.
+  const [collapsedGroups, setCollapsedGroups] = useState<Map<string, boolean>>(
+    () => new Map(),
+  );
+  const toggleGroup = (key: string) => {
+    setCollapsedGroups((previous) => {
+      const next = new Map(previous);
+      next.set(key, !(previous.get(key) ?? false));
+      return next;
+    });
+  };
+
   const hasActiveFilters =
     taskQuery.length > 0 ||
     megaTag !== "all" ||
@@ -362,30 +408,21 @@ export function TaskBrowser({
     sort !== defaultSort ||
     dir !== defaultDir;
 
-  const scopeParts = [
-    taskQuery.length > 0 ? `szukaj: ${taskQuery}` : null,
-    megaTag === "all" ? "Wszystkie działy" : formatMegaTag(megaTag),
-    subTag === "all" ? null : formatSubTag(subTag),
-    level === "all" ? "PP i PR" : level,
-    taskType === "all"
-      ? "wszystkie typy"
-      : taskType === "open"
-        ? "tylko otwarte"
-        : "tylko zamknięte",
-    attemptFilter === "all"
-      ? null
-      : attemptFilter === "attempted"
-        ? "tylko rozwiązane"
-        : "tylko nierozwiązane",
-    ratingMin !== RATING_MIN || ratingMax !== RATING_MAX
-      ? `trudność ${difficultyTo100(ratingMin)}–${difficultyTo100(ratingMax)}/100`
-      : null,
-  ].filter(Boolean);
+  // activeFilterCount + sheetOpen dropped 2026-04-23 along with the
+  // "Więcej filtrów" button — there's no longer a UI affordance that
+  // needs the aggregate count, and ActiveFilterPills displays each
+  // filter individually anyway.
 
   function navigateSearchParams(
     updates: Record<string, string>,
     mode: "push" | "replace" = "replace",
   ) {
+    // Invariant E — URL search params are the source of truth for filter state.
+    // Only the allowed param names are read/written here: mega_tag, sub_tag,
+    // level, year, task_type, attempt_status, rating_min, rating_max, sort,
+    // dir, page, q. The Chunk 3-B `view` param is owned by the page, not this
+    // component — we pass it through untouched via the `URLSearchParams(...)`
+    // clone below.
     const nextParams = new URLSearchParams(searchParams.toString());
     const shouldResetPage = Object.keys(updates).some((key) => key !== "page");
 
@@ -448,488 +485,234 @@ export function TaskBrowser({
     });
   }
 
-  function toggleSort(nextSort: SortKey) {
-    const nextDir: SortDir =
-      sort === nextSort ? (dir === "desc" ? "asc" : "desc") : nextSort === "number" ? "asc" : "desc";
-    navigateSearchParams({
-      dir: nextDir,
-      sort: nextSort,
+  // Active filter pills — shown below the filter bar. Each pill's onRemove
+  // writes just its own param back to the default so refreshing the URL
+  // preserves the other filters intact (mirrors Invariant E semantics).
+  const activePills: ActivePill[] = [];
+  if (taskQuery.length > 0) {
+    activePills.push({
+      key: "q",
+      label: `„${taskQuery}"`,
+      onRemove: () => updateSearchParam("q", ""),
+    });
+  }
+  if (level !== "all") {
+    activePills.push({
+      key: "level",
+      label: level === "PP" ? "Podstawa (PP)" : "Rozszerzenie (PR)",
+      onRemove: () => updateSearchParam("level", "all"),
+    });
+  }
+  if (attemptFilter !== "all") {
+    activePills.push({
+      key: "attempt_status",
+      label:
+        attemptFilter === "attempted" ? "Rozwiązane" : "Nierozwiązane",
+      onRemove: () => updateSearchParam("attempt_status", "all"),
+    });
+  }
+  if (megaTag !== "all") {
+    activePills.push({
+      key: "mega_tag",
+      label: formatMegaTag(megaTag),
+      onRemove: () => updateSearchParam("mega_tag", "all"),
+    });
+  }
+  if (subTag !== "all") {
+    activePills.push({
+      key: "sub_tag",
+      label: formatSubTag(subTag),
+      onRemove: () => updateSearchParam("sub_tag", "all"),
+    });
+  }
+  if (ratingMin !== RATING_MIN || ratingMax !== RATING_MAX) {
+    const preset = RATING_PRESETS.find(
+      (p) => p.min === ratingMin && p.max === ratingMax,
+    );
+    activePills.push({
+      key: "rating",
+      label: preset ? preset.label : `Trudność ${ratingMin}–${ratingMax}`,
+      onRemove: () =>
+        setRatingRange(RATING_MIN, RATING_MAX),
+    });
+  }
+  if (year !== "all") {
+    activePills.push({
+      key: "year",
+      label: `Rok ${year}`,
+      onRemove: () => updateSearchParam("year", "all"),
+    });
+  }
+  if (taskType !== "all") {
+    activePills.push({
+      key: "task_type",
+      label: taskType === "closed" ? "Zamknięte" : "Otwarte",
+      onRemove: () => updateSearchParam("task_type", "all"),
     });
   }
 
   const currentQuery = searchParams.toString();
 
+  // Year-group aggregation: rolled over the FULL filtered set (not just current
+  // page) so "8 rozwiązanych z 14" reflects reality, not pagination.
+  type YearGroupStats = {
+    total: number;
+    solved: number;
+    partial: number;
+    percentSolved: number;
+  };
+  const yearGroupStats = new Map<number, YearGroupStats>();
+  if (groupByYear) {
+    for (const t of filteredTasks) {
+      const prev = yearGroupStats.get(t.source_year) ?? {
+        total: 0,
+        solved: 0,
+        partial: 0,
+        percentSolved: 0,
+      };
+      prev.total += 1;
+      const meta = getAttemptScoreMeta(t.id);
+      if (meta?.ratio != null) {
+        if (meta.ratio >= 0.8) prev.solved += 1;
+        else if (meta.ratio >= 0.4) prev.partial += 1;
+      }
+      yearGroupStats.set(t.source_year, prev);
+    }
+    for (const [k, v] of yearGroupStats) {
+      v.percentSolved = v.total > 0 ? Math.round((v.solved / v.total) * 100) : 0;
+      yearGroupStats.set(k, v);
+    }
+  }
+
   return (
     <div className="space-y-5">
-      <section className="rounded-sm border border-border bg-surface">
-        <div className="px-5 py-6 sm:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2">
-              <h1 className="max-w-3xl font-serif text-3xl font-semibold tracking-tight text-ink sm:text-[2.25rem] sm:leading-tight">
-                Zadania maturalne z matematyki
-              </h1>
-            </div>
+      {/* Header — title only. Per audit #15, the filter/result counter was
+          moved below the filter area (Gmail / Excel convention: counts are
+          status-strip info, not hero). The "X z zapisanym wynikiem"
+          progress signal was dropped because it belongs to /progress
+          or the home dashboard, not the task browser. */}
+      <h1 className="font-serif text-[26px] leading-tight text-ink sm:text-[28px]">
+        Baza zadań
+      </h1>
 
-            <div className="rounded-sm border border-border bg-ground px-4 py-4 text-sm text-ink-muted">
-              <div className="font-semibold text-ink tabular-nums">
-                {filteredTasks.length} z {tasks.length} zadań
-              </div>
-              <div className="mt-1 tabular-nums">{attemptedCount} zadań ma już zapisany wynik</div>
-              <div className="mt-1">{scopeParts.join(" • ")}</div>
-              <div className="mt-1 tabular-nums">
-                {filteredTasks.length === 0
-                  ? "Brak wyników"
-                  : `Pokazujesz ${visibleRangeStart}-${visibleRangeEnd} • strona ${currentPage} z ${totalPages}`}
-              </div>
-            </div>
+      {/* Compact filter bar — all filter atoms live inline post-2026-04-23
+          redesign. The "Filtry" / "Więcej filtrów" button + its popover +
+          bottom-sheet were deleted (see FilterBar header comment); parent
+          no longer needs to wire `onOpenSheet` or `desktopPopoverContent`. */}
+      <FilterBar
+        query={taskQuery}
+        level={level}
+        megaTag={megaTag}
+        subTag={subTag}
+        year={year}
+        ratingMin={ratingMin}
+        ratingMax={ratingMax}
+        megaTags={megaTags}
+        availableSubTags={availableSubTags}
+        years={years}
+        ratingPresets={RATING_PRESETS}
+        onQueryChange={(value) => updateSearchParam("q", value)}
+        onLevelChange={(value) => updateSearchParam("level", value)}
+        onMegaChange={(value) => {
+          // Clearing mega also clears the sub-tag selection (which is scoped to mega).
+          navigateSearchParams({ mega_tag: value, sub_tag: "all", page: "1" });
+        }}
+        onSubTagChange={(value) => {
+          navigateSearchParams({ sub_tag: value, page: "1" });
+        }}
+        onYearChange={(value) => updateSearchParam("year", value)}
+        onRatingPresetChange={(min, max) => {
+          navigateSearchParams({
+            rating_min: String(min),
+            rating_max: String(max),
+            page: "1",
+          });
+        }}
+      />
+
+      {/* Active filter pill row — individually removable */}
+      <ActiveFilterPills pills={activePills} onClearAll={clearFilters} />
+
+      {/* Results counter moved to the bottom of the page (after pagination)
+          2026-04-23 — founder's second pass: "cos takiego moze powinno
+          bylo byc gdzies na samym dole pod tabelka". Literal footer, not
+          "thin status strip under filters" — the earlier placement still
+          crowded the top of the primary scan zone. */}
+
+      {/* Mobile FilterSheet + desktop FilterPanel removed 2026-04-23 with
+          the "Więcej filtrów" button — all filters now live inline in
+          FilterBar. FilterSheet + FilterPanel files retained as dead code
+          for now; deleting them belongs to a separate cleanup pass once
+          we're sure we don't want to resurface advanced filters later
+          (Typ, Status, sort direction — currently reachable via column
+          headers + URL params). */}
+
+      {/* Results */}
+      {filteredTasks.length === 0 ? (
+        <div className="rounded-md border border-border bg-surface px-5 py-8 text-center sm:py-10">
+          <div className="text-pretty text-base font-semibold text-ink">
+            Brak zadań pasujących do filtrów
           </div>
+          <p className="mt-2 text-pretty text-sm text-ink-muted">
+            Zmień dział, temat albo poziom, żeby wrócić do pełnej listy.
+          </p>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-4 inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Wyczyść filtry
+            </button>
+          ) : null}
         </div>
-
-        <div className="border-t border-border px-5 py-5 sm:px-8">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                Dział
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  className={`rounded-pill border px-4 py-2 text-sm font-medium transition ${
-                    megaTag === "all"
-                      ? "border-ink bg-ink text-surface"
-                      : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                  }`}
-                  onClick={() => updateSearchParam("mega_tag", "all")}
-                  type="button"
-                >
-                  Wszystkie
-                </button>
-                {megaTags.map((tag) => (
-                  <button
-                    key={tag}
-                    className={`rounded-pill border px-4 py-2 text-sm font-medium transition ${
-                      megaTag === tag
-                        ? "border-ink bg-ink text-surface"
-                        : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                    }`}
-                    onClick={() => updateSearchParam("mega_tag", tag)}
-                    type="button"
-                  >
-                    {formatMegaTag(tag)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                Trudność
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {RATING_PRESETS.map((preset) => {
-                  const isActive = ratingMin === preset.min && ratingMax === preset.max;
-                  return (
-                    <button
-                      key={preset.label}
-                      className={`rounded-pill border-2 px-4 py-2 text-sm font-medium transition ${
-                        isActive ? "border-zinc-950" : "border-transparent hover:opacity-85"
-                      } ${preset.color ? "text-white" : isActive ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"}`}
-                      onClick={() => setRatingRange(preset.min, preset.max)}
-                      style={preset.color ? { backgroundColor: preset.color } : undefined}
-                      type="button"
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Poziom</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="level"
-                  onChange={(event) => updateSearchParam("level", event.target.value)}
-                  value={level}
-                >
-                  <option value="all">PP i PR</option>
-                  <option value="PP">PP</option>
-                  <option value="PR">PR</option>
-                </select>
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Rok</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="year"
-                  onChange={(event) => updateSearchParam("year", event.target.value)}
-                  value={year}
-                >
-                  <option value="all">Wszystkie lata</option>
-                  {[...years].reverse().map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Typ zadania</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="task_type"
-                  onChange={(event) =>
-                    updateSearchParam("task_type", event.target.value)
-                  }
-                  value={taskType}
-                >
-                  <option value="all">Wszystkie</option>
-                  <option value="closed">Zamknięte</option>
-                  <option value="open">Otwarte</option>
-                </select>
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Postęp</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  name="attempt_status"
-                  onChange={(event) =>
-                    updateSearchParam("attempt_status", event.target.value)
-                  }
-                  value={attemptFilter}
-                >
-                  <option value="all">Wszystkie</option>
-                  <option value="attempted">Rozwiązane</option>
-                  <option value="not_attempted">Nierozwiązane</option>
-                </select>
-              </label>
-
-              <div className="grid grid-cols-[1fr_auto] gap-3">
-                <label className="space-y-2 text-sm">
-                  <span className="font-medium text-ink-muted">Sortowanie</span>
-                  <select
-                    className={FIELD_CLASS_NAME}
-                    name="sort"
-                    onChange={(event) =>
-                      updateSearchParam("sort", event.target.value)
-                    }
-                    value={sort}
-                  >
-                    <option value="number">Kolejność w arkuszu</option>
-                    <option value="year">Rok</option>
-                    <option value="difficulty">Trudność</option>
-                    <option value="solve_rate">Rozwiązało</option>
-                    <option value="points">Punkty</option>
-                    <option value="worst_score">Najsłabszy wynik</option>
-                  </select>
-                </label>
-                <button
-                  aria-label={
-                    dir === "desc"
-                      ? "Zmień kierunek sortowania na rosnący"
-                      : "Zmień kierunek sortowania na malejący"
-                  }
-                  className="mt-7 rounded-sm border border-border px-4 py-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:ring-2 focus-visible:ring-border-strong"
-                  onClick={() =>
-                    updateSearchParam("dir", dir === "desc" ? "asc" : "desc")
-                  }
-                  type="button"
-                >
-                  {dir === "desc" ? "↓" : "↑"}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Szukaj zadania</span>
-                <input
-                  autoComplete="off"
-                  className={FIELD_CLASS_NAME}
-                  name="taskSearch"
-                  onChange={(event) => updateSearchParam("q", event.target.value)}
-                  placeholder="Numer, treść, temat, rok…"
-                  spellCheck={false}
-                  type="search"
-                  value={taskQuery}
-                />
-              </label>
-
-              <label className="space-y-2 text-sm">
-                <span className="font-medium text-ink-muted">Temat szczegółowy</span>
-                <select
-                  className={FIELD_CLASS_NAME}
-                  disabled={availableSubTags.length === 0}
-                  name="sub_tag"
-                  onChange={(event) => updateSearchParam("sub_tag", event.target.value)}
-                  value={subTag}
-                >
-                  <option value="all">Wszystkie tematy</option>
-                  {availableSubTags.map((item) => (
-                    <option key={item} value={item}>
-                      {formatSubTag(item)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <div className="flex items-end">
-                {hasActiveFilters ? (
-                  <button
-                    className="w-full rounded-2xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 lg:w-auto"
-                    onClick={clearFilters}
-                    type="button"
-                  >
-                    Wyczyść filtry
-                  </button>
-                ) : (
-                  <p className="pb-1 text-sm text-zinc-500">
-                    {megaTag === "all"
-                      ? `${availableSubTags.length} tematów w bazie`
-                      : `${formatMegaTag(megaTag)} • ${availableSubTags.length} tematów`}
-                  </p>
-                )}
-              </div>
-            </div>
+      ) : (
+        <>
+          {/* Mobile / tablet — card stack (< lg). Preserves year grouping. */}
+          <div className="lg:hidden">
+            {groupByYear ? (
+              <YearGroupedList
+                tasks={paginatedTasks}
+                currentQuery={currentQuery}
+                getAttemptScoreMeta={getAttemptScoreMeta}
+                yearGroupStats={yearGroupStats}
+                collapsedGroups={collapsedGroups}
+                onToggleGroup={toggleGroup}
+              />
+            ) : (
+              <FlatTaskList
+                tasks={paginatedTasks}
+                currentQuery={currentQuery}
+                getAttemptScoreMeta={getAttemptScoreMeta}
+              />
+            )}
           </div>
-        </div>
-      </section>
-
-      <div className="lg:hidden">
-        {filteredTasks.length === 0 ? (
-          <div className="rounded-[1.5rem] border border-zinc-200 bg-white px-5 py-10 text-center shadow-[0_18px_40px_-36px_rgba(15,23,42,0.35)]">
-            <div className="text-lg font-semibold text-zinc-950">
-              Brak zadań dla wybranych filtrów
-            </div>
-            <p className="mt-2 text-sm text-zinc-500">
-              Zmień dział, temat albo poziom, żeby wrócić do pełnej listy.
-            </p>
+          {/* Desktop ≥1024px — dense table. Sticky header, sortable columns. */}
+          <div className="hidden lg:block">
+            <DesktopTaskTable
+              tasks={paginatedTasks}
+              currentQuery={currentQuery}
+              getAttemptScoreMeta={getAttemptScoreMeta}
+              sort={sort}
+              dir={dir}
+              onSort={(nextSort) => {
+                if (sort === nextSort) {
+                  updateSearchParam("dir", dir === "desc" ? "asc" : "desc");
+                } else {
+                  navigateSearchParams({
+                    sort: nextSort,
+                    dir: nextSort === "number" || nextSort === "year" ? "asc" : "desc",
+                  });
+                }
+              }}
+              groupByYear={groupByYear}
+              yearGroupStats={yearGroupStats}
+              collapsedGroups={collapsedGroups}
+              onToggleGroup={toggleGroup}
+            />
           </div>
-        ) : (
-          <div className="space-y-3">
-            {paginatedTasks.map((task) => {
-              const score = difficultyTo100(task.difficulty_rating);
-              const color = difficultyColor(task.difficulty_rating);
-              const label = difficultyLabel(task.difficulty_rating);
-              const attemptScore = getAttemptScoreMeta(task.id);
-              const href =
-                currentQuery.length > 0
-                  ? `/task/${task.id}?${currentQuery}`
-                  : `/task/${task.id}`;
-
-              return (
-                <Link
-                  key={task.id}
-                  className="block rounded-sm border border-border bg-surface p-5 transition hover:border-border-strong"
-                  href={href}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-ink">
-                        Zadanie {task.number}
-                      </div>
-                      <div className="mt-1 text-sm text-ink-subtle">
-                        {task.source_year} • {task.source_level} • {formatTaskType(task.task_type)}
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <span className="rounded-pill border border-border bg-chip px-3 py-1 text-xs font-medium text-ink-muted tabular-nums">
-                        {task.max_points} pkt
-                      </span>
-                      {attemptScore ? (
-                        <AttemptBadge
-                          awardedPoints={attemptScore.awardedPoints}
-                          maxPoints={attemptScore.maxPoints}
-                        />
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink">
-                    {task.title}
-                  </p>
-
-                  <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Temat
-                      </dt>
-                      <dd className="mt-1 line-clamp-2 text-ink">
-                        {formatSubTag(task.sub_tag)}
-                      </dd>
-                    </div>
-
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Dział
-                      </dt>
-                      <dd className="mt-1 text-ink">{formatMegaTag(task.mega_tag)}</dd>
-                    </div>
-
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Trudność
-                      </dt>
-                      <dd className="mt-1 flex items-baseline gap-2">
-                        <span className="font-semibold tabular-nums text-ink">{score}</span>
-                        <span className="whitespace-nowrap rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>
-                          {label}
-                        </span>
-                      </dd>
-                    </div>
-
-                    <div className="rounded-sm border border-border bg-ground px-3 py-3">
-                      <dt className="text-xs uppercase tracking-wide text-ink-subtle">
-                        Rozwiązało
-                      </dt>
-                      <dd className="mt-1 text-ink tabular-nums">{task.cke_percent}%</dd>
-                    </div>
-                  </dl>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="hidden overflow-hidden rounded-sm border border-border bg-surface lg:block">
-        <table className="min-w-full border-collapse text-left">
-          <thead className="border-b border-border bg-ground text-sm text-ink-muted">
-            <tr>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("number")}
-                  type="button"
-                >
-                  Zadanie
-                  {sort === "number" ? (dir === "asc" ? "↑" : "↓") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("year")}
-                  type="button"
-                >
-                  Rok
-                  {sort === "year" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">Poziom</th>
-              <th className="px-5 py-4 font-medium">Temat</th>
-              <th className="px-5 py-4 font-medium">Typ</th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("points")}
-                  type="button"
-                >
-                  Punkty
-                  {sort === "points" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("difficulty")}
-                  type="button"
-                >
-                  Trudność
-                  {sort === "difficulty" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-              <th className="px-5 py-4 font-medium">
-                <button
-                  className="inline-flex items-center gap-2 font-medium text-ink-muted transition hover:text-ink"
-                  onClick={() => toggleSort("solve_rate")}
-                  type="button"
-                >
-                  Rozwiązało
-                  {sort === "solve_rate" ? (dir === "desc" ? "↓" : "↑") : null}
-                </button>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border text-sm">
-            {paginatedTasks.map((task) => {
-              const score = difficultyTo100(task.difficulty_rating);
-              const color = difficultyColor(task.difficulty_rating);
-              const label = difficultyLabel(task.difficulty_rating);
-              const attemptScore = getAttemptScoreMeta(task.id);
-              const href =
-                currentQuery.length > 0
-                  ? `/task/${task.id}?${currentQuery}`
-                  : `/task/${task.id}`;
-
-              return (
-                <tr key={task.id} className="transition hover:bg-ground">
-                  <td className="px-5 py-4">
-                    <Link
-                      className="block max-w-xl rounded-sm outline-none transition focus-visible:ring-2 focus-visible:ring-border-strong"
-                      href={href}
-                    >
-                      <div className="font-semibold text-ink">
-                        Zadanie {task.number}
-                      </div>
-                      {attemptScore ? (
-                        <div className="mt-2">
-                          <AttemptBadge
-                            awardedPoints={attemptScore.awardedPoints}
-                            maxPoints={attemptScore.maxPoints}
-                          />
-                        </div>
-                      ) : null}
-                      <div className="mt-1 line-clamp-2 text-ink-muted">
-                        {task.title}
-                      </div>
-                    </Link>
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted tabular-nums">{task.source_year}</td>
-                  <td className="px-5 py-4 text-ink-muted">{task.source_level}</td>
-                  <td className="px-5 py-4">
-                    <div className="font-medium text-ink">
-                      {formatSubTag(task.sub_tag)}
-                    </div>
-                    <div className="text-xs text-ink-subtle">
-                      {formatMegaTag(task.mega_tag)}
-                    </div>
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted">
-                    {formatTaskType(task.task_type)}
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted tabular-nums">{task.max_points}</td>
-                  <td className="px-5 py-4">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-semibold tabular-nums text-ink">{score}</span>
-                      <span className="text-xs text-ink-subtle">/ 100</span>
-                    </div>
-                    <div className="mt-1">
-                      <span className="whitespace-nowrap rounded-pill px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: color }}>{label}</span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-4 text-ink-muted tabular-nums">{task.cke_percent}%</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-
-        {filteredTasks.length === 0 ? (
-          <div className="border-t border-border px-6 py-12 text-center">
-            <div className="text-lg font-semibold text-ink">
-              Brak zadań dla wybranych filtrów
-            </div>
-            <p className="mt-2 text-sm text-ink-subtle">
-              Zmień dział, temat albo poziom, żeby poszerzyć wynik.
-            </p>
-          </div>
-        ) : null}
-      </div>
+        </>
+      )}
 
       {filteredTasks.length > 0 ? (
         <PaginationControls
@@ -943,6 +726,656 @@ export function TaskBrowser({
           visibleRangeStart={visibleRangeStart}
         />
       ) : null}
+
+      {/* Footer counter — always-last, scannable-as-context-not-content.
+          Founder 2026-04-23: "na samym dole pod tabelką". Stays tight so
+          it doesn't look like new UI, just the page's trailing "z X z Y". */}
+      {filteredTasks.length > 0 ? (
+        <div className="pt-1 text-center text-[11px] text-ink-subtle tabular-nums">
+          Pokazuje{" "}
+          <span className="font-medium text-ink">{filteredTasks.length}</span>{" "}
+          z {tasks.length} zadań
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+type AttemptMeta = {
+  attempt: StoredAttempt;
+  awardedPoints: number | null;
+  maxPoints: number | null;
+  ratio: number | null;
+};
+
+type TaskRowGetters = {
+  currentQuery: string;
+  getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+};
+
+function FlatTaskList({
+  tasks,
+  currentQuery,
+  getAttemptScoreMeta,
+}: {
+  tasks: TaskListItem[];
+} & TaskRowGetters) {
+  return (
+    <div className="overflow-hidden rounded-md border border-border bg-surface">
+      {tasks.map((task, i) => (
+        <TaskRow
+          key={task.id}
+          task={task}
+          currentQuery={currentQuery}
+          attemptMeta={getAttemptScoreMeta(task.id)}
+          divider={i < tasks.length - 1}
+        />
+      ))}
+    </div>
+  );
+}
+
+function YearGroupedList({
+  tasks,
+  currentQuery,
+  getAttemptScoreMeta,
+  yearGroupStats,
+  collapsedGroups,
+  onToggleGroup,
+}: {
+  tasks: TaskListItem[];
+  yearGroupStats: Map<
+    number,
+    { total: number; solved: number; partial: number; percentSolved: number }
+  >;
+  collapsedGroups: Map<string, boolean>;
+  onToggleGroup: (key: string) => void;
+} & TaskRowGetters) {
+  // Group tasks by (year, level). We dedupe by key via a Map so that sorts
+  // which interleave the same year/level (e.g. by difficulty, by points)
+  // don't produce multiple groups with identical keys — that previously
+  // crashed React with "Encountered two children with the same key,
+  // `2020-PP`". Insertion order is preserved (first encounter wins), so
+  // the overall feel still tracks the active sort direction.
+  const groupMap = new Map<
+    string,
+    { year: number; level: string; items: TaskListItem[] }
+  >();
+  for (const t of tasks) {
+    const key = `${t.source_year}-${t.source_level}`;
+    const existing = groupMap.get(key);
+    if (existing) {
+      existing.items.push(t);
+    } else {
+      groupMap.set(key, {
+        year: t.source_year,
+        level: t.source_level,
+        items: [t],
+      });
+    }
+  }
+  const groups = Array.from(groupMap.values());
+
+  return (
+    <div className="space-y-3">
+      {groups.map((group) => {
+        const stats = yearGroupStats.get(group.year);
+        const groupKey = `${group.year}-${group.level}`;
+        const isCollapsed = collapsedGroups.get(groupKey) ?? false;
+        const headerLabel = `${group.year} ${group.level}${
+          stats ? ` — ${stats.total} zadań, ${stats.solved} rozwiązanych ${stats.percentSolved}%` : ""
+        }`;
+        return (
+          <div
+            key={groupKey}
+            className="overflow-hidden rounded-md border border-border bg-surface"
+          >
+            <button
+              type="button"
+              onClick={() => onToggleGroup(groupKey)}
+              aria-expanded={!isCollapsed}
+              aria-label={`${isCollapsed ? "Rozwiń" : "Zwiń"}: ${headerLabel}`}
+              className={`flex w-full flex-col gap-2 px-4 py-3 text-left transition hover:bg-chip/40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                isCollapsed ? "" : "border-b border-border"
+              }`}
+            >
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="font-serif text-[20px] leading-none tabular-nums text-ink">
+                  {group.year}
+                </span>
+                <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+                  {group.level}
+                </span>
+                {stats ? (
+                  <span className="text-[11px] text-ink-subtle tabular-nums">
+                    · {stats.total} zadań ·{" "}
+                    <span className="text-ink-muted">
+                      {stats.solved} rozwiązanych {stats.percentSolved}%
+                    </span>
+                  </span>
+                ) : null}
+                <ChevronDownIcon
+                  width={14}
+                  height={14}
+                  aria-hidden="true"
+                  className={`ml-auto shrink-0 text-ink-subtle transition-transform ${
+                    isCollapsed ? "-rotate-90" : ""
+                  }`}
+                />
+              </div>
+              {stats ? (
+                <ProgressBar
+                  value={stats.solved}
+                  max={Math.max(stats.total, 1)}
+                  variant="ok"
+                  height="sm"
+                  aria-label={`Postęp dla ${group.year} ${group.level}`}
+                />
+              ) : null}
+            </button>
+            {!isCollapsed ? (
+              <div>
+                {group.items.map((task, i) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    currentQuery={currentQuery}
+                    attemptMeta={getAttemptScoreMeta(task.id)}
+                    divider={i < group.items.length - 1}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TaskRow({
+  task,
+  currentQuery,
+  attemptMeta,
+  divider,
+}: {
+  task: TaskListItem;
+  currentQuery: string;
+  attemptMeta: AttemptMeta | null;
+  divider: boolean;
+}) {
+  const difficulty100 = difficultyTo100(task.difficulty_rating);
+  const diffColor = difficultyColor(task.difficulty_rating);
+  const diffLabel = difficultyLabel(task.difficulty_rating);
+  const href =
+    currentQuery.length > 0
+      ? `/solve/${task.id}?${currentQuery}`
+      : `/solve/${task.id}`;
+
+  // Visual status (solved / partial / none) is derived from the ratio but the
+  // percentage shown below is the exact % — Invariant I.
+  const status: "ok" | "warn" | "none" =
+    attemptMeta?.ratio == null
+      ? "none"
+      : attemptMeta.ratio >= 0.8
+        ? "ok"
+        : attemptMeta.ratio >= 0.4
+          ? "warn"
+          : "none";
+
+  const badgeBg =
+    status === "ok"
+      ? "bg-ok-soft"
+      : status === "warn"
+        ? "bg-warn-soft"
+        : "bg-transparent";
+  const badgeDotColor =
+    status === "ok"
+      ? "bg-ok"
+      : status === "warn"
+        ? "bg-warn"
+        : "bg-border-strong";
+  const badgeBorder =
+    status === "none"
+      ? "border border-dashed border-border-strong"
+      : "border border-transparent";
+
+  return (
+    <Link
+      href={href}
+      className={`flex items-start gap-3 px-4 py-3 transition hover:bg-ground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+        divider ? "border-b border-border" : ""
+      }`}
+    >
+      <div
+        className={`flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-sm ${badgeBg} ${badgeBorder}`}
+      >
+        <span className="text-[12px] font-semibold tabular-nums leading-none text-ink">
+          {task.number}
+        </span>
+        <span
+          aria-hidden="true"
+          className={`mt-1 inline-block h-1 w-1 rounded-full ${badgeDotColor}`}
+        />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="line-clamp-2 text-[13px] leading-snug text-ink">
+          {task.title}
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
+          <span>{task.source_year}</span>
+          <span aria-hidden="true">·</span>
+          <span>{task.source_level}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatTaskType(task.task_type)}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{task.max_points} pkt</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatSubTag(task.sub_tag)}</span>
+        </div>
+        {attemptMeta ? <AttemptBadge meta={attemptMeta} /> : null}
+      </div>
+
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <span
+          className="inline-flex rounded-sm px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
+          style={{ backgroundColor: diffColor }}
+          title={diffLabel}
+        >
+          {difficulty100}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * DesktopTaskTable — DESKTOP_STRUCTURAL_AUDIT gap 2 fix.
+ *
+ * At ≥1024px the card stack wasted horizontal space (parity 5/10). Design
+ * calls for a dense sortable table. Columns: #, Temat, Poziom, Rok, Typ, Pkt,
+ * Rozwiązało %, Twój wynik (renamed from %CKE / Twój % per audit #12, #13 —
+ * the abbreviated labels saved 6 characters at the cost of comprehension;
+ * "Rozwiązało %" makes it obvious the number is "X% of students got this").
+ *
+ * - Sort-aware header: clicking a column swaps `?sort=` and toggles `?dir=`.
+ * - Sticky header stays visible as the body scrolls in-page.
+ * - Row click navigates to /task/[id], preserving the current query string
+ *   so back-navigation returns to the same filtered browser view.
+ * - Preserves Invariant I (exact-% score badges) and Invariant E (URL params).
+ */
+function DesktopTaskTable({
+  tasks,
+  currentQuery,
+  getAttemptScoreMeta,
+  sort,
+  dir,
+  onSort,
+  groupByYear,
+  yearGroupStats,
+  collapsedGroups,
+  onToggleGroup,
+}: {
+  tasks: TaskListItem[];
+  currentQuery: string;
+  getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+  sort: SortKey;
+  dir: SortDir;
+  onSort: (nextSort: SortKey) => void;
+  groupByYear: boolean;
+  yearGroupStats: Map<
+    number,
+    { total: number; solved: number; partial: number; percentSolved: number }
+  >;
+  collapsedGroups: Map<string, boolean>;
+  onToggleGroup: (key: string) => void;
+}) {
+  // Columns rebuilt 2026-04-23 per browser-table redesign gaps 3-6 +
+  // founder decision to drop "Twój wynik". Target matches the screenshot:
+  // (1) Zadanie merges # + title as a single bold-first/muted-second
+  //     cell with the "Ostatnio" chip inline, (2) Poziom + Typ are plain
+  //     centered text instead of chips, (3) Temat becomes a two-line
+  //     cell (sub-tag bold + mega muted below), (4) "Twój wynik" column
+  //     removed — the Ostatnio chip covers the same signal at the left
+  //     edge where users anchor their scan.
+  //
+  // `worst_score` sort is still valid as a URL param (linked from the
+  // home "Słabe tematy" widget) even though there's no dedicated column
+  // header anymore. Sort by `number` is exposed on the Zadanie header.
+  const columns: Array<{
+    key: SortKey | null;
+    label: string;
+    align?: "left" | "right" | "center";
+    width?: string;
+  }> = [
+    { key: "number", label: "Zadanie", align: "left" },
+    { key: "year", label: "Rok", align: "center", width: "w-20" },
+    { key: null, label: "Poziom", align: "center", width: "w-20" },
+    { key: null, label: "Temat", align: "left", width: "w-36" },
+    { key: null, label: "Typ", align: "center", width: "w-28" },
+    { key: "points", label: "Pkt", align: "right", width: "w-14" },
+    { key: "difficulty", label: "Trudność", align: "right", width: "w-24" },
+    { key: "solve_rate", label: "Rozwiązało", align: "right", width: "w-24" },
+  ];
+
+  return (
+    <div className="overflow-hidden rounded-md border border-border bg-surface">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead className="sticky top-0 z-10 bg-surface">
+          <tr className="border-b border-border">
+            {columns.map((col, i) => {
+              const sortable = col.key !== null;
+              const isActive = sortable && sort === col.key;
+              const alignClass =
+                col.align === "right"
+                  ? "text-right"
+                  : col.align === "center"
+                    ? "text-center"
+                    : "text-left";
+              return (
+                <th
+                  key={`${col.label}-${i}`}
+                  scope="col"
+                  aria-sort={
+                    sortable && isActive
+                      ? dir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : undefined
+                  }
+                  className={`${col.width ?? ""} ${alignClass} px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle`}
+                >
+                  {sortable ? (
+                    <button
+                      type="button"
+                      onClick={() => col.key && onSort(col.key)}
+                      className={`inline-flex min-h-11 items-center gap-1 rounded-sm transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        isActive ? "text-ink" : ""
+                      }`}
+                    >
+                      {col.label}
+                      {isActive ? (
+                        <span
+                          aria-hidden="true"
+                          className="text-[10px] leading-none text-accent"
+                        >
+                          {dir === "asc" ? "▲" : "▼"}
+                        </span>
+                      ) : null}
+                    </button>
+                  ) : (
+                    <span>{col.label}</span>
+                  )}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {(() => {
+            // Build row list. When grouping by year, interleave collapsible
+            // year-header rows before each year-level block and hide the body
+            // rows of a collapsed group. colSpan spans all 8 table columns.
+            const rows: Array<
+              | { kind: "header"; year: number; level: string; key: string }
+              | { kind: "task"; task: TaskListItem; groupKey: string | null }
+            > = [];
+            if (groupByYear) {
+              let lastKey: string | null = null;
+              for (const task of tasks) {
+                const key = `${task.source_year}-${task.source_level}`;
+                if (key !== lastKey) {
+                  rows.push({
+                    kind: "header",
+                    year: task.source_year,
+                    level: task.source_level,
+                    key,
+                  });
+                  lastKey = key;
+                }
+                rows.push({ kind: "task", task, groupKey: key });
+              }
+            } else {
+              for (const task of tasks) {
+                rows.push({ kind: "task", task, groupKey: null });
+              }
+            }
+            return rows.map((row) => {
+              if (row.kind === "header") {
+                const stats = yearGroupStats.get(row.year);
+                const isCollapsed = collapsedGroups.get(row.key) ?? false;
+                return (
+                  <tr
+                    key={`hdr-${row.key}`}
+                    className="border-b border-border bg-ground-2/60"
+                  >
+                    <td colSpan={8} className="px-3 py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onToggleGroup(row.key)}
+                        aria-expanded={!isCollapsed}
+                        className="flex w-full items-center gap-3 text-left transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <ChevronDownIcon
+                          width={14}
+                          height={14}
+                          aria-hidden="true"
+                          className={`shrink-0 text-ink-muted transition-transform ${
+                            isCollapsed ? "-rotate-90" : ""
+                          }`}
+                        />
+                        <span className="font-serif text-[17px] leading-none tabular-nums text-ink">
+                          {row.year}
+                        </span>
+                        <span
+                          className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                            row.level === "PR"
+                              ? "bg-accent-soft text-accent-ink"
+                              : "bg-chip text-ink-muted"
+                          }`}
+                        >
+                          {row.level}
+                        </span>
+                        {stats ? (
+                          <>
+                            <span className="text-[11px] text-ink-muted tabular-nums">
+                              {stats.total} zadań ·{" "}
+                              <span className="font-semibold text-ink">
+                                {stats.solved}
+                              </span>{" "}
+                              rozwiązanych ·{" "}
+                              <span className="font-semibold text-ink">
+                                {stats.percentSolved}%
+                              </span>
+                            </span>
+                            <div className="ml-auto w-56 shrink-0">
+                              <ProgressBar
+                                value={stats.solved}
+                                max={Math.max(stats.total, 1)}
+                                variant="ok"
+                                height="sm"
+                                aria-label={`Postęp dla ${row.year} ${row.level}`}
+                              />
+                            </div>
+                          </>
+                        ) : null}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              }
+              const task = row.task;
+              if (row.groupKey && collapsedGroups.get(row.groupKey)) {
+                return null;
+              }
+              const meta = getAttemptScoreMeta(task.id);
+              const href =
+                currentQuery.length > 0
+                  ? `/solve/${task.id}?${currentQuery}`
+                  : `/solve/${task.id}`;
+              // Invariant I — compute exact percent, no bucketing.
+              const pct =
+                meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
+                  ? Math.round((meta.awardedPoints / meta.maxPoints) * 100)
+                  : null;
+              // Status left-edge bar removed 2026-04-23 per browser redesign
+              // Gap 2 — the "Ostatnio" chip inside the first column already
+              // carries this signal on attempted tasks, and the screenshot
+              // target didn't have a bar. Less visual noise per audit #7.
+              // "Ostatnio" chip tint — reuses the same pctVariant thresholds
+              // so a row scan picks up attempt quality at a glance without
+              // adding a separate column (Gap 6 + founder decision to drop
+              // the "Twój wynik" column).
+              const ostatnioChipClass =
+                pct == null
+                  ? "bg-chip text-ink-muted"
+                  : pct >= 80
+                    ? "bg-ok-soft text-ok"
+                    : pct >= 50
+                      ? "bg-warn-soft text-warn"
+                      : "bg-bad-soft text-bad";
+              // Difficulty tier pill — 5-tier internal class collapsed into
+              // 4 display tiers (very_easy + easy → łatwe). Tint progresses
+              // neutral → warn → accent (terracotta) → bad, per browser
+              // redesign Gap 7 + founder decisions #2 ("b. trudne" label)
+              // and #3 (reuse `bg-accent-soft` for hard tier). This is
+              // functional ordered-scale viz — Pass-D "no rainbow tags"
+              // carve-out documented in the redesign plan doc.
+              const rawDiffClass = difficultyClass(task.difficulty_rating);
+              const diffTier: "easy" | "medium" | "hard" | "extreme" =
+                rawDiffClass === "very_easy" || rawDiffClass === "easy"
+                  ? "easy"
+                  : rawDiffClass === "medium"
+                    ? "medium"
+                    : rawDiffClass === "hard"
+                      ? "hard"
+                      : "extreme";
+              const diffTierLabel: Record<typeof diffTier, string> = {
+                easy: "łatwe",
+                medium: "średnie",
+                hard: "trudne",
+                extreme: "b. trudne",
+              };
+              // All 4 tiers now use the "solid color bg + white/surface text"
+              // inverted style the founder loved on "b. trudne" — 2026-04-23
+              // third pass: "w środku białe, na zewnątrz kolor — o to chodzi
+              // tak ma być". Gradient green → amber → red with extreme
+              // keeping the same solid-red shape as hard (label "b. trudne"
+              // carries the extreme-level distinction; visual sameness is
+              // acceptable per founder).
+              const diffTierClass: Record<typeof diffTier, string> = {
+                easy: "bg-ok text-surface",
+                medium: "bg-warn text-surface",
+                hard: "bg-bad text-surface",
+                extreme: "bg-bad text-surface",
+              };
+              return (
+              <tr
+                key={task.id}
+                className="group relative border-b border-border last:border-b-0 transition-colors hover:bg-chip/40"
+              >
+                <td className="px-3 py-4">
+                  <Link
+                    href={href}
+                    className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-ink">
+                        Zadanie {task.number}
+                      </span>
+                      {meta ? (
+                        <span
+                          className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium tabular-nums ${ostatnioChipClass}`}
+                        >
+                          {pct != null
+                            ? `Ostatnio: ${meta.awardedPoints}/${meta.maxPoints}`
+                            : "Ostatnio: próbowane"}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
+                      className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-muted transition-colors group-hover:text-ink"
+                      title={task.title}
+                    >
+                      {task.title}
+                    </div>
+                  </Link>
+                </td>
+                <td className="px-3 py-4 text-center tabular-nums text-ink-muted">
+                  {task.source_year}
+                </td>
+                <td className="px-3 py-4 text-center text-[13px] font-medium text-ink">
+                  {task.source_level}
+                </td>
+                <td className="px-3 py-4 text-left">
+                  <div className="text-[13px] font-medium text-ink">
+                    {formatSubTag(task.sub_tag)}
+                  </div>
+                  <div className="mt-0.5 text-[11px] leading-tight text-ink-subtle">
+                    {formatMegaTag(task.mega_tag)}
+                  </div>
+                </td>
+                <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
+                  {formatTaskType(task.task_type)}
+                </td>
+                <td className="px-3 py-4 text-right tabular-nums font-semibold text-ink">
+                  {task.max_points}
+                </td>
+                <td className="px-3 py-4 text-right">
+                  <div className="text-[13px] tabular-nums text-ink">
+                    <span className="font-semibold">
+                      {difficultyTo100(task.difficulty_rating)}
+                    </span>
+                    <span className="text-ink-subtle"> / 100</span>
+                  </div>
+                  <div className="mt-1 flex justify-end">
+                    <span
+                      className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
+                    >
+                      {diffTierLabel[diffTier]}
+                    </span>
+                  </div>
+                </td>
+                <td
+                  className="px-3 py-4 text-right tabular-nums text-ink-muted"
+                  title={`% maturzystów którzy zdobyli 100% punktów wg CKE (${task.source_year})`}
+                >
+                  {task.cke_percent.toFixed(0)}%
+                </td>
+              </tr>
+              );
+            });
+          })()}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function AttemptBadge({ meta }: { meta: AttemptMeta }) {
+  const { awardedPoints, maxPoints } = meta;
+
+  if (typeof awardedPoints !== "number" || typeof maxPoints !== "number") {
+    return (
+      <div className="mt-1.5">
+        <Chip variant="neutral" size="sm">
+          Próbowane
+        </Chip>
+      </div>
+    );
+  }
+
+  // Invariant I — exact percentage, no bucketing.
+  const pct = Math.round((awardedPoints / maxPoints) * 100);
+  const variant: "ok" | "warn" | "bad" =
+    pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad";
+
+  return (
+    <div className="mt-1.5">
+      <Chip variant={variant} size="sm">
+        Ostatnio: {awardedPoints}/{maxPoints} · {pct}%
+      </Chip>
     </div>
   );
 }
@@ -965,20 +1398,24 @@ function PaginationControls({
   visibleRangeStart,
 }: PaginationControlsProps) {
   return (
-    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-zinc-600">
+    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm text-ink-muted">
         Pokazujesz{" "}
-        <span className="font-semibold text-zinc-950">
+        <span className="font-semibold text-ink tabular-nums">
           {visibleRangeStart}-{visibleRangeEnd}
         </span>{" "}
-        • strona{" "}
-        <span className="font-semibold text-zinc-950">{currentPage}</span> z{" "}
-        <span className="font-semibold text-zinc-950">{totalPages}</span>
+        · strona{" "}
+        <span className="font-semibold text-ink tabular-nums">{currentPage}</span>{" "}
+        z <span className="font-semibold text-ink tabular-nums">{totalPages}</span>
       </p>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <nav
+        aria-label="Paginacja"
+        className="flex flex-wrap items-center gap-2"
+      >
         <button
-          className="rounded-full border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-45"
+          aria-label="Poprzednia strona"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
@@ -988,16 +1425,22 @@ function PaginationControls({
 
         {paginationItems.map((item, index) =>
           item === "ellipsis" ? (
-            <span key={`ellipsis-${index}`} className="px-1 text-sm text-zinc-400">
+            <span
+              key={`ellipsis-${index}`}
+              className="px-1 text-sm text-ink-subtle"
+              aria-hidden="true"
+            >
               …
             </span>
           ) : (
             <button
               key={item}
-              className={`min-w-10 rounded-full border px-3 py-2 text-sm font-semibold transition ${
+              aria-label={`Strona ${item}`}
+              aria-current={item === currentPage ? "page" : undefined}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 item === currentPage
-                  ? "border-zinc-950 bg-zinc-950 text-white"
-                  : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50"
+                  ? "border-ink bg-ink text-surface"
+                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
               }`}
               onClick={() => onPageChange(item)}
               type="button"
@@ -1008,45 +1451,16 @@ function PaginationControls({
         )}
 
         <button
-          className="rounded-full border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-45"
+          aria-label="Następna strona"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
         >
           Następna →
         </button>
-      </div>
+      </nav>
     </div>
-  );
-}
-
-function AttemptBadge({
-  awardedPoints,
-  maxPoints,
-}: {
-  awardedPoints: number | null;
-  maxPoints: number | null;
-}) {
-  if (typeof awardedPoints !== "number" || typeof maxPoints !== "number" || maxPoints <= 0) {
-    return (
-      <span className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold text-white">
-        Próbowane
-      </span>
-    );
-  }
-
-  const ratio = awardedPoints / maxPoints;
-  const toneClassName =
-    ratio >= 0.8
-      ? "bg-emerald-100 text-emerald-900"
-      : ratio >= 0.5
-        ? "bg-amber-100 text-amber-950"
-        : "bg-rose-100 text-rose-900";
-
-  return (
-    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${toneClassName}`}>
-      Ostatnio: {awardedPoints}/{maxPoints}
-    </span>
   );
 }
 

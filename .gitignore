@@ -30,6 +30,7 @@ TODO.md
 !matura-app/public/**/*.png
 !matura-app/public/**/*.jpg
 !matura-app/public/**/*.jpeg
+!matura-app/docs/redesign-screenshots/*.png
 
 # Secrets / env
 .env

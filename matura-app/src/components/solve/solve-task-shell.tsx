@@ -1,10 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
-import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
+import {
+  formatMegaTag,
+  formatSubTag,
+  difficultyLabel,
+} from "@/lib/task-presentation";
 import {
   loadAttemptsForTask,
   loadAttempts,
@@ -16,7 +27,22 @@ import {
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
+import Button from "@/components/ui/button";
+import Chip from "@/components/ui/chip";
+import {
+  ArrowRightIcon,
+  BackIcon,
+  CameraIcon,
+  CheckIcon,
+  CloseIcon,
+  SparkIcon,
+} from "@/components/ui/icons";
+import { GradeFeedback } from "@/components/solve/grade-feedback";
 import { prepareUploadImage } from "@/lib/image-processing";
+
+// ═════════════════════════════════════════════════════════════════════════════
+// Storage / helpers (unchanged from pre-3D implementation)
+// ═════════════════════════════════════════════════════════════════════════════
 
 const CONFETTI_STORAGE_KEY = "matura:confetti-enabled";
 
@@ -71,7 +97,9 @@ function asString(value: unknown): string | undefined {
 
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  return value.filter(
+    (item): item is string => typeof item === "string" && item.trim().length > 0,
+  );
 }
 
 function asCriteria(value: unknown): GradeCriterion[] {
@@ -86,26 +114,22 @@ function asCriteria(value: unknown): GradeCriterion[] {
     }))
     .filter(
       (item) =>
-        Boolean(item.criterion) || typeof item.points === "number" || Boolean(item.explanation),
+        Boolean(item.criterion) ||
+        typeof item.points === "number" ||
+        Boolean(item.explanation),
     );
 }
 
 function extractErrorMessage(payload: unknown, fallbackMessage: string): string {
-  if (!isRecord(payload)) {
-    return fallbackMessage;
-  }
+  if (!isRecord(payload)) return fallbackMessage;
 
   const topLevelMessage = asString(payload.message);
-  if (topLevelMessage) {
-    return topLevelMessage;
-  }
+  if (topLevelMessage) return topLevelMessage;
 
   if (isRecord(payload.error)) {
     const nestedMessage = asString(payload.error.message);
     const nestedDetails = asString(payload.error.details);
-    if (nestedMessage && nestedDetails) {
-      return `${nestedMessage} ${nestedDetails}`;
-    }
+    if (nestedMessage && nestedDetails) return `${nestedMessage} ${nestedDetails}`;
     return nestedMessage ?? nestedDetails ?? fallbackMessage;
   }
 
@@ -166,38 +190,142 @@ function scorePercent(result: NormalizedGradeResult): number | null {
     typeof result.pointsAwarded !== "number" ||
     typeof result.maxPoints !== "number" ||
     result.maxPoints === 0
-  ) return null;
+  ) {
+    return null;
+  }
   return Math.round((result.pointsAwarded / result.maxPoints) * 100);
+}
+
+type ResultTone = "ok" | "warn" | "bad" | "neutral";
+
+function deriveResultTone(result: NormalizedGradeResult): ResultTone {
+  const pct = scorePercent(result);
+  if (pct === null) return "neutral";
+  if (pct >= 80) return "ok";
+  if (pct >= 40) return "warn";
+  return "bad";
 }
 
 const INSTANT_GRADE_LETTERS = ["A", "B", "C", "D"] as const;
 type AnswerLetter = (typeof INSTANT_GRADE_LETTERS)[number];
 
-export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskListItem[] }) {
-  // Instant local grading for single-point ABCD tasks — no API call needed
+// ═════════════════════════════════════════════════════════════════════════════
+// Phase state machine
+//
+// intro    — initial view. For instant-grade ABCD, shows answer picker inline.
+//            For non-instant, shows camera CTA that opens the native file picker.
+// capture  — brief transient state while the selected file is being validated
+//            (preprocessing happens inline too — current pipeline is synchronous
+//            validation only; EXIF/resize are owned by the server-side path).
+// grading  — POST /api/grade is in flight; an animated 5-stage list renders.
+// result   — response received (or instant-grade answer selected); shows the
+//            color-coded hero + criteria breakdown.
+//
+// Transitions:
+//   intro   --(file selected, passes validation)-->  capture --> grading
+//   intro   --(ABCD answer picked)-------------->  result        (instant-grade)
+//   grading --(API response)----------------------->  result
+//   result  --(Rozwiąż jeszcze raz)----------------->  intro
+// ═════════════════════════════════════════════════════════════════════════════
+
+type Phase = "intro" | "capture" | "grading" | "result";
+
+// A-030 — structured grading-error state. Distinct from the existing string
+// `error` (used for pre-upload validation messages from validateSubmissionFile)
+// so we can render a friendly Polish error card with headline + body + retry
+// buttons on grading failures (502/503/timeout/413/network/other) without
+// regressing validation UX.
+type GradingErrorKind = "unavailable" | "too_large" | "network";
+interface GradingError {
+  kind: GradingErrorKind;
+  status?: number;
+  /** Raw server/transport message, retained for the "Zgłoś błąd" mail body. */
+  detail?: string;
+}
+
+function classifyGradingError(
+  status: number | null,
+  rawMessage: string | undefined,
+): GradingError {
+  if (status === 502 || status === 503 || status === 504) {
+    return { kind: "unavailable", status, detail: rawMessage };
+  }
+  if (status === 413) {
+    return { kind: "too_large", status, detail: rawMessage };
+  }
+  if (status !== null && status >= 500) {
+    return { kind: "unavailable", status, detail: rawMessage };
+  }
+  // null status = network/fetch threw = offline / timeout / CORS.
+  // Other 4xx (413 already handled) we surface as network — copy nudges the
+  // user to check connection, which also covers timeouts that come back as
+  // AbortError with no status.
+  return { kind: "network", status: status ?? undefined, detail: rawMessage };
+}
+
+const GRADING_ERROR_COPY: Record<
+  GradingErrorKind,
+  { headline: string; body: string }
+> = {
+  unavailable: {
+    headline: "Ocenianie się nie powiodło",
+    body: "Serwis AI jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
+  },
+  too_large: {
+    headline: "Zdjęcie jest za duże",
+    body: "Spróbuj zrobić mniejsze zdjęcie lub wybrać inne z galerii.",
+  },
+  network: {
+    headline: "Ocenianie się nie powiodło",
+    body: "Coś poszło nie tak. Sprawdź połączenie internetowe i spróbuj ponownie.",
+  },
+};
+
+export function SolveTaskShell({
+  task,
+  allTasks,
+}: {
+  task: Task;
+  allTasks: TaskListItem[];
+}) {
+  // --- Instant-grade eligibility (Invariant D) ----------------------------
   const isInstantGrade = task.task_type === "closed_abcd" && task.max_points === 1;
-  // PP exams have multiple versions (Wersja I / Wersja II / Wersja III) in the same answer_key
-  const answerVersions = task.answer_key.split(" / ").map((s) => s.trim().toUpperCase());
+  // PP exams: multiple versions share an answer_key string like "A / B / C"
+  const answerVersions = task.answer_key
+    .split(" / ")
+    .map((s) => s.trim().toUpperCase());
   const isMultiVersion = answerVersions.length > 1;
   const ROMAN = ["I", "II", "III", "IV"] as const;
 
+  // --- Core state ----------------------------------------------------------
+  const [phase, setPhase] = useState<Phase>("intro");
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A-030: grading-pipeline error (distinct from validation `error`). When set,
+  // SolveIntro renders a branded error card above the CTAs; `lastSubmittedFile`
+  // keeps the original File around so "Spróbuj ponownie z tym samym zdjęciem"
+  // can resubmit without asking the user to re-pick.
+  const [gradingError, setGradingError] = useState<GradingError | null>(null);
+  const [lastSubmittedFile, setLastSubmittedFile] = useState<File | null>(null);
   const [result, setResult] = useState<NormalizedGradeResult | null>(null);
   const [attempts, setAttempts] = useState<StoredAttempt[]>([]);
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiEnabled, setConfettiEnabled] = useState(true);
-  const [formOpen, setFormOpen] = useState(true);
   const [selectedAnswer, setSelectedAnswer] = useState<AnswerLetter | null>(null);
-  // null = not yet chosen; for single-version tasks defaults to 0 immediately
-  const [selectedVersion, setSelectedVersion] = useState<number | null>(isMultiVersion ? null : 0);
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(
+    isMultiVersion ? null : 0,
+  );
   const resultRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // All attempts across all tasks — used for Elo-based next-task selection
-  const allAttempts = useSyncExternalStore(subscribeToAttempts, loadAttempts, getServerSnapshot);
+  // All attempts across all tasks — Elo-based next-task selection
+  const allAttempts = useSyncExternalStore(
+    subscribeToAttempts,
+    loadAttempts,
+    getServerSnapshot,
+  );
 
   useEffect(() => {
     setConfettiEnabled(isConfettiEnabled());
@@ -212,34 +340,49 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
       setPhotoPreviewUrl(null);
       return;
     }
-
     const nextUrl = URL.createObjectURL(photo);
     setPhotoPreviewUrl(nextUrl);
-
     return () => URL.revokeObjectURL(nextUrl);
   }, [photo]);
 
-  // Auto-scroll to result after grading completes
+  // If the user already has attempts on this task and hasn't started a new
+  // flow, show the most recent result on entry.
+  const latestAttempt = attempts[0] ?? null;
+  const suppressAttemptFallback =
+    isInstantGrade &&
+    result === null &&
+    selectedAnswer === null &&
+    (isMultiVersion ? selectedVersion === null : true);
+  const fallbackResult =
+    !suppressAttemptFallback && latestAttempt
+      ? normalizeGradeResult(latestAttempt.result)
+      : null;
+  const currentResult = result ?? fallbackResult;
+  /** ID of the attempt whose result is currently on screen — used by
+   *  GradeFeedback to scope thumbs-up/down signals per attempt. */
+  const currentAttemptId = attempts[0]?.id ?? null;
+
+  // On mount: if we have a cached attempt and we're not in a fresh-pick
+  // instant-grade state, jump straight to result so returning users see
+  // their last grade.
   useEffect(() => {
-    if (result && resultRef.current) {
+    if (phase === "intro" && currentResult && result === null && !suppressAttemptFallback) {
+      setPhase("result");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-scroll to result when we enter the result phase.
+  useEffect(() => {
+    if (phase === "result" && resultRef.current) {
       const id = setTimeout(() => {
         resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 80);
       return () => clearTimeout(id);
     }
-  }, [result]);
+  }, [phase]);
 
-  const latestAttempt = attempts[0] ?? null;
-  // For instant-grade: suppress latestAttempt fallback while picker is reset for retry
-  const suppressAttemptFallback =
-    isInstantGrade &&
-    result === null &&
-    selectedAnswer === null &&
-    (isMultiVersion ? selectedVersion === null : true) &&
-    attempts.length > 0;
-  const currentResult = result ?? (!suppressAttemptFallback && latestAttempt ? normalizeGradeResult(latestAttempt.result) : null);
-
-  // Smart next task: exclude current task, use Elo ratings over all attempts
+  // Adaptive next-task suggestion
   const nextTask = (() => {
     const taskLookup = buildTaskLookup(allTasks);
     const eloRatings = computeEloRatings(allAttempts, taskLookup);
@@ -253,121 +396,51 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
     return selectNextTask(selectableTasks, eloRatings, allAttempts);
   })();
 
-  function handleAnswerSelect(letter: AnswerLetter) {
-    if (selectedAnswer !== null || selectedVersion === null) return;
+  // A-017: resolve the full TaskListItem for the suggested next task so the
+  // "Podobny temat" card on the result page can render task number + title
+  // excerpt + sub_tag label + difficulty chip. Null when there's no next
+  // task to suggest (all-done edge case) — SolveResultView hides the card.
+  const nextTaskItem =
+    nextTask !== null
+      ? (allTasks.find((t) => t.id === nextTask.taskId) ?? null)
+      : null;
 
-    const effectiveKey = answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
-    const correct = letter === effectiveKey;
-    setSelectedAnswer(letter);
+  // ── Instant-grade ABCD path (Invariant D) ──────────────────────────────
+  const handleAnswerSelect = useCallback(
+    (letter: AnswerLetter) => {
+      if (selectedAnswer !== null || selectedVersion === null) return;
 
-    const normalized: NormalizedGradeResult = {
-      pointsAwarded: correct ? 1 : 0,
-      maxPoints: 1,
-      needHumanReview: false,
-      summary: correct
-        ? `Prawidłowa odpowiedź: ${effectiveKey}.`
-        : `Błąd — prawidłowa odpowiedź to ${effectiveKey}.`,
-      mistakesFound: [],
-      strengths: [],
-      criteria: [],
-      raw: {
-        points_awarded: correct ? 1 : 0,
-        max_points: 1,
-        selected_answer: letter,
-        correct_answer: task.answer_key,
-      },
-    };
+      const effectiveKey =
+        answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
+      const correct = letter === effectiveKey;
+      setSelectedAnswer(letter);
 
-    setResult(normalized);
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: correct ? 1 : 0,
+        maxPoints: 1,
+        needHumanReview: false,
+        summary: correct
+          ? `Prawidłowa odpowiedź: ${effectiveKey}.`
+          : `Błąd — prawidłowa odpowiedź to ${effectiveKey}.`,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: correct ? 1 : 0,
+          max_points: 1,
+          selected_answer: letter,
+          correct_answer: task.answer_key,
+        },
+      };
 
-    if (confettiEnabled && correct) {
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
-    }
-
-    const attempt: StoredAttempt = {
-      id:
-        typeof crypto !== "undefined" && "randomUUID" in crypto
-          ? crypto.randomUUID()
-          : `${task.id}-${Date.now()}`,
-      taskId: task.id,
-      taskNumber: task.number,
-      taskTitle: task.title,
-      sourceYear: task.source_year,
-      sourceLevel: task.source_level,
-      fileName: "",
-      fileSize: 0,
-      createdAt: new Date().toISOString(),
-      result: normalized,
-    };
-
-    const nextAttempts = saveAttempt(attempt);
-    setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
-  }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-
-    if (!photo) {
-      setError("Dodaj zdjęcie rozwiązania przed wysłaniem.");
-      return;
-    }
-
-    const validationError = validateSubmissionFile(photo);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const formData = new FormData();
-      formData.set("taskId", task.id);
-      formData.set("photo", photo);
-      if (studentText.trim()) {
-        formData.set("studentText", studentText.trim());
-      }
-
-      const response = await fetch("/api/grade", {
-        method: "POST",
-        body: formData,
-      });
-
-      const payload = (await response.json().catch(() => null)) as unknown;
-
-      if (!response.ok) {
-        const fallbackMessage = `Ocena nie powiodła się (${response.status}).`;
-        const message = extractErrorMessage(payload, fallbackMessage);
-        throw new Error(message);
-      }
-
-      const normalized = normalizeGradeResult(payload);
       setResult(normalized);
+      setPhase("result");
+      // Note: ABCD instant-grade path never produces a rejectionReason
+      // (no model call), so the blocking-rejection gate main introduced
+      // here would always be false; we keep our phase state machine and
+      // apply the gate on the LLM grading path instead.
 
-      // Blocking rejections (blank / unreadable / not_a_solution / wrong_task):
-      // don't persist as an attempt — they'd pollute per-tag stats and Elo with
-      // photo-quality zeros instead of math-skill zeros. Also keep the form
-      // open so the user can retake the photo immediately. The server-side
-      // Polish prefix in `summary` already tells them what went wrong.
-      const isBlockingRejection =
-        typeof normalized.rejectionReason === "string" &&
-        BLOCKING_REJECTIONS.has(normalized.rejectionReason);
-
-      if (isBlockingRejection) {
-        return;
-      }
-
-      setFormOpen(false);
-
-      if (
-        confettiEnabled &&
-        typeof normalized.pointsAwarded === "number" &&
-        typeof normalized.maxPoints === "number" &&
-        normalized.maxPoints > 0 &&
-        normalized.pointsAwarded / normalized.maxPoints >= 0.8
-      ) {
+      if (confettiEnabled && correct) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 5000);
       }
@@ -382,24 +455,216 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
         taskTitle: task.title,
         sourceYear: task.source_year,
         sourceLevel: task.source_level,
-        fileName: photo.name,
-        fileSize: photo.size,
+        fileName: "",
+        fileSize: 0,
         createdAt: new Date().toISOString(),
         result: normalized,
       };
 
       const nextAttempts = saveAttempt(attempt);
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
-    } catch (submissionError) {
-      setError(
-        submissionError instanceof Error
-          ? submissionError.message
-          : "Nie udało się ocenić rozwiązania.",
-      );
-    } finally {
-      setIsSubmitting(false);
+    },
+    [
+      selectedAnswer,
+      selectedVersion,
+      answerVersions,
+      task.answer_key,
+      task.id,
+      task.number,
+      task.title,
+      task.source_year,
+      task.source_level,
+      confettiEnabled,
+    ],
+  );
+
+  // ── API-grade path (Invariant A + G) ────────────────────────────────────
+  // Called when the user selects a file via the hidden <input type="file">.
+  // Validation runs inline; if it passes, we briefly show the capture phase
+  // (preprocessing placeholder) and then fire the POST /api/grade request.
+  const handleFileSelected = useCallback(
+    async (file: File) => {
+      setError(null);
+      setGradingError(null);
+      setResult(null);
+
+      // Merge from main (commit 6a66c2c): EXIF rotation + resize to 1600px +
+      // JPEG re-encode BEFORE validation. iPhone photos come out rotated 90°
+      // in their raw EXIF and are multi-MB; the prepared file is what we
+      // upload and persist. Falls back to the original on any browser-API
+      // failure (Canvas unavailable, OOM, etc) so the pipeline never dies.
+      let uploadFile = file;
+      try {
+        uploadFile = await prepareUploadImage(file);
+      } catch {
+        uploadFile = file;
+      }
+
+      // Invariant G: validate before any network call (now applied to the
+      // prepared file).
+      const validationError = validateSubmissionFile(uploadFile);
+      if (validationError) {
+        setError(validationError);
+        setPhoto(null);
+        return;
+      }
+
+      setPhoto(uploadFile);
+      // Remember the prepared file so A-030 "Spróbuj ponownie z tym samym
+      // zdjęciem" can resubmit without re-prompting the picker.
+      setLastSubmittedFile(uploadFile);
+      setPhase("capture");
+
+      // Give the preview URL effect a paint tick, then start grading.
+      await new Promise((r) => setTimeout(r, 180));
+
+      setPhase("grading");
+
+      // `responseStatus` is hoisted so the catch block can tell network
+      // failures (null) from non-2xx server responses (number) and map them
+      // to the right error-card copy via classifyGradingError.
+      let responseStatus: number | null = null;
+
+      try {
+        // Invariant A: request body is identical to the previous implementation.
+        // Upload the PREPARED file (EXIF-normalised + resized) so the server
+        // sees what we validated, not the raw camera bytes.
+        const formData = new FormData();
+        formData.set("taskId", task.id);
+        formData.set("photo", uploadFile);
+        if (studentText.trim()) {
+          formData.set("studentText", studentText.trim());
+        }
+
+        const response = await fetch("/api/grade", {
+          method: "POST",
+          body: formData,
+        });
+        responseStatus = response.status;
+
+        const payload = (await response.json().catch(() => null)) as unknown;
+
+        if (!response.ok) {
+          const fallbackMessage = `Ocena nie powiodła się (${response.status}).`;
+          const message = extractErrorMessage(payload, fallbackMessage);
+          throw new Error(message);
+        }
+
+        const normalized = normalizeGradeResult(payload);
+        setResult(normalized);
+        setPhase("result");
+
+        if (
+          confettiEnabled &&
+          typeof normalized.pointsAwarded === "number" &&
+          typeof normalized.maxPoints === "number" &&
+          normalized.maxPoints > 0 &&
+          normalized.pointsAwarded / normalized.maxPoints >= 0.8
+        ) {
+          setShowConfetti(true);
+          setTimeout(() => setShowConfetti(false), 5000);
+        }
+
+        // Merge from main (commit ecb1506): blocking rejections (blank /
+        // unreadable / not_a_solution / wrong_task) are NOT persisted as
+        // attempts. Photo-quality zeros would pollute per-tag stats and
+        // Elo with things that aren't math-skill signals. The result view
+        // still renders so the student sees the scrubbed rejection
+        // message from the server and can hit retry.
+        const isBlockingRejection =
+          typeof normalized.rejectionReason === "string" &&
+          BLOCKING_REJECTIONS.has(normalized.rejectionReason);
+
+        if (!isBlockingRejection) {
+          // Invariant B: attempt shape unchanged. localStorage key unchanged
+          // (owned by src/lib/attempts.ts).
+          const attempt: StoredAttempt = {
+            id:
+              typeof crypto !== "undefined" && "randomUUID" in crypto
+                ? crypto.randomUUID()
+                : `${task.id}-${Date.now()}`,
+            taskId: task.id,
+            taskNumber: task.number,
+            taskTitle: task.title,
+            sourceYear: task.source_year,
+            sourceLevel: task.source_level,
+            fileName: uploadFile.name,
+            fileSize: uploadFile.size,
+            createdAt: new Date().toISOString(),
+            result: normalized,
+          };
+
+          const nextAttempts = saveAttempt(attempt);
+          setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+        }
+      } catch (submissionError) {
+        // A-030: classify into a structured error so SolveIntro can render
+        // the branded error card (vs the pre-A-030 behavior of throwing the
+        // raw message into the validation `error` banner).
+        const rawMessage =
+          submissionError instanceof Error ? submissionError.message : undefined;
+        setGradingError(classifyGradingError(responseStatus, rawMessage));
+        // Return to intro (keeps the error card visible); photo state kept
+        // so the retry button can re-post the same file via lastSubmittedFile.
+        setPhase("intro");
+      }
+    },
+    [
+      task.id,
+      task.number,
+      task.title,
+      task.source_year,
+      task.source_level,
+      studentText,
+      confettiEnabled,
+    ],
+  );
+
+  const handleOpenPicker = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
+
+  // "Rozwiąż jeszcze raz" — reset to intro, clear transient state, keep history.
+  const handleRetry = useCallback(() => {
+    setResult(null);
+    setPhoto(null);
+    setStudentText("");
+    setError(null);
+    setGradingError(null);
+    setLastSubmittedFile(null);
+    setSelectedAnswer(null);
+    setSelectedVersion(isMultiVersion ? null : 0);
+    setPhase("intro");
+  }, [isMultiVersion]);
+
+  // A-030: "Spróbuj ponownie z tym samym zdjęciem" — re-submit the same File
+  // without re-prompting the picker. Uses lastSubmittedFile snapshot so the
+  // photo preview + FormData stay identical.
+  const handleRetrySamePhoto = useCallback(() => {
+    if (!lastSubmittedFile) return;
+    void handleFileSelected(lastSubmittedFile);
+  }, [lastSubmittedFile, handleFileSelected]);
+
+  // A-030: "Zrób nowe zdjęcie" — clear the failed-photo state and open the
+  // file picker. Keeps studentText + history intact; only the photo is reset.
+  const handleChooseNewPhoto = useCallback(() => {
+    setGradingError(null);
+    setLastSubmittedFile(null);
+    setPhoto(null);
+    fileInputRef.current?.click();
+  }, []);
+
+  const toggleConfetti = useCallback(() => {
+    const next = !confettiEnabled;
+    setConfettiEnabled(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(CONFETTI_STORAGE_KEY, String(next));
     }
-  }
+  }, [confettiEnabled]);
+
+  // ═════════════════════════════════════════════════════════════════════
+  // Render — explicit switch over phase (per IMPLEMENTATION_PLAN §9 Risk 2)
+  // ═════════════════════════════════════════════════════════════════════
 
   return (
     <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
@@ -407,554 +672,1317 @@ export function SolveTaskShell({ task, allTasks }: { task: Task; allTasks: TaskL
         <Confetti
           recycle={false}
           numberOfPieces={300}
-          style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", zIndex: 50, pointerEvents: "none" }}
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            zIndex: 50,
+            pointerEvents: "none",
+          }}
         />
       ) : null}
 
       <div className="mx-auto max-w-xl space-y-3">
-        {/* ── Nav row ── */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/zadania"
-            className="-ml-2 flex min-h-[44px] items-center rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
-            style={{ transition: "color var(--motion-fast) ease-out" }}
-          >
-            ← Lista zadań
-          </Link>
-          <button
-            className="text-xs text-ink-subtle hover:text-ink-muted"
-            style={{ transition: "color var(--motion-fast) ease-out" }}
-            onClick={() => {
-              const next = !confettiEnabled;
-              setConfettiEnabled(next);
-              window.localStorage.setItem(CONFETTI_STORAGE_KEY, String(next));
-            }}
-            title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
-            type="button"
-          >
-            {confettiEnabled ? "🎉" : "konfetti wył."}
-          </button>
-        </div>
-
-        {/* ── Task card ── */}
-        <section className="bg-surface border border-border rounded-sm p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs bg-chip text-ink-muted px-2.5 py-1 rounded-pill tabular-nums">
-              Zadanie {task.number}
-            </span>
-            <span className="text-xs bg-chip text-ink-muted px-2.5 py-1 rounded-pill tabular-nums">
-              {task.source_year} {task.source_level}
-            </span>
-            <span className="text-xs bg-chip text-ink-muted px-2.5 py-1 rounded-pill tabular-nums">
-              {task.max_points} pkt
-            </span>
+        {/* Nav row — stays visible across phases except capture/grading
+            (those take the full viewport for focus). */}
+        {phase === "intro" || phase === "result" ? (
+          <div className="flex items-center justify-between">
+            <Link
+              href="/zadania"
+              className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
+              style={{ transition: "color var(--motion-fast) ease-out" }}
+            >
+              <BackIcon width={14} height={14} aria-hidden="true" />
+              Lista zadań
+            </Link>
+            <button
+              aria-label={
+                confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"
+              }
+              aria-pressed={confettiEnabled}
+              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              style={{ transition: "color var(--motion-fast) ease-out" }}
+              onClick={toggleConfetti}
+              title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
+              type="button"
+            >
+              {confettiEnabled ? "🎉" : "konfetti wył."}
+            </button>
           </div>
-          <h1 className="mt-3 font-serif text-base leading-snug text-ink line-clamp-4">
-            {task.title}
-          </h1>
-          <a
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-ink px-4 py-3 text-sm font-medium text-surface"
-            style={{ transition: "background-color var(--motion-fast) ease-out" }}
-            href={`${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Otwórz treść zadania — str. {task.arkusz_pdf_page}
-            <span className="text-surface/60 text-xs">↗</span>
-          </a>
-        </section>
+        ) : null}
 
-        {/* ── Answer input — ABCD picker for 1-pt closed tasks, photo upload otherwise ── */}
-        {isInstantGrade ? (
-          <section className="bg-surface border border-border rounded-sm p-4">
-            {/* Version picker — only for PP exams with multiple exam versions */}
-            {isMultiVersion && selectedVersion === null ? (
-              <>
-                <h2 className="text-sm font-semibold text-ink">Która wersja arkusza?</h2>
-                <div className="mt-3 flex gap-2">
-                  {answerVersions.map((_, idx) => (
-                    <button
-                      className="flex-1 min-h-[48px] rounded-sm border border-border bg-chip text-sm font-semibold text-ink"
-                      key={idx}
-                      onClick={() => setSelectedVersion(idx)}
-                      type="button"
-                    >
-                      {ROMAN[idx]}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-ink">Wybierz odpowiedź</h2>
-                  {isMultiVersion && selectedVersion !== null ? (
-                    <span className="text-xs text-ink-subtle">
-                      Wersja {ROMAN[selectedVersion]}
-                    </span>
-                  ) : null}
-                </div>
-                <div className="mt-3 grid grid-cols-4 gap-2">
-                  {INSTANT_GRADE_LETTERS.map((letter) => {
-                    const isSelected = selectedAnswer === letter;
-                    const effectiveKey = selectedVersion !== null
-                      ? (answerVersions[selectedVersion] ?? "")
-                      : "";
-                    const isCorrectLetter = effectiveKey === letter;
-                    const isAnswered = selectedAnswer !== null;
+        {/* Invariant G: the single `<input type="file">` with
+            accept="image/*" + capture="environment" is rendered once at the
+            shell level so tapping the CTA in any phase wires through to the
+            same native picker (mobile OS opens the camera directly). */}
+        <input
+          ref={fileInputRef}
+          className="sr-only"
+          accept="image/*"
+          capture="environment"
+          type="file"
+          onChange={(event) => {
+            const file = event.target.files?.[0] ?? null;
+            // clear the input so re-selecting the same file re-triggers onChange
+            event.target.value = "";
+            if (file) {
+              void handleFileSelected(file);
+            }
+          }}
+        />
 
-                    let cls =
-                      "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
-                    if (!isAnswered) {
-                      cls += "border border-border bg-chip text-ink";
-                    } else if (isSelected && isCorrectLetter) {
-                      cls += "border border-success/40 bg-success/10 text-success";
-                    } else if (isSelected && !isCorrectLetter) {
-                      cls += "border border-danger/40 bg-danger/10 text-danger line-through";
-                    } else if (!isSelected && isCorrectLetter) {
-                      cls += "border border-success/40 bg-success/10 text-success";
-                    } else {
-                      cls += "border border-border bg-chip text-ink-subtle opacity-40";
-                    }
+        {phase === "intro" ? (
+          <SolveIntro
+            task={task}
+            isInstantGrade={isInstantGrade}
+            answerVersions={answerVersions}
+            isMultiVersion={isMultiVersion}
+            roman={ROMAN}
+            selectedAnswer={selectedAnswer}
+            selectedVersion={selectedVersion}
+            studentText={studentText}
+            onStudentTextChange={setStudentText}
+            onAnswerSelect={handleAnswerSelect}
+            onVersionSelect={(idx) => setSelectedVersion(idx)}
+            onOpenPicker={handleOpenPicker}
+            error={error}
+            gradingError={gradingError}
+            canRetrySamePhoto={lastSubmittedFile !== null}
+            onRetrySamePhoto={handleRetrySamePhoto}
+            onChooseNewPhoto={handleChooseNewPhoto}
+          />
+        ) : null}
+
+        {phase === "capture" ? (
+          <SolveCapturing
+            photoPreviewUrl={photoPreviewUrl}
+            fileName={photo?.name ?? null}
+          />
+        ) : null}
+
+        {phase === "grading" ? (
+          <SolveGrading task={task} photoPreviewUrl={photoPreviewUrl} />
+        ) : null}
+
+        {phase === "result" && currentResult ? (
+          <div ref={resultRef} className="space-y-3">
+            <SolveResultView
+              task={task}
+              result={currentResult}
+              nextTaskId={nextTask?.taskId}
+              nextTaskItem={nextTaskItem}
+              nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
+              isInstantGrade={isInstantGrade}
+              onRetry={handleRetry}
+              feedbackSlot={
+                /* Thumbs-up/thumbs-down feedback — fresh attempts only +
+                   NON-instant-grade only. The thumbs UI explicitly asks
+                   "czy ocena jest trafna?" in the context of AI grading;
+                   closed_abcd tasks are scored locally by letter-match
+                   (there's no AI call to rate), so showing the prompt
+                   there is confusing and noise. Hidden 2026-04-23 per
+                   founder feedback "jak zadanie zamknięte, nie powinno
+                   w ogóle być tego".
+
+                   ⚠️ STRICT TODO IMPORTANT — when a student submits
+                   thumbs-down with a structured reason, THIS is the
+                   site that needs to render a "Poproś o ponowną ocenę"
+                   CTA which re-runs /api/grade with a stronger model.
+                   See TODO comments in `src/lib/grading.ts` +
+                   `src/lib/grading-feedback.ts` + the full spec in
+                   `docs/product-backlog.md` → "STRICT TODO IMPORTANT
+                   — AI grading thumbs-down". */
+                currentAttemptId && !isInstantGrade ? (
+                  <GradeFeedback
+                    attemptId={currentAttemptId}
+                    taskId={task.id}
+                    isHistorical={result === null}
+                  />
+                ) : null
+              }
+            />
+
+            {/* Task details (collapsed, after result) */}
+            <details className="group bg-surface border border-border rounded-md">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
+                <span className="text-sm font-semibold text-ink">
+                  Szczegóły zadania
+                </span>
+                <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">
+                  ▶
+                </span>
+              </summary>
+              <div className="space-y-3 border-t border-border px-4 py-3">
+                <div>
+                  <div className="text-xs text-ink-subtle">Dział</div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <Chip variant="neutral" size="sm">
+                      {formatMegaTag(task.mega_tag)}
+                    </Chip>
+                    <Chip variant="neutral" size="sm">
+                      {formatSubTag(task.sub_tag)}
+                    </Chip>
+                  </div>
+                </div>
+                <div className="text-sm text-ink-muted">
+                  <span className="text-ink-subtle">Wymaganie: </span>
+                  {task.cke_requirement_code}
+                </div>
+              </div>
+            </details>
+
+            {/* Attempt history — cross-tab sync preserved via saveAttempt/attempts store */}
+            {attempts.length > 0 ? (
+              <details className="group bg-surface border border-border rounded-md">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
+                  <span className="text-sm font-semibold text-ink">
+                    {/* Polish: 1 → próba, 2-4 (excl. 12-14) → próby, else → prób */}
+                    {(() => {
+                      const n = attempts.length;
+                      const lastDigit = n % 10;
+                      const lastTwo = n % 100;
+                      const word =
+                        n === 1
+                          ? "próba"
+                          : lastDigit >= 2 &&
+                              lastDigit <= 4 &&
+                              !(lastTwo >= 12 && lastTwo <= 14)
+                            ? "próby"
+                            : "prób";
+                      return `Historia · ${n} ${word}`;
+                    })()}
+                  </span>
+                  <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">
+                    ▶
+                  </span>
+                </summary>
+                <div className="space-y-2 border-t border-border px-4 py-3">
+                  {attempts.map((attempt) => {
+                    const normalizedResult = normalizeGradeResult(attempt.result);
+                    const pct = scorePercent(normalizedResult);
 
                     return (
-                      <button
-                        className={cls}
-                        disabled={isAnswered}
-                        key={letter}
-                        onClick={() => handleAnswerSelect(letter)}
-                        type="button"
+                      <div
+                        className="flex items-center justify-between rounded-sm bg-chip px-3 py-2.5"
+                        key={attempt.id}
                       >
-                        {letter}
-                      </button>
+                        <div className="min-w-0">
+                          <div className="text-sm tabular-nums text-ink">
+                            {formatTimestamp(attempt.createdAt)}
+                          </div>
+                          {normalizedResult.summary ? (
+                            <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
+                              {normalizedResult.summary}
+                            </p>
+                          ) : null}
+                        </div>
+                        {pct !== null ? (
+                          <span
+                            className={`ml-3 shrink-0 rounded-pill px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                              pct >= 80
+                                ? "bg-ok-soft text-ok"
+                                : pct >= 40
+                                  ? "bg-warn-soft text-warn"
+                                  : "bg-bad-soft text-bad"
+                            }`}
+                          >
+                            {normalizedResult.pointsAwarded}/
+                            {normalizedResult.maxPoints}
+                          </span>
+                        ) : (
+                          <span className="ml-3 text-xs text-ink-subtle">
+                            brak wyniku
+                          </span>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
-                {selectedAnswer !== null ? (
-                  <button
-                    className="mt-3 w-full text-xs text-ink-subtle hover:text-ink-muted"
-                    style={{ transition: "color var(--motion-fast) ease-out" }}
-                    onClick={() => {
-                      setSelectedAnswer(null);
-                      setSelectedVersion(isMultiVersion ? null : 0);
-                      setResult(null);
-                    }}
-                    type="button"
-                  >
-                    Spróbuj ponownie
-                  </button>
-                ) : null}
-              </>
-            )}
-          </section>
-        ) : formOpen ? (
-          <section className="bg-surface border border-border rounded-sm p-4">
-            <form onSubmit={handleSubmit}>
-              <h2 className="text-sm font-semibold text-ink">Prześlij rozwiązanie</h2>
-
-              {/* Photo upload — full-area tap target, opens camera on mobile */}
-              <label className="mt-3 block cursor-pointer">
-                {photoPreviewUrl ? (
-                  <div className="overflow-hidden rounded-sm border border-border bg-chip">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      alt="Podgląd zdjęcia"
-                      className="max-h-80 w-full object-contain"
-                      src={photoPreviewUrl}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="flex flex-col items-center justify-center gap-3 rounded-sm border-2 border-dashed border-border py-12 text-center"
-                    style={{ transition: "border-color var(--motion-fast) ease-out, background-color var(--motion-fast) ease-out" }}
-                  >
-                    <svg
-                      className="h-9 w-9 text-ink-subtle"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
-                    </svg>
-                    <div>
-                      <span className="text-sm font-medium text-ink-muted">Dotknij, aby dodać zdjęcie</span>
-                      <span className="mt-0.5 block text-xs text-ink-subtle">JPG, PNG, HEIC</span>
-                    </div>
-                  </div>
-                )}
-                <input
-                  className="sr-only"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={async (event) => {
-                    setError(null);
-                    setResult(null);
-                    const input = event.target;
-                    const file = input.files?.[0] ?? null;
-                    if (!file) {
-                      setPhoto(null);
-                      return;
-                    }
-
-                    // Normalise first (EXIF rotation + resize + JPEG), then validate the
-                    // resulting file. Falls back to the original on any browser-API failure.
-                    let uploadFile = file;
-                    try {
-                      uploadFile = await prepareUploadImage(file);
-                    } catch {
-                      uploadFile = file;
-                    }
-
-                    const validationError = validateSubmissionFile(uploadFile);
-                    if (validationError) {
-                      setError(validationError);
-                      setPhoto(null);
-                      input.value = "";
-                      return;
-                    }
-                    setPhoto(uploadFile);
-                  }}
-                  type="file"
-                />
-              </label>
-
-              {/* Optional student notes */}
-              <details className="mt-3">
-                <summary
-                  className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted"
-                  style={{ transition: "color var(--motion-fast) ease-out" }}
-                >
-                  Dodaj opis (opcjonalne)
-                </summary>
-                <textarea
-                  className="mt-2 min-h-20 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm leading-6 text-ink outline-none focus:border-border-strong"
-                  onChange={(event) => setStudentText(event.target.value)}
-                  placeholder="Tok rozumowania, wynik, uwagi..."
-                  value={studentText}
-                />
               </details>
-
-              {/* Actions */}
-              <div className="mt-3 flex gap-2">
-                <button
-                  className="flex-1 rounded-sm bg-ink py-3 text-sm font-medium text-surface disabled:bg-chip disabled:text-ink-subtle"
-                  style={{ transition: "background-color var(--motion-fast) ease-out" }}
-                  disabled={isSubmitting || !photo}
-                  type="submit"
-                >
-                  {isSubmitting ? "Ocenianie..." : "Oceń rozwiązanie"}
-                </button>
-                {photo ? (
-                  <button
-                    className="rounded-sm border border-border px-4 py-3 text-sm text-ink-muted hover:bg-chip"
-                    style={{ transition: "background-color var(--motion-fast) ease-out" }}
-                    onClick={() => {
-                      setPhoto(null);
-                      setError(null);
-                      setResult(null);
-                      setStudentText("");
-                    }}
-                    type="button"
-                  >
-                    Wyczyść
-                  </button>
-                ) : null}
-              </div>
-
-              {isSubmitting ? (
-                <p className="mt-3 text-center text-xs text-ink-subtle">
-                  AI odczytuje i ocenia według rubryki CKE...
-                </p>
-              ) : null}
-
-              {error ? (
-                <div className="mt-3 rounded-sm border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
-                  {error}
-                </div>
-              ) : null}
-            </form>
-          </section>
-        ) : (
-          /* Collapsed form — shown after grading completes */
-          <section className="bg-surface border border-border rounded-sm">
-            <div className="flex items-center justify-between px-4 py-3">
-              <span className="text-sm text-ink-muted">Rozwiązanie ocenione</span>
-              <button
-                className="-mr-1 min-h-[44px] rounded-sm px-3 text-sm text-ink-muted hover:text-ink"
-                style={{ transition: "color var(--motion-fast) ease-out" }}
-                onClick={() => setFormOpen(true)}
-                type="button"
-              >
-                Prześlij ponownie
-              </button>
-            </div>
-          </section>
-        )}
-
-        {/* ── Result card ── */}
-        {currentResult ? (
-          <div ref={resultRef}>
-            <ResultCard result={currentResult} />
-          </div>
-        ) : null}
-
-        {/* ── Post-grading navigation ── */}
-        {currentResult ? (
-          <div className="flex flex-col gap-2">
-            {nextTask ? (
-              <Link
-                href={`/solve/${nextTask.taskId}`}
-                className="flex items-center justify-center rounded-sm bg-ink py-3.5 text-sm font-medium text-surface"
-                style={{ transition: "background-color var(--motion-fast) ease-out" }}
-              >
-                Następne zadanie →
-              </Link>
             ) : null}
-            <div className="flex gap-2">
-              <Link
-                href={`/task/${task.id}`}
-                className="flex flex-1 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
-                style={{ transition: "background-color var(--motion-fast) ease-out" }}
-              >
-                Rubryka i odp.
-              </Link>
-              <Link
-                href="/zadania"
-                className="flex flex-1 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
-                style={{ transition: "background-color var(--motion-fast) ease-out" }}
-              >
-                Lista zadań
-              </Link>
-            </div>
           </div>
-        ) : null}
-
-        {/* ── Task details (collapsed, after result) ── */}
-        {currentResult ? (
-          <details className="group bg-surface border border-border rounded-sm">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-              <span className="text-sm font-semibold text-ink">Szczegóły zadania</span>
-              <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">▶</span>
-            </summary>
-            <div className="space-y-3 border-t border-border px-4 py-3">
-              <div>
-                <div className="text-xs text-ink-subtle">Dział</div>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
-                    {formatMegaTag(task.mega_tag)}
-                  </span>
-                  <span className="rounded-pill border border-border bg-chip px-2.5 py-1 text-xs font-medium text-ink-muted">
-                    {formatSubTag(task.sub_tag)}
-                  </span>
-                </div>
-              </div>
-              <div className="text-sm text-ink-muted">
-                <span className="text-ink-subtle">Wymaganie: </span>
-                {task.cke_requirement_code}
-              </div>
-            </div>
-          </details>
-        ) : null}
-
-        {/* ── Attempt history ── */}
-        {attempts.length > 0 ? (
-          <details className="group bg-surface border border-border rounded-sm">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-              <span className="text-sm font-semibold text-ink">
-                Historia prób ({attempts.length})
-              </span>
-              <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">▶</span>
-            </summary>
-            <div className="space-y-2 border-t border-border px-4 py-3">
-              {attempts.map((attempt) => {
-                const normalizedResult = normalizeGradeResult(attempt.result);
-                const pct = scorePercent(normalizedResult);
-
-                return (
-                  <div
-                    className="flex items-center justify-between rounded-sm bg-chip px-3 py-2.5"
-                    key={attempt.id}
-                  >
-                    <div className="min-w-0">
-                      <div className="text-sm tabular-nums text-ink">
-                        {formatTimestamp(attempt.createdAt)}
-                      </div>
-                      {normalizedResult.summary ? (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
-                          {normalizedResult.summary}
-                        </p>
-                      ) : null}
-                    </div>
-                    {pct !== null ? (
-                      <span className={`ml-3 shrink-0 rounded-pill px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
-                        pct >= 80
-                          ? "bg-success/10 text-success"
-                          : pct >= 40
-                            ? "bg-warning/10 text-warning"
-                            : "bg-danger/10 text-danger"
-                      }`}>
-                        {normalizedResult.pointsAwarded}/{normalizedResult.maxPoints}
-                      </span>
-                    ) : (
-                      <span className="ml-3 text-xs text-ink-subtle">brak wyniku</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </details>
         ) : null}
       </div>
     </main>
   );
 }
 
-function ResultCard({ result }: { result: NormalizedGradeResult }) {
-  const pct = scorePercent(result);
+// ═════════════════════════════════════════════════════════════════════════════
+// Phase views
+// ═════════════════════════════════════════════════════════════════════════════
 
-  const headerBg =
-    pct !== null && pct >= 80
-      ? "bg-success/5"
-      : pct !== null && pct >= 40
-        ? "bg-warning/5"
-        : "bg-danger/5";
+function SolveIntro({
+  task,
+  isInstantGrade,
+  answerVersions,
+  isMultiVersion,
+  roman,
+  selectedAnswer,
+  selectedVersion,
+  studentText,
+  onStudentTextChange,
+  onAnswerSelect,
+  onVersionSelect,
+  onOpenPicker,
+  error,
+  gradingError,
+  canRetrySamePhoto,
+  onRetrySamePhoto,
+  onChooseNewPhoto,
+}: {
+  task: Task;
+  isInstantGrade: boolean;
+  answerVersions: string[];
+  isMultiVersion: boolean;
+  roman: readonly string[];
+  selectedAnswer: AnswerLetter | null;
+  selectedVersion: number | null;
+  studentText: string;
+  onStudentTextChange: (value: string) => void;
+  onAnswerSelect: (letter: AnswerLetter) => void;
+  onVersionSelect: (idx: number) => void;
+  onOpenPicker: () => void;
+  error: string | null;
+  gradingError: GradingError | null;
+  canRetrySamePhoto: boolean;
+  onRetrySamePhoto: () => void;
+  onChooseNewPhoto: () => void;
+}) {
+  return (
+    <div className="space-y-3">
+      {/* H1 for a11y only — visible layout starts with the task card.
+          Pre-redesign this was a "Rozwiąż zadanie na kartce" / "Wybierz
+          odpowiedź" hero + USP paragraph; audit pains #16, #17 flagged
+          both as redundant noise for returning users. */}
+      <h1 className="sr-only">
+        Zadanie {task.number}
+        {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
+      </h1>
 
-  const pctColor =
-    pct !== null && pct >= 80
-      ? "text-success"
-      : pct !== null && pct >= 40
-        ? "text-warning"
-        : "text-danger";
+      {/* Task card */}
+      <section className="bg-surface border border-border rounded-md p-4">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip variant="solid" size="sm">
+            Zadanie {task.number}
+          </Chip>
+          <Chip variant="neutral" size="sm">
+            {task.source_year} {task.source_level}
+          </Chip>
+          <Chip variant="neutral" size="sm">
+            {task.max_points} pkt
+          </Chip>
+        </div>
+        <h2 className="mt-3 font-serif text-lg leading-snug text-ink text-pretty line-clamp-4">
+          {task.title}
+        </h2>
+        <a
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
+          style={{ transition: "background-color var(--motion-fast) ease-out" }}
+          href={`${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Otwórz treść zadania — str. {task.arkusz_pdf_page}
+          <span className="text-ink-subtle text-xs">↗</span>
+        </a>
+      </section>
+
+      {/* Primary interaction zone — ABCD picker OR camera CTAs */}
+      {isInstantGrade ? (
+        <section className="bg-surface border border-border rounded-md p-4">
+          {isMultiVersion && selectedVersion === null ? (
+            <>
+              <h3 className="text-sm font-semibold text-ink">
+                Która wersja arkusza?
+              </h3>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {answerVersions.map((_, idx) => (
+                  <button
+                    className="min-h-[48px] rounded-sm border border-border bg-chip text-sm font-semibold text-ink hover:bg-ground-2"
+                    style={{
+                      transition:
+                        "background-color var(--motion-fast) ease-out",
+                    }}
+                    key={idx}
+                    onClick={() => onVersionSelect(idx)}
+                    type="button"
+                  >
+                    Wersja {roman[idx]}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-ink">
+                  Wybierz odpowiedź
+                </h3>
+                {isMultiVersion && selectedVersion !== null ? (
+                  <span className="text-xs text-ink-subtle">
+                    Wersja {roman[selectedVersion]}
+                  </span>
+                ) : null}
+              </div>
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {INSTANT_GRADE_LETTERS.map((letter) => {
+                  const isSelected = selectedAnswer === letter;
+                  const effectiveKey =
+                    selectedVersion !== null
+                      ? (answerVersions[selectedVersion] ?? "")
+                      : "";
+                  const isCorrectLetter = effectiveKey === letter;
+                  const isAnswered = selectedAnswer !== null;
+
+                  let cls =
+                    "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
+                  if (!isAnswered) {
+                    cls +=
+                      "border border-border bg-chip text-ink hover:bg-ground-2";
+                  } else if (isSelected && isCorrectLetter) {
+                    cls += "border border-ok/40 bg-ok-soft text-ok";
+                  } else if (isSelected && !isCorrectLetter) {
+                    cls +=
+                      "border border-bad/40 bg-bad-soft text-bad line-through";
+                  } else if (!isSelected && isCorrectLetter) {
+                    cls += "border border-ok/40 bg-ok-soft text-ok";
+                  } else {
+                    cls += "border border-border bg-chip text-ink-subtle opacity-40";
+                  }
+
+                  return (
+                    <button
+                      className={cls}
+                      disabled={isAnswered}
+                      key={letter}
+                      onClick={() => onAnswerSelect(letter)}
+                      type="button"
+                    >
+                      {letter}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </section>
+      ) : (
+        <>
+          {/* A-030 — grading-pipeline error card. Renders only when a POST
+              /api/grade round-trip failed (network error OR non-2xx response).
+              Copy is mapped from status code to friendly Polish in
+              GRADING_ERROR_COPY; retry button re-submits the same FormData
+              via onRetrySamePhoto (disabled if the File was lost). */}
+          {gradingError ? (
+            <GradingErrorCard
+              error={gradingError}
+              canRetrySamePhoto={canRetrySamePhoto}
+              taskId={task.id}
+              onRetrySamePhoto={onRetrySamePhoto}
+              onChooseNewPhoto={onChooseNewPhoto}
+            />
+          ) : null}
+
+          {/* Pre-solve reminder — one line placed right before the upload
+              CTA, not after. Temporal-correct per Norman §6 Mapping (see
+              audit #19, #20): these hints are useful *before* the student
+              goes to paper. Copy softened 2026-04-23 from the list-of-facts
+              variant to a warmer multi-clause sentence. */}
+          <p className="px-1 text-[13px] leading-relaxed text-ink-muted">
+            Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu.
+          </p>
+
+          {/* Primary CTA — single button per audit #21: on desktop the
+              old "Zrób zdjęcie" + "Załącz z galerii" pair did the same
+              thing (both opened the file picker); on mobile the OS action
+              sheet offers "Take Photo" / "Photo Library" natively, so one
+              button suffices across platforms. Label shortened
+              2026-04-23 to "Prześlij rozwiązanie" — less wordy, still
+              clear about what the click does. */}
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            leadingIcon={<CameraIcon width={18} height={18} />}
+            onClick={onOpenPicker}
+          >
+            Prześlij rozwiązanie
+          </Button>
+
+          {/* Optional student notes — default-closed <details>.
+              Label rewritten per audit #22: previously "Dodaj notatkę dla
+              AI (opcjonalnie)" hid motivation behind the ▶ expander, so
+              students didn't know *when* a note helps. The new label
+              surfaces the use cases (nieczytelne pismo, nietypowa metoda)
+              so the value proposition is visible before expanding — this
+              is the correct application of progressive disclosure (hide
+              input, not motivation). The `studentText` state + formData
+              wiring are unchanged (Invariant A). */}
+          <details className="group rounded-sm border border-border bg-surface">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
+              <span className="flex-1 leading-snug">
+                Masz nieczytelne pismo lub użyłeś nietypowej metody?{" "}
+                <span className="text-ink">Dodaj notatkę →</span>
+              </span>
+              <span
+                aria-hidden="true"
+                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
+              >
+                ▶
+              </span>
+            </summary>
+            <div className="border-t border-border px-4 py-3">
+              <label
+                className="mb-1.5 block text-xs text-ink-subtle"
+                htmlFor="student-text"
+              >
+                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć
+                co zapisałeś na kartce.
+              </label>
+              <textarea
+                id="student-text"
+                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent"
+                maxLength={2000}
+                onChange={(e) => onStudentTextChange(e.target.value)}
+                placeholder="Tok rozumowania, wynik, uwagi…"
+                value={studentText}
+              />
+              <div className="mt-1 text-right text-[11px] tabular-nums text-ink-subtle">
+                {studentText.length} / 2000
+              </div>
+            </div>
+          </details>
+
+          {error ? (
+            <div className="rounded-sm border border-bad/30 bg-bad-soft px-4 py-3 text-sm text-bad">
+              {error}
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+// A-030 — branded grading-error card. Replaces the pre-A-030 raw message
+// banner. Icon + headline + mapped body + retry/new-photo buttons + small
+// "Zgłoś błąd" mailto (followup — plain mailto for now; a proper feedback
+// channel is tracked under docs/user-feedback-strategy.md).
+function GradingErrorCard({
+  error,
+  canRetrySamePhoto,
+  taskId,
+  onRetrySamePhoto,
+  onChooseNewPhoto,
+}: {
+  error: GradingError;
+  canRetrySamePhoto: boolean;
+  taskId: string;
+  onRetrySamePhoto: () => void;
+  onChooseNewPhoto: () => void;
+}) {
+  const copy = GRADING_ERROR_COPY[error.kind];
+  const statusTag = error.status ? ` [${error.status}]` : "";
+  const mailSubject = encodeURIComponent(
+    `Zgłoszenie błędu ocenienia — ${taskId}${statusTag}`,
+  );
+  const mailBody = encodeURIComponent(
+    [
+      "Opis tego, co się stało (opcjonalnie):",
+      "",
+      "",
+      "— diagnostyka —",
+      `Zadanie: ${taskId}`,
+      `Typ błędu: ${error.kind}`,
+      `Status: ${error.status ?? "brak (network)"}`,
+      error.detail ? `Szczegóły: ${error.detail}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
 
   return (
-    <div className="bg-surface border border-border rounded-sm overflow-hidden">
-      {/* Score header */}
-      {typeof result.pointsAwarded === "number" && typeof result.maxPoints === "number" ? (
-        <div className={`flex items-start justify-between gap-4 px-4 py-4 border-b border-border ${headerBg}`}>
-          <div>
-            <div className="font-serif text-3xl font-medium tabular-nums text-ink leading-none">
-              {result.pointsAwarded}
-              <span className="text-ink-subtle text-xl">/{result.maxPoints}</span>
-            </div>
-            {pct !== null ? (
-              <div className={`mt-1.5 text-sm tabular-nums font-medium ${pctColor}`}>
-                {pct}%
-              </div>
-            ) : null}
-          </div>
-          {result.needHumanReview ? (
-            <span className="rounded-pill bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
-              do weryfikacji
-            </span>
-          ) : null}
+    <section
+      role="alert"
+      aria-live="polite"
+      className="rounded-md border border-bad/30 bg-bad-soft p-4"
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bad/15 text-bad"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-serif text-base leading-tight text-ink">
+            {copy.headline}
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+            {copy.body}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-2">
+        {canRetrySamePhoto ? (
+          <Button
+            variant="primary"
+            size="md"
+            fullWidth
+            onClick={onRetrySamePhoto}
+          >
+            Spróbuj ponownie z tym samym zdjęciem
+          </Button>
+        ) : null}
+        <Button
+          variant="secondary"
+          size="md"
+          fullWidth
+          onClick={onChooseNewPhoto}
+        >
+          Zrób nowe zdjęcie
+        </Button>
+      </div>
+
+      <div className="mt-2 text-right">
+        <a
+          href={`mailto:devs@algoacademy.pl?subject=${mailSubject}&body=${mailBody}`}
+          className="inline-flex min-h-[32px] items-center text-xs text-ink-subtle underline-offset-2 hover:text-ink-muted hover:underline"
+        >
+          Zgłoś błąd
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function SolveCapturing({
+  photoPreviewUrl,
+  fileName,
+}: {
+  photoPreviewUrl: string | null;
+  fileName: string | null;
+}) {
+  return (
+    <section className="bg-surface border border-border rounded-md p-6 text-center">
+      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent-soft">
+        <CameraIcon width={28} height={28} className="text-accent-ink" />
+      </div>
+      <h2 className="mt-4 font-serif text-xl leading-tight text-ink">
+        Przygotowuję zdjęcie…
+      </h2>
+      <p className="mt-1.5 text-sm text-ink-muted">
+        Sprawdzam plik i kadruję kartkę.
+      </p>
+      {photoPreviewUrl ? (
+        <div className="mx-auto mt-4 max-w-[240px] overflow-hidden rounded-sm border border-border bg-chip">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt={fileName ?? "Podgląd zdjęcia"}
+            className="h-32 w-full object-cover"
+            src={photoPreviewUrl}
+          />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * SolveGrading — loading screen while /api/grade is in flight.
+ *
+ * Pre-audit this rendered a fake 5-stage checklist that cycled every
+ * 1400ms irrespective of the actual (single-step) API call. The stages
+ * visibly completed in ~7s but the real response arrived 10-15s later,
+ * leaving the user with the memory "apka się zawiesiła na końcu" — a
+ * Peak-End negative that disproportionately shaped perception of the
+ * whole product (audit #23).
+ *
+ * New behavior is "półuczciwie" per founder instruction:
+ * - Single smooth progress bar, fills asymptotically toward ~92% over
+ *   the expected duration (honest-ish — reflects real wait, never hits
+ *   100% until parent transitions to `result` with the API response).
+ * - Color shifts red → amber → green as time progresses (timer
+ *   convention: red = still a while, green = almost there).
+ * - Rotating reassurance text every 3s ("Odczytuję..." → "Porównuję
+ *   z rubryką..." → "Oceniam po kryterium..." → "Zbieram uwagi...").
+ * - Upfront expected-time hint ("Ocenianie zajmie ok. 10–15 sek") so
+ *   the user knows what to plan for (Doherty Threshold: when >400ms
+ *   wait is unavoidable, make the expected duration visible).
+ *
+ * Respects `prefers-reduced-motion` — transitions on the bar are
+ * throttled automatically via the browser's setting.
+ */
+const GRADING_REASSURANCES = [
+  "Odczytuję Twoje pismo",
+  "Porównuję z rubryką CKE",
+  "Oceniam punkt po punkcie",
+  "Zbieram uwagi i wskazówki",
+] as const;
+
+const EXPECTED_DURATION_MS = 12_000;
+const REASSURANCE_ROTATION_MS = 4_500;
+
+function SolveGrading({
+  task,
+  photoPreviewUrl,
+}: {
+  task: Task;
+  photoPreviewUrl: string | null;
+}) {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const start = Date.now();
+    const tick = () => setElapsed(Date.now() - start);
+    const intervalId = setInterval(tick, 150);
+    return () => clearInterval(intervalId);
+  }, []);
+
+  // Derive the current reassurance directly from elapsed time and clamp at
+  // the last entry — after we've walked through all 4 phrases the user
+  // sees "Zbieram uwagi i wskazówki" steadily, never the first phrase
+  // again. Prevents the "same text appears 3 times" complaint on long
+  // responses (2026-04-23 founder feedback on #23).
+  const textIndex = Math.min(
+    Math.floor(elapsed / REASSURANCE_ROTATION_MS),
+    GRADING_REASSURANCES.length - 1,
+  );
+
+  // Asymptotic fill — reaches ~92% by the expected duration and slows
+  // to a crawl past that, so the bar never looks "stuck at 100%".
+  const normalized = 1 - Math.exp(-elapsed / (EXPECTED_DURATION_MS * 0.45));
+  const progress = Math.min(0.92, normalized * 0.95);
+  const percent = progress * 100;
+
+  // Color by time-remaining proxy — red early (lots of time ahead),
+  // amber mid-way, green near the end. Step transitions are smoothed
+  // by the CSS transition on `background`.
+  const color =
+    progress < 0.33
+      ? "var(--color-bad)"
+      : progress < 0.66
+        ? "var(--color-warn)"
+        : "var(--color-ok)";
+
+  return (
+    <section className="bg-surface border border-border rounded-md p-5">
+      <div className="mb-4">
+        <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+          Ocenianie · zad. {task.number} · {task.source_year} {task.source_level}
+        </div>
+        <h2 className="mt-1 font-serif text-xl leading-tight text-ink">
+          {GRADING_REASSURANCES[textIndex]}
+          <span className="dots" aria-hidden="true">
+            ...
+          </span>
+        </h2>
+        <div className="mt-1 text-xs text-ink-subtle">
+          Ocenianie zajmie ok. 10–15 sek.
+        </div>
+      </div>
+
+      {photoPreviewUrl ? (
+        <div className="mb-5 overflow-hidden rounded-sm border border-border bg-chip">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt="Podgląd ocenianego zdjęcia"
+            className="max-h-48 w-full object-contain"
+            src={photoPreviewUrl}
+          />
         </div>
       ) : null}
 
-      <div className="space-y-4 px-4 py-4">
+      {/* Smooth asymptotic progress bar — color shifts red → amber → green
+          as time progresses, per audit #23 enhancement (timer convention). */}
+      <div className="mt-4">
+        <div className="h-[6px] w-full overflow-hidden rounded-pill bg-chip">
+          <div
+            className="h-full transition-[width,background-color] duration-200 ease-out"
+            style={{
+              width: `${percent}%`,
+              background: color,
+            }}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(percent)}
+            aria-label="Postęp oceniania"
+          />
+        </div>
+      </div>
+
+      <style>{`
+        .dots::after {
+          content: '';
+          animation: dots 1.2s steps(4) infinite;
+          display: inline-block;
+          width: 1ch;
+        }
+        @keyframes dots { 0% { content: '' } 25% { content: '.' } 50% { content: '..' } 75% { content: '...' } }
+        @media (prefers-reduced-motion: reduce) {
+          .dots::after { animation: none; content: '...' }
+        }
+      `}</style>
+    </section>
+  );
+}
+
+/**
+ * Hook — subscribes to `prefers-reduced-motion` via `useSyncExternalStore`,
+ * so the value is always current without cascading effect-driven setState
+ * (react-hooks/set-state-in-effect rule).
+ */
+function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      if (typeof window === "undefined") return () => undefined;
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () =>
+      typeof window !== "undefined"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        : false,
+    () => false,
+  );
+}
+
+/**
+ * Hook — animates an integer from 0 up to `target` over `durationMs` using
+ * an ease-out cubic curve. When `enabled === false` (reduced motion, SSR),
+ * returns `target` directly without touching state — so nothing triggers
+ * the react-hooks/set-state-in-effect rule.
+ *
+ * Used on the grade-result score per audit #23 enhancement — converts the
+ * instant flash of "4/6" into a small moment of anticipation that makes
+ * the peak moment feel earned.
+ */
+function useCountUp(
+  target: number,
+  durationMs: number,
+  enabled: boolean,
+): number {
+  // Progress is a normalized 0→1 curve driven entirely by requestAnimationFrame
+  // (async, not synchronous-in-effect). The final display value is derived at
+  // render time as `target * progress`, so when the animation is disabled we
+  // short-circuit without any state reads.
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (!enabled || target <= 0) return;
+    const start = performance.now();
+    let frameId = 0;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / durationMs, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setProgress(eased);
+      if (p < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [target, durationMs, enabled]);
+
+  return enabled ? Math.round(target * progress) : target;
+}
+
+function SolveResultView({
+  task,
+  result,
+  nextTaskId,
+  nextTaskItem,
+  nextTaskIsWeakSpot,
+  isInstantGrade,
+  onRetry,
+  feedbackSlot,
+}: {
+  task: Task;
+  result: NormalizedGradeResult;
+  nextTaskId: string | undefined;
+  nextTaskItem: TaskListItem | null;
+  nextTaskIsWeakSpot: boolean;
+  isInstantGrade: boolean;
+  onRetry: () => void;
+  /**
+   * Rendered right under the criteria accordion — lets the parent insert
+   * the thumbs-up/down feedback UI there (per 2026-04-23 feedback round-2:
+   * "feedback powinien być od razu pod tymi punktami"). Typed as ReactNode
+   * so parent stays in charge of lifecycle / attempt context.
+   */
+  feedbackSlot?: ReactNode;
+}) {
+  const tone = deriveResultTone(result);
+  const pct = scorePercent(result);
+
+  // Score-reveal animation per audit #23 enhancement — counter ramps from 0
+  // to the awarded points over 800ms on mount (respects reduced-motion).
+  // Tone + hero background stay keyed to the FINAL percent so colors don't
+  // flicker while the number ticks up.
+  const reducedMotion = useReducedMotion();
+  const targetPoints =
+    typeof result.pointsAwarded === "number" ? result.pointsAwarded : 0;
+  const animatedPoints = useCountUp(targetPoints, 800, !reducedMotion);
+  const animatedPct =
+    typeof result.maxPoints === "number" && result.maxPoints > 0
+      ? Math.round((animatedPoints / result.maxPoints) * 100)
+      : null;
+
+  // MISMATCH-004: hero bg keyed to score percent. Used only for hero; storage
+  // and displayed % are unchanged (Invariant I).
+  const heroBg: Record<ResultTone, string> = {
+    ok: "bg-ok-soft",
+    warn: "bg-warn-soft",
+    bad: "bg-bad-soft",
+    neutral: "bg-chip",
+  };
+
+  const headline: Record<ResultTone, string> = {
+    ok: "Świetnie!",
+    warn: "Dobry kierunek.",
+    bad: "Spróbujmy jeszcze raz.",
+    neutral: "Wynik gotowy.",
+  };
+
+  const pctColor: Record<ResultTone, string> = {
+    ok: "text-ok",
+    warn: "text-warn",
+    bad: "text-bad",
+    neutral: "text-ink-muted",
+  };
+
+  return (
+    <div className="overflow-hidden bg-surface border border-border rounded-md">
+      {/* Color-coded hero — short scale-in so the score feels like it "lands"
+          rather than flashing in. 300ms ease-out, CSS-only, reduced-motion-safe
+          (users with `prefers-reduced-motion: reduce` get the final state). */}
+      <div
+        className={`px-5 pt-5 pb-6 ${heroBg[tone]}`}
+        style={{ animation: "score-in 300ms ease-out both" }}
+      >
+        <div className="text-xs text-ink-muted">
+          Zadanie {task.number} · {task.source_year} {task.source_level}
+        </div>
+        <h2 className="mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink text-pretty sm:text-[26px]">
+          {headline[tone]}
+        </h2>
+
+        {typeof result.pointsAwarded === "number" &&
+        typeof result.maxPoints === "number" ? (
+          <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="font-serif tabular-nums text-4xl leading-none text-ink sm:text-5xl">
+              {animatedPoints}
+            </span>
+            <span className="font-serif tabular-nums text-lg text-ink-subtle sm:text-xl">
+              / {result.maxPoints} pkt
+            </span>
+            {pct !== null ? (
+              <span
+                className={`ml-auto text-sm font-medium tabular-nums ${pctColor[tone]}`}
+              >
+                {animatedPct ?? pct}%
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        {result.needHumanReview ? (
+          <div className="mt-3">
+            <Chip variant="warn" size="sm">
+              do weryfikacji
+            </Chip>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked
+          Kluczowy błąd + Podsumowanie + Uzasadnienie + Kryteria + Błędy +
+          Co-było-dobre as five parallel sections, which the founder
+          flagged as "5 razy powtarzana" verbosity (the LLM tends to
+          restate the same insight across these fields). New rule:
+          criteria accordion is the primary artifact (pass/fail + points
+          + expandable rationale per item); keyMistake sits above as a
+          single lightweight line; everything else collapses behind
+          "Szczegóły oceny". */}
+      <div className="space-y-3 px-5 py-4">
         {result.keyMistake ? (
-          <div className="rounded-sm border border-danger/30 bg-danger/5 px-3 py-3">
-            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-danger">Kluczowy błąd</div>
-            <p className="mt-1 text-sm leading-relaxed text-ink">{result.keyMistake}</p>
-          </div>
-        ) : null}
-
-        {result.summary ? (
-          <div>
-            <div className="text-xs uppercase tracking-[0.08em] text-ink-subtle">Podsumowanie</div>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink">{result.summary}</p>
-          </div>
-        ) : null}
-
-        {result.scoreRationale ? (
-          <div>
-            <div className="text-xs uppercase tracking-[0.08em] text-ink-subtle">Uzasadnienie</div>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{result.scoreRationale}</p>
-          </div>
+          <p className="border-l-2 border-bad pl-3 text-sm leading-relaxed text-ink">
+            <span className="font-semibold text-bad">Kluczowy błąd: </span>
+            {result.keyMistake}
+          </p>
         ) : null}
 
         {result.criteria.length > 0 ? (
           <div>
-            <div className="text-xs uppercase tracking-[0.08em] text-ink-subtle">Kryteria</div>
+            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+              Oceniane kryteria — zgodnie z rubryką CKE
+            </div>
             <div className="mt-2 space-y-1.5">
               {result.criteria.map((criterion, index) => (
-                <div
+                <CriterionRow
                   key={`${criterion.criterion ?? "c"}-${index}`}
-                  className="flex items-start justify-between gap-3 rounded-sm bg-chip px-3 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="text-sm text-ink">
-                      {criterion.criterion ?? "Kryterium"}
-                    </div>
-                    {criterion.explanation ? (
-                      <p className="mt-0.5 text-xs leading-relaxed text-ink-subtle">
-                        {criterion.explanation}
-                      </p>
-                    ) : null}
-                  </div>
-                  {typeof criterion.points === "number" ? (
-                    <span className="shrink-0 text-sm font-semibold tabular-nums text-success">
-                      {criterion.points} pkt
-                    </span>
-                  ) : null}
-                </div>
+                  criterion={criterion}
+                  index={index}
+                />
               ))}
             </div>
           </div>
         ) : null}
 
-        {result.mistakesFound.length > 0 ? (
-          <div>
-            <div className="text-xs uppercase tracking-[0.08em] text-danger">Błędy</div>
-            <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
-              {result.mistakesFound.map((item) => (
-                <li key={item}>• {item}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        {/* Feedback slot — thumbs up/down positioned immediately under the
+            criteria per round-2 feedback. Parent renders <GradeFeedback>. */}
+        {feedbackSlot}
 
-        {result.strengths.length > 0 ? (
-          <div>
-            <div className="text-xs uppercase tracking-[0.08em] text-success">Co było dobre</div>
-            <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
-              {result.strengths.map((item) => (
-                <li key={item}>• {item}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {result.extractedSolution ? (
-          <details>
-            <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
-              Co odczytał AI z Twojego zdjęcia
+        {/* Szczegóły oceny — collapses Podsumowanie + Uzasadnienie + Błędy +
+            Co-było-dobre into one expander. Each of those echoes what's
+            already in the criteria accordion but sometimes adds nuance,
+            so we keep them available without forcing the student to read
+            a wall of redundant text. */}
+        {result.summary ||
+        result.scoreRationale ||
+        result.mistakesFound.length > 0 ||
+        result.strengths.length > 0 ? (
+          <details className="group rounded-sm border border-border bg-surface">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink">
+              <span>Szczegóły oceny</span>
+              <span
+                aria-hidden="true"
+                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
+              >
+                ▶
+              </span>
             </summary>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
-              {result.extractedSolution}
-            </p>
+            <div className="space-y-4 border-t border-border px-4 py-3">
+              {result.summary ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+                    Podsumowanie
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink">
+                    {result.summary}
+                  </p>
+                </div>
+              ) : null}
+
+              {result.scoreRationale ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+                    Uzasadnienie
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                    {result.scoreRationale}
+                  </p>
+                </div>
+              ) : null}
+
+              {result.mistakesFound.length > 0 ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-bad">
+                    Błędy
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
+                    {result.mistakesFound.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {result.strengths.length > 0 ? (
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.08em] text-ok">
+                    Co było dobre
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
+                    {result.strengths.map((item) => (
+                      <li key={item}>• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
           </details>
         ) : null}
 
-        {result.matchedRubricClause ? (
-          <details>
-            <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
-              Trafiona rubryka CKE
-            </summary>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              {result.matchedRubricClause}
-            </p>
-          </details>
+        {/* Diagnostic fields (AI transcription, matched rubric clause,
+            model confidence) — team-facing, hidden from students by
+            default per audit #26: they are designed for prompt-quality
+            monitoring, not for student value. Toggled via the
+            NEXT_PUBLIC_SHOW_DIAG_FIELDS env var so dev/debug builds can
+            still see them. When the thumbs-down feedback loop (PR-I)
+            lands, the transcription will also be revealed contextually
+            for students who signal "źle odczytał pismo". */}
+        {process.env.NEXT_PUBLIC_SHOW_DIAG_FIELDS === "true" ? (
+          <>
+            {result.extractedSolution ? (
+              <details>
+                <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
+                  Co odczytał AI z Twojego zdjęcia
+                </summary>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
+                  {result.extractedSolution}
+                </p>
+              </details>
+            ) : null}
+
+            {result.matchedRubricClause ? (
+              <details>
+                <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
+                  Trafiona rubryka CKE
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {result.matchedRubricClause}
+                </p>
+              </details>
+            ) : null}
+
+            {typeof result.confidence === "number" ? (
+              <div className="text-xs tabular-nums text-ink-subtle">
+                Pewność modelu: {Math.round(result.confidence * 100)}%
+              </div>
+            ) : null}
+          </>
         ) : null}
 
-        {typeof result.confidence === "number" ? (
-          <div className="text-xs tabular-nums text-ink-subtle">
-            Pewność modelu: {Math.round(result.confidence * 100)}%
-          </div>
+        {/* A-017 — "Podobny temat" similar-task card. Uses the Elo-adaptive
+            selection from lib/task-selection.ts (selectNextTask). The chip
+            flips to "Słabe miejsce" when the suggestion is a retry-for-lower-
+            mastery sub_tag (weak-spot path) vs "Podobny temat" for the
+            level-matched exploration path. Hidden gracefully when there's
+            no next task (all-done edge case). */}
+        {nextTaskId && nextTaskItem ? (
+          <SimilarTaskCard
+            nextTask={nextTaskItem}
+            nextTaskId={nextTaskId}
+            isWeakSpot={nextTaskIsWeakSpot}
+          />
         ) : null}
+
+        {/* Actions — all CTAs min-h-11 for 44px tap targets. Retry label
+            switches between "Spróbuj jeszcze raz" (ABCD instant-grade,
+            no photo to re-upload) and the handoff "Prześlij inne
+            zdjęcie tego samego zadania" for photo-based grading. */}
+        <div className="flex flex-col gap-2 pt-2">
+          {nextTaskId ? (
+            <Link
+              href={`/solve/${nextTaskId}`}
+              className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-sm bg-accent px-5 py-3.5 text-sm font-medium text-white hover:brightness-105"
+              style={{ transition: "filter var(--motion-fast) ease-out" }}
+            >
+              Zobacz następne zadanie
+              <ArrowRightIcon width={16} height={16} />
+            </Link>
+          ) : null}
+          <button
+            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
+            style={{ transition: "background-color var(--motion-fast) ease-out" }}
+            onClick={onRetry}
+            type="button"
+          >
+            {isInstantGrade
+              ? "Spróbuj jeszcze raz"
+              : "Rozwiąż jeszcze raz — nowe zdjęcie"}
+          </button>
+          <Link
+            href={`/task/${task.id}`}
+            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
+            style={{ transition: "color var(--motion-fast) ease-out" }}
+          >
+            Wróć do zadania
+          </Link>
+        </div>
       </div>
+      <style>{`
+        @keyframes score-in {
+          from { opacity: 0; transform: scale(0.94) }
+          to { opacity: 1; transform: scale(1) }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          [style*="score-in"] { animation: none !important }
+        }
+      `}</style>
     </div>
+  );
+}
+
+// A-017 — similar-task suggestion card on the result screen.
+// Matches the handoff "Podobny temat" / "Słabe miejsce" chip + serif title
+// excerpt + "Zadanie X · YEAR LEVEL" + difficulty chip + "Zaczynamy →" CTA.
+// Source of the suggestion: `selectNextTask` from lib/task-selection.ts.
+function SimilarTaskCard({
+  nextTask,
+  nextTaskId,
+  isWeakSpot,
+}: {
+  nextTask: TaskListItem;
+  nextTaskId: string;
+  isWeakSpot: boolean;
+}) {
+  return (
+    <div>
+      <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+        Następne zadanie — wybrane dla Ciebie
+      </div>
+      <Link
+        href={`/solve/${nextTaskId}`}
+        className="mt-2 block rounded-md border border-border bg-surface p-4 hover:bg-chip"
+        style={{ transition: "background-color var(--motion-fast) ease-out" }}
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          {isWeakSpot ? (
+            <Chip variant="accent" size="sm" leadingIcon={<SparkIcon width={10} height={10} />}>
+              Słabe miejsce
+            </Chip>
+          ) : (
+            <Chip variant="accent" size="sm">
+              Podobny temat
+            </Chip>
+          )}
+          <Chip variant="neutral" size="sm">
+            {nextTask.max_points} pkt
+          </Chip>
+          <Chip variant="neutral" size="sm">
+            {difficultyLabel(nextTask.difficulty_rating)}
+          </Chip>
+        </div>
+        <h3 className="mt-2 font-serif text-base leading-snug text-ink text-pretty line-clamp-2">
+          {nextTask.title}
+        </h3>
+        <div className="mt-2 flex items-center justify-between text-xs text-ink-subtle">
+          <span>
+            Zadanie {nextTask.number} · {nextTask.source_year}{" "}
+            {nextTask.source_level} · {formatSubTag(nextTask.sub_tag)}
+          </span>
+          <span className="inline-flex items-center gap-1 font-medium text-accent-ink">
+            Zaczynamy
+            <ArrowRightIcon width={12} height={12} />
+          </span>
+        </div>
+      </Link>
+    </div>
+  );
+}
+
+/**
+ * CriterionRow — one criterion from the CKE rubric.
+ *
+ * Per audit #24 (verbosity): converted to a `<details>` accordion when the
+ * criterion carries an LLM `explanation`. Collapsed view shows icon +
+ * criterion title + points (everything a student needs at a glance);
+ * expanded view reveals the LLM rationale (which often echoes the title
+ * and was the main source of "5 razy powtarzana" verbosity). When no
+ * explanation exists, falls back to a plain row so nothing suggests more
+ * content is hiding.
+ */
+function CriterionRow({
+  criterion,
+  index,
+}: {
+  criterion: GradeCriterion;
+  index: number;
+}) {
+  const hasPoints = typeof criterion.points === "number";
+  const passed = hasPoints && (criterion.points ?? 0) > 0;
+  const hasExplanation = Boolean(criterion.explanation);
+  const icon: ReactNode = passed ? (
+    <CheckIcon width={12} height={12} />
+  ) : hasPoints ? (
+    <CloseIcon width={12} height={12} />
+  ) : null;
+
+  const animationStyle = {
+    animation: `slideIn .3s ease-out ${index * 0.12}s both`,
+  };
+
+  const statusIcon = hasPoints ? (
+    <span
+      aria-hidden="true"
+      className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+      style={{
+        background: passed ? "var(--color-ok)" : "var(--color-bad)",
+      }}
+    >
+      {icon}
+    </span>
+  ) : null;
+
+  const titleNode = (
+    <div className="min-w-0 flex-1 text-sm text-ink">
+      {criterion.criterion ?? "Kryterium"}
+    </div>
+  );
+
+  const pointsNode = hasPoints ? (
+    <span
+      className={`shrink-0 text-sm font-semibold tabular-nums ${
+        passed ? "text-ok" : "text-bad"
+      }`}
+    >
+      {criterion.points} pkt
+    </span>
+  ) : null;
+
+  const animationCss = (
+    <style>{`
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateY(4px) }
+        to { opacity: 1; transform: translateY(0) }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        [style*="slideIn"] { animation: none !important }
+      }
+    `}</style>
+  );
+
+  if (!hasExplanation) {
+    return (
+      <div
+        className="flex items-start gap-3 rounded-sm bg-chip px-3 py-2.5"
+        style={animationStyle}
+      >
+        {statusIcon}
+        {titleNode}
+        {pointsNode}
+        {animationCss}
+      </div>
+    );
+  }
+
+  return (
+    <details className="group rounded-sm bg-chip" style={animationStyle}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-start gap-3 px-3 py-2.5 hover:bg-ground-2">
+        {statusIcon}
+        {titleNode}
+        {pointsNode}
+        <span
+          aria-hidden="true"
+          className="ml-1 mt-1 shrink-0 text-[10px] text-ink-subtle transition-transform group-open:rotate-90"
+        >
+          ▶
+        </span>
+      </summary>
+      <p className="border-t border-border px-3 py-2.5 text-xs leading-relaxed text-ink-subtle">
+        {criterion.explanation}
+      </p>
+      {animationCss}
+    </details>
   );
 }
