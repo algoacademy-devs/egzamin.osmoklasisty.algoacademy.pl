@@ -11,6 +11,7 @@ import {
 } from "@/lib/attempts";
 import type { TaskListItem } from "@/lib/types";
 import {
+  difficultyClass,
   difficultyColor,
   difficultyLabel,
   difficultyTo100,
@@ -1090,6 +1091,7 @@ function DesktopTaskTable({
     { key: null, label: "Temat", align: "left", width: "w-36" },
     { key: null, label: "Typ", align: "center", width: "w-28" },
     { key: "points", label: "Pkt", align: "right", width: "w-14" },
+    { key: "difficulty", label: "Trudność", align: "right", width: "w-24" },
     { key: "solve_rate", label: "Rozwiązało", align: "right", width: "w-24" },
   ];
 
@@ -1269,6 +1271,34 @@ function DesktopTaskTable({
                     : pct >= 50
                       ? "bg-warn-soft text-warn"
                       : "bg-bad-soft text-bad";
+              // Difficulty tier pill — 5-tier internal class collapsed into
+              // 4 display tiers (very_easy + easy → łatwe). Tint progresses
+              // neutral → warn → accent (terracotta) → bad, per browser
+              // redesign Gap 7 + founder decisions #2 ("b. trudne" label)
+              // and #3 (reuse `bg-accent-soft` for hard tier). This is
+              // functional ordered-scale viz — Pass-D "no rainbow tags"
+              // carve-out documented in the redesign plan doc.
+              const rawDiffClass = difficultyClass(task.difficulty_rating);
+              const diffTier: "easy" | "medium" | "hard" | "extreme" =
+                rawDiffClass === "very_easy" || rawDiffClass === "easy"
+                  ? "easy"
+                  : rawDiffClass === "medium"
+                    ? "medium"
+                    : rawDiffClass === "hard"
+                      ? "hard"
+                      : "extreme";
+              const diffTierLabel: Record<typeof diffTier, string> = {
+                easy: "łatwe",
+                medium: "średnie",
+                hard: "trudne",
+                extreme: "b. trudne",
+              };
+              const diffTierClass: Record<typeof diffTier, string> = {
+                easy: "bg-chip text-ink-muted",
+                medium: "bg-warn-soft text-warn",
+                hard: "bg-accent-soft text-accent-ink",
+                extreme: "bg-bad-soft text-bad",
+              };
               return (
               <tr
                 key={task.id}
@@ -1320,6 +1350,21 @@ function DesktopTaskTable({
                 </td>
                 <td className="px-3 py-4 text-right tabular-nums font-semibold text-ink">
                   {task.max_points}
+                </td>
+                <td className="px-3 py-4 text-right">
+                  <div className="text-[13px] tabular-nums text-ink">
+                    <span className="font-semibold">
+                      {difficultyTo100(task.difficulty_rating)}
+                    </span>
+                    <span className="text-ink-subtle"> / 100</span>
+                  </div>
+                  <div className="mt-1 flex justify-end">
+                    <span
+                      className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
+                    >
+                      {diffTierLabel[diffTier]}
+                    </span>
+                  </div>
                 </td>
                 <td
                   className="px-3 py-4 text-right tabular-nums text-ink-muted"
