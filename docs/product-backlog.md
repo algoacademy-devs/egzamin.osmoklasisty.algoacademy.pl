@@ -118,6 +118,42 @@ Rzeczy które można zrobić żeby obciąć koszt / polepszyć jakość / uproś
 
 Rzeczy na które jeszcze nie zdecydowaliśmy "jak to robimy".
 
+### User-grading fallback + strengthened Elo-per-tag loop jako core value prop
+
+- **Co?** Gdy AI grading nie zadziała / daje kiepski wynik, pozwolić
+  uczniowi **self-gradować** attempt (sam przyznaje punkty z rubryki).
+  Attempt trafia do tego samego storage co AI-graded, zasila Elo per
+  sub-tag, wzmacnia visual progress — apka daje value niezależnie od
+  tego czy AI akurat zawiodło.
+- **Szerszy kontekst:** founder zauważył że mimo iż AI grading jest
+  killer-acquisition-feature, *"cenne dla ucznia"* jest też samo
+  śledzenie progresu + adaptive Elo. Z self-grade fallback pętla
+  solve→grade→Elo-update→next-task zawsze się domyka, nawet gdy
+  AI failuje (bad photo, timeout, cost blowout, weird handwriting).
+- **Related — difficulty ASC sorting within sub-tag:** w obrębie
+  danego sub-taga zadania powinny być sortowane rosnąco po
+  trudności. Recommender (Elo-based) powinien dobierać zadanka ~15%
+  above user's current rating — nie losowe, nie zawsze ten sam
+  easy — żeby dać *"progress feel"*.
+- **Status:** Open decision — pomysł. NIE w scope launch MVP. Warto
+  rozstrzygnąć post-launch gdy zmierzymy rzeczywistą rate AI
+  failure'ów.
+- **Źródło:** founder mid-walkthrough 2026-04-23 (po /progress audit);
+  explicit "nie traktuj jako część design teraz, bardziej docs".
+- **Open questions:**
+  1. Self-grade jako osobny flow (*"AI nie zadziałało, oceń sam"*)
+     czy zawsze dostępny ("override AI score")? #1 prostsze, #2
+     elastyczniejsze.
+  2. Self-graded attempt — pełny weight do Elo czy discounted (0.5x)?
+     Discount chroni przed Dunning-Kruger, pełny ufa userowi.
+  3. UI — klikalne rubric criteria (match AI accordion) czy slider
+     *"ile byś sobie dał"*? Checkboxy edukacyjne, slider szybki.
+  4. Difficulty-ASC sort default — gdzie widoczny? `/zadania?view=browser`
+     z filtrem sub-tag, `/progress` tile strip, recommended-task-card?
+     Prawdopodobnie wszędzie gdzie lista tasks-per-sub-tag.
+- **Impact:** MEDIUM — graceful degradation gdy AI zawodzi + retention
+  via progress ownership. Nie launch blocker.
+
 ### Czy per-task figure crops są viable approach dla Phase 1B?
 - **Kontekst:** prototype render z `wip: scraper per-task render` działa dla typical cases,
   ale nie wiemy jaki jest % sukcesu na full corpus
