@@ -1,6 +1,37 @@
 "use client";
 
 /**
+ * ⚠️ STRICT TODO IMPORTANT — FILTER UX REFINEMENT (must finish 2026-04-24)
+ *
+ * 2026-04-23 founder 4am review accepted the "Dział as chips + Temat as
+ * dropdown + kill Więcej filtrów" state as "na razie ok", but this is
+ * explicitly NOT the final shape. The ask for tomorrow:
+ *
+ *   "co do tych działów to może najprościej będzie po prostu kafelek
+ *    per te tagi i tak ułożyć żeby się zmieściły? idk daj komentarz że
+ *    na razie jest ok ale generalnie super strict important że to musi
+ *    być jutro dopracowane poprawione"
+ *
+ * Full plan already exists:
+ *   matura-app/docs/filters-redesign-2026-04-23.md
+ *   (agent-authored, 7-commit sequence, answers to 5 founder questions
+ *    captured in docs/handoff-2026-04-24.md)
+ *
+ * Minimum-viable tomorrow work:
+ *   1. Dział row — tile-per-tag (not just text chips) so all 4 mega-tags
+ *      fit a single scannable strip and feel less like "tekst obok tekstu".
+ *   2. Temat popover instead of native <select> — grouped by mega, with
+ *      hidden (not dimmed) non-matching sub-tags when Dział selected.
+ *   3. Active filter pills review — do they still match the reduced
+ *      surface area (Typ / Status / Sort gone from filter UI)?
+ *   4. Validate mobile layout without the bottom-sheet — anything
+ *      falling off the viewport at 360px?
+ *
+ * Full backlog entry: docs/product-backlog.md →
+ * "STRICT TODO IMPORTANT — Filter UX refinement".
+ */
+
+/**
  * FilterBar — compact top row of the task browser:
  *   [ search ] [ Poziom segmented ]
  *

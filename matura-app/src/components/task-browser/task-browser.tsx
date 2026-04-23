@@ -1257,15 +1257,17 @@ function DesktopTaskTable({
                 hard: "trudne",
                 extreme: "b. trudne",
               };
-              // Gradient green → amber → red → dark red. Founder 2026-04-23
-              // second pass: "TRUDNE = czerwony badge, ŁATWE = zielony" —
-              // the previous terracotta-for-hard read ambiguous; "trudne"
-              // now explicitly red. Extreme stays distinct via inverted
-              // strong red (bad solid + surface text) for the hardest tier.
+              // All 4 tiers now use the "solid color bg + white/surface text"
+              // inverted style the founder loved on "b. trudne" — 2026-04-23
+              // third pass: "w środku białe, na zewnątrz kolor — o to chodzi
+              // tak ma być". Gradient green → amber → red with extreme
+              // keeping the same solid-red shape as hard (label "b. trudne"
+              // carries the extreme-level distinction; visual sameness is
+              // acceptable per founder).
               const diffTierClass: Record<typeof diffTier, string> = {
-                easy: "bg-ok-soft text-ok",
-                medium: "bg-warn-soft text-warn",
-                hard: "bg-bad-soft text-bad",
+                easy: "bg-ok text-surface",
+                medium: "bg-warn text-surface",
+                hard: "bg-bad text-surface",
                 extreme: "bg-bad text-surface",
               };
               return (
