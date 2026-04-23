@@ -368,7 +368,15 @@ export function TaskBrowser({
   const visibleRangeEnd = Math.min(pageEndIndex, filteredTasks.length);
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
-  const groupByYear = sort === "year" || sort === "number";
+  // Year grouping only when the active sort IS year. Sorting by "number"
+  // previously also triggered year-grouping, but tasks are then ordered
+  // globally by number — meaning a 2020 task sits next to a 2019 task
+  // with the same number, which the lastKey-based interleave in
+  // DesktopTaskTable (line ~1160) renders as a duplicated "2020 PP"
+  // header every time the loop wraps back to 2020. Only group when
+  // tasks are actually sorted by year so same-year rows stay
+  // consecutive.
+  const groupByYear = sort === "year";
 
   // A-006 — per-year-group collapse state. Key shape: `${year}-${level}`.
   // Default: undefined (treated as open). Local `useState` per handoff spec —
@@ -1293,8 +1301,12 @@ function DesktopTaskTable({
                 hard: "trudne",
                 extreme: "b. trudne",
               };
+              // Gradient green → amber → terracotta → red. Founder asked
+              // 2026-04-23 for easy tier to read GREEN rather than neutral
+              // (the point of the pill is to signal difficulty-level at a
+              // glance, and "neutral for easy" loses the gradient feel).
               const diffTierClass: Record<typeof diffTier, string> = {
-                easy: "bg-chip text-ink-muted",
+                easy: "bg-ok-soft text-ok",
                 medium: "bg-warn-soft text-warn",
                 hard: "bg-accent-soft text-accent-ink",
                 extreme: "bg-bad-soft text-bad",

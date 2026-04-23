@@ -11,7 +11,13 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
   function setView(next: ProgressView) {
     if (next === active) return;
     const params = new URLSearchParams(searchParams.toString());
-    if (next === "tematy") {
+    // Default view is now "matury" (flipped 2026-04-23 per founder Q-B).
+    // Previously "tematy" was default and the param was deleted on that
+    // click — which after the flip meant clicking Tematy did nothing
+    // visible (URL went back to "/progress" = matury again). Now the
+    // param IS omitted for the default ("matury") and explicitly set for
+    // non-default ("tematy"), so both buttons navigate predictably.
+    if (next === "matury") {
       params.delete("view");
     } else {
       params.set("view", next);

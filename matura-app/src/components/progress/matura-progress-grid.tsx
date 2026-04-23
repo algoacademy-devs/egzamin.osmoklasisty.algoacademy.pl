@@ -167,15 +167,15 @@ export function MaturaProgressGrid({ tasks }: MaturaProgressGridProps) {
   }
 
   return (
-    <section aria-label="Twoje matury" className="space-y-3">
-      <div className="space-y-1">
-        <h2 className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
-          Twoje matury
-        </h2>
-        <p className="text-xs text-ink-subtle">
-          Postęp z każdej sesji CKE — PP + PR z lat 2015-2025
-        </p>
-      </div>
+    <section aria-label="Matury z poprzednich lat" className="space-y-3">
+      {/* Heading + sub-label trimmed 2026-04-23 per founder feedback —
+          "Twoje matury" was misleading (they're not the student's — they're
+          past CKE matury available for practice) and "Postęp z każdej
+          sesji CKE — PP + PR z lat 2015-2025" was CKE/metadata bloat
+          restating info visible on each card. */}
+      <h2 className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+        Matury z poprzednich lat
+      </h2>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {stats.map((stat) => (

@@ -739,12 +739,15 @@ export function SolveTaskShell({
               isInstantGrade={isInstantGrade}
               onRetry={handleRetry}
               feedbackSlot={
-                /* Thumbs-up/thumbs-down feedback — fresh attempts only.
-                   Moved INSIDE the result view (via slot) after round-2
-                   UX feedback: founder wanted the controls directly
-                   under the criteria accordion, not below redundant
-                   text + task details + history. See audit #25. */
-                currentAttemptId ? (
+                /* Thumbs-up/thumbs-down feedback — fresh attempts only +
+                   NON-instant-grade only. The thumbs UI explicitly asks
+                   "czy ocena jest trafna?" in the context of AI grading;
+                   closed_abcd tasks are scored locally by letter-match
+                   (there's no AI call to rate), so showing the prompt
+                   there is confusing and noise. Hidden 2026-04-23 per
+                   founder feedback "jak zadanie zamknięte, nie powinno
+                   w ogóle być tego". */
+                currentAttemptId && !isInstantGrade ? (
                   <GradeFeedback
                     attemptId={currentAttemptId}
                     taskId={task.id}
