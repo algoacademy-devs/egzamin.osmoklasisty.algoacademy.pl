@@ -38,6 +38,7 @@ import {
   SparkIcon,
 } from "@/components/ui/icons";
 import { GradeFeedback } from "@/components/solve/grade-feedback";
+import { GradingDisputeButton } from "@/components/solve/grading-dispute-button";
 import { prepareUploadImage } from "@/lib/image-processing";
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -795,11 +796,34 @@ export function SolveTaskShell({
                    `docs/product-backlog.md` → "STRICT TODO IMPORTANT
                    — AI grading thumbs-down". */
                 currentAttemptId && !isInstantGrade ? (
-                  <GradeFeedback
-                    attemptId={currentAttemptId}
-                    taskId={task.id}
-                    isHistorical={result === null}
-                  />
+                  <div className="space-y-3">
+                    <GradeFeedback
+                      attemptId={currentAttemptId}
+                      taskId={task.id}
+                      isHistorical={result === null}
+                    />
+                    {photo && currentResult ? (
+                      <GradingDisputeButton
+                        context={{
+                          task,
+                          attemptId: currentAttemptId,
+                          photo,
+                          studentText: studentText.trim() || null,
+                          result: {
+                            pointsAwarded: currentResult.pointsAwarded,
+                            maxPoints: currentResult.maxPoints,
+                            summary: currentResult.summary,
+                            keyMistake: currentResult.keyMistake,
+                            scoreRationale: currentResult.scoreRationale,
+                            matchedRubricClause: currentResult.matchedRubricClause,
+                            confidence: currentResult.confidence,
+                            rejectionReason: currentResult.rejectionReason,
+                          },
+                        }}
+                        isHistorical={result === null}
+                      />
+                    ) : null}
+                  </div>
                 ) : null
               }
             />

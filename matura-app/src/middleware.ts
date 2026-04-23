@@ -14,7 +14,7 @@ const AUTH_BOUNCE_TO = "/zadania";
 // feedback widget works on the landing page (where no user is authenticated).
 // `/api/grade` stays auth-gated: graded attempts count toward the freemium
 // quota, which needs an account.
-const PUBLIC_API_PREFIXES = ["/api/feedback"];
+const PUBLIC_API_PREFIXES = ["/api/feedback", "/api/grading-dispute"];
 
 export function middleware(request: NextRequest) {
   const user = request.cookies.get("user");
