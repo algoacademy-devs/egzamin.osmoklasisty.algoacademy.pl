@@ -57,9 +57,10 @@ export interface GradingDisputeButtonProps {
   isHistorical?: boolean;
 }
 
-type Phase = "closed" | "open" | "submitting" | "submitted" | "error";
+type Phase = "closed" | "open" | "submitting" | "submitted" | "dismissed" | "error";
 
 const MAX_LEN = 2000;
+const THANKS_TTL_MS = 2500;
 
 export function GradingDisputeButton({
   context,
@@ -73,6 +74,16 @@ export function GradingDisputeButton({
     if (phase === "open" || phase === "error") {
       textareaRef.current?.focus();
     }
+  }, [phase]);
+
+  // Auto-dismiss the "Dzięki, sprawdzimy to" confirmation after a short
+  // window. After dismissal the component renders `null` — duplicate submits
+  // for the same attempt are unwanted (creates noise on Discord), and a
+  // re-grade creates a new attemptId which remounts this component fresh.
+  useEffect(() => {
+    if (phase !== "submitted") return;
+    const timeoutId = window.setTimeout(() => setPhase("dismissed"), THANKS_TTL_MS);
+    return () => window.clearTimeout(timeoutId);
   }, [phase]);
 
   if (isHistorical) return null;
@@ -132,10 +143,13 @@ export function GradingDisputeButton({
     }
   }
 
-  // After a successful submit we replace the whole block with a quiet
-  // confirmation. No re-open — subsequent disputes on this same attempt
-  // are noise; a retry creates a new attemptId which remounts the whole
-  // component with a fresh closed state.
+  // After dismissal render nothing — user already submitted for this
+  // attempt, asking them again is noise. A re-grade creates a new
+  // attemptId which remounts the component fresh.
+  if (phase === "dismissed") return null;
+
+  // Brief confirmation window — auto-dismisses to `null` after
+  // THANKS_TTL_MS via the effect above.
   if (phase === "submitted") {
     return (
       <p

@@ -55,6 +55,16 @@ gdzie musimy łapać grade-quality issues w real-time.
   - Pozostał do zrobienia: wyciąć `<GradeFeedback>` z
     `solve-task-shell.tsx` (jeden edit 5 linii) + verify + commit.
 
+- 2026-04-23 18:20 — **v3 iteracja — auto-dismiss thanks toast.** User
+  feedback po zobaczeniu v2: "po dzięki sprawdzimy to powinno zniknąć
+  po kilku sek". Fix: nowy phase `dismissed` + `useEffect` z
+  `setTimeout(..., 2500ms)` który przechodzi z `submitted` na
+  `dismissed`. W `dismissed` render `null` — czysty UI, zero ghost
+  toast-a, zero możliwości double-submit-u tego samego attempt-u
+  (duplicate intent = noise na Discord). 2500ms zgodne z
+  `ATTEMPT_TOAST_TTL_MS` w `AttemptToast` żeby timing feedback'ów
+  był konsystentny w całej aplikacji.
+
 - 2026-04-23 17:30 — task file + 3 pliki src napisane (v1, one-click):
   - NEW `matura-app/src/components/solve/grading-dispute-button.tsx` —
     one-click button, zero-friction (bez confirm step, bez textarea).
