@@ -120,6 +120,19 @@ condition. User explicitly flagged ASAP 2026-04-23. Upgrade §3.2
   `other` → `bug` (z `bug` na czele listy kategorii to lepszy default bo
   większość feedbacków na wczesnym etapie = bug reports). Post-submit reset
   kategorii też idzie na `bug`.
+- 2026-04-23 16:15 — shipped na prod (commit `51d0f46`, push do main). Prod test
+  z landing page ujawnił **middleware-auth bug**: `/api/feedback` był łapany
+  przez middleware auth-gate → POST bez cookie redirectował do `/login` (307).
+  Na authenticated stronach (gdzie user testował wcześniej) działało bo cookie
+  było setnięte. **Fix:** `matura-app/src/middleware.ts` — dodany `PUBLIC_API_PREFIXES`
+  z `/api/feedback` który middleware przepuszcza niezależnie od auth state.
+  `/api/grade` zostaje auth-gated (freemium quota = account-bound).
+- 2026-04-23 16:15 — **pending na prod:** `DISCORD_WEBHOOK_URL` env var na
+  Dokploy. Project-level Environment ma 1 zmienną (user dodał), ale: (a) jeśli
+  Dokploy jest typu Docker Compose — env wymaga `env_file` w compose (Dokploy
+  GitHub issue znany od 08/2024), (b) jeśli Dockerfile — wystarczy restart
+  kontenera. User ma ograniczone perms (Viewer?), nie widzi restart buttona.
+  Escalation-path: admin robi restart albo user dostaje Editor role.
 
 ## Plik diff summary
 - NEW `matura-app/src/lib/feedback/session-id.ts`

@@ -10,9 +10,20 @@ const PUBLIC_PATHS = new Set(["/", "/login"]);
 const AUTH_BOUNCE_FROM = new Set(["/", "/login"]);
 const AUTH_BOUNCE_TO = "/zadania";
 
+// Public API endpoints — accessible POST/GET without the `user` cookie so the
+// feedback widget works on the landing page (where no user is authenticated).
+// `/api/grade` stays auth-gated: graded attempts count toward the freemium
+// quota, which needs an account.
+const PUBLIC_API_PREFIXES = ["/api/feedback"];
+
 export function middleware(request: NextRequest) {
   const user = request.cookies.get("user");
   const { pathname } = request.nextUrl;
+
+  // Public API calls pass through regardless of auth state.
+  if (PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    return NextResponse.next();
+  }
 
   // Anonymous visitor on a protected page → login.
   if (!user && !PUBLIC_PATHS.has(pathname)) {
