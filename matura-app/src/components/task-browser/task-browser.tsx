@@ -1066,20 +1066,31 @@ function DesktopTaskTable({
   collapsedGroups: Map<string, boolean>;
   onToggleGroup: (key: string) => void;
 }) {
+  // Columns rebuilt 2026-04-23 per browser-table redesign gaps 3-6 +
+  // founder decision to drop "Twój wynik". Target matches the screenshot:
+  // (1) Zadanie merges # + title as a single bold-first/muted-second
+  //     cell with the "Ostatnio" chip inline, (2) Poziom + Typ are plain
+  //     centered text instead of chips, (3) Temat becomes a two-line
+  //     cell (sub-tag bold + mega muted below), (4) "Twój wynik" column
+  //     removed — the Ostatnio chip covers the same signal at the left
+  //     edge where users anchor their scan.
+  //
+  // `worst_score` sort is still valid as a URL param (linked from the
+  // home "Słabe tematy" widget) even though there's no dedicated column
+  // header anymore. Sort by `number` is exposed on the Zadanie header.
   const columns: Array<{
     key: SortKey | null;
     label: string;
     align?: "left" | "right" | "center";
     width?: string;
   }> = [
-    { key: "number", label: "#", align: "left", width: "w-16" },
-    { key: null, label: "Temat", align: "left" },
-    { key: null, label: "Poziom", align: "center", width: "w-20" },
+    { key: "number", label: "Zadanie", align: "left" },
     { key: "year", label: "Rok", align: "center", width: "w-20" },
-    { key: null, label: "Typ", align: "center", width: "w-24" },
+    { key: null, label: "Poziom", align: "center", width: "w-20" },
+    { key: null, label: "Temat", align: "left", width: "w-36" },
+    { key: null, label: "Typ", align: "center", width: "w-28" },
     { key: "points", label: "Pkt", align: "right", width: "w-14" },
     { key: "solve_rate", label: "Rozwiązało", align: "right", width: "w-24" },
-    { key: "worst_score", label: "Twój wynik", align: "right", width: "w-24" },
   ];
 
   return (
@@ -1242,80 +1253,79 @@ function DesktopTaskTable({
                 meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
                   ? Math.round((meta.awardedPoints / meta.maxPoints) * 100)
                   : null;
-              const pctVariant: "ok" | "warn" | "bad" | "neutral" =
-                pct == null
-                  ? "neutral"
-                  : pct >= 80
-                    ? "ok"
-                    : pct >= 50
-                      ? "warn"
-                      : "bad";
               // Status left-edge bar removed 2026-04-23 per browser redesign
               // Gap 2 — the "Ostatnio" chip inside the first column already
               // carries this signal on attempted tasks, and the screenshot
               // target didn't have a bar. Less visual noise per audit #7.
+              // "Ostatnio" chip tint — reuses the same pctVariant thresholds
+              // so a row scan picks up attempt quality at a glance without
+              // adding a separate column (Gap 6 + founder decision to drop
+              // the "Twój wynik" column).
+              const ostatnioChipClass =
+                pct == null
+                  ? "bg-chip text-ink-muted"
+                  : pct >= 80
+                    ? "bg-ok-soft text-ok"
+                    : pct >= 50
+                      ? "bg-warn-soft text-warn"
+                      : "bg-bad-soft text-bad";
               return (
               <tr
                 key={task.id}
                 className="group relative border-b border-border last:border-b-0 transition-colors hover:bg-chip/40"
               >
-                <td className="px-3 py-3 tabular-nums">
+                <td className="px-3 py-4">
                   <Link
                     href={href}
-                    className="inline-block rounded-sm bg-chip px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:bg-ink hover:text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    {task.number}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-ink">
+                        Zadanie {task.number}
+                      </span>
+                      {meta ? (
+                        <span
+                          className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium tabular-nums ${ostatnioChipClass}`}
+                        >
+                          {pct != null
+                            ? `Ostatnio: ${meta.awardedPoints}/${meta.maxPoints}`
+                            : "Ostatnio: próbowane"}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div
+                      className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-muted transition-colors group-hover:text-ink"
+                      title={task.title}
+                    >
+                      {task.title}
+                    </div>
                   </Link>
                 </td>
-                <td className="px-3 py-3">
-                  <Link
-                    href={href}
-                    className="line-clamp-1 text-ink transition-colors hover:text-accent-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    title={task.title}
-                  >
-                    {task.title}
-                  </Link>
-                  <div className="mt-0.5 text-[11px] text-ink-subtle">
-                    {formatSubTag(task.sub_tag)}
-                  </div>
-                </td>
-                <td className="px-3 py-3 text-center">
-                  <Chip
-                    variant={task.source_level === "PR" ? "accent" : "neutral"}
-                    size="sm"
-                  >
-                    {task.source_level}
-                  </Chip>
-                </td>
-                <td className="px-3 py-3 text-center tabular-nums text-ink-muted">
+                <td className="px-3 py-4 text-center tabular-nums text-ink-muted">
                   {task.source_year}
                 </td>
-                <td className="px-3 py-3 text-center">
-                  <Chip variant="outline" size="sm">
-                    {task.task_type === "open" ? "otwarte" : formatTaskType(task.task_type)}
-                  </Chip>
+                <td className="px-3 py-4 text-center text-[13px] font-medium text-ink">
+                  {task.source_level}
                 </td>
-                <td className="px-3 py-3 text-right tabular-nums font-semibold text-ink">
+                <td className="px-3 py-4 text-left">
+                  <div className="text-[13px] font-medium text-ink">
+                    {formatSubTag(task.sub_tag)}
+                  </div>
+                  <div className="mt-0.5 text-[11px] leading-tight text-ink-subtle">
+                    {formatMegaTag(task.mega_tag)}
+                  </div>
+                </td>
+                <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
+                  {formatTaskType(task.task_type)}
+                </td>
+                <td className="px-3 py-4 text-right tabular-nums font-semibold text-ink">
                   {task.max_points}
                 </td>
                 <td
-                  className="px-3 py-3 text-right tabular-nums text-ink-muted"
+                  className="px-3 py-4 text-right tabular-nums text-ink-muted"
                   title={`% maturzystów którzy zdobyli 100% punktów wg CKE (${task.source_year})`}
                 >
                   {task.cke_percent.toFixed(0)}%
-                </td>
-                <td className="px-3 py-3 text-right">
-                  {pct != null ? (
-                    <Chip variant={pctVariant} size="sm">
-                      {pct}%
-                    </Chip>
-                  ) : meta ? (
-                    <Chip variant="neutral" size="sm">
-                      —
-                    </Chip>
-                  ) : (
-                    <span className="text-[11px] text-ink-subtle">—</span>
-                  )}
                 </td>
               </tr>
               );
