@@ -21,7 +21,10 @@ export default async function ProgressPage({
   searchParams: Promise<{ view?: string }>;
 }) {
   const params = await searchParams;
-  const view: ProgressView = params.view === "matury" ? "matury" : "tematy";
+  // Default view flipped to "matury" 2026-04-23 per progress-page redesign
+  // Gap 8 / founder decision Q-B — the matura tile row is the strongest
+  // retention-moment payoff (pain #30) and deserves top-of-fold.
+  const view: ProgressView = params.view === "tematy" ? "tematy" : "matury";
 
   const tasks = getTaskListItems();
   const years = getYears();
@@ -44,12 +47,14 @@ export default async function ProgressPage({
           >
             ← Wróć do bazy zadań
           </Link>
+          {/* H1 + sub-label trimmed 2026-04-23 per progress redesign Gap 1
+              (pain #27). Previous "Postęp" + "Opanowanie tematów · zgodnie
+              z wymaganiami CKE" repeated CKE framing and restated what the
+              URL + nav already said. Toggle labels (Tematy / Matury) now
+              carry the view context below. */}
           <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
-            Postęp
+            Twój postęp
           </h1>
-          <p className="text-balance text-sm text-ink-muted">
-            Opanowanie tematów · zgodnie z wymaganiami CKE
-          </p>
         </header>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
@@ -59,12 +64,11 @@ export default async function ProgressPage({
                 transparent formula); founder's words: "AI slop". Hero
                 vacuum fills with stats strip in a later commit. */}
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-                {view === "matury"
-                  ? "Twoje matury · PP + PR · 2015–2025"
-                  : "Opanowanie działów i tematów CKE"}
-              </div>
+            {/* Eyebrow removed 2026-04-23 per progress redesign Gap 1 —
+                "Opanowanie działów i tematów CKE" / "Twoje matury · PP + PR
+                · 2015–2025" were restating what the toggle below already
+                says. Toggle stays, now unaccompanied. */}
+            <div className="flex">
               <ProgressViewToggle active={view} />
             </div>
 
