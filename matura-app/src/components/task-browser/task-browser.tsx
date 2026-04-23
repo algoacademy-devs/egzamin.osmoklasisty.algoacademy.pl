@@ -23,8 +23,9 @@ import Chip from "@/components/ui/chip";
 import ProgressBar from "@/components/ui/progress-bar";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import { FilterBar } from "@/components/task-browser/filter-bar";
-import { FilterPanel } from "@/components/task-browser/filter-panel";
-import { FilterSheet } from "@/components/task-browser/filter-sheet";
+// FilterPanel + FilterSheet dropped from active imports 2026-04-23 with
+// the "Więcej filtrów" button deletion. Files retained as dead code
+// until we decide whether to resurface Typ / Status / Sortowanie filters.
 import {
   ActiveFilterPills,
   type ActivePill,
@@ -394,9 +395,6 @@ export function TaskBrowser({
     });
   };
 
-  // Bottom-sheet open state (mobile only — the sheet itself is hidden on lg+).
-  const [sheetOpen, setSheetOpen] = useState(false);
-
   const hasActiveFilters =
     taskQuery.length > 0 ||
     megaTag !== "all" ||
@@ -410,18 +408,10 @@ export function TaskBrowser({
     sort !== defaultSort ||
     dir !== defaultDir;
 
-  // Count only filters *inside* the sheet/popover (exclude the visible Level
-  // segmented control and search box — they already have their own affordance
-  // on the bar, so badging them again adds noise). This matches the pattern
-  // "Filtry · N" where N = how many extra things are hidden behind the button.
-  const activeFilterCount =
-    (megaTag !== "all" ? 1 : 0) +
-    (subTag !== "all" ? 1 : 0) +
-    (year !== "all" ? 1 : 0) +
-    (taskType !== "all" ? 1 : 0) +
-    (attemptFilter !== "all" ? 1 : 0) +
-    (ratingMin !== RATING_MIN || ratingMax !== RATING_MAX ? 1 : 0) +
-    (sort !== defaultSort || dir !== defaultDir ? 1 : 0);
+  // activeFilterCount + sheetOpen dropped 2026-04-23 along with the
+  // "Więcej filtrów" button — there's no longer a UI affordance that
+  // needs the aggregate count, and ActiveFilterPills displays each
+  // filter individually anyway.
 
   function navigateSearchParams(
     updates: Record<string, string>,
@@ -605,9 +595,10 @@ export function TaskBrowser({
         Baza zadań
       </h1>
 
-      {/* Compact filter bar (search + level segmented + Filtry trigger). The
-         "Filtry" button opens a bottom-sheet on mobile and an inline popover
-         on desktop, containing the same <FilterPanel>. */}
+      {/* Compact filter bar — all filter atoms live inline post-2026-04-23
+          redesign. The "Filtry" / "Więcej filtrów" button + its popover +
+          bottom-sheet were deleted (see FilterBar header comment); parent
+          no longer needs to wire `onOpenSheet` or `desktopPopoverContent`. */}
       <FilterBar
         query={taskQuery}
         level={level}
@@ -620,7 +611,6 @@ export function TaskBrowser({
         availableSubTags={availableSubTags}
         years={years}
         ratingPresets={RATING_PRESETS}
-        activeFilterCount={activeFilterCount}
         onQueryChange={(value) => updateSearchParam("q", value)}
         onLevelChange={(value) => updateSearchParam("level", value)}
         onMegaChange={(value) => {
@@ -638,69 +628,24 @@ export function TaskBrowser({
             page: "1",
           });
         }}
-        onOpenSheet={() => setSheetOpen(true)}
-        desktopPopoverContent={
-          <FilterPanel
-            megaTags={megaTags}
-            availableSubTags={availableSubTags}
-            years={years}
-            ratingPresets={RATING_PRESETS}
-            megaTag={megaTag}
-            subTag={subTag}
-            year={year}
-            taskType={taskType}
-            attemptFilter={attemptFilter}
-            ratingMin={ratingMin}
-            ratingMax={ratingMax}
-            sort={sort}
-            dir={dir}
-            hasActiveFilters={hasActiveFilters}
-            onChange={navigateSearchParams}
-            onClearAll={clearFilters}
-          />
-        }
       />
 
       {/* Active filter pill row — individually removable */}
       <ActiveFilterPills pills={activePills} onClearAll={clearFilters} />
 
-      {/* Results counter — thin status strip under the filter area, matches
-          Gmail / Excel / Linear convention (counts are footer info, not
-          hero). Per audit #15. */}
-      <div className="text-xs text-ink-subtle tabular-nums">
-        Pokazuje{" "}
-        <span className="font-medium text-ink">{filteredTasks.length}</span>{" "}
-        z {tasks.length} zadań
-      </div>
+      {/* Results counter moved to the bottom of the page (after pagination)
+          2026-04-23 — founder's second pass: "cos takiego moze powinno
+          bylo byc gdzies na samym dole pod tabelka". Literal footer, not
+          "thin status strip under filters" — the earlier placement still
+          crowded the top of the primary scan zone. */}
 
-      {/* Mobile bottom-sheet (hidden on lg+). Apply-as-you-change: filter taps
-         write URL params immediately; the "Zastosuj" button just closes the
-         sheet while showing the live filtered count. */}
-      <FilterSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        onClearAll={clearFilters}
-        filteredCount={filteredTasks.length}
-      >
-        <FilterPanel
-          megaTags={megaTags}
-          availableSubTags={availableSubTags}
-          years={years}
-          ratingPresets={RATING_PRESETS}
-          megaTag={megaTag}
-          subTag={subTag}
-          year={year}
-          taskType={taskType}
-          attemptFilter={attemptFilter}
-          ratingMin={ratingMin}
-          ratingMax={ratingMax}
-          sort={sort}
-          dir={dir}
-          hasActiveFilters={hasActiveFilters}
-          onChange={navigateSearchParams}
-          onClearAll={clearFilters}
-        />
-      </FilterSheet>
+      {/* Mobile FilterSheet + desktop FilterPanel removed 2026-04-23 with
+          the "Więcej filtrów" button — all filters now live inline in
+          FilterBar. FilterSheet + FilterPanel files retained as dead code
+          for now; deleting them belongs to a separate cleanup pass once
+          we're sure we don't want to resurface advanced filters later
+          (Typ, Status, sort direction — currently reachable via column
+          headers + URL params). */}
 
       {/* Results */}
       {filteredTasks.length === 0 ? (
@@ -780,6 +725,17 @@ export function TaskBrowser({
           visibleRangeEnd={visibleRangeEnd}
           visibleRangeStart={visibleRangeStart}
         />
+      ) : null}
+
+      {/* Footer counter — always-last, scannable-as-context-not-content.
+          Founder 2026-04-23: "na samym dole pod tabelką". Stays tight so
+          it doesn't look like new UI, just the page's trailing "z X z Y". */}
+      {filteredTasks.length > 0 ? (
+        <div className="pt-1 text-center text-[11px] text-ink-subtle tabular-nums">
+          Pokazuje{" "}
+          <span className="font-medium text-ink">{filteredTasks.length}</span>{" "}
+          z {tasks.length} zadań
+        </div>
       ) : null}
     </div>
   );
@@ -1301,15 +1257,16 @@ function DesktopTaskTable({
                 hard: "trudne",
                 extreme: "b. trudne",
               };
-              // Gradient green → amber → terracotta → red. Founder asked
-              // 2026-04-23 for easy tier to read GREEN rather than neutral
-              // (the point of the pill is to signal difficulty-level at a
-              // glance, and "neutral for easy" loses the gradient feel).
+              // Gradient green → amber → red → dark red. Founder 2026-04-23
+              // second pass: "TRUDNE = czerwony badge, ŁATWE = zielony" —
+              // the previous terracotta-for-hard read ambiguous; "trudne"
+              // now explicitly red. Extreme stays distinct via inverted
+              // strong red (bad solid + surface text) for the hardest tier.
               const diffTierClass: Record<typeof diffTier, string> = {
                 easy: "bg-ok-soft text-ok",
                 medium: "bg-warn-soft text-warn",
-                hard: "bg-accent-soft text-accent-ink",
-                extreme: "bg-bad-soft text-bad",
+                hard: "bg-bad-soft text-bad",
+                extreme: "bg-bad text-surface",
               };
               return (
               <tr

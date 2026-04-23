@@ -113,20 +113,50 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
     );
 
   return (
-    <section aria-labelledby="reco-heading" className="space-y-2">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div
-            id="reco-heading"
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-accent-ink"
-          >
-            <SparkIcon width={12} height={12} aria-hidden="true" />
-            Na dziś · wybrane dla Ciebie
-          </div>
-          <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
-            Algorytm dopasowuje do Twoich słabych miejsc.
-          </p>
+    <section aria-labelledby="reco-heading" className="space-y-3">
+      {/* Header 2026-04-23: eyebrow bumped from 12px to 14px serif for
+          breathing room (founder: "powinno być znacznie większą czcionką")
+          and the sub-copy rewritten from "Algorytm dopasowuje do Twoich
+          słabych miejsc" — that read as AI-marketing-slop. Level
+          segmented moved OUT of the header row and DOWN below the cards
+          per founder ask ("jak już to powinien być na dole"). */}
+      <div>
+        <div
+          id="reco-heading"
+          className="inline-flex items-center gap-2 font-serif text-[18px] leading-tight text-ink sm:text-[20px]"
+        >
+          <SparkIcon width={16} height={16} className="text-accent" aria-hidden="true" />
+          Na dziś · wybrane dla Ciebie
         </div>
+        <p className="mt-1 text-[13px] leading-snug text-ink-muted">
+          Algorytm wybrał dla Ciebie zadania trochę powyżej Twojego
+          obecnego poziomu.
+        </p>
+      </div>
+      {suggestions.length > 0 ? (
+        <div className="grid gap-3 lg:grid-cols-3">
+          {suggestions.map(({ selection, task }, index) => (
+            <SuggestionCard
+              key={task.id}
+              task={task}
+              isRetry={selection.isRetry}
+              variant={index === 0 ? "primary" : "secondary"}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-md border border-border bg-surface p-5 text-sm text-ink-muted">
+          Brak rekomendacji — zacznij rozwiązywać zadania, a wrócimy z sugestiami.
+        </div>
+      )}
+      {/* Level segmented — moved below the cards 2026-04-23. When the
+          student's primary action (rozwiąż karty powyżej) is decided,
+          the "jaki poziom przygotowujesz" toggle is config, not content.
+          Config stays below the cards. */}
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+          Poziom
+        </span>
         <div
           role="radiogroup"
           aria-label="Poziom matury dla rekomendacji"
@@ -147,7 +177,7 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
                 role="radio"
                 aria-checked={active}
                 onClick={() => writeTargetLevel(opt.id)}
-                className={`inline-flex min-h-11 items-center rounded-pill px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`inline-flex min-h-9 items-center rounded-pill px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   active
                     ? "bg-ink text-surface"
                     : "text-ink-muted hover:text-ink"
@@ -159,22 +189,6 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
           })}
         </div>
       </div>
-      {suggestions.length > 0 ? (
-        <div className="grid gap-3 lg:grid-cols-3">
-          {suggestions.map(({ selection, task }, index) => (
-            <SuggestionCard
-              key={task.id}
-              task={task}
-              isRetry={selection.isRetry}
-              variant={index === 0 ? "primary" : "secondary"}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-md border border-border bg-surface p-5 text-sm text-ink-muted">
-          Brak rekomendacji — zacznij rozwiązywać zadania, a wrócimy z sugestiami.
-        </div>
-      )}
     </section>
   );
 }

@@ -2,20 +2,21 @@
 
 /**
  * FilterBar — compact top row of the task browser:
- *   [ search ] [ Poziom segmented ] [ Filtry · N button ]
+ *   [ search ] [ Poziom segmented ]
  *
- * At <lg the "Filtry" button calls `onOpenSheet` (parent renders the bottom
- * sheet). At ≥lg the button toggles a `<details>`-style popover anchored to
- * the button, rendered inline so it doesn't need portalling. Click-outside
- * and Escape close it.
+ * Post 2026-04-23 redesign: all filter atoms live INLINE — Dział chips,
+ * Temat dropdown, Trudność preset, Rok dropdown. The old "Filtry" /
+ * "Więcej filtrów" button + popover + bottom-sheet were deleted because
+ * everything the panel surfaced was already visible here, and the
+ * drill-down pattern ("klik dział → pojawiają się nowe kafelki") was
+ * flagged as giga-niewygodne.
  *
  * The segmented "Poziom" control (PP/PR/Wszystkie) stays visible on all
  * breakpoints because it's the primary filter axis and students need to
- * switch between PP and PR constantly without opening a sheet.
+ * switch between PP and PR constantly.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { SearchIcon, FilterIcon, CloseIcon } from "@/components/ui/icons";
+import { SearchIcon, CloseIcon } from "@/components/ui/icons";
 import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
@@ -41,17 +42,12 @@ export interface FilterBarProps {
   availableSubTags: TaskListItem["sub_tag"][];
   years: number[];
   ratingPresets: readonly RatingPreset[];
-  activeFilterCount: number;
   onQueryChange: (value: string) => void;
   onLevelChange: (level: LevelFilter) => void;
   onMegaChange: (mega: MegaFilter) => void;
   onSubTagChange: (sub: SubFilter) => void;
   onYearChange: (year: string) => void;
   onRatingPresetChange: (min: number, max: number) => void;
-  /** Called on mobile (<lg) when the user taps "Więcej filtrów". Parent renders the bottom sheet. */
-  onOpenSheet: () => void;
-  /** Content of the desktop popover (≥lg) — typically the same `FilterPanel`. */
-  desktopPopoverContent: ReactNode;
 }
 
 export function FilterBar({
@@ -66,46 +62,13 @@ export function FilterBar({
   availableSubTags,
   years,
   ratingPresets,
-  activeFilterCount,
   onQueryChange,
   onLevelChange,
   onMegaChange,
   onSubTagChange,
   onYearChange,
   onRatingPresetChange,
-  onOpenSheet,
-  desktopPopoverContent,
 }: FilterBarProps) {
-  const [desktopOpen, setDesktopOpen] = useState(false);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
-  const desktopTriggerRef = useRef<HTMLButtonElement | null>(null);
-
-  // Click-outside + Escape for the desktop popover.
-  useEffect(() => {
-    if (!desktopOpen) return;
-
-    function handlePointer(event: MouseEvent) {
-      const node = popoverRef.current;
-      if (!node) return;
-      if (node.contains(event.target as Node)) return;
-      if (desktopTriggerRef.current?.contains(event.target as Node)) return;
-      setDesktopOpen(false);
-    }
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setDesktopOpen(false);
-        desktopTriggerRef.current?.focus();
-      }
-    }
-
-    document.addEventListener("mousedown", handlePointer);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handlePointer);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [desktopOpen]);
-
   return (
     <div className="space-y-3 lg:space-y-0">
       {/* Single row at lg+, wrap at smaller widths */}
@@ -176,63 +139,14 @@ export function FilterBar({
             })}
           </div>
 
-          {/* Filtry — opens sheet on mobile, popover on desktop */}
-          <div className="relative shrink-0">
-            {/* Mobile trigger (<lg) */}
-            <button
-              type="button"
-              onClick={onOpenSheet}
-              aria-haspopup="dialog"
-              aria-expanded={false}
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:hidden"
-            >
-              <FilterIcon width={16} height={16} aria-hidden="true" />
-              <span>Więcej</span>
-              {activeFilterCount > 0 ? (
-                <span
-                  aria-label={`${activeFilterCount} aktywnych filtrów`}
-                  className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-none text-surface tabular-nums"
-                >
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </button>
-
-            {/* Desktop trigger (≥lg) */}
-            <button
-              ref={desktopTriggerRef}
-              type="button"
-              onClick={() => setDesktopOpen((prev) => !prev)}
-              aria-haspopup="dialog"
-              aria-expanded={desktopOpen}
-              aria-controls="task-filter-popover"
-              className="hidden min-h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:inline-flex"
-            >
-              <FilterIcon width={16} height={16} aria-hidden="true" />
-              <span>Więcej filtrów</span>
-              {activeFilterCount > 0 ? (
-                <span
-                  aria-label={`${activeFilterCount} aktywnych filtrów`}
-                  className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-none text-surface tabular-nums"
-                >
-                  {activeFilterCount}
-                </span>
-              ) : null}
-            </button>
-
-            {/* Desktop popover */}
-            {desktopOpen ? (
-              <div
-                ref={popoverRef}
-                id="task-filter-popover"
-                role="dialog"
-                aria-label="Filtry"
-                className="absolute right-0 top-[calc(100%+8px)] z-40 hidden w-[min(calc(100vw-2rem),420px)] max-h-[70vh] overflow-y-auto rounded-md border border-border bg-surface p-5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] lg:block"
-              >
-                {desktopPopoverContent}
-              </div>
-            ) : null}
-          </div>
+          {/* "Więcej filtrów" button + popover + mobile sheet trigger all
+              deleted 2026-04-23 per founder: "to jest absolutny absurd —
+              duplikacja tego co już tutaj jest". Every filter the panel
+              surfaced (Dział, Temat, Trudność, Rok) is visible inline on
+              the row below this one; the panel-only filters (Typ, Status,
+              Sortowanie) were either low-frequency or reachable another
+              way (Sortowanie lives on the sortable column headers in
+              DesktopTaskTable). Keeping the row lean. */}
         </div>
       </div>
 
@@ -318,46 +232,38 @@ export function FilterBar({
         </div>
       </div>
 
-      {/* Conditional: Temat chips when a Dział is picked — default "Wszystkie"
-         so all tasks in that mega show, but students can narrow to a specific
-         sub-tag (e.g. Algebra → Wielomiany) with one click. */}
-      {megaTag !== "all" && availableSubTags.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Temat sub-tag: 2026-04-23 converted from conditional-chips-below-
+          dział (the drill-down "klikam dział, pojawiają się nowe kafelki"
+          the founder explicitly flagged as giga niewygodne) to a single
+          always-visible <select>. Only enabled when a Dział is picked —
+          sub-tag semantics require a parent mega context. When Dział is
+          "Wszystkie", the select is disabled rather than hidden, so the
+          affordance doesn't jump around as the student changes mega. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor="filter-bar-subtag" className="flex items-center gap-2">
           <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
             Temat:
           </span>
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => onSubTagChange("all")}
-              className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
-                subTag === "all"
-                  ? "border-ink bg-ink text-surface"
-                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-              }`}
-            >
-              Wszystkie
-            </button>
-            {availableSubTags.map((sub) => {
-              const active = subTag === sub;
-              return (
-                <button
-                  key={sub}
-                  type="button"
-                  onClick={() => onSubTagChange(sub)}
-                  className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
-                    active
-                      ? "border-ink bg-ink text-surface"
-                      : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                  }`}
-                >
-                  {formatSubTag(sub)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+          <select
+            id="filter-bar-subtag"
+            value={subTag}
+            disabled={megaTag === "all" || availableSubTags.length === 0}
+            onChange={(event) =>
+              onSubTagChange(event.target.value as SubFilter)
+            }
+            className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <option value="all">
+              {megaTag === "all" ? "Najpierw wybierz Dział" : "Wszystkie"}
+            </option>
+            {availableSubTags.map((sub) => (
+              <option key={sub} value={sub}>
+                {formatSubTag(sub)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
     </div>
   );
 }
