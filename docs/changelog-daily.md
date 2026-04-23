@@ -14,7 +14,7 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-23 — UX audit 26 bólów + design-reference agenty z Norman/Yablonski + prototype sprint (17/26 bólów: home slop wycięty, solve intro uproszczony, rubryka accordion, thumbs feedback, progress bar półuczciwy z reveal, browser column renames)
+## 2026-04-23 — UX audit 26 bólów + design-reference agenty z Norman/Yablonski + prototype sprint (17/26 bólów: home slop wycięty, solve intro uproszczony, rubryka accordion, thumbs feedback, progress bar półuczciwy z reveal, browser column renames), in-app feedback widget shipped do prod z Discord webhookiem + auto-kontekstem (breadcrumb, viewport, connection, session duration, JS errors)
 
 Founder przeszedł apkę jako "biedny zmęczony uczeń" (home → baza → solve →
 grade-result), każdy ból zmapowany na prawo (Jakob/Hick/Miller/Peak-End/Norman

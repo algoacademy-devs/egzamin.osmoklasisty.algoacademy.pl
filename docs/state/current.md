@@ -30,14 +30,6 @@ _Updated: 2026-04-22 (post decision-round: Sonnet 4.6 default, freemium 30/acct,
   zmigrowane". When it lands, move task file to `docs/tasks/done/` and
   record commit SHA in Stan pracy. Default model: **Sonnet 4.6** (not
   Flash — see task file + `docs/capacity-and-cost-model.md`).
-- [`feedback-widget`](../tasks/active/2026-04-23-feedback-widget.md) —
-  persistent bottom-right button → Discord webhook z auto-kontekstem
-  (pathname, breadcrumb, viewport, sessionId). **ASAP per user 2026-04-23** —
-  upgrade `user-feedback-strategy.md` §3.2 z 🟢 COULD post-launch na 🔴 MUST
-  pre-launch. Custom build (odrzucone SaaS — Sentry User Feedback wymaga
-  Sentry SDK first, inne SaaS mają koszt + brak natywnej Discord integracji).
-  Spec w task file; implementacja po user-approval speca. P1 pre-launch.
-
 ## Next up (priority-ordered — pick top of queue)
 
 **P0 pre-launch blockers (nothing ships without these):**
@@ -77,6 +69,16 @@ the unblocking task is either in progress or on the Next-up queue)_
 
 _Move closed tasks here with date + commit short-SHA._
 
+- 2026-04-23 — in-app feedback widget shipped end-to-end (commits
+  `51d0f46`, `705c40e`). Persistent bottom-right "Feedback" pill → popover
+  (bug/idea/other, nickname + email persist w localStorage, friendly
+  handle "🦊 a4f2") → POST `/api/feedback` → Discord webhook z bogatym
+  kontekstem (pathname + docTitle, breadcrumb, viewport + screen + DPR,
+  locale + timezone, connection type, session duration + attempt count,
+  ostatnie JS errors, email, referrer). Middleware fix (`/api/feedback`
+  przepuszczone bez auth). Live na prod `matura.algoacademy.pl`, external
+  curl: 200 OK. Task:
+  [`docs/tasks/done/2026-04-23-feedback-widget.md`](../tasks/done/2026-04-23-feedback-widget.md).
 - 2026-04-23 — progress page restored to pre-redesign production shape
   (H1 "Postęp nauki", hero + 3-stat + 5-tone legend, `Wg arkusza /
   Wg tematu` toggle, per-matura + per-sub-tag tile strips). Founder

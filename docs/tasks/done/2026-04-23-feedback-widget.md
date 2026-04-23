@@ -1,12 +1,13 @@
 ---
 id: 2026-04-23-feedback-widget
-status: active
+status: done
 priority: P1
 created: 2026-04-23
-updated: 2026-04-23 14:20
+updated: 2026-04-23 16:45
 blocks: [launch-week-iteration-loop]
 blocked-by: []
 owner: —
+commits: [51d0f46, 705c40e]
 ---
 
 # Feedback widget — persistent bottom-right button → Discord webhook
@@ -133,6 +134,32 @@ condition. User explicitly flagged ASAP 2026-04-23. Upgrade §3.2
   GitHub issue znany od 08/2024), (b) jeśli Dockerfile — wystarczy restart
   kontenera. User ma ograniczone perms (Viewer?), nie widzi restart buttona.
   Escalation-path: admin robi restart albo user dostaje Editor role.
+- 2026-04-23 16:45 — **✅ SHIPPED end-to-end.** User znalazł service-level
+  Environment (service `maturaalgoacademypl-appprimary-zdchj3` → Environment
+  tab), wpisał `DISCORD_WEBHOOK_URL=...` bezpośrednio (nie `${{project.X}}`),
+  zredeployował kontener. External curl z agent terminala: `POST
+  https://matura.algoacademy.pl/api/feedback` → `{"ok":true}` / 200. Discord
+  embed dotarł na kanał feedbacku.
+
+## Lekcja z Dokploy onboardingu (do przyszłego task-file-a)
+
+Dokploy ma 4 scopes env vars — pomylenie = trudny debug:
+
+1. **Service-level Environment** (service → Environment tab) — *runtime*, `process.env.X` w server code. **TU idzie `DISCORD_WEBHOOK_URL`**.
+2. **Project-level Environment** (project → Environment) — globalna pula, **NIE injectuje automatycznie**. Wymaga `${{project.X}}` reference w service-level env żeby dotarło do kontenera. Użyteczne gdy wiele serwisów dzieli ten sam secret (DB URL dla app + worker).
+3. **Build-time Arguments** (service → Environment → Build-time Args) — `ARG` w Dockerfile-u, dostępne TYLKO przy `docker build`. Dla `NEXT_PUBLIC_*` które są inline'owane w bundle.
+4. **Build-time Secrets** — jak Args ale ukryte w logach build-u. Wrzucenie runtime secret-u tutaj = zawsze `process.env.X === undefined` w runtime.
+
+Pomocne dla przyszłych agentów onboardujących Dokploy (np. task `dokploy-dockerfile`, kolejni dev-i).
+
+## Lekcja z widget-u na landing
+
+- **`matura-app/src/middleware.ts`** auth-gated WSZYSTKIE routes oprócz `/`, `/login`, i wyłączeń w `matcher`. `/api/feedback` nie był w exclude → POST z landing-u (unauthenticated) redirectowany do `/login` (307). Fix: `PUBLIC_API_PREFIXES` allowlist evaluowany przed auth-gate. **Applies do każdego przyszłego public API endpoint-a** (np. telemetry, status page, healthcheck).
+
+## Commits
+
+- `51d0f46` — feat(feedback): in-app widget → discord webhook with auto-context
+- `705c40e` — fix(feedback): allow unauthenticated POST to /api/feedback
 
 ## Plik diff summary
 - NEW `matura-app/src/lib/feedback/session-id.ts`
