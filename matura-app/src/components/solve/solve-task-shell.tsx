@@ -37,7 +37,11 @@ import {
   CloseIcon,
   SparkIcon,
 } from "@/components/ui/icons";
-import { GradeFeedback } from "@/components/solve/grade-feedback";
+// GradeFeedback (thumbs-up/down + reason picker, localStorage-only) was
+// unmounted 2026-04-23 after shipping GradingDisputeButton — see
+// docs/tasks/active/2026-04-23-grading-dispute-button.md. File kept on
+// disk (src/components/solve/grade-feedback.tsx + lib/grading-feedback.ts)
+// pending 2-week signal review before deletion.
 import { GradingDisputeButton } from "@/components/solve/grading-dispute-button";
 import { prepareUploadImage } from "@/lib/image-processing";
 
@@ -778,52 +782,42 @@ export function SolveTaskShell({
               isInstantGrade={isInstantGrade}
               onRetry={handleRetry}
               feedbackSlot={
-                /* Thumbs-up/thumbs-down feedback — fresh attempts only +
-                   NON-instant-grade only. The thumbs UI explicitly asks
-                   "czy ocena jest trafna?" in the context of AI grading;
-                   closed_abcd tasks are scored locally by letter-match
-                   (there's no AI call to rate), so showing the prompt
-                   there is confusing and noise. Hidden 2026-04-23 per
-                   founder feedback "jak zadanie zamknięte, nie powinno
-                   w ogóle być tego".
+                /* Grading-dispute button — fresh attempts only +
+                   NON-instant-grade only. Closed_abcd 1-pkt tasks are
+                   scored locally by letter-match (no AI call), so
+                   "nie zgadzam się z oceną" doesn't apply.
 
-                   ⚠️ STRICT TODO IMPORTANT — when a student submits
-                   thumbs-down with a structured reason, THIS is the
-                   site that needs to render a "Poproś o ponowną ocenę"
-                   CTA which re-runs /api/grade with a stronger model.
-                   See TODO comments in `src/lib/grading.ts` +
-                   `src/lib/grading-feedback.ts` + the full spec in
-                   `docs/product-backlog.md` → "STRICT TODO IMPORTANT
-                   — AI grading thumbs-down". */
-                currentAttemptId && !isInstantGrade ? (
-                  <div className="space-y-3">
-                    <GradeFeedback
-                      attemptId={currentAttemptId}
-                      taskId={task.id}
-                      isHistorical={result === null}
-                    />
-                    {photo && currentResult ? (
-                      <GradingDisputeButton
-                        context={{
-                          task,
-                          attemptId: currentAttemptId,
-                          photo,
-                          studentText: studentText.trim() || null,
-                          result: {
-                            pointsAwarded: currentResult.pointsAwarded,
-                            maxPoints: currentResult.maxPoints,
-                            summary: currentResult.summary,
-                            keyMistake: currentResult.keyMistake,
-                            scoreRationale: currentResult.scoreRationale,
-                            matchedRubricClause: currentResult.matchedRubricClause,
-                            confidence: currentResult.confidence,
-                            rejectionReason: currentResult.rejectionReason,
-                          },
-                        }}
-                        isHistorical={result === null}
-                      />
-                    ) : null}
-                  </div>
+                   Historical attempts (result === null, showing a
+                   previously-saved attempt from attempts list) are
+                   hidden because we don't have the original photo File
+                   in memory and can't send it to Discord. Post-launch
+                   iteration: persist photo reference so historical
+                   disputes work.
+
+                   Thumbs-up/down widget that used to live here was
+                   unmounted 2026-04-23 — it only wrote to localStorage
+                   and duplicated the dispute intent. See task
+                   docs/tasks/active/2026-04-23-grading-dispute-button.md. */
+                currentAttemptId && !isInstantGrade && photo && currentResult ? (
+                  <GradingDisputeButton
+                    context={{
+                      task,
+                      attemptId: currentAttemptId,
+                      photo,
+                      studentText: studentText.trim() || null,
+                      result: {
+                        pointsAwarded: currentResult.pointsAwarded,
+                        maxPoints: currentResult.maxPoints,
+                        summary: currentResult.summary,
+                        keyMistake: currentResult.keyMistake,
+                        scoreRationale: currentResult.scoreRationale,
+                        matchedRubricClause: currentResult.matchedRubricClause,
+                        confidence: currentResult.confidence,
+                        rejectionReason: currentResult.rejectionReason,
+                      },
+                    }}
+                    isHistorical={result === null}
+                  />
                 ) : null
               }
             />

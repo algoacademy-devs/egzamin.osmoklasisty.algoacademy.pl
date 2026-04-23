@@ -36,7 +36,26 @@ gdzie musimy łapać grade-quality issues w real-time.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
-- 2026-04-23 17:30 — task file + 3 pliki src napisane:
+- 2026-04-23 18:05 — **v2 iteracja po user feedback "UX się zjebał":**
+  - Usunięty `<GradeFeedback>` thumbs z solve-task-shell feedbackSlot
+    (pliki `grade-feedback.tsx` + `grading-feedback.ts` zostają na dysku,
+    orphaned pending 2-week signal review — jak dispute button wystarczy
+    wolumenowo, usuniemy w osobnym commit-cie).
+  - `<GradingDisputeButton>` przepisany z one-click na **expand-to-form**:
+    closed = subtelny link-styled text "Nie zgadzam się z oceną", click →
+    rozwija card z **optional textarea** (2000 char, counter) + Wyślij /
+    Anuluj. User może submit pusty (1-klik signal) lub wypełnić (2-klik
+    rich signal) — oba działają identycznie server-side.
+  - `route.ts` przyjmuje nowe pole `disputeText` obok `studentText` —
+    pierwsze to "dlaczego się nie zgadzam" (z dispute form), drugie to
+    "co pisałem przed gradingiem" (z SolveIntro). Discord embed renderuje
+    oba jako osobne pola żeby nie mylić. Field labels zmienione na
+    "💬 Dlaczego się nie zgadza" (rozwiązanie disputes) i
+    "✍️ Tekst pisany przed gradingiem" (previous-context).
+  - Pozostał do zrobienia: wyciąć `<GradeFeedback>` z
+    `solve-task-shell.tsx` (jeden edit 5 linii) + verify + commit.
+
+- 2026-04-23 17:30 — task file + 3 pliki src napisane (v1, one-click):
   - NEW `matura-app/src/components/solve/grading-dispute-button.tsx` —
     one-click button, zero-friction (bez confirm step, bez textarea).
     Spinner podczas submitu, po success render tylko "Dzięki, sprawdzimy

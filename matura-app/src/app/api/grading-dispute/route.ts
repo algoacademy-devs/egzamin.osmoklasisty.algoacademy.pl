@@ -44,6 +44,7 @@ interface DisputePayload {
   taskMegaTag: string;
   attemptId: string;
   studentText: string | null;
+  disputeText: string | null;
   aiPointsAwarded?: number;
   aiSummary?: string;
   aiKeyMistake?: string;
@@ -108,6 +109,9 @@ function parsePayload(raw: unknown): DisputePayload | string {
     taskMegaTag: asString(body.taskMegaTag, 64),
     attemptId,
     studentText: typeof body.studentText === "string" ? body.studentText.slice(0, 2000) : null,
+    disputeText: typeof body.disputeText === "string" && body.disputeText.trim().length > 0
+      ? body.disputeText.trim().slice(0, 2000)
+      : null,
     aiPointsAwarded: typeof body.aiPointsAwarded === "number" ? body.aiPointsAwarded : undefined,
     aiSummary: typeof body.aiSummary === "string" ? body.aiSummary.slice(0, 600) : undefined,
     aiKeyMistake: typeof body.aiKeyMistake === "string" ? body.aiKeyMistake.slice(0, 400) : undefined,
@@ -180,8 +184,11 @@ function buildDiscordPayload(p: DisputePayload, photoFilename: string) {
           },
           { name: "🤖 AI werdykt", value: formatAiVerdict(p), inline: false },
           { name: "🔍 AI uzasadnienie", value: formatAiReasoning(p), inline: false },
+          ...(p.disputeText
+            ? [{ name: "💬 Dlaczego się nie zgadza", value: p.disputeText.slice(0, 1024), inline: false }]
+            : []),
           ...(p.studentText
-            ? [{ name: "✍️ Treść ucznia (tekst)", value: p.studentText.slice(0, 500), inline: false }]
+            ? [{ name: "✍️ Tekst pisany przed gradingiem", value: p.studentText.slice(0, 500), inline: false }]
             : []),
           { name: "🎯 attemptId", value: `\`${p.attemptId.slice(0, 32)}\``, inline: true },
           { name: "🧭 Ścieżka", value: (p.breadcrumb.join(" → ") || "—").slice(0, 1024), inline: false },

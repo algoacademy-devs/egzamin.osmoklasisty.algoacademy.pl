@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getBreadcrumb } from "@/lib/feedback/breadcrumb";
 import {
   getFriendlyHandle,
@@ -11,20 +11,26 @@ import { getOrCreateSessionId } from "@/lib/feedback/session-id";
 import type { Task } from "@/lib/types";
 
 /**
- * GradingDisputeButton — single-click "Nie zgadzam się z oceną" that posts
- * the student's photo + full grading context to the internal Discord
- * debug channel.
+ * GradingDisputeButton — "Nie zgadzam się z oceną" expander.
  *
- * Zero-friction by design: no text input, no confirm step, just one click.
- * Rationale: the debugging value lives in the *photo + AI verdict pair*, not
- * in the student's written explanation (which is often emotional venting
- * and can be inferred from the photo anyway). Once we have real data from
- * disputes we can decide whether adding an optional textarea would earn
- * its slot.
+ * UX:
+ * - Default (closed): a subtle link-styled button under the result. Doesn't
+ *   compete visually with the score or the feedback panel.
+ * - Click → expands inline to a card with an OPTIONAL textarea ("dlaczego")
+ *   + Wyślij / Anuluj. User can submit with empty text (1-click flow) or
+ *   add context (2-click flow, richer debug signal).
+ * - On submit: spinner → "Dzięki, sprawdzimy to. 💚" (closed state with
+ *   confirmation text replacing the button).
+ * - Error: inline red text, form stays open so user can retry.
  *
- * Hidden when no photo is available (instant-grade tasks, historical
- * attempts reached from history list where the original File isn't in
- * memory any more).
+ * Single source of truth for "user disagrees with AI grade" signal — we
+ * used to have a thumbs-up/down widget here too (src/components/solve/
+ * grade-feedback.tsx) but it only wrote to localStorage and duplicated
+ * the dispute intent, so it was unmounted. The component file remains
+ * on disk for a possible revival, orphaned pending 2-week signal review.
+ *
+ * Hidden when photo isn't in memory (historical attempts) or the grade
+ * was instant-local (closed_abcd 1-pkt — no AI call to dispute).
  */
 
 export interface DisputeContext {
@@ -51,18 +57,29 @@ export interface GradingDisputeButtonProps {
   isHistorical?: boolean;
 }
 
-type Phase = "idle" | "submitting" | "submitted" | "error";
+type Phase = "closed" | "open" | "submitting" | "submitted" | "error";
+
+const MAX_LEN = 2000;
 
 export function GradingDisputeButton({
   context,
   isHistorical = false,
 }: GradingDisputeButtonProps) {
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>("closed");
+  const [disputeText, setDisputeText] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (phase === "open" || phase === "error") {
+      textareaRef.current?.focus();
+    }
+  }, [phase]);
 
   if (isHistorical) return null;
 
-  async function handleClick() {
-    if (phase !== "idle") return;
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (phase === "submitting") return;
     setPhase("submitting");
 
     const sessionId = getOrCreateSessionId();
@@ -74,6 +91,7 @@ export function GradingDisputeButton({
       taskMegaTag: context.task.mega_tag,
       attemptId: context.attemptId,
       studentText: context.studentText,
+      disputeText: disputeText.trim() || null,
       aiPointsAwarded: context.result.pointsAwarded,
       aiSummary: context.result.summary,
       aiKeyMistake: context.result.keyMistake,
@@ -114,6 +132,10 @@ export function GradingDisputeButton({
     }
   }
 
+  // After a successful submit we replace the whole block with a quiet
+  // confirmation. No re-open — subsequent disputes on this same attempt
+  // are noise; a retry creates a new attemptId which remounts the whole
+  // component with a fresh closed state.
   if (phase === "submitted") {
     return (
       <p
@@ -126,51 +148,96 @@ export function GradingDisputeButton({
     );
   }
 
-  return (
-    <div className="flex flex-col items-start gap-2">
+  // CLOSED — subtle entry point. Deliberately link-styled (not a bordered
+  // button) so it reads as a secondary/optional action under the result
+  // rather than a primary CTA competing with "Next task" etc.
+  if (phase === "closed") {
+    return (
       <button
         type="button"
-        onClick={handleClick}
-        disabled={phase === "submitting"}
-        className="inline-flex items-center gap-2 rounded-sm border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:border-border-strong hover:bg-chip hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+        onClick={() => setPhase("open")}
+        className="text-sm text-ink-muted underline decoration-dotted underline-offset-4 transition-colors hover:text-ink"
       >
-        {phase === "submitting" ? (
-          <>
-            <Spinner />
-            <span>Wysyłanie…</span>
-          </>
-        ) : (
-          <>
-            <FlagIcon />
-            <span>Nie zgadzam się z oceną</span>
-          </>
-        )}
+        Nie zgadzam się z oceną
       </button>
+    );
+  }
 
-      {phase === "error" ? (
+  // OPEN / SUBMITTING / ERROR — inline expand with an optional textarea.
+  const isSubmitting = phase === "submitting";
+  const isError = phase === "error";
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 rounded-sm border border-border bg-surface p-4"
+    >
+      <div className="flex items-center justify-between">
+        <h4 className="text-sm font-semibold text-ink">
+          Nie zgadzam się z oceną
+        </h4>
+        <button
+          type="button"
+          aria-label="Anuluj"
+          onClick={() => {
+            setPhase("closed");
+            setDisputeText("");
+          }}
+          disabled={isSubmitting}
+          className="text-xs text-ink-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Anuluj
+        </button>
+      </div>
+
+      <div className="relative">
+        <textarea
+          ref={textareaRef}
+          value={disputeText}
+          onChange={(event) => setDisputeText(event.target.value.slice(0, MAX_LEN))}
+          placeholder="Napisz dlaczego uważasz, że ocena jest niepoprawna (opcjonalne)."
+          rows={3}
+          maxLength={MAX_LEN}
+          disabled={isSubmitting}
+          className="w-full resize-none rounded-sm border border-border bg-surface p-2.5 pr-14 text-sm text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none disabled:opacity-60"
+        />
+        <span
+          className="pointer-events-none absolute right-2 bottom-2 text-[11px] tabular-nums text-ink-subtle"
+          aria-hidden="true"
+        >
+          {disputeText.length}/{MAX_LEN}
+        </span>
+      </div>
+
+      <p className="text-[11px] leading-snug text-ink-muted">
+        Wysyłamy też: Twoje zdjęcie rozwiązania, identyfikator zadania,
+        werdykt AI i Twoje wcześniejsze notatki (jeśli były). Bez danych
+        osobowych.
+      </p>
+
+      {isError ? (
         <p role="alert" className="text-xs text-bad">
           Nie udało się wysłać — spróbuj za chwilę.
         </p>
       ) : null}
-    </div>
-  );
-}
 
-function FlagIcon() {
-  return (
-    <svg
-      width={14}
-      height={14}
-      viewBox="0 0 20 20"
-      fill="none"
-      aria-hidden="true"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 17V3M4 13h10l-2-3 2-3H4" />
-    </svg>
+      <div className="flex items-center gap-2">
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-3 py-1.5 text-sm font-semibold text-accent-ink-on-solid shadow-btn transition-transform active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isSubmitting ? (
+            <>
+              <Spinner />
+              <span>Wysyłanie…</span>
+            </>
+          ) : (
+            <span>Wyślij zgłoszenie</span>
+          )}
+        </button>
+      </div>
+    </form>
   );
 }
 
