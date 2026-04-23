@@ -95,6 +95,67 @@ Rzeczy które można zrobić żeby obciąć koszt / polepszyć jakość / uproś
 
 Rzeczy na które jeszcze nie zdecydowaliśmy "jak to robimy".
 
+### ⚠️ Progress tracking regression vs pre-branch main — must restore
+
+- **Co?** Founder 2026-04-24: *"progress tracking tutaj na stronie, btw
+  na mainie był dużo lepiej ten progress śledzenie subpage zrobione — to
+  wyglądało zajebiście"*. Our branch's `/progress` (after the sprint
+  deleted "Szacowana gotowość" + fixed mastery formula + trimmed
+  header + flipped default) still **visually and functionally regresses**
+  vs whatever the pre-branch `/progress` looked like. Founder remembers
+  the older shape and wants it back (as reference, not literal copy).
+- **Reference recording:** founder captured a screen recording of the
+  old `/progress` at
+  `~/Desktop/Screen Recording 2026-04-23 at 13.37.22.mov`. **Watch
+  that first** before attempting the restore — it's the ground truth
+  for "zajebiste feel" we're matching. (Not committed to repo; local
+  file on founder's machine.)
+- **Next action:**
+  1. Watch the screen recording. Capture 3-5 frame screenshots of key
+     interactions + write a structured note ("what I saw" → file /
+     state / animation) in
+     `matura-app/docs/progress-page-restore-2026-04-24.md`.
+  2. Cross-reference with founder's existing ask: Gap 5 matura
+     task-tile rows (one row per matura, green/yellow/neutral tiles,
+     direct `/solve/{id}` links) — full spec in
+     `matura-app/docs/progress-page-redesign-2026-04-23.md`.
+  3. Decide: restore as-was + iterate, or take the recording as
+     reference for a Gap-5-style tile grid that's in the same
+     spirit but cleaner.
+  4. Also cross-reference Radek's round-2 review feedback captured
+     below (public task base + info-overwhelm trim).
+- **Why it matters:** losing the visually-satisfying progress hit to
+  a plainer layout while the scoreboard-feel was founder's
+  retention-gold-moment is a step back. Cannot ship launch without
+  restoring it. Related: founder had called Gap 5 "my #1 remaining
+  ask" twice already.
+- **Status:** 🔴 TODO tomorrow (= 2026-04-24 session). Don't ship
+  launch without this.
+
+### Radek's round-2 strategic feedback (2026-04-24) — capture before it slips
+
+- **Public task base on main page.** Radek: *"zadania chcemy mieć
+  wyświetlane bezpośrednio na stronie, pokazałem tą stronkę kilku
+  osobom i wszystkie mówiły to samo"*. So `/zadania` (or an excerpt)
+  should be reachable without login; currently hidden behind auth gate
+  + landing countdown page. Raises landing-page question: *"dobrze, to
+  gdzie landing page"* — need a story for public-task-base + landing
+  coexistence.
+- **Info-overwhelm trim.** Radek: *"design jest ładny, ale liczba
+  informacji przytłacza. Wyrzućmy wszystkie info, które nie daje
+  wartości dla użytkownika"*. Cross-reference with founder's round-3
+  UX audit which already trimmed a lot, but clearly more to go. Every
+  field on every page needs the "does this earn its pixel" re-audit.
+- **SSO przez algoacademy.pl.** Radek is wiring algoacademy.pl login
+  into this app. Keeps the auth story out of our branch; we just
+  consume the token when it's ready.
+- **Next action:** separate task in
+  `docs/tasks/active/2026-04-24-public-task-base-info-trim.md` —
+  decide landing vs `/zadania` story, run another info-audit pass,
+  prep for Radek's SSO endpoint integration.
+- **Status:** 🟡 Parking-lot for 2026-04-24 session (day after tomorrow
+  from 2026-04-23 evening session).
+
 ### ⚠️ STRICT TODO IMPORTANT — AI grading thumbs-down: model fallback + diagnostic pipeline
 
 **Status:** 🔴 MUST before scaled launch. Captured 2026-04-23 per founder
