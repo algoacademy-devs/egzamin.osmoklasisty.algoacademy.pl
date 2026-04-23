@@ -10,31 +10,28 @@ import {
 } from "@/lib/attempts";
 import { extractScore } from "@/lib/score";
 import { formatMegaTag } from "@/lib/task-presentation";
-import ProgressBar from "@/components/ui/progress-bar";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import type { MegaTag, TaskListItem } from "@/lib/types";
-import {
-  readinessTone,
-  readinessToneClasses,
-} from "@/components/progress/progress-summary";
 import { useTargetLevel } from "@/components/progress/progress-tracker";
 
 /**
- * Progress right sidebar — closes DESKTOP_STRUCTURAL gap 5.
+ * Progress right sidebar.
  *
  * Desktop-only (≥1024 px) sticky summary paired with the main progress
- * column. Three blocks:
- *   1. Readiness big (54 px serif %, label "Gotowość", goal-mark progress bar)
- *   2. 7-day activity mini-chart (re-derives from attempts — same logic as
+ * column. Two blocks:
+ *   1. 7-day activity mini-chart (re-derives from attempts — same logic as
  *      ProgressTracker's SevenDayChart but compact)
- *   3. Plan card — "Rozwiąż zadanie z działu X" pointing to /zadania for the
+ *   2. Plan card — "Rozwiąż zadanie z działu X" pointing to /zadania for the
  *      WEAKEST mega-tag by current mastery.
  *
  * Respects the shared `matura:target-level` localStorage key (Agent 2) so
- * sidebar, readiness hero, and mastery list stay in sync.
+ * sidebar + mastery list stay in sync.
+ *
+ * The "Gotowość" (readiness) block was removed 2026-04-23 per audit #28 —
+ * the metric (points-sum/max over latest attempts) was ungrounded (no
+ * user-set goal, no realistic readiness model) and the colored tone
+ * implied a judgment the math didn't support.
  */
-
-const READINESS_GOAL = 80;
 
 const MEGA_COLOR: Record<MegaTag, string> = {
   Algebra: "oklch(0.70 0.14 55)",
@@ -56,14 +53,7 @@ export function ProgressSidebar({ tasks, megaTags }: ProgressSidebarProps) {
   );
   const level = useTargetLevel();
 
-  const {
-    readiness,
-    hasAttempts,
-    weekly,
-    weekTotalTasks,
-    weekTotalPoints,
-    weakest,
-  } = useMemo(() => {
+  const { weekly, weekTotalTasks, weekTotalPoints, weakest } = useMemo(() => {
     const levelTasks =
       level === "all"
         ? tasks
@@ -82,18 +72,6 @@ export function ProgressSidebar({ tasks, megaTags }: ProgressSidebarProps) {
         latestByTask.set(a.taskId, a);
       }
     }
-
-    // Readiness (same formula as ProgressSummary).
-    let awarded = 0;
-    let max = 0;
-    for (const a of latestByTask.values()) {
-      const s = extractScore(a);
-      if (s) {
-        awarded += s.awarded;
-        max += s.max;
-      }
-    }
-    const readiness = max > 0 ? Math.round((awarded / max) * 100) : 0;
 
     // Weakest mega-tag (lowest percent). Only mega-tags with ≥1 scored
     // attempt are eligible; if none exist, we default to the first mega-tag
@@ -167,25 +145,12 @@ export function ProgressSidebar({ tasks, megaTags }: ProgressSidebarProps) {
     const weekTotalPoints = bars.reduce((s, b) => s + b.points, 0);
 
     return {
-      readiness,
-      hasAttempts: levelAttempts.length > 0,
       weekly: bars,
       weekTotalTasks,
       weekTotalPoints,
       weakest,
     };
   }, [attempts, tasks, megaTags, level]);
-
-  const tone = hasAttempts ? readinessTone(readiness) : null;
-  const toneClasses =
-    tone === null
-      ? {
-          bg: "bg-accent-soft",
-          num: "text-ink",
-          pct: "text-ink-muted",
-          variant: "accent" as const,
-        }
-      : readinessToneClasses(tone);
 
   const max = Math.max(1, ...weekly.map((b) => b.tasks));
 
@@ -206,38 +171,7 @@ export function ProgressSidebar({ tasks, megaTags }: ProgressSidebarProps) {
       aria-label="Podsumowanie postępu"
       className="hidden lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:space-y-5 lg:overflow-y-auto"
     >
-      {/* Block 1: Readiness big */}
-      <section
-        aria-label="Gotowość"
-        className={`rounded-md p-5 ${toneClasses.bg}`}
-      >
-        <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
-          Gotowość
-        </div>
-        <div className="mt-1 flex items-baseline gap-1">
-          <span
-            className={`font-serif tabular-nums leading-none ${toneClasses.num}`}
-            style={{ fontSize: "54px" }}
-          >
-            {readiness}
-          </span>
-          <span className={`font-serif text-2xl ${toneClasses.pct}`}>%</span>
-        </div>
-        <div className="mt-3">
-          <ProgressBar
-            value={readiness}
-            variant={toneClasses.variant}
-            height="md"
-            goalMarker={READINESS_GOAL}
-            aria-label={`Gotowość: ${readiness}% z celu ${READINESS_GOAL}%`}
-          />
-        </div>
-        <div className="mt-2 text-[11px] tabular-nums text-ink-muted">
-          Cel: <span className="font-medium text-ink">{READINESS_GOAL}%</span>
-        </div>
-      </section>
-
-      {/* Block 2: 7-day mini chart */}
+      {/* Block 1: 7-day mini chart */}
       <section
         aria-label="Aktywność w ostatnich 7 dniach"
         className="rounded-md border border-border bg-surface p-4"
@@ -292,7 +226,7 @@ export function ProgressSidebar({ tasks, megaTags }: ProgressSidebarProps) {
         </div>
       </section>
 
-      {/* Block 3: Suggested next action */}
+      {/* Block 2: Suggested next action */}
       {weakest ? (
         <section
           aria-label="Sugerowane działanie"

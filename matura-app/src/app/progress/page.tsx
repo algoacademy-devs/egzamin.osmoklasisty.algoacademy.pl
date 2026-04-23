@@ -7,7 +7,6 @@ import {
   getSubTagsForMega,
 } from "@/lib/tasks";
 import { ProgressTracker } from "@/components/progress/progress-tracker";
-import { ProgressSummary } from "@/components/progress/progress-summary";
 import { ProgressSidebar } from "@/components/progress/progress-sidebar";
 import { MaturaProgressGrid } from "@/components/progress/matura-progress-grid";
 import {
@@ -55,9 +54,10 @@ export default async function ProgressPage({
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-8">
           <div className="min-w-0 space-y-6">
-            <Suspense>
-              <ProgressSummary tasks={tasks} />
-            </Suspense>
+            {/* "Szacowana gotowość" hero removed 2026-04-23 per audit
+                #28 — the metric was ungrounded (no goal input, no
+                transparent formula); founder's words: "AI slop". Hero
+                vacuum fills with stats strip in a later commit. */}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
