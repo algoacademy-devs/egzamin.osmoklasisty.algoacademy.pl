@@ -120,18 +120,11 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
           słabych miejsc" — that read as AI-marketing-slop. Level
           segmented moved OUT of the header row and DOWN below the cards
           per founder ask ("jak już to powinien być na dole"). */}
-      <div>
-        <div
-          id="reco-heading"
-          className="inline-flex items-center gap-2 font-serif text-[18px] leading-tight text-ink sm:text-[20px]"
-        >
-          <SparkIcon width={16} height={16} className="text-accent" aria-hidden="true" />
-          Na dziś · wybrane dla Ciebie
-        </div>
-        <p className="mt-1 text-[13px] leading-snug text-ink-muted">
-          Algorytm wybrał dla Ciebie zadania trochę powyżej Twojego
-          obecnego poziomu.
-        </p>
+      <div
+        id="reco-heading"
+        className="text-sm font-medium text-ink-muted"
+      >
+        Algorytm wybrał dla Ciebie:
       </div>
       {suggestions.length > 0 ? (
         <div className="grid gap-3 lg:grid-cols-3">

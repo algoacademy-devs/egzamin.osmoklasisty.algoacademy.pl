@@ -14,20 +14,21 @@ export function percentBand(percent: number | null): MasteryBand {
 
 const BAND_TILE_BG: Record<MasteryBand, string> = {
   none: "bg-chip border border-border",
-  bad: "bg-bad-soft border border-bad/20",
-  warn: "bg-warn-soft border border-warn/25",
-  high: "bg-highlight-soft border border-highlight/35",
-  ok: "bg-ok-soft border border-ok/25",
+  bad: "bg-bad",
+  warn: "bg-warn",
+  high: "bg-highlight",
+  ok: "bg-ok",
 };
 
 const BAND_TILE_TEXT: Record<MasteryBand, string> = {
   none: "text-ink-subtle",
-  bad: "text-bad",
-  warn: "text-warn",
-  // `--color-highlight` (#ffc800) is too bright to sit on its own soft bg as
-  // text. Use a hand-picked dark-yellow that matches the warn/bad contrast.
-  high: "text-[#8a6d00]",
-  ok: "text-ok",
+  // Solid vivid backgrounds — text color picked for readability, not theme.
+  // Red / orange / green have enough contrast with white; yellow needs
+  // dark ink because white on #ffc800 fails WCAG.
+  bad: "text-white",
+  warn: "text-white",
+  high: "text-ink",
+  ok: "text-white",
 };
 
 const BAND_LEGEND_DOT: Record<MasteryBand, string> = {

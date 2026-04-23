@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/icons";
 
 export type NavItem = {
-  id: "home" | "base" | "progress" | "profile";
+  id: "base" | "trening" | "progress" | "profile";
   label: string;
   href: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -27,31 +27,27 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   {
-    id: "home",
-    label: "Home",
-    href: "/zadania",
-    icon: HomeIcon,
-    // Dashboard tab: /zadania with no view param (or any value other than "browser").
-    matcher: (pathname, search) => {
-      if (pathname !== "/zadania") return false;
-      const params = new URLSearchParams(search);
-      return params.get("view") !== "browser";
-    },
-  },
-  {
     id: "base",
     label: "Baza",
-    href: "/zadania?view=browser",
+    href: "/zadania",
     icon: BrowseIcon,
     matcher: (pathname, search) => {
       if (pathname === "/zadania") {
         const params = new URLSearchParams(search);
-        return params.get("view") === "browser";
+        return params.get("view") !== "trening";
       }
-      // Task detail + solve flow are both entered from the browser — treat them
-      // as the Baza tab so the highlight doesn't disappear when a student
-      // drills into a task.
       return pathname.startsWith("/task/") || pathname.startsWith("/solve/");
+    },
+  },
+  {
+    id: "trening",
+    label: "Trening",
+    href: "/zadania?view=trening",
+    icon: HomeIcon,
+    matcher: (pathname, search) => {
+      if (pathname !== "/zadania") return false;
+      const params = new URLSearchParams(search);
+      return params.get("view") === "trening";
     },
   },
   {

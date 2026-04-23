@@ -90,7 +90,26 @@ blocker per that backlog entry.
   students actually come for. Reordered: back-link → legend → toggle →
   view → `<ProgressHero>` moved BELOW the view. Dropped the h1 entirely
   (redundant with hero's own heading). Legend stays top per explicit
-  "ta legenda u gory git".
+  "ta legenda u gory git". Shipped `708e8c7`.
+- 2026-04-23 17:10 — Founder pushback: removing the h1 was wrong ("zniknal
+  header Postep — a to bylo turbo wazne"). Page needs a header for
+  identity / a11y / skim-scan. Restored `<h1>Postęp nauki</h1>` at the top.
+  Hero stats stay below the view (that part of 708e8c7 was fine).
+- 2026-04-23 17:15 — Tiles swapped from soft pastels to solid vivid
+  colors matching the legend dots: `bg-bad/warn/highlight/ok` with
+  `text-white` (bad/warn/ok) or `text-ink` (highlight, white fails WCAG
+  on #ffc800). Founder: "mi się podobały takie żywe kolorki". The `-soft`
+  tints are retired from the tile palette but stay available elsewhere.
+- 2026-04-23 17:15 — Bundled IA tweaks:
+  - `shell/nav-items.ts`: Home → Trening; Baza promoted to first tab + set
+    as default (`href: /zadania` now, trening gets `?view=trening`).
+  - `zadania/page.tsx`: default = browser (Baza), `?view=trening` =
+    adaptive picks. Added `<h1>Trening</h1>` on Trening view for parity
+    with TaskBrowser's "Baza zadań" h1. Founder: "w sumie mogłoby tam
+    być 'trening', to by było ładniej".
+  - `recommended-task-card.tsx`: dropped serif "Na dziś · wybrane dla
+    Ciebie" + 2-line algorithm explainer → single neutral label
+    "Algorytm wybrał dla Ciebie:". Founder: AI-marketing bloat cut.
 
 ## Edge cases / gotchas odkryte podczas pracy
 - **5-tone palette, not 4** — video shows `<40% / 40-60% / 60-80% / 80%+` =

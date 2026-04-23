@@ -25,9 +25,9 @@ export default async function ZadaniaPage({
 }) {
   const params = await searchParams;
   const rawView = params.view;
-  const view = (Array.isArray(rawView) ? rawView[0] : rawView) === "browser"
-    ? "browser"
-    : "home";
+  const viewParam = Array.isArray(rawView) ? rawView[0] : rawView;
+  // Baza (browser) is now the default; adaptive-picks view is `?view=trening`.
+  const view = viewParam === "trening" ? "trening" : "browser";
 
   const tasks = getTaskListItems();
   const megaTags = getUniqueMegaTags();
@@ -42,9 +42,9 @@ export default async function ZadaniaPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-6xl">
-      {view === "home" ? (
+      {view === "trening" ? (
         <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
-          <HomeView tasks={tasks} />
+          <TreningView tasks={tasks} />
         </Suspense>
       ) : (
         <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
@@ -60,13 +60,16 @@ export default async function ZadaniaPage({
   );
 }
 
-function HomeView({
+function TreningView({
   tasks,
 }: {
   tasks: ReturnType<typeof getTaskListItems>;
 }) {
   return (
     <div className="space-y-6">
+      <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
+        Trening
+      </h1>
       <RecommendedTaskCard tasks={tasks} />
       <WorstTopicsWidget tasks={tasks} />
     </div>
