@@ -40,15 +40,19 @@ trigger ("we'll figure out Discord when we hit 50 users").
 
 ### 1.2 Secondary channel — Discord? In-app widget? DM?
 
-**Decision:** PENDING.
-**Options:**
-- **A) Public Discord server** — free, community-building, real-time chat, but needs moderation and can become time-sink.
-- **B) In-app "Report a bug" / "Daj znać" widget** — anchored to task or grading result, low-friction, structured. But requires building the form.
-- **C) Instagram / TikTok DMs** — students already there, but fragmented and harder to action.
-- **D) None — email-only** — simplest, least noise, but slower feedback loop.
-**Recommendation:** B + D for launch (in-app widget anchored to grading feedback + email). Discord later if student volume justifies.
-**Why:** in-app widget captures context (which task, which grading result, what was wrong) — far richer signal than "general feedback" email. Discord without moderators during exam crunch = liability.
-**Open:** do we even have in-app widget capacity pre-launch? If not, email-only for Stage 0.
+**Decision:** ✅ B + D (in-app widget + email) — decided 2026-04-23.
+**Status:** implementacja active — see
+[`docs/tasks/active/2026-04-23-feedback-widget.md`](tasks/active/2026-04-23-feedback-widget.md).
+**Scope widgetu (MVP):** persistent bottom-right button na każdej stronie →
+modal z textareą + optional email → POST do `/api/feedback` → Discord webhook.
+Auto-kontekst: pathname, breadcrumb ostatnich 5 stron, viewport, user-agent,
+anonymous sessionId. Target ~2h implementacji.
+**Rejected alternatives:** Public Discord (moderation liability w exam crunch),
+Instagram/TikTok DMs (fragmented, harder to action), email-only (capture rate
+~0% bo wymaga że user znajdzie gdzie pisać i zwerbalizuje kontekst).
+**Why B + D ostatecznie:** widget łapie feedback w momencie frustracji z
+kontekstem którego user sam by nie podał; email zostaje jako fallback dla
+ludzi którzy wolą własny mailer.
 
 ### 1.3 Emergency / urgent channel
 
@@ -113,9 +117,14 @@ trigger ("we'll figure out Discord when we hit 50 users").
 
 ### 3.2 General product feedback
 
-**Decision:** PENDING.
-**Options:** in-app form, email, survey (Typeform / Google Form), analytics passive.
-**Recommendation:** passive analytics (Plausible) for Stage 0. Explicit surveys post-first-cohort.
+**Decision:** ✅ in-app widget — decided 2026-04-23 (user re-prioritized z "post-launch"
+na "pre-launch ASAP"). Implementacja active — see
+[`docs/tasks/active/2026-04-23-feedback-widget.md`](tasks/active/2026-04-23-feedback-widget.md).
+Passive analytics (Plausible) zostają komplementarnie dla ilościowego sygnału —
+widget daje jakościowy signal, Plausible quantitative.
+**Rejected:** Typeform / Google Form (friction — user musi opuścić appkę),
+email-only (capture rate ~0%), survey-based (za wolne dla "fix on-the-fly"
+launch-week loop).
 
 ### 3.3 Feature requests
 
@@ -165,7 +174,7 @@ trigger ("we'll figure out Discord when we hit 50 users").
 | Incident response template (status banner) | 🟡 SHOULD | 20min | ~1h | ⏳ pending |
 | Discord yes/no | 🟢 COULD | 30min debate | 0 if no, ~2h if yes | ⏳ pending |
 | Social launch plan | 🟢 COULD | 30min | ~2h content drafting | ⏳ pending |
-| In-app general feedback widget | 🟢 COULD | 15min | ~2h | ⏳ pending — probably post-launch |
+| In-app general feedback widget | 🔴 MUST | decided 2026-04-23 | ~2h | ⏳ implementacja active — [task file](tasks/active/2026-04-23-feedback-widget.md) |
 | Email digest opt-in | 🟢 COULD | 15min | ~3h (provider + template) | ⏳ post-launch |
 
 Three 🔴 MUST items = **~4.5h total work** before launch. Doable in an afternoon.

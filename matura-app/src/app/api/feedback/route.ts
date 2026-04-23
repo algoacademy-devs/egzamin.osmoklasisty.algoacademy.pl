@@ -1,0 +1,359 @@
+import { NextResponse } from "next/server";
+import { getFriendlyHandle } from "@/lib/feedback/identity";
+
+export const runtime = "nodejs";
+
+// Rate limit: 10 requests / hour / sessionId. Fixed-window, in-memory Map.
+// Single-replica friendly — feedback spam is low-value (no $ blast radius
+// like /api/grade), so fixed window + per-sessionId is enough. No
+// X-Forwarded-For gymnastics required.
+const RATE_LIMIT_MAX = 10;
+const RATE_WINDOW_MS = 60 * 60 * 1000;
+
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+
+const rateLimit = new Map<string, RateBucket>();
+
+function checkRateLimit(sessionId: string): boolean {
+  const now = Date.now();
+  const entry = rateLimit.get(sessionId);
+  if (entry && entry.resetAt > now) {
+    if (entry.count >= RATE_LIMIT_MAX) return false;
+    entry.count++;
+    return true;
+  }
+  rateLimit.set(sessionId, { count: 1, resetAt: now + RATE_WINDOW_MS });
+  if (rateLimit.size > 5000) pruneStaleBuckets(now);
+  return true;
+}
+
+function pruneStaleBuckets(now: number): void {
+  for (const [key, entry] of rateLimit.entries()) {
+    if (entry.resetAt <= now) rateLimit.delete(key);
+  }
+}
+
+type Category = "bug" | "idea" | "other";
+
+const CATEGORY_META: Record<Category, { emoji: string; label: string; color: number }> = {
+  bug: { emoji: "🐛", label: "Bug", color: 0xff4b4b },
+  idea: { emoji: "💡", label: "Pomysł", color: 0xff9600 },
+  other: { emoji: "💬", label: "Feedback", color: 0x58cc02 },
+};
+
+interface PassiveContext {
+  locale: string;
+  timezone: string;
+  referrer: string;
+  docTitle: string;
+  sessionDurationSec: number;
+  connection?: {
+    effectiveType: string;
+    downlinkMbps?: number;
+    saveData?: boolean;
+  };
+  screen?: { w: number; h: number; dpr: number };
+  attemptCount: number;
+  recentErrors: string[];
+}
+
+interface FeedbackPayload {
+  message: string;
+  category: Category;
+  nickname?: string;
+  email?: string;
+  pathname: string;
+  breadcrumb: string[];
+  viewport: { w: number; h: number };
+  userAgent: string;
+  sessionId: string;
+  timestamp: string;
+  passive?: PassiveContext;
+}
+
+function errorResponse(status: number, type: string, message: string) {
+  return NextResponse.json(
+    { error: { type, message } },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function isCategory(value: unknown): value is Category {
+  return value === "bug" || value === "idea" || value === "other";
+}
+
+function asString(value: unknown, maxLen: number): string {
+  if (typeof value !== "string") return "";
+  return value.slice(0, maxLen);
+}
+
+function parsePassive(value: unknown): PassiveContext | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as Record<string, unknown>;
+
+  const connectionRaw = raw.connection as Record<string, unknown> | undefined;
+  const connection = connectionRaw && typeof connectionRaw === "object"
+    ? {
+        effectiveType: typeof connectionRaw.effectiveType === "string"
+          ? connectionRaw.effectiveType.slice(0, 32)
+          : "unknown",
+        downlinkMbps: typeof connectionRaw.downlinkMbps === "number" ? connectionRaw.downlinkMbps : undefined,
+        saveData: typeof connectionRaw.saveData === "boolean" ? connectionRaw.saveData : undefined,
+      }
+    : undefined;
+
+  const screenRaw = raw.screen as Record<string, unknown> | undefined;
+  const screen = screenRaw && typeof screenRaw === "object"
+    ? {
+        w: Number(screenRaw.w) || 0,
+        h: Number(screenRaw.h) || 0,
+        dpr: Number(screenRaw.dpr) || 1,
+      }
+    : undefined;
+
+  const recentErrors: string[] = Array.isArray(raw.recentErrors)
+    ? raw.recentErrors
+        .filter((x): x is string => typeof x === "string")
+        .slice(0, 5)
+        .map((s) => s.slice(0, 200))
+    : [];
+
+  return {
+    locale: asString(raw.locale, 32) || "unknown",
+    timezone: asString(raw.timezone, 64) || "unknown",
+    referrer: asString(raw.referrer, 512),
+    docTitle: asString(raw.docTitle, 200),
+    sessionDurationSec: Math.max(0, Math.min(Number(raw.sessionDurationSec) || 0, 86400)),
+    connection,
+    screen,
+    attemptCount: Math.max(0, Math.min(Number(raw.attemptCount) || 0, 100000)),
+    recentErrors,
+  };
+}
+
+function parsePayload(raw: unknown): FeedbackPayload | string {
+  if (!raw || typeof raw !== "object") return "Brakuje treści.";
+  const body = raw as Record<string, unknown>;
+
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (message.length < 3) return "Wiadomość jest za krótka.";
+  if (message.length > 2000) return "Wiadomość jest za długa (max 2000 znaków).";
+
+  if (!isCategory(body.category)) return "Nieznana kategoria.";
+  const category: Category = body.category;
+
+  const sessionId = typeof body.sessionId === "string" ? body.sessionId.trim() : "";
+  if (!sessionId || sessionId.length > 128) return "Brakuje identyfikatora sesji.";
+
+  let email: string | undefined;
+  if (typeof body.email === "string" && body.email.trim().length > 0) {
+    const candidate = body.email.trim();
+    if (!isValidEmail(candidate) || candidate.length > 254) {
+      return "Email wygląda niepoprawnie.";
+    }
+    email = candidate;
+  }
+
+  const nickname = typeof body.nickname === "string" && body.nickname.trim().length > 0
+    ? body.nickname.trim().slice(0, 40)
+    : undefined;
+
+  const pathname = asString(body.pathname, 512);
+  const userAgent = asString(body.userAgent, 512);
+  const timestamp =
+    typeof body.timestamp === "string" && body.timestamp.length <= 64
+      ? body.timestamp
+      : new Date().toISOString();
+
+  const viewport: { w: number; h: number } =
+    body.viewport && typeof body.viewport === "object"
+      ? {
+          w: Number((body.viewport as Record<string, unknown>).w) || 0,
+          h: Number((body.viewport as Record<string, unknown>).h) || 0,
+        }
+      : { w: 0, h: 0 };
+
+  const breadcrumb: string[] = Array.isArray(body.breadcrumb)
+    ? body.breadcrumb
+        .filter((x): x is string => typeof x === "string")
+        .slice(0, 10)
+        .map((p) => p.slice(0, 512))
+    : [];
+
+  const passive = parsePassive(body.passive);
+
+  return {
+    message,
+    category,
+    nickname,
+    email,
+    pathname,
+    breadcrumb,
+    viewport,
+    userAgent,
+    sessionId,
+    timestamp,
+    passive,
+  };
+}
+
+function formatConnection(p: PassiveContext): string {
+  const c = p.connection;
+  if (!c) return "nieznane";
+  const parts = [c.effectiveType];
+  if (typeof c.downlinkMbps === "number") parts.push(`${c.downlinkMbps.toFixed(1)} Mbps`);
+  if (c.saveData) parts.push("saveData on");
+  return parts.join(" · ");
+}
+
+function formatScreenAndViewport(p: FeedbackPayload): string {
+  const vp = `${p.viewport.w}×${p.viewport.h}`;
+  if (!p.passive?.screen) return vp;
+  const s = p.passive.screen;
+  return `${vp} (ekran ${s.w}×${s.h} @ ${s.dpr}x)`;
+}
+
+function formatSession(p: FeedbackPayload): string {
+  const sec = p.passive?.sessionDurationSec ?? 0;
+  const mins = Math.floor(sec / 60);
+  const human = mins > 0 ? `${mins}m ${sec % 60}s` : `${sec}s`;
+  const attempts = p.passive?.attemptCount ?? 0;
+  return `${human} · ${attempts} ocen`;
+}
+
+function formatLocale(p: PassiveContext | undefined): string {
+  if (!p) return "nieznane";
+  return `${p.locale} · ${p.timezone}`;
+}
+
+function formatWho(p: FeedbackPayload, handle: string): string {
+  if (p.nickname) return `${p.nickname} (${handle})`;
+  return handle;
+}
+
+function buildDiscordPayload(p: FeedbackPayload) {
+  const meta = CATEGORY_META[p.category];
+  const handle = getFriendlyHandle(p.sessionId);
+  const crumb = p.breadcrumb.length > 0 ? p.breadcrumb.join(" → ") : "—";
+  const errors = p.passive?.recentErrors ?? [];
+
+  const fields: Array<{ name: string; value: string; inline: boolean }> = [
+    { name: "👤 Kto", value: formatWho(p, handle), inline: false },
+    {
+      name: "📍 Strona",
+      value: p.passive?.docTitle
+        ? `${p.passive.docTitle} (\`${p.pathname || "—"}\`)`
+        : `\`${p.pathname || "—"}\``,
+      inline: false,
+    },
+    { name: "🧭 Ścieżka", value: crumb.slice(0, 1024), inline: false },
+    { name: "📱 Viewport", value: formatScreenAndViewport(p).slice(0, 128), inline: true },
+    { name: "🌐 Lokal", value: formatLocale(p.passive).slice(0, 128), inline: true },
+    { name: "📶 Sieć", value: formatConnection(p.passive ?? { } as PassiveContext).slice(0, 128), inline: true },
+    { name: "⏱ Sesja", value: formatSession(p), inline: true },
+    { name: "📧 Email", value: p.email ?? "brak", inline: true },
+    {
+      name: "🔗 Skąd",
+      value: p.passive?.referrer ? p.passive.referrer.slice(0, 256) : "direct",
+      inline: true,
+    },
+  ];
+
+  if (errors.length > 0) {
+    fields.push({
+      name: `🐛 Ostatnie błędy JS (${errors.length})`,
+      value: errors.map((e, i) => `${i + 1}. \`${e}\``).join("\n").slice(0, 1024),
+      inline: false,
+    });
+  }
+
+  fields.push({
+    name: "🌐 UA",
+    value: `\`${p.userAgent.slice(0, 300) || "?"}\``,
+    inline: false,
+  });
+
+  return {
+    username: "matura-feedback",
+    embeds: [
+      {
+        title: `${meta.emoji} ${meta.label}`,
+        description: p.message.length > 1800 ? `${p.message.slice(0, 1800)}…` : p.message,
+        color: meta.color,
+        timestamp: p.timestamp,
+        fields,
+      },
+    ],
+  };
+}
+
+export async function POST(request: Request) {
+  const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
+  if (!webhookUrl || webhookUrl.length === 0) {
+    return errorResponse(
+      503,
+      "webhook_not_configured",
+      "Kanał feedbacku jest chwilowo niedostępny.",
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return errorResponse(400, "invalid_json", "Nie udało się odczytać treści.");
+  }
+
+  const parsed = parsePayload(rawBody);
+  if (typeof parsed === "string") {
+    return errorResponse(400, "invalid_request", parsed);
+  }
+
+  if (!checkRateLimit(parsed.sessionId)) {
+    return errorResponse(
+      429,
+      "rate_limited",
+      "Dostaliśmy sporo feedbacku z tej przeglądarki — daj nam chwilę (max 10/godzinę).",
+    );
+  }
+
+  try {
+    const discordResponse = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(buildDiscordPayload(parsed)),
+    });
+
+    if (!discordResponse.ok) {
+      if (discordResponse.status === 429) {
+        return errorResponse(
+          503,
+          "webhook_throttled",
+          "Discord chwilowo odrzuca wiadomości. Spróbuj za moment.",
+        );
+      }
+      console.error(
+        `[feedback] Discord webhook returned ${discordResponse.status}: ${await discordResponse.text().catch(() => "")}`,
+      );
+      return errorResponse(
+        502,
+        "webhook_error",
+        "Nie udało się wysłać wiadomości na kanał feedbacku.",
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[feedback] webhook fetch failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return errorResponse(502, "webhook_unreachable", "Kanał feedbacku nie odpowiada.");
+  }
+
+  return NextResponse.json({ ok: true }, { status: 200, headers: { "Cache-Control": "no-store" } });
+}

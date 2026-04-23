@@ -13,6 +13,13 @@ _Updated: 2026-04-22 (post decision-round: Sonnet 4.6 default, freemium 30/acct,
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`public-ia-bloat-cut`](../tasks/active/2026-04-23-public-ia-bloat-cut.md) —
+  **Radek + multi-person feedback 2026-04-24**: `/` staje się public task
+  browser, tylko "Sprawdź AI" za loginem; równolegle cut info-overwhelm
+  na każdej stronie. `[HUMAN]` Shape A locked 2026-04-23 (grading gated,
+  reszta widoczna od razu). Next: Q2 scope → spawn design-ux +
+  product-designer agentów. **Blokuje landing-page task** (semantyka `/`
+  się zmienia). Public-page approval gate obowiązuje przed commit.
 - **`feat/ui-redesign-handoff`** — UI redesign handoff pass. Owner: user.
   Recent commits on main: `f0b7be4`, `d628e19`, `b066136`, `2e46131`,
   `e848704` — progress tracker rework, Tematy/Matury view toggle, per-matura

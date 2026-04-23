@@ -7,6 +7,8 @@ import { BottomTabBar } from "@/components/shell/bottom-tab-bar";
 import { DesktopTopBar } from "@/components/shell/desktop-top-bar";
 import { MobileTopBar } from "@/components/shell/mobile-top-bar";
 import { Sidebar } from "@/components/shell/sidebar";
+import { BreadcrumbTracker } from "@/components/feedback/breadcrumb-tracker";
+import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 
 // Playful palette (Phase 4a) — Duolingo-inspired display + sans.
 // `latin-ext` is MANDATORY — it supplies Polish diacritics (ą, ć, ę, ł, ń, ó,
@@ -80,6 +82,8 @@ export default async function RootLayout({
         ) : (
           children
         )}
+        <BreadcrumbTracker />
+        <FeedbackWidget />
       </body>
     </html>
   );
