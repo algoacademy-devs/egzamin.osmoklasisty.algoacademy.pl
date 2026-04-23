@@ -254,18 +254,36 @@ Picked: implies action on our side.
 
 ## Out of scope (deferred to future PRs)
 
-- **Backend pipeline** for shipping feedback to product team — needs
-  auth + Postgres (Phase 2 in roadmap). For now, all data stays in
-  localStorage.
-- **Admin dashboard** for reviewing feedback — Phase 2+.
-- **Anomaly detection** (auto-flag grading_ids with >30% thumbs-down)
-  — requires the backend pipeline above.
-- **Integration with eval harness** (correlate user feedback with
-  eval benchmark) — separate PR once pipeline exists.
+> ⚠️ STRICT TODO IMPORTANT — two items here are **scaled-launch
+> blockers**, not "nice to have." See full spec in
+> [`docs/product-backlog.md`](../../../docs/product-backlog.md) →
+> "STRICT TODO IMPORTANT — AI grading thumbs-down: model fallback +
+> diagnostic pipeline". Referenced by TODO comments in
+> `src/lib/grading.ts` and `src/lib/grading-feedback.ts`. Captured
+> 2026-04-23 per founder explicit ask *"chcę żeby to nie przepadło
+> generalnie"*.
+
+- **⚠️ Backend pipeline** for shipping feedback to product team — needs
+  auth + Postgres (Phase 2 in roadmap). Interim `exportAllFeedback()`
+  JSON dump + manual email export is acceptable until then. STRICT
+  TODO — without this, every 👎 is silent churn data we can't learn
+  from. **Ship before opening to scaled users.**
+- **⚠️ Model fallback on thumbs-down** — re-run `/api/grade` with a
+  stronger model (Gemini Pro / Claude Sonnet) gated by the student's
+  explicit "Poproś o ponowną ocenę" action after 👎 with structured
+  reason. STRICT TODO — without this, every 👎 is a dead-end for the
+  student. **Ship AFTER the pipeline** so we can measure whether it
+  actually improves agreement rates before the cost blows up.
+- **Admin dashboard** for reviewing feedback — Phase 2+. Gated by the
+  backend pipeline above.
+- **Anomaly detection** (auto-flag grading_ids with >30% thumbs-down
+  rate or >2σ spike in last 24h) — requires the backend pipeline above.
+- **Integration with eval harness** (correlate user feedback with eval
+  benchmark) — separate PR once pipeline exists.
 - **Email reply for "mam pytanie"** — separate channel (see
   `docs/user-feedback-strategy.md`).
-- **Abuse prevention** (rate-limit feedback per user) — irrelevant
-  at localStorage stage; becomes concern when backend lands.
+- **Abuse prevention** (rate-limit feedback per user) — irrelevant at
+  localStorage stage; becomes concern when backend lands.
 
 ---
 

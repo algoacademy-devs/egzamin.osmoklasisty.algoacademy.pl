@@ -746,7 +746,16 @@ export function SolveTaskShell({
                    (there's no AI call to rate), so showing the prompt
                    there is confusing and noise. Hidden 2026-04-23 per
                    founder feedback "jak zadanie zamknięte, nie powinno
-                   w ogóle być tego". */
+                   w ogóle być tego".
+
+                   ⚠️ STRICT TODO IMPORTANT — when a student submits
+                   thumbs-down with a structured reason, THIS is the
+                   site that needs to render a "Poproś o ponowną ocenę"
+                   CTA which re-runs /api/grade with a stronger model.
+                   See TODO comments in `src/lib/grading.ts` +
+                   `src/lib/grading-feedback.ts` + the full spec in
+                   `docs/product-backlog.md` → "STRICT TODO IMPORTANT
+                   — AI grading thumbs-down". */
                 currentAttemptId && !isInstantGrade ? (
                   <GradeFeedback
                     attemptId={currentAttemptId}

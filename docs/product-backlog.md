@@ -118,6 +118,92 @@ Rzeczy które można zrobić żeby obciąć koszt / polepszyć jakość / uproś
 
 Rzeczy na które jeszcze nie zdecydowaliśmy "jak to robimy".
 
+### ⚠️ STRICT TODO IMPORTANT — AI grading thumbs-down: model fallback + diagnostic pipeline
+
+**Status:** 🔴 MUST before scaled launch. Captured 2026-04-23 per founder
+explicit ask ("chcę żeby to nie przepadło generalnie"). Cross-referenced
+in `matura-app/src/lib/grading-feedback.ts`, `matura-app/src/lib/grading.ts`,
+and `matura-app/docs/prs/pr-i-feedback-loop.md`.
+
+**Context.** Since commit `576b41a` (thumbs up/down feedback loop) we
+capture user agreement/disagreement with AI grades in localStorage. The
+signal exists but NO ONE ON THE TEAM CAN SEE IT and the grader NEVER
+RETRIES when the user flags an error. Both of those need to land before
+we open the floodgates.
+
+**Two sub-todos:**
+
+#### A. Fallback to stronger model on thumbs-down
+
+- **Trigger:** user submits thumbs-down with reason ∈ {`score_too_low`,
+  `score_too_high`, `bad_transcription`, `rubric_error`}.
+- **Behavior (target):** offer *"Poproś o ponowną ocenę"* CTA → re-run
+  `/api/grade` with a stronger model (e.g. current default = Gemini
+  Flash; fallback = Gemini Pro, or via OpenRouter `anthropic/claude-
+  sonnet-4-6`). Compare outputs. If they agree on revised score → update
+  attempt + record both. If they disagree → keep both graded results,
+  expose to team as anomaly.
+- **Why it matters:** single model gets the wrong rubric call ~10-15%
+  of edge cases (OCR misses, non-standard methods, partial credit
+  ambiguity). One retry with a stronger model catches most of these and
+  recovers student trust INSTEAD of them silently churning.
+- **Where it goes:** `matura-app/src/lib/grading.ts` (new
+  `regradeWithFallback()` helper) + `/api/grade` route (new query param
+  or POST body field `model: "fallback"`) + UI integration in
+  `solve-task-shell.tsx` after thumbs-down submit.
+- **Cost gate:** stronger model costs ~5× more per call. Gate by explicit
+  user action (not auto-retry). See cost model in
+  [`docs/deployment-roadmap.md`](deployment-roadmap.md) Phase 1b.
+- **Open Qs:** do we log both results, keep the user's preferred, or
+  surface a diff view? Does the regrade cost count against future rate
+  limits?
+
+#### B. Diagnostic info pipeline (user → team)
+
+- **Current state:** `saveFeedback()` writes to
+  `matura.grading-feedback.v1` localStorage key ONLY. The `CustomEvent`
+  `matura-grading-feedback-submitted` fires on each submission but
+  nothing listens server-side.
+- **Target state:** once auth + Postgres land (Phase 2+), a small sync
+  job batches unsent localStorage feedback → POST `/api/feedback/sync`
+  → Postgres `grading_feedback` table. Team gets:
+  - Dashboard query: grading_ids with >30% thumbs-down rate over last
+    N days → prompt audit candidates
+  - Anomaly alert: sudden thumbs-down spike (> 2σ over 24h rolling) →
+    Sentry/Slack
+  - Eval-harness cross-reference: correlate user feedback with eval
+    benchmark scores to detect model regression before users churn
+- **Interim before auth lands:** add a manual "export feedback" button
+  in an admin-only debug view (`?debug=feedback`) that serializes the
+  localStorage entries as JSON so the founder can email-send a day's
+  feedback for manual review.
+- **Where it goes:**
+  - `matura-app/src/lib/grading-feedback.ts` — add `exportAllFeedback()`
+    + future `syncPendingFeedback()` once endpoint exists
+  - New `/api/feedback/sync` route (Phase 2+)
+  - New Postgres migration for `grading_feedback` table
+  - Observability wiring per
+    [`docs/launch-readiness.md`](launch-readiness.md)
+
+- **Privacy note:** feedback is anonymized (no student identity in
+  localStorage), but uploaded content includes `extractedSolution`
+  (OCR of student handwriting) via `attemptId` join. When backend
+  pipeline lands: add one-line disclaimer in the feedback form
+  ("Twoja notatka i przetworzone zdjęcie mogą być użyte do poprawy
+  AI — anonimowo").
+
+**Why this CAN'T wait much past launch:**
+
+Every thumbs-down without a fallback path = silent churn + zero insight
+for us. 100 students × 10% bad gradings × 0 escape hatch = 10 people
+who leave angry and tell 50 others *"AI od matury nie działa"*. Both A
+and B together make grading quality self-healing (auto-regrade via
+stronger model) AND self-observable (team sees what users don't like).
+
+**Priority:** If forced to pick ONE, B > A — without B we literally have
+no idea if A is needed or where to aim it. Ship B first (even as CSV
+export if needed), then A after a week of data.
+
 ### User-grading fallback + strengthened Elo-per-tag loop jako core value prop
 
 - **Co?** Gdy AI grading nie zadziała / daje kiepski wynik, pozwolić

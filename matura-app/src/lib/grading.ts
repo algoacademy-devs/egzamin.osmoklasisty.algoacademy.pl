@@ -3,6 +3,40 @@ import type { Task } from "@/lib/types";
 
 export { MAX_PHOTO_BYTES, validateSubmissionFile } from "@/lib/file-validation";
 
+/**
+ * ⚠️ STRICT TODO IMPORTANT — MODEL FALLBACK on user thumbs-down
+ *
+ * When a student submits thumbs-down feedback via
+ * `src/components/solve/grade-feedback.tsx` with a structured reason
+ * (score_too_low / score_too_high / bad_transcription / rubric_error),
+ * we need a path that re-runs this grading with a STRONGER model.
+ * Current default is the cheapest-reasonable tier (Gemini Flash /
+ * OpenAI fallback); the fallback tier on 👎 should be Gemini Pro or
+ * `anthropic/claude-sonnet-4-6` via OpenRouter.
+ *
+ * Sketch (not yet implemented):
+ *   1. Add `regradeWithFallback(photo, task): Promise<GradingResult>`
+ *      — same contract as current grading but forces the stronger model
+ *      regardless of provider preference.
+ *   2. `/api/grade` accepts a `mode: "fallback"` body flag; when set,
+ *      routes to `regradeWithFallback()`. Cost-gated by explicit user
+ *      action (thumbs-down → "Poproś o ponowną ocenę" CTA), NEVER
+ *      auto-retry.
+ *   3. UI: after 👎 form submit in `grade-feedback.tsx`, show a
+ *      one-click "Poproś o ponowną ocenę (trudne przypadki)" button
+ *      that triggers the fallback path and replaces the attempt when
+ *      it resolves.
+ *
+ * Pair with `src/lib/grading-feedback.ts` + the diagnostic pipeline
+ * TODO there — without the pipeline we can't measure whether the
+ * fallback is actually helping. Ship pipeline first, fallback second.
+ *
+ * Full spec: `docs/product-backlog.md` → "STRICT TODO IMPORTANT — AI
+ * grading thumbs-down: model fallback + diagnostic pipeline".
+ *
+ * DO NOT REMOVE THIS COMMENT UNTIL BOTH (1) AND (2) ARE SHIPPED.
+ */
+
 export type GradingProviderName = "openai" | "gemini";
 
 export interface GradingCriterion {

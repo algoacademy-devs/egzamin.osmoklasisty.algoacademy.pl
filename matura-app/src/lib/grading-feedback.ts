@@ -14,6 +14,24 @@
  * Storage key: `matura.grading-feedback.v1` — versioned so a future schema
  * change can migrate without collisions. Feedback is scoped per
  * `attempt_id` so a retry of the same task produces a new feedback slot.
+ *
+ * ⚠️ STRICT TODO IMPORTANT — DO NOT SHIP TO SCALED LAUNCH WITHOUT:
+ *   1. Diagnostic pipeline: feedback here is WRITE-ONLY to localStorage;
+ *      the team cannot see signals. Minimum viable: a `syncPendingFeedback()`
+ *      helper + `/api/feedback/sync` POST + Postgres `grading_feedback`
+ *      table (needs auth + DB migration first). Interim: add an
+ *      `exportAllFeedback()` JSON dump for manual email-export while
+ *      auth is pending.
+ *   2. Model fallback on thumbs-down: when user submits 👎 with
+ *      structured reason, offer a "Poproś o ponowną ocenę" CTA that
+ *      re-runs `/api/grade` with a stronger model. See
+ *      `src/lib/grading.ts` for the fallback hook and
+ *      `docs/product-backlog.md` → "STRICT TODO IMPORTANT — AI grading
+ *      thumbs-down" for full spec.
+ *   Without (1) every 👎 is silent churn data we can't learn from.
+ *   Without (2) every 👎 is a dead-end for the student.
+ *   Ship B (pipeline) first, A (fallback) second — without B we don't
+ *   know where to aim A.
  */
 
 import { useSyncExternalStore } from "react";
