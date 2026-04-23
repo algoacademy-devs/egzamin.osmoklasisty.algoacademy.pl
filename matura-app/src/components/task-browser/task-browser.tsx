@@ -1078,7 +1078,7 @@ function DesktopTaskTable({
     { key: "year", label: "Rok", align: "center", width: "w-20" },
     { key: null, label: "Typ", align: "center", width: "w-24" },
     { key: "points", label: "Pkt", align: "right", width: "w-14" },
-    { key: "solve_rate", label: "Rozwiązało %", align: "right", width: "w-28" },
+    { key: "solve_rate", label: "Rozwiązało", align: "right", width: "w-24" },
     { key: "worst_score", label: "Twój wynik", align: "right", width: "w-24" },
   ];
 
@@ -1118,12 +1118,14 @@ function DesktopTaskTable({
                       }`}
                     >
                       {col.label}
-                      <span
-                        aria-hidden="true"
-                        className={`text-[10px] leading-none ${isActive ? "text-accent" : "text-ink-subtle/50"}`}
-                      >
-                        {isActive ? (dir === "asc" ? "▲" : "▼") : "▲▼"}
-                      </span>
+                      {isActive ? (
+                        <span
+                          aria-hidden="true"
+                          className="text-[10px] leading-none text-accent"
+                        >
+                          {dir === "asc" ? "▲" : "▼"}
+                        </span>
+                      ) : null}
                     </button>
                   ) : (
                     <span>{col.label}</span>
@@ -1248,32 +1250,14 @@ function DesktopTaskTable({
                     : pct >= 50
                       ? "warn"
                       : "bad";
-              // Row status (derived from attempt ratio) — surfaces a left-edge
-              // colored vertical bar so scanning a long table by "what have
-              // I done well / badly" doesn't require reading the rightmost
-              // column. Matches the mobile row's badge semantics.
-              const rowStatus: "ok" | "warn" | "bad" | "none" =
-                pct == null
-                  ? meta
-                    ? "warn"
-                    : "none"
-                  : pct >= 80
-                    ? "ok"
-                    : pct >= 50
-                      ? "warn"
-                      : "bad";
-              const rowStatusBar =
-                rowStatus === "ok"
-                  ? "before:bg-ok"
-                  : rowStatus === "warn"
-                    ? "before:bg-warn"
-                    : rowStatus === "bad"
-                      ? "before:bg-bad"
-                      : "before:bg-transparent";
+              // Status left-edge bar removed 2026-04-23 per browser redesign
+              // Gap 2 — the "Ostatnio" chip inside the first column already
+              // carries this signal on attempted tasks, and the screenshot
+              // target didn't have a bar. Less visual noise per audit #7.
               return (
               <tr
                 key={task.id}
-                className={`group relative border-b border-border last:border-b-0 transition-colors hover:bg-chip/40 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-[''] ${rowStatusBar}`}
+                className="group relative border-b border-border last:border-b-0 transition-colors hover:bg-chip/40"
               >
                 <td className="px-3 py-3 tabular-nums">
                   <Link
@@ -1314,7 +1298,10 @@ function DesktopTaskTable({
                 <td className="px-3 py-3 text-right tabular-nums font-semibold text-ink">
                   {task.max_points}
                 </td>
-                <td className="px-3 py-3 text-right tabular-nums text-ink-muted">
+                <td
+                  className="px-3 py-3 text-right tabular-nums text-ink-muted"
+                  title={`% maturzystów którzy zdobyli 100% punktów wg CKE (${task.source_year})`}
+                >
                   {task.cke_percent.toFixed(0)}%
                 </td>
                 <td className="px-3 py-3 text-right">
