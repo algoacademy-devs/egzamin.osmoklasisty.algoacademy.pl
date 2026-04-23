@@ -38,21 +38,12 @@ export default async function ProgressPage({
   return (
     <main className="min-h-screen bg-ground px-4 py-6 sm:px-6 sm:py-10">
       <div className="mx-auto max-w-6xl space-y-6">
-        <header className="space-y-2">
-          <Link
-            href="/zadania"
-            className="text-xs font-medium text-ink-muted hover:text-ink"
-          >
-            ← Wróć do bazy zadań
-          </Link>
-          <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
-            Postęp nauki
-          </h1>
-        </header>
-
-        <Suspense>
-          <ProgressHero tasks={tasks} />
-        </Suspense>
+        <Link
+          href="/zadania"
+          className="inline-block text-xs font-medium text-ink-muted hover:text-ink"
+        >
+          ← Wróć do bazy zadań
+        </Link>
 
         <MasteryLegend />
 
@@ -74,6 +65,13 @@ export default async function ProgressPage({
             />
           </Suspense>
         )}
+
+        {/* Summary pushed below the view: founder feedback 2026-04-23 —
+            the tile strips are what students come for; the "ile wbitych
+            zadań" counters are context, not headline. */}
+        <Suspense>
+          <ProgressHero tasks={tasks} />
+        </Suspense>
       </div>
     </main>
   );

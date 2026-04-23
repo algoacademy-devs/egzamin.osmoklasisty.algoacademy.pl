@@ -83,6 +83,14 @@ blocker per that backlog entry.
   tile strips).
 - 2026-04-23 15:10 — Founder confirmed in Chrome: "zajebiscie". Safari
   looked different due to dev-server HMR cache, not a code issue.
+- 2026-04-23 15:20 — Shipped as commit `0ebeb9f` on main + pushed to origin.
+- 2026-04-23 15:30 — Follow-up from founder: top-of-fold duplicates
+  ("Postęp nauki" h1 + hero's "Twój postęp / Podsumowanie nauki" eyebrow
+  restated each other); stats are secondary vs the tile strips that
+  students actually come for. Reordered: back-link → legend → toggle →
+  view → `<ProgressHero>` moved BELOW the view. Dropped the h1 entirely
+  (redundant with hero's own heading). Legend stays top per explicit
+  "ta legenda u gory git".
 
 ## Edge cases / gotchas odkryte podczas pracy
 - **5-tone palette, not 4** — video shows `<40% / 40-60% / 60-80% / 80%+` =
