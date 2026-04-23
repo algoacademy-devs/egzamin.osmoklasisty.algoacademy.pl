@@ -44,7 +44,7 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
             : "text-ink-muted hover:text-ink")
         }
       >
-        Tematy
+        Wg tematu
       </button>
       <button
         type="button"
@@ -58,7 +58,7 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
             : "text-ink-muted hover:text-ink")
         }
       >
-        Matury
+        Wg arkusza
       </button>
     </div>
   );

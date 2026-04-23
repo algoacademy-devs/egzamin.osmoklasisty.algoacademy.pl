@@ -23,6 +23,13 @@ _Updated: 2026-04-22 (post decision-round: Sonnet 4.6 default, freemium 30/acct,
   zmigrowane". When it lands, move task file to `docs/tasks/done/` and
   record commit SHA in Stan pracy. Default model: **Sonnet 4.6** (not
   Flash — see task file + `docs/capacity-and-cost-model.md`).
+- [`feedback-widget`](../tasks/active/2026-04-23-feedback-widget.md) —
+  persistent bottom-right button → Discord webhook z auto-kontekstem
+  (pathname, breadcrumb, viewport, sessionId). **ASAP per user 2026-04-23** —
+  upgrade `user-feedback-strategy.md` §3.2 z 🟢 COULD post-launch na 🔴 MUST
+  pre-launch. Custom build (odrzucone SaaS — Sentry User Feedback wymaga
+  Sentry SDK first, inne SaaS mają koszt + brak natywnej Discord integracji).
+  Spec w task file; implementacja po user-approval speca. P1 pre-launch.
 
 ## Next up (priority-ordered — pick top of queue)
 
@@ -63,6 +70,11 @@ the unblocking task is either in progress or on the Next-up queue)_
 
 _Move closed tasks here with date + commit short-SHA._
 
+- 2026-04-23 — progress page restored to pre-redesign production shape
+  (H1 "Postęp nauki", hero + 3-stat + 5-tone legend, `Wg arkusza /
+  Wg tematu` toggle, per-matura + per-sub-tag tile strips). Founder
+  confirmed "zajebiscie" in Chrome. Task
+  [`docs/tasks/active/2026-04-23-progress-page-restore.md`](../tasks/active/2026-04-23-progress-page-restore.md).
 - 2026-04-22 — handoff-first docs + enforcement hooks shipped (commit
   `a253542`). See
   [`docs/adr/0005-handoff-first-docs-enforcement.md`](../adr/0005-handoff-first-docs-enforcement.md).
