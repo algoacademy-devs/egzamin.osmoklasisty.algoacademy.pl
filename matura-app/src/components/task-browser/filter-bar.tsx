@@ -164,66 +164,35 @@ export function FilterBar({
          Dział" gate). Dział will come back when task.statement /
          task.grading_rubric get full-text indexed — see TODO in
          task-browser.tsx around the search haystack. */}
-      <div className="flex flex-wrap items-center gap-2 lg:mt-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <label className="flex items-center gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-              Trudność:
-            </span>
-            <select
-              value={activeRatingPresetKey(ratingPresets, ratingMin, ratingMax)}
-              onChange={(event) => {
-                const preset = ratingPresets[Number(event.target.value)];
-                if (preset) onRatingPresetChange(preset.min, preset.max);
-              }}
-              className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              {ratingPresets.map((preset, idx) => (
-                <option key={preset.label} value={String(idx)}>
-                  {preset.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label htmlFor="filter-bar-year" className="flex items-center gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-              Rok:
-            </span>
-            <select
-              id="filter-bar-year"
-              value={year}
-              onChange={(event) => onYearChange(event.target.value)}
-              className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <option value="all">Wszystkie</option>
-              {years.map((y) => (
-                <option key={y} value={String(y)}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        {hasActiveFilters ? (
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="ml-auto min-h-8 rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      {/* Single secondary row — Rok · Temat · Trudność · Wyczyść. Founder
+          2026-04-24 asked for the three selects to sit on one line so the
+          filter area stays compact on desktop. flex-wrap still lets
+          narrow viewports wrap gracefully (mobile card view anyway uses
+          this panel minimally — primary filters are Poziom + search). */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 lg:mt-3">
+        <label htmlFor="filter-bar-year" className="flex items-center gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+            Rok:
+          </span>
+          <select
+            id="filter-bar-year"
+            value={year}
+            onChange={(event) => onYearChange(event.target.value)}
+            className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Wyczyść filtry
-          </button>
-        ) : null}
-      </div>
+            <option value="all">Wszystkie</option>
+            {years.map((y) => (
+              <option key={y} value={String(y)}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </label>
 
-      {/* Temat sub-tag — 2026-04-24 unlocked: Dział filter killed, so this
-          now shows all 25 sub_tags in a flat list regardless of any URL
-          mega_tag param. Deep-links that still arrive with `?mega_tag=X`
-          (dashboard widgets, /progress card links) still filter the list
-          via task-browser.tsx's selection logic; the Temat select just
-          doesn't gate them on UI level anymore. */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {/* Temat sub-tag — unlocked 2026-04-24 (no Dział gate). Shows all
+            25 sub_tags in a flat list; deep-links with ?mega_tag still
+            filter via task-browser.tsx's selection logic, UI just doesn't
+            gate on mega anymore. */}
         <label htmlFor="filter-bar-subtag" className="flex items-center gap-2">
           <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
             Temat:
@@ -245,6 +214,36 @@ export function FilterBar({
             ))}
           </select>
         </label>
+
+        <label className="flex items-center gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
+            Trudność:
+          </span>
+          <select
+            value={activeRatingPresetKey(ratingPresets, ratingMin, ratingMax)}
+            onChange={(event) => {
+              const preset = ratingPresets[Number(event.target.value)];
+              if (preset) onRatingPresetChange(preset.min, preset.max);
+            }}
+            className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {ratingPresets.map((preset, idx) => (
+              <option key={preset.label} value={String(idx)}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {hasActiveFilters ? (
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="ml-auto min-h-8 rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Wyczyść filtry
+          </button>
+        ) : null}
       </div>
     </div>
   );

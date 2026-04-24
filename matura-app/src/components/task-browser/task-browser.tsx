@@ -295,13 +295,16 @@ export function TaskBrowser({
       ? (subTagParam as TaskListItem["sub_tag"])
       : "all";
 
-  // Cold-visit defaults: a first-time visitor with zero URL params lands on
-  // the latest PP arkusz sorted 1 → 28 (the existing yearSelected branch
-  // below produces sort=number asc once year is pinned). Zero filter
-  // decisions before first click — founder 2026-04-24: "pierwsze wejście
-  // w bazę powinno zachęcać do robienia czegoś". Explicit `?level=...` /
-  // `?year=...` in URL (e.g. bookmarks, share links, "Wszystkie" pill)
-  // override the default exactly as before.
+  // Cold-visit defaults: a first-time visitor with zero URL params lands
+  // on PP + latest-year, sorted difficulty ASC (easiest first, with the
+  // closed-before-open rule bubbling ABCD/TF above opens). If the user
+  // explicitly picks a year via URL (`?year=2023`), the default sort
+  // flips to number-asc so they can walk the arkusz 1 → N — see
+  // `yearExplicit` below. Zero filter decisions before first click —
+  // founder 2026-04-24: "pierwsze wejście w bazę powinno zachęcać do
+  // robienia czegoś + posortowane od najłatwiejszych". Explicit URL
+  // params (bookmarks, share links, "Wszystkie" pill click) override
+  // the defaults exactly as before.
   const latestYear = years[years.length - 1];
   const level = isLevelFilter(searchParams.get("level"))
     ? (searchParams.get("level") as LevelFilter)
@@ -318,9 +321,21 @@ export function TaskBrowser({
     parseRating(searchParams.get("rating_min"), RATING_MIN),
     parseRating(searchParams.get("rating_max"), RATING_MAX),
   );
-  const yearSelected = year !== "all";
-  const defaultSort: SortKey = yearSelected ? "number" : "difficulty";
-  const defaultDir: SortDir = yearSelected ? "asc" : "desc";
+  // Default sort policy — founder 2026-04-24: cold visit should open on
+  // "easiest first" so a first-time student sees tasks they can actually
+  // attempt at the top. Paired with the closed-before-open rule in
+  // compareTasks (difficulty-asc), this surfaces closed ABCD/TF above
+  // open tasks regardless of raw rating.
+  //
+  // Only when the user EXPLICITLY picks a year (URL gets `?year=...`,
+  // i.e. they bookmark/share or click through to one specific arkusz)
+  // do we default to "number asc" — they're drilling into one exam and
+  // want to walk it in natural 1 → N order. Cold-visit year=latest
+  // (seeded, no URL param) keeps "difficulty asc" — it's a browse view,
+  // not a walk-through.
+  const yearExplicit = searchParams.get("year") !== null;
+  const defaultSort: SortKey = yearExplicit ? "number" : "difficulty";
+  const defaultDir: SortDir = "asc";
   const sort = isSortKey(searchParams.get("sort"))
     ? (searchParams.get("sort") as SortKey)
     : defaultSort;
@@ -622,7 +637,7 @@ export function TaskBrowser({
           status-strip info, not hero). The "X z zapisanym wynikiem"
           progress signal was dropped because it belongs to /progress
           or the home dashboard, not the task browser. */}
-      <h1 className="font-serif text-[26px] leading-tight text-ink sm:text-[28px]">
+      <h1 className="font-serif text-[22px] leading-tight text-ink sm:text-[24px]">
         Baza zadań
       </h1>
 

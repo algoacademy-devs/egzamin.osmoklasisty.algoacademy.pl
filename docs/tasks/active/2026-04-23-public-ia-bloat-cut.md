@@ -216,6 +216,29 @@ doesn't exist as a public destination yet.
   `ChipButton` helper) and `task-browser.tsx` (`setRatingRange`
   helper) — all only used by the deleted Dział/activePills
   surfaces, so pruning them keeps the file intent clear.
+- 2026-04-24 — **Commit H in-flight: filter row layout + default
+  sort + H1 polish** (follow-on to Commit G).
+  - **Row order flip:** `[Trudność] [Rok]` / `[Temat]` (two rows) →
+    `[Rok] [Temat] [Trudność] [Wyczyść]` on a single line
+    (`filter-bar.tsx`). Founder direct ask for one-line compactness;
+    `flex flex-wrap` still handles narrow viewports gracefully.
+  - **Default sort flip:** cold-visit now defaults to
+    `sort=difficulty asc` (easiest-first) instead of `number asc`,
+    pairing with the closed-before-open rule to put ABCD/TF before
+    opens regardless of raw rating. When the user EXPLICITLY picks
+    a year in URL (`?year=2023`), default flips to `number asc`
+    (walk-the-arkusz semantics). Distinction hinges on
+    `yearExplicit = searchParams.get("year") !== null` — cold
+    visit has a seeded latest-year value but no URL param, so
+    arrives on difficulty-asc; deliberate `?year=X` click gets
+    number-asc.
+  - **H1 polish:** `Baza zadań` font-size 26/28px → 22/24px.
+    Founder: "minimalnie wezszy bym header dal, mogloby pomoc z
+    przejrzystoscia". Gives visual weight to the filter row + task
+    list underneath.
+  - Dropped unused `yearSelected` local (its only caller was the
+    old conditional default-sort branch).
+  tsc + lint + build all green.
 
 - 2026-04-24 — **Commit F shipped: "Algorytm wybrał dla Ciebie" →
   "Wybrane dla Ciebie"** (`recommended-task-card.tsx:130`). Founder
