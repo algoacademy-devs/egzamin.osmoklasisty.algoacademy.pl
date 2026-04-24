@@ -46,7 +46,7 @@ import {
 import { GradingDisputeButton } from "@/components/solve/grading-dispute-button";
 import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
 import { prepareUploadImage } from "@/lib/image-processing";
-import { getArkuszTaskImagePublicPath } from "@/lib/arkusz-task-image";
+import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -979,7 +979,7 @@ export function SolveTaskShell({
 // ═════════════════════════════════════════════════════════════════════════════
 
 function ArkuszTaskStemImage({ task }: { task: Task }) {
-  const src = getArkuszTaskImagePublicPath(task);
+  const src = getSolveArkuszImagePublicUrl(task);
   const [showImage, setShowImage] = useState(true);
   if (!showImage) {
     const excerpt = stripTaskPrefix(task.title);

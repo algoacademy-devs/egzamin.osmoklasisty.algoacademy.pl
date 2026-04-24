@@ -41,8 +41,8 @@ _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX = 15
 # After render (PNG): normalize to exactly this many full rows of 255 at top and bottom of the image.
 _POST_RENDER_TARGET_WHITE_EDGE_ROWS = 30
 # After that, crop this many output pixels from the left and from the right (0 = off).
-_POST_RENDER_TRIM_LEFT_PX = 150
-_POST_RENDER_TRIM_RIGHT_PX = 150
+_POST_RENDER_TRIM_LEFT_PX = 70
+_POST_RENDER_TRIM_RIGHT_PX = 70
 
 
 def _row_is_all_pure_white(pix: Any, y: int) -> bool:
@@ -142,6 +142,69 @@ def _trim_pixmap_left_right_columns(pix: Any, left_px: int, right_px: int) -> An
         for x in range(new_w):
             di = (y * new_w + x) * n
             si = y * stride + (x0 + x) * n
+            out_b[di : di + n] = s[si : si + n]
+    if n == 1:
+        new_pix = fitz.Pixmap(fitz.csGRAY, new_w, h, bytes(out_b), 0)
+    else:
+        new_pix = fitz.Pixmap(fitz.csRGB, new_w, h, bytes(out_b), 0)
+    if hasattr(pix, "close"):
+        pix.close()
+    return new_pix
+
+
+def _column_is_all_pure_white(pix: Any, x: int) -> bool:
+    """A column is pure white if every row in that x is 255 in each used colorant."""
+    w, h, n, stride, s = int(pix.width), int(pix.height), int(pix.n), int(pix.stride), pix.samples
+    if w < 1 or h < 1 or s is None or x < 0 or x >= w:
+        return False
+    if n == 1:
+        return all(s[y * stride + x] == 255 for y in range(h))
+    if n == 3:
+        return all(
+            s[y * stride + x * 3] == 255
+            and s[y * stride + x * 3 + 1] == 255
+            and s[y * stride + x * 3 + 2] == 255
+            for y in range(h)
+        )
+    return False
+
+
+def _first_column_not_all_white(pix: Any) -> int:
+    """Leftmost column that is not all 255, or ``width`` if every column is white."""
+    w = int(pix.width)
+    for x in range(w):
+        if not _column_is_all_pure_white(pix, x):
+            return x
+    return w
+
+
+def _last_column_not_all_white(pix: Any) -> int:
+    """Rightmost column that is not all 255, or ``-1`` if every column is white."""
+    w = int(pix.width)
+    for x in range(w - 1, -1, -1):
+        if not _column_is_all_pure_white(pix, x):
+            return x
+    return -1
+
+
+def _trim_leading_trailing_white_columns_pixmap(pix: Any) -> Any:
+    """Remove leading and trailing columns that are entirely pure white (255 in each channel)."""
+    w, h, n = int(pix.width), int(pix.height), int(pix.n)
+    if w < 1 or h < 1 or n not in (1, 3):
+        return pix
+    left = _first_column_not_all_white(pix)
+    right = _last_column_not_all_white(pix)
+    if left >= w or right < 0 or left > right:
+        return pix
+    if left == 0 and right == w - 1:
+        return pix
+    new_w = right - left + 1
+    stride, s = int(pix.stride), pix.samples
+    out_b = bytearray(new_w * h * n)
+    for y in range(h):
+        for x in range(new_w):
+            di = (y * new_w + x) * n
+            si = y * stride + (left + x) * n
             out_b[di : di + n] = s[si : si + n]
     if n == 1:
         new_pix = fitz.Pixmap(fitz.csGRAY, new_w, h, bytes(out_b), 0)
@@ -357,8 +420,9 @@ def extract_arkusz_embedded_images(
     After ``get_pixmap``, each task PNG is rebuilt so the **edge** white bands (all
     rows 255) match ``_POST_RENDER_TARGET_WHITE_EDGE_ROWS`` (30) at the top and
     bottom, trimming excess or padding with white as needed, then
-    ``_POST_RENDER_TRIM_LEFT_PX`` / ``_POST_RENDER_TRIM_RIGHT_PX`` (120 each) are
-    removed from the left and right of the image.
+    ``_POST_RENDER_TRIM_LEFT_PX`` / ``_POST_RENDER_TRIM_RIGHT_PX`` (70 each by default) are
+    removed from the left and right, then any remaining **leading and trailing
+    all-white columns** are stripped (scanned from the left and from the right).
 
     Use ``render_task_figures=True`` to write ``{year}_task<n>_figure.png`` (or
     the embedded image extension) containing only the diagram: embedded rasters
@@ -496,6 +560,7 @@ def extract_arkusz_embedded_images(
                         pix = _trim_pixmap_left_right_columns(
                             pix, _POST_RENDER_TRIM_LEFT_PX, _POST_RENDER_TRIM_RIGHT_PX
                         )
+                        pix = _trim_leading_trailing_white_columns_pixmap(pix)
                         pix.save(str(dest))
                         written.append(dest)
                         page_renders.append(
@@ -580,6 +645,10 @@ def extract_arkusz_embedded_images(
                         except Exception as exc:
                             console.print(f"[yellow]figure render task {task.number}: {exc}[/yellow]")
                             continue
+                        pix = _trim_pixmap_left_right_columns(
+                            pix, _POST_RENDER_TRIM_LEFT_PX, _POST_RENDER_TRIM_RIGHT_PX
+                        )
+                        pix = _trim_leading_trailing_white_columns_pixmap(pix)
                         pix.save(str(dest))
                         written.append(dest)
                         row_f["width"] = pix.width

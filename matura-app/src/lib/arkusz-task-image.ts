@@ -37,3 +37,17 @@ export function getArkuszTaskImagePublicPath(
   const file = getArkuszTaskImageFileName(task);
   return `${ARKUSZ_TASK_IMAGES_PUBLIC_BASE}/${level}/${y}/${file}`;
 }
+
+/**
+ * Solve flow: stem PNG from `image` BYTEA row (UUID id, year TEXT, level pp|pr, task_nr from stem).
+ * Query includes `page` so the filename matches CKE PDF page in task JSON.
+ */
+export function getSolveArkuszImagePublicUrl(task: TaskArkuszImageFields): string {
+  const params = new URLSearchParams({
+    year: String(task.source_year),
+    level: task.source_level.toLowerCase(),
+    problemNr: task.number,
+    page: String(task.arkusz_pdf_page),
+  });
+  return `/api/solve/arkusz-image?${params.toString()}`;
+}
