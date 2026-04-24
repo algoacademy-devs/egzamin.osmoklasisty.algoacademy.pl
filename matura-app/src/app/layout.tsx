@@ -12,6 +12,8 @@ import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { AttemptsHydrator } from "@/components/shell/attempts-hydrator";
+import { PaymentCelebration } from "@/components/shell/payment-celebration";
+import { isUserPremium } from "@/db/queries";
 
 // Playful palette (Phase 4a) — Duolingo-inspired display + sans.
 // `latin-ext` is MANDATORY — it supplies Polish diacritics (ą, ć, ę, ł, ń, ó,
@@ -55,6 +57,12 @@ export default async function RootLayout({
   const user = await getUser();
   const displayName = user?.name?.trim() || user?.email || null;
   const logoutUrl = buildLogoutUrl();
+  // isPremium flows through SessionProvider so client components (upgrade
+  // card, profile badge) can read without a round-trip. Non-blocking — if the
+  // DB query fails we default to free-tier UX.
+  const isPremium = user
+    ? await isUserPremium(user.id).catch(() => false)
+    : false;
 
   return (
     <html
@@ -62,7 +70,7 @@ export default async function RootLayout({
       className={`h-full ${nunito.variable} ${fraunces.variable}`}
     >
       <body className="min-h-full bg-ground text-ink">
-        <SessionProvider user={user}>
+        <SessionProvider user={user} isPremium={isPremium}>
         {user ? (
           // Authenticated app shell:
           //   Mobile (<1024px): single flex column — MobileTopBar + main +
@@ -92,6 +100,7 @@ export default async function RootLayout({
         <BreadcrumbTracker />
         <FeedbackWidget />
         <AttemptsHydrator />
+        <PaymentCelebration />
         </SessionProvider>
       </body>
     </html>

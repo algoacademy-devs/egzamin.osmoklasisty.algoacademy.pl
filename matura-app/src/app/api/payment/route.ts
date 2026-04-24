@@ -185,7 +185,17 @@ export async function POST(request: Request) {
           },
         },
       ],
-      success_url: returnTo,
+      // success_url gets a ?payment=success marker so the client can fire
+      // a celebration on return; cancel_url stays clean so nothing triggers.
+      success_url: (() => {
+        try {
+          const u = new URL(returnTo);
+          u.searchParams.set("payment", "success");
+          return u.toString();
+        } catch {
+          return returnTo;
+        }
+      })(),
       cancel_url: returnTo,
       // user_id in metadata lets the webhook link this session back to our DB user.
       metadata: { user_id: user.id, product: key },

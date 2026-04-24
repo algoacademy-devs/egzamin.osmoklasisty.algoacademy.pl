@@ -130,15 +130,25 @@ export async function POST(request: Request) {
   }
 
   const contentType = request.headers.get("content-type") ?? "";
-  const providerConfigs = getProviderConfigsWithFallback();
+
+  // Premium check drives model selection (stronger model for paid users).
+  // Non-blocking — default to free tier on any DB error.
+  let isPremium = false;
+  try {
+    isPremium = await isUserPremium(user.id);
+  } catch (e) {
+    console.error("[grade] isUserPremium failed:", e);
+  }
+
+  const providerConfigs = getProviderConfigsWithFallback({ premium: isPremium });
 
   if (providerConfigs.length === 0) {
     return errorResponse(
       503,
       "provider_configuration_missing",
       "Ocena AI nie jest skonfigurowana.",
-      "Ustaw `GEMINI_API_KEY` lub `OPENAI_API_KEY`, aby włączyć ocenianie.",
-      ["GEMINI_API_KEY", "OPENAI_API_KEY"],
+      "Ustaw `OPENAI_API_KEY`, aby włączyć ocenianie.",
+      ["OPENAI_API_KEY"],
     );
   }
 
@@ -175,13 +185,7 @@ export async function POST(request: Request) {
     return errorResponse(400, "invalid_request", "Brakuje zdjęcia rozwiązania.");
   }
 
-  // Check premium status for model selection (non-blocking — default to free tier on error).
-  let isPremium = false;
-  try {
-    isPremium = await isUserPremium(user.id);
-  } catch (e) {
-    console.error("[grade] isUserPremium failed:", e);
-  }
+  // isPremium was resolved up-front so it could drive provider config selection.
 
   await logEvent({
     userId: user.id,

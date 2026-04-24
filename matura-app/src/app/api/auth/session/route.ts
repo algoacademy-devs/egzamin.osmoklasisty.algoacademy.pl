@@ -1,23 +1,23 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/auth/get-user";
+import { isUserPremium } from "@/db/queries";
 
 export const dynamic = "force-dynamic";
 
-// Client-side auth check — same shape as algoacademy.pl's /api/auth/matura-check.
-// Call GET /api/auth/session from any client component to get the current user.
-// Returns { user: MaturaUser } on 200, { user: null } on 401.
+// Client-side auth check — shape: { user: MaturaUser | null, isPremium: boolean }.
+// Matches algoacademy.pl's /api/auth/matura-check for the user object, plus our
+// matura-specific isPremium derived from the payments table.
 export async function GET() {
   const user = await getUser();
 
   if (!user) {
     return NextResponse.json(
-      { user: null },
-      {
-        status: 401,
-        headers: { "cache-control": "no-store" },
-      },
+      { user: null, isPremium: false },
+      { status: 401, headers: { "cache-control": "no-store" } },
     );
   }
+
+  const isPremium = await isUserPremium(user.id).catch(() => false);
 
   return NextResponse.json(
     {
@@ -28,6 +28,7 @@ export async function GET() {
         role: user.role,
         imageUrl: user.imageUrl,
       },
+      isPremium,
     },
     {
       status: 200,

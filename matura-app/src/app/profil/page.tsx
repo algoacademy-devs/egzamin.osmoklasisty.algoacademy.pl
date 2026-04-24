@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl } from "@/lib/auth/auth-urls";
+import { isUserPremium } from "@/db/queries";
 
 /**
  * Profile page — minimal placeholder per MISMATCH-003.
@@ -15,6 +16,9 @@ export default async function ProfilePage() {
   const displayName = user?.name?.trim() || user?.email || "Maturzysta";
   const initial = displayName.charAt(0).toUpperCase() || "M";
   const logoutUrl = buildLogoutUrl();
+  const isPremium = user
+    ? await isUserPremium(user.id).catch(() => false)
+    : false;
 
   return (
     <main className="min-h-screen bg-ground px-4 py-10 sm:px-6">
@@ -31,14 +35,35 @@ export default async function ProfilePage() {
             {initial}
           </div>
           <div className="min-w-0">
-            <h1 className="truncate font-serif text-2xl leading-tight text-ink text-pretty">
-              {displayName}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate font-serif text-2xl leading-tight text-ink text-pretty">
+                {displayName}
+              </h1>
+              {isPremium ? (
+                <span
+                  className="inline-flex items-center gap-1 rounded-pill bg-accent-soft px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent-ink"
+                  title="Konto premium — dziękujemy za wsparcie"
+                >
+                  <span aria-hidden="true">✦</span>
+                  Premium
+                </span>
+              ) : null}
+            </div>
             <p className="text-sm text-ink-muted">
               Maturzysta · matura podstawowa
             </p>
           </div>
         </div>
+
+        {isPremium ? (
+          <div className="mt-5 rounded-md border border-accent/25 bg-accent-soft/40 px-4 py-3 text-sm leading-relaxed text-ink">
+            <p className="text-pretty">
+              <span className="font-semibold text-accent-ink">Dziękujemy!</span>{" "}
+              Twoje wsparcie pozwala nam rozwijać matura.algoacademy.pl. Twoje
+              rozwiązania są teraz oceniane silniejszym modelem AI.
+            </p>
+          </div>
+        ) : null}
 
         <div className="mt-8 rounded-md border border-dashed border-border bg-surface p-5 text-sm text-ink-muted">
           <p className="text-pretty">

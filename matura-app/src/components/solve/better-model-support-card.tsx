@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import Button from "@/components/ui/button";
 import { FireIcon, SparkIcon, TargetIcon } from "@/components/ui/icons";
+import { useIsPremium } from "@/lib/auth/session-context";
 
 /**
  * Extracts a user-visible message from `/api/payment` error JSON
@@ -25,6 +26,7 @@ function paymentErrorMessage(payload: unknown, fallback: string): string {
  * voluntary Stripe support (see `/api/payment`).
  */
 export function BetterModelSupportCard() {
+  const isPremium = useIsPremium();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +70,10 @@ export function BetterModelSupportCard() {
       setBusy(false);
     }
   }, []);
+
+  // Premium users already have the stronger model — don't nag them.
+  // Early-return AFTER all hooks (rules-of-hooks).
+  if (isPremium) return null;
 
   return (
     <div className="rounded-md border border-accent/25 bg-accent-soft/40 px-4 py-4">

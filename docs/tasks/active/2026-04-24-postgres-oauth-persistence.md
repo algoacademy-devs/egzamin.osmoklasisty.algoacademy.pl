@@ -47,6 +47,40 @@ Rationale doc:
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-25 (continued 6c) — Stripe return celebration `[HUMAN]`:
+  CEO: "pierdolnij jakies ostre confetti / fajerwerki jak ktos kupic".
+  /api/payment success_url now gets `?payment=success` marker (cancel_url
+  stays clean). New `PaymentCelebration` client component in layout detects
+  the marker on mount, fires react-confetti (600 pieces, 8s), shows a small
+  "Witaj w Premium" toast, then scrubs the marker from the URL via
+  history.replaceState so reloads don't re-trigger. Note: webhook might
+  arrive after user returns, so isPremium flag in context could still be
+  false at celebration time — that's OK, celebration isn't gated on it
+  (Stripe only sends users to success_url on actual payment success).
+
+- 2026-04-25 (continued 6b) — wiring premium through the stack:
+  - `session-context.tsx`: SessionProvider now takes `isPremium: boolean`;
+    new `useIsPremium()` hook; useSession unchanged for back-compat.
+  - `layout.tsx`: server resolves `isPremium` via `isUserPremium()` after
+    getUser and passes to SessionProvider (non-blocking, defaults false).
+  - `/api/auth/session` now includes `isPremium` so clients fetching
+    live state also get it.
+  - `BetterModelSupportCard`: `if (isPremium) return null` — premium users
+    no longer see upgrade CTA (honours `[HUMAN]` request).
+  - `/profil` page: server fetches isPremium; badge added (visual follow-up
+    below).
+
+- 2026-04-25 (continued 6) — Premium model switching `[HUMAN]`:
+  CEO spec: "dla osob bez premium ma byc gpt 5 mini, a z platnoscia gpt 5.4;
+  jak ktos kupi to ocenia lepszym modelem, nie widzi zachęty do zakupu,
+  ew. confetti/wyróżnienie w profilu".
+  Implementation: grading.ts ma OPENAI_MODEL_FREE_DEFAULT='gpt-5-mini' +
+  OPENAI_MODEL_PREMIUM_DEFAULT='gpt-5.4' (override via env).
+  buildOpenAIConfig({premium}) wybiera odpowiedni model; /api/grade przekazuje
+  `{premium: isPremium}`. isPremium idzie też do SessionContext via layout.tsx
+  (server query + props). BetterModelSupportCard użyje useIsPremium → hide.
+  Profile page dostanie badge/confetti (cosmetic follow-up).
+
 - 2026-04-25 (continued 5) — Gemini provider cut — `[HUMAN]`:
   CEO decision: "GEMINI WYPIERDALAMY, OpenRouter nawet nie używamy — GPT only".
   `grading.ts` `getProviderConfigsWithFallback()` now returns only OpenAI

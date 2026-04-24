@@ -111,7 +111,11 @@ export interface GradingErrorBody {
   };
 }
 
-const OPENAI_DEFAULT_MODEL = "gpt-5.4";
+// Free tier = smaller, cheaper model. Premium unlocks the stronger one.
+// [HUMAN] 2026-04-25: free = gpt-5-mini, premium = gpt-5.4.
+// Override via OPENAI_MODEL_FREE / OPENAI_MODEL_PREMIUM envs if needed.
+const OPENAI_MODEL_FREE_DEFAULT = "gpt-5-mini";
+const OPENAI_MODEL_PREMIUM_DEFAULT = "gpt-5.4";
 const OPENAI_DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const OPENAI_DEFAULT_TIMEOUT_MS = 120_000;
 const GRADING_RESPONSE_SCHEMA = {
@@ -349,30 +353,42 @@ function buildPrompt(task: Task, studentText?: string): string {
   return lines.join("\n");
 }
 
-function buildOpenAIConfig(): ProviderConfig | null {
+type ProviderOpts = { premium?: boolean };
+
+function buildOpenAIConfig(opts: ProviderOpts = {}): ProviderConfig | null {
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
   if (!openaiKey) return null;
+  // Premium users get the stronger model; everyone else gets the mini.
+  // OPENAI_MODEL (legacy, single-value) overrides both if set — useful for
+  // eval-harness runs that want to pin one model.
+  const legacyOverride = process.env.OPENAI_MODEL?.trim();
+  const model =
+    legacyOverride ||
+    (opts.premium
+      ? process.env.OPENAI_MODEL_PREMIUM?.trim() || OPENAI_MODEL_PREMIUM_DEFAULT
+      : process.env.OPENAI_MODEL_FREE?.trim() || OPENAI_MODEL_FREE_DEFAULT);
   return {
     provider: "openai",
     apiKey: openaiKey,
-    model: process.env.OPENAI_MODEL?.trim() || OPENAI_DEFAULT_MODEL,
+    model,
     baseUrl: process.env.OPENAI_BASE_URL?.trim() || OPENAI_DEFAULT_BASE_URL,
     timeoutMs: parseTimeoutMs(process.env.OPENAI_TIMEOUT_MS),
   };
 }
 
+// Single-provider config for eval harness (defaults to free-tier model).
 export function getProviderConfig(): ProviderConfig | null {
   return buildOpenAIConfig();
 }
 
 /**
- * Returns the OpenAI provider config if configured. Gemini was removed from the
- * production path per `[HUMAN]` 2026-04-25 — OpenAI-only. The Gemini builder +
- * callGeminiGrader remain in the file as dead code for eval-harness backward
- * compat and will be deleted in a follow-up cleanup.
+ * Returns the OpenAI provider config if configured. OpenAI-only per `[HUMAN]`
+ * 2026-04-25. Pass `{ premium: true }` to unlock the stronger model.
  */
-export function getProviderConfigsWithFallback(): ProviderConfig[] {
-  const openai = buildOpenAIConfig();
+export function getProviderConfigsWithFallback(
+  opts: ProviderOpts = {},
+): ProviderConfig[] {
+  const openai = buildOpenAIConfig(opts);
   return openai ? [openai] : [];
 }
 
