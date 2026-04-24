@@ -1,6 +1,10 @@
 # Extracting arkusz images and rendered task crops
 
-This document describes the `extract-arkusz-images` subcommand: it reads a **task set JSON** (with `arkusz_pdf_page` per task), opens the **arkusz PDF**, and writes images to disk (embedded rasters from the PDF, optional rendered page PNGs, optional figure-only assets, and a `manifest.json`).
+This document describes the `extract-arkusz-images` subcommand: it reads a **task set JSON** (with `arkusz_pdf_page` per task), opens the **arkusz PDF**, and writes images to disk plus a `manifest.json`.
+
+**Default output (what the Next.js app needs):** only per-task stem PNGs like `{year}_task{n}_page{PPP}.png` when you pass **`--render-task-pages`**. PDF-embedded images (`{year}_page1_img00.png`, `{year}_tasks_1-2-3_img00.png`, table tiles) are **not** written unless you add **`--include-embedded-rasters`**. Figure-only files (`{year}_task{n}_figure.png`) are written only with **`--render-task-figures`**.
+
+You must enable at least one of: `--render-task-pages`, `--render-task-figures`, or `--include-embedded-rasters`.
 
 ## Prerequisites
 
@@ -99,12 +103,14 @@ With **`--out-dir D:\exports\foo`**, everything below (including `manifest.json`
 
 | Kind | When | Filename pattern (examples) |
 |------|------|-------------------------------|
-| Embedded images from the PDF | Always (per page / xref) | `{year}_task7_img00.png`, `{year}_tasks_1-2_img01.jpeg`, … |
-| Rendered task page | `--render-task-pages` | `{year}_task7_page006.png` (page index from `arkusz_pdf_page`) |
+| Embedded images from the PDF | `--include-embedded-rasters` | `{year}_page1_img00.png`, `{year}_tasks_1-2_img01.jpeg`, … |
+| Rendered task page (stem) | `--render-task-pages` | `{year}_task7_page006.png` (page index from `arkusz_pdf_page`) |
 | Diagram-only asset | `--render-task-figures` | `{year}_task7_figure.png` (or source image extension) |
 | Manifest | Always | `manifest.json` (lists files, pages, crop mode, clip boxes where applicable) |
 
 **Note:** `--task-page-crop` only affects the **`_page*.png`** outputs from `--render-task-pages`. It does not change `--render-task-figures` outputs.
+
+Stem and figure crop boxes are slightly **expanded** (a few PDF points on each side) before rasterizing, so text is less likely to be cut at the box edge.
 
 ## Options reference
 
@@ -119,6 +125,7 @@ With **`--out-dir D:\exports\foo`**, everything below (including `manifest.json`
 | `--task-page-crop` | With `--render-task-pages`: `content` (stem), `figure` (diagram-focused), or `full` (whole page). Default: `content`. |
 | `--full-page-render` | Same as `--task-page-crop full`; wins if both are set. |
 | `--render-task-figures` | Write `{year}_task<n>_figure.*` diagram crops. |
+| `--include-embedded-rasters` | Also export every PDF-embedded image tile (`*_imgNN.*`); omit for output limited to the flags above. |
 
 ## Sprawozdanie: handwritten „Przykład N.” solution PNGs
 

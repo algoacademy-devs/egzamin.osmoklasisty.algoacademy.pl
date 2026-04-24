@@ -78,7 +78,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     img = subparsers.add_parser(
         "extract-arkusz-images",
-        help="Extract embedded images from arkusz PDF; names include year and task number(s).",
+        help="Extract per-task stem PNGs (and optionally PDF-embedded rasters or diagram-only crops) from the arkusz PDF.",
     )
     img.add_argument(
         "--tasks-json",
@@ -117,6 +117,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             "Save diagram-only images as {year}_task<n>_figure.png "
             "(embedded bitmap if any, else vector bounds inside stem)"
+        ),
+    )
+    img.add_argument(
+        "--include-embedded-rasters",
+        action="store_true",
+        help=(
+            "Export every PDF-embedded image (e.g. {year}_page1_img00.png, {year}_tasks_1-2_img00.png). "
+            "Omit for output limited to per-task files from --render-task-pages / --render-task-figures only."
         ),
     )
 
@@ -318,6 +326,7 @@ def _handle_extract_arkusz_images(
     out_dir: Path | None,
     pdf: Path | None,
     force: bool,
+    include_embedded_rasters: bool,
     render_task_pages: bool,
     dpi: int,
     full_page_render: bool,
@@ -326,6 +335,12 @@ def _handle_extract_arkusz_images(
 ) -> int:
     if not tasks_json.is_file():
         console.print(f"[red]Not found: {tasks_json}[/red]")
+        return 1
+    if not include_embedded_rasters and not render_task_pages and not render_task_figures:
+        console.print(
+            "[red]Nothing to export: add --render-task-pages and/or --render-task-figures, "
+            "or use --include-embedded-rasters.[/red]"
+        )
         return 1
     source = ArkuszImageSource.from_json_path(tasks_json)
     level_lc = source.level.lower()
@@ -340,6 +355,7 @@ def _handle_extract_arkusz_images(
         resolved_out,
         pdf_path=pdf,
         force=force,
+        export_embedded_rasters=include_embedded_rasters,
         render_task_pages=render_task_pages,
         render_task_figures=render_task_figures,
         render_dpi=dpi,
@@ -481,6 +497,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.out_dir,
             args.pdf,
             args.force,
+            args.include_embedded_rasters,
             args.render_task_pages,
             args.dpi,
             args.full_page_render,

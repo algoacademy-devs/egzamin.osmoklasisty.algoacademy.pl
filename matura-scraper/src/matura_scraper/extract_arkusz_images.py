@@ -31,6 +31,25 @@ console = Console()
 
 TaskPageCropMode = Literal["full", "content", "figure"]
 
+# PDF points (~1/72 in). Grows the stem/figure box before rasterizing so tight pdfplumber
+# bounds are less likely to cut ascenders, descenders, or fraction lines.
+_STEM_RENDER_PAD_TOP_BOTTOM_PT = 12.0
+_STEM_RENDER_PAD_SIDES_PT = 5.0
+
+
+def _expand_stem_render_clip(clip: Any, page_rect: Any) -> Any:
+    """Inset stem/figure clip with margin; clamped to the page (PyMuPDF Rect)."""
+    if clip is None or clip.is_empty:
+        return clip
+    pv = _STEM_RENDER_PAD_TOP_BOTTOM_PT
+    ph = _STEM_RENDER_PAD_SIDES_PT
+    c = fitz.Rect(clip)
+    c.y0 = max(float(page_rect.y0), float(c.y0) - pv)
+    c.y1 = min(float(page_rect.y1), float(c.y1) + pv)
+    c.x0 = max(float(page_rect.x0), float(c.x0) - ph)
+    c.x1 = min(float(page_rect.x1), float(c.x1) + ph)
+    return c if not c.is_empty else clip
+
 
 def _figure_clip_inside_stem(fitz_page: Any, stem: Any) -> Any | None:
     """PDF clip for diagram only (embedded raster bbox or merged vector bounds in stem)."""
@@ -166,16 +185,20 @@ def extract_arkusz_embedded_images(
     *,
     pdf_path: Path | str | None = None,
     force: bool = False,
+    export_embedded_rasters: bool = False,
     render_task_pages: bool = False,
     render_task_figures: bool = False,
     render_dpi: int = 160,
     task_page_crop: TaskPageCropMode = "content",
 ) -> list[Path]:
-    """Write embedded images to ``out_dir``; returns list of written paths.
+    """Write images to ``out_dir``; returns list of written paths.
 
-    CKE arkusz PDFs are often mostly vector art; ``get_images`` may find few or no
-    rasters. Use ``render_task_pages=True`` to rasterize each task's
-    ``arkusz_pdf_page`` as a PNG (includes diagrams drawn as vectors).
+    **Embedded rasters** (``export_embedded_rasters=True``) use ``get_images`` and write
+    files like ``{year}_page1_img00.png`` or ``{year}_tasks_1-2-3_img00.png``. By default
+    this is **off** so the folder stays limited to per-task outputs below.
+
+    CKE PDFs are often mostly vector; for stem PNGs use ``render_task_pages=True`` to
+    write ``{year}_task{n}_pageXXX.png`` (includes diagrams as vectors in the crop).
 
     ``task_page_crop`` controls clipping for those renders:
 
@@ -197,6 +220,11 @@ def extract_arkusz_embedded_images(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     page_to_tasks = _build_page_to_task_numbers(source)
+    if not export_embedded_rasters and not render_task_pages and not render_task_figures:
+        raise ValueError(
+            "Nothing to export: set export_embedded_rasters=True, render_task_pages=True, "
+            "and/or render_task_figures=True."
+        )
 
     doc, tmp_pdf = _open_pdf(pdf_ref, console)
     written: list[Path] = []
@@ -205,44 +233,50 @@ def extract_arkusz_embedded_images(
     figure_renders: list[dict[str, object]] = []
 
     try:
-        for page_idx in range(doc.page_count):
-            page_num = page_idx + 1  # match arkusz_pdf_page (1-based)
-            page = doc[page_idx]
-            image_list = page.get_images(full=True)
-            task_numbers = page_to_tasks.get(page_num, [])
-            slug = _slug_for_page_tasks(task_numbers) if task_numbers else f"page{page_num}"
+        if export_embedded_rasters:
+            for page_idx in range(doc.page_count):
+                page_num = page_idx + 1  # match arkusz_pdf_page (1-based)
+                page = doc[page_idx]
+                image_list = page.get_images(full=True)
+                task_numbers = page_to_tasks.get(page_num, [])
+                slug = _slug_for_page_tasks(task_numbers) if task_numbers else f"page{page_num}"
 
-            seen_xref: set[int] = set()
-            img_seq = 0
-            for info in image_list:
-                xref = int(info[0])
-                if xref in seen_xref:
-                    continue
-                seen_xref.add(xref)
+                seen_xref: set[int] = set()
+                img_seq = 0
+                for info in image_list:
+                    xref = int(info[0])
+                    if xref in seen_xref:
+                        continue
+                    seen_xref.add(xref)
 
-                data = doc.extract_image(xref)
-                ext = str(data.get("ext", "png"))
-                image_bytes: bytes = data["image"]
-                base = f"{year}_{slug}_img{img_seq:02d}.{ext}"
-                dest = out_dir / base
-                row: dict[str, object] = {
-                    "file": base,
-                    "arkusz_pdf_page": page_num,
-                    "task_numbers": task_numbers,
-                    "xref": xref,
-                    "width": data.get("width"),
-                    "height": data.get("height"),
-                }
-                if dest.exists() and not force:
-                    console.print(f"[dim]skip (exists): {dest.name}[/dim]")
+                    data = doc.extract_image(xref)
+                    ext = str(data.get("ext", "png"))
+                    image_bytes: bytes = data["image"]
+                    base = f"{year}_{slug}_img{img_seq:02d}.{ext}"
+                    dest = out_dir / base
+                    row: dict[str, object] = {
+                        "file": base,
+                        "arkusz_pdf_page": page_num,
+                        "task_numbers": task_numbers,
+                        "xref": xref,
+                        "width": data.get("width"),
+                        "height": data.get("height"),
+                    }
+                    if dest.exists() and not force:
+                        console.print(f"[dim]skip (exists): {dest.name}[/dim]")
+                        manifest_rows.append(row)
+                        img_seq += 1
+                        continue
+                    dest.write_bytes(image_bytes)
+                    written.append(dest)
                     manifest_rows.append(row)
+                    console.print(f"[green]wrote[/green] {dest.name}")
                     img_seq += 1
-                    continue
-                dest.write_bytes(image_bytes)
-                written.append(dest)
-                manifest_rows.append(row)
-                console.print(f"[green]wrote[/green] {dest.name}")
-                img_seq += 1
+        else:
+            console.print(
+                "[dim]skip embedded rasters (pass --include-embedded-rasters to export "
+                "…_imgNN.png and page logos)[/dim]"
+            )
 
         if render_task_pages or render_task_figures:
             pdf_bytes = doc.tobytes()
@@ -278,6 +312,8 @@ def extract_arkusz_embedded_images(
                             task_number=task.number,
                             siblings=siblings,
                         )
+                        if clip_rect is not None and not clip_rect.is_empty and task_page_crop != "full":
+                            clip_rect = _expand_stem_render_clip(clip_rect, fitz_page.rect)
                         if crop_label.startswith("stem (figure") and task_page_crop == "figure":
                             console.print(f"[yellow]task {task.number}: figure crop unavailable; using stem[/yellow]")
                         try:
@@ -400,9 +436,14 @@ def extract_arkusz_embedded_images(
         encoding="utf-8",
     )
     console.print(f"[green]manifest[/green] {manifest_path}")
-    if not render_task_pages and not render_task_figures and len(manifest_rows) < 5:
+    if (
+        export_embedded_rasters
+        and not render_task_pages
+        and not render_task_figures
+        and len(manifest_rows) < 5
+    ):
         console.print(
-            "[yellow]Few embedded rasters in this PDF. For full-page PNGs per task "
+            "[yellow]Few embedded rasters in this PDF. For stem PNGs per task "
             "(vectors and diagrams), re-run with --render-task-pages.[/yellow]"
         )
     return written
