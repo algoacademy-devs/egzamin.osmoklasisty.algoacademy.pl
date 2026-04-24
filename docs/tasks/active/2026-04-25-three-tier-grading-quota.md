@@ -135,6 +135,12 @@ hard 402. Pasuje do base-value principle.
   added an alias in `vitest.config.ts` mapping `server-only` → `src/test/server-only-stub.ts`
   (empty stub). This is a one-time infra cost paid by the first server-only-importing module
   that has unit tests; future tests (events.ts, queries.ts, get-user.ts) get it for free.
+- 2026-04-25 Task 5 (anon_grade_counters schema): schema TS appended to `src/db/schema.ts`
+  (lines 152-177). NO migration file — `[HUMAN]` 2026-04-25 explicitly preferred raw SQL paste
+  into Drizzle Gateway over migration tooling. Auto-generated `drizzle/` artifacts removed
+  because they regenerated entire schema (no prior migrations baseline). Founder must paste
+  the CREATE TABLE statement (handed inline in chat) into `db.algoacademy.pl` Drizzle Gateway
+  BEFORE Task 6 query helpers run against prod DB.
 
 ## Decyzje podjęte w trakcie
 
