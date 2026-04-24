@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import Button from "@/components/ui/button";
+import { QualityUpgradeCard } from "@/components/solve/quality-upgrade-card";
 import {
   saveFeedback,
   useFeedbackForAttempt,
@@ -107,24 +108,34 @@ export function GradeFeedback({
   if (isHistorical) return null;
 
   // SUBMITTED — celebratory toast (auto-dismiss after TOAST_DISMISS_MS).
-  // Once the toast clears we render nothing: the user already voted for
-  // this specific attempt; asking again is noise. A retry creates a new
-  // attemptId and therefore a fresh feedback slot.
+  // Once the toast clears, thumbs-up renders nothing: the user already
+  // voted for this specific attempt; asking again is noise. A retry
+  // creates a new attemptId and therefore a fresh feedback slot.
+  // For thumbs-down we ALSO mount the QualityUpgradeCard (Task 10 — the
+  // dissatisfaction signal is the moment to surface premium's stronger
+  // model). The card persists past the toast's auto-dismiss so the user
+  // has time to click; it self-hides for premium via useIsPremium().
   if (phase === "submitted") {
-    if (!justSubmitted) return null;
     const givenRating = existing?.rating ?? pendingRating;
+    const isDown = givenRating === "down";
+    if (!justSubmitted && !isDown) return null;
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex items-center gap-2 rounded-sm border border-border bg-surface px-4 py-3 text-sm text-ink"
-      >
-        <span aria-hidden="true">🎉</span>
-        <span>
-          {givenRating === "up"
-            ? "Dzięki! To pomaga nam doskonalić AI."
-            : "Dzięki, sprawdzimy to."}
-        </span>
+      <div className="space-y-0">
+        {justSubmitted ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 rounded-sm border border-border bg-surface px-4 py-3 text-sm text-ink"
+          >
+            <span aria-hidden="true">🎉</span>
+            <span>
+              {givenRating === "up"
+                ? "Dzięki! To pomaga nam doskonalić AI."
+                : "Dzięki, sprawdzimy to."}
+            </span>
+          </div>
+        ) : null}
+        {isDown ? <QualityUpgradeCard /> : null}
       </div>
     );
   }

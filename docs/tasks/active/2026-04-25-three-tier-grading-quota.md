@@ -199,10 +199,30 @@ hard 402. Pasuje do base-value principle.
   Premium status sourced from existing `useIsPremium()` hook — no auth
   refactor needed.
 
+- 2026-04-25 Task 10 (QualityUpgradeCard) completed: new component
+  `src/components/solve/quality-upgrade-card.tsx` mirrors SpeedUpgradeCard's
+  Stripe-checkout flow (POST `/api/payment` with current pathname as
+  `return_url`, redirect on `{ url }`, inline error toast on failure).
+  Hidden for premium via `useIsPremium()`. Wired into
+  `grade-feedback.tsx` SUBMITTED phase: when the user's rating is
+  "down", the card mounts beneath the "Dzięki, sprawdzimy to" toast
+  AND persists past the toast's TOAST_DISMISS_MS auto-dismiss so the
+  user has time to click. Thumbs-up path unchanged (toast then
+  nothing). `paymentErrorMessage` helper duplicated inline (2nd
+  copy, intentional — distinct lifecycles, threading a shared util
+  through 2 components is over-engineering pre-launch). Pass D
+  visual: `bg-chip` surface, `rounded-sm` card, `border-border`,
+  accent ONLY on the CTA button (`bg-accent text-surface
+  rounded-pill`). Polish copy: „Złe oceniło? Premium ocenia
+  mocniejszym modelem — większa trafność na trudnych zadaniach.
+  [Sprawdź premium]". tsc + lint + build green (1096 static
+  pages).
+
 ## Next concrete step
 
-Tasks 1-9 completed. Next: Task 10 — `QualityUpgradeCard` shown after a
-thumbs-down on grading result (post-grade quality trigger). Lives in or
-adjacent to `grade-feedback.tsx` / `grading-dispute-button.tsx`. Mirror
-SpeedUpgradeCard's Stripe-checkout flow. Copy framing: „premium ocenia
-trafniej" (quality, not speed).
+Tasks 1-10 completed. Next: Task 11 — write ADR 0010 (three-tier
+grading policy: anon free / signed-in free / premium, with quota
+constants, model routing, and the two upgrade triggers Speed +
+Quality cross-referenced) and amend ADR 0006 if needed to reflect
+the auth-tier split. Then Task 12 (move task file to done/) and
+Task 13 (end-to-end smoke test all 3 tiers + push).
