@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTaskById } from "@/lib/tasks";
 import {
-  callGeminiGrader,
   callOpenAIGrader,
   fileToDataUrl,
   getProviderConfigsWithFallback,
@@ -195,10 +194,7 @@ export async function POST(request: Request) {
 
   for (const providerConfig of providerConfigs) {
     try {
-      const result =
-        providerConfig.provider === "gemini"
-          ? await callGeminiGrader(providerConfig, task, photoDataUrl, studentText)
-          : await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
+      const result = await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
 
       const durationMs = Date.now() - startMs;
 

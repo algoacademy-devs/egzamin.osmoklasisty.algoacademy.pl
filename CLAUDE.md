@@ -103,9 +103,9 @@ uv run matura-scraper extract-sprawozdanie-solutions \
 Full doc: [matura-scraper/docs/SPRAWOZDANIE_EXTRACTION.md](matura-scraper/docs/SPRAWOZDANIE_EXTRACTION.md).
 
 **Environment variables** (for AI grading — Phase 2):
-- `GEMINI_API_KEY` — preferred provider (`matura-app/.env.local`)
-- `OPENAI_API_KEY` — fallback provider (`matura-app/.env.local`)
-- Without either, the grading flow will error at runtime but the app still builds & browses.
+- `OPENAI_API_KEY` — REQUIRED (`matura-app/.env.local`). OpenAI-only since
+  `[HUMAN]` 2026-04-25 — Gemini was cut, OpenRouter is not in use.
+- Without it, `/api/grade` returns 503; the rest of the app still builds & browses.
 
 **Verification before shipping any app change:**
 ```bash

@@ -47,6 +47,16 @@ Rationale doc:
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-25 (continued 5) — Gemini provider cut — `[HUMAN]`:
+  CEO decision: "GEMINI WYPIERDALAMY, OpenRouter nawet nie używamy — GPT only".
+  `grading.ts` `getProviderConfigsWithFallback()` now returns only OpenAI
+  (Gemini builder ignored — even if GEMINI_API_KEY env is set, it's dead).
+  `/api/grade` ternary simplified to direct `callOpenAIGrader()` call.
+  `callGeminiGrader` + `buildGeminiConfig` left as dead code for eval-harness
+  backcompat — to be deleted in follow-up cleanup + `@google/genai` package
+  removed. `.env.local.example` updated to remove GEMINI_API_KEY prominence
+  (OPENAI_API_KEY now required, not one-of-two).
+
 - 2026-04-25 (continued 4) — hybrid LS+DB attempts mechanism:
   Problem: /api/grade writes to DB but frontend still reads LS → zalogowany user
   na drugim urządzeniu nie widzi swojej historii. Rozwiązanie: LS jako cache,

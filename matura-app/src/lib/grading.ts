@@ -114,7 +114,6 @@ export interface GradingErrorBody {
 const OPENAI_DEFAULT_MODEL = "gpt-5.4";
 const OPENAI_DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const OPENAI_DEFAULT_TIMEOUT_MS = 120_000;
-const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash";
 const GRADING_RESPONSE_SCHEMA = {
   additionalProperties: false,
   properties: {
@@ -350,18 +349,6 @@ function buildPrompt(task: Task, studentText?: string): string {
   return lines.join("\n");
 }
 
-function buildGeminiConfig(): ProviderConfig | null {
-  const geminiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!geminiKey) return null;
-  return {
-    provider: "gemini",
-    apiKey: geminiKey,
-    model: process.env.GEMINI_MODEL?.trim() || GEMINI_DEFAULT_MODEL,
-    baseUrl: "",
-    timeoutMs: parseTimeoutMs(process.env.GEMINI_TIMEOUT_MS),
-  };
-}
-
 function buildOpenAIConfig(): ProviderConfig | null {
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
   if (!openaiKey) return null;
@@ -375,19 +362,18 @@ function buildOpenAIConfig(): ProviderConfig | null {
 }
 
 export function getProviderConfig(): ProviderConfig | null {
-  return buildGeminiConfig() ?? buildOpenAIConfig();
+  return buildOpenAIConfig();
 }
 
 /**
- * Returns all available provider configs in priority order (preferred first, fallbacks after).
- * Use this in the API route so that if Gemini throws (timeout, refusal, schema mismatch, etc.)
- * the request silently falls back to OpenAI instead of returning 502 on first failure.
- * `getProviderConfig` is kept for single-provider callers (eval harness).
+ * Returns the OpenAI provider config if configured. Gemini was removed from the
+ * production path per `[HUMAN]` 2026-04-25 — OpenAI-only. The Gemini builder +
+ * callGeminiGrader remain in the file as dead code for eval-harness backward
+ * compat and will be deleted in a follow-up cleanup.
  */
 export function getProviderConfigsWithFallback(): ProviderConfig[] {
-  return [buildGeminiConfig(), buildOpenAIConfig()].filter(
-    (c): c is ProviderConfig => c !== null,
-  );
+  const openai = buildOpenAIConfig();
+  return openai ? [openai] : [];
 }
 
 export async function fileToDataUrl(photo: File): Promise<string> {
