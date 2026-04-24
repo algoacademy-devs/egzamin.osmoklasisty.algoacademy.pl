@@ -127,15 +127,9 @@ hard 402. Pasuje do base-value principle.
   zalockuje spec. MEMORY.md index zaktualizowany — quota spec wpisany
   pierwszą linią (top priority).
 - 2026-04-25 — Q1-Q4 odpowiedzi: Q1=A (count rejects), Q2=A (Warsaw 00:00),
-  Q3 = `[AGENT]` LS-only default (Twoje „idk" → wracamy w review przed
-  shipping), Q4=A (soft modal). Spec w pełni zalockowany.
-- Pending: code work nie zaczęty. Kolejność: (1) restore stash damage
-  (OpenAI direct lock z tej sesji częściowo utracona, recoverable z
-  /tmp/grading-combined.ts + /tmp/route-combined.ts), (2) update
-  `FREE_TIER_GRADE_QUOTA = 30 → 20` (1-char fix), (3) premium rate
-  limit query + check, (4) dual upgrade UI, (5) 402/429 response shapes
-  + nowe event types, (6) ADR 0010 lub amend ADR 0006, (7) verify
-  + commit + push.
+  Q3 = `[HUMAN]` server-side IP-hash, Q4=A (soft modal). Spec w pełni zalockowany.
+- 2026-04-25 Tasks 1-2 completed: ADR 0009 restored, FREE_TIER_GRADE_QUOTA updated 30→20.
+- 2026-04-25 11:58 Task 3 (client-ip.ts) completed: TDD, 6/6 tests pass, tsc/lint green, committed.
 
 ## Decyzje podjęte w trakcie
 
@@ -152,21 +146,7 @@ hard 402. Pasuje do base-value principle.
 
 ## Next concrete step
 
-Czekam na odpowiedź `[HUMAN]` do Q1-Q4 (4 quick decyzje, ~30 sekund Twojego
-czasu). Default'y w prowizjonalnym AGENT pickach są bezpieczne, ale
-chciałbym mieć potwierdzenie zanim zaszyję w kodzie. Po Twoich odpowiedziach:
-
-1. Update `FREE_TIER_GRADE_QUOTA = 30 → 20` w grading.ts (1-char fix)
-2. Restoracja moich OpenAI direct lock changes (Gemini delete + GradingProviderError + H2/M2 payload + ADR 0009 + sweep) z `/tmp/grading-combined.ts`
-3. Implementacja anon LS flag + 1 grade enforcement w client-side
-4. Implementacja DB rate-limit query w queries.ts (`isGradeQuotaExceeded`,
-   `getPremiumRateLimitStatus`)
-5. Update `route.ts` Stage 2 (quota check) z dwiema gałęziami: anon vs logged
-6. Update UI: dual upgrade CTA (quality + speed)
-7. ADR 0010 albo supersede amendment ADR 0006 z three-tier policy
-8. Verify tsc/lint/build, smoke test 3 ścieżek lokalnie
-9. Commit + push
-
-Time estimate: ~2-3h pracy z momentu rozpoczęcia (po Twoim Q1-Q4). Bez
-Twoich odpowiedzi nie zaczynam — nie mam mandatu na permanent business
-decyzje.
+Tasks 1-3 completed. Next: Task 4 — `grading-quota.ts` hashClientIp utility + vitest unit tests.
+TDD workflow: write tests first (6 test cases for hash determinism, pepper sensitivity, etc),
+then implement `hashClientIp(ip, pepper)` using Node.js `createHash("sha256")`.
+Expected time: 10min. No blockers.
