@@ -2,11 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getBreadcrumb } from "@/lib/feedback/breadcrumb";
-import {
-  getFriendlyHandle,
-  readStoredEmail,
-  writeStoredEmail,
-} from "@/lib/feedback/identity";
+import { readStoredEmail, writeStoredEmail } from "@/lib/feedback/identity";
 import { getPassiveContext } from "@/lib/feedback/session-context";
 import { getOrCreateSessionId } from "@/lib/feedback/session-id";
 
@@ -19,10 +15,11 @@ import { getOrCreateSessionId } from "@/lib/feedback/session-id";
  *   at bottom-4 on desktop.
  * - Popover opens above the button. Single-type feedback: textarea + char
  *   counter, optional email (persisted in localStorage so returning users
- *   don't retype), GDPR note, submit. No category selector, no nickname —
- *   CEO request 2026-04-24, keep it to what we actually need to act on.
- * - Friendly handle ("🦊 a4f2") shown in popover footer so user sees the
- *   identity we'll carry to Discord without us exposing any PII.
+ *   don't retype), submit. No category selector, no nickname, no visible
+ *   disclosure line — CEO 2026-04-24, keep the UI to what the user types.
+ * - Friendly handle ("🦊 a4f2") is still computed server-side for the
+ *   Discord embed so ops can group by session — we just don't surface it
+ *   in the popover anymore.
  *
  * Payload to POST /api/feedback always sends category: "other" to keep the
  * backend contract stable; API-side emoji/color for "other" is the one we
@@ -42,7 +39,6 @@ export function FeedbackWidget() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState(false);
-  const [handle, setHandle] = useState("");
 
   const popoverRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -50,10 +46,9 @@ export function FeedbackWidget() {
 
   const canSubmit = message.trim().length >= MIN_LEN && !loading;
 
-  // Hydrate persisted fields on mount.
+  // Hydrate persisted email on mount.
   useEffect(() => {
     setEmail(readStoredEmail());
-    setHandle(getFriendlyHandle(getOrCreateSessionId()));
   }, []);
 
   useEffect(() => {
@@ -210,15 +205,6 @@ export function FeedbackWidget() {
               autoComplete="email"
               className="w-full rounded-sm border border-border bg-surface px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none"
             />
-
-            <p className="text-[11px] leading-snug text-ink-muted">
-              Wysyłamy też aktualną stronę i urządzenie — bez danych osobowych.
-              {handle ? (
-                <>
-                  {" "}Wysyłasz jako <span className="font-semibold tabular-nums">{handle}</span>.
-                </>
-              ) : null}
-            </p>
 
             {error ? (
               <p role="alert" className="text-xs text-bad">

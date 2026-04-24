@@ -174,6 +174,17 @@ condition. User explicitly flagged ASAP 2026-04-23. Upgrade §3.2
   (AI-generic); nowe primuje konkretny feedback (błędy, nieintuicyjne UX,
   sugestie zmian) i zmniejsza dystans (`:)` + "przemyślimy" = humanness
   signal).
+- 2026-04-24 — **CEO follow-up v4.3:** usunięty cały disclosure paragraph
+  ("Wysyłamy też aktualną stronę i urządzenie — bez danych osobowych.
+  Wysyłasz jako 🐻 3b81.") — CEO: niepotrzebny noise dla usera. Friendly
+  handle dalej jest computowany server-side w `/api/feedback/route.ts`
+  (`getFriendlyHandle(p.sessionId)`) i trafia do Discord embed, więc ops
+  nadal grupuje feedback po osobie. Client-side tylko ukryty — usunięte:
+  `handle` state, `setHandle` hydration, `getFriendlyHandle` import.
+  Privacy trade-off: pathname/viewport/UA nadal wysyłane, ale bez
+  wzmianki w UI. Żadne z tego nie jest PII w sensie GDPR (żadnej nazwy,
+  maila bez wpisania, zawartości formy) — defensywne. Follow-up: legal
+  line w footer/ToS kiedy ToS powstanie, nie w popoverze.
 
 ## Lekcja z Dokploy onboardingu (do przyszłego task-file-a)
 
