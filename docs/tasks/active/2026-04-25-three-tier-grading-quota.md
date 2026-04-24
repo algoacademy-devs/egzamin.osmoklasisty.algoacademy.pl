@@ -218,11 +218,9 @@ hard 402. Pasuje do base-value principle.
   [Sprawdź premium]". tsc + lint + build green (1096 static
   pages).
 
+- 2026-04-25 Task 11 (ADR 0010 + amend ADR 0006) completed: ADR 0010 written with full three-tier policy + 8 numbered locked rules; ADR 0006 anon-zero-DB clause noted as partially superseded; state/current.md refreshed.
+
 ## Next concrete step
 
-Tasks 1-10 completed. Next: Task 11 — write ADR 0010 (three-tier
-grading policy: anon free / signed-in free / premium, with quota
-constants, model routing, and the two upgrade triggers Speed +
-Quality cross-referenced) and amend ADR 0006 if needed to reflect
-the auth-tier split. Then Task 12 (move task file to done/) and
+Tasks 1-11 completed. Next: Task 12 (move task file to done/) and
 Task 13 (end-to-end smoke test all 3 tiers + push).
