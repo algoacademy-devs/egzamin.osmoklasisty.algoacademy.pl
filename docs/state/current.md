@@ -76,6 +76,11 @@ the unblocking task is either in progress or on the Next-up queue)_
 
 _Move closed tasks here with date + commit short-SHA._
 
+- 2026-04-24 — PR difficulty bands: klasyfikacja z `cke_percent` (<15/30/50/70
+  → 5 band). Zunifikowane przez `difficultyClass/Label/Color` w
+  `task-presentation.ts` + rewrite desktop 4-tier pill na 5-tier (`task-browser.tsx`).
+  PP zostaje na logicie. Rozkład 163 PR: 7/46/58/33/19. Task:
+  [`docs/tasks/done/2026-04-24-pr-difficulty-bands-from-cke-percent.md`](../tasks/done/2026-04-24-pr-difficulty-bands-from-cke-percent.md).
 - 2026-04-24 — SSO via algoacademy.pl better-auth shipped (PR #4, `45b33cc`):
   `getUser()` helper, middleware rewrite, `auth-urls.ts`, login page removed,
   dev port 3000→3001. `[ADR 0006](../adr/0006-sso-via-algoacademy-better-auth.md)`.

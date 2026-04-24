@@ -1896,7 +1896,7 @@ function SimilarTaskCard({
             {nextTask.max_points} pkt
           </Chip>
           <Chip variant="neutral" size="sm">
-            {difficultyLabel(nextTask.difficulty_rating)}
+            {difficultyLabel(nextTask)}
           </Chip>
         </div>
         <h3 className="mt-2 font-serif text-base leading-snug text-ink text-pretty line-clamp-2">

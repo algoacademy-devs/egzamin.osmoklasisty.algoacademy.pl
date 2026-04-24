@@ -97,8 +97,8 @@ export function NextTaskButton({ tasks }: NextTaskButtonProps) {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {suggestions.map((s) => {
             const task = taskById.get(s.taskId);
-            const diffColor = task ? difficultyColor(task.difficulty_rating) : null;
-            const diffLabel = task ? difficultyLabel(task.difficulty_rating) : null;
+            const diffColor = task ? difficultyColor(task) : null;
+            const diffLabel = task ? difficultyLabel(task) : null;
             return (
               <Link
                 key={s.taskId}
