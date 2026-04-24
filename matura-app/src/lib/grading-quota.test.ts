@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { hashClientIp } from "./grading-quota";
+
+describe("hashClientIp", () => {
+  it("returns a 64-char hex SHA-256 hash", () => {
+    const h = hashClientIp("1.2.3.4", "test-pepper");
+    expect(h).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("is deterministic for the same input", () => {
+    expect(hashClientIp("1.2.3.4", "p")).toBe(hashClientIp("1.2.3.4", "p"));
+  });
+
+  it("differs when pepper differs", () => {
+    const a = hashClientIp("1.2.3.4", "pepperA");
+    const b = hashClientIp("1.2.3.4", "pepperB");
+    expect(a).not.toBe(b);
+  });
+
+  it("differs when IP differs", () => {
+    expect(hashClientIp("1.2.3.4", "p")).not.toBe(hashClientIp("1.2.3.5", "p"));
+  });
+
+  it("throws when pepper is empty string", () => {
+    expect(() => hashClientIp("1.2.3.4", "")).toThrow(/pepper is required/i);
+  });
+
+  it("throws when pepper is whitespace only", () => {
+    expect(() => hashClientIp("1.2.3.4", "   ")).toThrow(/pepper is required/i);
+  });
+});

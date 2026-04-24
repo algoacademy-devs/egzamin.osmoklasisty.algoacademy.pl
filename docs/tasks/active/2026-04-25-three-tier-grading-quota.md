@@ -130,6 +130,11 @@ hard 402. Pasuje do base-value principle.
   Q3 = `[HUMAN]` server-side IP-hash, Q4=A (soft modal). Spec w pełni zalockowany.
 - 2026-04-25 Tasks 1-2 completed: ADR 0009 restored, FREE_TIER_GRADE_QUOTA updated 30→20.
 - 2026-04-25 11:58 Task 3 (client-ip.ts) completed: TDD, 6/6 tests pass, tsc/lint green, committed.
+- 2026-04-25 Task 4 (grading-quota.ts hashClientIp) completed: TDD, 6/6 tests pass, tsc/lint green, committed.
+  Gotcha: `import "server-only"` blew up vitest at resolve time (no Node resolvable export). Fix:
+  added an alias in `vitest.config.ts` mapping `server-only` → `src/test/server-only-stub.ts`
+  (empty stub). This is a one-time infra cost paid by the first server-only-importing module
+  that has unit tests; future tests (events.ts, queries.ts, get-user.ts) get it for free.
 
 ## Decyzje podjęte w trakcie
 
@@ -146,7 +151,7 @@ hard 402. Pasuje do base-value principle.
 
 ## Next concrete step
 
-Tasks 1-3 completed. Next: Task 4 — `grading-quota.ts` hashClientIp utility + vitest unit tests.
-TDD workflow: write tests first (6 test cases for hash determinism, pepper sensitivity, etc),
-then implement `hashClientIp(ip, pepper)` using Node.js `createHash("sha256")`.
-Expected time: 10min. No blockers.
+Tasks 1-4 completed. Next: Task 5 — `anon_grade_counters` table schema + Drizzle migration.
+Schema: `(ip_hash TEXT PK, count INT NOT NULL DEFAULT 0, last_grade_at TIMESTAMPTZ NOT NULL,
+created_at TIMESTAMPTZ DEFAULT NOW())`. Generate via `drizzle-kit generate`, review SQL,
+commit migration file. No blockers.
