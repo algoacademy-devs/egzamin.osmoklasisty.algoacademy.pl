@@ -164,6 +164,10 @@ condition. User explicitly flagged ASAP 2026-04-23. Upgrade §3.2
   - Cleanup: `readStoredNickname` / `writeStoredNickname` import usunięty,
     `Category` type + `CATEGORIES` const usunięte, `category` state
     usunięty.
+- 2026-04-24 — **CEO follow-up v4.1:** pill label `Daj znać` → `Daj znać
+  co myślisz` (pełna fraza, matchuje aria-label + popover header).
+  `text-sm` → `text-xs` na buttonie — "minimalnie zmniejszyć tekst" żeby
+  dłuższa fraza nie zajmowała za dużo bottom-right real-estate na mobile.
 
 ## Lekcja z Dokploy onboardingu (do przyszłego task-file-a)
 
