@@ -149,6 +149,16 @@ Rationale doc:
 - **Hydrate merge ordering** — DB rows i LS-only rows unioned a potem
   sort by createdAt desc. Bez sortu DB-old + LS-new dało kolejność
   niechronologiczną → task-detail "Twoje próby" pokazywało w złej kolejności.
+- **Stripe webhook race vs `/api/payment` pending insert** — jeśli webhook
+  `checkout.session.completed` dotrze ZANIM `/api/payment` zdąży wstawić
+  pending row (rare ale możliwe przy szybkim test-mode payment + opóźniony
+  DB write), UPDATE-only affected 0 rows i status zostawał na `pending`.
+  Fix: UPSERT w webhooku (insert z status='completed' / on conflict update).
+  Metadane z Stripe Checkout Session (amount_total, currency, product, user_id)
+  są dostępne żeby zrekonstruować row gdyby nie istniał.
+- **`payments` nie ma `updated_at`** (w odróżnieniu od `users`). Uwaga na
+  przyszłość: Drizzle `onConflictDoUpdate` nie może referencować
+  `updatedAt: sql\`NOW()\`` — TS error. `completedAt` wystarcza jako tombstone.
 - **`is_team` / admin role** wycięte z V1 users table — dopiero gdy
   pierwszy admin feature ships, dodajemy `admins` join-table.
 
