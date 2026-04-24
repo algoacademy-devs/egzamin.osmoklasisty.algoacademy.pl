@@ -167,13 +167,18 @@ export function GradingDisputeButton({
   // rather than a primary CTA competing with "Next task" etc.
   if (phase === "closed") {
     return (
-      <button
-        type="button"
-        onClick={() => setPhase("open")}
-        className="text-sm text-ink-muted underline decoration-dotted underline-offset-4 transition-colors hover:text-ink"
-      >
-        Nie zgadzam się z oceną
-      </button>
+      <div className="space-y-1">
+        <button
+          type="button"
+          onClick={() => setPhase("open")}
+          className="text-sm text-ink-muted underline decoration-dotted underline-offset-4 transition-colors hover:text-ink"
+        >
+          Nie zgadzam się z oceną
+        </button>
+        <p className="text-[11px] leading-snug text-ink-subtle">
+          Każdy feedback pomaga nam poprawiać jakość aplikacji.
+        </p>
+      </div>
     );
   }
 
@@ -203,6 +208,11 @@ export function GradingDisputeButton({
           Anuluj
         </button>
       </div>
+
+      <p className="text-xs leading-snug text-ink-muted">
+        Każdy feedback pomaga nam poprawiać jakość aplikacji — zgłoszenia
+        czytamy i wykorzystujemy przy dopracowywaniu oceniania.
+      </p>
 
       <div className="relative">
         <textarea

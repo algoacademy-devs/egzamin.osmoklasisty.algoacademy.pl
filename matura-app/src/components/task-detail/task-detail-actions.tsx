@@ -13,7 +13,7 @@ function withQuery(pathname: string, query: string): string {
  *
  * Chunk 3-C reskin: reshaped as a full-width primary button with the handoff
  * camera icon + "Rozwiąż i sprawdź z AI" label, plus a subline explaining the
- * ~15s turnaround. Logic is unchanged — the existing `href` + query-param
+ * ~30–40s turnaround. Logic is unchanged — the existing `href` + query-param
  * propagation (so filters persist across /task → /solve → back) is preserved
  * verbatim.
  */
@@ -37,7 +37,7 @@ export function TaskDetailActions({ taskId }: { taskId: string }) {
         Rozwiąż i sprawdź z AI
       </Link>
       <p className="text-center text-xs text-ink-subtle">
-        Zrób zdjęcie swojego rozwiązania — ocena w ~15 sekund
+        Zrób zdjęcie swojego rozwiązania — ocena w ok. 30–40 sekund
       </p>
     </div>
   );
