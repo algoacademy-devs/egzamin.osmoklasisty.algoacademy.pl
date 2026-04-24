@@ -152,10 +152,10 @@ export function FeedbackWidget() {
         aria-label={open ? "Zamknij" : "Daj znać co myślisz"}
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-2 rounded-pill bg-info px-4 py-2.5 text-sm font-semibold text-surface shadow-modal transition-transform hover:scale-[1.04] active:scale-95 lg:bottom-4"
+        className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-2 rounded-pill bg-info px-4 py-2.5 text-xs font-semibold text-surface shadow-modal transition-transform hover:scale-[1.04] active:scale-95 lg:bottom-4"
       >
         <ChatBubbleIcon />
-        <span>Daj znać</span>
+        <span>Daj znać co myślisz</span>
       </button>
 
       {open && (
