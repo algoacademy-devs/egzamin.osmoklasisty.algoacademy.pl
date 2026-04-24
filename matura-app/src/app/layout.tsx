@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Nunito, Fraunces } from "next/font/google";
 import "./globals.css";
 import { AttemptToast } from "@/components/shell/attempt-toast";
@@ -9,6 +8,8 @@ import { MobileTopBar } from "@/components/shell/mobile-top-bar";
 import { Sidebar } from "@/components/shell/sidebar";
 import { BreadcrumbTracker } from "@/components/feedback/breadcrumb-tracker";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
+import { getUser } from "@/lib/auth/get-user";
+import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 
 // Playful palette (Phase 4a) — Duolingo-inspired display + sans.
 // `latin-ext` is MANDATORY — it supplies Polish diacritics (ą, ć, ę, ł, ń, ó,
@@ -43,12 +44,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Cookie-based auth stub (WIP login — see src/app/login/actions.ts).
-  // Middleware in src/middleware.ts redirects unauthenticated users away from
-  // protected routes, so when `user` is present we are on an authenticated
-  // app route and render the full shell. When `user` is absent we are on a
-  // public route (`/` landing or `/login`) and render children full-bleed.
-  const user = (await cookies()).get("user")?.value;
+  // SSO-based auth (see docs/adr/0006-sso-via-algoacademy-better-auth.md).
+  // The session cookie lives on `.algoacademy.pl` and is owned by
+  // algoacademy.pl's better-auth. Middleware in src/middleware.ts bounces
+  // anonymous visitors to the primary app's login UI, so when `user` is
+  // present we render the full shell, and when absent we render the public
+  // landing full-bleed.
+  const user = await getUser();
+  const displayName = user?.name?.trim() || user?.email || null;
+  const logoutUrl = buildLogoutUrl();
 
   return (
     <html
@@ -67,7 +71,7 @@ export default async function RootLayout({
           //   design's 900px reference — standard tablet-landscape convention).
           <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
             <div className="hidden lg:block">
-              <Sidebar user={user} />
+              <Sidebar displayName={displayName} logoutUrl={logoutUrl} />
             </div>
             <div className="flex min-h-screen flex-col lg:min-h-screen">
               <MobileTopBar />
