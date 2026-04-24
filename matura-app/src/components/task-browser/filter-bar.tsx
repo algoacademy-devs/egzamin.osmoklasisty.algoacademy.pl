@@ -1,58 +1,36 @@
 "use client";
 
 /**
- * ⚠️ STRICT TODO IMPORTANT — FILTER UX REFINEMENT (must finish 2026-04-24)
+ * FilterBar — compact top row of the task browser.
  *
- * 2026-04-23 founder 4am review accepted the "Dział as chips + Temat as
- * dropdown + kill Więcej filtrów" state as "na razie ok", but this is
- * explicitly NOT the final shape. The ask for tomorrow:
+ * Rows (lg breakpoint):
+ *   1. [ search ] [ Poziom segmented ]
+ *   2. [ Trudność select ] [ Rok select ] · [ Wyczyść filtry ] (only when dirty)
+ *   3. [ Temat select ]
  *
- *   "co do tych działów to może najprościej będzie po prostu kafelek
- *    per te tagi i tak ułożyć żeby się zmieściły? idk daj komentarz że
- *    na razie jest ok ale generalnie super strict important że to musi
- *    być jutro dopracowane poprawione"
+ * Evolution notes:
+ * - 2026-04-23 first redesign consolidated all filters inline (killed the
+ *   "Więcej filtrów" popover + bottom-sheet). See
+ *   `matura-app/docs/filters-redesign-2026-04-23.md` for the round-2 plan
+ *   that was agent-authored — that plan's "tile-per-Dział + popover-for-
+ *   Temat" direction is SUPERSEDED by the 2026-04-24 cut below.
+ * - 2026-04-24 founder cut: Dział chip row killed entirely (low-value,
+ *   high-bloat), Temat select unlocked (no longer gated by Dział choice),
+ *   active-filter-pills row removed (redundant with the controls which
+ *   already show their own selection state). Dział comes back when full-
+ *   text indexing of task.statement / task.grading_rubric lands — see
+ *   the TODO on the search haystack in `task-browser.tsx`.
  *
- * Full plan already exists:
- *   matura-app/docs/filters-redesign-2026-04-23.md
- *   (agent-authored, 7-commit sequence, answers to 5 founder questions
- *    captured in docs/handoff-2026-04-24.md)
- *
- * Minimum-viable tomorrow work:
- *   1. Dział row — tile-per-tag (not just text chips) so all 4 mega-tags
- *      fit a single scannable strip and feel less like "tekst obok tekstu".
- *   2. Temat popover instead of native <select> — grouped by mega, with
- *      hidden (not dimmed) non-matching sub-tags when Dział selected.
- *   3. Active filter pills review — do they still match the reduced
- *      surface area (Typ / Status / Sort gone from filter UI)?
- *   4. Validate mobile layout without the bottom-sheet — anything
- *      falling off the viewport at 360px?
- *
- * Full backlog entry: docs/product-backlog.md →
- * "STRICT TODO IMPORTANT — Filter UX refinement".
- */
-
-/**
- * FilterBar — compact top row of the task browser:
- *   [ search ] [ Poziom segmented ]
- *
- * Post 2026-04-23 redesign: all filter atoms live INLINE — Dział chips,
- * Temat dropdown, Trudność preset, Rok dropdown. The old "Filtry" /
- * "Więcej filtrów" button + popover + bottom-sheet were deleted because
- * everything the panel surfaced was already visible here, and the
- * drill-down pattern ("klik dział → pojawiają się nowe kafelki") was
- * flagged as giga-niewygodne.
- *
- * The segmented "Poziom" control (PP/PR/Wszystkie) stays visible on all
- * breakpoints because it's the primary filter axis and students need to
- * switch between PP and PR constantly.
+ * The segmented "Poziom" control (Wszystkie/Podstawa/Rozszerzenie) stays
+ * visible on all breakpoints — it's the primary filter axis students
+ * switch between constantly.
  */
 
 import { SearchIcon, CloseIcon } from "@/components/ui/icons";
-import { formatMegaTag, formatSubTag } from "@/lib/task-presentation";
+import { formatSubTag } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
 type LevelFilter = "all" | "PP" | "PR";
-type MegaFilter = TaskListItem["mega_tag"] | "all";
 type SubFilter = TaskListItem["sub_tag"] | "all";
 
 interface RatingPreset {
@@ -64,41 +42,39 @@ interface RatingPreset {
 export interface FilterBarProps {
   query: string;
   level: LevelFilter;
-  megaTag: MegaFilter;
   subTag: SubFilter;
   year: string;
   ratingMin: number;
   ratingMax: number;
-  megaTags: TaskListItem["mega_tag"][];
   availableSubTags: TaskListItem["sub_tag"][];
   years: number[];
   ratingPresets: readonly RatingPreset[];
+  hasActiveFilters: boolean;
   onQueryChange: (value: string) => void;
   onLevelChange: (level: LevelFilter) => void;
-  onMegaChange: (mega: MegaFilter) => void;
   onSubTagChange: (sub: SubFilter) => void;
   onYearChange: (year: string) => void;
   onRatingPresetChange: (min: number, max: number) => void;
+  onResetFilters: () => void;
 }
 
 export function FilterBar({
   query,
   level,
-  megaTag,
   subTag,
   year,
   ratingMin,
   ratingMax,
-  megaTags,
   availableSubTags,
   years,
   ratingPresets,
+  hasActiveFilters,
   onQueryChange,
   onLevelChange,
-  onMegaChange,
   onSubTagChange,
   onYearChange,
   onRatingPresetChange,
+  onResetFilters,
 }: FilterBarProps) {
   return (
     <div className="space-y-3 lg:space-y-0">
@@ -119,7 +95,7 @@ export function FilterBar({
             name="taskSearch"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Szukaj numeru lub treści…"
+            placeholder="Szukaj zadania (numer, dział, temat)…"
             className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle"
           />
           {query.length > 0 ? (
@@ -180,47 +156,16 @@ export function FilterBar({
         </div>
       </div>
 
-      {/* Quick-access row: Dział chips + Rok dropdown. Always visible — most
-         common filters (student thinks "chcę zadania z algebry" or "z roku
-         2025") shouldn't require opening a panel. */}
+      {/* Quick-access row: Trudność + Rok dropdowns + inline reset button.
+         Dział chip row removed 2026-04-24 — the dział filter was low-value
+         (rarely used) + high-bloat (5 extra pills + label + "Wszystkie"
+         toggle). Students filter by specific sub_tag through the Temat
+         select below, which now unlocks directly (no "Najpierw wybierz
+         Dział" gate). Dział will come back when task.statement /
+         task.grading_rubric get full-text indexed — see TODO in
+         task-browser.tsx around the search haystack. */}
       <div className="flex flex-wrap items-center gap-2 lg:mt-3">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-          Dział:
-        </span>
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => onMegaChange("all")}
-            className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
-              megaTag === "all"
-                ? "border-ink bg-ink text-surface"
-                : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-            }`}
-          >
-            Wszystkie
-          </button>
-          {megaTags.map((mega) => {
-            const active = megaTag === mega;
-            return (
-              <button
-                key={mega}
-                type="button"
-                onClick={() => onMegaChange(mega)}
-                className={`min-h-8 rounded-pill border px-3 text-xs font-medium transition ${
-                  active
-                    ? "border-ink bg-ink text-surface"
-                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                }`}
-              >
-                {formatMegaTag(mega)}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right-aligned compact dropdowns — Trudność + Rok. Keeps the row
-           visually balanced: chips on the left, selects on the right. */}
-        <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <label className="flex items-center gap-2">
             <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
               Trudność:
@@ -260,15 +205,24 @@ export function FilterBar({
             </select>
           </label>
         </div>
+
+        {hasActiveFilters ? (
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="ml-auto min-h-8 rounded-md border border-border bg-surface px-3 text-xs font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Wyczyść filtry
+          </button>
+        ) : null}
       </div>
 
-      {/* Temat sub-tag: 2026-04-23 converted from conditional-chips-below-
-          dział (the drill-down "klikam dział, pojawiają się nowe kafelki"
-          the founder explicitly flagged as giga niewygodne) to a single
-          always-visible <select>. Only enabled when a Dział is picked —
-          sub-tag semantics require a parent mega context. When Dział is
-          "Wszystkie", the select is disabled rather than hidden, so the
-          affordance doesn't jump around as the student changes mega. */}
+      {/* Temat sub-tag — 2026-04-24 unlocked: Dział filter killed, so this
+          now shows all 25 sub_tags in a flat list regardless of any URL
+          mega_tag param. Deep-links that still arrive with `?mega_tag=X`
+          (dashboard widgets, /progress card links) still filter the list
+          via task-browser.tsx's selection logic; the Temat select just
+          doesn't gate them on UI level anymore. */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <label htmlFor="filter-bar-subtag" className="flex items-center gap-2">
           <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
@@ -277,15 +231,13 @@ export function FilterBar({
           <select
             id="filter-bar-subtag"
             value={subTag}
-            disabled={megaTag === "all" || availableSubTags.length === 0}
+            disabled={availableSubTags.length === 0}
             onChange={(event) =>
               onSubTagChange(event.target.value as SubFilter)
             }
             className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <option value="all">
-              {megaTag === "all" ? "Najpierw wybierz Dział" : "Wszystkie"}
-            </option>
+            <option value="all">Wszystkie</option>
             {availableSubTags.map((sub) => (
               <option key={sub} value={sub}>
                 {formatSubTag(sub)}

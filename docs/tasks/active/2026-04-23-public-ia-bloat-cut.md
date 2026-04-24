@@ -139,6 +139,84 @@ doesn't exist as a public destination yet.
     `matura:target-level` localStorage key which existing components
     already read via `useTargetLevel`. No cross-component plumbing
     required.
+- 2026-04-24 — **Commit G in-flight: filter bloat cut.** Founder
+  live-reaction: "STRASZLIWIE NIEMOZLIWIE WRECZ MNIE WKURWIA TA BAZA
+  DANYCH FILTRY" + listed visible offenders: "Temat: Najpierw wybierz
+  Dział / Podstawa / Rok 2025 / Wyczyść wszystkie." Subsequent
+  clarifications:
+  1. **Dział UI is low-value, high-bloat** — founder confirms rarely
+     selected by actual users. Kill the UI, keep URL param honor
+     (deep-links from dashboard widgets still work).
+  2. **Search bar is "basically useless without content indexing"** —
+     keep visible but mark as CRITICAL pre-launch TODO on the haystack
+     construction. Currently matches only metadata (number/title/tags/
+     year/level/type); student searching for "kwadratowa" finds
+     nothing because task.title is usually just "Zadanie 1".
+  3. **Active-filter-pills row is redundant** — "i mean those badges
+     of actualy selected ones" — the Poziom segmented + Rok select
+     already show their own selection state. "Just one reset button
+     or sth no big deal" → one inline "Wyczyść filtry" button when
+     user-modified filters exist.
+  4. **Dział returns after search gets full-text indexing** —
+     founder: "i future add ten dzial wlasnie."
+
+  **Bug discovered mid-edit:** `navigateSearchParams` treats
+  `value === "all"` as "delete the URL param". With my 2026-04-24
+  cold-visit defaults (level cold-default = `"PP"`), clicking
+  "Wszystkie" on Poziom deletes the URL param, which falls through
+  to cold-default `"PP"` on re-parse → the "Podstawa" pill
+  re-highlights. User intent ("show all levels") is silently
+  reversed. Fix: for level + year (the only params whose cold default
+  isn't `"all"`), write the param explicitly when user picks "all"
+  instead of deleting. Other params (mega_tag, sub_tag, task_type,
+  attempt_status) have `"all"` as their cold default, so the
+  delete-on-`"all"` behavior stays correct for them.
+
+  **Files touched so far (uncommitted):**
+  - `filter-bar.tsx` — dropped Dział chip row + `megaTag`/`megaTags`/
+    `onMegaChange` props + `formatMegaTag` import + `MegaFilter`
+    type; unlocked Temat (no more "Najpierw wybierz Dział" gate);
+    added inline "Wyczyść filtry" button on the Trudność/Rok row
+    (shows only when `hasActiveFilters`); fixed search placeholder
+    "Szukaj numeru lub treści…" → "Szukaj zadania (numer, dział,
+    temat)…" (honest about what's indexed); rewrote the big
+    top-of-file TODO block to reflect the new direction + note that
+    the 2026-04-23 redesign plan is superseded.
+  - `filter-panel.tsx` (mobile) — dropped Dział FilterGroup; Temat
+    already ungated by `availableSubTags.length > 0` so it
+    auto-unlocks.
+
+  **task-browser.tsx edits shipped in working tree:**
+  - Dropped `ActiveFilterPills` import + its `<ActiveFilterPills>`
+    render at the old line 668 + the entire `activePills[]`
+    construction block (was 60+ lines).
+  - Fixed `navigateSearchParams` cold-default bug: for `level` +
+    `year`, writing `"all"` now writes the param explicitly
+    (because "all" ≠ their cold default of "PP"/latest). For
+    mega_tag/sub_tag/task_type/attempt_status, `"all"` still
+    deletes the param because "all" IS their cold default. Dodges
+    the "click Wszystkie → falls back to Podstawa" round-trip.
+  - `hasActiveFilters` now counts URL presence for level + year
+    (`isLevelFilter(searchParams.get("level"))` etc.) instead of
+    value-difference — so cold-visit arrival with level="PP",
+    year="2025" reads as NOT-active (hides the reset button),
+    while explicit `?level=all` reads as active.
+  - Dropped `megaTags` + `onMegaChange` + dummy `megaTag` props
+    from `<FilterBar>` invocation; added `hasActiveFilters` +
+    `onResetFilters={clearFilters}` pass-through.
+  - Added CRITICAL TODO comment (30 lines) on the search haystack
+    construction explaining why full-text indexing of
+    `task.statement` + `task.grading_rubric` is a pre-launch
+    must-do, with user-impact quote + Dział-filter companion
+    plan.
+
+  **Ready to commit.** tsc + lint + build all green. Also cleaned
+  up cascade dead-code warnings in `filter-panel.tsx` (dropped
+  `formatMegaTag`/`Chip` imports, `megaTags`/`megaTag` props, local
+  `ChipButton` helper) and `task-browser.tsx` (`setRatingRange`
+  helper) — all only used by the deleted Dział/activePills
+  surfaces, so pruning them keeps the file intent clear.
+
 - 2026-04-24 — **Commit F shipped: "Algorytm wybrał dla Ciebie" →
   "Wybrane dla Ciebie"** (`recommended-task-card.tsx:130`). Founder
   weighed 3 options: current (colon + "Algorytm" = AI-marketing-slop),

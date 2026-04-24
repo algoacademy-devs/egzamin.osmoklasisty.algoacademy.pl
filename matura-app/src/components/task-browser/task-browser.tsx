@@ -27,10 +27,11 @@ import { FilterBar } from "@/components/task-browser/filter-bar";
 // FilterPanel + FilterSheet dropped from active imports 2026-04-23 with
 // the "Więcej filtrów" button deletion. Files retained as dead code
 // until we decide whether to resurface Typ / Status / Sortowanie filters.
-import {
-  ActiveFilterPills,
-  type ActivePill,
-} from "@/components/task-browser/active-filter-pills";
+// 2026-04-24: ActiveFilterPills removed — the Poziom segmented control,
+// Rok + Temat selects already show their own selection state; an
+// additional chip row was pure bloat per founder feedback. A single
+// "Wyczyść filtry" button lives inline on the FilterBar row.
+// active-filter-pills.tsx file kept as dead code pending cleanup pass.
 
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
@@ -159,6 +160,34 @@ function matchesTaskSearch(task: TaskListItem, query: string): boolean {
     formatSubTag(subTag),
   ]);
 
+  // ⚠️ CRITICAL PRE-LAUNCH TODO — full-text search on task statements.
+  //
+  // The haystack below indexes only METADATA: task.number, task.id,
+  // task.title (usually just "Zadanie 1" — i.e. useless), source_year,
+  // source_level, formatted mega/sub tag names, task type label,
+  // related tag labels. The actual problem text (`task.statement`) and
+  // the grading rubric (`task.grading_rubric`) are NOT indexed.
+  //
+  // User impact: a student searching for "kwadratowa", "trójkąt",
+  // "pochodna", or any real math vocabulary finds nothing, because
+  // the only title value is the arkusz position, not the problem
+  // content. The search bar is, as the founder put it on 2026-04-24,
+  // "basically useless if this doesn't index the tasks yet."
+  //
+  // Paired decision (2026-04-24): the Dział filter UI was removed
+  // because it duplicated this broken search — low-value + high-bloat
+  // without a working text search to pair with. When this TODO ships,
+  // the Dział filter should come back as a companion affordance (pick
+  // Dział → narrow the search corpus by mega_tag). See task-browser
+  // filter-bar.tsx header comment and the public-ia-bloat-cut task
+  // file for the design trail.
+  //
+  // Launch-readiness placement: this is a P1 (not P0) — the app still
+  // ships without working search because browse-by-filter is primary.
+  // But "search that doesn't search" is a paper-cut the founder
+  // flagged explicitly, so leaving the placeholder visible without
+  // backing content is a small trust tax that ideally gets paid
+  // before launch week.
   const haystack = normalizeSearchValue(
     [
       task.number,
@@ -433,12 +462,21 @@ export function TaskBrowser({
     });
   };
 
+  // "Has the user modified anything from the cold-visit default state?"
+  // This drives whether the inline "Wyczyść filtry" button renders. Cold
+  // defaults (level=PP, year=latest) are EXPECTED state on arrival — we
+  // don't want a reset button visible on pristine load, only after the
+  // user has actually diverged from defaults. URL presence is the signal:
+  // `?level=` param present → user set it (including "all"); absent →
+  // cold default, no diff.
+  const levelParamPresent = isLevelFilter(searchParams.get("level"));
+  const yearParamPresent = searchParams.get("year") !== null;
   const hasActiveFilters =
     taskQuery.length > 0 ||
     megaTag !== "all" ||
     subTag !== "all" ||
-    level !== "all" ||
-    year !== "all" ||
+    levelParamPresent ||
+    yearParamPresent ||
     taskType !== "all" ||
     attemptFilter !== "all" ||
     ratingMin !== RATING_MIN ||
@@ -464,10 +502,28 @@ export function TaskBrowser({
     const nextParams = new URLSearchParams(searchParams.toString());
     const shouldResetPage = Object.keys(updates).some((key) => key !== "page");
 
+    // Cold-visit defaults (2026-04-24): `level` falls back to "PP" and
+    // `year` to latest available when no URL param is present. For those
+    // two params we can NOT treat `"all"` as "delete from URL" — that
+    // would round-trip back to the cold default ("PP"/latest) and
+    // silently reverse the user's explicit "Wszystkie" click. Instead,
+    // write `"all"` to the URL (or any value that differs from the
+    // cold default), and delete only when the user picks the default
+    // value back. All other params (mega_tag/sub_tag/task_type/
+    // attempt_status) have "all" as their cold default so the original
+    // delete-on-"all" behavior stays correct.
+    const coldDefaultYear =
+      years.length > 0 ? String(years[years.length - 1]) : "all";
     for (const [name, value] of Object.entries(updates)) {
+      const matchesColdDefault =
+        (name === "level" && value === "PP") ||
+        (name === "year" && value === coldDefaultYear);
+      const isOtherAllLikeReset =
+        value === "all" && name !== "level" && name !== "year";
       if (
         value.trim() === "" ||
-        value === "all" ||
+        matchesColdDefault ||
+        isOtherAllLikeReset ||
         (name === "page" && value === "1") ||
         (name === "rating_min" && value === String(RATING_MIN)) ||
         (name === "rating_max" && value === String(RATING_MAX))
@@ -500,12 +556,9 @@ export function TaskBrowser({
     navigateSearchParams({ [name]: value });
   }
 
-  function setRatingRange(min: number, max: number) {
-    navigateSearchParams({
-      rating_max: String(max),
-      rating_min: String(min),
-    });
-  }
+  // setRatingRange helper removed 2026-04-24 along with the activePills
+  // block — it was only used to reset the rating range from a removed
+  // pill. Rating still resets via clearFilters() below.
 
   function clearFilters() {
     navigateSearchParams({
@@ -523,71 +576,11 @@ export function TaskBrowser({
     });
   }
 
-  // Active filter pills — shown below the filter bar. Each pill's onRemove
-  // writes just its own param back to the default so refreshing the URL
-  // preserves the other filters intact (mirrors Invariant E semantics).
-  const activePills: ActivePill[] = [];
-  if (taskQuery.length > 0) {
-    activePills.push({
-      key: "q",
-      label: `„${taskQuery}"`,
-      onRemove: () => updateSearchParam("q", ""),
-    });
-  }
-  if (level !== "all") {
-    activePills.push({
-      key: "level",
-      label: level === "PP" ? "Podstawa" : "Rozszerzenie",
-      onRemove: () => updateSearchParam("level", "all"),
-    });
-  }
-  if (attemptFilter !== "all") {
-    activePills.push({
-      key: "attempt_status",
-      label:
-        attemptFilter === "attempted" ? "Rozwiązane" : "Nierozwiązane",
-      onRemove: () => updateSearchParam("attempt_status", "all"),
-    });
-  }
-  if (megaTag !== "all") {
-    activePills.push({
-      key: "mega_tag",
-      label: formatMegaTag(megaTag),
-      onRemove: () => updateSearchParam("mega_tag", "all"),
-    });
-  }
-  if (subTag !== "all") {
-    activePills.push({
-      key: "sub_tag",
-      label: formatSubTag(subTag),
-      onRemove: () => updateSearchParam("sub_tag", "all"),
-    });
-  }
-  if (ratingMin !== RATING_MIN || ratingMax !== RATING_MAX) {
-    const preset = RATING_PRESETS.find(
-      (p) => p.min === ratingMin && p.max === ratingMax,
-    );
-    activePills.push({
-      key: "rating",
-      label: preset ? preset.label : `Trudność ${ratingMin}–${ratingMax}`,
-      onRemove: () =>
-        setRatingRange(RATING_MIN, RATING_MAX),
-    });
-  }
-  if (year !== "all") {
-    activePills.push({
-      key: "year",
-      label: `Rok ${year}`,
-      onRemove: () => updateSearchParam("year", "all"),
-    });
-  }
-  if (taskType !== "all") {
-    activePills.push({
-      key: "task_type",
-      label: taskType === "closed" ? "Zamknięte" : "Otwarte",
-      onRemove: () => updateSearchParam("task_type", "all"),
-    });
-  }
+  // activePills[] construction + render removed 2026-04-24 — the Poziom
+  // segmented + Rok/Temat/Trudność selects already show their own
+  // selection state, so a parallel chip row was redundant bloat. A
+  // single inline "Wyczyść filtry" button lives on FilterBar's second
+  // row (visible only when `hasActiveFilters`).
 
   const currentQuery = searchParams.toString();
 
@@ -640,21 +633,16 @@ export function TaskBrowser({
       <FilterBar
         query={taskQuery}
         level={level}
-        megaTag={megaTag}
         subTag={subTag}
         year={year}
         ratingMin={ratingMin}
         ratingMax={ratingMax}
-        megaTags={megaTags}
         availableSubTags={availableSubTags}
         years={years}
         ratingPresets={RATING_PRESETS}
+        hasActiveFilters={hasActiveFilters}
         onQueryChange={(value) => updateSearchParam("q", value)}
         onLevelChange={(value) => updateSearchParam("level", value)}
-        onMegaChange={(value) => {
-          // Clearing mega also clears the sub-tag selection (which is scoped to mega).
-          navigateSearchParams({ mega_tag: value, sub_tag: "all", page: "1" });
-        }}
         onSubTagChange={(value) => {
           navigateSearchParams({ sub_tag: value, page: "1" });
         }}
@@ -666,10 +654,8 @@ export function TaskBrowser({
             page: "1",
           });
         }}
+        onResetFilters={clearFilters}
       />
-
-      {/* Active filter pill row — individually removable */}
-      <ActiveFilterPills pills={activePills} onClearAll={clearFilters} />
 
       {/* Results counter moved to the bottom of the page (after pagination)
           2026-04-23 — founder's second pass: "cos takiego moze powinno

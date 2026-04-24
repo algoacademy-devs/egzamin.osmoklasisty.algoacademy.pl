@@ -20,11 +20,7 @@
  */
 
 import type { TaskListItem } from "@/lib/types";
-import {
-  formatMegaTag,
-  formatSubTag,
-} from "@/lib/task-presentation";
-import Chip from "@/components/ui/chip";
+import { formatSubTag } from "@/lib/task-presentation";
 import Button from "@/components/ui/button";
 
 type LevelFilter = "all" | "PP" | "PR";
@@ -41,13 +37,11 @@ export interface RatingPreset {
 
 export interface FilterPanelProps {
   // Option lists
-  megaTags: TaskListItem["mega_tag"][];
   availableSubTags: TaskListItem["sub_tag"][];
   years: number[];
   ratingPresets: readonly RatingPreset[];
 
   // Current values
-  megaTag: TaskListItem["mega_tag"] | "all";
   subTag: TaskListItem["sub_tag"] | "all";
   year: string;
   taskType: TaskTypeFilter;
@@ -64,11 +58,9 @@ export interface FilterPanelProps {
 }
 
 export function FilterPanel({
-  megaTags,
   availableSubTags,
   years,
   ratingPresets,
-  megaTag,
   subTag,
   year,
   taskType,
@@ -96,28 +88,12 @@ export function FilterPanel({
         />
       </FilterGroup>
 
-      {/* Dział */}
-      <FilterGroup label="Dział">
-        <div className="flex flex-wrap gap-2">
-          <ChipButton
-            active={megaTag === "all"}
-            onClick={() => onChange({ mega_tag: "all" })}
-          >
-            Wszystkie
-          </ChipButton>
-          {megaTags.map((tag) => (
-            <ChipButton
-              key={tag}
-              active={megaTag === tag}
-              onClick={() => onChange({ mega_tag: tag })}
-            >
-              {formatMegaTag(tag)}
-            </ChipButton>
-          ))}
-        </div>
-      </FilterGroup>
+      {/* Dział FilterGroup removed 2026-04-24 — see filter-bar.tsx header
+          and task-browser.tsx search-haystack TODO. Comes back with full-
+          text indexing. */}
 
-      {/* Temat szczegółowy — only when a mega is picked or many sub-tags exist */}
+      {/* Temat szczegółowy — shows all 25 sub_tags directly (no longer
+          gated by Dział). */}
       {availableSubTags.length > 0 ? (
         <FilterGroup label="Temat szczegółowy">
           <select
@@ -305,27 +281,7 @@ function PillButton({
   );
 }
 
-function ChipButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className="inline-flex min-h-11 items-center rounded-pill focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      <Chip variant={active ? "accent" : "neutral"} size="md">
-        {children}
-      </Chip>
-    </button>
-  );
-}
+// ChipButton helper removed 2026-04-24 with the Dział FilterGroup — it was
+// only consumed by the deleted chip row.
 
 export type { LevelFilter, TaskTypeFilter, AttemptFilter, SortKey, SortDir };
