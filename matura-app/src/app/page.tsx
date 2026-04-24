@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Countdown } from "@/components/landing/countdown";
+import { buildLoginUrl } from "@/lib/auth/auth-urls";
 
 const CONTACT_EMAIL = "kontakt@algoacademy.pl";
 
@@ -20,12 +20,12 @@ export default function LandingPage() {
       {/* Minimal "Zaloguj się" affordance — the landing itself stays as the
           countdown page; this link is the only CTA into the app for users
           who already have access. Full landing redesign deferred. */}
-      <Link
-        href="/login"
+      <a
+        href={buildLoginUrl()}
         className="absolute top-4 right-4 text-sm text-ink-muted transition hover:text-ink sm:top-6 sm:right-6"
       >
         Zaloguj się
-      </Link>
+      </a>
       <div className="max-w-2xl w-full mx-auto text-center space-y-12 sm:space-y-16">
         <p className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
           Matura Matematyka · 2026

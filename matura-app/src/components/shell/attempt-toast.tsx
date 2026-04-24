@@ -27,8 +27,8 @@ import { CheckIcon, CloseIcon } from "@/components/ui/icons";
  * - Every update event reads the newest attempt; if its ID is new vs the
  *   last-seen ID, push a toast and advance the seen-ID cursor.
  *
- * Not rendered on `/login` (gated by the authed-only branch in
- * `layout.tsx`; `user` cookie absent → toast never mounts).
+ * Not rendered on the public landing (gated by the authed-only branch in
+ * `layout.tsx`; anonymous visitors never mount this component).
  */
 
 const TOAST_TTL_MS = 2500;

@@ -1,19 +1,20 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { getUser } from "@/lib/auth/get-user";
+import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 
 /**
  * Profile page — minimal placeholder per MISMATCH-003.
  *
  * Full profile (school, exam goal, achievements, settings, reminders,
- * PDF export, CKE handbook link) requires auth + a user model — both
- * deferred to Phase 2. This page establishes the route so the "Profil"
- * bottom-tab / sidebar item has somewhere to land, without promising
- * features we don't own.
+ * PDF export, CKE handbook link) still requires a per-matura data model —
+ * not landed yet. SSO via algoacademy.pl means identity + logout are
+ * handled externally; only display/role data ships with the app.
  */
 export default async function ProfilePage() {
-  const cookieStore = await cookies();
-  const username = cookieStore.get("user")?.value ?? "Maturzysta";
-  const initial = username.charAt(0).toUpperCase() || "M";
+  const user = await getUser();
+  const displayName = user?.name?.trim() || user?.email || "Maturzysta";
+  const initial = displayName.charAt(0).toUpperCase() || "M";
+  const logoutUrl = buildLogoutUrl();
 
   return (
     <main className="min-h-screen bg-ground px-4 py-10 sm:px-6">
@@ -31,7 +32,7 @@ export default async function ProfilePage() {
           </div>
           <div className="min-w-0">
             <h1 className="truncate font-serif text-2xl leading-tight text-ink text-pretty">
-              {username}
+              {displayName}
             </h1>
             <p className="text-sm text-ink-muted">
               Maturzysta · matura podstawowa
@@ -67,14 +68,12 @@ export default async function ProfilePage() {
               →
             </span>
           </Link>
-          <form action="/api/logout" method="post">
-            <button
-              type="submit"
-              className="w-full rounded-md border border-border bg-surface px-4 py-3 text-left text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
-            >
-              Wyloguj
-            </button>
-          </form>
+          <a
+            href={logoutUrl}
+            className="block w-full rounded-md border border-border bg-surface px-4 py-3 text-left text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
+          >
+            Wyloguj
+          </a>
         </div>
       </div>
     </main>

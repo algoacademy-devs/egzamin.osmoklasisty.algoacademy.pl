@@ -36,6 +36,7 @@ TODO.md
 .env
 .env.*
 !.env.example
+!matura-app/.env.local.example
 
 # Python (matura-scraper)
 **/__pycache__/
