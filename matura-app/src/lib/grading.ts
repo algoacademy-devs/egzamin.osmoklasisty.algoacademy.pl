@@ -436,7 +436,10 @@ export function buildGradingRequest(
         schema: GRADING_RESPONSE_SCHEMA,
       },
     },
-    temperature: 0,
+    // GPT-5 family locks temperature to 1.0 — passing 0 returns 400
+    // "Unsupported parameter: 'temperature'". Older OpenAI models still
+    // accept it and benefit from determinism, so keep it for them.
+    ...(model.startsWith("gpt-5") ? {} : { temperature: 0 }),
   };
 }
 
