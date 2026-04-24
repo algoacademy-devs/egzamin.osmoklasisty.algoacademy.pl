@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { getFriendlyHandle } from "@/lib/feedback/identity";
+import { getUser } from "@/lib/auth/get-user";
+import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 
 export const runtime = "nodejs";
+
+const ROUTE = "/api/feedback";
 
 // Rate limit: 10 requests / hour / sessionId. Fixed-window, in-memory Map.
 // Single-replica friendly — feedback spam is low-value (no $ blast radius
@@ -41,7 +45,7 @@ type Category = "bug" | "idea" | "other";
 const CATEGORY_META: Record<Category, { emoji: string; label: string; color: number }> = {
   bug: { emoji: "🐛", label: "Bug", color: 0xff4b4b },
   idea: { emoji: "💡", label: "Pomysł", color: 0xff9600 },
-  other: { emoji: "💬", label: "Feedback", color: 0x58cc02 },
+  other: { emoji: "💬", label: "Daj znać", color: 0x58cc02 },
 };
 
 interface PassiveContext {
@@ -295,8 +299,19 @@ function buildDiscordPayload(p: FeedbackPayload) {
 }
 
 export async function POST(request: Request) {
+  const requestId = crypto.randomUUID();
+  // Feedback is public — user may or may not be authenticated.
+  const user = await getUser().catch(() => null);
+  const userId = user?.id ?? null;
+  const ctx = (extra?: Record<string, unknown>) =>
+    requestContext({ request, requestId, userId, route: ROUTE, extra });
+
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
   if (!webhookUrl || webhookUrl.length === 0) {
+    safeLogEvent("feedback.rejected_no_webhook_config", userId, {
+      ...ctx(),
+      has_discord_webhook_url: false,
+    });
     return errorResponse(
       503,
       "webhook_not_configured",
@@ -307,22 +322,50 @@ export async function POST(request: Request) {
   let rawBody: unknown;
   try {
     rawBody = await request.json();
-  } catch {
+  } catch (e) {
+    safeLogEvent("feedback.rejected_invalid_json", userId, {
+      ...ctx(),
+      ...errorPayload(e),
+    });
     return errorResponse(400, "invalid_json", "Nie udało się odczytać treści.");
   }
 
   const parsed = parsePayload(rawBody);
   if (typeof parsed === "string") {
+    safeLogEvent("feedback.rejected_invalid_payload", userId, {
+      ...ctx(),
+      validation_error: parsed,
+    });
     return errorResponse(400, "invalid_request", parsed);
   }
 
   if (!checkRateLimit(parsed.sessionId)) {
+    safeLogEvent("feedback.rejected_rate_limited", userId, {
+      ...ctx(),
+      session_id: parsed.sessionId,
+      pathname: parsed.pathname,
+    });
     return errorResponse(
       429,
       "rate_limited",
       "Dostaliśmy sporo feedbacku z tej przeglądarki — daj nam chwilę (max 10/godzinę).",
     );
   }
+
+  // Fields we log for every feedback event (success or fail after validation).
+  // We DO NOT log the message body itself, email, or nickname — those are PII
+  // and are already in Discord (the primary destination). Events table just
+  // gets enough to answer "did it reach Discord?" and "who/where/when".
+  const feedbackMeta = {
+    category: parsed.category,
+    session_id: parsed.sessionId,
+    pathname: parsed.pathname,
+    message_length: parsed.message.length,
+    has_email: Boolean(parsed.email),
+    has_nickname: Boolean(parsed.nickname),
+    breadcrumb_length: parsed.breadcrumb.length,
+    recent_js_errors: parsed.passive?.recentErrors?.length ?? 0,
+  };
 
   try {
     const discordResponse = await fetch(webhookUrl, {
@@ -332,16 +375,26 @@ export async function POST(request: Request) {
     });
 
     if (!discordResponse.ok) {
+      const bodyText = await discordResponse.text().catch(() => "");
       if (discordResponse.status === 429) {
+        safeLogEvent("feedback.webhook_throttled", userId, {
+          ...ctx(),
+          ...feedbackMeta,
+          discord_status: 429,
+          discord_body_preview: bodyText.slice(0, 300),
+        });
         return errorResponse(
           503,
           "webhook_throttled",
           "Discord chwilowo odrzuca wiadomości. Spróbuj za moment.",
         );
       }
-      console.error(
-        `[feedback] Discord webhook returned ${discordResponse.status}: ${await discordResponse.text().catch(() => "")}`,
-      );
+      safeLogEvent("feedback.webhook_error", userId, {
+        ...ctx(),
+        ...feedbackMeta,
+        discord_status: discordResponse.status,
+        discord_body_preview: bodyText.slice(0, 300),
+      });
       return errorResponse(
         502,
         "webhook_error",
@@ -349,11 +402,15 @@ export async function POST(request: Request) {
       );
     }
   } catch (error) {
-    console.error(
-      `[feedback] webhook fetch failed: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    safeLogEvent("feedback.webhook_unreachable", userId, {
+      ...ctx(),
+      ...feedbackMeta,
+      ...errorPayload(error),
+    });
     return errorResponse(502, "webhook_unreachable", "Kanał feedbacku nie odpowiada.");
   }
+
+  safeLogEvent("feedback.submitted", userId, { ...ctx(), ...feedbackMeta });
 
   return NextResponse.json({ ok: true }, { status: 200, headers: { "Cache-Control": "no-store" } });
 }
