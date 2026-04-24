@@ -1,4 +1,7 @@
-"""Infer PDF clip rectangles for a single matura task (stem + figures, no answer grid)."""
+"""Infer PDF clip rectangles for a single matura task (stem + figures, no answer grid).
+
+Stem bottoms are capped above the CKE page footer (``Strona n z m``) when found.
+"""
 
 from __future__ import annotations
 
@@ -15,6 +18,10 @@ _MIN_GRID_LINES = 7
 _MIN_LINE_WIDTH_FRAC = 0.38
 # Maximum vertical gap (pt) between consecutive lines in one grid band.
 _MAX_GRID_LINE_GAP_PT = 16.0
+# CKE page footer, e.g. "Strona 3 z 24" — keep stem clips above this line.
+_FOOTER_STRONA_RE = r"(?i)Strona\s+\d+\s+z\s+\d+"
+# Gap (pt) between clip bottom and the top of the footer text line.
+_FOOTER_CLIP_GAP_PT = 8.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +155,18 @@ def _find_writing_grid_top(
     return max(y_min, best_start - 6.0)
 
 
+def _page_footer_strona_top_y(page: Any) -> float | None:
+    """Top edge (pdfplumber ``top``) of the bottom-most ``Strona n z m`` on the page, if any."""
+    try:
+        hits = page.search(_FOOTER_STRONA_RE) or []
+    except Exception:
+        return None
+    if not hits:
+        return None
+    h = max(hits, key=lambda x: float(x.get("top", 0.0)))
+    return float(h["top"])
+
+
 def compute_task_clip_rect(
     page: Any,
     task_number: str,
@@ -210,6 +229,10 @@ def compute_task_clip_rect(
 
     y_bottom = max(y_bottom, hbottom + 14.0)
     y_bottom = min(y_bottom, page_h)
+
+    footer_top = _page_footer_strona_top_y(page)
+    if footer_top is not None and footer_top > y_top + 20.0:
+        y_bottom = min(y_bottom, footer_top - _FOOTER_CLIP_GAP_PT)
 
     x0 = max(0.0, x0)
     x1 = min(page_w, x1)
