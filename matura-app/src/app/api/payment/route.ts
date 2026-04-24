@@ -4,6 +4,25 @@ import Stripe from "stripe";
 export const runtime = "nodejs";
 
 /**
+ * Creates a Stripe Checkout Session (one-time payment, PLN) and returns its URL.
+ *
+ * **POST** (`/api/payment`) — only supported method (GET returns 405).
+ *
+ * **Request body** (JSON):
+ * - `product` (optional string) — key into `PRODUCTS`; defaults to `"default"`. Unknown keys → 400 `unknown_product`.
+ * - `return_url` (optional string) — path (e.g. `/solve/...`) or full URL **on the same origin** as the app;
+ *   used for both Stripe `success_url` and `cancel_url`. Other origins are ignored (fallback: app root on same origin).
+ *
+ * **Response 200:** `{ url: string }` — open in the browser to complete payment.
+ *
+ * **Error responses:** JSON `{ error: { type: string, message: string, required_env?: string[] } }`
+ * with appropriate HTTP status (e.g. 503 when app URL or Stripe is not configured).
+ *
+ * **Environment:** `STRIPE_SECRET_KEY` (server); public origin from `NEXT_PUBLIC_APP_URL` or `NEXT_PUBLIC_API_URL`,
+ * else `VERCEL_URL` on Vercel. Without a resolvable origin, returns 503 `app_url_not_configured`.
+ */
+
+/**
  * Ad-hoc PLN line items. Prefer Stripe Price IDs in Dashboard once products stabilize;
  * then switch to `line_items: [{ price: process.env.STRIPE_PRICE_ID, quantity: 1 }]`.
  */
@@ -11,6 +30,7 @@ const PRODUCTS: Record<string, { name: string; unitAmount: number }> = {
   default: { name: "Matura Premium", unitAmount: 50 * 100 },
 };
 
+/** Returns a Stripe SDK instance; throws if `STRIPE_SECRET_KEY` is missing (caller maps to 503). */
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY?.trim();
   if (!key) {
@@ -19,6 +39,7 @@ function getStripe(): Stripe {
   return new Stripe(key);
 }
 
+/** Public HTTPS origin for redirect URLs (no trailing slash). Null if nothing is configured. */
 function getAppOrigin(): string | null {
   const fromEnv =
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
@@ -33,6 +54,7 @@ function getAppOrigin(): string | null {
   return null;
 }
 
+/** JSON error body for clients; `required_env` hints which env vars to set in dev/deploy. */
 function errorResponse(
   status: number,
   type: string,
@@ -57,6 +79,10 @@ type JsonBody = {
   return_url?: unknown;
 };
 
+/**
+ * Resolves `return_url` to an absolute same-origin URL for Stripe redirects.
+ * Rejects cross-origin values (falls back to `origin + /`).
+ */
 function resolveStripeReturnUrl(origin: string, raw: unknown): string {
   const fallback = `${origin}/`;
   if (typeof raw !== "string") {

@@ -4,6 +4,10 @@ import { useCallback, useState } from "react";
 import Button from "@/components/ui/button";
 import { FireIcon, SparkIcon, TargetIcon } from "@/components/ui/icons";
 
+/**
+ * Extracts a user-visible message from `/api/payment` error JSON
+ * (`{ message }` or nested `{ error: { message } }`); otherwise returns `fallback`.
+ */
 function paymentErrorMessage(payload: unknown, fallback: string): string {
   if (typeof payload !== "object" || payload === null) return fallback;
   const rec = payload as Record<string, unknown>;

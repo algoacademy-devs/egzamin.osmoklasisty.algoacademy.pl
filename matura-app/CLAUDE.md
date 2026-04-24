@@ -86,6 +86,9 @@ npx tsc --noEmit && npm run lint && npm run build
 - No UI component library — just Tailwind utility classes
 - No state management library — React state + URL params for filters
 - No database — localStorage for grading results, JSON files for task data
+- **Stripe** (`stripe` on npm) — optional voluntary support checkout: server route
+  `src/app/api/payment/route.ts` creates a Checkout Session (PLN) and returns `{ url }`.
+  See **Payments (Stripe)** below for env and contract.
 
 ## Preferred Codex skills
 
@@ -99,6 +102,18 @@ npx tsc --noEmit && npm run lint && npm run build
 - `openai-docs` only if the grading flow is implemented with OpenAI APIs
 - `next-cache-components` only after enabling `cacheComponents` in `next.config.ts`. It is
   currently off.
+
+## Payments (Stripe)
+
+- **Route:** `POST /api/payment` — JSON body: optional `product` (key in server-side catalog, default
+  `default`), optional `return_url` (same-origin path or full URL for Stripe success/cancel redirects).
+- **Response:** `200` → `{ url }` (Stripe Checkout); errors → `{ error: { type, message, required_env? } }`.
+- **Server env:** `STRIPE_SECRET_KEY` (required for the route to work).
+- **Public origin** (for building redirect URLs): `NEXT_PUBLIC_APP_URL` or `NEXT_PUBLIC_API_URL` (no
+  trailing slash), or `https://$VERCEL_URL` on Vercel. Self-hosted: set one of the public URL vars
+  explicitly — without it the route returns 503 `app_url_not_configured`.
+- **UI:** `BetterModelSupportCard` (solve flow, after **photo** grading only) calls the route; see
+  JSDoc in `src/app/api/payment/route.ts` for full contract.
 
 ## Commits
 
@@ -147,6 +162,8 @@ src/
 │   ├── page.tsx                # home: progress summary + task browser
 │   ├── api/grade/
 │   │   └── route.ts            # POST grading endpoint (Phase 2)
+│   ├── api/payment/
+│   │   └── route.ts            # POST Stripe Checkout — voluntary support (returns checkout URL)
 │   ├── task/[id]/
 │   │   └── page.tsx            # task detail + previous attempts
 │   └── solve/[id]/

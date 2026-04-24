@@ -1664,9 +1664,12 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {/* Spór z oceną + karta „dokładniejsza ocena” — ta sama intencja
-            (ufność w ocenę / lepszy model), więc trzymajmy je razem pod
-            kryteriami. */}
+        {/*
+         * After **photo AI grading** (`!isInstantGrade`): show dispute CTA (feedbackSlot) and
+         * voluntary Stripe support (`BetterModelSupportCard`) together under the criteria.
+         * Instant “typing only” path skips the support card. Layout groups both for one intent
+         * (trust in the grade / model quality).
+         */}
         {feedbackSlot || !isInstantGrade ? (
           <div className="space-y-3">
             {feedbackSlot}
