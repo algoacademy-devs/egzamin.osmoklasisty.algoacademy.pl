@@ -154,6 +154,23 @@ hard 402. Pasuje do base-value principle.
   provisional `tier: isPremium ? "premium" : "free"` — Task 8 will wire the
   proper anon path. tsc + lint green. No unit tests added (pure env-reading
   function; type union catches typos, Task 13 smoke test covers end-to-end).
+- 2026-04-25 Task 8 (route.ts three-tier dispatch) completed: middleware
+  opens `/api/grade` to anon (`PUBLIC_API_PREFIXES` += `/api/grade`), route
+  handler now dispatches on tier with quota checks (anon by ip_hash, free
+  20-lifetime via new `countUserGrades`, premium 5/min + 50/day). Anon gets
+  gpt-5.4 / free gets gpt-5-mini / premium gets gpt-5.4 (via Task 7
+  tier-aware provider config). New event types: `grading.rejected_no_ip`,
+  `grading.rejected_no_pepper`, `grading.rejected_anon_quota_exceeded`,
+  `grading.rejected_quota_exceeded`, `grading.rejected_premium_rate_limit`
+  (with `window: "minute" | "day"`), `grading.quota_count_failed`,
+  `grading.anon_counter_increment_failed`. Removed
+  `grading.rejected_unauthenticated` (no longer reachable post-anon-open).
+  Anon attempts are NOT persisted to `attempts` table (skipped via
+  `tier !== "anon"` guard) — anon footprint = `anon_grade_counters` row +
+  `events` audit trail. `countUserGrades` helper added to `queries.ts`
+  (lifetime count, no time filter). All `safeLogEvent(..., user.id, ...)`
+  calls migrated to `safeLogEvent(..., userId, ...)` since `userId` can be
+  null for anon path. tsc + lint + build green (1096 static pages).
 
 ## Decyzje podjęte w trakcie
 
@@ -170,7 +187,7 @@ hard 402. Pasuje do base-value principle.
 
 ## Next concrete step
 
-Tasks 1-4 completed. Next: Task 5 — `anon_grade_counters` table schema + Drizzle migration.
-Schema: `(ip_hash TEXT PK, count INT NOT NULL DEFAULT 0, last_grade_at TIMESTAMPTZ NOT NULL,
-created_at TIMESTAMPTZ DEFAULT NOW())`. Generate via `drizzle-kit generate`, review SQL,
-commit migration file. No blockers.
+Tasks 1-8 completed. Backend three-tier flow is functionally complete. Next:
+Task 9 — `SpeedUpgradeCard` shown during the grade-in-progress loader for
+free-tier users (CTA to upgrade for faster premium model). Component lives
+under `matura-app/src/components/solve/`. No blockers.

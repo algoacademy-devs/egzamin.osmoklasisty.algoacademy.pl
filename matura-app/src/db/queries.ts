@@ -61,6 +61,20 @@ export async function logEvent(data: NewEvent): Promise<void> {
 }
 
 /**
+ * Lifetime count of this user's attempts (no time filter). Used for
+ * logged-free tier quota check: refuse on count >= FREE_TIER_GRADE_QUOTA.
+ *
+ * Counts ALL attempts including rejects (per Q1 lock — tokens were spent).
+ */
+export async function countUserGrades(userId: string): Promise<number> {
+  const result = await db.execute<{ count: number }>(sql`
+    SELECT COUNT(*)::int AS count FROM attempts
+    WHERE user_id = ${userId}
+  `);
+  return result.rows[0]?.count ?? 0;
+}
+
+/**
  * Count this user's attempts in the last 60 seconds. Used for premium
  * per-minute rate limit (5/min cap per [HUMAN] 2026-04-25 / ADR 0010).
  *

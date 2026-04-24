@@ -1,15 +1,30 @@
 import { NextResponse } from "next/server";
 import { getTaskById } from "@/lib/tasks";
 import {
+  ANON_TIER_GRADE_QUOTA,
+  FREE_TIER_GRADE_QUOTA,
+  PREMIUM_PER_DAY,
+  PREMIUM_PER_MINUTE,
   callOpenAIGrader,
   fileToDataUrl,
   getProviderConfigsWithFallback,
   GradingProviderError,
   validateSubmissionFile,
 } from "@/lib/grading";
-import { getUser } from "@/lib/auth/get-user";
+import { getUser, type MaturaUser } from "@/lib/auth/get-user";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
-import { upsertUser, isUserPremium, insertAttempt } from "@/db/queries";
+import { getClientIp } from "@/lib/client-ip";
+import { hashClientIp } from "@/lib/grading-quota";
+import {
+  countAnonGradesByIpHash,
+  countUserGrades,
+  countUserGradesLastMinute,
+  countUserGradesToday,
+  incrementAnonGradeCounter,
+  insertAttempt,
+  isUserPremium,
+  upsertUser,
+} from "@/db/queries";
 import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 
 export const runtime = "nodejs";
@@ -27,16 +42,24 @@ type JsonSubmissionBody = {
 // "w events każda podejrzana zła rzecz musi mieć swój log z ful context".
 //
 // Event types:
-//   grading.requested                  — POST accepted, about to call AI
-//   grading.rejected_unauthenticated   — no session cookie
-//   grading.rejected_no_provider       — OPENAI_API_KEY missing
-//   grading.rejected_invalid_body      — multipart/JSON parse failed
-//   grading.rejected_task_not_found    — taskId doesn't match static data
-//   grading.rejected_no_photo          — photo param empty
-//   grading.provider_error             — one provider failed (logged on fall-through)
-//   grading.failed                     — ALL providers failed (user sees 502)
-//   grading.succeeded                  — returned 200 + attempt row inserted
-//   grading.db_persist_failed          — grade returned but DB insert died
+//   grading.requested                       — POST accepted, about to call AI
+//   grading.rejected_no_ip                  — anon path but X-Forwarded-For missing
+//   grading.rejected_no_pepper              — GRADING_IP_PEPPER env missing
+//   grading.rejected_anon_quota_exceeded    — anon used their 1 free grade
+//   grading.rejected_quota_exceeded         — logged-free hit FREE_TIER_GRADE_QUOTA
+//   grading.rejected_premium_rate_limit     — premium 5/min or 50/day cap
+//   grading.rejected_no_provider            — OPENAI_API_KEY missing
+//   grading.rejected_invalid_body           — multipart/JSON parse failed
+//   grading.rejected_task_not_found         — taskId doesn't match static data
+//   grading.rejected_no_photo               — photo param empty
+//   grading.provider_error                  — one provider failed (logged on fall-through)
+//   grading.failed                          — ALL providers failed (user sees 502)
+//   grading.succeeded                       — returned 200 + attempt row inserted
+//   grading.db_persist_failed               — grade returned but DB insert died
+//   grading.upsert_user_failed              — users-cache upsert raised
+//   grading.is_premium_check_failed         — payments lookup raised
+//   grading.quota_count_failed              — countUserGrades raised (fail-open)
+//   grading.anon_counter_increment_failed   — UPSERT into anon_grade_counters raised
 
 function errorResponse(
   status: number,
@@ -144,64 +167,195 @@ export async function POST(request: Request) {
   const requestId = crypto.randomUUID();
   const startMs = Date.now();
 
-  // ── STAGE 1: Auth gate ────────────────────────────────────────────────────
-  const user = await getUser();
-  if (!user) {
-    safeLogEvent(
-      "grading.rejected_unauthenticated",
-      null,
-      buildCtx({ request, requestId }),
-    );
-    return NextResponse.json(
-      {
-        error: {
-          type: "unauthenticated",
-          message: "Zaloguj się, aby ocenić rozwiązanie.",
-          login_url: buildLoginUrl(),
-        },
-      },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  // Persist / refresh user cache — errors logged but non-fatal.
-  try {
-    await upsertUser(user);
-  } catch (e) {
-    safeLogEvent("grading.upsert_user_failed", user.id, {
-      ...buildCtx({ request, requestId, userId: user.id }),
-      ...errorPayload(e),
-    });
-  }
-
-  // ── STAGE 2: Premium resolution (drives model selection) ──────────────────
+  // ── STAGE 1: Tier resolution + quota gates ───────────────────────────────
+  // Three-tier model per ADR 0010:
+  //   no cookie       → anon, 1 lifetime grade by hashed IP
+  //   cookie + free   → 20 lifetime grades, gpt-5-mini
+  //   cookie + paid   → unlimited, 5/min + 50/day, gpt-5.4
+  let tier: "anon" | "free" | "premium";
+  let userId: string | null = null;
+  let user: MaturaUser | null = null;
   let isPremium = false;
-  try {
-    isPremium = await isUserPremium(user.id);
-  } catch (e) {
-    safeLogEvent("grading.is_premium_check_failed", user.id, {
-      ...buildCtx({ request, requestId, userId: user.id }),
-      ...errorPayload(e),
-    });
+  let ipHash: string | null = null;
+
+  const sessionUser = await getUser();
+
+  if (!sessionUser) {
+    // ── ANON branch ───────────────────────────────────────────────────────
+    const ip = getClientIp(request);
+    if (!ip) {
+      safeLogEvent(
+        "grading.rejected_no_ip",
+        null,
+        buildCtx({ request, requestId }),
+      );
+      return errorResponse(
+        400,
+        "anon_grading_requires_ip",
+        "Nie można sprawdzić limitu anonimowego — zaloguj się, żeby kontynuować.",
+        undefined,
+        ["X-Forwarded-For"],
+      );
+    }
+    const pepper = process.env.GRADING_IP_PEPPER?.trim();
+    if (!pepper) {
+      safeLogEvent(
+        "grading.rejected_no_pepper",
+        null,
+        buildCtx({ request, requestId }),
+      );
+      return errorResponse(
+        503,
+        "ip_pepper_missing",
+        "Konfiguracja serwera niekompletna.",
+        undefined,
+        ["GRADING_IP_PEPPER"],
+      );
+    }
+    ipHash = hashClientIp(ip, pepper);
+    const anonCount = await countAnonGradesByIpHash(ipHash);
+    if (anonCount >= ANON_TIER_GRADE_QUOTA) {
+      safeLogEvent("grading.rejected_anon_quota_exceeded", null, {
+        ...buildCtx({ request, requestId }),
+        ip_hash_present: true,
+        count: anonCount,
+        cap: ANON_TIER_GRADE_QUOTA,
+      });
+      return NextResponse.json(
+        {
+          error: {
+            type: "anon_quota_exceeded",
+            message:
+              "Wykorzystałeś darmową ocenę. Zaloguj się, żeby dostać 20 więcej.",
+            login_url: buildLoginUrl(),
+          },
+        },
+        { status: 402, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    tier = "anon";
+  } else {
+    // ── LOGGED branch (free or premium) ──────────────────────────────────
+    user = sessionUser;
+    userId = user.id;
+
+    // Persist / refresh user cache — errors logged but non-fatal.
+    try {
+      await upsertUser(user);
+    } catch (e) {
+      safeLogEvent("grading.upsert_user_failed", user.id, {
+        ...buildCtx({ request, requestId, userId: user.id }),
+        ...errorPayload(e),
+      });
+    }
+
+    try {
+      isPremium = await isUserPremium(user.id);
+    } catch (e) {
+      safeLogEvent("grading.is_premium_check_failed", user.id, {
+        ...buildCtx({ request, requestId, userId: user.id }),
+        ...errorPayload(e),
+      });
+    }
+
+    if (isPremium) {
+      // ── PREMIUM rate limit (5/min + 50/day) ───────────────────────────
+      const [perMinute, perDay] = await Promise.all([
+        countUserGradesLastMinute(user.id),
+        countUserGradesToday(user.id),
+      ]);
+      if (perMinute >= PREMIUM_PER_MINUTE) {
+        safeLogEvent("grading.rejected_premium_rate_limit", user.id, {
+          ...buildCtx({ request, requestId, userId: user.id }),
+          window: "minute",
+          count: perMinute,
+          cap: PREMIUM_PER_MINUTE,
+        });
+        return NextResponse.json(
+          {
+            error: {
+              type: "premium_rate_limit_minute",
+              message: "Limit per-minute (5/min) wyczerpany. Spróbuj za moment.",
+              retry_after_seconds: 60,
+            },
+          },
+          {
+            status: 429,
+            headers: {
+              "Cache-Control": "no-store",
+              "Retry-After": "60",
+            },
+          },
+        );
+      }
+      if (perDay >= PREMIUM_PER_DAY) {
+        safeLogEvent("grading.rejected_premium_rate_limit", user.id, {
+          ...buildCtx({ request, requestId, userId: user.id }),
+          window: "day",
+          count: perDay,
+          cap: PREMIUM_PER_DAY,
+        });
+        return NextResponse.json(
+          {
+            error: {
+              type: "premium_rate_limit_day",
+              message:
+                "Limit dzienny (50/day) wyczerpany. Reset o północy CET.",
+              retry_after_seconds: null,
+            },
+          },
+          { status: 429, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      tier = "premium";
+    } else {
+      // ── FREE 20-lifetime quota ───────────────────────────────────────
+      let lifetimeCount = 0;
+      try {
+        lifetimeCount = await countUserGrades(user.id);
+      } catch (e) {
+        safeLogEvent("grading.quota_count_failed", user.id, {
+          ...buildCtx({ request, requestId, userId: user.id }),
+          ...errorPayload(e),
+        });
+        // Fail-open on count error — don't block legitimate users on a
+        // transient DB hiccup. Counter desync is recoverable next request.
+      }
+      if (lifetimeCount >= FREE_TIER_GRADE_QUOTA) {
+        safeLogEvent("grading.rejected_quota_exceeded", user.id, {
+          ...buildCtx({ request, requestId, userId: user.id }),
+          count: lifetimeCount,
+          cap: FREE_TIER_GRADE_QUOTA,
+        });
+        return NextResponse.json(
+          {
+            error: {
+              type: "free_tier_quota_exceeded",
+              message:
+                "Limit 20 darmowych ocen wykorzystany. Premium daje nieograniczone.",
+              details:
+                "Możesz dalej rozwiązywać i self-grade'ować — AI grading wraca z premium.",
+            },
+          },
+          { status: 402, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+      tier = "free";
+    }
   }
 
-  // ── STAGE 3: Provider config (OPENAI_API_KEY presence) ────────────────────
-  // Tier mapping is provisional here — Task 8 will wire the proper anon path
-  // (no cookie → "anon") at the route handler. For now we only distinguish
-  // logged-free vs logged-premium since this branch only runs for cookie holders.
-  const providerConfigs = getProviderConfigsWithFallback({
-    tier: isPremium ? "premium" : "free",
-  });
+  // ── STAGE 2: Provider config (tier-aware model selection) ────────────────
+  const providerConfigs = getProviderConfigsWithFallback({ tier });
   if (providerConfigs.length === 0) {
     safeLogEvent(
       "grading.rejected_no_provider",
-      user.id,
+      userId,
       buildCtx({
         request,
         requestId,
-        userId: user.id,
+        userId,
         extra: {
-          is_premium: isPremium,
+          tier,
           has_openai_api_key: Boolean(process.env.OPENAI_API_KEY?.trim()),
           openai_base_url_env: process.env.OPENAI_BASE_URL ?? null,
         },
@@ -238,8 +392,8 @@ export async function POST(request: Request) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Invalid grading request.";
-    safeLogEvent("grading.rejected_invalid_body", user.id, {
-      ...buildCtx({ request, requestId, userId: user.id }),
+    safeLogEvent("grading.rejected_invalid_body", userId, {
+      ...buildCtx({ request, requestId, userId }),
       ...errorPayload(error),
     });
     return errorResponse(400, "invalid_request", message);
@@ -248,24 +402,25 @@ export async function POST(request: Request) {
   // ── STAGE 5: Task existence check ────────────────────────────────────────
   const task = getTaskById(taskId);
   if (!task) {
-    safeLogEvent("grading.rejected_task_not_found", user.id, {
-      ...buildCtx({ request, requestId, userId: user.id, taskId }),
+    safeLogEvent("grading.rejected_task_not_found", userId, {
+      ...buildCtx({ request, requestId, userId, taskId }),
     });
     return errorResponse(404, "task_not_found", `Nie znaleziono zadania ${taskId}.`);
   }
 
   // ── STAGE 6: Photo present ───────────────────────────────────────────────
   if (!photoDataUrl) {
-    safeLogEvent("grading.rejected_no_photo", user.id, {
-      ...buildCtx({ request, requestId, userId: user.id, taskId }),
+    safeLogEvent("grading.rejected_no_photo", userId, {
+      ...buildCtx({ request, requestId, userId, taskId }),
       photo_size_bytes: photoSizeBytes ?? null,
     });
     return errorResponse(400, "invalid_request", "Brakuje zdjęcia rozwiązania.");
   }
 
   // ── STAGE 7: Valid request — mark started ────────────────────────────────
-  safeLogEvent("grading.requested", user.id, {
-    ...buildCtx({ request, requestId, userId: user.id, taskId }),
+  safeLogEvent("grading.requested", userId, {
+    ...buildCtx({ request, requestId, userId, taskId }),
+    tier,
     is_premium: isPremium,
     photo_size_bytes: photoSizeBytes ?? null,
     model: providerConfigs[0]!.model,
@@ -291,52 +446,91 @@ export async function POST(request: Request) {
       // (otherwise LS hydration from DB creates phantom duplicates).
       const attemptId = crypto.randomUUID();
 
-      insertAttempt({
-        id: attemptId,
-        userId: user.id,
-        taskId: task.id,
-        taskNumber: task.number,
-        taskTitle: task.title ?? task.id,
-        sourceYear: task.source_year,
-        sourceLevel: task.source_level,
-        imageSizeBytes: photoSizeBytes,
-        provider: result.provider,
-        model: result.model,
-        pointsAwarded: result.points_awarded,
-        maxPoints: result.max_points,
-        confidence: result.confidence,
-        needHumanReview: result.need_human_review,
-        rejectionReason: result.rejection_reason ?? "none",
-        inputTokens: result.usage?.input_tokens,
-        outputTokens: result.usage?.output_tokens,
-        isPremiumGrade: isPremium,
-        durationMs,
-        result: result as unknown as Record<string, unknown>,
-      })
-        .then(() => {
-          safeLogEvent("grading.succeeded", user.id, {
-            ...buildCtx({ request, requestId, userId: user.id, taskId }),
-            attempt_id: attemptId,
-            provider: result.provider,
-            model: result.model,
-            points_awarded: result.points_awarded,
-            max_points: result.max_points,
-            confidence: result.confidence,
-            rejection_reason: result.rejection_reason ?? "none",
-            need_human_review: result.need_human_review,
-            duration_ms: durationMs,
-            input_tokens: result.usage?.input_tokens ?? null,
-            output_tokens: result.usage?.output_tokens ?? null,
-            is_premium: isPremium,
-          });
+      // Anon attempts are NOT persisted to `attempts` (per ADR 0010 — anon
+      // footprint is the `anon_grade_counters` row + `events` audit trail).
+      // Logged users (free + premium) get the full attempts row.
+      if (tier !== "anon" && userId) {
+        insertAttempt({
+          id: attemptId,
+          userId,
+          taskId: task.id,
+          taskNumber: task.number,
+          taskTitle: task.title ?? task.id,
+          sourceYear: task.source_year,
+          sourceLevel: task.source_level,
+          imageSizeBytes: photoSizeBytes,
+          provider: result.provider,
+          model: result.model,
+          pointsAwarded: result.points_awarded,
+          maxPoints: result.max_points,
+          confidence: result.confidence,
+          needHumanReview: result.need_human_review,
+          rejectionReason: result.rejection_reason ?? "none",
+          inputTokens: result.usage?.input_tokens,
+          outputTokens: result.usage?.output_tokens,
+          isPremiumGrade: isPremium,
+          durationMs,
+          result: result as unknown as Record<string, unknown>,
         })
-        .catch((e) => {
-          safeLogEvent("grading.db_persist_failed", user.id, {
-            ...buildCtx({ request, requestId, userId: user.id, taskId }),
-            ...errorPayload(e),
-            attempt_id: attemptId,
+          .then(() => {
+            safeLogEvent("grading.succeeded", userId, {
+              ...buildCtx({ request, requestId, userId, taskId }),
+              attempt_id: attemptId,
+              tier,
+              provider: result.provider,
+              model: result.model,
+              points_awarded: result.points_awarded,
+              max_points: result.max_points,
+              confidence: result.confidence,
+              rejection_reason: result.rejection_reason ?? "none",
+              need_human_review: result.need_human_review,
+              duration_ms: durationMs,
+              input_tokens: result.usage?.input_tokens ?? null,
+              output_tokens: result.usage?.output_tokens ?? null,
+              is_premium: isPremium,
+            });
+          })
+          .catch((e) => {
+            safeLogEvent("grading.db_persist_failed", userId, {
+              ...buildCtx({ request, requestId, userId, taskId }),
+              ...errorPayload(e),
+              attempt_id: attemptId,
+            });
           });
+      } else {
+        // Anon success path — log directly (no DB attempt row to await).
+        safeLogEvent("grading.succeeded", null, {
+          ...buildCtx({ request, requestId, taskId }),
+          attempt_id: attemptId,
+          tier,
+          provider: result.provider,
+          model: result.model,
+          points_awarded: result.points_awarded,
+          max_points: result.max_points,
+          confidence: result.confidence,
+          rejection_reason: result.rejection_reason ?? "none",
+          need_human_review: result.need_human_review,
+          duration_ms: durationMs,
+          input_tokens: result.usage?.input_tokens ?? null,
+          output_tokens: result.usage?.output_tokens ?? null,
+          is_premium: false,
         });
+      }
+
+      // Bump anon counter — only after grade succeeds (don't pre-increment).
+      // Failure here is logged but not surfaced — user already got their
+      // grade, counter desync is recoverable on next request.
+      if (tier === "anon" && ipHash) {
+        try {
+          await incrementAnonGradeCounter(ipHash);
+        } catch (e) {
+          safeLogEvent("grading.anon_counter_increment_failed", null, {
+            ...buildCtx({ request, requestId }),
+            ...errorPayload(e),
+            ip_hash_present: true,
+          });
+        }
+      }
 
       return NextResponse.json(
         { ...result, attempt_id: attemptId },
@@ -351,8 +545,8 @@ export async function POST(request: Request) {
       });
       // Log every provider failure as a separate event — even if another
       // provider succeeds afterwards, we want to see the first error.
-      safeLogEvent("grading.provider_error", user.id, {
-        ...buildCtx({ request, requestId, userId: user.id, taskId }),
+      safeLogEvent("grading.provider_error", userId, {
+        ...buildCtx({ request, requestId, userId, taskId }),
         ...errorPayload(error),
         // Structured OpenAI error fields — available when the throw came
         // from GradingProviderError (i.e. OpenAI returned a parseable 4xx/5xx
@@ -370,6 +564,7 @@ export async function POST(request: Request) {
         provider: providerConfig.provider,
         model: providerConfig.model,
         base_url: providerConfig.baseUrl || null,
+        tier,
         is_premium: isPremium,
         // Boolean safety checks — temperature_sent answers "did we pass the
         // param that caused the 2026-04-24 outage?" without substring-matching
@@ -385,8 +580,9 @@ export async function POST(request: Request) {
   }
 
   // ── STAGE 9: All providers failed ────────────────────────────────────────
-  safeLogEvent("grading.failed", user.id, {
-    ...buildCtx({ request, requestId, userId: user.id, taskId }),
+  safeLogEvent("grading.failed", userId, {
+    ...buildCtx({ request, requestId, userId, taskId }),
+    tier,
     is_premium: isPremium,
     failures,
     duration_ms: Date.now() - startMs,

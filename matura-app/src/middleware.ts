@@ -11,11 +11,13 @@ const SESSION_ENDPOINT = `${AUTH_URL}/api/auth/matura-check`;
 const PUBLIC_PATHS = new Set(["/"]);
 
 // Public API prefixes — the feedback widget on the landing page needs to work
-// without a session. `/api/grade` stays gated through its own server-side
-// check (auth gate is in the route handler). `/api/payment/webhook` is called
-// by Stripe servers, not browsers, so it must bypass session checks.
+// without a session. `/api/grade` is also public per ADR 0010 three-tier
+// quota: anon visitors get 1 grade by hashed-IP, the route handler dispatches
+// on tier and rejects with 402/429 as appropriate. `/api/payment/webhook` is
+// called by Stripe servers, not browsers, so it must bypass session checks.
 const PUBLIC_API_PREFIXES = [
   "/api/feedback",
+  "/api/grade",
   "/api/grading-dispute",
   "/api/payment/webhook",
   "/api/auth/session", // client-side auth check — returns 401 if not logged in
