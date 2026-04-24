@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -130,29 +131,39 @@ export function MaturaProgressGrid({ tasks }: MaturaProgressGridProps) {
       aria-label="Postęp wg arkusza"
       className="space-y-4"
     >
-      {rows.map((row) => (
-        <article
-          key={`${row.level}-${row.year}`}
-          className="rounded-md border border-border bg-surface p-4 sm:p-5"
-        >
-          <header className="mb-2 flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-ink">
-              {row.level} {row.year}
-            </h3>
-            <span className="text-xs text-ink-muted tabular-nums">
-              {row.solved}/{row.total}
-            </span>
-          </header>
-          <ProgressBar
-            value={row.total > 0 ? (row.solved / row.total) * 100 : 0}
-            variant="accent"
-            height="sm"
-            aria-label={`Postęp w matura ${row.level} ${row.year}`}
-            className="mb-3"
-          />
-          <TaskTileStrip tiles={row.tiles} />
-        </article>
-      ))}
+      {rows.map((row) => {
+        // Mirrors the Wg-tematu card pattern in progress-tracker.tsx:
+        // header links to the baza pre-filtered to this arkusz, while
+        // the individual task tiles keep going straight to /solve/[id].
+        const maturaHref = `/zadania?level=${row.level}&year=${row.year}`;
+        return (
+          <article
+            key={`${row.level}-${row.year}`}
+            className="rounded-md border border-border bg-surface p-4 sm:p-5"
+          >
+            <Link
+              href={maturaHref}
+              aria-label={`Otwórz bazę zadań z arkusza ${row.level} ${row.year}`}
+              className="mb-2 flex items-center justify-between gap-3 rounded-sm hover:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <h3 className="text-sm font-semibold text-ink hover:text-accent-ink">
+                {row.level} {row.year}
+              </h3>
+              <span className="text-xs text-ink-muted tabular-nums">
+                {row.solved}/{row.total}
+              </span>
+            </Link>
+            <ProgressBar
+              value={row.total > 0 ? (row.solved / row.total) * 100 : 0}
+              variant="accent"
+              height="sm"
+              aria-label={`Postęp w matura ${row.level} ${row.year}`}
+              className="mb-3"
+            />
+            <TaskTileStrip tiles={row.tiles} />
+          </article>
+        );
+      })}
     </section>
   );
 }

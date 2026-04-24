@@ -139,6 +139,20 @@ doesn't exist as a public destination yet.
     `matura:target-level` localStorage key which existing components
     already read via `useTargetLevel`. No cross-component plumbing
     required.
+- 2026-04-24 — **Commit D shipped: matura cards clickable (parity with
+  topic cards).** Founder noticed asymmetry: Wg-tematu sub-tag cards in
+  `progress-tracker.tsx:155-172` already link to
+  `/zadania?mega_tag=X&sub_tag=Y`, but Wg-arkusza matura cards in
+  `matura-progress-grid.tsx` left the header as a plain `<h3>`. Clicking
+  "Algebra liniowa" filtered the baza; clicking "PP 2025" did nothing.
+  Fix: wrap the card header (h3 + solved/total counter) in a Next
+  `<Link>` to `/zadania?level=<LVL>&year=<YR>`, matching the topic
+  card's hover + focus-ring pattern exactly. Task tiles inside the card
+  keep linking to `/solve/[id]` (direct-to-attempt shortcut preserved —
+  the two click targets are intentionally different granularities: card
+  = "show me all tasks in this arkusz"; tile = "let me redo THIS one").
+  Keeps the dense-cell `PP 2025` register per the 3-register rule
+  (not a natural-language hero context).
 - 2026-04-24 — **Commit C shipped: visible PP/PR toggle on /progress.**
   New `<LevelFilterToggle>` at `components/progress/level-toggle.tsx`
   — styled as a peer to `<ProgressViewToggle>` (Pass D tokens:
