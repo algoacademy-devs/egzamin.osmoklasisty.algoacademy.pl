@@ -3,9 +3,11 @@ import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { payments } from "@/db/schema";
-import { logEvent } from "@/db/queries";
+import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 
 export const runtime = "nodejs";
+
+const ROUTE = "/api/payment/webhook";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY?.trim();
@@ -14,15 +16,20 @@ function getStripe(): Stripe {
 }
 
 export async function POST(request: Request) {
+  const requestId = crypto.randomUUID();
+  const ctx = (extra?: Record<string, unknown>) =>
+    requestContext({ request, requestId, route: ROUTE, extra });
+
   const sig = request.headers.get("stripe-signature");
   const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
 
   if (!secret) {
-    console.error("[webhook] STRIPE_WEBHOOK_SECRET not set");
+    safeLogEvent("webhook.rejected_not_configured", null, ctx());
     return NextResponse.json({ error: "webhook_not_configured" }, { status: 503 });
   }
 
   if (!sig) {
+    safeLogEvent("webhook.rejected_missing_signature", null, ctx());
     return NextResponse.json({ error: "missing_signature" }, { status: 400 });
   }
 
@@ -32,7 +39,11 @@ export async function POST(request: Request) {
   try {
     event = getStripe().webhooks.constructEvent(rawBody, sig, secret);
   } catch (e) {
-    console.error("[webhook] signature verification failed:", e instanceof Error ? e.message : e);
+    safeLogEvent("webhook.rejected_invalid_signature", null, {
+      ...ctx(),
+      ...errorPayload(e),
+      body_size_bytes: rawBody.length,
+    });
     return NextResponse.json({ error: "invalid_signature" }, { status: 400 });
   }
 
@@ -45,77 +56,125 @@ export async function POST(request: Request) {
       const stripeCustomerId =
         typeof session.customer === "string" ? session.customer : null;
 
-      // UPSERT — /api/payment's pending INSERT could still be in flight when
-      // this webhook arrives (race on fast Stripe responses). UPDATE-only would
-      // silently affect 0 rows; UPSERT by stripe_checkout_session_id guarantees
-      // a completed row either way. amount/product reconstructed from session
-      // for the insert branch (where we don't have the pending row yet).
       if (!userId) {
-        // Metadata is authoritative for user_id — refuse silently if missing.
-        console.error(`[webhook] checkout.session.completed missing user_id metadata: ${session.id}`);
+        // Metadata is authoritative for user_id — refuse loudly when missing.
+        safeLogEvent("stripe.checkout.completed_missing_user_id", null, {
+          ...ctx(),
+          session_id: session.id,
+          payment_intent: paymentIntentId,
+          amount_total: session.amount_total,
+          event_id: event.id,
+        });
       } else {
-        await db
-          .insert(payments)
-          .values({
-            userId,
-            stripeCheckoutSessionId: session.id,
-            stripePaymentIntentId: paymentIntentId,
-            stripeCustomerId,
-            productKey: session.metadata?.product ?? "default",
-            amountPln: session.amount_total ?? 0,
-            currency: session.currency ?? "pln",
-            status: "completed",
-            completedAt: new Date(),
-          })
-          .onConflictDoUpdate({
-            target: payments.stripeCheckoutSessionId,
-            set: {
-              status: "completed",
+        // UPSERT — /api/payment's pending INSERT could still be in flight when
+        // this webhook arrives (race on fast Stripe responses). UPDATE-only
+        // would silently affect 0 rows on race loss; UPSERT guarantees a
+        // completed row either way.
+        try {
+          await db
+            .insert(payments)
+            .values({
+              userId,
+              stripeCheckoutSessionId: session.id,
               stripePaymentIntentId: paymentIntentId,
               stripeCustomerId,
+              productKey: session.metadata?.product ?? "default",
+              amountPln: session.amount_total ?? 0,
+              currency: session.currency ?? "pln",
+              status: "completed",
               completedAt: new Date(),
-            },
+            })
+            .onConflictDoUpdate({
+              target: payments.stripeCheckoutSessionId,
+              set: {
+                status: "completed",
+                stripePaymentIntentId: paymentIntentId,
+                stripeCustomerId,
+                completedAt: new Date(),
+              },
+            });
+        } catch (e) {
+          safeLogEvent("webhook.db_upsert_failed", userId, {
+            ...ctx({ user_id: userId }),
+            ...errorPayload(e),
+            session_id: session.id,
+            event_id: event.id,
           });
+          throw e; // re-throw so Stripe retries (500 response below)
+        }
       }
 
-      await logEvent({
-        userId: userId ?? undefined,
-        type: "stripe.checkout.completed",
-        payload: {
+      safeLogEvent(
+        "stripe.checkout.completed",
+        userId,
+        {
+          ...ctx({ user_id: userId }),
           session_id: session.id,
           payment_intent: paymentIntentId,
           amount_total: session.amount_total,
           currency: session.currency,
           product: session.metadata?.product ?? "default",
+          event_id: event.id,
         },
-        idempotencyKey: `stripe.checkout.completed.${session.id}`,
-      });
-
-      console.log(`[webhook] checkout.session.completed: ${session.id} user=${userId ?? "unknown"}`);
+        `stripe.checkout.completed.${session.id}`,
+      );
     } else if (event.type === "charge.refunded") {
       const charge = event.data.object as Stripe.Charge;
       const piId =
         typeof charge.payment_intent === "string" ? charge.payment_intent : null;
 
       if (piId) {
-        await db
-          .update(payments)
-          .set({ status: "refunded" })
-          .where(eq(payments.stripePaymentIntentId, piId));
+        try {
+          await db
+            .update(payments)
+            .set({ status: "refunded" })
+            .where(eq(payments.stripePaymentIntentId, piId));
+        } catch (e) {
+          safeLogEvent("webhook.refund_update_failed", null, {
+            ...ctx(),
+            ...errorPayload(e),
+            charge_id: charge.id,
+            payment_intent: piId,
+          });
+          throw e;
+        }
+      } else {
+        safeLogEvent("stripe.charge.refunded_missing_payment_intent", null, {
+          ...ctx(),
+          charge_id: charge.id,
+          amount_refunded: charge.amount_refunded,
+        });
       }
 
-      await logEvent({
-        type: "stripe.charge.refunded",
-        payload: { charge_id: charge.id, payment_intent: piId, amount: charge.amount_refunded },
-        idempotencyKey: `stripe.charge.refunded.${charge.id}`,
+      safeLogEvent(
+        "stripe.charge.refunded",
+        null,
+        {
+          ...ctx(),
+          charge_id: charge.id,
+          payment_intent: piId,
+          amount_refunded: charge.amount_refunded,
+          event_id: event.id,
+        },
+        `stripe.charge.refunded.${charge.id}`,
+      );
+    } else {
+      // Unknown Stripe event types — log so we can spot new ones we should handle.
+      safeLogEvent("webhook.unhandled_event_type", null, {
+        ...ctx(),
+        event_type: event.type,
+        event_id: event.id,
       });
-
-      console.log(`[webhook] charge.refunded: ${charge.id}`);
     }
-    // Other event types are ignored — add handlers here as needed.
   } catch (e) {
-    console.error("[webhook] handler error:", e instanceof Error ? e.message : e);
-    // Return 500 so Stripe retries — idempotency_key on logEvent prevents duplicate events.
+    // Caught handler errors get logged + we return 500 so Stripe retries.
+    // idempotency_key above makes retries safe (no duplicate events).
+    safeLogEvent("webhook.handler_error", null, {
+      ...ctx(),
+      ...errorPayload(e),
+      event_type: event.type,
+      event_id: event.id,
+    });
     return NextResponse.json({ error: "handler_error" }, { status: 500 });
   }
 
