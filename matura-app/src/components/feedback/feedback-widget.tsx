@@ -33,7 +33,7 @@ const MIN_LEN = 3;
 const MAX_LEN = 2000;
 const TOAST_TTL_MS = 3000;
 const PLACEHOLDER =
-  "Napisz co myślisz — każda uwaga nam pomaga.";
+  "Błędy, coś nieintuicyjnego, coś byś zmienił? Przeczytamy i przemyślimy! :)";
 
 export function FeedbackWidget() {
   const [open, setOpen] = useState(false);
