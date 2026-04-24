@@ -141,6 +141,11 @@ hard 402. Pasuje do base-value principle.
   because they regenerated entire schema (no prior migrations baseline). Founder must paste
   the CREATE TABLE statement (handed inline in chat) into `db.algoacademy.pl` Drizzle Gateway
   BEFORE Task 6 query helpers run against prod DB.
+- 2026-04-25 Task 6 (queries.ts quota helpers) completed: 4 functions added
+  (countUserGradesLastMinute, countUserGradesToday with Warsaw TZ, countAnonGradesByIpHash,
+  incrementAnonGradeCounter UPSERT). No unit tests — repo has no DB test infra; correctness
+  verified by tsc + manual code read. Integration test deferred to Task 8 (route.ts wiring) +
+  Task 13 (smoke test).
 
 ## Decyzje podjęte w trakcie
 
