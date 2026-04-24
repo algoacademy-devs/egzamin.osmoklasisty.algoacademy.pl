@@ -55,10 +55,7 @@ def _row_is_all_pure_white(pix: Any, y: int) -> bool:
         return all(s[base + x] == 255 for x in range(w))
     if n == 3:
         return all(
-            s[base + x * 3] == 255
-            and s[base + x * 3 + 1] == 255
-            and s[base + x * 3 + 2] == 255
-            for x in range(w)
+            s[base + x * 3] == 255 and s[base + x * 3 + 1] == 255 and s[base + x * 3 + 2] == 255 for x in range(w)
         )
     return False
 
@@ -161,9 +158,7 @@ def _column_is_all_pure_white(pix: Any, x: int) -> bool:
         return all(s[y * stride + x] == 255 for y in range(h))
     if n == 3:
         return all(
-            s[y * stride + x * 3] == 255
-            and s[y * stride + x * 3 + 1] == 255
-            and s[y * stride + x * 3 + 2] == 255
+            s[y * stride + x * 3] == 255 and s[y * stride + x * 3 + 1] == 255 and s[y * stride + x * 3 + 2] == 255
             for y in range(h)
         )
     return False

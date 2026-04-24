@@ -78,10 +78,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     img = subparsers.add_parser(
         "extract-arkusz-images",
-        help=(
-            "Extract per-task stem PNGs (and optional embedded rasters or diagram-only crops) "
-            "from the arkusz PDF."
-        ),
+        help=("Extract per-task stem PNGs (and optional embedded rasters or diagram-only crops) from the arkusz PDF."),
     )
     img.add_argument(
         "--tasks-json",
