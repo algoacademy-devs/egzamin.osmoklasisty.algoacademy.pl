@@ -45,6 +45,7 @@ import {
 // pending 2-week signal review before deletion.
 import { GradingDisputeButton } from "@/components/solve/grading-dispute-button";
 import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
+import { SpeedUpgradeCard } from "@/components/solve/speed-upgrade-card";
 import { prepareUploadImage } from "@/lib/image-processing";
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -1365,6 +1366,12 @@ const GRADING_REASSURANCES = [
 
 const EXPECTED_DURATION_MS = 12_000;
 const REASSURANCE_ROTATION_MS = 4_500;
+// Speed-upgrade CTA appears once the elapsed grading time crosses this
+// threshold — long enough that fast paths never see it (gpt-5.4 anon/premium
+// typically resolves under 6s), short enough that the slow free path
+// (gpt-5-mini, 12-30s for photo grading) hits it well before the result
+// lands. See ADR 0010 + task 2026-04-25-three-tier-grading-quota.md.
+const SPEED_UPGRADE_THRESHOLD_MS = 8_000;
 
 function SolveGrading({
   task,
@@ -1454,6 +1461,11 @@ function SolveGrading({
           />
         </div>
       </div>
+
+      {/* Speed-upgrade CTA — appears after SPEED_UPGRADE_THRESHOLD_MS, hidden
+          for premium users (handled inside the card). Inline + non-modal so
+          the loader's perceived progress isn't broken. */}
+      <SpeedUpgradeCard visible={elapsed >= SPEED_UPGRADE_THRESHOLD_MS} />
 
       <style>{`
         .dots::after {

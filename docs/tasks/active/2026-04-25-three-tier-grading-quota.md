@@ -185,9 +185,24 @@ hard 402. Pasuje do base-value principle.
 - `[AGENT]` Soft modal po 21. grade (zamiast hard 402 paywall) — pasuje
   do base-value principle, do potwierdzenia w Q4
 
+- 2026-04-25 Task 9 (SpeedUpgradeCard) completed: new component
+  `src/components/solve/speed-upgrade-card.tsx` shown during the grading
+  loader once `elapsed >= 8000ms`. Hidden for premium via `useIsPremium()`
+  (no nag for users already on gpt-5.4). Click → POST `/api/payment` with
+  current pathname as `return_url` → redirect to Stripe Checkout. Inline,
+  non-modal — rendered inside the SolveGrading section after the progress
+  bar so the loader's perceived progress isn't broken. Pass D visual
+  tokens: `bg-chip` surface, `rounded-sm` card, `border-border`, accent
+  (terracotta) ONLY on the CTA button (`bg-accent text-surface
+  rounded-pill`). New constant `SPEED_UPGRADE_THRESHOLD_MS = 8_000` in
+  solve-task-shell.tsx. tsc + lint + build green (1096 static pages).
+  Premium status sourced from existing `useIsPremium()` hook — no auth
+  refactor needed.
+
 ## Next concrete step
 
-Tasks 1-8 completed. Backend three-tier flow is functionally complete. Next:
-Task 9 — `SpeedUpgradeCard` shown during the grade-in-progress loader for
-free-tier users (CTA to upgrade for faster premium model). Component lives
-under `matura-app/src/components/solve/`. No blockers.
+Tasks 1-9 completed. Next: Task 10 — `QualityUpgradeCard` shown after a
+thumbs-down on grading result (post-grade quality trigger). Lives in or
+adjacent to `grade-feedback.tsx` / `grading-dispute-button.tsx`. Mirror
+SpeedUpgradeCard's Stripe-checkout flow. Copy framing: „premium ocenia
+trafniej" (quality, not speed).
