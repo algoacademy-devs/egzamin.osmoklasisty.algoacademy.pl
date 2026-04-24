@@ -392,18 +392,25 @@ function buildPrompt(task: Task, studentText?: string): string {
   return lines.join("\n");
 }
 
-type ProviderOpts = { premium?: boolean };
+type GradingTier = "anon" | "free" | "premium";
+
+type ProviderOpts = { tier?: GradingTier };
 
 function buildOpenAIConfig(opts: ProviderOpts = {}): ProviderConfig | null {
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
   if (!openaiKey) return null;
-  // Premium users get the stronger model; everyone else gets the mini.
+  // Per ADR 0010 three-tier grading quota: anon + premium both get the
+  // stronger model (anon = strategic „wow teaser" to drive signup; premium =
+  // paid quality). Logged-free gets the mini for cost control across the
+  // 20-grade lifetime allowance. Default (no tier) = free model — used by
+  // the eval harness via getProviderConfig() unless caller opts in.
   // OPENAI_MODEL (legacy, single-value) overrides both if set — useful for
   // eval-harness runs that want to pin one model.
   const legacyOverride = process.env.OPENAI_MODEL?.trim();
+  const usePremiumModel = opts.tier === "anon" || opts.tier === "premium";
   const model =
     legacyOverride ||
-    (opts.premium
+    (usePremiumModel
       ? process.env.OPENAI_MODEL_PREMIUM?.trim() || OPENAI_MODEL_PREMIUM_DEFAULT
       : process.env.OPENAI_MODEL_FREE?.trim() || OPENAI_MODEL_FREE_DEFAULT);
   return {
@@ -421,12 +428,19 @@ export function getProviderConfig(): ProviderConfig | null {
 }
 
 /**
- * Returns the OpenAI provider config if configured. OpenAI-only per `[HUMAN]`
- * 2026-04-25. Pass `{ premium: true }` to unlock the stronger model.
+ * Pick the OpenAI provider config for the given user tier per ADR 0010
+ * three-tier grading quota:
+ *   anon (no cookie)    → gpt-5.4    (strategic: best model for the 1-grade teaser)
+ *   logged free         → gpt-5-mini (cost-effective for 20 lifetime grades)
+ *   logged premium      → gpt-5.4    (best quality + 5/min+50/day rate-limited)
+ *
+ * Returns a single-element array (no fallback chain after Gemini removal per
+ * ADR 0009). Empty array when OPENAI_API_KEY is missing — caller should treat
+ * that as "provider not configured" and surface 503 grading.rejected_no_provider.
  */
-export function getProviderConfigsWithFallback(
-  opts: ProviderOpts = {},
-): ProviderConfig[] {
+export function getProviderConfigsWithFallback(opts: {
+  tier: GradingTier;
+}): ProviderConfig[] {
   const openai = buildOpenAIConfig(opts);
   return openai ? [openai] : [];
 }

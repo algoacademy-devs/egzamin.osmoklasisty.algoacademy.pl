@@ -4,6 +4,7 @@ import {
   callOpenAIGrader,
   fileToDataUrl,
   getProviderConfigsWithFallback,
+  GradingProviderError,
   validateSubmissionFile,
 } from "@/lib/grading";
 import { getUser } from "@/lib/auth/get-user";
@@ -185,7 +186,12 @@ export async function POST(request: Request) {
   }
 
   // ── STAGE 3: Provider config (OPENAI_API_KEY presence) ────────────────────
-  const providerConfigs = getProviderConfigsWithFallback({ premium: isPremium });
+  // Tier mapping is provisional here — Task 8 will wire the proper anon path
+  // (no cookie → "anon") at the route handler. For now we only distinguish
+  // logged-free vs logged-premium since this branch only runs for cookie holders.
+  const providerConfigs = getProviderConfigsWithFallback({
+    tier: isPremium ? "premium" : "free",
+  });
   if (providerConfigs.length === 0) {
     safeLogEvent(
       "grading.rejected_no_provider",
@@ -348,10 +354,30 @@ export async function POST(request: Request) {
       safeLogEvent("grading.provider_error", user.id, {
         ...buildCtx({ request, requestId, userId: user.id, taskId }),
         ...errorPayload(error),
+        // Structured OpenAI error fields — available when the throw came
+        // from GradingProviderError (i.e. OpenAI returned a parseable 4xx/5xx
+        // envelope). Filterable in SQL per ADR 0008 query patterns:
+        //   WHERE payload->>'openai_error_type' = 'insufficient_quota'
+        //   WHERE (payload->>'http_status')::int = 429
+        ...(error instanceof GradingProviderError
+          ? {
+              http_status: error.httpStatus,
+              openai_error_type: error.openaiErrorType,
+              openai_error_code: error.openaiErrorCode,
+              openai_request_id: error.openaiRequestId,
+            }
+          : {}),
         provider: providerConfig.provider,
         model: providerConfig.model,
         base_url: providerConfig.baseUrl || null,
         is_premium: isPremium,
+        // Boolean safety checks — temperature_sent answers "did we pass the
+        // param that caused the 2026-04-24 outage?" without substring-matching
+        // the error.message; has_openai_api_key mirrors what
+        // grading.rejected_no_provider already records, so failures and
+        // rejections share the same diagnostic shape.
+        has_openai_api_key: Boolean(process.env.OPENAI_API_KEY?.trim()),
+        temperature_sent: providerConfig.model !== "gpt-5-mini",
         duration_ms_so_far: Date.now() - startMs,
       });
       console.error(`[grade] ${providerConfig.provider}/${providerConfig.model} failed:`, message);

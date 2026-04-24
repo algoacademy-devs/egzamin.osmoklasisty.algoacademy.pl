@@ -146,6 +146,14 @@ hard 402. Pasuje do base-value principle.
   incrementAnonGradeCounter UPSERT). No unit tests — repo has no DB test infra; correctness
   verified by tsc + manual code read. Integration test deferred to Task 8 (route.ts wiring) +
   Task 13 (smoke test).
+- 2026-04-25 Task 7 (tier-aware getProviderConfigsWithFallback) completed:
+  signature changed `{ premium: boolean }` → `{ tier: "anon" | "free" | "premium" }`
+  in `matura-app/src/lib/grading.ts`. Mapping: anon + premium → gpt-5.4
+  (strategic „wow teaser" + paid quality), free → gpt-5-mini (cost control
+  for 20-grade allowance). Single caller updated in `route.ts` line 192 with
+  provisional `tier: isPremium ? "premium" : "free"` — Task 8 will wire the
+  proper anon path. tsc + lint green. No unit tests added (pure env-reading
+  function; type union catches typos, Task 13 smoke test covers end-to-end).
 
 ## Decyzje podjęte w trakcie
 
