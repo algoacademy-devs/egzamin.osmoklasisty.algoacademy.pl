@@ -139,6 +139,16 @@ doesn't exist as a public destination yet.
     `matura:target-level` localStorage key which existing components
     already read via `useTargetLevel`. No cross-component plumbing
     required.
+- 2026-04-24 — **Commit F shipped: "Algorytm wybrał dla Ciebie" →
+  "Wybrane dla Ciebie"** (`recommended-task-card.tsx:130`). Founder
+  weighed 3 options: current (colon + "Algorytm" = AI-marketing-slop),
+  "Wybrane dla Ciebie na dzisiaj" (temporal promise the recommender
+  doesn't actually keep — it's Elo + weak-topics, not date-scoped),
+  "Zadania, które Cię rozwiną" (motivational but overclaims; teacher-
+  speak). Pareto pick: **"Wybrane dla Ciebie"** — warm passive voice,
+  no temporal promise, drops `algorytm` word per existing comment flag,
+  and exactly matches `solve-task-shell.tsx:1858` "Następne zadanie —
+  wybrane dla Ciebie" so both recommend-surfaces share language.
 - 2026-04-24 — **Commit E shipped: "Obie" → "Wszystkie" (level-filter
   label consistency) + filter-bar switched to noun form per 3-register
   rule.** Founder caught "Obie" vs "Wszystkie" inconsistency live across

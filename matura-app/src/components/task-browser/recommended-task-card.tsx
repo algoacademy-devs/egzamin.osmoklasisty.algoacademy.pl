@@ -122,12 +122,16 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
           and the sub-copy rewritten from "Algorytm dopasowuje do Twoich
           słabych miejsc" — that read as AI-marketing-slop. Level
           segmented moved OUT of the header row and DOWN below the cards
-          per founder ask ("jak już to powinien być na dole"). */}
+          per founder ask ("jak już to powinien być na dole").
+          2026-04-24: dropped the "Algorytm wybrał" framing entirely — same
+          AI-marketing-slop concern, and the copy now matches
+          solve-task-shell.tsx's "Następne zadanie — wybrane dla Ciebie"
+          so both recommend-surfaces read the same. */}
       <div
         id="reco-heading"
         className="text-sm font-medium text-ink-muted"
       >
-        Algorytm wybrał dla Ciebie:
+        Wybrane dla Ciebie
       </div>
       {suggestions.length > 0 ? (
         <div className="grid gap-3 lg:grid-cols-3">
