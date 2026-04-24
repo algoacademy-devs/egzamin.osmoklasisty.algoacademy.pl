@@ -11,9 +11,12 @@ The app runs locally (`npm run dev`). No deployment, no domain, no CI/CD pipelin
 - **LLM provider:** **OpenRouter** (unified OpenAI-compatible endpoint at
   `https://openrouter.ai/api/v1`), not direct Gemini/OpenAI SDKs. Current `src/lib/grading.ts`
   dual-provider code is transitional — migration planned but not scheduled yet.
-- **Persistence:** still localStorage in the browser until auth lands. When it does, Postgres
-  (Supabase or Neon) or a Postgres container co-hosted on Dokploy — decision deferred.
-- **Auth:** still NextAuth.js + Google OAuth (unchanged).
+- **Persistence:** still localStorage in the browser for attempts. Identity is now delegated to
+  algoacademy.pl (SSO) — see below. Per-account attempt storage is deferred to Phase 3.
+- **Auth:** **SSO via algoacademy.pl better-auth** (decided 2026-04-24, see
+  [`docs/adr/0006-sso-via-algoacademy-better-auth.md`](adr/0006-sso-via-algoacademy-better-auth.md)).
+  Replaces the earlier "NextAuth.js + Google OAuth in matura-app" plan. Session cookie on
+  `.algoacademy.pl` is reused; matura-app validates it over HTTP on every request.
 - **Payments:** still Stripe (unchanged).
 
 ## Phase 1: Minimal viable deployment (Dokploy)
@@ -51,19 +54,37 @@ single OpenAI-compatible client pointed at OpenRouter.
 **Can be done in parallel with Phase 1.** Not a blocker for initial deploy (the dual-provider
 code works today), but reduces infra surface before scaling.
 
-## Phase 2: Auth + database
+## Phase 2: Auth (SSO via algoacademy.pl)
 
-**Goal:** Multi-user support with persistent data.
+**Goal:** Replace the hardcoded-users stub with real identity. No own database yet.
+
+Delegates identity to algoacademy.pl's production better-auth via a shared session cookie
+on `.algoacademy.pl`. See [`docs/adr/0006-sso-via-algoacademy-better-auth.md`](adr/0006-sso-via-algoacademy-better-auth.md)
+for the full rationale and consequences.
+
+| Step | Notes |
+|------|-------|
+| Session validation | Middleware + `getUser()` forward the incoming `Cookie` header to `GET https://www.algoacademy.pl/api/auth/matura-check` |
+| Login UI | Hosted on algoacademy.pl; middleware bounces anonymous visitors to `/auth/login?redirectTo=<matura>` |
+| Logout | `<a href>` to algoacademy.pl's `/auth/logout?redirectTo=https://matura.algoacademy.pl/` |
+| Env | New `AUTH_URL`, `MATURA_ORIGIN`, optional `DEV_MOCK_USER_EMAIL`. See `matura-app/.env.local.example`. |
+| Dev port | Dev server moves to `3001` so both apps can run side-by-side locally |
+| Access control | None beyond "is logged in" — `matura:access` permission is a future hook, not shipped here |
+
+## Phase 3: Per-account attempt storage
+
+**Goal:** Attempts persist across devices and feed the teacher dashboard (Phase 4).
+
+Follows Phase 2 SSO — matura-app needs its own storage for attempts, but user identity is
+still owned by algoacademy.pl.
 
 | Step | Tool | Notes |
 |------|------|-------|
-| Auth provider | NextAuth.js + Google OAuth | Minimal config |
-| Database | **Postgres** — self-hosted on Dokploy OR managed (Neon / Supabase). Decision deferred. | Any Postgres works; providers aren't locked in. Tasks stay as JSON files (scraper-synced at build time) — DB is only for user/attempt data. |
+| Database | **Postgres** — self-hosted on Dokploy OR managed (Neon / Supabase). Decision deferred. | Any Postgres works; providers aren't locked in. Tasks stay as JSON files (scraper-synced at build time) — DB is only for attempt data. |
 | Migrate attempts | localStorage → Postgres `attempts.result` JSONB column | Keep localStorage as offline fallback. `result` stays as JSON-shaped payload (JSONB), not flattened into columns — grading response schema evolves per provider/model, flattening would cause migration churn. |
-| User model | `users` table with Google/magic-link ID | Minimal: `id`, `email`, `name`, `created_at`. |
-| Attempt model | `attempts` table | `id`, `user_id`, `task_id`, `points_awarded`, `max_points`, `created_at`, `result` (JSONB). Index on `(user_id, task_id)` + `(user_id, created_at)`. |
+| Attempt model | `attempts` table | `id`, `algoacademy_user_id` (string, from SSO payload), `task_id`, `points_awarded`, `max_points`, `created_at`, `result` (JSONB). Index on `(algoacademy_user_id, task_id)` + `(algoacademy_user_id, created_at)`. |
 
-## Phase 3: Teacher dashboard
+## Phase 4: Teacher dashboard
 
 **Goal:** Tutors can monitor student progress.
 
@@ -74,7 +95,7 @@ code works today), but reduces infra surface before scaling.
 | Dashboard page | `/teacher` — per-student progress, weakest topics, assignment |
 | Assignment model | Teacher assigns specific tasks or tags to a student |
 
-## Phase 4: Payments
+## Phase 5: Payments
 
 **Goal:** Revenue from student/teacher subscriptions.
 

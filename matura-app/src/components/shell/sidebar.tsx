@@ -2,22 +2,26 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { logout } from "@/app/login/actions";
 import { NAV_ITEMS } from "./nav-items";
 import { SidebarCountdown } from "./sidebar-countdown";
 
 // Desktop sidebar, 248px fixed width. Rendered only at ≥900px.
-// Invariants preserved:
-// - Logout reuses the existing `logout` server action from src/app/login/actions.ts;
-//   we don't touch cookie handling.
-// - User avatar uses the first letter of the cookie `user` value passed in as a
-//   prop; falls back to "M" (MISMATCH-007: generic "Maturzysta" slot).
+// - Logout is a plain anchor to algoacademy.pl's /auth/logout handler (SSO);
+//   see docs/adr/0006-sso-via-algoacademy-better-auth.md.
+// - Avatar initial is derived from the SSO display name when present,
+//   falling back to "M" for the generic "Maturzysta" slot.
 
-export function Sidebar({ user }: { user?: string }) {
+export function Sidebar({
+  displayName,
+  logoutUrl,
+}: {
+  displayName?: string | null;
+  logoutUrl: string;
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
-  const initial = (user?.trim()?.[0] ?? "M").toUpperCase();
+  const initial = (displayName?.trim()?.[0] ?? "M").toUpperCase();
 
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-col gap-5 border-r border-border bg-ground px-4 py-5">
@@ -68,15 +72,15 @@ export function Sidebar({ user }: { user?: string }) {
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[12px] font-medium text-ink">Maturzysta</div>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="text-[11px] text-ink-subtle underline-offset-2 transition hover:text-ink hover:underline"
-            >
-              Wyloguj
-            </button>
-          </form>
+          <div className="truncate text-[12px] font-medium text-ink">
+            {displayName ?? "Maturzysta"}
+          </div>
+          <a
+            href={logoutUrl}
+            className="text-[11px] text-ink-subtle underline-offset-2 transition hover:text-ink hover:underline"
+          >
+            Wyloguj
+          </a>
         </div>
       </div>
     </aside>

@@ -85,7 +85,12 @@ npx tsc --noEmit && npm run lint && npm run build
 - Tailwind CSS v4
 - No UI component library — just Tailwind utility classes
 - No state management library — React state + URL params for filters
-- No database — localStorage for grading results, JSON files for task data
+- No own database — localStorage for grading results, JSON files for task data
+- **Auth: SSO via algoacademy.pl better-auth.** Identity and session are owned by the primary
+  app; matura-app validates the `.algoacademy.pl` cookie over HTTP on every request. See
+  [`docs/adr/0006-sso-via-algoacademy-better-auth.md`](../docs/adr/0006-sso-via-algoacademy-better-auth.md).
+  Login UI, logout, password reset all live on algoacademy.pl. Env: `AUTH_URL`,
+  `MATURA_ORIGIN`, dev-only `DEV_MOCK_USER_EMAIL`.
 
 ## Preferred Codex skills
 

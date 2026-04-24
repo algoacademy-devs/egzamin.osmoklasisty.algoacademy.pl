@@ -13,6 +13,14 @@ _Updated: 2026-04-24 (ship-today round: anon 3-grade + landing → /o-projekcie 
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`sso-via-algoacademy`](../tasks/active/2026-04-24-sso-via-algoacademy.md) —
+  **branch `feat/sso-via-algoacademy`, cut 2026-04-24**: replaces the hardcoded
+  3-user stub with SSO against algoacademy.pl's better-auth. Separate databases,
+  session cookie shared on `.algoacademy.pl`, HTTP-validated on every request.
+  Blocked-by: sibling PR `feat/sso-trust-matura-subdomain` on algoacademy.pl
+  (adds `trustedOrigins`, `resolve-redirect`, `matura-check`, `/auth/logout`
+  endpoints). See [ADR 0006](../adr/0006-sso-via-algoacademy-better-auth.md).
+  Dev port moved from 3000 → 3001.
 - [`public-ia-bloat-cut`](../tasks/active/2026-04-23-public-ia-bloat-cut.md) —
   **Radek + multi-person feedback 2026-04-24**: `/` staje się public task
   browser, tylko "Sprawdź AI" za loginem; równolegle cut info-overwhelm
