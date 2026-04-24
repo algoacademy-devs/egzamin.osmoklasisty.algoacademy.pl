@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-22 (post decision-round: Sonnet 4.6 default, freemium 30/acct, X-Forwarded-For)_
+_Updated: 2026-04-24 (ship-today round: anon 3-grade + landing → /o-projekcie + base-value principle + kontakt@algoacademy.pl)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -158,6 +158,20 @@ _Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
 - `[INFERRED]` Crops format: PNG, stored at `matura-app/public/task-figures/`. Derived from "model-friendly + Next static serve". User did not explicitly pick format. → `geometry-multimodal-crops`
 - `[HUMAN]` Postgres for persistence (user accounts + attempts): confirmed ("na pewno postgres uzywamy" — 2026-04-22). Task data stays in JSON files (unchanged from prior decision).
 - `[HUMAN]` X-Forwarded-For extraction is PRE-LAUNCH CRITICAL — user flagged "koniecznie musisz to tam gdzieś dopisać" 2026-04-22. → `docs/capacity-and-cost-model.md`, `launch-readiness-ops`
+
+### Decisions locked in 2026-04-24 round — see [`launch-plan.md`](../launch-plan.md)
+
+- `[HUMAN]` **Ship approach**: ship-today, iterate-live. Zero multi-week critical path. Feedback loop already działa (Discord webhook z feedback widget + dispute button + grading rejection pipeline). → `launch-plan.md`
+- `[HUMAN]` **Base value principle**: app must be useful first-visit even when AI layer fails. Base = baza + progress + self-grade; AI grading = upgrade on top, not baseline. Triage: base-layer bugs P0, AI-layer bugs P1. → memory `project_base_value_non_ai.md` + `launch-plan.md`
+- `[HUMAN]` **Anon flow**: 3 AI grades/IP lifetime ("jak GPT"), pełny wynik zawsze widoczny, email-capture modal po 4. submicie → `/api/email-capture` → Discord webhook lead + magic-link migracja gdy SSO (algoacademy.pl) wchodzi. Revises prior lock `[HUMAN]` 2026-04-22 "30/acct freemium" which presupposed konta — pre-SSO reality is 3-free-per-IP. → `launch-plan.md`
+- `[HUMAN]` **Contact channel locked**: `kontakt@algoacademy.pl` w footer każdej publicznej strony, bez sztywnego <1h SLA (closes escalation from 2026-04-22 round). → `launch-plan.md`
+- `[AGENT]` **Landing relocation** (rec C): current countdown + hero content → `/o-projekcie` (link w footer + nav); thin countdown-only strip PP/PR nad task browserem na `/`. Resolves countdown-target + first-fold open questions from 2026-04-22 round.
+- `[HUMAN]` **Sentry out of MUST** — Discord webhook z feedback + disputów + grading-call logs wystarczają na starcie. Post-launch zostaje jako SHOULD. → `launch-plan.md`
+- `[HUMAN]` **Backend/DB + SSO + admin panel out of MUST** — localStorage na starcie; Postgres + SSO + admin dashboard w COULD (post-launch). → `launch-plan.md`
+- `[AGENT]` **"Moje zgłoszenia"** = rebrand istniejącej attempts list → tab na `/progress`. Nie nowa strona. → `launch-plan.md`
+- `[AGENT]` **Geometry crops scope split**: grading input dla 49 blind tasks + mobile whole-task images = dwa osobne task files, oba SHOULD (nie MUST — trust-mitigated przez `need_human_review` flag już w prod).
+- `[HUMAN]` **Filter UX fix** w task browser to MUST — user-flagged frustrujące 2026-04-24. Self-assigned.
+- `[HUMAN]` **Public-IA Shape A'** locked: `/` = task browser, `/task/[id]` public (rubryka + odpowiedź), tylko `/solve/[id]` za email-capture gate. Resolves Q1 z [`public-ia-bloat-cut`](../tasks/active/2026-04-23-public-ia-bloat-cut.md).
 
 ## How to use this file
 
