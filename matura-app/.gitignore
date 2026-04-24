@@ -43,3 +43,6 @@ next-env.d.ts
 
 # synced task data from matura-scraper
 src/data/tasks/
+
+# synced arkusz stem PNGs (local extract-arkusz-images output)
+public/arkusz-images/

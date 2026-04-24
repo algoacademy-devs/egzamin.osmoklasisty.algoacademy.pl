@@ -3,11 +3,7 @@
  * Source of truth: matura-scraper/src/matura_scraper/schemas.py
  */
 
-export type MegaTag =
-  | "Algebra"
-  | "Funkcje_i_Ciągi"
-  | "Geometria"
-  | "Dyskretna";
+export type MegaTag = "Algebra" | "Funkcje_i_Ciągi" | "Geometria" | "Dyskretna";
 
 export type SubTag =
   | "liczby_rzeczywiste"
