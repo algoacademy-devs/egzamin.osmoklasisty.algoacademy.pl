@@ -402,7 +402,7 @@ doesn't surface because they're failures of absence, not presence.
 
 **If unsure** whether a change is in-scope or out-of-scope: treat as in-scope and ask.
 
-## Auth model — HARD RULE (see [ADR 0006](docs/adr/0006-cross-domain-shared-cookie-auth.md))
+## Auth model — HARD RULE (see [ADR 0006](docs/adr/0006-sso-via-algoacademy-better-auth.md))
 
 `matura-app` **does not perform authentication.** Login happens on
 `algoacademy.pl` main. A shared HMAC-signed cookie scoped to
@@ -442,6 +442,36 @@ cookie parsing.
 **Out of scope (normal flow applies):** anything client-side that
 doesn't depend on user identity (task browser, self-grade UI, progress
 widget reading localStorage).
+
+### Dev-mode auth bypass (local only — see [dev-mode guide](docs/dev-mode-guide.md))
+
+The hard rule above is for **production**. In local dev, `algoacademy.pl`
+usually isn't running, so there is no cookie to verify. The app has a
+built-in escape hatch:
+
+- When `NODE_ENV !== "production"` **and** `DEV_MOCK_USER_EMAIL` is set in
+  `matura-app/.env.local`, `getUser()` and `middleware.ts` skip the SSO
+  cookie check and treat the request as logged-in with a fixed mock user
+  (UUID `00000000-0000-0000-0000-000000000001`, email = whatever you set).
+- When the env is empty or `NODE_ENV === "production"`, auth goes through
+  the real SSO cookie path — zero behaviour change versus prod.
+
+**Agent rules:**
+
+1. **Don't "reinvent" the bypass.** No NextAuth, no env-based passwords,
+   no hardcoded tokens. The mock already exists — use it.
+2. **Don't remove the `NODE_ENV !== "production"` guard.** It's duplicated
+   across `get-user.ts` + `middleware.ts` on purpose (defense-in-depth);
+   don't DRY it into a shared helper.
+3. **Don't extend the bypass to prod** (no "staging mock user", no
+   "admin override"). If you think you need that, write an ADR first.
+4. **When writing auth-touching code, test both paths** — mock on (dev
+   ergonomics) AND mock off with real SSO running on `localhost:3000`
+   (prod-parity). Both must work.
+
+Full guide: [`docs/dev-mode-guide.md`](docs/dev-mode-guide.md) — env list,
+guardrails, what the bypass covers vs what it doesn't (Stripe, Discord,
+AI providers all still need real keys).
 
 ## Daily development log
 

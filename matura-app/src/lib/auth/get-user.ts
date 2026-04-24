@@ -23,8 +23,10 @@ const DEV_MOCK_USER_EMAIL = process.env.DEV_MOCK_USER_EMAIL;
 
 export const getUser = cache(async (): Promise<MaturaUser | null> => {
   if (process.env.NODE_ENV !== "production" && DEV_MOCK_USER_EMAIL) {
+    // Fixed dev UUID — real `users.id` column is UUID, so string "dev-mock" would
+    // fail insert. Stable value = every local session maps to the same DB row.
     return {
-      id: "dev-mock",
+      id: "00000000-0000-0000-0000-000000000001",
       email: DEV_MOCK_USER_EMAIL,
       name: DEV_MOCK_USER_EMAIL.split("@")[0] ?? "Dev",
       role: "Student",

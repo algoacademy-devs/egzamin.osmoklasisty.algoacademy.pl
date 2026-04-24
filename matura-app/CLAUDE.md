@@ -97,6 +97,13 @@ npx tsc --noEmit && npm run lint && npm run build
   [`docs/adr/0006-sso-via-algoacademy-better-auth.md`](../docs/adr/0006-sso-via-algoacademy-better-auth.md).
   Login UI, logout, password reset all live on algoacademy.pl. Env: `AUTH_URL`,
   `MATURA_ORIGIN`, dev-only `DEV_MOCK_USER_EMAIL`.
+- **Dev-mode auth bypass** — when `NODE_ENV !== "production"` AND
+  `DEV_MOCK_USER_EMAIL` is set, `getUser()` + middleware skip the SSO round-trip
+  and treat the request as a fixed mock user. Full guide:
+  [`../docs/dev-mode-guide.md`](../docs/dev-mode-guide.md). **Do not** reinvent
+  this with NextAuth / tokens / passwords — the mock already exists. **Do not**
+  remove the `NODE_ENV` guard from `get-user.ts` or `middleware.ts` — it's
+  duplicated on purpose.
 
 ## Preferred Codex skills
 

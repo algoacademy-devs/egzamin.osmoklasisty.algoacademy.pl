@@ -47,6 +47,49 @@ Rationale doc:
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-25 (continued 3) — /api/auth/session local proxy route:
+  `src/app/api/auth/session/route.ts` — `GET` returns `{ user: MaturaUser }` (200)
+  or `{ user: null }` (401). Same shape as algoacademy.pl's matura-check (confirmed
+  from screenshot). Middleware now includes `/api/auth/session` in PUBLIC_API_PREFIXES
+  so unauthenticated clients can call it. `session-context.tsx` extended with
+  `useSessionQuery()` hook for live re-checks (fire-and-forget fetch on mount);
+  `useSession()` stays zero-cost (reads context). All TSC clean.
+
+- 2026-04-25 (continued 2) — SessionProvider for client-side auth:
+  `src/lib/auth/session-context.tsx` — `"use client"` context + `SessionProvider`
+  + `useSession()` hook. `layout.tsx` wraps the full tree in `<SessionProvider user={user}>`.
+  Any client component can now call `useSession()` to get `MaturaUser | null` without
+  a network round-trip. Middleware updated: `/api/payment/webhook` added to PUBLIC_API_PREFIXES
+  (Stripe servers can't send a session cookie). `.env.local.example` updated with
+  `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_APP_URL`.
+  Webhook handler: `src/app/api/payment/webhook/route.ts` — verifies Stripe sig,
+  handles checkout.session.completed → flips payments.status to 'completed', logs event.
+  Also handles charge.refunded. idempotency_key on events prevents webhook retry duplication.
+  grade/route.ts cast fixed (GradingResult → unknown → Record<string,unknown>).
+
+- 2026-04-25 (continued) — wired full DB integration:
+  `src/db/queries.ts` (upsertUser, isUserPremium, insertAttempt, logEvent);
+  `src/app/api/grade/route.ts` rewritten: auth gate (401+login_url if no user),
+  upsertUser on each call, isUserPremium for model tier, insertAttempt after
+  success, logEvent for grading.requested/succeeded/failed.
+  All DB writes non-blocking (fire-and-forget with .catch) so DB outage can't
+  block a grading response. Next: update /api/payment/route.ts to embed user_id
+  in Stripe metadata + insert pending payment row; create webhook handler.
+
+- 2026-04-25 (new session) — pulled origin/main: PR #5 `payments` branch merged
+  (`54657a8`). Adds `src/app/api/payment/route.ts` (Stripe Checkout, `mode='payment'`
+  one-time, PLN, 50 zł) + `BetterModelSupportCard` component. Auth already live via
+  PR #4. Rebased local docs commits on top cleanly. Key schema pivot: `subscriptions`
+  table was wrong design (recurring billing fields). Replaced with `payments` table
+  (one row per Checkout Session, status: pending→completed via webhook). Updated
+  `src/db/schema.ts` + gave user final SQL to paste in Drizzle Gateway (drops old
+  tables, recreates 4 correct tables: users/attempts/payments/events).
+  Packages installed: drizzle-orm, pg, drizzle-kit, @types/pg, stripe.
+  Files created: `src/db/schema.ts`, `src/db/client.ts`, `drizzle.config.ts`.
+  `next.config.ts` updated with `serverExternalPackages: ["pg"]`.
+  `.env.local.example` updated with `DATABASE_URL`, `STRIPE_SECRET_KEY`,
+  `NEXT_PUBLIC_APP_URL` placeholders.
+
 - 2026-04-24 16:00 — konwersacja z CEO: "super szybko przerzucic na sqlite
   / potem postgres". SQLite rozważony i odrzucony (Dokploy Postgres już
   stoi + network-accessible via Drizzle Gateway).

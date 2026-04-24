@@ -10,6 +10,7 @@ import { BreadcrumbTracker } from "@/components/feedback/breadcrumb-tracker";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl } from "@/lib/auth/auth-urls";
+import { SessionProvider } from "@/lib/auth/session-context";
 
 // Playful palette (Phase 4a) — Duolingo-inspired display + sans.
 // `latin-ext` is MANDATORY — it supplies Polish diacritics (ą, ć, ę, ł, ń, ó,
@@ -60,6 +61,7 @@ export default async function RootLayout({
       className={`h-full ${nunito.variable} ${fraunces.variable}`}
     >
       <body className="min-h-full bg-ground text-ink">
+        <SessionProvider user={user}>
         {user ? (
           // Authenticated app shell:
           //   Mobile (<1024px): single flex column — MobileTopBar + main +
@@ -88,6 +90,7 @@ export default async function RootLayout({
         )}
         <BreadcrumbTracker />
         <FeedbackWidget />
+        </SessionProvider>
       </body>
     </html>
   );

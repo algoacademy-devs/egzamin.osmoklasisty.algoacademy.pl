@@ -7,6 +7,9 @@ import {
   getProviderConfigsWithFallback,
   validateSubmissionFile,
 } from "@/lib/grading";
+import { getUser } from "@/lib/auth/get-user";
+import { buildLoginUrl } from "@/lib/auth/auth-urls";
+import { upsertUser, isUserPremium, insertAttempt, logEvent } from "@/db/queries";
 
 export const runtime = "nodejs";
 
@@ -36,9 +39,7 @@ function errorResponse(
     },
     {
       status,
-      headers: {
-        "Cache-Control": "no-store",
-      },
+      headers: { "Cache-Control": "no-store" },
     },
   );
 }
@@ -51,25 +52,20 @@ async function readJsonSubmission(request: Request): Promise<{
   const body = (await request.json()) as JsonSubmissionBody;
   const taskId = typeof body.taskId === "string" ? body.taskId.trim() : "";
 
-  if (!taskId) {
-    throw new Error("Brakuje identyfikatora zadania.");
-  }
+  if (!taskId) throw new Error("Brakuje identyfikatora zadania.");
 
-  const studentText = typeof body.studentText === "string" ? body.studentText.trim() : "";
+  const studentText =
+    typeof body.studentText === "string" ? body.studentText.trim() : "";
 
-  if (typeof body.photoDataUrl === "string" && body.photoDataUrl.trim().length > 0) {
-    return {
-      taskId,
-      studentText: studentText || undefined,
-      photoDataUrl: body.photoDataUrl.trim(),
-    };
+  if (typeof body.photoDataUrl === "string" && body.photoDataUrl.trim()) {
+    return { taskId, studentText: studentText || undefined, photoDataUrl: body.photoDataUrl.trim() };
   }
 
   if (
     typeof body.photoBase64 === "string" &&
-    body.photoBase64.trim().length > 0 &&
+    body.photoBase64.trim() &&
     typeof body.photoMimeType === "string" &&
-    body.photoMimeType.trim().length > 0
+    body.photoMimeType.trim()
   ) {
     return {
       taskId,
@@ -91,29 +87,49 @@ async function readMultipartSubmission(request: Request): Promise<{
   const studentText = formData.get("studentText");
   const photo = formData.get("photo");
 
-  if (typeof taskId !== "string" || taskId.trim().length === 0) {
+  if (typeof taskId !== "string" || !taskId.trim()) {
     throw new Error("Brakuje identyfikatora zadania.");
   }
 
-  if (!(photo instanceof File)) {
-    throw new Error("Brakuje pliku ze zdjęciem.");
-  }
+  if (!(photo instanceof File)) throw new Error("Brakuje pliku ze zdjęciem.");
 
   const validationError = validateSubmissionFile(photo);
-  if (validationError) {
-    throw new Error(validationError);
-  }
+  if (validationError) throw new Error(validationError);
 
   return {
     taskId: taskId.trim(),
-    studentText: typeof studentText === "string" && studentText.trim().length > 0
-      ? studentText.trim()
-      : undefined,
+    studentText:
+      typeof studentText === "string" && studentText.trim()
+        ? studentText.trim()
+        : undefined,
     photo,
   };
 }
 
 export async function POST(request: Request) {
+  // Auth gate — AI grading is login-gated per ADR 0006.
+  const user = await getUser();
+  if (!user) {
+    return NextResponse.json(
+      {
+        error: {
+          type: "unauthenticated",
+          message: "Zaloguj się, aby ocenić rozwiązanie.",
+          login_url: buildLoginUrl(),
+        },
+      },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  // Persist / refresh user cache in DB (idempotent).
+  try {
+    await upsertUser(user);
+  } catch (e) {
+    console.error("[grade] upsertUser failed:", e);
+    // Non-fatal — continue grading even if DB write fails.
+  }
+
   const contentType = request.headers.get("content-type") ?? "";
   const providerConfigs = getProviderConfigsWithFallback();
 
@@ -130,12 +146,14 @@ export async function POST(request: Request) {
   let taskId = "";
   let studentText: string | undefined;
   let photoDataUrl = "";
+  let photoSizeBytes: number | undefined;
 
   try {
     if (contentType.includes("multipart/form-data")) {
       const submission = await readMultipartSubmission(request);
       taskId = submission.taskId;
       studentText = submission.studentText;
+      photoSizeBytes = submission.photo.size;
       photoDataUrl = await fileToDataUrl(submission.photo);
     } else {
       const submission = await readJsonSubmission(request);
@@ -144,7 +162,8 @@ export async function POST(request: Request) {
       photoDataUrl = submission.photoDataUrl ?? "";
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Invalid grading request.";
+    const message =
+      error instanceof Error ? error.message : "Invalid grading request.";
     return errorResponse(400, "invalid_request", message);
   }
 
@@ -157,9 +176,21 @@ export async function POST(request: Request) {
     return errorResponse(400, "invalid_request", "Brakuje zdjęcia rozwiązania.");
   }
 
-  // Try providers in priority order. If the preferred (Gemini) fails at runtime — timeout,
-  // refusal, schema mismatch, rate limit — fall through to OpenAI instead of returning 502.
-  // Only if ALL providers fail do we surface the error to the user.
+  // Check premium status for model selection (non-blocking — default to free tier on error).
+  let isPremium = false;
+  try {
+    isPremium = await isUserPremium(user.id);
+  } catch (e) {
+    console.error("[grade] isUserPremium failed:", e);
+  }
+
+  await logEvent({
+    userId: user.id,
+    type: "grading.requested",
+    payload: { task_id: taskId, is_premium: isPremium },
+  }).catch((e) => console.error("[grade] logEvent grading.requested failed:", e));
+
+  const startMs = Date.now();
   const failures: { provider: string; error: string }[] = [];
 
   for (const providerConfig of providerConfigs) {
@@ -169,18 +200,57 @@ export async function POST(request: Request) {
           ? await callGeminiGrader(providerConfig, task, photoDataUrl, studentText)
           : await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
 
+      const durationMs = Date.now() - startMs;
+
       if (failures.length > 0) {
         console.warn(
           `[grade] ${providerConfig.provider} succeeded after ${failures.length} fallback(s): ` +
-            failures.map((f) => `${f.provider} failed with "${f.error}"`).join("; "),
+            failures.map((f) => `${f.provider}: "${f.error}"`).join("; "),
         );
       }
 
+      // Persist attempt to DB (non-blocking — don't fail the response if DB is down).
+      insertAttempt({
+        userId: user.id,
+        taskId: task.id,
+        taskNumber: task.number,
+        taskTitle: task.title ?? task.id,
+        sourceYear: task.source_year,
+        sourceLevel: task.source_level,
+        imageSizeBytes: photoSizeBytes,
+        provider: result.provider,
+        model: result.model,
+        pointsAwarded: result.points_awarded,
+        maxPoints: result.max_points,
+        confidence: result.confidence,
+        needHumanReview: result.need_human_review,
+        rejectionReason: result.rejection_reason ?? "none",
+        inputTokens: result.usage?.input_tokens,
+        outputTokens: result.usage?.output_tokens,
+        isPremiumGrade: isPremium,
+        durationMs,
+        result: result as unknown as Record<string, unknown>,
+      })
+        .then((attemptId) => {
+          return logEvent({
+            userId: user.id,
+            type: "grading.succeeded",
+            payload: {
+              attempt_id: attemptId,
+              task_id: taskId,
+              points_awarded: result.points_awarded,
+              max_points: result.max_points,
+              rejection_reason: result.rejection_reason ?? "none",
+              duration_ms: durationMs,
+              is_premium: isPremium,
+            },
+          });
+        })
+        .catch((e) => console.error("[grade] DB persist failed:", e));
+
       return NextResponse.json(result, {
         status: 200,
-        headers: {
-          "Cache-Control": "no-store",
-        },
+        headers: { "Cache-Control": "no-store" },
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -194,9 +264,13 @@ export async function POST(request: Request) {
     }
   }
 
-  const details = failures
-    .map((f) => `${f.provider}: ${f.error}`)
-    .join(" | ");
+  const details = failures.map((f) => `${f.provider}: ${f.error}`).join(" | ");
+
+  await logEvent({
+    userId: user.id,
+    type: "grading.failed",
+    payload: { task_id: taskId, failures },
+  }).catch((e) => console.error("[grade] logEvent grading.failed:", e));
 
   return errorResponse(
     502,

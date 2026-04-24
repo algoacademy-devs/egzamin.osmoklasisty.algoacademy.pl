@@ -12,8 +12,14 @@ const PUBLIC_PATHS = new Set(["/"]);
 
 // Public API prefixes — the feedback widget on the landing page needs to work
 // without a session. `/api/grade` stays gated through its own server-side
-// check (freemium quota depends on an account).
-const PUBLIC_API_PREFIXES = ["/api/feedback", "/api/grading-dispute"];
+// check (auth gate is in the route handler). `/api/payment/webhook` is called
+// by Stripe servers, not browsers, so it must bypass session checks.
+const PUBLIC_API_PREFIXES = [
+  "/api/feedback",
+  "/api/grading-dispute",
+  "/api/payment/webhook",
+  "/api/auth/session", // client-side auth check — returns 401 if not logged in
+];
 
 // Dev-only escape hatch — skips the HTTP session check entirely when
 // DEV_MOCK_USER_EMAIL is set and we are not in production.

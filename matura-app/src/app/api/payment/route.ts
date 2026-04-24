@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { getUser } from "@/lib/auth/get-user";
+import { buildLoginUrl } from "@/lib/auth/auth-urls";
+import { upsertUser, logEvent } from "@/db/queries";
+import { db } from "@/db/client";
+import { payments } from "@/db/schema";
 
 export const runtime = "nodejs";
 
@@ -112,6 +117,20 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  // Payment requires a logged-in user so we can link the payment row to them.
+  const user = await getUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: { type: "unauthenticated", message: "Zaloguj się, aby dokonać płatności.", login_url: buildLoginUrl() } },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  // Ensure user row exists in DB before we create the payment row.
+  await upsertUser(user).catch((e) =>
+    console.error("[payment] upsertUser failed:", e),
+  );
+
   let body: JsonBody;
   try {
     body = (await request.json()) as JsonBody;
@@ -154,11 +173,7 @@ export async function POST(request: Request) {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      /**
-       * `card` — karty; `blik` — BLIK; `p24` — Przelewy24; `revolut_pay` — Revolut Pay.
-       * Włącz każdą metodę w Stripe: Settings → Payment methods (test / live zgodnie z kluczem).
-       * PLN: p24, blik, revolut_pay wspierają (Revolut: m.in. gbp, eur, pln, …).
-       */
+      // card always works; enable blik/p24/revolut_pay in Stripe Dashboard → Payment methods.
       payment_method_types: ["card"],
       line_items: [
         {
@@ -166,26 +181,41 @@ export async function POST(request: Request) {
           price_data: {
             currency: "pln",
             unit_amount: product.unitAmount,
-            product_data: {
-              name: product.name,
-            },
+            product_data: { name: product.name },
           },
         },
       ],
       success_url: returnTo,
       cancel_url: returnTo,
+      // user_id in metadata lets the webhook link this session back to our DB user.
+      metadata: { user_id: user.id, product: key },
       payment_intent_data: {
-        metadata: { product: key },
+        metadata: { user_id: user.id, product: key },
       },
     });
 
     if (!session.url) {
-      return errorResponse(
-        502,
-        "stripe_no_checkout_url",
-        "Nie udało się utworzyć sesji płatności.",
-      );
+      return errorResponse(502, "stripe_no_checkout_url", "Nie udało się utworzyć sesji płatności.");
     }
+
+    // Insert a pending payment row — webhook will flip it to 'completed'.
+    await db
+      .insert(payments)
+      .values({
+        userId: user.id,
+        stripeCheckoutSessionId: session.id,
+        productKey: key,
+        amountPln: product.unitAmount,
+        status: "pending",
+      })
+      .onConflictDoNothing()
+      .catch((e) => console.error("[payment] insert pending payment failed:", e));
+
+    await logEvent({
+      userId: user.id,
+      type: "stripe.checkout.created",
+      payload: { session_id: session.id, product: key, amount_pln: product.unitAmount },
+    }).catch((e) => console.error("[payment] logEvent failed:", e));
 
     return NextResponse.json(
       { url: session.url },
@@ -197,10 +227,6 @@ export async function POST(request: Request) {
       return errorResponse(502, "stripe_error", e.message);
     }
     console.error(`[payment] ${e instanceof Error ? e.message : String(e)}`);
-    return errorResponse(
-      500,
-      "internal_error",
-      "Nie udało się rozpocząć płatności.",
-    );
+    return errorResponse(500, "internal_error", "Nie udało się rozpocząć płatności.");
   }
 }

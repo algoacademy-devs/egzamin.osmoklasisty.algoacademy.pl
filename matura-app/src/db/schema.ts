@@ -1,0 +1,180 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  boolean,
+  doublePrecision,
+  jsonb,
+  timestamp,
+  index,
+  check,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+
+// users: local cache of algoacademy.pl better-auth users.
+// id = UUID from better-auth — never generated here.
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey(),
+    email: text("email"),
+    name: text("name"),
+    imageUrl: text("image_url"),
+    role: text("role"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("idx_users_email")
+      .on(t.email)
+      .where(sql`${t.email} IS NOT NULL`),
+  ],
+);
+
+// attempts: one row per AI grading call.
+// rejection_reason = 'none' for successful grades; one of the enum values otherwise.
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    // Task identity — denormalized at grade time, frozen in history.
+    taskId: text("task_id").notNull(),
+    taskNumber: text("task_number").notNull(),
+    taskTitle: text("task_title").notNull(),
+    sourceYear: integer("source_year").notNull(),
+    sourceLevel: text("source_level").notNull(),
+
+    // Upload metadata.
+    imageFilename: text("image_filename"),
+    imageSizeBytes: integer("image_size_bytes"),
+
+    // AI provider used.
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+
+    // Grading output.
+    pointsAwarded: integer("points_awarded").notNull(),
+    maxPoints: integer("max_points").notNull(),
+    confidence: doublePrecision("confidence").notNull(),
+    needHumanReview: boolean("need_human_review").notNull(),
+    // 'none' = successful grade; others match RejectionReason in grading.ts.
+    rejectionReason: text("rejection_reason").notNull().default("none"),
+
+    // Token & perf analytics.
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    isPremiumGrade: boolean("is_premium_grade").notNull().default(false),
+    durationMs: integer("duration_ms"),
+
+    // Full GradingResult JSONB (minus raw_response_text — too large, goes to events).
+    result: jsonb("result").notNull(),
+
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "attempts_source_level_check",
+      sql`${t.sourceLevel} IN ('PP','PR')`,
+    ),
+    check(
+      "attempts_confidence_check",
+      sql`${t.confidence} BETWEEN 0 AND 1`,
+    ),
+    check(
+      "attempts_rejection_reason_check",
+      sql`${t.rejectionReason} IN ('none','blank','unreadable','not_a_solution','wrong_task','figure_missing')`,
+    ),
+    index("idx_attempts_user_time").on(t.userId, t.createdAt),
+    index("idx_attempts_user_task").on(t.userId, t.taskId, t.createdAt),
+    index("idx_attempts_task").on(t.taskId),
+    index("idx_attempts_review")
+      .on(t.needHumanReview, t.createdAt)
+      .where(sql`${t.needHumanReview} = TRUE`),
+  ],
+);
+
+// payments: one row per Stripe Checkout Session initiated.
+// PR #5 uses mode='payment' (one-time), NOT mode='subscription'.
+// Premium check: EXISTS(SELECT 1 FROM payments WHERE user_id=$1 AND status='completed').
+// status flow: pending → completed (Stripe webhook) | refunded | disputed.
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+
+    stripeCustomerId: text("stripe_customer_id"),
+    // Set when checkout session is created; idempotency key for the webhook.
+    stripeCheckoutSessionId: text("stripe_checkout_session_id").unique(),
+    // Set on webhook confirmation (checkout.session.completed).
+    stripePaymentIntentId: text("stripe_payment_intent_id").unique(),
+
+    // Matches key in PRODUCTS map in /api/payment/route.ts.
+    productKey: text("product_key").notNull().default("default"),
+    // In grosz (e.g. 5000 = 50.00 PLN) — snapshot of unitAmount at purchase time.
+    amountPln: integer("amount_pln").notNull(),
+    currency: text("currency").notNull().default("pln"),
+
+    status: text("status").notNull().default("pending"),
+
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    // Set when webhook confirms payment.
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "payments_status_check",
+      sql`${t.status} IN ('pending','completed','refunded','disputed')`,
+    ),
+    index("idx_payments_user").on(t.userId),
+    // Partial index — fast "is this user premium?" lookup.
+    index("idx_payments_user_completed")
+      .on(t.userId, t.status)
+      .where(sql`${t.status} = 'completed'`),
+  ],
+);
+
+// events: generic audit/analytics log.
+// type uses dot-namespaced strings: "grading.requested", "auth.verify_failed",
+// "stripe.checkout.completed", "stripe.payment.refunded", etc.
+// idempotency_key is used for Stripe webhook dedup.
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // NULL for anonymous/system events; ON DELETE SET NULL preserves the audit trail.
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    type: text("type").notNull(),
+    payload: jsonb("payload").notNull().default(sql`'{}'::jsonb`),
+    idempotencyKey: text("idempotency_key").unique(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("idx_events_user_time")
+      .on(t.userId, t.createdAt)
+      .where(sql`${t.userId} IS NOT NULL`),
+    index("idx_events_type_time").on(t.type, t.createdAt),
+    index("idx_events_created_at").on(t.createdAt),
+    // GIN index on payload is defined in the raw SQL migration only —
+    // drizzle-kit cannot generate USING GIN via the builder API.
+  ],
+);
