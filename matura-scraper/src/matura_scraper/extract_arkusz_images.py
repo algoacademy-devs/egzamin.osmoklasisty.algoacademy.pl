@@ -38,8 +38,8 @@ _STEM_RENDER_PAD_SIDES_PT = 5.0
 # After clip + padding, move the top/bottom edge inward by this many output pixels (see render_dpi).
 _DEFAULT_TASK_PAGE_TOP_TRIM_PX = 15
 _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX = 15
-# After raster: keep at most this many bottom rows that are 100% pure white (255 per channel used).
-_MAX_BOTTOM_PURE_WHITE_ROWS = 15
+# After render (PNG): normalize to exactly this many full rows of 255 at top and bottom of the image.
+_POST_RENDER_TARGET_WHITE_EDGE_ROWS = 30
 
 
 def _row_is_all_pure_white(pix: Any, y: int) -> bool:
@@ -60,40 +60,64 @@ def _row_is_all_pure_white(pix: Any, y: int) -> bool:
     return False
 
 
-def _trim_excess_bottom_pure_white_rows_pixmap(pix: Any, *, max_white_rows: int) -> Any:
-    """If more than ``max_white_rows`` all-white rows are stacked at the bottom, remove the excess.
+def _first_row_not_all_white(pix: Any) -> int:
+    """First row that is not all 255, or ``height`` if every row is white."""
+    h = int(pix.height)
+    for y in range(h):
+        if not _row_is_all_pure_white(pix, y):
+            return y
+    return h
 
-    This catches tall blank margins in the final PNG; unrelated to PDF clip.
-    """
-    if max_white_rows < 0:
-        return pix
-    w, h, n = int(pix.width), int(pix.height), int(pix.n)
-    if w < 1 or h < 1 or n not in (1, 3) or h <= max_white_rows:
-        return pix
-    white_run = 0
+
+def _last_row_not_all_white(pix: Any) -> int:
+    """Last row that is not all 255, or ``-1`` if every row is white."""
+    h = int(pix.height)
     for y in range(h - 1, -1, -1):
         if not _row_is_all_pure_white(pix, y):
-            break
-        white_run += 1
-    if white_run <= max_white_rows:
+            return y
+    return -1
+
+
+def _normalize_top_bottom_white_row_margins_pixmap(pix: Any, *, target_white_rows: int) -> Any:
+    """Rebuild the image as ``target_white`` white edge rows, then all non-marginal rows, then ``target_white`` white.
+
+    "White" = full row 255,255,255 (or gray 255). Too much edge white is cut; too little is filled with 255.
+    """
+    if target_white_rows < 0:
         return pix
-    new_h = h - (white_run - max_white_rows)
-    new_h = max(1, new_h)
-    if new_h >= h:
+    w, h, n = int(pix.width), int(pix.height), int(pix.n)
+    if w < 1 or h < 1 or n not in (1, 3):
         return pix
-    stride, s = int(pix.stride), pix.samples
-    out_b = bytearray(new_h * w * n)
-    for y in range(new_h):
-        for x in range(w):
-            di = (y * w + x) * n
-            si = y * stride + x * n
-            out_b[di : di + n] = s[si : si + n]
+    t = target_white_rows
+    first = _first_row_not_all_white(pix)
+    last = _last_row_not_all_white(pix)
+    if first == h:
+        new_h = 2 * t
+        out_b = bytearray(new_h * w * n)
+        out_b[:] = b"\xff" * len(out_b)
+    else:
+        if last < first:
+            return pix
+        bottom_w = h - 1 - last
+        if first == t and bottom_w == t:
+            return pix
+        ch = last - first + 1
+        new_h = t + ch + t
+        stride, s = int(pix.stride), pix.samples
+        out_b = bytearray(new_h * w * n)
+        out_b[:] = b"\xff" * len(out_b)
+        for y in range(ch):
+            src_y = first + y
+            for x in range(w):
+                di = (t + y) * w * n + x * n
+                si = src_y * stride + x * n
+                out_b[di : di + n] = s[si : si + n]
     if n == 1:
         new_pix = fitz.Pixmap(fitz.csGRAY, w, new_h, bytes(out_b), 0)
     else:
         new_pix = fitz.Pixmap(fitz.csRGB, w, new_h, bytes(out_b), 0)
     if hasattr(pix, "close"):
-        pix.close()  # PyMuDF ≥1.24
+        pix.close()
     return new_pix
 
 
@@ -299,6 +323,10 @@ def extract_arkusz_embedded_images(
     ``render_task_page_bottom_trim_px`` (default 15 each) move the top edge down
     and bottom edge up by that many **pixels** in the output (at ``render_dpi``).
 
+    After ``get_pixmap``, each task PNG is rebuilt so the **edge** white bands (all
+    rows 255) match ``_POST_RENDER_TARGET_WHITE_EDGE_ROWS`` (30) at the top and
+    bottom, trimming excess or padding with white as needed.
+
     Use ``render_task_figures=True`` to write ``{year}_task<n>_figure.png`` (or
     the embedded image extension) containing only the diagram: embedded rasters
     are copied when present; otherwise vector path bounds inside the stem are
@@ -429,8 +457,8 @@ def extract_arkusz_embedded_images(
                         except Exception as exc:
                             console.print(f"[yellow]clip render failed ({exc}); full page[/yellow]")
                             pix = fitz_page.get_pixmap(dpi=render_dpi, alpha=False)
-                        pix = _trim_excess_bottom_pure_white_rows_pixmap(
-                            pix, max_white_rows=_MAX_BOTTOM_PURE_WHITE_ROWS
+                        pix = _normalize_top_bottom_white_row_margins_pixmap(
+                            pix, target_white_rows=_POST_RENDER_TARGET_WHITE_EDGE_ROWS
                         )
                         pix.save(str(dest))
                         written.append(dest)
