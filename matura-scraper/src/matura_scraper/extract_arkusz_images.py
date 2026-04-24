@@ -41,8 +41,8 @@ _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX = 15
 # After render (PNG): normalize to exactly this many full rows of 255 at top and bottom of the image.
 _POST_RENDER_TARGET_WHITE_EDGE_ROWS = 30
 # After that, crop this many output pixels from the left and from the right (0 = off).
-_POST_RENDER_TRIM_LEFT_PX = 120
-_POST_RENDER_TRIM_RIGHT_PX = 120
+_POST_RENDER_TRIM_LEFT_PX = 150
+_POST_RENDER_TRIM_RIGHT_PX = 150
 
 
 def _row_is_all_pure_white(pix: Any, y: int) -> bool:

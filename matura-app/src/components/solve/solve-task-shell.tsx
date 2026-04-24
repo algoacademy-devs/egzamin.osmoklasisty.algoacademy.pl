@@ -989,7 +989,7 @@ function ArkuszTaskStemImage({ task }: { task: Task }) {
     );
   }
   return (
-    <div className="mt-2 w-full overflow-hidden rounded-sm border border-border bg-ground">
+    <div className="mt-2 w-full overflow-hidden ">
       {/* next/image + fill needs a fixed box; here height must follow PNG dimensions. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- intrinsic height from file at w-full */}
       <img
