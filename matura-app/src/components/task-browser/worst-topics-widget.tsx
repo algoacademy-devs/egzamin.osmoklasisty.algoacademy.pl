@@ -147,7 +147,7 @@ export function WorstTopicsWidget({ tasks }: WorstTopicsWidgetProps) {
           href="/progress"
           className="text-[12px] text-ink-muted transition hover:text-ink"
         >
-          Postęp →
+          Postępy →
         </Link>
       </div>
       <div className="overflow-hidden rounded-md border border-border bg-surface">

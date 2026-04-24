@@ -28,7 +28,7 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   {
     id: "base",
-    label: "Baza",
+    label: "Baza zadań",
     href: "/zadania",
     icon: BrowseIcon,
     matcher: (pathname, search) => {
@@ -41,7 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "trening",
-    label: "Trening",
+    label: "Ćwicz",
     href: "/zadania?view=trening",
     icon: HomeIcon,
     matcher: (pathname, search) => {
@@ -52,7 +52,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "progress",
-    label: "Postęp",
+    label: "Postępy",
     href: "/progress",
     icon: ProgressIcon,
     matcher: (pathname) => pathname === "/progress" || pathname === "/stats",

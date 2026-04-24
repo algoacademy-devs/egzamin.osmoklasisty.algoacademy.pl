@@ -68,7 +68,7 @@ function TreningView({
   return (
     <div className="space-y-6">
       <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
-        Trening
+        Ćwicz
       </h1>
       <RecommendedTaskCard tasks={tasks} />
       <WorstTopicsWidget tasks={tasks} />
