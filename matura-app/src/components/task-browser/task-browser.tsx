@@ -176,6 +176,19 @@ function matchesTaskSearch(task: TaskListItem, query: string): boolean {
   return haystack.includes(query);
 }
 
+// Closed tasks are categorically simpler for a student than open ones:
+// ABCD/TF = guess-and-verify (low commitment cost), open = written work
+// (high commitment). `difficulty_rating` alone is type-blind, which
+// produces the absurd outcome of a rating-900 open task sitting above a
+// rating-1100 closed ABCD when sorted "easiest first". We use task_type
+// as the primary key for difficulty ASC only; DESC stays rating-pure so
+// "hardest single task" queries still surface the single hardest item.
+const TASK_TYPE_DIFFICULTY_ORDINAL: Record<TaskListItem["task_type"], number> = {
+  closed_abcd: 0,
+  closed_tf: 1,
+  open: 2,
+};
+
 function compareTasks(
   left: TaskListItem,
   right: TaskListItem,
@@ -192,7 +205,10 @@ function compareTasks(
           ? left.source_year - right.source_year
           : parseFloat(left.number) - parseFloat(right.number)
       : sortKey === "difficulty"
-        ? left.difficulty_rating - right.difficulty_rating
+        ? sortDir === "asc" && left.task_type !== right.task_type
+          ? TASK_TYPE_DIFFICULTY_ORDINAL[left.task_type] -
+            TASK_TYPE_DIFFICULTY_ORDINAL[right.task_type]
+          : left.difficulty_rating - right.difficulty_rating
       : sortKey === "solve_rate"
         ? left.cke_percent - right.cke_percent
       : sortKey === "worst_score"
@@ -250,10 +266,19 @@ export function TaskBrowser({
       ? (subTagParam as TaskListItem["sub_tag"])
       : "all";
 
+  // Cold-visit defaults: a first-time visitor with zero URL params lands on
+  // the latest PP arkusz sorted 1 → 28 (the existing yearSelected branch
+  // below produces sort=number asc once year is pinned). Zero filter
+  // decisions before first click — founder 2026-04-24: "pierwsze wejście
+  // w bazę powinno zachęcać do robienia czegoś". Explicit `?level=...` /
+  // `?year=...` in URL (e.g. bookmarks, share links, "Wszystkie" pill)
+  // override the default exactly as before.
+  const latestYear = years[years.length - 1];
   const level = isLevelFilter(searchParams.get("level"))
     ? (searchParams.get("level") as LevelFilter)
-    : "all";
-  const year = searchParams.get("year") ?? "all";
+    : "PP";
+  const year =
+    searchParams.get("year") ?? (latestYear != null ? String(latestYear) : "all");
   const taskType = isTaskTypeFilter(searchParams.get("task_type"))
     ? (searchParams.get("task_type") as TaskTypeFilter)
     : "all";

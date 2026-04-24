@@ -139,6 +139,28 @@ doesn't exist as a public destination yet.
     `matura:target-level` localStorage key which existing components
     already read via `useTargetLevel`. No cross-component plumbing
     required.
+- 2026-04-24 — **Commit B shipped: Baza cold-visit defaults +
+  closed-before-open in difficulty-asc sort** (`task-browser.tsx`).
+  - Level fallback: `"all"` → `"PP"`. Year fallback: `"all"` →
+    `String(years[years.length - 1])` (latest available, dynamic).
+    `yearSelected=true` on cold visit → existing conditional below
+    gives `sort=number asc`, so the visitor lands on latest PP arkusz
+    in natural 1 → N order. Clear-filters still resets to `"all"` for
+    both (the button's literal label). Bookmarks + share links with
+    explicit `?level=...` / `?year=...` are honored verbatim.
+  - `compareTasks` difficulty branch: new
+    `TASK_TYPE_DIFFICULTY_ORDINAL` record (abcd=0, tf=1, open=2). When
+    `sortKey === "difficulty"` AND `sortDir === "asc"` AND types
+    differ → primary key is the ordinal diff. All other cases (same
+    type in asc, or any desc direction) → primary key is the raw
+    rating diff. Direction multiplier at line 209 applies uniformly.
+  - Key design choice: **asc-only** categorical rule. `desc` ("hardest
+    first") stays rating-pure, because a high-rating closed_tf CAN be
+    the single hardest task — burying it under every open task would
+    break the mental model of "show me the hardest single task". Easiest-
+    first is a pedagogical query (type dominates); hardest-first is a
+    numerical query (rating dominates). Explained in the code comment
+    above the ordinal map.
 
 ## Edge cases / gotchas odkryte podczas pracy
 
