@@ -1,4 +1,4 @@
-import type { Level, MegaTag, SubTag, TaskType } from "@/lib/types";
+import type { Level, MegaTag, SubTag, Task, TaskType } from "@/lib/types";
 
 export const MEGA_TAG_LABELS: Record<MegaTag, string> = {
   Algebra: "Algebra",
@@ -69,8 +69,24 @@ export function difficultyTo100(rating: number): number {
   return Math.max(0, Math.min(100, Math.round(pct)));
 }
 
-export function difficultyClass(rating: number): DifficultyClass {
-  const score = difficultyTo100(rating);
+// PR tasks classify by raw CKE solve rate — founder 2026-04-24: "po ile %
+// rozwiązało". PP keeps the legacy rating-based bins because the PP and PR
+// populations aren't directly comparable on raw %.
+export type DifficultyInput = Pick<
+  Task,
+  "difficulty_rating" | "cke_percent" | "source_level"
+>;
+
+export function difficultyClass(input: DifficultyInput): DifficultyClass {
+  if (input.source_level === "PR") {
+    const p = input.cke_percent;
+    if (p < 15) return "very_hard";
+    if (p < 30) return "hard";
+    if (p < 50) return "medium";
+    if (p < 70) return "easy";
+    return "very_easy";
+  }
+  const score = difficultyTo100(input.difficulty_rating);
   if (score < 20) return "very_easy";
   if (score < 45) return "easy";
   if (score < 65) return "medium";
@@ -86,8 +102,8 @@ const DIFFICULTY_LABELS: Record<DifficultyClass, string> = {
   very_hard: "bardzo trudne",
 };
 
-export function difficultyLabel(rating: number): string {
-  return DIFFICULTY_LABELS[difficultyClass(rating)];
+export function difficultyLabel(input: DifficultyInput): string {
+  return DIFFICULTY_LABELS[difficultyClass(input)];
 }
 
 const DIFFICULTY_CLASS_COLORS: Record<DifficultyClass, string> = {
@@ -98,8 +114,8 @@ const DIFFICULTY_CLASS_COLORS: Record<DifficultyClass, string> = {
   very_hard: "#b91c1c",
 };
 
-export function difficultyColor(rating: number): string {
-  return DIFFICULTY_CLASS_COLORS[difficultyClass(rating)];
+export function difficultyColor(input: DifficultyInput): string {
+  return DIFFICULTY_CLASS_COLORS[difficultyClass(input)];
 }
 
 export function difficultyClassColor(cls: DifficultyClass): string {
@@ -115,9 +131,9 @@ export const DIFFICULTY_BANDS: DifficultyBand[] = [
 ];
 
 export function matchesDifficultyBand(
-  rating: number,
+  input: DifficultyInput,
   band: DifficultyBandId,
 ): boolean {
   if (band === "all") return true;
-  return difficultyClass(rating) === band;
+  return difficultyClass(input) === band;
 }

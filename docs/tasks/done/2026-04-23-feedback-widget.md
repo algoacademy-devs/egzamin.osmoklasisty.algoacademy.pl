@@ -140,6 +140,30 @@ condition. User explicitly flagged ASAP 2026-04-23. Upgrade §3.2
   zredeployował kontener. External curl z agent terminala: `POST
   https://matura.algoacademy.pl/api/feedback` → `{"ok":true}` / 200. Discord
   embed dotarł na kanał feedbacku.
+- 2026-04-24 — **CEO-driven UI polish (iteracja v4).** `[HUMAN]` CEO flagged
+  w chat-cie: (1) trigger "Feedback" po angielsku, (2) 3 kategorie +
+  nickname = zbyt dużo pól dla jednego prostego "daj znać". Zmiany:
+  - Trigger pill `Feedback` → `Daj znać` (pił compact, polski).
+  - Popover header `Powiedz nam co myślisz` → `Daj znać co myślisz`
+    (exact CEO wording).
+  - aria-label `Feedback` / `Zamknij feedback` → `Daj znać co myślisz` /
+    `Zamknij`.
+  - **Removed** 3-category radio group (bug/pomysł/inne). Client zawsze
+    wysyła `category: "other"` żeby nie zmieniać API contract — backend
+    emoji/color dla "other" (💬 zielony) jest tym którego chcemy dla
+    każdego feedbacku.
+  - **Removed** nickname input — friendly handle (`🦊 a4f2`) i tak
+    identyfikuje osobę bez wpisywania. Email zostaje (opcjonalny,
+    żebyśmy mogli odpisać).
+  - Placeholder `Pisz co chcesz` → `Napisz co myślisz — każda uwaga nam
+    pomaga.` (CEO follow-up w chat-cie: "cos tak ladnie do usera
+    siezwracac i milo" — cieplej, wartość uwagi uznana).
+  - GDPR-notka skrócona bo mniej pól do tłumaczenia.
+  - Discord embed label `Feedback` → `Daj znać` (PL konsystencja
+    internal channel).
+  - Cleanup: `readStoredNickname` / `writeStoredNickname` import usunięty,
+    `Category` type + `CATEGORIES` const usunięte, `category` state
+    usunięty.
 
 ## Lekcja z Dokploy onboardingu (do przyszłego task-file-a)
 

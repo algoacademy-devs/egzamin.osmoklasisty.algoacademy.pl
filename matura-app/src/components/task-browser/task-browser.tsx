@@ -11,6 +11,7 @@ import {
 } from "@/lib/attempts";
 import type { TaskListItem } from "@/lib/types";
 import {
+  difficultyClass,
   difficultyColor,
   difficultyLabel,
   difficultyTo100,
@@ -19,6 +20,7 @@ import {
   formatTaskTypeGroup,
   stripTaskPrefix,
   formatTaskType,
+  type DifficultyClass,
 } from "@/lib/task-presentation";
 import Chip from "@/components/ui/chip";
 import ProgressBar from "@/components/ui/progress-bar";
@@ -944,8 +946,8 @@ function TaskRow({
   divider: boolean;
 }) {
   const difficulty100 = difficultyTo100(task.difficulty_rating);
-  const diffColor = difficultyColor(task.difficulty_rating);
-  const diffLabel = difficultyLabel(task.difficulty_rating);
+  const diffColor = difficultyColor(task);
+  const diffLabel = difficultyLabel(task);
   const href =
     currentQuery.length > 0
       ? `/solve/${task.id}?${currentQuery}`
@@ -1272,41 +1274,25 @@ function DesktopTaskTable({
                     : pct >= 50
                       ? "bg-warn-soft text-warn"
                       : "bg-bad-soft text-bad";
-              // Difficulty tier pill — binned by the display 0-100 number
-              // (not the logit-banded DifficultyClass) so the color ramp
-              // aligns with what students actually see in the "X/100" cell.
-              // Thresholds chosen by founder 2026-04-23:
-              //   0-29  → łatwe     (green)
-              //   30-69 → średnie   (yellow)
-              //   70-89 → trudne    (red)
-              //   90+   → b. trudne (dark garnet)
-              const diff100 = difficultyTo100(task.difficulty_rating);
-              const diffTier: "easy" | "medium" | "hard" | "extreme" =
-                diff100 < 30
-                  ? "easy"
-                  : diff100 < 70
-                    ? "medium"
-                    : diff100 < 90
-                      ? "hard"
-                      : "extreme";
-              const diffTierLabel: Record<typeof diffTier, string> = {
+              // 5-band difficulty pill — PR uses cke_percent thresholds
+              // (founder 2026-04-24: <15/30/50/70). PP falls back to the
+              // logit rating-based bins. Unified with mobile card view so
+              // a given task shows the same label on both surfaces.
+              const diffTier = difficultyClass(task);
+              const diffTierLabel: Record<DifficultyClass, string> = {
+                very_easy: "bardzo łatwe",
                 easy: "łatwe",
                 medium: "średnie",
                 hard: "trudne",
-                extreme: "b. trudne",
+                very_hard: "bardzo trudne",
               };
-              // 4-tier heat-map gradient — founder 2026-04-23:
-              // "od zieleni do czerwieni generalnie, bardzo trudne jakas
-              // brudna czerwien taka ciemna". Each tier distinct:
-              //   łatwe   → ok (green)
-              //   średnie → highlight (yellow, needs dark ink on it)
-              //   trudne  → warn (orange)
-              //   b.trudne → dark garnet red (custom, no token — one-off)
-              const diffTierClass: Record<typeof diffTier, string> = {
-                easy: "bg-ok text-surface",
-                medium: "bg-highlight text-ink",
-                hard: "bg-bad text-surface",
-                extreme: "bg-[#8b1538] text-surface",
+              // Colors match DIFFICULTY_CLASS_COLORS so card + table agree.
+              const diffTierClass: Record<DifficultyClass, string> = {
+                very_easy: "bg-[#16a34a] text-surface",
+                easy: "bg-[#65a30d] text-surface",
+                medium: "bg-[#ca8a04] text-surface",
+                hard: "bg-[#c2410c] text-surface",
+                very_hard: "bg-[#b91c1c] text-surface",
               };
               return (
               <tr

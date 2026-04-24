@@ -66,7 +66,7 @@ export default async function TaskDetailPage({
 
   const arkuszHref = `${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`;
   const difficultyScore = difficultyTo100(task.difficulty_rating);
-  const difficultyName = difficultyLabel(task.difficulty_rating);
+  const difficultyName = difficultyLabel(task);
   const hasSolveRate = typeof task.cke_percent === "number" && task.cke_percent > 0;
   const taskLooksTruncated = task.title.trim().endsWith("...");
 

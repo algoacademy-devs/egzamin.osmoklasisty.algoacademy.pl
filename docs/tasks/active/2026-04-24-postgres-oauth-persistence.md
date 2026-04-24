@@ -47,6 +47,21 @@ Rationale doc:
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-25 (continued 7c) — observability POLICY locked `[HUMAN]`:
+  CEO: "wgl dostalismy takie polecenie ze nie robimy crona na webhooki na
+  discorda tylko po prostu piszemy do events i sobie sprawdzamy w db co sie
+  dzieje".
+  Policy (locked, do not reopen without [HUMAN]):
+  - NO Sentry / Datadog / New Relic / Grafana / Metabase setup.
+  - NO cron jobs that watch events and fire alerts.
+  - NO Discord webhook for MONITORING failures. (The existing feedback
+    widget Discord webhook is a USER-INITIATED product feature — kept.)
+  - NO email alerts / Slack notifications on errors.
+  Observability = write failures to `events` table via safeLogEvent.
+  When we want to know what's breaking → we query events in Drizzle Gateway.
+  This is intentional: shipping speed + zero vendor lock-in + single source
+  of truth. Revisit only by explicit [HUMAN] (CEO/founder) override.
+
 - 2026-04-25 (continued 7b) — observability rollout complete across hot paths:
   `/api/grade` (10 event types), `/api/attempts` GET+POST (7 types),
   `/api/payment` POST (10 types), `/api/payment/webhook` (8 types).
