@@ -1279,7 +1279,7 @@ function GradingErrorCard({
 
       <div className="mt-2 text-right">
         <a
-          href={`mailto:devs@algoacademy.pl?subject=${mailSubject}&body=${mailBody}`}
+          href={`mailto:kontakt@algoacademy.pl?subject=${mailSubject}&body=${mailBody}`}
           className="inline-flex min-h-[32px] items-center text-xs text-ink-subtle underline-offset-2 hover:text-ink-muted hover:underline"
         >
           Zgłoś błąd

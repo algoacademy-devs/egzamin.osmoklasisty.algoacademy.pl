@@ -93,8 +93,17 @@ export default function StatsPage() {
           <SubTagStatList stats={stats} />
         </section>
 
-        <footer className="pt-8 text-center text-xs text-ink-subtle">
-          Dane wygenerowane na podstawie oficjalnych raportów CKE (sprawozdania).
+        <footer className="pt-8 text-center text-xs text-ink-subtle space-y-1">
+          <p>Dane wygenerowane na podstawie oficjalnych raportów CKE (sprawozdania).</p>
+          <p>
+            Kontakt:{" "}
+            <a
+              href="mailto:kontakt@algoacademy.pl"
+              className="text-ink-muted transition hover:text-ink"
+            >
+              kontakt@algoacademy.pl
+            </a>
+          </p>
         </footer>
       </div>
     </main>
