@@ -67,7 +67,7 @@ export default function LandingPage() {
           <div className="space-y-10 sm:space-y-12">
             <div className="space-y-3">
               <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
-                Poziom podstawowy
+                Matura podstawowa
               </p>
               <Countdown target={MATURA_PP_DATE} size="large" />
             </div>
@@ -76,7 +76,7 @@ export default function LandingPage() {
 
             <div className="space-y-3">
               <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
-                Poziom rozszerzony
+                Matura rozszerzona
               </p>
               <Countdown target={MATURA_PR_DATE} size="medium" />
             </div>

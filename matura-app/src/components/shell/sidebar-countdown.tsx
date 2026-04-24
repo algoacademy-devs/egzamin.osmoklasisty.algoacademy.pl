@@ -44,7 +44,7 @@ export function SidebarCountdown() {
         </span>
         <span className="text-xs text-ink-muted">dni</span>
       </div>
-      <div className="mt-1 text-[11px] text-ink-muted">Poziom podstawowy · 5 V</div>
+      <div className="mt-1 text-[11px] text-ink-muted">Matura podstawowa · 5 V</div>
     </div>
   );
 }

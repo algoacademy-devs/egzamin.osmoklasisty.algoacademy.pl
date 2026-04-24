@@ -93,6 +93,52 @@ doesn't exist as a public destination yet.
   flagged inconsistent mix of "Podstawa/Rozszerzenie" vs "Podstawowa/
   Rozszerzona" vs "matura podstawowa/rozszerzona" across the app — want
   to standardise on whatever students actually say).
+- 2026-04-24 — **PP/PR register normalization (3-register rule,
+  `[HUMAN]` approved).** Research synthesis (forum + blog corpus):
+  Polish students use three live registers, one per context — picking
+  a single "winner" flattens natural speech into stilted repetition, so
+  rule is contextual, not absolute:
+  - **filter pills + compact chips:** `"Podstawa"` / `"Rozszerzenie"`
+    (paired noun — "między podstawą a rozszerzeniem").
+  - **countdown / profile / "the exam on date X":** `"Matura
+    podstawowa"` / `"Matura rozszerzona"` (natural speech — "matura
+    rozszerzona jest 11 maja"). Replaces the CKE-register "Poziom
+    podstawowy" which no student actually says conversationally.
+  - **dense stats cells (`2025 PP`):** `PP` / `PR` (abbrev only when
+    paired with year or code).
+  Sites changed: `app/page.tsx:70,79` (public landing — founder approved
+  wording verbatim); `profil/page.tsx:37`; `shell/sidebar-countdown.tsx:47`;
+  `task-browser.tsx:515` (dropped the `"(PP)"/"(PR)"` hybrid suffix on
+  the level filter-pill — pill stands alone, abbrev was clutter at pill
+  size). `filter-bar.tsx:148-149` + `recommended-task-card.tsx:163-164`
+  already used the short noun form — kept. `LEVEL_LABELS` in
+  `task-presentation.ts` kept as `"PP"`/`"PR"` (it's the dense-cell
+  register, has legitimate callers). No helper constants added for the
+  long form — 3 sites = YAGNI.
+- 2026-04-24 — **Open questions raised by founder during this session
+  (queued for next commits, not yet implemented):**
+  - **Baza zadań cold-visit defaults.** Founder: "zadania z 2025
+    posortowane po kolejności, default PP — żeby pierwsze wejście w
+    bazę zachęcało do robienia czegoś." → plan: seed `level=PP` +
+    `year=<latest>` when URL has zero params; existing conditional
+    already gives `sort=number asc` once year is set. Honor explicit
+    URL params as-is.
+  - **Sort rule: closed-before-open, categorically.** Founder strong:
+    "niedorzeczne, że najprostsze niby nie są zamknięte — one ABSOLUTNIE
+    zawsze są prostsze." → plan: when `sortKey === "difficulty"`,
+    primary key = task_type ordinal (closed_abcd=0, closed_tf=1, open=2);
+    direction applies to both primary + secondary. Rationale: even the
+    easiest open task demands written work (commitment cost) while
+    closed ABCD = guess-and-verify (low psychological barrier).
+    `difficulty_rating` alone is type-blind, which is the bug.
+  - **PP/PR level toggle visible on /progress.** Founder: "w Postępy
+    absolutnie powinno być też switch podstawa / rozszerzenie." → plan:
+    new `<LevelFilterToggle>` styled to match existing
+    `<ProgressViewToggle>` (Pass D tokens: `rounded-pill border-border
+    bg-surface`, active `bg-ink text-surface`); writes the shared
+    `matura:target-level` localStorage key which existing components
+    already read via `useTargetLevel`. No cross-component plumbing
+    required.
 
 ## Edge cases / gotchas odkryte podczas pracy
 

@@ -34,7 +34,7 @@ export default async function ProfilePage() {
               {username}
             </h1>
             <p className="text-sm text-ink-muted">
-              Maturzysta · poziom podstawowy
+              Maturzysta · matura podstawowa
             </p>
           </div>
         </div>

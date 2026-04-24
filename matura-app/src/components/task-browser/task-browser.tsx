@@ -512,7 +512,7 @@ export function TaskBrowser({
   if (level !== "all") {
     activePills.push({
       key: "level",
-      label: level === "PP" ? "Podstawa (PP)" : "Rozszerzenie (PR)",
+      label: level === "PP" ? "Podstawa" : "Rozszerzenie",
       onRemove: () => updateSearchParam("level", "all"),
     });
   }
