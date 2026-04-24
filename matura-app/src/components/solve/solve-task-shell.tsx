@@ -44,6 +44,7 @@ import {
 // disk (src/components/solve/grade-feedback.tsx + lib/grading-feedback.ts)
 // pending 2-week signal review before deletion.
 import { GradingDisputeButton } from "@/components/solve/grading-dispute-button";
+import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
 import { prepareUploadImage } from "@/lib/image-processing";
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -1338,7 +1339,7 @@ function SolveCapturing({
  *   convention: red = still a while, green = almost there).
  * - Rotating reassurance text every 3s ("Odczytuję..." → "Porównuję
  *   z rubryką..." → "Oceniam po kryterium..." → "Zbieram uwagi...").
- * - Upfront expected-time hint ("Ocenianie zajmie ok. 10–15 sek") so
+ * - Upfront expected-time hint ("Ocenianie zajmie ok. 30–40 sek") so
  *   the user knows what to plan for (Doherty Threshold: when >400ms
  *   wait is unavoidable, make the expected duration visible).
  *
@@ -1410,7 +1411,7 @@ function SolveGrading({
           </span>
         </h2>
         <div className="mt-1 text-xs text-ink-subtle">
-          Ocenianie zajmie ok. 10–15 sek.
+          Ocenianie zajmie ok. 30–40 sek.
         </div>
       </div>
 
@@ -1663,9 +1664,18 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {/* Feedback slot — thumbs up/down positioned immediately under the
-            criteria per round-2 feedback. Parent renders <GradeFeedback>. */}
-        {feedbackSlot}
+        {/*
+         * After **photo AI grading** (`!isInstantGrade`): show dispute CTA (feedbackSlot) and
+         * voluntary Stripe support (`BetterModelSupportCard`) together under the criteria.
+         * Instant “typing only” path skips the support card. Layout groups both for one intent
+         * (trust in the grade / model quality).
+         */}
+        {feedbackSlot || !isInstantGrade ? (
+          <div className="space-y-3">
+            {feedbackSlot}
+            {!isInstantGrade ? <BetterModelSupportCard /> : null}
+          </div>
+        ) : null}
 
         {/* Szczegóły oceny — collapses Podsumowanie + Uzasadnienie + Błędy +
             Co-było-dobre into one expander. Each of those echoes what's

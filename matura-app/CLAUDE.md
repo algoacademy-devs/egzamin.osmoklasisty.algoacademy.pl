@@ -48,6 +48,7 @@ Tokens live in `src/app/globals.css` (`@theme` block). Use them via Tailwind uti
 `bg-chip`, `text-accent`, `font-serif`, `rounded-sm`, `rounded-pill`, etc.
 
 **Hard rules** (full list in spec):
+
 - No gradients, no decorative shadows (use borders), no rainbow tag colors
 - Max 2 radii per view (`rounded-sm` + `rounded-pill`)
 - Numbers always `tabular-nums`
@@ -74,6 +75,7 @@ npm run eval:grading:compare      # diff previous vs latest run in evals/grading
 ```
 
 **Always verify before finishing work:**
+
 ```bash
 npx tsc --noEmit && npm run lint && npm run build
 ```
@@ -85,6 +87,10 @@ npx tsc --noEmit && npm run lint && npm run build
 - Tailwind CSS v4
 - No UI component library — just Tailwind utility classes
 - No state management library — React state + URL params for filters
+- No database — localStorage for grading results, JSON files for task data
+- **Stripe** (`stripe` on npm) — optional voluntary support checkout: server route
+  `src/app/api/payment/route.ts` creates a Checkout Session (PLN) and returns `{ url }`.
+  See **Payments (Stripe)** below for env and contract.
 - No own database — localStorage for grading results, JSON files for task data
 - **Auth: SSO via algoacademy.pl better-auth.** Identity and session are owned by the primary
   app; matura-app validates the `.algoacademy.pl` cookie over HTTP on every request. See
@@ -105,6 +111,18 @@ npx tsc --noEmit && npm run lint && npm run build
 - `next-cache-components` only after enabling `cacheComponents` in `next.config.ts`. It is
   currently off.
 
+## Payments (Stripe)
+
+- **Route:** `POST /api/payment` — JSON body: optional `product` (key in server-side catalog, default
+  `default`), optional `return_url` (same-origin path or full URL for Stripe success/cancel redirects).
+- **Response:** `200` → `{ url }` (Stripe Checkout); errors → `{ error: { type, message, required_env? } }`.
+- **Server env:** `STRIPE_SECRET_KEY` (required for the route to work).
+- **Public origin** (for building redirect URLs): `NEXT_PUBLIC_APP_URL` or `NEXT_PUBLIC_API_URL` (no
+  trailing slash), or `https://$VERCEL_URL` on Vercel. Self-hosted: set one of the public URL vars
+  explicitly — without it the route returns 503 `app_url_not_configured`.
+- **UI:** `BetterModelSupportCard` (solve flow, after **photo** grading only) calls the route; see
+  JSDoc in `src/app/api/payment/route.ts` for full contract.
+
 ## Commits
 
 Do NOT include `Co-Authored-By: Claude` or any AI attribution in commit messages.
@@ -113,22 +131,22 @@ Do NOT include `Co-Authored-By: Claude` or any AI attribution in commit messages
 
 Every task has:
 
-| Field | Type | UI use |
-|-------|------|--------|
-| `id` | `string` | Unique key, URL param: `"matura_pp_2025_01"` |
-| `number` | `string` | Display: `"1"`, `"12.1"` (dotted allowed) |
-| `source_year` | `number` | Filter/display: 2015-2025 |
-| `source_level` | `"PP" \| "PR"` | Filter: basic vs extended |
-| `task_type` | `"closed_abcd" \| "closed_tf" \| "open"` | Filter/display |
-| `max_points` | `number` | Display/sort |
-| `mega_tag` | `string` | Filter: 4 categories (Algebra, Funkcje_i_Ciągi, Geometria, Dyskretna) |
-| `sub_tag` | `string` | Filter: 25 topic tags |
-| `difficulty_rating` | `number` | Sort: higher = harder (~800-2200) |
-| `cke_percent` | `number` | Sort/display: official solve rate 0-100 |
-| `grading_rubric` | `string` | AI grading input (Phase 2) — full CKE rubric text |
-| `answer_key` | `string` | Reveal after solving (may be empty for open tasks) |
-| `pdf_urls.arkusz` | `string` | Link to exam PDF |
-| `arkusz_pdf_page` | `number` | Page in exam PDF (1-indexed) |
+| Field               | Type                                     | UI use                                                                |
+| ------------------- | ---------------------------------------- | --------------------------------------------------------------------- |
+| `id`                | `string`                                 | Unique key, URL param: `"matura_pp_2025_01"`                          |
+| `number`            | `string`                                 | Display: `"1"`, `"12.1"` (dotted allowed)                             |
+| `source_year`       | `number`                                 | Filter/display: 2015-2025                                             |
+| `source_level`      | `"PP" \| "PR"`                           | Filter: basic vs extended                                             |
+| `task_type`         | `"closed_abcd" \| "closed_tf" \| "open"` | Filter/display                                                        |
+| `max_points`        | `number`                                 | Display/sort                                                          |
+| `mega_tag`          | `string`                                 | Filter: 4 categories (Algebra, Funkcje_i_Ciągi, Geometria, Dyskretna) |
+| `sub_tag`           | `string`                                 | Filter: 25 topic tags                                                 |
+| `difficulty_rating` | `number`                                 | Sort: higher = harder (~800-2200)                                     |
+| `cke_percent`       | `number`                                 | Sort/display: official solve rate 0-100                               |
+| `grading_rubric`    | `string`                                 | AI grading input (Phase 2) — full CKE rubric text                     |
+| `answer_key`        | `string`                                 | Reveal after solving (may be empty for open tasks)                    |
+| `pdf_urls.arkusz`   | `string`                                 | Link to exam PDF                                                      |
+| `arkusz_pdf_page`   | `number`                                 | Page in exam PDF (1-indexed)                                          |
 
 Full types in `src/lib/types.ts`. There are 541 tasks across 22 files (PP+PR 2015-2025).
 
@@ -152,6 +170,8 @@ src/
 │   ├── page.tsx                # home: progress summary + task browser
 │   ├── api/grade/
 │   │   └── route.ts            # POST grading endpoint (Phase 2)
+│   ├── api/payment/
+│   │   └── route.ts            # POST Stripe Checkout — voluntary support (returns checkout URL)
 │   ├── task/[id]/
 │   │   └── page.tsx            # task detail + previous attempts
 │   └── solve/[id]/

@@ -49,8 +49,8 @@ export default function LandingPage() {
             </p>
             <p className="text-ink-muted">
               Pokazuje, ile punktów na maturze dostałoby Twoje rozwiązanie —
-              zgodnie z oficjalną rubryką CKE, w{" "}
-              <span className="tabular-nums">30</span> sekund.
+              zgodnie z oficjalną rubryką CKE, w ok.{" "}
+              <span className="tabular-nums">30–40</span> sekund.
             </p>
           </div>
 
