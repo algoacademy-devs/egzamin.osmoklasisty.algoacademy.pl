@@ -40,6 +40,9 @@ _DEFAULT_TASK_PAGE_TOP_TRIM_PX = 15
 _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX = 15
 # After render (PNG): normalize to exactly this many full rows of 255 at top and bottom of the image.
 _POST_RENDER_TARGET_WHITE_EDGE_ROWS = 30
+# After that, crop this many output pixels from the left and from the right (0 = off).
+_POST_RENDER_TRIM_LEFT_PX = 120
+_POST_RENDER_TRIM_RIGHT_PX = 120
 
 
 def _row_is_all_pure_white(pix: Any, y: int) -> bool:
@@ -116,6 +119,34 @@ def _normalize_top_bottom_white_row_margins_pixmap(pix: Any, *, target_white_row
         new_pix = fitz.Pixmap(fitz.csGRAY, w, new_h, bytes(out_b), 0)
     else:
         new_pix = fitz.Pixmap(fitz.csRGB, w, new_h, bytes(out_b), 0)
+    if hasattr(pix, "close"):
+        pix.close()
+    return new_pix
+
+
+def _trim_pixmap_left_right_columns(pix: Any, left_px: int, right_px: int) -> Any:
+    """Remove ``left_px`` columns from the left and ``right_px`` from the right of the bitmap."""
+    if left_px <= 0 and right_px <= 0:
+        return pix
+    w, h, n = int(pix.width), int(pix.height), int(pix.n)
+    if w < 1 or h < 1 or n not in (1, 3):
+        return pix
+    cut = int(left_px) + int(right_px)
+    if cut < 0 or cut >= w:
+        return pix
+    new_w = w - cut
+    x0 = int(left_px)
+    stride, s = int(pix.stride), pix.samples
+    out_b = bytearray(new_w * h * n)
+    for y in range(h):
+        for x in range(new_w):
+            di = (y * new_w + x) * n
+            si = y * stride + (x0 + x) * n
+            out_b[di : di + n] = s[si : si + n]
+    if n == 1:
+        new_pix = fitz.Pixmap(fitz.csGRAY, new_w, h, bytes(out_b), 0)
+    else:
+        new_pix = fitz.Pixmap(fitz.csRGB, new_w, h, bytes(out_b), 0)
     if hasattr(pix, "close"):
         pix.close()
     return new_pix
@@ -325,7 +356,9 @@ def extract_arkusz_embedded_images(
 
     After ``get_pixmap``, each task PNG is rebuilt so the **edge** white bands (all
     rows 255) match ``_POST_RENDER_TARGET_WHITE_EDGE_ROWS`` (30) at the top and
-    bottom, trimming excess or padding with white as needed.
+    bottom, trimming excess or padding with white as needed, then
+    ``_POST_RENDER_TRIM_LEFT_PX`` / ``_POST_RENDER_TRIM_RIGHT_PX`` (120 each) are
+    removed from the left and right of the image.
 
     Use ``render_task_figures=True`` to write ``{year}_task<n>_figure.png`` (or
     the embedded image extension) containing only the diagram: embedded rasters
@@ -459,6 +492,9 @@ def extract_arkusz_embedded_images(
                             pix = fitz_page.get_pixmap(dpi=render_dpi, alpha=False)
                         pix = _normalize_top_bottom_white_row_margins_pixmap(
                             pix, target_white_rows=_POST_RENDER_TARGET_WHITE_EDGE_ROWS
+                        )
+                        pix = _trim_pixmap_left_right_columns(
+                            pix, _POST_RENDER_TRIM_LEFT_PX, _POST_RENDER_TRIM_RIGHT_PX
                         )
                         pix.save(str(dest))
                         written.append(dest)
