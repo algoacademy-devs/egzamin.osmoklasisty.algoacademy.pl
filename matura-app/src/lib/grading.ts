@@ -436,10 +436,12 @@ export function buildGradingRequest(
         schema: GRADING_RESPONSE_SCHEMA,
       },
     },
-    // GPT-5 family locks temperature to 1.0 — passing 0 returns 400
-    // "Unsupported parameter: 'temperature'". Older OpenAI models still
-    // accept it and benefit from determinism, so keep it for them.
-    ...(model.startsWith("gpt-5") ? {} : { temperature: 0 }),
+    // gpt-5-mini locks temperature to 1.0 — passing 0 returns 400
+    // "Unsupported parameter: 'temperature'" (observed 2026-04-24). We only
+    // ship two models right now: gpt-5-mini (free) and gpt-5.4 (premium).
+    // Keep determinism on 5.4 and any future non-locked model; widen this
+    // check only when a new 400 proves another model rejects temperature.
+    ...(model === "gpt-5-mini" ? {} : { temperature: 0 }),
   };
 }
 
