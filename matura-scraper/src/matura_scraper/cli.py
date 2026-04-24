@@ -123,6 +123,13 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     img.add_argument(
+        "--task-page-top-trim-px",
+        type=int,
+        default=15,
+        metavar="N",
+        help="With --render-task-pages: trim N pixels from image top after clip (default 15; 0 = off)",
+    )
+    img.add_argument(
         "--task-page-bottom-trim-px",
         type=int,
         default=15,
@@ -342,6 +349,7 @@ def _handle_extract_arkusz_images(
     full_page_render: bool,
     task_page_crop: str,
     render_task_figures: bool,
+    task_page_top_trim_px: int,
     task_page_bottom_trim_px: int,
 ) -> int:
     if not tasks_json.is_file():
@@ -371,6 +379,7 @@ def _handle_extract_arkusz_images(
         render_task_figures=render_task_figures,
         render_dpi=dpi,
         task_page_crop=crop_mode,
+        render_task_page_top_trim_px=max(0, task_page_top_trim_px),
         render_task_page_bottom_trim_px=max(0, task_page_bottom_trim_px),
     )
     console.print(f"Output directory: {resolved_out}")
@@ -515,6 +524,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.full_page_render,
             args.task_page_crop,
             args.render_task_figures,
+            args.task_page_top_trim_px,
             args.task_page_bottom_trim_px,
         )
     if args.command == "extract-sprawozdanie-solutions":
