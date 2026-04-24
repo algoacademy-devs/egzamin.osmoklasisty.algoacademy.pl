@@ -3,7 +3,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getTaskById } from "@/lib/tasks";
 import {
-  callGeminiGrader,
   callOpenAIGrader,
   fileToDataUrl,
   getProviderConfig,
@@ -71,10 +70,7 @@ async function runEntry(entry: GoldenEntry): Promise<RunEntry> {
     if (!task) throw new Error(`Task not found: ${entry.task_id}`);
     const photo = await loadFixture(entry.fixture);
     const dataUrl = await fileToDataUrl(photo);
-    const result =
-      config.provider === "gemini"
-        ? await callGeminiGrader(config, task, dataUrl)
-        : await callOpenAIGrader(config, task, dataUrl);
+    const result = await callOpenAIGrader(config, task, dataUrl);
 
     const runResult = resultToRunResult(result);
     const cost = runResult.usage
@@ -271,11 +267,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const thinkingBudget =
-    config.provider === "gemini" ? (process.env.GEMINI_THINKING_BUDGET ?? "-1") : null;
-
   console.log(`Provider: ${config.provider} / ${config.model}`);
-  if (thinkingBudget !== null) console.log(`Thinking budget: ${thinkingBudget}`);
   console.log(`Running ${entries.length} entries...\n`);
 
   const runEntries: RunEntry[] = [];
@@ -296,7 +288,7 @@ async function main(): Promise<void> {
     timestamp,
     provider: config.provider,
     model: config.model,
-    thinking_budget: thinkingBudget,
+    thinking_budget: null,
     metrics,
     entries: runEntries,
   };
