@@ -139,6 +139,23 @@ doesn't exist as a public destination yet.
     `matura:target-level` localStorage key which existing components
     already read via `useTargetLevel`. No cross-component plumbing
     required.
+- 2026-04-24 — **Commit E shipped: "Obie" → "Wszystkie" (level-filter
+  label consistency) + filter-bar switched to noun form per 3-register
+  rule.** Founder caught "Obie" vs "Wszystkie" inconsistency live across
+  adjacent surfaces: `recommended-task-card.tsx` said `Podstawa /
+  Rozszerzenie / Obie`, the new `level-toggle.tsx` said
+  `Wszystkie / Podstawa / Rozszerzenie`. Normalized to **"Wszystkie"**
+  — it's the house word for "all" across 7+ other filters (year,
+  topic, typ zadania, trudność, dział); "Obie" was the outlier in 2
+  level pickers. Also flipped `filter-bar.tsx:147-149` from
+  `short: "Obie"/"PP"/"PR"` display to full noun labels
+  (`Wszystkie / Podstawa / Rozszerzenie`) — the `short` field was a
+  space-saving hack that broke the 3-register rule (filter pills =
+  short noun form, not abbrev). Dropped `title` tooltip since button
+  now shows the full label. `next-task-button.tsx` intentionally NOT
+  touched — it still uses `Wszystkie / PP / PR` + Pass D-forbidden
+  `bg-zinc-*` tokens; fixing labels there alone would mask the real
+  legacy-styling migration task.
 - 2026-04-24 — **Commit D shipped: matura cards clickable (parity with
   topic cards).** Founder noticed asymmetry: Wg-tematu sub-tag cards in
   `progress-tracker.tsx:155-172` already link to

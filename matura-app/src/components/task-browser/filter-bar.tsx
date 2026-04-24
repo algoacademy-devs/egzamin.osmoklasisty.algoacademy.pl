@@ -144,9 +144,9 @@ export function FilterBar({
           >
             {(
               [
-                { id: "all", label: "Wszystkie", short: "Obie" },
-                { id: "PP", label: "Podstawa", short: "PP" },
-                { id: "PR", label: "Rozszerzenie", short: "PR" },
+                { id: "all", label: "Wszystkie" },
+                { id: "PP", label: "Podstawa" },
+                { id: "PR", label: "Rozszerzenie" },
               ] as const
             ).map((opt) => {
               const active = level === opt.id;
@@ -162,9 +162,8 @@ export function FilterBar({
                       ? "bg-ink text-surface"
                       : "text-ink-muted hover:bg-chip/50"
                   }`}
-                  title={opt.label}
                 >
-                  {opt.short}
+                  {opt.label}
                 </button>
               );
             })}

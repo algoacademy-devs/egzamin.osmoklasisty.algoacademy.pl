@@ -162,7 +162,7 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
             [
               { id: "PP", label: "Podstawa" },
               { id: "PR", label: "Rozszerzenie" },
-              { id: "all", label: "Obie" },
+              { id: "all", label: "Wszystkie" },
             ] as const
           ).map((opt) => {
             const active = targetLevel === opt.id;
