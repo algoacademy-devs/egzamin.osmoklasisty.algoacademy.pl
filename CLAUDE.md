@@ -473,6 +473,41 @@ Full guide: [`docs/dev-mode-guide.md`](docs/dev-mode-guide.md) — env list,
 guardrails, what the bypass covers vs what it doesn't (Stripe, Discord,
 AI providers all still need real keys).
 
+## Observability — HARD RULE (see [ADR 0008](docs/adr/0008-observability-postgres-only.md))
+
+All failure paths, edge cases, and suspicious behaviour get recorded as
+rows in the Postgres `events` table. **That is the entire observability
+stack.** Read the audit trail via Drizzle Gateway SQL.
+
+**Locked rules (`[HUMAN]` 2026-04-25):**
+
+1. **No Sentry / Datadog / New Relic / any external APM.** Not even a
+   "free tier, just in case". If an agent proposes adding one, reject
+   and point here unless the user explicitly overrides.
+2. **No cron jobs watching `events` to fire alerts.** Pull-model only —
+   we query the table when we want to know what's happening.
+3. **No Discord webhook used for monitoring.** The existing
+   `DISCORD_WEBHOOK_URL` is for **user-initiated** product features
+   (feedback widget, "zgłoś błąd") — keep that. Using the same webhook
+   (or any other) for automated error alerts is forbidden.
+4. **No email / Slack / PagerDuty alerting.**
+5. **No Grafana / Metabase / custom dashboards** — SQL via Drizzle
+   Gateway is the read path.
+
+**The one and only logging primitive:** `safeLogEvent(type, userId,
+payload)` from [`matura-app/src/lib/events.ts`](matura-app/src/lib/events.ts).
+Every API route uses it. It never awaits, never throws (console.error
+fallback if DB is down).
+
+**Sensitive-data policy for payloads:** NEVER log raw `photoDataUrl` /
+`photoBase64` / `studentText` (student PII), email / name / imageUrl,
+env var VALUES (only `Boolean(process.env.X)`), cookies, authorization
+headers, prompt text from AI providers. Read the banner comment at the
+top of `src/lib/events.ts` before adding new fields.
+
+**Revisit conditions** listed in ADR 0008 — do not supersede this rule
+without explicit `[HUMAN]` sign-off.
+
 ## Daily development log
 
 [`docs/changelog-daily.md`](docs/changelog-daily.md) is the project's day-by-day prose log
