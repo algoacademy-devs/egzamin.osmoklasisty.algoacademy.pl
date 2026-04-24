@@ -339,9 +339,7 @@ export function SolveTaskShell({
   const [selectedAnswer, setSelectedAnswer] = useState<AnswerLetter | null>(
     null,
   );
-  const [selectedVersion, setSelectedVersion] = useState<number | null>(
-    isMultiVersion ? null : 0,
-  );
+  const [selectedVersion, setSelectedVersion] = useState(0);
   const resultRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -361,6 +359,10 @@ export function SolveTaskShell({
   }, [task.id]);
 
   useEffect(() => {
+    setSelectedVersion(0);
+  }, [task.id]);
+
+  useEffect(() => {
     if (!photo) {
       setPhotoPreviewUrl(null);
       return;
@@ -377,7 +379,7 @@ export function SolveTaskShell({
     isInstantGrade &&
     result === null &&
     selectedAnswer === null &&
-    (isMultiVersion ? selectedVersion === null : true);
+    !isMultiVersion;
   const fallbackResult =
     !suppressAttemptFallback && latestAttempt
       ? normalizeGradeResult(latestAttempt.result)
@@ -441,7 +443,7 @@ export function SolveTaskShell({
   // ── Instant-grade ABCD path (Invariant D) ──────────────────────────────
   const handleAnswerSelect = useCallback(
     (letter: AnswerLetter) => {
-      if (selectedAnswer !== null || selectedVersion === null) return;
+      if (selectedAnswer !== null) return;
 
       const effectiveKey =
         answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
@@ -678,9 +680,9 @@ export function SolveTaskShell({
     setGradingError(null);
     setLastSubmittedFile(null);
     setSelectedAnswer(null);
-    setSelectedVersion(isMultiVersion ? null : 0);
+    setSelectedVersion(0);
     setPhase("intro");
-  }, [isMultiVersion]);
+  }, []);
 
   // A-030: "Spróbuj ponownie z tym samym zdjęciem" — re-submit the same File
   // without re-prompting the picker. Uses lastSubmittedFile snapshot so the
@@ -1029,7 +1031,7 @@ function SolveIntro({
   isMultiVersion: boolean;
   roman: readonly string[];
   selectedAnswer: AnswerLetter | null;
-  selectedVersion: number | null;
+  selectedVersion: number;
   studentText: string;
   onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
@@ -1078,82 +1080,77 @@ function SolveIntro({
       {/* Primary interaction zone — ABCD picker OR camera CTAs */}
       {isInstantGrade ? (
         <section className="bg-surface border border-border rounded-md p-4">
-          {isMultiVersion && selectedVersion === null ? (
-            <>
-              <h3 className="text-sm font-semibold text-ink">
-                Która wersja arkusza?
-              </h3>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {answerVersions.map((_, idx) => (
-                  <button
-                    className="min-h-[48px] rounded-sm border border-border bg-chip text-sm font-semibold text-ink hover:bg-ground-2"
-                    style={{
-                      transition:
-                        "background-color var(--motion-fast) ease-out",
-                    }}
-                    key={idx}
-                    onClick={() => onVersionSelect(idx)}
-                    type="button"
-                  >
-                    Wersja {roman[idx]}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-ink">
-                  Wybierz odpowiedź
-                </h3>
-                {isMultiVersion && selectedVersion !== null ? (
-                  <span className="text-xs text-ink-subtle">
-                    Wersja {roman[selectedVersion]}
-                  </span>
-                ) : null}
-              </div>
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {INSTANT_GRADE_LETTERS.map((letter) => {
-                  const isSelected = selectedAnswer === letter;
-                  const effectiveKey =
-                    selectedVersion !== null
-                      ? (answerVersions[selectedVersion] ?? "")
-                      : "";
-                  const isCorrectLetter = effectiveKey === letter;
-                  const isAnswered = selectedAnswer !== null;
-
-                  let cls =
-                    "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
-                  if (!isAnswered) {
-                    cls +=
-                      "border border-border bg-chip text-ink hover:bg-ground-2";
-                  } else if (isSelected && isCorrectLetter) {
-                    cls += "border border-ok/40 bg-ok-soft text-ok";
-                  } else if (isSelected && !isCorrectLetter) {
-                    cls +=
-                      "border border-bad/40 bg-bad-soft text-bad line-through";
-                  } else if (!isSelected && isCorrectLetter) {
-                    cls += "border border-ok/40 bg-ok-soft text-ok";
-                  } else {
-                    cls +=
-                      "border border-border bg-chip text-ink-subtle opacity-40";
-                  }
-
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-sm font-semibold text-ink">
+              Wybierz odpowiedź
+            </h3>
+            {/* {isMultiVersion ? (
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label="Wersja arkusza (klucz odpowiedzi)"
+              >
+                {answerVersions.map((_, idx) => {
+                  const active = selectedVersion === idx;
                   return (
                     <button
-                      className={cls}
-                      disabled={isAnswered}
-                      key={letter}
-                      onClick={() => onAnswerSelect(letter)}
+                      className={
+                        active
+                          ? "min-h-[36px] min-w-9 rounded-sm border border-ink/25 bg-ground-2 px-2 text-xs font-semibold text-ink"
+                          : "min-h-[36px] min-w-9 rounded-sm border border-border bg-chip px-2 text-xs font-semibold text-ink-muted hover:bg-ground-2"
+                      }
+                      disabled={selectedAnswer !== null}
+                      key={idx}
+                      onClick={() => onVersionSelect(idx)}
+                      style={{
+                        transition:
+                          "background-color var(--motion-fast) ease-out",
+                      }}
                       type="button"
                     >
-                      {letter}
+                      {roman[idx]}
                     </button>
                   );
                 })}
               </div>
-            </>
-          )}
+            ) : null} */}
+          </div>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {INSTANT_GRADE_LETTERS.map((letter) => {
+              const isSelected = selectedAnswer === letter;
+              const effectiveKey = answerVersions[selectedVersion] ?? "";
+              const isCorrectLetter = effectiveKey === letter;
+              const isAnswered = selectedAnswer !== null;
+
+              let cls =
+                "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
+              if (!isAnswered) {
+                cls +=
+                  "border border-border bg-chip text-ink hover:bg-ground-2";
+              } else if (isSelected && isCorrectLetter) {
+                cls += "border border-ok/40 bg-ok-soft text-ok";
+              } else if (isSelected && !isCorrectLetter) {
+                cls += "border border-bad/40 bg-bad-soft text-bad line-through";
+              } else if (!isSelected && isCorrectLetter) {
+                cls += "border border-ok/40 bg-ok-soft text-ok";
+              } else {
+                cls +=
+                  "border border-border bg-chip text-ink-subtle opacity-40";
+              }
+
+              return (
+                <button
+                  className={cls}
+                  disabled={isAnswered}
+                  key={letter}
+                  onClick={() => onAnswerSelect(letter)}
+                  type="button"
+                >
+                  {letter}
+                </button>
+              );
+            })}
+          </div>
         </section>
       ) : (
         <>
