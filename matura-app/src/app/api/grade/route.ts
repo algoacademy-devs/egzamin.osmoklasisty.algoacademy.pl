@@ -209,8 +209,14 @@ export async function POST(request: Request) {
         );
       }
 
+      // Generate the attempt id up front so DB and client-side LS share the same UUID.
+      // Without this, LS hydration from DB would create phantom duplicates.
+      const attemptId = crypto.randomUUID();
+
       // Persist attempt to DB (non-blocking — don't fail the response if DB is down).
+      // The client will also reconcile via /api/attempts POST if this insert drops.
       insertAttempt({
+        id: attemptId,
         userId: user.id,
         taskId: task.id,
         taskNumber: task.number,
@@ -231,7 +237,7 @@ export async function POST(request: Request) {
         durationMs,
         result: result as unknown as Record<string, unknown>,
       })
-        .then((attemptId) => {
+        .then(() => {
           return logEvent({
             userId: user.id,
             type: "grading.succeeded",
@@ -248,10 +254,11 @@ export async function POST(request: Request) {
         })
         .catch((e) => console.error("[grade] DB persist failed:", e));
 
-      return NextResponse.json(result, {
-        status: 200,
-        headers: { "Cache-Control": "no-store" },
-      });
+      // Include attempt_id so the client stores it in LS under the same UUID.
+      return NextResponse.json(
+        { ...result, attempt_id: attemptId },
+        { status: 200, headers: { "Cache-Control": "no-store" } },
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       failures.push({ provider: providerConfig.provider, error: message });

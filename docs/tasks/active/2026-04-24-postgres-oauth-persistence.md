@@ -47,6 +47,19 @@ Rationale doc:
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-25 (continued 4) — hybrid LS+DB attempts mechanism:
+  Problem: /api/grade writes to DB but frontend still reads LS → zalogowany user
+  na drugim urządzeniu nie widzi swojej historii. Rozwiązanie: LS jako cache,
+  DB source-of-truth dla zalogowanych, anon dalej tylko LS.
+  Files added/changed:
+  - `/api/attempts` GET+POST — lista atempts z DB + zapis self-grade'ów
+  - `/api/grade` — zwraca `attempt_id` w response żeby LS i DB miały ten sam UUID
+  - `src/lib/attempts.ts` — `hydrateFromDb()` merges DB into LS na mount;
+    `saveAttempt` POSTs do /api/attempts jeśli user zalogowany
+  - `src/components/shell/attempts-hydrator.tsx` — client component w layout
+    który woła hydrateFromDb kiedy session się pojawi
+  - `src/app/layout.tsx` — renderuje Hydratora wewnątrz SessionProvider
+
 - 2026-04-25 (continued 3) — /api/auth/session local proxy route:
   `src/app/api/auth/session/route.ts` — `GET` returns `{ user: MaturaUser }` (200)
   or `{ user: null }` (401). Same shape as algoacademy.pl's matura-check (confirmed
@@ -127,6 +140,15 @@ Rationale doc:
 - **Anon attempts z localStorage nie są migrowane** do DB — celowe,
   nie mieliśmy ich jak przypisać do user_id. Task-detail page robi
   client-side union (LS + DB) więc userom nie znika historia.
+- **Cross-user LS leak na shared device** — jeśli user A zrobi attempts
+  w LS → wyloguje → user B zaloguje się na tym samym komputerze,
+  hydrate WIDZIAŁ te LS rows jako "pending push" i wysyłał do DB usera B.
+  Defense: `ATTEMPTS_OWNER_KEY` w LS trzyma `last_user_id`. Jeśli się
+  zmieni (lub nie ma → anon previously), wipe LS PRZED hydratacją.
+  W praktyce: single-user-per-device scenario, ale obrona na zewnątrz.
+- **Hydrate merge ordering** — DB rows i LS-only rows unioned a potem
+  sort by createdAt desc. Bez sortu DB-old + LS-new dało kolejność
+  niechronologiczną → task-detail "Twoje próby" pokazywało w złej kolejności.
 - **`is_team` / admin role** wycięte z V1 users table — dopiero gdy
   pierwszy admin feature ships, dodajemy `admins` join-table.
 

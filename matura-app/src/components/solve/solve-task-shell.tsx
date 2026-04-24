@@ -585,11 +585,21 @@ export function SolveTaskShell({
         if (!isBlockingRejection) {
           // Invariant B: attempt shape unchanged. localStorage key unchanged
           // (owned by src/lib/attempts.ts).
+          // Prefer the UUID from the server — /api/grade generates it and
+          // inserts into DB with that id. Using it locally keeps LS and DB
+          // in sync on a single row (no phantom duplicates after hydrate).
+          const serverAttemptId =
+            typeof payload === "object" &&
+            payload !== null &&
+            typeof (payload as { attempt_id?: unknown }).attempt_id === "string"
+              ? (payload as { attempt_id: string }).attempt_id
+              : null;
           const attempt: StoredAttempt = {
             id:
-              typeof crypto !== "undefined" && "randomUUID" in crypto
+              serverAttemptId ??
+              (typeof crypto !== "undefined" && "randomUUID" in crypto
                 ? crypto.randomUUID()
-                : `${task.id}-${Date.now()}`,
+                : `${task.id}-${Date.now()}`),
             taskId: task.id,
             taskNumber: task.number,
             taskTitle: task.title,

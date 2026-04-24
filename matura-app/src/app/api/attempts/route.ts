@@ -1,0 +1,178 @@
+import { NextResponse } from "next/server";
+import { desc, eq } from "drizzle-orm";
+import { getUser } from "@/lib/auth/get-user";
+import { db } from "@/db/client";
+import { attempts } from "@/db/schema";
+import { upsertUser, logEvent } from "@/db/queries";
+import type { Level } from "@/lib/types";
+
+export const runtime = "nodejs";
+
+// Shape returned to the client — matches StoredAttempt in src/lib/attempts.ts.
+// Keep in sync!
+type StoredAttemptDto = {
+  id: string;
+  taskId: string;
+  taskNumber: string;
+  taskTitle: string;
+  sourceYear: number;
+  sourceLevel: Level;
+  fileName: string;
+  fileSize: number;
+  createdAt: string;
+  result: unknown;
+};
+
+// GET /api/attempts — returns the current user's attempts from DB.
+// Anonymous users get an empty array (they keep using localStorage only).
+export async function GET() {
+  const user = await getUser();
+  if (!user) {
+    return NextResponse.json([] as StoredAttemptDto[], {
+      status: 200,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  }
+
+  const rows = await db
+    .select()
+    .from(attempts)
+    .where(eq(attempts.userId, user.id))
+    .orderBy(desc(attempts.createdAt));
+
+  const dto: StoredAttemptDto[] = rows.map((r) => ({
+    id: r.id,
+    taskId: r.taskId,
+    taskNumber: r.taskNumber,
+    taskTitle: r.taskTitle,
+    sourceYear: r.sourceYear,
+    sourceLevel: r.sourceLevel as Level,
+    fileName: r.imageFilename ?? "",
+    fileSize: r.imageSizeBytes ?? 0,
+    createdAt: r.createdAt.toISOString(),
+    result: r.result,
+  }));
+
+  return NextResponse.json(dto, {
+    status: 200,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
+// POST /api/attempts — client-side write path. AI grades also flow through
+// /api/grade which writes directly; this endpoint mainly catches self-grades
+// and any LS-only attempts being migrated on first login.
+// Idempotent on `id` — re-submitting the same UUID is a no-op.
+type PostBody = {
+  id?: unknown;
+  taskId?: unknown;
+  taskNumber?: unknown;
+  taskTitle?: unknown;
+  sourceYear?: unknown;
+  sourceLevel?: unknown;
+  fileName?: unknown;
+  fileSize?: unknown;
+  createdAt?: unknown;
+  result?: unknown;
+};
+
+export async function POST(request: Request) {
+  const user = await getUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "unauthenticated" },
+      { status: 401, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  let body: PostBody;
+  try {
+    body = (await request.json()) as PostBody;
+  } catch {
+    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
+  }
+
+  const id = typeof body.id === "string" ? body.id : null;
+  const taskId = typeof body.taskId === "string" ? body.taskId : null;
+  const taskNumber = typeof body.taskNumber === "string" ? body.taskNumber : null;
+  const taskTitle = typeof body.taskTitle === "string" ? body.taskTitle : null;
+  const sourceYear = typeof body.sourceYear === "number" ? body.sourceYear : null;
+  const sourceLevel =
+    body.sourceLevel === "PP" || body.sourceLevel === "PR" ? body.sourceLevel : null;
+
+  if (!id || !taskId || !taskNumber || !taskTitle || sourceYear === null || !sourceLevel) {
+    return NextResponse.json({ error: "invalid_attempt" }, { status: 400 });
+  }
+
+  // Ensure users row exists before the FK.
+  await upsertUser(user).catch((e) => console.error("[attempts POST] upsertUser:", e));
+
+  const result = (body.result ?? {}) as Record<string, unknown>;
+  const pointsAwarded = numOr(result.points_awarded ?? result.pointsAwarded, 0);
+  const maxPoints = numOr(result.max_points ?? result.maxPoints, 1);
+  const confidence = clamp01(numOr(result.confidence, 1));
+  const needHumanReview = Boolean(result.need_human_review ?? result.needHumanReview);
+  const rejectionReason = normalizeRejection(result.rejection_reason ?? result.rejectionReason);
+  const provider = typeof result.provider === "string" ? result.provider : "self";
+  const model = typeof result.model === "string" ? result.model : "self";
+  const usage = (result.usage ?? {}) as { input_tokens?: unknown; output_tokens?: unknown };
+
+  try {
+    await db
+      .insert(attempts)
+      .values({
+        id,
+        userId: user.id,
+        taskId,
+        taskNumber,
+        taskTitle,
+        sourceYear,
+        sourceLevel,
+        imageFilename: typeof body.fileName === "string" ? body.fileName : null,
+        imageSizeBytes: typeof body.fileSize === "number" ? body.fileSize : null,
+        provider,
+        model,
+        pointsAwarded,
+        maxPoints,
+        confidence,
+        needHumanReview,
+        rejectionReason,
+        inputTokens: typeof usage.input_tokens === "number" ? usage.input_tokens : null,
+        outputTokens: typeof usage.output_tokens === "number" ? usage.output_tokens : null,
+        result,
+      })
+      .onConflictDoNothing({ target: attempts.id });
+
+    logEvent({
+      userId: user.id,
+      type: "attempt.saved_from_client",
+      payload: { attempt_id: id, task_id: taskId, provider },
+    }).catch((e) => console.error("[attempts POST] logEvent:", e));
+
+    return NextResponse.json({ id }, { status: 200 });
+  } catch (e) {
+    console.error("[attempts POST] insert failed:", e);
+    return NextResponse.json({ error: "db_error" }, { status: 500 });
+  }
+}
+
+function numOr(v: unknown, fallback: number): number {
+  return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+}
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function normalizeRejection(v: unknown): string {
+  const allowed = new Set([
+    "none",
+    "blank",
+    "unreadable",
+    "not_a_solution",
+    "wrong_task",
+    "figure_missing",
+  ]);
+  if (typeof v === "string" && allowed.has(v)) return v;
+  return "none";
+}

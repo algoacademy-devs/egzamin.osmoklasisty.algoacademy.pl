@@ -2,6 +2,9 @@ import type { Level } from "./types";
 
 export const ATTEMPTS_STORAGE_KEY = "matura:grading-attempts:v1";
 export const ATTEMPTS_UPDATED_EVENT = "matura:grading-attempts-updated";
+// Tracks whose attempts are in LS. If it changes (user A → user B on same
+// device), we wipe LS before hydrating to prevent cross-user data leaks.
+const ATTEMPTS_OWNER_KEY = "matura:grading-attempts-owner:v1";
 
 const EMPTY_ATTEMPTS: StoredAttempt[] = [];
 
@@ -100,5 +103,75 @@ export function saveAttempt(attempt: StoredAttempt): StoredAttempt[] {
   const attempts = readRawAttempts();
   const nextAttempts = [attempt, ...attempts.filter((item) => item.id !== attempt.id)];
   writeRawAttempts(nextAttempts);
+
+  // Fire-and-forget: if the user is logged in, mirror the attempt to DB.
+  // Idempotent on id — safe even if /api/grade already inserted the same row.
+  // Anonymous users (no session) get 401 and we silently drop — LS stays
+  // the only source of truth for them.
+  if (typeof window !== "undefined") {
+    void fetch("/api/attempts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(attempt),
+    }).catch(() => {
+      // Network hiccup / server 5xx — LS has the data, hydrate() on next
+      // mount will detect the DB gap and re-push.
+    });
+  }
+
   return nextAttempts;
+}
+
+// Merges DB attempts into LS for a logged-in user. Anon users: no-op.
+// Strategy:
+//   - On user transition (different id than last_owner or no owner): wipe LS
+//     attempts before hydrating so we don't push User A's data to User B's DB.
+//   - DB is source of truth for attempts the user made while logged in.
+//   - LS-only attempts (from the SAME user, e.g. fresh grade before hydrate)
+//     get pushed to DB via POST /api/attempts.
+//   - Final LS state = merged(DB, same-user LS-only), sorted newest-first by
+//     createdAt so downstream components see a consistent ordering.
+// Safe to call multiple times; last-writer-wins.
+export async function hydrateAttemptsFromDb(userId: string): Promise<void> {
+  if (typeof window === "undefined") return;
+
+  // Cross-user defense: if the previous LS owner was someone else (or unknown
+  // = anon), wipe the attempts before we start — otherwise we'd mis-push them.
+  const previousOwner = window.localStorage.getItem(ATTEMPTS_OWNER_KEY);
+  const ownerChanged = previousOwner !== userId;
+  if (ownerChanged) {
+    writeRawAttempts([]);
+    window.localStorage.setItem(ATTEMPTS_OWNER_KEY, userId);
+  }
+
+  let dbAttempts: StoredAttempt[];
+  try {
+    const res = await fetch("/api/attempts", { cache: "no-store" });
+    if (!res.ok) return; // 401 = anon or expired session, skip hydration.
+    dbAttempts = (await res.json()) as StoredAttempt[];
+  } catch {
+    return;
+  }
+
+  const localAttempts = readRawAttempts();
+  const dbIds = new Set(dbAttempts.map((a) => a.id));
+
+  // LS-only attempts from THIS user → push to DB so they survive device switches.
+  // (We just wiped if ownerChanged, so any LS-only now came from this session.)
+  const pendingPush = localAttempts.filter((a) => !dbIds.has(a.id));
+  for (const attempt of pendingPush) {
+    void fetch("/api/attempts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(attempt),
+    }).catch(() => {});
+  }
+
+  // Chronological merge — DB and LS-only unioned then sorted newest-first.
+  const merged = [...dbAttempts, ...pendingPush].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
+
+  writeRawAttempts(merged);
 }
