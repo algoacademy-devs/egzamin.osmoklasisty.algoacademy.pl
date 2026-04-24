@@ -78,7 +78,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
     img = subparsers.add_parser(
         "extract-arkusz-images",
-        help="Extract per-task stem PNGs (and optionally PDF-embedded rasters or diagram-only crops) from the arkusz PDF.",
+        help=(
+            "Extract per-task stem PNGs (and optional embedded rasters or diagram-only crops) "
+            "from the arkusz PDF."
+        ),
     )
     img.add_argument(
         "--tasks-json",
@@ -118,6 +121,13 @@ def _build_parser() -> argparse.ArgumentParser:
             "Save diagram-only images as {year}_task<n>_figure.png "
             "(embedded bitmap if any, else vector bounds inside stem)"
         ),
+    )
+    img.add_argument(
+        "--task-page-bottom-trim-px",
+        type=int,
+        default=15,
+        metavar="N",
+        help="With --render-task-pages: trim N pixels from image bottom after clip (default 15; 0 = off)",
     )
     img.add_argument(
         "--include-embedded-rasters",
@@ -332,6 +342,7 @@ def _handle_extract_arkusz_images(
     full_page_render: bool,
     task_page_crop: str,
     render_task_figures: bool,
+    task_page_bottom_trim_px: int,
 ) -> int:
     if not tasks_json.is_file():
         console.print(f"[red]Not found: {tasks_json}[/red]")
@@ -360,6 +371,7 @@ def _handle_extract_arkusz_images(
         render_task_figures=render_task_figures,
         render_dpi=dpi,
         task_page_crop=crop_mode,
+        render_task_page_bottom_trim_px=max(0, task_page_bottom_trim_px),
     )
     console.print(f"Output directory: {resolved_out}")
     return 0
@@ -503,6 +515,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.full_page_render,
             args.task_page_crop,
             args.render_task_figures,
+            args.task_page_bottom_trim_px,
         )
     if args.command == "extract-sprawozdanie-solutions":
         return _handle_extract_sprawozdanie_solutions(

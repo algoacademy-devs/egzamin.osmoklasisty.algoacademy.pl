@@ -35,6 +35,8 @@ TaskPageCropMode = Literal["full", "content", "figure"]
 # bounds are less likely to cut ascenders, descenders, or fraction lines.
 _STEM_RENDER_PAD_TOP_BOTTOM_PT = 12.0
 _STEM_RENDER_PAD_SIDES_PT = 5.0
+# After clip + padding, move the bottom edge up by this many output pixels (see render_dpi).
+_DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX = 15
 
 
 def _expand_stem_render_clip(clip: Any, page_rect: Any) -> Any:
@@ -48,6 +50,18 @@ def _expand_stem_render_clip(clip: Any, page_rect: Any) -> Any:
     c.y1 = min(float(page_rect.y1), float(c.y1) + pv)
     c.x0 = max(float(page_rect.x0), float(c.x0) - ph)
     c.x1 = min(float(page_rect.x1), float(c.x1) + ph)
+    return c if not c.is_empty else clip
+
+
+def _shrink_clip_bottom_by_render_px(clip: Any, page_rect: Any, bottom_trim_px: int, dpi: int) -> Any:
+    """Raise the clip bottom by ``bottom_trim_px`` in pixmap pixels at ``dpi`` (72 pt per inch)."""
+    if clip is None or clip.is_empty or bottom_trim_px <= 0 or dpi <= 0:
+        return clip
+    trim_pt = float(bottom_trim_px) * 72.0 / float(dpi)
+    c = fitz.Rect(clip)
+    c.y1 = min(float(page_rect.y1), float(c.y1) - trim_pt)
+    if c.y1 <= float(c.y0) + 0.5:
+        return clip
     return c if not c.is_empty else clip
 
 
@@ -190,6 +204,7 @@ def extract_arkusz_embedded_images(
     render_task_figures: bool = False,
     render_dpi: int = 160,
     task_page_crop: TaskPageCropMode = "content",
+    render_task_page_bottom_trim_px: int = _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX,
 ) -> list[Path]:
     """Write images to ``out_dir``; returns list of written paths.
 
@@ -207,6 +222,9 @@ def extract_arkusz_embedded_images(
     - ``figure``: diagram region only (same heuristics as ``render_task_figures``);
       falls back to stem when no diagram box is found.
     - ``full``: entire PDF page.
+
+    With clipped task-page renders, ``render_task_page_bottom_trim_px`` (default 15) moves
+    the bottom edge up by that many **pixels** in the output (at ``render_dpi``).
 
     Use ``render_task_figures=True`` to write ``{year}_task<n>_figure.png`` (or
     the embedded image extension) containing only the diagram: embedded rasters
@@ -314,6 +332,12 @@ def extract_arkusz_embedded_images(
                         )
                         if clip_rect is not None and not clip_rect.is_empty and task_page_crop != "full":
                             clip_rect = _expand_stem_render_clip(clip_rect, fitz_page.rect)
+                            clip_rect = _shrink_clip_bottom_by_render_px(
+                                clip_rect,
+                                fitz_page.rect,
+                                render_task_page_bottom_trim_px,
+                                render_dpi,
+                            )
                         if crop_label.startswith("stem (figure") and task_page_crop == "figure":
                             console.print(f"[yellow]task {task.number}: figure crop unavailable; using stem[/yellow]")
                         try:
@@ -436,12 +460,7 @@ def extract_arkusz_embedded_images(
         encoding="utf-8",
     )
     console.print(f"[green]manifest[/green] {manifest_path}")
-    if (
-        export_embedded_rasters
-        and not render_task_pages
-        and not render_task_figures
-        and len(manifest_rows) < 5
-    ):
+    if export_embedded_rasters and not render_task_pages and not render_task_figures and len(manifest_rows) < 5:
         console.print(
             "[yellow]Few embedded rasters in this PDF. For stem PNGs per task "
             "(vectors and diagrams), re-run with --render-task-pages.[/yellow]"
