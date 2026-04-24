@@ -47,6 +47,41 @@ Rationale doc:
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-25 (continued 7b) — observability rollout complete across hot paths:
+  `/api/grade` (10 event types), `/api/attempts` GET+POST (7 types),
+  `/api/payment` POST (10 types), `/api/payment/webhook` (8 types).
+  All routes now share `src/lib/events.ts` helpers: `safeLogEvent`,
+  `requestContext` (request_id, route, user_id, content_type, user_agent),
+  `errorPayload` (message + first 8 stack lines).
+  Security: policy header in events.ts enumerates what NEVER to log
+  (photoDataUrl, studentText, email, API key values, cookies, prompt text).
+  Currently DO log: user.id (UUID), env-var Boolean presence (e.g.
+  has_openai_api_key), Stripe metadata (session_id, event_id, error codes),
+  task metadata (all public). Audit of current logging passed — zero PII
+  leaks, zero secret values.
+  Known paths NOT yet instrumented (acknowledged follow-up):
+  - `/api/feedback` — Discord webhook failures are silent (not launch-blocking).
+  - `/api/grading-dispute` — same pattern as feedback.
+  - Middleware matura-check fetch — Edge runtime can't use `pg`, need
+    alternative (e.g. forward header to first authed route, log there).
+  - Client-side silent-fail of POST /api/attempts from saveAttempt() —
+    if offline/network error, LS has it but no server-side record.
+    Acceptable because hydrate will push on next session.
+
+- 2026-04-25 (continued 7) — observability overhaul `[HUMAN]`:
+  CEO: "przecież po to mamy events, żeby każda podejrzana rzecz w systemie
+  miała swój log z ful context". Problem: AI grade failure produced UI error
+  but ZERO events — `/api/grade` was dying before logEvent("grading.requested").
+  Fix: every failure path across every important route now emits an event
+  via new shared `src/lib/events.ts` helpers (safeLogEvent, requestContext,
+  errorPayload). Events include request_id, user_id, route, content_type,
+  user_agent, task_id, error, stack (first 8 lines).
+  New event types in /api/grade: rejected_unauthenticated, rejected_no_provider,
+  rejected_invalid_body, rejected_task_not_found, rejected_no_photo,
+  provider_error (per-provider), failed (all providers), db_persist_failed,
+  upsert_user_failed, is_premium_check_failed.
+  Same pattern being rolled out to /api/attempts, /api/payment, webhook.
+
 - 2026-04-25 (continued 6c) — Stripe return celebration `[HUMAN]`:
   CEO: "pierdolnij jakies ostre confetti / fajerwerki jak ktos kupic".
   /api/payment success_url now gets `?payment=success` marker (cancel_url

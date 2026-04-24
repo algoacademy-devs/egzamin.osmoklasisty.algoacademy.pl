@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
-import { upsertUser, logEvent } from "@/db/queries";
+import { upsertUser } from "@/db/queries";
 import { db } from "@/db/client";
 import { payments } from "@/db/schema";
+import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 
 export const runtime = "nodejs";
+
+const ROUTE = "/api/payment";
 
 /**
  * Creates a Stripe Checkout Session (one-time payment, PLN) and returns its URL.
@@ -117,24 +120,42 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const requestId = crypto.randomUUID();
+
+  const ctx = (extra?: Record<string, unknown>) =>
+    requestContext({ request, requestId, route: ROUTE, extra });
+
   // Payment requires a logged-in user so we can link the payment row to them.
   const user = await getUser();
   if (!user) {
+    safeLogEvent("payment.rejected_unauthenticated", null, ctx());
     return NextResponse.json(
       { error: { type: "unauthenticated", message: "Zaloguj się, aby dokonać płatności.", login_url: buildLoginUrl() } },
       { status: 401, headers: { "Cache-Control": "no-store" } },
     );
   }
 
+  const userCtx = (extra?: Record<string, unknown>) =>
+    requestContext({ request, requestId, userId: user.id, route: ROUTE, extra });
+
   // Ensure user row exists in DB before we create the payment row.
-  await upsertUser(user).catch((e) =>
-    console.error("[payment] upsertUser failed:", e),
-  );
+  try {
+    await upsertUser(user);
+  } catch (e) {
+    safeLogEvent("payment.upsert_user_failed", user.id, {
+      ...userCtx(),
+      ...errorPayload(e),
+    });
+  }
 
   let body: JsonBody;
   try {
     body = (await request.json()) as JsonBody;
-  } catch {
+  } catch (e) {
+    safeLogEvent("payment.rejected_invalid_json", user.id, {
+      ...userCtx(),
+      ...errorPayload(e),
+    });
     return errorResponse(400, "invalid_json", "Nie udało się odczytać treści.");
   }
 
@@ -143,12 +164,23 @@ export async function POST(request: Request) {
       ? body.product.trim()
       : "default";
   if (!Object.hasOwn(PRODUCTS, key)) {
+    safeLogEvent("payment.rejected_unknown_product", user.id, {
+      ...userCtx(),
+      received_product: key,
+      known_products: Object.keys(PRODUCTS),
+    });
     return errorResponse(400, "unknown_product", "Nieznany produkt.");
   }
   const product = PRODUCTS[key as keyof typeof PRODUCTS]!;
 
   const origin = getAppOrigin();
   if (!origin) {
+    safeLogEvent("payment.rejected_no_app_url", user.id, {
+      ...userCtx(),
+      next_public_app_url: process.env.NEXT_PUBLIC_APP_URL ?? null,
+      next_public_api_url: process.env.NEXT_PUBLIC_API_URL ?? null,
+      vercel_url: process.env.VERCEL_URL ?? null,
+    });
     return errorResponse(
       503,
       "app_url_not_configured",
@@ -161,7 +193,11 @@ export async function POST(request: Request) {
   let stripe: Stripe;
   try {
     stripe = getStripe();
-  } catch {
+  } catch (e) {
+    safeLogEvent("payment.rejected_stripe_not_configured", user.id, {
+      ...userCtx(),
+      ...errorPayload(e),
+    });
     return errorResponse(
       503,
       "stripe_not_configured",
@@ -205,27 +241,39 @@ export async function POST(request: Request) {
     });
 
     if (!session.url) {
+      safeLogEvent("payment.stripe_no_checkout_url", user.id, {
+        ...userCtx(),
+        session_id: session.id,
+      });
       return errorResponse(502, "stripe_no_checkout_url", "Nie udało się utworzyć sesji płatności.");
     }
 
     // Insert a pending payment row — webhook will flip it to 'completed'.
-    await db
-      .insert(payments)
-      .values({
-        userId: user.id,
-        stripeCheckoutSessionId: session.id,
-        productKey: key,
-        amountPln: product.unitAmount,
-        status: "pending",
-      })
-      .onConflictDoNothing()
-      .catch((e) => console.error("[payment] insert pending payment failed:", e));
+    try {
+      await db
+        .insert(payments)
+        .values({
+          userId: user.id,
+          stripeCheckoutSessionId: session.id,
+          productKey: key,
+          amountPln: product.unitAmount,
+          status: "pending",
+        })
+        .onConflictDoNothing();
+    } catch (e) {
+      safeLogEvent("payment.insert_pending_failed", user.id, {
+        ...userCtx(),
+        ...errorPayload(e),
+        session_id: session.id,
+      });
+    }
 
-    await logEvent({
-      userId: user.id,
-      type: "stripe.checkout.created",
-      payload: { session_id: session.id, product: key, amount_pln: product.unitAmount },
-    }).catch((e) => console.error("[payment] logEvent failed:", e));
+    safeLogEvent("stripe.checkout.created", user.id, {
+      ...userCtx(),
+      session_id: session.id,
+      product: key,
+      amount_pln: product.unitAmount,
+    });
 
     return NextResponse.json(
       { url: session.url },
@@ -233,10 +281,20 @@ export async function POST(request: Request) {
     );
   } catch (e) {
     if (e instanceof Stripe.errors.StripeError) {
-      console.error(`[payment] Stripe: ${e.type} — ${e.message}`);
+      safeLogEvent("payment.stripe_api_error", user.id, {
+        ...userCtx(),
+        stripe_type: e.type,
+        stripe_code: e.code ?? null,
+        stripe_param: e.param ?? null,
+        error: e.message,
+        http_status: e.statusCode ?? null,
+      });
       return errorResponse(502, "stripe_error", e.message);
     }
-    console.error(`[payment] ${e instanceof Error ? e.message : String(e)}`);
+    safeLogEvent("payment.unexpected_error", user.id, {
+      ...userCtx(),
+      ...errorPayload(e),
+    });
     return errorResponse(500, "internal_error", "Nie udało się rozpocząć płatności.");
   }
 }

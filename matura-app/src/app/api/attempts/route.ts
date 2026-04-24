@@ -3,10 +3,13 @@ import { desc, eq } from "drizzle-orm";
 import { getUser } from "@/lib/auth/get-user";
 import { db } from "@/db/client";
 import { attempts } from "@/db/schema";
-import { upsertUser, logEvent } from "@/db/queries";
+import { upsertUser } from "@/db/queries";
+import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 import type { Level } from "@/lib/types";
 
 export const runtime = "nodejs";
+
+const ROUTE = "/api/attempts";
 
 // Shape returned to the client — matches StoredAttempt in src/lib/attempts.ts.
 // Keep in sync!
@@ -25,38 +28,54 @@ type StoredAttemptDto = {
 
 // GET /api/attempts — returns the current user's attempts from DB.
 // Anonymous users get an empty array (they keep using localStorage only).
-export async function GET() {
+export async function GET(request: Request) {
+  const requestId = crypto.randomUUID();
   const user = await getUser();
   if (!user) {
+    // Anon GET is expected (hydrate still runs) — log at info-ish level so we
+    // can spot pathological "anon calls /api/attempts a lot" patterns.
+    safeLogEvent(
+      "attempts.fetched_anon",
+      null,
+      requestContext({ request, requestId, route: ROUTE }),
+    );
     return NextResponse.json([] as StoredAttemptDto[], {
       status: 200,
       headers: { "Cache-Control": "private, no-store" },
     });
   }
 
-  const rows = await db
-    .select()
-    .from(attempts)
-    .where(eq(attempts.userId, user.id))
-    .orderBy(desc(attempts.createdAt));
+  try {
+    const rows = await db
+      .select()
+      .from(attempts)
+      .where(eq(attempts.userId, user.id))
+      .orderBy(desc(attempts.createdAt));
 
-  const dto: StoredAttemptDto[] = rows.map((r) => ({
-    id: r.id,
-    taskId: r.taskId,
-    taskNumber: r.taskNumber,
-    taskTitle: r.taskTitle,
-    sourceYear: r.sourceYear,
-    sourceLevel: r.sourceLevel as Level,
-    fileName: r.imageFilename ?? "",
-    fileSize: r.imageSizeBytes ?? 0,
-    createdAt: r.createdAt.toISOString(),
-    result: r.result,
-  }));
+    const dto: StoredAttemptDto[] = rows.map((r) => ({
+      id: r.id,
+      taskId: r.taskId,
+      taskNumber: r.taskNumber,
+      taskTitle: r.taskTitle,
+      sourceYear: r.sourceYear,
+      sourceLevel: r.sourceLevel as Level,
+      fileName: r.imageFilename ?? "",
+      fileSize: r.imageSizeBytes ?? 0,
+      createdAt: r.createdAt.toISOString(),
+      result: r.result,
+    }));
 
-  return NextResponse.json(dto, {
-    status: 200,
-    headers: { "Cache-Control": "private, no-store" },
-  });
+    return NextResponse.json(dto, {
+      status: 200,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (e) {
+    safeLogEvent("attempts.fetch_db_failed", user.id, {
+      ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
+      ...errorPayload(e),
+    });
+    return NextResponse.json({ error: "db_error" }, { status: 500 });
+  }
 }
 
 // POST /api/attempts — client-side write path. AI grades also flow through
@@ -77,8 +96,14 @@ type PostBody = {
 };
 
 export async function POST(request: Request) {
+  const requestId = crypto.randomUUID();
   const user = await getUser();
   if (!user) {
+    safeLogEvent(
+      "attempts.rejected_unauthenticated",
+      null,
+      requestContext({ request, requestId, route: ROUTE }),
+    );
     return NextResponse.json(
       { error: "unauthenticated" },
       { status: 401, headers: { "Cache-Control": "no-store" } },
@@ -88,7 +113,11 @@ export async function POST(request: Request) {
   let body: PostBody;
   try {
     body = (await request.json()) as PostBody;
-  } catch {
+  } catch (e) {
+    safeLogEvent("attempts.rejected_invalid_json", user.id, {
+      ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
+      ...errorPayload(e),
+    });
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
 
@@ -101,11 +130,29 @@ export async function POST(request: Request) {
     body.sourceLevel === "PP" || body.sourceLevel === "PR" ? body.sourceLevel : null;
 
   if (!id || !taskId || !taskNumber || !taskTitle || sourceYear === null || !sourceLevel) {
+    safeLogEvent("attempts.rejected_invalid_attempt", user.id, {
+      ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
+      received: {
+        id_type: typeof body.id,
+        task_id_type: typeof body.taskId,
+        task_number_type: typeof body.taskNumber,
+        task_title_type: typeof body.taskTitle,
+        source_year: body.sourceYear,
+        source_level: body.sourceLevel,
+      },
+    });
     return NextResponse.json({ error: "invalid_attempt" }, { status: 400 });
   }
 
   // Ensure users row exists before the FK.
-  await upsertUser(user).catch((e) => console.error("[attempts POST] upsertUser:", e));
+  try {
+    await upsertUser(user);
+  } catch (e) {
+    safeLogEvent("attempts.upsert_user_failed", user.id, {
+      ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
+      ...errorPayload(e),
+    });
+  }
 
   const result = (body.result ?? {}) as Record<string, unknown>;
   const pointsAwarded = numOr(result.points_awarded ?? result.pointsAwarded, 0);
@@ -143,15 +190,27 @@ export async function POST(request: Request) {
       })
       .onConflictDoNothing({ target: attempts.id });
 
-    logEvent({
-      userId: user.id,
-      type: "attempt.saved_from_client",
-      payload: { attempt_id: id, task_id: taskId, provider },
-    }).catch((e) => console.error("[attempts POST] logEvent:", e));
+    safeLogEvent("attempt.saved_from_client", user.id, {
+      ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
+      attempt_id: id,
+      task_id: taskId,
+      provider,
+      model,
+      points_awarded: pointsAwarded,
+      max_points: maxPoints,
+      source_level: sourceLevel,
+      source_year: sourceYear,
+    });
 
     return NextResponse.json({ id }, { status: 200 });
   } catch (e) {
-    console.error("[attempts POST] insert failed:", e);
+    safeLogEvent("attempts.insert_db_failed", user.id, {
+      ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
+      ...errorPayload(e),
+      attempt_id: id,
+      task_id: taskId,
+      provider,
+    });
     return NextResponse.json({ error: "db_error" }, { status: 500 });
   }
 }

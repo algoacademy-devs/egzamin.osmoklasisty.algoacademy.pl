@@ -8,7 +8,8 @@ import {
 } from "@/lib/grading";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
-import { upsertUser, isUserPremium, insertAttempt, logEvent } from "@/db/queries";
+import { upsertUser, isUserPremium, insertAttempt } from "@/db/queries";
+import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 
 export const runtime = "nodejs";
 
@@ -19,6 +20,22 @@ type JsonSubmissionBody = {
   photoBase64?: unknown;
   photoMimeType?: unknown;
 };
+
+// EVERY exit from /api/grade (success or failure) produces an event row with
+// full context. See docs/tasks/.../postgres-oauth-persistence for the rule:
+// "w events każda podejrzana zła rzecz musi mieć swój log z ful context".
+//
+// Event types:
+//   grading.requested                  — POST accepted, about to call AI
+//   grading.rejected_unauthenticated   — no session cookie
+//   grading.rejected_no_provider       — OPENAI_API_KEY missing
+//   grading.rejected_invalid_body      — multipart/JSON parse failed
+//   grading.rejected_task_not_found    — taskId doesn't match static data
+//   grading.rejected_no_photo          — photo param empty
+//   grading.provider_error             — one provider failed (logged on fall-through)
+//   grading.failed                     — ALL providers failed (user sees 502)
+//   grading.succeeded                  — returned 200 + attempt row inserted
+//   grading.db_persist_failed          — grade returned but DB insert died
 
 function errorResponse(
   status: number,
@@ -36,10 +53,7 @@ function errorResponse(
         ...(requiredEnv ? { required_env: requiredEnv } : {}),
       },
     },
-    {
-      status,
-      headers: { "Cache-Control": "no-store" },
-    },
+    { status, headers: { "Cache-Control": "no-store" } },
   );
 }
 
@@ -105,10 +119,38 @@ async function readMultipartSubmission(request: Request): Promise<{
   };
 }
 
+const ROUTE = "/api/grade";
+
+function buildCtx(data: {
+  request: Request;
+  requestId: string;
+  userId?: string | null;
+  taskId?: string;
+  extra?: Record<string, unknown>;
+}): Record<string, unknown> {
+  const ctx = requestContext({
+    request: data.request,
+    requestId: data.requestId,
+    userId: data.userId ?? null,
+    route: ROUTE,
+    extra: data.extra,
+  });
+  if (data.taskId) ctx.task_id = data.taskId;
+  return ctx;
+}
+
 export async function POST(request: Request) {
-  // Auth gate — AI grading is login-gated per ADR 0006.
+  const requestId = crypto.randomUUID();
+  const startMs = Date.now();
+
+  // ── STAGE 1: Auth gate ────────────────────────────────────────────────────
   const user = await getUser();
   if (!user) {
+    safeLogEvent(
+      "grading.rejected_unauthenticated",
+      null,
+      buildCtx({ request, requestId }),
+    );
     return NextResponse.json(
       {
         error: {
@@ -121,28 +163,44 @@ export async function POST(request: Request) {
     );
   }
 
-  // Persist / refresh user cache in DB (idempotent).
+  // Persist / refresh user cache — errors logged but non-fatal.
   try {
     await upsertUser(user);
   } catch (e) {
-    console.error("[grade] upsertUser failed:", e);
-    // Non-fatal — continue grading even if DB write fails.
+    safeLogEvent("grading.upsert_user_failed", user.id, {
+      ...buildCtx({ request, requestId, userId: user.id }),
+      ...errorPayload(e),
+    });
   }
 
-  const contentType = request.headers.get("content-type") ?? "";
-
-  // Premium check drives model selection (stronger model for paid users).
-  // Non-blocking — default to free tier on any DB error.
+  // ── STAGE 2: Premium resolution (drives model selection) ──────────────────
   let isPremium = false;
   try {
     isPremium = await isUserPremium(user.id);
   } catch (e) {
-    console.error("[grade] isUserPremium failed:", e);
+    safeLogEvent("grading.is_premium_check_failed", user.id, {
+      ...buildCtx({ request, requestId, userId: user.id }),
+      ...errorPayload(e),
+    });
   }
 
+  // ── STAGE 3: Provider config (OPENAI_API_KEY presence) ────────────────────
   const providerConfigs = getProviderConfigsWithFallback({ premium: isPremium });
-
   if (providerConfigs.length === 0) {
+    safeLogEvent(
+      "grading.rejected_no_provider",
+      user.id,
+      buildCtx({
+        request,
+        requestId,
+        userId: user.id,
+        extra: {
+          is_premium: isPremium,
+          has_openai_api_key: Boolean(process.env.OPENAI_API_KEY?.trim()),
+          openai_base_url_env: process.env.OPENAI_BASE_URL ?? null,
+        },
+      }),
+    );
     return errorResponse(
       503,
       "provider_configuration_missing",
@@ -152,6 +210,8 @@ export async function POST(request: Request) {
     );
   }
 
+  // ── STAGE 4: Body parsing (multipart or JSON) ─────────────────────────────
+  const contentType = request.headers.get("content-type") ?? "";
   let taskId = "";
   let studentText: string | undefined;
   let photoDataUrl = "";
@@ -171,50 +231,60 @@ export async function POST(request: Request) {
       photoDataUrl = submission.photoDataUrl ?? "";
     }
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Invalid grading request.";
+    const message = error instanceof Error ? error.message : "Invalid grading request.";
+    safeLogEvent("grading.rejected_invalid_body", user.id, {
+      ...buildCtx({ request, requestId, userId: user.id }),
+      ...errorPayload(error),
+    });
     return errorResponse(400, "invalid_request", message);
   }
 
+  // ── STAGE 5: Task existence check ────────────────────────────────────────
   const task = getTaskById(taskId);
   if (!task) {
+    safeLogEvent("grading.rejected_task_not_found", user.id, {
+      ...buildCtx({ request, requestId, userId: user.id, taskId }),
+    });
     return errorResponse(404, "task_not_found", `Nie znaleziono zadania ${taskId}.`);
   }
 
+  // ── STAGE 6: Photo present ───────────────────────────────────────────────
   if (!photoDataUrl) {
+    safeLogEvent("grading.rejected_no_photo", user.id, {
+      ...buildCtx({ request, requestId, userId: user.id, taskId }),
+      photo_size_bytes: photoSizeBytes ?? null,
+    });
     return errorResponse(400, "invalid_request", "Brakuje zdjęcia rozwiązania.");
   }
 
-  // isPremium was resolved up-front so it could drive provider config selection.
+  // ── STAGE 7: Valid request — mark started ────────────────────────────────
+  safeLogEvent("grading.requested", user.id, {
+    ...buildCtx({ request, requestId, userId: user.id, taskId }),
+    is_premium: isPremium,
+    photo_size_bytes: photoSizeBytes ?? null,
+    model: providerConfigs[0]!.model,
+    source_level: task.source_level,
+    source_year: task.source_year,
+  });
 
-  await logEvent({
-    userId: user.id,
-    type: "grading.requested",
-    payload: { task_id: taskId, is_premium: isPremium },
-  }).catch((e) => console.error("[grade] logEvent grading.requested failed:", e));
-
-  const startMs = Date.now();
-  const failures: { provider: string; error: string }[] = [];
+  // ── STAGE 8: Grading loop (with per-provider failure logs) ───────────────
+  const failures: { provider: string; model: string; error: string }[] = [];
 
   for (const providerConfig of providerConfigs) {
     try {
       const result = await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
-
       const durationMs = Date.now() - startMs;
 
       if (failures.length > 0) {
         console.warn(
-          `[grade] ${providerConfig.provider} succeeded after ${failures.length} fallback(s): ` +
-            failures.map((f) => `${f.provider}: "${f.error}"`).join("; "),
+          `[grade] ${providerConfig.provider} succeeded after ${failures.length} fallback(s)`,
         );
       }
 
-      // Generate the attempt id up front so DB and client-side LS share the same UUID.
-      // Without this, LS hydration from DB would create phantom duplicates.
+      // Shared UUID so DB attempt row and client-side LS row use the same id
+      // (otherwise LS hydration from DB creates phantom duplicates).
       const attemptId = crypto.randomUUID();
 
-      // Persist attempt to DB (non-blocking — don't fail the response if DB is down).
-      // The client will also reconcile via /api/attempts POST if this insert drops.
       insertAttempt({
         id: attemptId,
         userId: user.id,
@@ -238,51 +308,68 @@ export async function POST(request: Request) {
         result: result as unknown as Record<string, unknown>,
       })
         .then(() => {
-          return logEvent({
-            userId: user.id,
-            type: "grading.succeeded",
-            payload: {
-              attempt_id: attemptId,
-              task_id: taskId,
-              points_awarded: result.points_awarded,
-              max_points: result.max_points,
-              rejection_reason: result.rejection_reason ?? "none",
-              duration_ms: durationMs,
-              is_premium: isPremium,
-            },
+          safeLogEvent("grading.succeeded", user.id, {
+            ...buildCtx({ request, requestId, userId: user.id, taskId }),
+            attempt_id: attemptId,
+            provider: result.provider,
+            model: result.model,
+            points_awarded: result.points_awarded,
+            max_points: result.max_points,
+            confidence: result.confidence,
+            rejection_reason: result.rejection_reason ?? "none",
+            need_human_review: result.need_human_review,
+            duration_ms: durationMs,
+            input_tokens: result.usage?.input_tokens ?? null,
+            output_tokens: result.usage?.output_tokens ?? null,
+            is_premium: isPremium,
           });
         })
-        .catch((e) => console.error("[grade] DB persist failed:", e));
+        .catch((e) => {
+          safeLogEvent("grading.db_persist_failed", user.id, {
+            ...buildCtx({ request, requestId, userId: user.id, taskId }),
+            ...errorPayload(e),
+            attempt_id: attemptId,
+          });
+        });
 
-      // Include attempt_id so the client stores it in LS under the same UUID.
       return NextResponse.json(
         { ...result, attempt_id: attemptId },
         { status: 200, headers: { "Cache-Control": "no-store" } },
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      failures.push({ provider: providerConfig.provider, error: message });
-      console.error(
-        `[grade] provider ${providerConfig.provider} failed: ${message}` +
-          (providerConfigs.indexOf(providerConfig) < providerConfigs.length - 1
-            ? " — trying fallback"
-            : " — no more fallbacks"),
-      );
+      failures.push({
+        provider: providerConfig.provider,
+        model: providerConfig.model,
+        error: message,
+      });
+      // Log every provider failure as a separate event — even if another
+      // provider succeeds afterwards, we want to see the first error.
+      safeLogEvent("grading.provider_error", user.id, {
+        ...buildCtx({ request, requestId, userId: user.id, taskId }),
+        ...errorPayload(error),
+        provider: providerConfig.provider,
+        model: providerConfig.model,
+        base_url: providerConfig.baseUrl || null,
+        is_premium: isPremium,
+        duration_ms_so_far: Date.now() - startMs,
+      });
+      console.error(`[grade] ${providerConfig.provider}/${providerConfig.model} failed:`, message);
     }
   }
 
-  const details = failures.map((f) => `${f.provider}: ${f.error}`).join(" | ");
-
-  await logEvent({
-    userId: user.id,
-    type: "grading.failed",
-    payload: { task_id: taskId, failures },
-  }).catch((e) => console.error("[grade] logEvent grading.failed:", e));
+  // ── STAGE 9: All providers failed ────────────────────────────────────────
+  safeLogEvent("grading.failed", user.id, {
+    ...buildCtx({ request, requestId, userId: user.id, taskId }),
+    is_premium: isPremium,
+    failures,
+    duration_ms: Date.now() - startMs,
+  });
 
   return errorResponse(
     502,
     "grading_provider_error",
     "Nie udało się uzyskać oceny od żadnego dostawcy AI.",
-    details,
+    failures.map((f) => `${f.provider}/${f.model}: ${f.error}`).join(" | "),
   );
 }
