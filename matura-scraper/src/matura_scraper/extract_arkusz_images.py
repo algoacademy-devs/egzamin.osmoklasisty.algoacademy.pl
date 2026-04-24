@@ -37,6 +37,63 @@ _STEM_RENDER_PAD_TOP_BOTTOM_PT = 12.0
 _STEM_RENDER_PAD_SIDES_PT = 5.0
 # After clip + padding, move the bottom edge up by this many output pixels (see render_dpi).
 _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX = 15
+# After raster: keep at most this many bottom rows that are 100% pure white (255 per channel used).
+_MAX_BOTTOM_PURE_WHITE_ROWS = 15
+
+
+def _row_is_all_pure_white(pix: Any, y: int) -> bool:
+    """A row is pure white if every pixel is 255 in each used colorant (and alpha=255 if present)."""
+    w, n, stride, s = int(pix.width), int(pix.n), int(pix.stride), pix.samples
+    if w < 1 or s is None or y < 0 or y >= int(pix.height):
+        return False
+    base = y * stride
+    if n == 1:
+        return all(s[base + x] == 255 for x in range(w))
+    if n == 3:
+        return all(
+            s[base + x * 3] == 255
+            and s[base + x * 3 + 1] == 255
+            and s[base + x * 3 + 2] == 255
+            for x in range(w)
+        )
+    return False
+
+
+def _trim_excess_bottom_pure_white_rows_pixmap(pix: Any, *, max_white_rows: int) -> Any:
+    """If more than ``max_white_rows`` all-white rows are stacked at the bottom, remove the excess.
+
+    This catches tall blank margins in the final PNG; unrelated to PDF clip.
+    """
+    if max_white_rows < 0:
+        return pix
+    w, h, n = int(pix.width), int(pix.height), int(pix.n)
+    if w < 1 or h < 1 or n not in (1, 3) or h <= max_white_rows:
+        return pix
+    white_run = 0
+    for y in range(h - 1, -1, -1):
+        if not _row_is_all_pure_white(pix, y):
+            break
+        white_run += 1
+    if white_run <= max_white_rows:
+        return pix
+    new_h = h - (white_run - max_white_rows)
+    new_h = max(1, new_h)
+    if new_h >= h:
+        return pix
+    stride, s = int(pix.stride), pix.samples
+    out_b = bytearray(new_h * w * n)
+    for y in range(new_h):
+        for x in range(w):
+            di = (y * w + x) * n
+            si = y * stride + x * n
+            out_b[di : di + n] = s[si : si + n]
+    if n == 1:
+        new_pix = fitz.Pixmap(fitz.csGRAY, w, new_h, bytes(out_b), 0)
+    else:
+        new_pix = fitz.Pixmap(fitz.csRGB, w, new_h, bytes(out_b), 0)
+    if hasattr(pix, "close"):
+        pix.close()  # PyMuDF ≥1.24
+    return new_pix
 
 
 def _expand_stem_render_clip(clip: Any, page_rect: Any) -> Any:
@@ -88,12 +145,13 @@ def _clip_rect_for_task_page_render(
     pl_page: Any,
     task_number: str,
     siblings: list[str],
+    render_dpi: int,
 ) -> tuple[Any | None, str]:
     """Returns (fitz.Rect clip or None for full page, label for logging)."""
     if crop_mode == "full":
         return None, "full page"
 
-    stem = compute_task_clip_rect(pl_page, task_number, siblings)
+    stem = compute_task_clip_rect(pl_page, task_number, siblings, render_dpi=render_dpi)
     if stem is None:
         return None, "full page (no stem)"
 
@@ -329,6 +387,7 @@ def extract_arkusz_embedded_images(
                             pl_page=pl_page,
                             task_number=task.number,
                             siblings=siblings,
+                            render_dpi=render_dpi,
                         )
                         if clip_rect is not None and not clip_rect.is_empty and task_page_crop != "full":
                             clip_rect = _expand_stem_render_clip(clip_rect, fitz_page.rect)
@@ -349,6 +408,9 @@ def extract_arkusz_embedded_images(
                         except Exception as exc:
                             console.print(f"[yellow]clip render failed ({exc}); full page[/yellow]")
                             pix = fitz_page.get_pixmap(dpi=render_dpi, alpha=False)
+                        pix = _trim_excess_bottom_pure_white_rows_pixmap(
+                            pix, max_white_rows=_MAX_BOTTOM_PURE_WHITE_ROWS
+                        )
                         pix.save(str(dest))
                         written.append(dest)
                         page_renders.append(
@@ -375,7 +437,7 @@ def extract_arkusz_embedded_images(
                             continue
                         pl_page = pdf_pb.pages[p - 1]
                         siblings = page_to_tasks.get(p, [task.number])
-                        stem = compute_task_clip_rect(pl_page, task.number, siblings)
+                        stem = compute_task_clip_rect(pl_page, task.number, siblings, render_dpi=render_dpi)
                         if stem is None:
                             console.print(f"[dim]skip figure: no stem box for task {task.number}[/dim]")
                             continue

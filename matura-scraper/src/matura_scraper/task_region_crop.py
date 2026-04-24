@@ -22,6 +22,9 @@ _MAX_GRID_LINE_GAP_PT = 16.0
 _FOOTER_STRONA_RE = r"(?i)Strona\s+\d+\s+z\s+\d+"
 # Gap (pt) between clip bottom and the top of the footer text line.
 _FOOTER_CLIP_GAP_PT = 8.0
+# If the last heading row is at the page bottom, trim a huge run of white only when
+# the gap (pt) from the last line of text to the clip bottom exceeds this.
+_MIN_EXCESS_TEXT_BOTTOM_WHITESPACE_PT = 40.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,12 +170,118 @@ def _page_footer_strona_top_y(page: Any) -> float | None:
     return float(h["top"])
 
 
+def _lowest_text_bottom_in_column(
+    page: Any,
+    x0: float,
+    y_top: float,
+    x1: float,
+    y_max: float,
+    footer_text_top: float | None,
+) -> float | None:
+    """Largest character ``bottom`` in the column band, excluding the footer line."""
+    best: float | None = None
+    for ch in page.chars or []:
+        t = float(ch.get("top", 0.0))
+        b = float(ch.get("bottom", 0.0))
+        if b <= y_top or t >= y_max:
+            continue
+        cx0 = float(ch.get("x0", 0.0))
+        cx1 = float(ch.get("x1", 0.0))
+        if cx1 < x0 or cx0 > x1:
+            continue
+        if footer_text_top is not None and t >= footer_text_top - 0.5:
+            continue
+        if best is None or b > best:
+            best = b
+    return best
+
+
+def _lowest_image_bottom_in_column(
+    page: Any,
+    x0: float,
+    y_top: float,
+    x1: float,
+    y_max: float,
+    footer_text_top: float | None,
+) -> float | None:
+    """Largest pdfplumber embedded image ``bottom`` in the column band (diagrams, photos in the stem)."""
+    best: float | None = None
+    for im in page.images or []:
+        t = float(im.get("top", 0.0))
+        b = float(im.get("bottom", 0.0))
+        if b <= y_top or t >= y_max:
+            continue
+        ix0 = float(im.get("x0", 0.0))
+        ix1 = float(im.get("x1", ix0 + float(im.get("width", 0.0))))
+        if ix1 < x0 or ix0 > x1:
+            continue
+        if footer_text_top is not None and t >= footer_text_top - 0.5:
+            continue
+        if best is None or b > best:
+            best = b
+    return best
+
+
+def _lowest_content_bottom_in_column(
+    page: Any,
+    x0: float,
+    y_top: float,
+    x1: float,
+    y_max: float,
+    footer_text_top: float | None,
+) -> float | None:
+    """Bottom edge of the lowest text or embedded raster in the task column (above the footer)."""
+    a = _lowest_text_bottom_in_column(page, x0, y_top, x1, y_max, footer_text_top)
+    b = _lowest_image_bottom_in_column(page, x0, y_top, x1, y_max, footer_text_top)
+    if a is None:
+        return b
+    if b is None:
+        return a
+    return max(a, b)
+
+
+def _tighten_bottom_to_last_text(
+    page: Any,
+    x0: float,
+    y_top: float,
+    x1: float,
+    y_bottom: float,
+    *,
+    hbottom: float,
+    my_row_idx: int,
+    n_heading_rows: int,
+    footer_text_top: float | None,
+    render_dpi: int,
+) -> float:
+    """When the last Zadanie row is at the page bottom, trim excess margin below the last text or image."""
+    if my_row_idx + 1 < n_heading_rows:
+        return y_bottom
+    pad = 15.0 * 72.0 / float(max(1, render_dpi))
+    y_scan_hi = y_bottom
+    if footer_text_top is not None:
+        y_scan_hi = min(y_scan_hi, footer_text_top - 1.0)
+    content_lo = _lowest_content_bottom_in_column(page, x0, y_top, x1, y_scan_hi, footer_text_top)
+    if content_lo is None:
+        return y_bottom
+    excess = y_bottom - content_lo
+    if excess < max(_MIN_EXCESS_TEXT_BOTTOM_WHITESPACE_PT, pad * 1.2):
+        return y_bottom
+    y2 = min(y_bottom, content_lo + pad)
+    return max(y2, hbottom + 14.0)
+
+
 def compute_task_clip_rect(
     page: Any,
     task_number: str,
     sibling_task_numbers_on_page: list[str],
+    *,
+    render_dpi: int = 160,
 ) -> ClipRect | None:
-    """Return clip rect for ``task_number`` on this pdfplumber page, or None to use full page."""
+    """Return clip rect for ``task_number`` on this pdfplumber page, or None to use full page.
+
+    For the bottommost Zadanie row, large blank margin below the last text **or** embedded
+    image is trimmed to ~15px at ``render_dpi`` (see ``_tighten_bottom_to_last_text``).
+    """
     hits = _search_heading_rects(page, task_number)
     if not hits:
         return None
@@ -233,6 +342,19 @@ def compute_task_clip_rect(
     footer_top = _page_footer_strona_top_y(page)
     if footer_top is not None and footer_top > y_top + 20.0:
         y_bottom = min(y_bottom, footer_top - _FOOTER_CLIP_GAP_PT)
+
+    y_bottom = _tighten_bottom_to_last_text(
+        page,
+        x0,
+        y_top,
+        x1,
+        y_bottom,
+        hbottom=hbottom,
+        my_row_idx=my_row_idx,
+        n_heading_rows=len(rows),
+        footer_text_top=footer_top,
+        render_dpi=render_dpi,
+    )
 
     x0 = max(0.0, x0)
     x1 = min(page_w, x1)
