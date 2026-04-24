@@ -13,6 +13,7 @@ import {
   ProgressViewToggle,
   type ProgressView,
 } from "@/components/progress/view-toggle";
+import { LevelFilterToggle } from "@/components/progress/level-toggle";
 import { MasteryLegend } from "@/components/progress/task-tile";
 import type { MegaTag, SubTag } from "@/lib/types";
 
@@ -52,8 +53,9 @@ export default async function ProgressPage({
 
         <MasteryLegend />
 
-        <div className="flex">
+        <div className="flex flex-wrap gap-3">
           <ProgressViewToggle active={view} />
+          <LevelFilterToggle />
         </div>
 
         {view === "matury" ? (

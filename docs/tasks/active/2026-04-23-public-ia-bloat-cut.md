@@ -139,6 +139,23 @@ doesn't exist as a public destination yet.
     `matura:target-level` localStorage key which existing components
     already read via `useTargetLevel`. No cross-component plumbing
     required.
+- 2026-04-24 — **Commit C shipped: visible PP/PR toggle on /progress.**
+  New `<LevelFilterToggle>` at `components/progress/level-toggle.tsx`
+  — styled as a peer to `<ProgressViewToggle>` (Pass D tokens:
+  `rounded-pill border-border bg-surface p-0.5`, active
+  `bg-ink text-surface`). Reads via the existing exported
+  `useTargetLevel` hook from `progress-tracker.tsx`; writes to the same
+  shared `matura:target-level` localStorage key that the home +
+  Ćwicz recommender also read. Synthesizes a `StorageEvent` on write so
+  same-tab consumers (`MaturaProgressGrid`, `ProgressTracker`,
+  `ProgressHero`) react immediately without needing a cross-tab round
+  trip. Mounted at `/progress` inside a `flex flex-wrap gap-3` row
+  alongside the existing view toggle — both are filter dimensions,
+  two-per-row on wide, stacks on mobile. Intentionally did NOT extract
+  a shared `<LevelToggle>` to replace the legacy inline pickers in
+  `next-task-button.tsx` + `recommended-task-card.tsx` (they use
+  Pass D-forbidden `bg-zinc-*` tokens per the design spec kill-list,
+  which is a separate migration — YAGNI today).
 - 2026-04-24 — **Commit B shipped: Baza cold-visit defaults +
   closed-before-open in difficulty-asc sort** (`task-browser.tsx`).
   - Level fallback: `"all"` → `"PP"`. Year fallback: `"all"` →
