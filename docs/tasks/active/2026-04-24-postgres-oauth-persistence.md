@@ -1,0 +1,191 @@
+---
+id: 2026-04-24-postgres-oauth-persistence
+status: active
+priority: P0
+created: 2026-04-24
+updated: 2026-04-24 18:30
+blocks: [e2e-verification, launch-readiness-ops]
+blocked-by: [algoacademy-pl-auth-cookie-confirm]
+owner: —
+---
+
+# Postgres V1 persistence + cross-domain cookie auth
+
+## Cel
+
+AI grading results persist to Postgres (not localStorage); `/api/grade`
+gated behind verified `.algoacademy.pl` SSO cookie; generic `events`
+table collecting every user action + error for audit and future Stripe
+webhooks. Observable: logged-in user hits `/solve/*` → oceniania AI
+row ląduje w `attempts`, zdarzenie ląduje w `events`, widoczne w
+Drizzle Gateway.
+
+## Dlaczego to się robi TERAZ (intencja + wartość biznesowa)
+
+Trzy wymuszenia z tej samej rozmowy z CEO (2026-04-24):
+
+1. **"Musze przerzucic to z localStorage na SQLite/Postgres"** — CEO
+   zlokowało persistence w MUST, bez niego launch nie ma sensu bo user-data
+   jest ulotne per-device.
+2. **"Wszystkie operacje w jednej tabelce na logi"** — generyczny audit
+   trail na uruchomienie analityki / debugowania / Stripe webhooków,
+   zanim mamy Sentry.
+3. **"Cookie na wielu domenach, algoacademy.pl"** — SSO identity owned
+   by parent product; matura nie duplikuje auth. Zamyka długi open thread
+   "jak logujemy userów pre-launch".
+
+Supersedes:
+- `[HUMAN]` 2026-04-24 launch-plan lock "Anon 3 AI grades/IP + email-capture
+  modal" (acquisition funnel killed).
+- `[HUMAN]` 2026-04-24 launch-plan lock "Backend/DB out of MUST" (reversed
+  — Postgres w V1 jest MUST).
+- `[HUMAN]` 2026-04-22 "Postgres for persistence" — zachowane, ale dodana
+  konkretna ścieżka (Dokploy self-host + Drizzle Gateway, nie Neon/Supabase).
+
+Rationale doc:
+[`docs/adr/0006-cross-domain-shared-cookie-auth.md`](../../adr/0006-cross-domain-shared-cookie-auth.md).
+
+## Stan pracy (rolling log — append, never rewrite history)
+
+- 2026-04-24 16:00 — konwersacja z CEO: "super szybko przerzucic na sqlite
+  / potem postgres". SQLite rozważony i odrzucony (Dokploy Postgres już
+  stoi + network-accessible via Drizzle Gateway).
+- 2026-04-24 17:15 — auth scope pressure-tested. Początkowo zakładaliśmy
+  Auth.js + Google OAuth w matura-app → user odpowiedział "konta będą
+  różne, tylko cookie na wielu domenach, będzie name i userid" → pivot
+  na cross-domain shared-cookie model.
+- 2026-04-24 17:45 — CEO potwierdza: A2 TEXT user_id / B1 HMAC / C3 AI
+  grading login-gated (anon self-grade zostaje w LS). Flag'owany konflikt
+  z 2026-04-24 anon flow — CEO akceptuje supersedes.
+- 2026-04-24 18:00 — ADR 0006 napisane i committed. Root CLAUDE.md
+  rozszerzony o "Auth model — HARD RULE" section. Memory zapisany
+  (`project_auth_model.md`). `project_storage_model.md` zaktualizowany.
+- 2026-04-24 18:15 — `launch-plan.md` zaktualizowany: superseded sekcja
+  dodana na górze, MOSCOW table + Grading flows + Persistence sekcje
+  przepisane, COULD section promotowany Postgres+SSO do MUST.
+- 2026-04-24 18:30 — spec napisany:
+  [`docs/superpowers/specs/2026-04-24-postgres-oauth-persistence-design.md`](../../superpowers/specs/2026-04-24-postgres-oauth-persistence-design.md).
+  Self-review passed (§14 w specu). Task file opened (ten).
+
+## Edge cases / gotchas odkryte podczas pracy
+
+- **Next.js middleware runs on Edge runtime domyślnie** → `node-postgres`
+  tam nie działa. Verification HMAC jest pure-JS (Edge-compatible), ALE
+  UPSERT usera musi być w Node runtime (server component / route handler).
+  Middleware przekazuje `x-user-id` / `x-user-name` jako headers → helper
+  `getCurrentUser()` robi UPSERT lazy na pierwszym wywołaniu.
+- **Drizzle pg-core GIN indexes** wymagają raw SQL — builder API ich nie
+  expose w tej chwili. Workaround: include w initial migration raw, `drizzle-kit generate`
+  potem nie wykrywa diffu.
+- **Cookie format nie jest jeszcze zweryfikowany z algoacademy.pl** —
+  spec zakłada `base64(id).base64(name).hex(hmac)`. Musi być
+  potwierdzone przez auth-service-owner ZANIM first deploy z auth
+  działa.
+- **Anon attempts z localStorage nie są migrowane** do DB — celowe,
+  nie mieliśmy ich jak przypisać do user_id. Task-detail page robi
+  client-side union (LS + DB) więc userom nie znika historia.
+- **`is_team` / admin role** wycięte z V1 users table — dopiero gdy
+  pierwszy admin feature ships, dodajemy `admins` join-table.
+
+## Decyzje podjęte w trakcie (inline)
+
+- `[HUMAN]` 2026-04-24: **Cross-domain cookie auth** (nie Auth.js w
+  matura-app) — ADR 0006 lock. Matura never does login; algoacademy.pl
+  owns identity.
+- `[HUMAN]` 2026-04-24: **AI grading login-gated**; anon = self-grade only,
+  zero DB footprint. Supersedes 2026-04-24 "anon 3 AI grades/IP" lock.
+- `[HUMAN]` 2026-04-24: **Postgres w V1 MUST**, 3 tabele (users, attempts,
+  events). Supersedes 2026-04-24 "Backend/DB out of MUST" lock.
+- `[HUMAN]` 2026-04-24: **Stripe** jako payment provider (V2; nie blokuje
+  V1 schematu).
+- `[AGENT]` `users.id TEXT PRIMARY KEY` (nie UUID) — cookie dostarcza
+  opaque string, przyjmujemy dowolny format. User said "nie wiem" → default.
+- `[AGENT]` **HMAC SHA-256** dla weryfikacji cookie (nie JWT) — user said
+  "nie wiem" → default safe. Jeśli algoacademy.pl używa JWT, zmiana jest
+  10 linijek w `verifyAuthCookie()`.
+- `[AGENT]` **Drizzle ORM** (nie Prisma, nie raw SQL) — portable na
+  Postgres, cleaner TypeScript niż Prisma, lżejszy cold start.
+- `[AGENT]` **Drizzle Gateway dla admin UI** vs raw psql/pgAdmin — user
+  już to ma zdeployowane na `db.algoacademy.pl`, nie dyskutujemy.
+- `[AGENT]` **`drizzle-kit generate` + `migrate`** workflow (nie `push`) —
+  `push` DROP-uje kolumny bez ostrzeżenia, niebezpieczne na prodzie z
+  realnymi danymi. Push tylko jednorazowo na setup, potem migracje.
+- `[AGENT]` **`raw_response_text` wywalone** z `attempts.result` — 20-50 KB
+  per row dla danych których nikt nie czyta. Potrzebujemy logów grading-call
+  → do `events`, nie do attempts.
+- `[AGENT]` **`sub_tag` / `difficulty_rating` NIE denormalizowane** na
+  attempts — są computed z current task JSON state, frozen-history nie
+  ma sensu (Elo używa current, progress używa current).
+
+## Acceptance criteria
+
+- [ ] 3 tabele (users, attempts, events) widoczne w Drizzle Gateway z
+      expected indexami.
+- [ ] `matura-app/src/db/schema.ts` + `drizzle.config.ts` + `client.ts`
+      istnieją, `npx drizzle-kit introspect` zero-diff vs prod.
+- [ ] `verifyAuthCookie()` unit-tested (happy path + 3 failure modes).
+- [ ] Middleware verifies cookie i przekazuje `x-user-id` / `x-user-name`
+      headers.
+- [ ] `getCurrentUser()` helper robi idempotent UPSERT na `users`.
+- [ ] `/api/grade` 401 + redirect hint gdy brak verified cookie; 200 + DB row gdy jest.
+- [ ] `events` logged for `user.upserted`, `grading.requested`, `grading.succeeded`,
+      `grading.failed`, `auth.verify_failed` (minimum).
+- [ ] Dokploy env vars ustawione: `DATABASE_URL`, `ALGOACADEMY_AUTH_SECRET`,
+      `ALGOACADEMY_AUTH_COOKIE_NAME`. Deploy green.
+- [ ] Ręczna verification: log do algoacademy.pl, wejdź na matura, oceń
+      1 zadanie, sprawdź że attempt + events rows są w Drizzle Gateway.
+- [ ] Task browser + self-grade + task detail nadal działają dla anonów
+      (bez regresji base layer).
+- [ ] Regression Playwright spec covers: (a) anon → "Zaloguj" redirect,
+      (b) logged-in → grade → DB.
+
+## Next concrete step (if I walked away right now)
+
+**Najpierw — user musi zreview'ować spec**
+(`docs/superpowers/specs/2026-04-24-postgres-oauth-persistence-design.md`).
+Zatwierdzenie = GO na writing-plans.
+
+**Gdy user zatwierdzi spec**: wywołać `superpowers:writing-plans` skill
+żeby rozpisać implementation plan z checkpointami (per-spec → per-commit).
+Plan będzie się kierował sekcją §11 (Rollout plan) w specu jako
+backbone.
+
+**ZANIM jakikolwiek kod touching matura-app/src/**: confirm z
+algoacademy.pl-side owner że HMAC cookie istnieje + znamy format +
+mamy shared secret. Bez tego Step 4 w §11 nie rusza.
+
+## Open questions / needs user input
+
+Z `docs/superpowers/specs/…#13`:
+
+**Blocking pre-implementation:**
+- [ ] Czy `algoacademy.pl` main service już ma HMAC-signed cookie
+      scoped do `.algoacademy.pl`? Jeśli nie → to praca musi się wydarzyć
+      tam NAJPIERW.
+- [ ] Dokładny format cookie + HMAC scheme. Spec zakłada
+      `base64.base64.hex-sha256`. Potwierdź z ownerami algoacademy.pl auth.
+- [ ] Format `DATABASE_URL` dla Dokploy-internal networking (usługa-po-usłudze
+      hostname vs public SSL).
+
+**Non-blocking:**
+- [ ] Rate-limit keying — per-IP (current) vs per-user (post-login)?
+      Spec inherits per-IP, potwierdź OK.
+- [ ] Event retention — bez TTL w V1, revisit przy >10M rows?
+
+## Research / sources actually used
+
+- **ADR 0006** — [`docs/adr/0006-cross-domain-shared-cookie-auth.md`](../../adr/0006-cross-domain-shared-cookie-auth.md)
+  (written this session).
+- **Auth.js docs** — verified Drizzle adapter schema via context7
+  (`/websites/authjs_dev`) — confirmed we're NOT using it (cross-domain
+  cookie supersedes Auth.js approach), but we checked the default schema
+  would have required `users.email UNIQUE + emailVerified + name + image
+  + accounts table` + mixed camelCase cols. Zero of those relevant now.
+- **Current `matura-app/src/lib/attempts.ts`** — LS schema inspected to
+  understand what's migrating (spoiler: nothing migrates from anon LS,
+  only logged-in users going forward).
+- **Current `matura-app/src/lib/grading.ts`** — `GradingResult` shape
+  = what lands in `attempts.result` JSONB.
+- **Root `CLAUDE.md`** — documentation-discipline + provenance rules +
+  public-page approval gate (none of this touches public content, so
+  no gate).

@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-24 (ship-today round: anon 3-grade + landing → /o-projekcie + base-value principle + kontakt@algoacademy.pl)_
+_Updated: 2026-04-24 (late: DB-pivot to Postgres-on-Dokploy + ADR 0006 cross-domain cookie auth; anon AI-grade flow KILLED, backend-DB promoted to MUST)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -13,14 +13,13 @@ _Updated: 2026-04-24 (ship-today round: anon 3-grade + landing → /o-projekcie 
 
 ## In progress (active work, parallelised across branches/worktrees)
 
-- [`sso-via-algoacademy`](../tasks/active/2026-04-24-sso-via-algoacademy.md) —
-  **branch `feat/sso-via-algoacademy`, cut 2026-04-24**: replaces the hardcoded
-  3-user stub with SSO against algoacademy.pl's better-auth. Separate databases,
-  session cookie shared on `.algoacademy.pl`, HTTP-validated on every request.
-  Blocked-by: sibling PR `feat/sso-trust-matura-subdomain` on algoacademy.pl
-  (adds `trustedOrigins`, `resolve-redirect`, `matura-check`, `/auth/logout`
-  endpoints). See [ADR 0006](../adr/0006-sso-via-algoacademy-better-auth.md).
-  Dev port moved from 3000 → 3001.
+- [`postgres-oauth-persistence`](../tasks/active/2026-04-24-postgres-oauth-persistence.md) —
+  **P0 pre-launch, late 2026-04-24 CEO-driven pivot**: attempts z localStorage
+  → Postgres na Dokployu (Drizzle Gateway na `db.algoacademy.pl`), 4 tabele
+  (users/attempts/subscriptions/events) — SQL wklejony do Gateway i potwierdzony.
+  SSO auth przez `better-auth` na algoacademy.pl (PR #4 zmerge'owany, `45b33cc`).
+  **Current state**: schema w prod DB, trwa local Drizzle ORM setup.
+  ADR [0006](../adr/0006-sso-via-algoacademy-better-auth.md).
 - [`public-ia-bloat-cut`](../tasks/active/2026-04-23-public-ia-bloat-cut.md) —
   **Radek + multi-person feedback 2026-04-24**: `/` staje się public task
   browser, tylko "Sprawdź AI" za loginem; równolegle cut info-overwhelm
@@ -77,6 +76,9 @@ the unblocking task is either in progress or on the Next-up queue)_
 
 _Move closed tasks here with date + commit short-SHA._
 
+- 2026-04-24 — SSO via algoacademy.pl better-auth shipped (PR #4, `45b33cc`):
+  `getUser()` helper, middleware rewrite, `auth-urls.ts`, login page removed,
+  dev port 3000→3001. `[ADR 0006](../adr/0006-sso-via-algoacademy-better-auth.md)`.
 - 2026-04-23 — declutter audit across every student-facing surface.
   26 findings, 1 cross-cutting pattern (`Zadanie N. (0–M)` prefix
   duplication on 5 surfaces), recommended first commit: add
@@ -171,15 +173,27 @@ _Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
 
 - `[HUMAN]` **Ship approach**: ship-today, iterate-live. Zero multi-week critical path. Feedback loop already działa (Discord webhook z feedback widget + dispute button + grading rejection pipeline). → `launch-plan.md`
 - `[HUMAN]` **Base value principle**: app must be useful first-visit even when AI layer fails. Base = baza + progress + self-grade; AI grading = upgrade on top, not baseline. Triage: base-layer bugs P0, AI-layer bugs P1. → memory `project_base_value_non_ai.md` + `launch-plan.md`
-- `[HUMAN]` **Anon flow**: 3 AI grades/IP lifetime ("jak GPT"), pełny wynik zawsze widoczny, email-capture modal po 4. submicie → `/api/email-capture` → Discord webhook lead + magic-link migracja gdy SSO (algoacademy.pl) wchodzi. Revises prior lock `[HUMAN]` 2026-04-22 "30/acct freemium" which presupposed konta — pre-SSO reality is 3-free-per-IP. → `launch-plan.md`
+- ~~`[HUMAN]` **Anon flow**: 3 AI grades/IP lifetime~~ → **SUPERSEDED late 2026-04-24** by ADR 0006. New: AI grading login-gated only; anon = browse + manual self-grade, zero DB footprint.
 - `[HUMAN]` **Contact channel locked**: `kontakt@algoacademy.pl` w footer każdej publicznej strony, bez sztywnego <1h SLA (closes escalation from 2026-04-22 round). → `launch-plan.md`
 - `[AGENT]` **Landing relocation** (rec C): current countdown + hero content → `/o-projekcie` (link w footer + nav); thin countdown-only strip PP/PR nad task browserem na `/`. Resolves countdown-target + first-fold open questions from 2026-04-22 round.
 - `[HUMAN]` **Sentry out of MUST** — Discord webhook z feedback + disputów + grading-call logs wystarczają na starcie. Post-launch zostaje jako SHOULD. → `launch-plan.md`
-- `[HUMAN]` **Backend/DB + SSO + admin panel out of MUST** — localStorage na starcie; Postgres + SSO + admin dashboard w COULD (post-launch). → `launch-plan.md`
+- ~~`[HUMAN]` **Backend/DB + SSO + admin panel out of MUST**~~ → **PARTIALLY SUPERSEDED late 2026-04-24**. Backend/DB i SSO promoted to MUST (ADR 0006 + postgres-oauth-persistence task). Admin panel nadal out of MUST.
 - `[AGENT]` **"Moje zgłoszenia"** = rebrand istniejącej attempts list → tab na `/progress`. Nie nowa strona. → `launch-plan.md`
 - `[AGENT]` **Geometry crops scope split**: grading input dla 49 blind tasks + mobile whole-task images = dwa osobne task files, oba SHOULD (nie MUST — trust-mitigated przez `need_human_review` flag już w prod).
 - `[HUMAN]` **Filter UX fix** w task browser to MUST — user-flagged frustrujące 2026-04-24. Self-assigned.
-- `[HUMAN]` **Public-IA Shape A'** locked: `/` = task browser, `/task/[id]` public (rubryka + odpowiedź), tylko `/solve/[id]` za email-capture gate. Resolves Q1 z [`public-ia-bloat-cut`](../tasks/active/2026-04-23-public-ia-bloat-cut.md).
+- `[HUMAN]` **Public-IA Shape A'** locked: `/` = task browser, `/task/[id]` public (rubryka + odpowiedź), tylko `/solve/[id]` za gate. Resolves Q1 z [`public-ia-bloat-cut`](../tasks/active/2026-04-23-public-ia-bloat-cut.md). **NOTE late 2026-04-24**: gate zmienił się z "email-capture" na "verified algoacademy.pl SSO cookie" (ADR 0006). Anon może widzieć `/solve/*` ale przycisk "Oceń AI" → redirect do login. Self-grade zawsze dostępny.
+
+### Decisions locked late 2026-04-24 round — DB-pivot (see [ADR 0006](../adr/0006-cross-domain-shared-cookie-auth.md) + [spec](../superpowers/specs/2026-04-24-postgres-oauth-persistence-design.md))
+
+- `[HUMAN]` **Auth model** = cross-domain HMAC cookie z `algoacademy.pl` main. Matura-app **NEVER** performs login. ADR 0006 = permanent lock. Any future PR introducing Auth.js / OAuth / passwords / magic links = reject unless supersedes ADR 0006. → `CLAUDE.md § Auth model` + `memory/project_auth_model.md`
+- `[HUMAN]` **V1 Postgres schema** = 3 tabele (users, attempts, events). Not 4, not 5. No accounts/sessions (auth external), no email_captures (folded into events), no subscriptions (V2). → spec.
+- `[HUMAN]` **AI grading login-gated** z pierwszego dnia. Anon = browse + manual self-grade (localStorage, unchanged). `/api/grade` 401 + redirect gdy brak cookie.
+- `[HUMAN]` **Stripe** jako payment provider (V2, deferred — nie blokuje V1 schematu).
+- `[AGENT]` **Drizzle ORM** + **Drizzle Gateway na `db.algoacademy.pl`** jako admin UI. `generate` + `migrate` workflow (nie `push`) docelowo. Push jednorazowo przy setupie.
+- `[AGENT]` **HMAC SHA-256** (nie JWT) dla cookie verification — user said "nie wiem", default safe pick. Format cookie: `base64(userId).base64(name).hex(hmac)` (needs confirmation with algoacademy.pl owner).
+- `[AGENT]` **`users.id TEXT PRIMARY KEY`** (nie UUID) — cookie ships opaque string, nie generujemy go tu.
+- `[AGENT]` **`raw_response_text` wywalone** z `attempts.result JSONB` — 20-50 KB/row niepotrzebne, logi grading-call idą do `events`.
+- `[AGENT]` **Bez anon-to-auth merge logic** — anon nigdy nie ma DB row, jak loguje się pierwszy raz to czysta karta.
 
 ## How to use this file
 

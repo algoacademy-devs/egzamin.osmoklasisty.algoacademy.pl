@@ -1,6 +1,6 @@
 # Launch plan — matura 2026 pre-launch MoSCoW
 
-_Last updated: 2026-04-24 (ship-today round: anon 3-grade + landing → /o-projekcie + base-value principle + kontakt@algoacademy.pl)_
+_Last updated: 2026-04-24 (DB-pivot round: Postgres+SSO-cookie auth moved INTO MUST, anon AI-grade flow + email-capture KILLED by ADR 0006 — see "Superseded" section below)_
 
 > **Market window:** matura PP = 2026-05-05, PR = 2026-05-11. Panic-study peak = ostatnie 2 tygodnie przed egzaminem.
 >
@@ -37,7 +37,25 @@ Duża część pierwotnej MoSCoW z 21.04 już zamknięta (commits na main):
 
 ---
 
-## Locked decisions (2026-04-24 round)
+## Superseded by DB-pivot round (late 2026-04-24)
+
+**Late 2026-04-24 CEO-driven pivot** revised the auth / persistence story:
+- Postgres-on-Dokploy + cross-domain cookie SSO from algoacademy.pl landed as
+  **`[HUMAN]` lock** (ADR [0006](adr/0006-cross-domain-shared-cookie-auth.md)).
+- AI grading is **login-gated from the start** — no 3-free-grades/IP anon flow,
+  no email-capture modal. Anon users still get manual self-grade (localStorage).
+- "Backend/DB out of MUST" is **reversed** — schema ships in V1 (3 tables:
+  users, attempts, events).
+
+Original 2026-04-24 MoSCoW rows that are **no longer authoritative**:
+
+- ~~"Flow anon: 3 AI grades / IP lifetime + email-capture modal po 4."~~ → see below
+- ~~"Flow logged: 30 AI grades / 24h / IP (= ma email-capture token w LS)"~~ → see below
+- ~~"Login pre-SSO: email capture → Discord lead + localStorage token"~~ → killed
+- ~~"Backend/DB Out of MUST"~~ → reversed, Postgres in V1 MUST
+- ~~"Anon 3 AI grades / IP lifetime" in MUST > Grading flows~~ → killed
+
+## Locked decisions (2026-04-24 round, incorporating DB-pivot)
 
 Tagi: `[HUMAN]` = user explicit lock; `[AGENT]` = agent pick bez push-back'u (re-confirm przed downstream commit).
 
@@ -45,9 +63,12 @@ Tagi: `[HUMAN]` = user explicit lock; `[AGENT]` = agent pick bez push-back'u (re
 |---|---|---|
 | **Base value principle** | App useful first-visit nawet gdy AI layer fails. Base = baza + progress + self-grade; AI = upgrade. Triage: base P0, AI P1. | `[HUMAN]` 2026-04-24 |
 | **Ship approach** | Ship-today, iterate-live. Zero multi-week critical path. | `[HUMAN]` 2026-04-24 |
-| **Flow anon** | 3 AI grades / IP lifetime ("jak GPT"). Pełny wynik zawsze widoczny. Modal po 4. submicie. | `[HUMAN]` 2026-04-24 |
-| **Flow logged** | (= ma email-capture token w localStorage) 30 AI grades / 24h / IP. Self-grade bez limitu. | `[HUMAN]` 2026-04-24 |
-| **"Login" pre-SSO** | Email capture — wpisuje email → `/api/email-capture` → Discord webhook lead + localStorage token. Zero real auth. Post-SSO (algoacademy.pl integration): magic-link migracja lead-emails → prawdziwe konta. | `[HUMAN]` 2026-04-24 |
+| **Auth model** | Cross-domain HMAC cookie from algoacademy.pl — matura-app NEVER performs login. See [ADR 0006](adr/0006-cross-domain-shared-cookie-auth.md). | `[HUMAN]` 2026-04-24 (late) |
+| **Flow anon** | Browse + manual self-grade only. No AI grading access. Zero DB footprint for anon. | `[HUMAN]` 2026-04-24 (late, supersedes "3 AI grades / IP") |
+| **Flow logged** | 30 AI grades / 24h / IP (rate-limit bucket keyed on IP, not user) + unlimited self-grade. | `[HUMAN]` 2026-04-24 (late, supersedes "email-capture token" version) |
+| **"Login"** | Cross-domain HMAC cookie set by algoacademy.pl main auth. Redirect `/api/grade` → algoacademy.pl/login when cookie missing. | `[HUMAN]` 2026-04-24 (late, replaces email-capture) |
+| **DB / persistence** | Postgres on Dokploy, Drizzle ORM, Drizzle Gateway at db.algoacademy.pl. V1 schema = 3 tables: users, attempts, events. | `[HUMAN]` 2026-04-24 (late, reverses "Backend/DB out of MUST") |
+| **Payment provider (V2)** | Stripe. Subscription state table + users.stripe_customer_id deferred to V2 (post-first-paid-user). | `[HUMAN]` 2026-04-24 (late) |
 | **Rate limit bucket** | Jeden IP = jeden bucket, niezależnie od stanu loginu | `[HUMAN]` 2026-04-24 |
 | **Self-grade dla anon** | Dostępny bez gate, localStorage + Elo update (jak logged) | `[AGENT]` z user-context "ocenianie ręczne przez usera" 2026-04-24 |
 | **Landing relocation** | Full landing content na `/o-projekcie` (link w footer + nav). Thin countdown-only strip PP/PR nad task browserem na `/` (urgency trigger, nie full hero). | `[AGENT]` rec C, 2026-04-24 |
@@ -81,12 +102,18 @@ Tagi: `[HUMAN]` = user explicit lock; `[AGENT]` = agent pick bez push-back'u (re
 - **X-Forwarded-For extraction** w `/api/grade` (silent-killer gotcha — bez tego wszyscy z jednego Traefik IP = jeden bucket)
 - **Rate limit** 30/h/IP + **kill switch** `GRADING_ENABLED` env flag
 
-### Grading flows (anon + logged)
+### Grading flows (anon + logged) — revised per ADR 0006
 
-- **Anon 3 AI grades / IP lifetime** (wspólny counter z rate-limit bucketem)
-- **Email capture modal** po 4. submicie → `/api/email-capture` → Discord webhook lead (+ magic-link migracja gdy SSO wchodzi)
-- **Logged** (= email captured): 30/h/IP AI grades
+- **Anon** — browse + manual self-grade only (localStorage, zero DB). `/api/grade` returns 401 when cookie missing.
+- **Logged** (verified SSO cookie from algoacademy.pl): 30 AI grades / 24h / IP rate-limit + unlimited self-grade. AI grading results persist to Postgres `attempts` table.
 - **Split button "Oceń z AI / Oceń samodzielnie"** na `/solve/[id]` — Maisho. Self-grade zawsze dostępny (anon + logged), nie wlicza się do rate limitów. Delivers base-value principle: "app useful nawet gdy AI się rypnie".
+
+### Persistence (DB-pivot MUST)
+
+- **Postgres schema** (3 tables: `users`, `attempts`, `events`) wklejony w Drizzle Gateway SQL tab → potwierdzone że widać w db.algoacademy.pl
+- **`matura-app/src/db/schema.ts`** + **Drizzle client** + **middleware cookie verification** + **`/api/grade` login gate** — all V1 must-haves
+- **Env vars w Dokployu**: `DATABASE_URL`, `ALGOACADEMY_AUTH_SECRET`, `ALGOACADEMY_AUTH_COOKIE_NAME` — wszystkie ustawione, app fail-closed gdy brakuje
+- See [spec](superpowers/specs/2026-04-24-postgres-oauth-persistence-design.md) + [task](tasks/active/2026-04-24-postgres-oauth-persistence.md)
 
 ### Observability (minimal)
 
@@ -111,8 +138,9 @@ Tagi: `[HUMAN]` = user explicit lock; `[AGENT]` = agent pick bez push-back'u (re
 
 ## 🟢 COULD — post-launch (order flexible)
 
-- **SSO integration** z algoacademy.pl (konsumujemy token) + magic-link migracja lead-emails → prawdziwe konta
-- **Postgres schema** (users + attempts JSONB) + migracja localStorage → DB (lossless)
+- ~~**SSO integration** z algoacademy.pl~~ → **promoted to MUST** per ADR 0006 (late 2026-04-24)
+- ~~**Postgres schema** (users + attempts JSONB) + migracja localStorage → DB~~ → **promoted to MUST** per DB-pivot (late 2026-04-24)
+- **Stripe subscriptions** — V2 tabela `subscriptions` + `users.stripe_customer_id` + webhook handler. Rysujemy jak pierwszy user kliknie upgrade.
 - **30/account limit** (nakłada się na 30/IP jako defense-in-depth — per-IP zostaje forever, bo inaczej sybil attack: ktoś robi nowe konta i omija limit. Natural deterrent: nowe konto = utrata synchronizacji progresu + gamifikacji. Implementacja: zwykły middleware, AI to zoneshotuje.)
 - **Admin monitoring dashboard** (grading_feedback queries + anomaly alerts)
 - **Auto-fallback** na stronger model na thumbs-down ([STRICT TODO w backlog](product-backlog.md))
