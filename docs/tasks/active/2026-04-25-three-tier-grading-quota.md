@@ -453,8 +453,8 @@ hard 402. Pasuje do base-value principle.
   Wave F4 but UI silently mapped every 402/429 to "Sprawdź połączenie
   internetowe". Gotcha: `Button` primitive has no `asChild` API, so the
   anon login CTA is rendered as a styled `<a>` (full-page nav, not a
-  POST). Verified locally tsc + lint clean. Commit SHA filled in
-  post-commit.
+  POST). Verified tsc + lint + vitest 76/76 + build (1097 pages)
+  all green. Commit `1a3691a`.
 
 ## Decyzje podjęte w trakcie
 
