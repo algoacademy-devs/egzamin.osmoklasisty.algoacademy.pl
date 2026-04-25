@@ -2166,7 +2166,7 @@ function SolveGrading({
     <section className="bg-surface border border-border rounded-md p-5">
       <div className="mb-4">
         <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-          Ocenianie · zad. {task.number} · {task.source_year}{" "}
+          Ocenianie · Zadanie {task.number} · {task.source_year}{" "}
           {task.source_level}
         </div>
         <h2 className="mt-1 font-serif text-xl leading-tight text-ink">

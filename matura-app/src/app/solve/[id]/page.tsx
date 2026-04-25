@@ -23,9 +23,16 @@ export default async function SolvePage({
     notFound();
   }
 
+  const isDevMockGrading =
+    process.env.NODE_ENV !== "production" &&
+    process.env.DEV_MOCK_GRADING === "1";
+
   let freeTierAiQuotaExhausted = false;
   const user = await getUser();
-  if (user) {
+  // With DEV_MOCK_GRADING, /api/grade skips quota — do not block the solve
+  // shell (no photo → loading) for UX / notification testing when the real
+  // cap is already hit.
+  if (user && !isDevMockGrading) {
     try {
       const premium = await isUserPremium(user.id);
       if (!premium) {

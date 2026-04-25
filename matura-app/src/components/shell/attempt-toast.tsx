@@ -104,7 +104,7 @@ export function AttemptToast() {
         setToast({
           key: Date.now(),
           attemptId: newest.id,
-          label: `Ocena modelu gotowa — zad. ${newest.taskNumber}`,
+          label: `Ocena modelu gotowa — Zadanie ${newest.taskNumber} · ${newest.sourceYear} ${newest.sourceLevel}`,
           badge,
           resultHref: `/solve/${newest.taskId}`,
           ttlMs: BACKGROUND_TOAST_TTL_MS,
