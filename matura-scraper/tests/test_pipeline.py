@@ -584,11 +584,15 @@ def test_pipeline_injects_parent_stem_into_grading_rubric() -> None:
                 )
             ]
 
-        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str]]:
-            return self.extract(pdf_path), {
-                "12": "W ukladzie wspolrzednych narysowano wykres funkcji y = f(x). "
-                "Wykres przechodzi przez punkty (0, 3) oraz (2, -1)."
-            }
+        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str], list]:
+            return (
+                self.extract(pdf_path),
+                {
+                    "12": "W ukladzie wspolrzednych narysowano wykres funkcji y = f(x). "
+                    "Wykres przechodzi przez punkty (0, 3) oraz (2, -1)."
+                },
+                [],
+            )
 
     class FakeZas:
         def extract(self, pdf_path: Path) -> dict[str, RawAnswer]:
@@ -650,9 +654,9 @@ def test_pipeline_no_parent_stem_injection_for_toplevel_tasks() -> None:
                 )
             ]
 
-        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str]]:
+        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str], list]:
             # Even if stems exist for other parents, this task has no parent
-            return self.extract(pdf_path), {"12": "some irrelevant stem"}
+            return self.extract(pdf_path), {"12": "some irrelevant stem"}, []
 
     class FakeZas:
         def extract(self, pdf_path: Path) -> dict[str, RawAnswer]:

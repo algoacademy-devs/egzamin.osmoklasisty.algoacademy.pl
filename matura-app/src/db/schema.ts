@@ -8,9 +8,17 @@ import {
   jsonb,
   timestamp,
   index,
+  uniqueIndex,
   check,
+  customType,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+
+const pgBytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 // users: local cache of algoacademy.pl better-auth users.
 // id = UUID from better-auth — never generated here.
@@ -217,5 +225,23 @@ export const events = pgTable(
     index("idx_events_created_at").on(t.createdAt),
     // GIN index on payload is defined in the raw SQL migration only —
     // drizzle-kit cannot generate USING GIN via the builder API.
+  ],
+);
+
+// Per-task arkusz stem PNG bytes. Sync via POST /api/admin/sync-arkusz-images.
+// id: UUID default gen_random_uuid(); task_nr: stem from filename `{year}_task{nr}_page*.png`.
+// Natural key: (year, level, task_nr) — one row per exam sheet stem.
+export const image = pgTable(
+  "image",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    image: pgBytea("image").notNull(),
+    taskNr: text("task_nr").notNull(),
+    year: text("year").notNull(),
+    level: text("level").notNull(),
+  },
+  (t) => [
+    check("image_level_check", sql`${t.level} IN ('pp','pr')`),
+    uniqueIndex("image_year_level_task_uq").on(t.year, t.level, t.taskNr),
   ],
 );

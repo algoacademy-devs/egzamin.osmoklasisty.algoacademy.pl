@@ -19,3 +19,34 @@ fi
 mkdir -p "$APP_DATA"
 cp -r "$SCRAPER_DATA/"*.json "$APP_DATA/"
 echo "Synced $(ls "$APP_DATA"/*.json | wc -l) task files to $APP_DATA/"
+
+# Optional: per-task arkusz stem PNGs (see matura-scraper extract-arkusz-images).
+# When generated under data/assets/matura/<pp|pr>/<year>/arkusz-images/, mirror them into
+# public/ for getArkuszTaskImagePublicPath() in the app.
+ARKUSZ_ROOT="../matura-scraper/data/assets/matura"
+PUBLIC_ARKUSZ="public/arkusz-images"
+if [ -d "$ARKUSZ_ROOT" ]; then
+  for level in pp pr; do
+    if [ ! -d "$ARKUSZ_ROOT/$level" ]; then
+      continue
+    fi
+    for year_dir in "$ARKUSZ_ROOT/$level"/*; do
+      [ -d "$year_dir" ] || continue
+      imgdir="$year_dir/arkusz-images"
+      if [ ! -d "$imgdir" ]; then
+        continue
+      fi
+      year=$(basename "$year_dir")
+      mkdir -p "$PUBLIC_ARKUSZ/$level/$year"
+      for f in "$imgdir"/*.png; do
+        if [ -e "$f" ]; then
+          cp -f "$f" "$PUBLIC_ARKUSZ/$level/$year/"
+        fi
+      done
+    done
+  done
+  if [ -d "$PUBLIC_ARKUSZ" ]; then
+    count=$(find "$PUBLIC_ARKUSZ" -name "*.png" 2>/dev/null | wc -l)
+    echo "Arkusz task images in public/ (if any): $count PNG file(s)"
+  fi
+fi

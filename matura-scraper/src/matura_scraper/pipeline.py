@@ -17,7 +17,14 @@ from matura_scraper.difficulty import cke_percent_to_rating
 from matura_scraper.extractors.arkusz import ArkuszExtractor
 from matura_scraper.extractors.sprawozdanie import SprawozdanieExtractor
 from matura_scraper.extractors.zasady import ZasadyExtractor
-from matura_scraper.schemas import RawArkuszTask, RawSprawozdanieTask, Task, TaskSet, TaskType
+from matura_scraper.schemas import (
+    ArkuszSharedInfoBlock,
+    RawArkuszTask,
+    RawSprawozdanieTask,
+    Task,
+    TaskSet,
+    TaskType,
+)
 from matura_scraper.tag_mapper import map_first_known_code, map_requirement_tag_refs
 from matura_scraper.validate import validate_task_set
 
@@ -33,6 +40,8 @@ class ExtractionBundle:
     # See extractors/arkusz.py::_extract_parent_stems_per_page and
     # DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
     arkusz_parent_stems: dict[str, str]
+    # "Informacja do zadań X.–Y." blocks (shared stem for several tasks)
+    arkusz_shared_info: list[ArkuszSharedInfoBlock]
 
 
 # Manual answer_key overrides applied AFTER extraction — always authoritative.
@@ -262,10 +271,13 @@ class MaturaPipeline:
         # DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
         arkusz_path = raw_pdf_path(source, "arkusz")
         if hasattr(self._arkusz_extractor, "extract_with_stems"):
-            arkusz_tasks, arkusz_parent_stems = self._arkusz_extractor.extract_with_stems(arkusz_path)
+            arkusz_tasks, arkusz_parent_stems, arkusz_shared_info = self._arkusz_extractor.extract_with_stems(
+                arkusz_path
+            )
         else:
             arkusz_tasks = self._arkusz_extractor.extract(arkusz_path)
             arkusz_parent_stems = {}
+            arkusz_shared_info = []
         raw_answers = self._zasady_extractor.extract(raw_pdf_path(source, "zasady"))
         answers = {number: raw_answer.answer for number, raw_answer in raw_answers.items()}
         grading_rubrics = {number: raw_answer.grading_rubric for number, raw_answer in raw_answers.items()}
@@ -277,6 +289,7 @@ class MaturaPipeline:
             grading_rubrics=grading_rubrics,
             answer_types=answer_types,
             arkusz_parent_stems=arkusz_parent_stems,
+            arkusz_shared_info=arkusz_shared_info,
         )
 
     def merge(self, source: SourceDefinition, bundle: ExtractionBundle) -> PipelineResult:
@@ -417,6 +430,7 @@ class MaturaPipeline:
             extracted_at=date.today().isoformat(),
             pdf_urls=source.pdf_urls,
             tasks=tasks,
+            arkusz_shared_info=bundle.arkusz_shared_info,
         )
         warnings.extend(
             validate_task_set(

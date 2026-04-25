@@ -38,6 +38,9 @@ TODO.md
 !.env.example
 !matura-app/.env.local.example
 
+# Scraper: extract-arkusz-images output (PNGs + manifest.json; regenerate locally)
+matura-scraper/data/assets/matura/**/arkusz-images/
+
 # Python (matura-scraper)
 **/__pycache__/
 **/*.pyc

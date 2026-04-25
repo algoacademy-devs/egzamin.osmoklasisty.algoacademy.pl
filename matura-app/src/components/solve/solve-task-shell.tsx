@@ -48,6 +48,7 @@ import { BetterModelSupportCard } from "@/components/solve/better-model-support-
 import { SpeedUpgradeCard } from "@/components/solve/speed-upgrade-card";
 import { prepareUploadImage } from "@/lib/image-processing";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
+import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -86,14 +87,21 @@ type NormalizedGradeResult = {
 
 // Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
 // bundle doesn't pull in the server-side Gemini SDK via grading.ts.
-const BLOCKING_REJECTIONS = new Set(["blank", "unreadable", "not_a_solution", "wrong_task"]);
+const BLOCKING_REJECTIONS = new Set([
+  "blank",
+  "unreadable",
+  "not_a_solution",
+  "wrong_task",
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
 function asNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 function asBoolean(value: unknown): boolean | undefined {
@@ -101,13 +109,16 @@ function asBoolean(value: unknown): boolean | undefined {
 }
 
 function asString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim().length > 0 ? value : undefined;
+  return typeof value === "string" && value.trim().length > 0
+    ? value
+    : undefined;
 }
 
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter(
-    (item): item is string => typeof item === "string" && item.trim().length > 0,
+    (item): item is string =>
+      typeof item === "string" && item.trim().length > 0,
   );
 }
 
@@ -129,7 +140,10 @@ function asCriteria(value: unknown): GradeCriterion[] {
     );
 }
 
-function extractErrorMessage(payload: unknown, fallbackMessage: string): string {
+function extractErrorMessage(
+  payload: unknown,
+  fallbackMessage: string,
+): string {
   if (!isRecord(payload)) return fallbackMessage;
 
   const topLevelMessage = asString(payload.message);
@@ -138,7 +152,8 @@ function extractErrorMessage(payload: unknown, fallbackMessage: string): string 
   if (isRecord(payload.error)) {
     const nestedMessage = asString(payload.error.message);
     const nestedDetails = asString(payload.error.details);
-    if (nestedMessage && nestedDetails) return `${nestedMessage} ${nestedDetails}`;
+    if (nestedMessage && nestedDetails)
+      return `${nestedMessage} ${nestedDetails}`;
     return nestedMessage ?? nestedDetails ?? fallbackMessage;
   }
 
@@ -397,7 +412,8 @@ export function SolveTaskShell({
   allTasks: TaskListItem[];
 }) {
   // --- Instant-grade eligibility (Invariant D) ----------------------------
-  const isInstantGrade = task.task_type === "closed_abcd" && task.max_points === 1;
+  const isInstantGrade =
+    task.task_type === "closed_abcd" && task.max_points === 1;
   // PP exams: multiple versions share an answer_key string like "A / B / C"
   const answerVersions = task.answer_key
     .split(" / ")
@@ -421,10 +437,10 @@ export function SolveTaskShell({
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiEnabled, setConfettiEnabled] = useState(true);
-  const [selectedAnswer, setSelectedAnswer] = useState<AnswerLetter | null>(null);
-  const [selectedVersion, setSelectedVersion] = useState<number | null>(
-    isMultiVersion ? null : 0,
+  const [selectedAnswer, setSelectedAnswer] = useState<AnswerLetter | null>(
+    null,
   );
+  const [selectedVersion, setSelectedVersion] = useState(0);
   const resultRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -444,6 +460,10 @@ export function SolveTaskShell({
   }, [task.id]);
 
   useEffect(() => {
+    setSelectedVersion(0);
+  }, [task.id]);
+
+  useEffect(() => {
     if (!photo) {
       setPhotoPreviewUrl(null);
       return;
@@ -460,7 +480,7 @@ export function SolveTaskShell({
     isInstantGrade &&
     result === null &&
     selectedAnswer === null &&
-    (isMultiVersion ? selectedVersion === null : true);
+    !isMultiVersion;
   const fallbackResult =
     !suppressAttemptFallback && latestAttempt
       ? normalizeGradeResult(latestAttempt.result)
@@ -474,7 +494,12 @@ export function SolveTaskShell({
   // instant-grade state, jump straight to result so returning users see
   // their last grade.
   useEffect(() => {
-    if (phase === "intro" && currentResult && result === null && !suppressAttemptFallback) {
+    if (
+      phase === "intro" &&
+      currentResult &&
+      result === null &&
+      !suppressAttemptFallback
+    ) {
       setPhase("result");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -484,7 +509,10 @@ export function SolveTaskShell({
   useEffect(() => {
     if (phase === "result" && resultRef.current) {
       const id = setTimeout(() => {
-        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        resultRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
       }, 80);
       return () => clearTimeout(id);
     }
@@ -516,7 +544,7 @@ export function SolveTaskShell({
   // ── Instant-grade ABCD path (Invariant D) ──────────────────────────────
   const handleAnswerSelect = useCallback(
     (letter: AnswerLetter) => {
-      if (selectedAnswer !== null || selectedVersion === null) return;
+      if (selectedAnswer !== null) return;
 
       const effectiveKey =
         answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
@@ -725,7 +753,9 @@ export function SolveTaskShell({
         // the branded error card (vs the pre-A-030 behavior of throwing the
         // raw message into the validation `error` banner).
         const rawMessage =
-          submissionError instanceof Error ? submissionError.message : undefined;
+          submissionError instanceof Error
+            ? submissionError.message
+            : undefined;
         setGradingError(
           classifyGradingError(responseStatus, rawMessage, responsePayload),
         );
@@ -758,9 +788,9 @@ export function SolveTaskShell({
     setGradingError(null);
     setLastSubmittedFile(null);
     setSelectedAnswer(null);
-    setSelectedVersion(isMultiVersion ? null : 0);
+    setSelectedVersion(0);
     setPhase("intro");
-  }, [isMultiVersion]);
+  }, []);
 
   // A-030: "Spróbuj ponownie z tym samym zdjęciem" — re-submit the same File
   // without re-prompting the picker. Uses lastSubmittedFile snapshot so the
@@ -918,7 +948,10 @@ export function SolveTaskShell({
                    unmounted 2026-04-23 — it only wrote to localStorage
                    and duplicated the dispute intent. See task
                    docs/tasks/active/2026-04-23-grading-dispute-button.md. */
-                currentAttemptId && !isInstantGrade && photo && currentResult ? (
+                currentAttemptId &&
+                !isInstantGrade &&
+                photo &&
+                currentResult ? (
                   <GradingDisputeButton
                     context={{
                       task,
@@ -998,7 +1031,9 @@ export function SolveTaskShell({
                 </summary>
                 <div className="space-y-2 border-t border-border px-4 py-3">
                   {attempts.map((attempt) => {
-                    const normalizedResult = normalizeGradeResult(attempt.result);
+                    const normalizedResult = normalizeGradeResult(
+                      attempt.result,
+                    );
                     const pct = scorePercent(normalizedResult);
 
                     return (
@@ -1051,6 +1086,34 @@ export function SolveTaskShell({
 // Phase views
 // ═════════════════════════════════════════════════════════════════════════════
 
+function ArkuszTaskStemImage({ task }: { task: Task }) {
+  const src = getSolveArkuszImagePublicUrl(task);
+  const [showImage, setShowImage] = useState(true);
+  if (!showImage) {
+    const excerpt = stripTaskPrefix(task.title);
+    if (!excerpt.trim()) return null;
+    return (
+      <p className="mt-2 text-sm leading-snug text-ink-muted line-clamp-4 text-pretty">
+        {excerpt}
+      </p>
+    );
+  }
+  return (
+    <div className="mt-2 w-full overflow-hidden ">
+      {/* next/image + fill needs a fixed box; here height must follow PNG dimensions. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- intrinsic height from file at w-full */}
+      <img
+        src={src}
+        alt={`Treść zadania ${task.number} z arkusza`}
+        className="block h-auto w-full max-w-full object-contain object-top align-top"
+        onError={() => setShowImage(false)}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  );
+}
+
 function SolveIntro({
   task,
   isInstantGrade,
@@ -1076,7 +1139,7 @@ function SolveIntro({
   isMultiVersion: boolean;
   roman: readonly string[];
   selectedAnswer: AnswerLetter | null;
-  selectedVersion: number | null;
+  selectedVersion: number;
   studentText: string;
   onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
@@ -1100,19 +1163,17 @@ function SolveIntro({
       </h1>
 
       {/* Task card */}
-      <section className="bg-surface border border-border rounded-md p-4">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* <section className="bg-surface border border-border rounded-md p-4"> */}
+      {/* <div className="flex flex-wrap items-center gap-1.5">
           <Chip variant="neutral" size="sm">
             {task.source_year} {task.source_level}
           </Chip>
-        </div>
-        <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
+        </div> */}
+      {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
           Zadanie {task.number}. (0–{task.max_points})
-        </h2>
-        <p className="mt-2 text-sm leading-snug text-ink-muted line-clamp-4 text-pretty">
-          {stripTaskPrefix(task.title)}
-        </p>
-        <a
+        </h2> */}
+      <ArkuszTaskStemImage task={task} />
+      {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
           style={{ transition: "background-color var(--motion-fast) ease-out" }}
           href={`${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`}
@@ -1121,87 +1182,83 @@ function SolveIntro({
         >
           Otwórz treść zadania — str. {task.arkusz_pdf_page}
           <span className="text-ink-subtle text-xs">↗</span>
-        </a>
-      </section>
+        </a> */}
+      {/* </section> */}
 
       {/* Primary interaction zone — ABCD picker OR camera CTAs */}
       {isInstantGrade ? (
         <section className="bg-surface border border-border rounded-md p-4">
-          {isMultiVersion && selectedVersion === null ? (
-            <>
-              <h3 className="text-sm font-semibold text-ink">
-                Która wersja arkusza?
-              </h3>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {answerVersions.map((_, idx) => (
-                  <button
-                    className="min-h-[48px] rounded-sm border border-border bg-chip text-sm font-semibold text-ink hover:bg-ground-2"
-                    style={{
-                      transition:
-                        "background-color var(--motion-fast) ease-out",
-                    }}
-                    key={idx}
-                    onClick={() => onVersionSelect(idx)}
-                    type="button"
-                  >
-                    Wersja {roman[idx]}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-ink">
-                  Wybierz odpowiedź
-                </h3>
-                {isMultiVersion && selectedVersion !== null ? (
-                  <span className="text-xs text-ink-subtle">
-                    Wersja {roman[selectedVersion]}
-                  </span>
-                ) : null}
-              </div>
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {INSTANT_GRADE_LETTERS.map((letter) => {
-                  const isSelected = selectedAnswer === letter;
-                  const effectiveKey =
-                    selectedVersion !== null
-                      ? (answerVersions[selectedVersion] ?? "")
-                      : "";
-                  const isCorrectLetter = effectiveKey === letter;
-                  const isAnswered = selectedAnswer !== null;
-
-                  let cls =
-                    "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
-                  if (!isAnswered) {
-                    cls +=
-                      "border border-border bg-chip text-ink hover:bg-ground-2";
-                  } else if (isSelected && isCorrectLetter) {
-                    cls += "border border-ok/40 bg-ok-soft text-ok";
-                  } else if (isSelected && !isCorrectLetter) {
-                    cls +=
-                      "border border-bad/40 bg-bad-soft text-bad line-through";
-                  } else if (!isSelected && isCorrectLetter) {
-                    cls += "border border-ok/40 bg-ok-soft text-ok";
-                  } else {
-                    cls += "border border-border bg-chip text-ink-subtle opacity-40";
-                  }
-
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-sm font-semibold text-ink">
+              Wybierz odpowiedź
+            </h3>
+            {/* {isMultiVersion ? (
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label="Wersja arkusza (klucz odpowiedzi)"
+              >
+                {answerVersions.map((_, idx) => {
+                  const active = selectedVersion === idx;
                   return (
                     <button
-                      className={cls}
-                      disabled={isAnswered}
-                      key={letter}
-                      onClick={() => onAnswerSelect(letter)}
+                      className={
+                        active
+                          ? "min-h-[36px] min-w-9 rounded-sm border border-ink/25 bg-ground-2 px-2 text-xs font-semibold text-ink"
+                          : "min-h-[36px] min-w-9 rounded-sm border border-border bg-chip px-2 text-xs font-semibold text-ink-muted hover:bg-ground-2"
+                      }
+                      disabled={selectedAnswer !== null}
+                      key={idx}
+                      onClick={() => onVersionSelect(idx)}
+                      style={{
+                        transition:
+                          "background-color var(--motion-fast) ease-out",
+                      }}
                       type="button"
                     >
-                      {letter}
+                      {roman[idx]}
                     </button>
                   );
                 })}
               </div>
-            </>
-          )}
+            ) : null} */}
+          </div>
+          <div className="mt-3 grid grid-cols-4 gap-2">
+            {INSTANT_GRADE_LETTERS.map((letter) => {
+              const isSelected = selectedAnswer === letter;
+              const effectiveKey = answerVersions[selectedVersion] ?? "";
+              const isCorrectLetter = effectiveKey === letter;
+              const isAnswered = selectedAnswer !== null;
+
+              let cls =
+                "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
+              if (!isAnswered) {
+                cls +=
+                  "border border-border bg-chip text-ink hover:bg-ground-2";
+              } else if (isSelected && isCorrectLetter) {
+                cls += "border border-ok/40 bg-ok-soft text-ok";
+              } else if (isSelected && !isCorrectLetter) {
+                cls += "border border-bad/40 bg-bad-soft text-bad line-through";
+              } else if (!isSelected && isCorrectLetter) {
+                cls += "border border-ok/40 bg-ok-soft text-ok";
+              } else {
+                cls +=
+                  "border border-border bg-chip text-ink-subtle opacity-40";
+              }
+
+              return (
+                <button
+                  className={cls}
+                  disabled={isAnswered}
+                  key={letter}
+                  onClick={() => onAnswerSelect(letter)}
+                  type="button"
+                >
+                  {letter}
+                </button>
+              );
+            })}
+          </div>
         </section>
       ) : (
         <>
@@ -1273,8 +1330,8 @@ function SolveIntro({
                 className="mb-1.5 block text-xs text-ink-subtle"
                 htmlFor="student-text"
               >
-                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć
-                co zapisałeś na kartce.
+                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć co
+                zapisałeś na kartce.
               </label>
               <textarea
                 id="student-text"
@@ -1379,9 +1436,7 @@ function GradingErrorCard({
           <h3 className="font-serif text-base leading-tight text-ink">
             {headline}
           </h3>
-          <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-            {body}
-          </p>
+          <p className="mt-1 text-sm leading-relaxed text-ink-muted">{body}</p>
         </div>
       </div>
 
@@ -1483,8 +1538,8 @@ function GradingErrorActions({
     return (
       <div className="mt-4 flex flex-col gap-2">
         <p className="text-xs leading-relaxed text-ink-subtle">
-          Reset o północy (czas polski). Do tego czasu możesz dalej
-          rozwiązywać i self-grade&apos;ować.
+          Reset o północy (czas polski). Do tego czasu możesz dalej rozwiązywać
+          i self-grade&apos;ować.
         </p>
       </div>
     );
@@ -1623,9 +1678,7 @@ function PremiumMinuteRetryAction({
             Spróbuj ponownie z tym samym zdjęciem
           </Button>
         ) : (
-          <p className="text-xs text-ink-subtle">
-            Możesz spróbować ponownie.
-          </p>
+          <p className="text-xs text-ink-subtle">Możesz spróbować ponownie.</p>
         )
       ) : (
         <Button variant="primary" size="md" fullWidth disabled>
@@ -1755,7 +1808,8 @@ function SolveGrading({
     <section className="bg-surface border border-border rounded-md p-5">
       <div className="mb-4">
         <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-          Ocenianie · zad. {task.number} · {task.source_year} {task.source_level}
+          Ocenianie · zad. {task.number} · {task.source_year}{" "}
+          {task.source_level}
         </div>
         <h2 className="mt-1 font-serif text-xl leading-tight text-ink">
           {GRADING_REASSURANCES[textIndex]}
@@ -2177,7 +2231,9 @@ function SolveResultView({
           ) : null}
           <button
             className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
-            style={{ transition: "background-color var(--motion-fast) ease-out" }}
+            style={{
+              transition: "background-color var(--motion-fast) ease-out",
+            }}
             onClick={onRetry}
             type="button"
           >
@@ -2232,7 +2288,11 @@ function SimilarTaskCard({
       >
         <div className="flex flex-wrap items-center gap-1.5">
           {isWeakSpot ? (
-            <Chip variant="accent" size="sm" leadingIcon={<SparkIcon width={10} height={10} />}>
+            <Chip
+              variant="accent"
+              size="sm"
+              leadingIcon={<SparkIcon width={10} height={10} />}
+            >
               Słabe miejsce
             </Chip>
           ) : (

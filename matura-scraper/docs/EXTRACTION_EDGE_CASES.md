@@ -416,6 +416,19 @@ If task `X` exists AND tasks `X.1`, `X.2` also exist, the parent task `X` is dro
 treated as a group header (e.g., "Zadanie 12. Rozwiąż poniższe podpunkty:"), not an actual
 scoreable task. The sub-tasks `X.1`, `X.2` carry the points.
 
+### Shared “Informacja do zadań …” blocks
+
+Headers matching `Informacja do zadania N.` (single task) or `Informacja do zadań A.–B.` / `A–B`
+(a closed integer range) capture the following lines as `body` until the next header of this
+type or the next line that starts a **scored** task (`Zadanie …` with points). Parsed ranges
+become `applies_to_task_numbers` (e.g. `8`–`10` → `["8","9","10"]`). Emitted on `TaskSet` as
+`arkusz_shared_info` (not merged into individual `Task` records).
+
+`extract_arkusz_images` also writes ``{year}_tasks_des_…_pageXXX.png`` using a **PDF clip**
+from the first line containing “Informacja” through the last line before the first
+``Zadanie {N}.`` of the bundle (PyMuPDF text dict). If that clip cannot be resolved, the
+file is skipped (no full-page fallback).
+
 ### Page provenance
 
 `extract_arkusz_blocks()` returns `ArkuszBlock` objects carrying the PDF page number and heading

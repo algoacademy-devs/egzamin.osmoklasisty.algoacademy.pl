@@ -229,6 +229,19 @@ class Task(BaseModel):
         return self
 
 
+class ArkuszSharedInfoBlock(BaseModel):
+    """Shared stem text in the arkusz that applies to several following tasks, e.g.
+    ``Informacja do zadań 8.–10.`` with a common figure or data table. Not merged into
+    each ``Task`` by default — consumers join by ``applies_to_task_numbers``."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    heading: str
+    body: str
+    applies_to_task_numbers: list[str] = Field(min_length=1)
+    pdf_page: int | None = None
+
+
 class TaskSet(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -241,6 +254,7 @@ class TaskSet(BaseModel):
     extracted_at: str
     pdf_urls: dict[str, str]
     tasks: list[Task]
+    arkusz_shared_info: list[ArkuszSharedInfoBlock] = Field(default_factory=list)
 
 
 class ParseWarning(BaseModel):

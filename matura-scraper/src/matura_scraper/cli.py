@@ -35,6 +35,10 @@ from matura_scraper.extract_sprawozdanie_solutions import (
     extract_sprawozdanie_solution_images,
     try_pp_pr_sprawozdanie_split,
 )
+from matura_scraper.merge_arkusz_informacja_stems import (
+    merge_informacja_into_task_stems,
+    merge_tasks2_des_into_task_stems,
+)
 from matura_scraper.pipeline import MaturaPipeline
 from matura_scraper.schemas import SubTag, TaskSet
 from matura_scraper.validate import validate_task_set
@@ -78,7 +82,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     img = subparsers.add_parser(
         "extract-arkusz-images",
-        help="Extract embedded images from arkusz PDF; names include year and task number(s).",
+        help=("Extract per-task stem PNGs (and optional embedded rasters or diagram-only crops) from the arkusz PDF."),
     )
     img.add_argument(
         "--tasks-json",
@@ -118,6 +122,66 @@ def _build_parser() -> argparse.ArgumentParser:
             "Save diagram-only images as {year}_task<n>_figure.png "
             "(embedded bitmap if any, else vector bounds inside stem)"
         ),
+    )
+    img.add_argument(
+        "--task-page-top-trim-px",
+        type=int,
+        default=15,
+        metavar="N",
+        help="With --render-task-pages: trim N pixels from image top after clip (default 15; 0 = off)",
+    )
+    img.add_argument(
+        "--task-page-bottom-trim-px",
+        type=int,
+        default=15,
+        metavar="N",
+        help="With --render-task-pages: trim N pixels from image bottom after clip (default 15; 0 = off)",
+    )
+    img.add_argument(
+        "--include-embedded-rasters",
+        action="store_true",
+        help=(
+            "Export every PDF-embedded image (e.g. {year}_page1_img00.png, {year}_tasks_1-2_img00.png). "
+            "Omit for output limited to per-task files from --render-task-pages / --render-task-figures only."
+        ),
+    )
+    img.add_argument(
+        "--no-merge-informacja-stems",
+        action="store_true",
+        help=(
+            "With --render-task-pages: do not stack *tasks_des* informacja PNGs on top of per-task "
+            "stem PNGs after export (default is to merge in place)."
+        ),
+    )
+    img.add_argument(
+        "--no-merge-tasks2-des-stems",
+        action="store_true",
+        help=(
+            "With --render-task-pages: do not stack *tasks2_des* parent-stem PNGs on top of "
+            "matching subtask *task* stems (e.g. 12.1, 12.2) after export."
+        ),
+    )
+
+    merge_inf = subparsers.add_parser(
+        "merge-informacja-stems",
+        help="Stack *tasks_des* informacja PNGs on top of matching per-task *task*_page*.png in a folder.",
+    )
+    merge_inf.add_argument(
+        "--dir",
+        type=Path,
+        required=True,
+        help="arkusz-images directory (e.g. data/assets/matura/pp/2020/arkusz-images)",
+    )
+
+    merge_t2 = subparsers.add_parser(
+        "merge-tasks2-des-stems",
+        help="Stack *tasks2_des* parent PNGs on top of subtask *task* stems (12.1, 12.2, …) in a folder.",
+    )
+    merge_t2.add_argument(
+        "--dir",
+        type=Path,
+        required=True,
+        help="arkusz-images directory (e.g. data/assets/matura/pp/2025/arkusz-images)",
     )
 
     sol = subparsers.add_parser(
@@ -318,14 +382,25 @@ def _handle_extract_arkusz_images(
     out_dir: Path | None,
     pdf: Path | None,
     force: bool,
+    include_embedded_rasters: bool,
     render_task_pages: bool,
+    merge_informacja_into_stems: bool,
+    merge_tasks2_des_into_stems: bool,
     dpi: int,
     full_page_render: bool,
     task_page_crop: str,
     render_task_figures: bool,
+    task_page_top_trim_px: int,
+    task_page_bottom_trim_px: int,
 ) -> int:
     if not tasks_json.is_file():
         console.print(f"[red]Not found: {tasks_json}[/red]")
+        return 1
+    if not include_embedded_rasters and not render_task_pages and not render_task_figures:
+        console.print(
+            "[red]Nothing to export: add --render-task-pages and/or --render-task-figures, "
+            "or use --include-embedded-rasters.[/red]"
+        )
         return 1
     source = ArkuszImageSource.from_json_path(tasks_json)
     level_lc = source.level.lower()
@@ -340,10 +415,15 @@ def _handle_extract_arkusz_images(
         resolved_out,
         pdf_path=pdf,
         force=force,
+        export_embedded_rasters=include_embedded_rasters,
         render_task_pages=render_task_pages,
         render_task_figures=render_task_figures,
         render_dpi=dpi,
         task_page_crop=crop_mode,
+        render_task_page_top_trim_px=max(0, task_page_top_trim_px),
+        render_task_page_bottom_trim_px=max(0, task_page_bottom_trim_px),
+        merge_informacja_into_stems=merge_informacja_into_stems,
+        merge_tasks2_des_into_stems=merge_tasks2_des_into_stems,
     )
     console.print(f"Output directory: {resolved_out}")
     return 0
@@ -481,12 +561,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.out_dir,
             args.pdf,
             args.force,
+            args.include_embedded_rasters,
             args.render_task_pages,
+            not args.no_merge_informacja_stems,
+            not args.no_merge_tasks2_des_stems,
             args.dpi,
             args.full_page_render,
             args.task_page_crop,
             args.render_task_figures,
+            args.task_page_top_trim_px,
+            args.task_page_bottom_trim_px,
         )
+    if args.command == "merge-informacja-stems":
+        results = merge_informacja_into_task_stems(args.dir, c=console)
+        console.print(f"Updated {len(results)} task PNG(s).")
+        return 0
+    if args.command == "merge-tasks2-des-stems":
+        results2 = merge_tasks2_des_into_task_stems(args.dir, c=console)
+        console.print(f"Updated {len(results2)} subtask stem PNG(s).")
+        return 0
     if args.command == "extract-sprawozdanie-solutions":
         return _handle_extract_sprawozdanie_solutions(
             args.tasks_json,

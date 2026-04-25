@@ -48,6 +48,12 @@ read the current contract without reconstructing the whole conversation.
 
 ## Schema choices
 
+- **Arkusz shared intro blocks** (`TaskSet.arkusz_shared_info`, type `ArkuszSharedInfoBlock`):
+  When the CKE arkusz has a line like *Informacja do zadań 8.–10.* with common text/figure
+  for several following tasks, the pipeline extracts the heading, body (until the next
+  scored *Zadanie* line), and `applies_to_task_numbers` (e.g. `["8","9","10"]`) plus
+  `pdf_page`. These are **not** auto-merged into each `Task` — consumers join by number
+  when building UI or grading prompts.
 - `Task` is the final validated unit.
 - `TaskSet` is the final validated bundle for one year+level.
 - A task carries one `(mega_tag, sub_tag)` pair in the scraper output.
