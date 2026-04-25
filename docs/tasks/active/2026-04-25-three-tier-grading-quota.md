@@ -171,6 +171,52 @@ hard 402. Pasuje do base-value principle.
   (lifetime count, no time filter). All `safeLogEvent(..., user.id, ...)`
   calls migrated to `safeLogEvent(..., userId, ...)` since `userId` can be
   null for anon path. tsc + lint + build green (1096 static pages).
+- 2026-04-25 Wave F4 (route.ts integration after F1/F2/F3) completed — single commit:
+  - F4.1 — anon path uses `tryReserveAnonGrade` (atomic UPSERT) replacing
+    count-then-increment; closes the 2-tab race window. Removed both
+    `countAnonGradesByIpHash` + `incrementAnonGradeCounter` calls.
+    Reservation failure is fail-CLOSED 503 `anon_quota_unavailable`.
+  - F4.2 — free path uses `checkFreeQuotaWithLock`; count-failure is now
+    fail-CLOSED 503 `free_quota_unavailable` (was fail-open — DoS surface).
+  - F4.3 — `isUserPremium()` failure is fail-CLOSED 503
+    `premium_check_unavailable`. Silent demotion of paying customers
+    during a DB hiccup (gpt-5-mini + 20-cap + upgrade CTA) was trust-fatal.
+  - F4.4 — premium per-day cap checked BEFORE per-minute cap. Day cap is
+    the harder constraint (longer reset window); user who hit 50/day
+    getting "spróbuj za moment" was misleading.
+  - F4.5 — added STAGE 0: cheap content-type validation BEFORE tier
+    dispatch. Bots sending GET-via-POST no longer burn DB queries on
+    every hit. Renumbered stages 0..8 monotonically.
+  - F4.6 — anon response strips `attempt_id`. Anon has no `attempts` DB
+    row (per ADR 0010); returning a phantom UUID misled the LS-side
+    feedback widget which keys off attempt_id.
+  - F4.7 — `tier` field added to ALL rejection events (no_ip, no_pepper,
+    anon_quota_exceeded, quota_exceeded, premium_rate_limit,
+    invalid_body, invalid_content_type, task_not_found, no_photo,
+    db_persist_failed). Sentinel `"unknown"` for STAGE-0
+    invalid_content_type. SQL filter `WHERE payload->>'tier' = X`
+    aggregates cleanly across the funnel.
+  - F4.8 — dropped redundant `is_premium` from events that carry `tier`
+    (grading.requested, grading.succeeded, grading.failed,
+    grading.provider_error). `tier === "premium"` is canonical.
+  - F4.9 — replaced `temperature_sent: boolean` with
+    `temperature_param_value: 0 | null` on grading.provider_error.
+    null = param OMITTED (gpt-5-mini), 0 = sent. Future locked models
+    won't silently lie via the derived boolean.
+  - F4.10 — `GradingProviderError.toJSON()` (added in F2) replaces the
+    manual instanceof spread of 4 fields on grading.provider_error.
+  - F4.11 — copy fix: per-day 429 message "Reset o północy CET" →
+    "Reset o północy (czas polski)". Matura is in May (CEST, not CET).
+  - F4.12 — imported `GradingTier` type from grading.ts; replaced the
+    inline `"anon" | "free" | "premium"` union.
+  - F4.13 — stage numbering monotonically renumbered: STAGE 0 (content
+    type) → 1 (tier+quota) → 2 (provider) → 3 (body) → 4 (task) → 5
+    (photo) → 6 (mark started) → 7 (grading loop) → 8 (all failed).
+    Removed unused imports (`countAnonGradesByIpHash`, `countUserGrades`,
+    `incrementAnonGradeCounter`). Verification: `tsc --noEmit` clean,
+    `npm run lint` clean, `npm run build` clean (1096 static pages),
+    `npx vitest run` 43/43 pass after `rm tsconfig.tsbuildinfo` +
+    `rm -rf .next`.
 
 ## Decyzje podjęte w trakcie
 
