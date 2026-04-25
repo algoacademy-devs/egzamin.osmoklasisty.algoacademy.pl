@@ -35,7 +35,10 @@ from matura_scraper.extract_sprawozdanie_solutions import (
     extract_sprawozdanie_solution_images,
     try_pp_pr_sprawozdanie_split,
 )
-from matura_scraper.merge_arkusz_informacja_stems import merge_informacja_into_task_stems
+from matura_scraper.merge_arkusz_informacja_stems import (
+    merge_informacja_into_task_stems,
+    merge_tasks2_des_into_task_stems,
+)
 from matura_scraper.pipeline import MaturaPipeline
 from matura_scraper.schemas import SubTag, TaskSet
 from matura_scraper.validate import validate_task_set
@@ -150,6 +153,14 @@ def _build_parser() -> argparse.ArgumentParser:
             "stem PNGs after export (default is to merge in place)."
         ),
     )
+    img.add_argument(
+        "--no-merge-tasks2-des-stems",
+        action="store_true",
+        help=(
+            "With --render-task-pages: do not stack *tasks2_des* parent-stem PNGs on top of "
+            "matching subtask *task* stems (e.g. 12.1, 12.2) after export."
+        ),
+    )
 
     merge_inf = subparsers.add_parser(
         "merge-informacja-stems",
@@ -160,6 +171,17 @@ def _build_parser() -> argparse.ArgumentParser:
         type=Path,
         required=True,
         help="arkusz-images directory (e.g. data/assets/matura/pp/2020/arkusz-images)",
+    )
+
+    merge_t2 = subparsers.add_parser(
+        "merge-tasks2-des-stems",
+        help="Stack *tasks2_des* parent PNGs on top of subtask *task* stems (12.1, 12.2, …) in a folder.",
+    )
+    merge_t2.add_argument(
+        "--dir",
+        type=Path,
+        required=True,
+        help="arkusz-images directory (e.g. data/assets/matura/pp/2025/arkusz-images)",
     )
 
     sol = subparsers.add_parser(
@@ -363,6 +385,7 @@ def _handle_extract_arkusz_images(
     include_embedded_rasters: bool,
     render_task_pages: bool,
     merge_informacja_into_stems: bool,
+    merge_tasks2_des_into_stems: bool,
     dpi: int,
     full_page_render: bool,
     task_page_crop: str,
@@ -400,6 +423,7 @@ def _handle_extract_arkusz_images(
         render_task_page_top_trim_px=max(0, task_page_top_trim_px),
         render_task_page_bottom_trim_px=max(0, task_page_bottom_trim_px),
         merge_informacja_into_stems=merge_informacja_into_stems,
+        merge_tasks2_des_into_stems=merge_tasks2_des_into_stems,
     )
     console.print(f"Output directory: {resolved_out}")
     return 0
@@ -540,6 +564,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.include_embedded_rasters,
             args.render_task_pages,
             not args.no_merge_informacja_stems,
+            not args.no_merge_tasks2_des_stems,
             args.dpi,
             args.full_page_render,
             args.task_page_crop,
@@ -550,6 +575,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "merge-informacja-stems":
         results = merge_informacja_into_task_stems(args.dir, c=console)
         console.print(f"Updated {len(results)} task PNG(s).")
+        return 0
+    if args.command == "merge-tasks2-des-stems":
+        results2 = merge_tasks2_des_into_task_stems(args.dir, c=console)
+        console.print(f"Updated {len(results2)} subtask stem PNG(s).")
         return 0
     if args.command == "extract-sprawozdanie-solutions":
         return _handle_extract_sprawozdanie_solutions(

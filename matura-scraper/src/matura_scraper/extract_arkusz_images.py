@@ -22,7 +22,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from rich.console import Console
 
 from matura_scraper.extractors.arkusz import parent_stem_line_spans_on_page
-from matura_scraper.merge_arkusz_informacja_stems import merge_informacja_into_task_stems
+from matura_scraper.merge_arkusz_informacja_stems import (
+    merge_informacja_into_task_stems,
+    merge_tasks2_des_into_task_stems,
+)
 from matura_scraper.schemas import ArkuszSharedInfoBlock
 from matura_scraper.task_figure_clip import (
     compute_vector_figure_rect,
@@ -563,6 +566,7 @@ def extract_arkusz_embedded_images(
     render_task_page_top_trim_px: int = _DEFAULT_TASK_PAGE_TOP_TRIM_PX,
     render_task_page_bottom_trim_px: int = _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX,
     merge_informacja_into_stems: bool = True,
+    merge_tasks2_des_into_stems: bool = True,
 ) -> list[Path]:
     """Write images to ``out_dir``; returns list of written paths.
 
@@ -597,6 +601,13 @@ def extract_arkusz_embedded_images(
     ``{year}_tasks_des_…_pageNNN.png`` is stacked on top of the matching
     ``{year}_task<n>_pageNNN.png`` files (in place); see
     :func:`matura_scraper.merge_arkusz_informacja_stems.merge_informacja_into_task_stems`.
+
+    When ``merge_tasks2_des_into_stems`` is true (default) and
+    ``render_task_pages`` is true, after that pass each
+    ``{year}_tasks2_des_…_pageNNN.png`` is stacked on top of every
+    per-subtask stem (same parent number, e.g. 12, 12.1, 12.2) in
+    that folder; see
+    :func:`matura_scraper.merge_arkusz_informacja_stems.merge_tasks2_des_into_task_stems`.
 
     After ``get_pixmap``, each task PNG is rebuilt so the **edge** white bands (all
     rows 255) match ``_POST_RENDER_TARGET_WHITE_EDGE_ROWS`` (30) at the top and
@@ -967,6 +978,15 @@ def extract_arkusz_embedded_images(
                     row["width"] = r.width
                     row["height"] = r.height
                     row["merged_informacja_from"] = r.des_source
+                    break
+
+    if render_task_pages and merge_tasks2_des_into_stems:
+        for r in merge_tasks2_des_into_task_stems(out_dir, c=console):
+            for row in page_renders:
+                if str(row.get("file")) == r.task_png.name:
+                    row["width"] = r.width
+                    row["height"] = r.height
+                    row["merged_tasks2_des_from"] = r.des_source
                     break
 
     manifest_path = out_dir / "manifest.json"
