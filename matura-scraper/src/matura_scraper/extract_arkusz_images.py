@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import json
 import re
+import tempfile
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +21,7 @@ import pdfplumber
 from pydantic import BaseModel, ConfigDict, Field
 from rich.console import Console
 
+from matura_scraper.schemas import ArkuszSharedInfoBlock
 from matura_scraper.task_figure_clip import (
     compute_vector_figure_rect,
     figure_export_clip,
@@ -377,6 +379,139 @@ def _open_pdf(pdf_url_or_path: str, console: Console) -> tuple[Any, Path | None]
     return fitz.open(path), None
 
 
+def _load_shared_informacja_blocks(
+    doc: Any,
+    pdf_path: Path | str | None,
+    tmp_pdf: Path | None,
+) -> list[ArkuszSharedInfoBlock]:
+    """Re-run arkusz line extraction to find ``Informacja do zadań …`` blocks; needs a disk path or temp file."""
+    from matura_scraper.extractors.arkusz import extract_arkusz_with_stems
+
+    path_to_use: Path
+    own_temp: Path | None = None
+    if tmp_pdf is not None and tmp_pdf.is_file():
+        path_to_use = tmp_pdf
+    elif pdf_path is not None and Path(pdf_path).is_file():
+        path_to_use = Path(pdf_path)
+    else:
+        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tf:
+            tf.write(doc.tobytes())
+            own_temp = Path(tf.name)
+        path_to_use = own_temp
+    try:
+        _blocks, _stems, shared = extract_arkusz_with_stems(path_to_use)
+        return shared
+    finally:
+        if own_temp is not None:
+            own_temp.unlink(missing_ok=True)
+
+
+def _filename_for_informacja_page_png(year: int, applies_to: list[str], page_1: int) -> str:
+    seg = "_".join(applies_to)
+    return f"{year}_tasks_des_{seg}_page{page_1:03d}.png"
+
+
+def _line_rect_from_fitz_line_dict(line: dict[str, Any]) -> Any | None:
+    """Bounding box for one line from ``get_text('dict')`` (union of spans if needed)."""
+    bb = line.get("bbox")
+    if isinstance(bb, (list, tuple)) and len(bb) == 4:
+        return fitz.Rect(float(bb[0]), float(bb[1]), float(bb[2]), float(bb[3]))
+    spans = line.get("spans", [])
+    rects: list[Any] = []
+    for s in spans:
+        b = s.get("bbox")
+        if isinstance(b, (list, tuple)) and len(b) == 4:
+            rects.append(fitz.Rect(float(b[0]), float(b[1]), float(b[2]), float(b[3])))
+    if not rects:
+        return None
+    u: Any = rects[0]
+    for r in rects[1:]:
+        u |= r
+    return u
+
+
+def _fitz_text_lines_with_rects(fitz_page: Any) -> list[tuple[Any, str]]:
+    """(line_rect, line_text) sorted top-to-bottom, left-to-right (single column)."""
+    out: list[tuple[Any, str]] = []
+    dct = fitz_page.get_text("dict")
+    for block in dct.get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            line_text = "".join(str(s.get("text", "")) for s in line.get("spans", []))
+            r = _line_rect_from_fitz_line_dict(line)
+            if r is None or not line_text.strip():
+                continue
+            out.append((r, line_text))
+    out.sort(key=lambda t: (round(t[0].y0, 2), t[0].x0))
+    return out
+
+
+def _fitz_rect_informacja_block_only(fitz_page: Any, first_task_number: str) -> Any | None:
+    """PDF rect covering only the shared ``Informacja …`` block, stopping above ``Zadanie {first}.``"""
+    try:
+        page_rect = fitz_page.rect
+    except (AttributeError, TypeError):
+        return None
+    margin = 32.0
+    pad_top = 2.0
+    gap_above_zad = 2.0
+    line_pad_bottom = 4.0
+
+    lines = _fitz_text_lines_with_rects(fitz_page)
+    if not lines:
+        return None
+
+    start_i: int | None = None
+    for i, (_r, t) in enumerate(lines):
+        lo = t.lower()
+        if "informacja" in lo and ("zadań" in lo or "zadania" in lo):
+            start_i = i
+            break
+    if start_i is None:
+        for i, (_r, t) in enumerate(lines):
+            if "informacja" in t.lower():
+                start_i = i
+                break
+    if start_i is None:
+        return None
+
+    num = first_task_number.strip()
+    if not num:
+        return None
+    # First scored task for this bundle (CKE: "Zadanie 7. (0–1) …" on one line)
+    zad_re = re.compile(rf"^\s*Zadanie\s+{re.escape(num)}\s*\.\s", re.IGNORECASE | re.UNICODE)
+
+    zad_i: int | None = None
+    for i in range(start_i + 1, len(lines)):
+        _r, t = lines[i]
+        if zad_re.search(t):
+            zad_i = i
+            break
+    if zad_i is None or zad_i <= start_i:
+        return None
+
+    y0 = float(lines[start_i][0].y0) - pad_top
+    y0 = max(y0, float(page_rect.y0))
+    r_prev, _ = lines[zad_i - 1]
+    y1 = float(r_prev.y1) + line_pad_bottom
+    end_top_zad = float(lines[zad_i][0].y0)
+    y1 = min(y1, end_top_zad - gap_above_zad)
+    if y1 <= y0 + 0.5:
+        return None
+
+    c = fitz.Rect(
+        float(page_rect.x0) + margin,
+        y0,
+        float(page_rect.x1) - margin,
+        y1,
+    )
+    c &= page_rect
+    if c.is_empty or c.width * c.height < 1.0:
+        return None
+    return c
+
+
 def extract_arkusz_embedded_images(
     source: ArkuszImageSource,
     out_dir: Path,
@@ -398,7 +533,10 @@ def extract_arkusz_embedded_images(
     this is **off** so the folder stays limited to per-task outputs below.
 
     CKE PDFs are often mostly vector; for stem PNGs use ``render_task_pages=True`` to
-    write ``{year}_task{n}_pageXXX.png`` (includes diagrams as vectors in the crop).
+    write ``{year}_task{n}_pageXXX.png`` (includes diagrams as vectors in the crop), and
+    for each **Informacja do zadań …** block a cropped PNG
+    ``{year}_tasks_des_{n1}_{n2}_…_pageXXX.png`` — only the shared intro (not the
+    following ``Zadanie`` lines), then the same margin / column trim as stems.
 
     ``task_page_crop`` controls clipping for those renders:
 
@@ -441,6 +579,7 @@ def extract_arkusz_embedded_images(
     written: list[Path] = []
     manifest_rows: list[dict[str, object]] = []
     page_renders: list[dict[str, object]] = []
+    des_renders: list[dict[str, object]] = []
     figure_renders: list[dict[str, object]] = []
 
     try:
@@ -573,6 +712,56 @@ def extract_arkusz_embedded_images(
                         )
                         console.print(f"[green]rendered ({crop_label})[/green] {dest.name}")
 
+                    for block in _load_shared_informacja_blocks(doc, pdf_path, tmp_pdf):
+                        p_inf = block.pdf_page
+                        if p_inf is None or p_inf < 1 or p_inf > doc.page_count:
+                            continue
+                        if not block.applies_to_task_numbers:
+                            continue
+                        base = _filename_for_informacja_page_png(year, list(block.applies_to_task_numbers), p_inf)
+                        dest = out_dir / base
+                        row_des: dict[str, object] = {
+                            "file": base,
+                            "kind": "shared_informacja_page",
+                            "heading": block.heading,
+                            "applies_to_task_numbers": list(block.applies_to_task_numbers),
+                            "arkusz_pdf_page": p_inf,
+                        }
+                        if dest.exists() and not force:
+                            console.print(f"[dim]skip informacja page (exists): {dest.name}[/dim]")
+                            des_renders.append(row_des)
+                            continue
+                        try:
+                            fitz_p = doc[p_inf - 1]
+                            clip_r = _fitz_rect_informacja_block_only(fitz_p, block.applies_to_task_numbers[0])
+                            if clip_r is None or clip_r.is_empty:
+                                console.print(
+                                    f"[yellow]shared informacja: could not locate clip on page {p_inf} "
+                                    f"(tasks {block.applies_to_task_numbers}); skipping {base}[/yellow]"
+                                )
+                                continue
+                            row_des["clip_pdf_informacja"] = [
+                                clip_r.x0,
+                                clip_r.y0,
+                                clip_r.x1,
+                                clip_r.y1,
+                            ]
+                            pix = fitz_p.get_pixmap(dpi=render_dpi, alpha=False, clip=clip_r)
+                            pix = _normalize_top_bottom_white_row_margins_pixmap(
+                                pix, target_white_rows=_POST_RENDER_TARGET_WHITE_EDGE_ROWS
+                            )
+                            pix = _trim_pixmap_left_right_columns(
+                                pix, _POST_RENDER_TRIM_LEFT_PX, _POST_RENDER_TRIM_RIGHT_PX
+                            )
+                            pix = _trim_leading_trailing_white_columns_pixmap(pix)
+                            pix.save(str(dest))
+                        except Exception as exc:
+                            console.print(f"[yellow]shared informacja page {p_inf} render failed: {exc}[/yellow]")
+                            continue
+                        written.append(dest)
+                        des_renders.append({**row_des, "width": pix.width, "height": pix.height})
+                        console.print(f"[green]rendered (informacja page)[/green] {dest.name}")
+
                 if render_task_figures:
                     for task in source.tasks:
                         if task.arkusz_pdf_page is None:
@@ -662,6 +851,7 @@ def extract_arkusz_embedded_images(
                 "year": year,
                 "images": manifest_rows,
                 "rendered_pages": page_renders,
+                "shared_informacja_pages": des_renders,
                 "rendered_figures": figure_renders,
             },
             indent=2,

@@ -1069,7 +1069,7 @@ def test_extract_arkusz_captures_parent_stem_for_multipart_tasks(
     )
     monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
 
-    blocks, parent_stems = arkusz_module.extract_arkusz_with_stems(Path("arkusz_2023.pdf"))
+    blocks, parent_stems, _shared_info = arkusz_module.extract_arkusz_with_stems(Path("arkusz_2023.pdf"))
 
     # Sub-tasks present, parent header itself dropped (no points)
     assert [b.number for b in blocks] == ["12.1", "12.2"]
@@ -1079,6 +1079,35 @@ def test_extract_arkusz_captures_parent_stem_for_multipart_tasks(
     assert "(0, 3)" in parent_stems["12"] or "(2, -1)" in parent_stems["12"]
     # Parent header line itself should NOT be in the stem body
     assert "Zadanie 12." not in parent_stems["12"]
+
+
+def test_extract_arkusz_informacja_block_for_task_range(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """CKE often prefixes a bundle (common figure) with
+    ``Informacja do zadań 8.–10.`` — extract heading, body, and target numbers."""
+    from matura_scraper.extractors import arkusz as arkusz_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Informacja do zadań 8.–10.\n"
+                    "Narysowano wykres funkcji f. Wykorzystaj go w kolejnych zadaniach.\n"
+                    "Zadanie 8. (0–1) Oblicz f(0).\n"
+                    "Wskaż odpowiedź.\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    _blocks, _stems, shared = arkusz_module.extract_arkusz_with_stems(Path("arkusz_x.pdf"))
+    assert len(shared) == 1
+    assert shared[0].applies_to_task_numbers == ["8", "9", "10"]
+    assert "Narysowano wykres" in shared[0].body
+    assert shared[0].pdf_page == 1
+    assert "Informacja" in shared[0].heading
 
 
 def test_extract_arkusz_parent_stems_empty_when_no_multipart() -> None:

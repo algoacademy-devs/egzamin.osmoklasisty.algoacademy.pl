@@ -5,7 +5,7 @@
   "formula": "F2015",
   "total_points": 50,
   "task_count": 34,
-  "extracted_at": "2026-04-24",
+  "extracted_at": "2026-04-25",
   "pdf_urls": {
     "arkusz": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/matematyka/MMA-P1_1P-202.pdf",
     "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
@@ -1685,6 +1685,18 @@
         "zasady": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Arkusze_egzaminacyjne/2020/formula_od_2015/Zasady_oceniania/MMA-PP-202_zasady.pdf",
         "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2015/Informacje_o_wynikach/2020/sprawozdanie/EM_Matematyka_sprawozdanie.pdf"
       }
+    }
+  ],
+  "arkusz_shared_info": [
+    {
+      "heading": "Informacja do zadań 7.–9.",
+      "body": "Funkcja kwadratowa f jest określona wzorem f ( x )=a ( x−1 )( x−3 ) . Na rysunku\nprzedstawiono fragment paraboli będącej wykresem tej funkcji. Wierzchołkiem tej paraboli jest\npunkt W =(2,1).\ny\n4\n3\n2\nW\n1\n–4 –3 –2 –1 0 1 2 3 4 5 x\n–1\n–2\n–3\n–4",
+      "applies_to_task_numbers": [
+        "7",
+        "8",
+        "9"
+      ],
+      "pdf_page": 4
     }
   ]
 }

@@ -58,6 +58,16 @@ export interface PdfUrls {
   sprawozdanie: string;
 }
 
+/** Shared block from the arkusz PDF, e.g. "Informacja do zadań 8.–10." + body (merge into tasks by hand or app logic). */
+export interface ArkuszSharedInfoBlock {
+  heading: string;
+  body: string;
+  /** Task numbers this block applies to, e.g. ["8", "9", "10"] */
+  applies_to_task_numbers: string[];
+  /** 1-based page in the arkusz PDF where the heading was found */
+  pdf_page: number | null;
+}
+
 export interface Task {
   id: string;
   number: string;
@@ -116,4 +126,6 @@ export interface TaskSet {
   extracted_at: string;
   pdf_urls: PdfUrls;
   tasks: Task[];
+  /** Optional; may be missing on older JSON. */
+  arkusz_shared_info?: ArkuszSharedInfoBlock[];
 }
