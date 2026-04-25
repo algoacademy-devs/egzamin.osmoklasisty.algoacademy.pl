@@ -56,9 +56,9 @@ def _load_rgb_image(path: Path) -> Image.Image:
         bg.paste(im, mask=im.split()[3])
         return bg
     if im.mode == "P" and "transparency" in im.info:
-        im = im.convert("RGBA")
-        bg = Image.new("RGB", im.size, (255, 255, 255))
-        bg.paste(im, mask=im.split()[3])
+        im_rgba = im.convert("RGBA")
+        bg = Image.new("RGB", im_rgba.size, (255, 255, 255))
+        bg.paste(im_rgba, mask=im_rgba.split()[3])
         return bg
     return im.convert("RGB")
 
