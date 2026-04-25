@@ -27,7 +27,8 @@ const ROUTE = "/api/payment";
  * with appropriate HTTP status (e.g. 503 when app URL or Stripe is not configured).
  *
  * **Environment:** `STRIPE_SECRET_KEY` (server); public origin from `NEXT_PUBLIC_APP_URL` or `NEXT_PUBLIC_API_URL`,
- * else `VERCEL_URL` on Vercel. Without a resolvable origin, returns 503 `app_url_not_configured`.
+ * else `VERCEL_URL` on Vercel, else (non-production) the request URL, or `x-forwarded-*` behind a proxy.
+ * Without a resolvable origin, returns 503 `app_url_not_configured`.
  */
 
 /**
@@ -60,6 +61,36 @@ function getAppOrigin(): string | null {
     return `https://${host}`;
   }
   return null;
+}
+
+/**
+ * When env-based origin is unset (typical in local dev: no VERCEL_URL), derive
+ * origin from the request. Uses `x-forwarded-host` / `x-forwarded-proto` when
+ * present (reverse proxy). Otherwise uses `request.url` only outside production
+ * so we never point Stripe at `127.0.0.1` in a misconfigured prod deploy.
+ */
+function getAppOriginFromRequest(request: Request): string | null {
+  try {
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const forwardedProto = request.headers.get("x-forwarded-proto");
+    if (forwardedHost) {
+      const host = forwardedHost.split(",")[0]!.trim();
+      const proto =
+        forwardedProto?.split(",")[0]?.trim() ||
+        (process.env.NODE_ENV === "production" ? "https" : "http");
+      return `${proto}://${host}`;
+    }
+    if (process.env.NODE_ENV === "production") {
+      return null;
+    }
+    return new URL(request.url).origin;
+  } catch {
+    return null;
+  }
+}
+
+function resolveAppOrigin(request: Request): string | null {
+  return getAppOrigin() ?? getAppOriginFromRequest(request);
 }
 
 /** JSON error body for clients; `required_env` hints which env vars to set in dev/deploy. */
@@ -130,13 +161,25 @@ export async function POST(request: Request) {
   if (!user) {
     safeLogEvent("payment.rejected_unauthenticated", null, ctx());
     return NextResponse.json(
-      { error: { type: "unauthenticated", message: "Zaloguj się, aby dokonać płatności.", login_url: buildLoginUrl() } },
+      {
+        error: {
+          type: "unauthenticated",
+          message: "Zaloguj się, aby dokonać płatności.",
+          login_url: buildLoginUrl(),
+        },
+      },
       { status: 401, headers: { "Cache-Control": "no-store" } },
     );
   }
 
   const userCtx = (extra?: Record<string, unknown>) =>
-    requestContext({ request, requestId, userId: user.id, route: ROUTE, extra });
+    requestContext({
+      request,
+      requestId,
+      userId: user.id,
+      route: ROUTE,
+      extra,
+    });
 
   // Ensure user row exists in DB before we create the payment row.
   try {
@@ -173,13 +216,14 @@ export async function POST(request: Request) {
   }
   const product = PRODUCTS[key as keyof typeof PRODUCTS]!;
 
-  const origin = getAppOrigin();
+  const origin = resolveAppOrigin(request);
   if (!origin) {
     safeLogEvent("payment.rejected_no_app_url", user.id, {
       ...userCtx(),
       next_public_app_url: process.env.NEXT_PUBLIC_APP_URL ?? null,
       next_public_api_url: process.env.NEXT_PUBLIC_API_URL ?? null,
       vercel_url: process.env.VERCEL_URL ?? null,
+      node_env: process.env.NODE_ENV ?? null,
     });
     return errorResponse(
       503,
@@ -245,7 +289,11 @@ export async function POST(request: Request) {
         ...userCtx(),
         session_id: session.id,
       });
-      return errorResponse(502, "stripe_no_checkout_url", "Nie udało się utworzyć sesji płatności.");
+      return errorResponse(
+        502,
+        "stripe_no_checkout_url",
+        "Nie udało się utworzyć sesji płatności.",
+      );
     }
 
     // Insert a pending payment row — webhook will flip it to 'completed'.
@@ -295,6 +343,10 @@ export async function POST(request: Request) {
       ...userCtx(),
       ...errorPayload(e),
     });
-    return errorResponse(500, "internal_error", "Nie udało się rozpocząć płatności.");
+    return errorResponse(
+      500,
+      "internal_error",
+      "Nie udało się rozpocząć płatności.",
+    );
   }
 }
