@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 import { SolveTaskShell } from "@/components/solve/solve-task-shell";
+import { getUser } from "@/lib/auth/get-user";
+import { checkFreeQuota, isUserPremium } from "@/db/queries";
+import { FREE_TIER_GRADE_QUOTA } from "@/lib/grading";
 import { getAllTaskIds, getTaskById, getTaskListItems } from "@/lib/tasks";
 
 export const dynamicParams = false;
@@ -20,5 +23,27 @@ export default async function SolvePage({
     notFound();
   }
 
-  return <SolveTaskShell task={task} allTasks={getTaskListItems()} />;
+  let freeTierAiQuotaExhausted = false;
+  const user = await getUser();
+  if (user) {
+    try {
+      const premium = await isUserPremium(user.id);
+      if (!premium) {
+        const quota = await checkFreeQuota(user.id, FREE_TIER_GRADE_QUOTA);
+        freeTierAiQuotaExhausted = !quota.allowed;
+      }
+    } catch {
+      // Fail open: /api/grade is fail-closed on quota/premium DB errors; avoid
+      // blocking the client preflight for a hiccup.
+      freeTierAiQuotaExhausted = false;
+    }
+  }
+
+  return (
+    <SolveTaskShell
+      task={task}
+      allTasks={getTaskListItems()}
+      freeTierAiQuotaExhausted={freeTierAiQuotaExhausted}
+    />
+  );
 }

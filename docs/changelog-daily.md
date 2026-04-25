@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-26 — solve: next-task link pod paskiem w trakcie oceny, brak ekranu ładowania AI gdy wyczerpany limit 20 darmowych ocen (preflight z DB)
+
+Handoff do `/solve/…` bez kończenia długiego requestu; przy wyczerpanym limicie komunikat „Limit 20…” od razu po wyborze zdjęcia, bez `capture`/`grading`.
+
 ## 2026-04-25 — /progress: trzeci widok „Ostatnio oceniane” (chronologiczna lista ocen z localStorage, domyślny filtr zadań otwartych, link do ostatniej oceny w /solve)
 
 Ułatwia nawigację, gdy długa ocena AI trwa w tle i student przechodzi dalej; uzupełnienie pod przyszłe powiadomienia po zakończeniu oceny.

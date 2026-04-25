@@ -407,9 +407,15 @@ const GRADING_ERROR_COPY: Record<
 export function SolveTaskShell({
   task,
   allTasks,
+  freeTierAiQuotaExhausted = false,
 }: {
   task: Task;
   allTasks: TaskListItem[];
+  /**
+   * Logged-in free tier (20 lifetime) already at cap — skip capture/grading UI and
+   * show the quota error immediately on upload (server-derived from `checkFreeQuota`).
+   */
+  freeTierAiQuotaExhausted?: boolean;
 }) {
   // --- Instant-grade eligibility (Invariant D) ----------------------------
   const isInstantGrade =
@@ -645,6 +651,19 @@ export function SolveTaskShell({
         return;
       }
 
+      if (freeTierAiQuotaExhausted) {
+        setPhoto(uploadFile);
+        setLastSubmittedFile(uploadFile);
+        setGradingError({
+          kind: "quota_exceeded_free",
+          status: 402,
+          serverMessage:
+            "Limit 20 darmowych ocen wykorzystany. Premium daje nieograniczone.",
+        });
+        setPhase("intro");
+        return;
+      }
+
       setPhoto(uploadFile);
       // Remember the prepared file so A-030 "Spróbuj ponownie z tym samym
       // zdjęciem" can resubmit without re-prompting the picker.
@@ -772,6 +791,7 @@ export function SolveTaskShell({
       task.source_level,
       studentText,
       confettiEnabled,
+      freeTierAiQuotaExhausted,
     ],
   );
 
@@ -918,7 +938,11 @@ export function SolveTaskShell({
         ) : null}
 
         {phase === "grading" ? (
-          <SolveGrading task={task} photoPreviewUrl={photoPreviewUrl} />
+          <SolveGrading
+            task={task}
+            photoPreviewUrl={photoPreviewUrl}
+            nextTaskId={nextTask?.taskId}
+          />
         ) : null}
 
         {phase === "result" && currentResult ? (
@@ -1742,6 +1766,8 @@ function SolveCapturing({
  * - Upfront expected-time hint ("Ocenianie zajmie ok. 30–40 sek") so
  *   the user knows what to plan for (Doherty Threshold: when >400ms
  *   wait is unavoidable, make the expected duration visible).
+ * - Optional "Zobacz następne zadanie" primary link (adaptive next task) under
+ *   the progress bar for users who do not want to wait on this screen.
  *
  * Respects `prefers-reduced-motion` — transitions on the bar are
  * throttled automatically via the browser's setting.
@@ -1765,9 +1791,12 @@ const SPEED_UPGRADE_THRESHOLD_MS = 8_000;
 function SolveGrading({
   task,
   photoPreviewUrl,
+  nextTaskId,
 }: {
   task: Task;
   photoPreviewUrl: string | null;
+  /** Adaptive next task from `selectNextTask` — same handoff as on the result screen. */
+  nextTaskId?: string;
 }) {
   const [elapsed, setElapsed] = useState(0);
 
@@ -1851,6 +1880,21 @@ function SolveGrading({
           />
         </div>
       </div>
+
+      {/* Skip wait — same CTA as result view; navigates away while /api/grade may
+          still complete in the background (no abort; user explicitly bails). */}
+      {nextTaskId ? (
+        <div className="mt-5">
+          <Link
+            href={`/solve/${nextTaskId}`}
+            className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-sm bg-accent px-5 py-3.5 text-sm font-medium text-white hover:brightness-105"
+            style={{ transition: "filter var(--motion-fast) ease-out" }}
+          >
+            Zobacz następne zadanie
+            <ArrowRightIcon width={16} height={16} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : null}
 
       {/* Speed-upgrade CTA — appears after SPEED_UPGRADE_THRESHOLD_MS, hidden
           for premium users (handled inside the card). Inline + non-modal so
