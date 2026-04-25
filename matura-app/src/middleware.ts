@@ -7,8 +7,15 @@ import { getClientIp } from "@/lib/client-ip";
 // See docs/adr/0006-sso-via-algoacademy-better-auth.md.
 const AUTH_URL = process.env.AUTH_URL ?? "https://www.algoacademy.pl";
 const SESSION_ENDPOINT = `${AUTH_URL}/api/auth/matura-check`;
+// In dev the prod URL would send the user to matura.algoacademy.pl after
+// login instead of back to their local server, so the default flips on
+// NODE_ENV. Override with `MATURA_ORIGIN=` in `.env.local` if your dev
+// runs on a non-default port.
 const MATURA_ORIGIN =
-  process.env.MATURA_ORIGIN ?? "https://matura.algoacademy.pl";
+  process.env.MATURA_ORIGIN ??
+  (process.env.NODE_ENV === "production"
+    ? "https://matura.algoacademy.pl"
+    : "http://localhost:3001");
 
 // `/` is the public landing — anonymous visitors should see it, authenticated
 // ones bounce into the app.
@@ -160,7 +167,14 @@ export async function middleware(request: NextRequest) {
 
   if (!isLoggedIn && !PUBLIC_PATHS.has(pathname)) {
     const loginUrl = new URL("/auth/login", AUTH_URL);
-    loginUrl.searchParams.set("redirectTo", request.nextUrl.href);
+    // Use MATURA_ORIGIN, not request.nextUrl.href: in Dokploy / Next.js
+    // standalone the request URL leaks the container's internal bind
+    // (https://0.0.0.0:3000), which the algoacademy.pl proxy then rejects
+    // against its subdomain allow-list and falls back to /app.
+    loginUrl.searchParams.set(
+      "redirectTo",
+      `${MATURA_ORIGIN}${pathname}${request.nextUrl.search}`,
+    );
     return NextResponse.redirect(loginUrl);
   }
 
