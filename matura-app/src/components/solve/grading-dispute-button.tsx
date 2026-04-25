@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { QualityUpgradeCard } from "@/components/solve/quality-upgrade-card";
 import { getBreadcrumb } from "@/lib/feedback/breadcrumb";
 import {
   getFriendlyHandle,
@@ -57,7 +58,32 @@ export interface GradingDisputeButtonProps {
   isHistorical?: boolean;
 }
 
-type Phase = "closed" | "open" | "submitting" | "submitted" | "dismissed" | "error";
+/**
+ * Phases:
+ * - closed: subtle "Nie zgadzam się z oceną" link (default)
+ * - open: textarea + Wyślij/Anuluj
+ * - submitting: spinner
+ * - submitted: "Dzięki, sprawdzimy to" confirmation toast + QualityUpgradeCard
+ * - upgrade-only: toast auto-dismissed, QualityUpgradeCard remains so the
+ *   user has time to click through to Stripe checkout. For premium users
+ *   QualityUpgradeCard self-renders `null`, so this state visibly equals
+ *   "fully dismissed" — preserves the prior behaviour where premium saw
+ *   the toast briefly and then nothing.
+ * - error: submit failed, form stays open with retry CTA
+ *
+ * Why no terminal "dismissed" state any more: per ADR 0010 §5, the
+ * dispute submit IS the moment to surface the quality-upgrade CTA. If
+ * we unmount the whole component after the toast clears, the upgrade
+ * trigger never reaches the user. Free-tier users on gpt-5-mini see
+ * the card; premium short-circuits to null inside the card itself.
+ */
+type Phase =
+  | "closed"
+  | "open"
+  | "submitting"
+  | "submitted"
+  | "upgrade-only"
+  | "error";
 
 const MAX_LEN = 2000;
 const THANKS_TTL_MS = 2500;
@@ -77,12 +103,17 @@ export function GradingDisputeButton({
   }, [phase]);
 
   // Auto-dismiss the "Dzięki, sprawdzimy to" confirmation after a short
-  // window. After dismissal the component renders `null` — duplicate submits
-  // for the same attempt are unwanted (creates noise on Discord), and a
-  // re-grade creates a new attemptId which remounts this component fresh.
+  // window, BUT keep the component mounted so QualityUpgradeCard stays
+  // visible (free tier) — the dispute is the trigger for the quality
+  // upgrade CTA. Duplicate submits for the same attempt are still
+  // unwanted (Discord noise), so we don't reopen the form. A re-grade
+  // creates a new attemptId which remounts this component fresh.
   useEffect(() => {
     if (phase !== "submitted") return;
-    const timeoutId = window.setTimeout(() => setPhase("dismissed"), THANKS_TTL_MS);
+    const timeoutId = window.setTimeout(
+      () => setPhase("upgrade-only"),
+      THANKS_TTL_MS,
+    );
     return () => window.clearTimeout(timeoutId);
   }, [phase]);
 
@@ -143,22 +174,31 @@ export function GradingDisputeButton({
     }
   }
 
-  // After dismissal render nothing — user already submitted for this
-  // attempt, asking them again is noise. A re-grade creates a new
-  // attemptId which remounts the component fresh.
-  if (phase === "dismissed") return null;
+  // After the toast TTL elapses, the dispute UI itself is gone but the
+  // QualityUpgradeCard stays mounted (free tier) so the user still has
+  // a clickable upgrade path. For premium users the card returns `null`
+  // and this branch is effectively empty.
+  if (phase === "upgrade-only") {
+    return <QualityUpgradeCard />;
+  }
 
-  // Brief confirmation window — auto-dismisses to `null` after
-  // THANKS_TTL_MS via the effect above.
+  // Brief confirmation window — after THANKS_TTL_MS the effect above
+  // transitions to "upgrade-only" which keeps QualityUpgradeCard mounted
+  // for free-tier users. The card itself short-circuits to `null` for
+  // premium, so premium sees the toast and then nothing (matching the
+  // old "auto-disappear" behaviour).
   if (phase === "submitted") {
     return (
-      <p
-        role="status"
-        aria-live="polite"
-        className="text-sm text-ink-muted"
-      >
-        Dzięki, sprawdzimy to. 💚
-      </p>
+      <div className="space-y-2">
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-sm text-ink-muted"
+        >
+          Dzięki, sprawdzimy to. 💚
+        </p>
+        <QualityUpgradeCard />
+      </div>
     );
   }
 

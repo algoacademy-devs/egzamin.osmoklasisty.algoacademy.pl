@@ -11,8 +11,20 @@ import {
 /**
  * GradeFeedback — thumbs-up / thumbs-down signal on a graded attempt.
  *
+ * STATUS (2026-04-25): UNMOUNTED in production. `solve-task-shell.tsx`
+ * renders `GradingDisputeButton` instead. This file is kept on disk for
+ * a 2-week signal review window (see comment at solve-task-shell.tsx
+ * ~line 41) before deletion. DO NOT re-mount without an ADR — the
+ * dispute button is the locked-in dissatisfaction signal. The
+ * `QualityUpgradeCard` that used to mount here on thumbs-down has
+ * moved to `GradingDisputeButton`'s submitted-phase per Fix-wave F3.1
+ * (2026-04-25); rewiring it back here would re-introduce the dead-code
+ * issue qa-engineer flagged in commit `0c82365`.
+ *
+ * Original design notes (kept for the revival decision):
+ *
  * Pre-launch this stores signals in localStorage only (see
- * `src/lib/grading-feedback.ts`). The goal is to close the
+ * `src/lib/grading-feedback.ts`). The goal was to close the
  * user→product-team feedback loop that was missing pre-2026-04-23:
  * without it, there was no way for students to flag a bad grading, and
  * no way for us to audit prompt quality at scale.
@@ -107,9 +119,15 @@ export function GradeFeedback({
   if (isHistorical) return null;
 
   // SUBMITTED — celebratory toast (auto-dismiss after TOAST_DISMISS_MS).
-  // Once the toast clears we render nothing: the user already voted for
+  // Once the toast clears, renders nothing: the user already voted for
   // this specific attempt; asking again is noise. A retry creates a new
   // attemptId and therefore a fresh feedback slot.
+  //
+  // Note: `QualityUpgradeCard` used to mount here on thumbs-down per
+  // Task 10. Fix-wave F3.1 (2026-04-25) moved that mount to
+  // `GradingDisputeButton` after qa-engineer flagged this whole
+  // component as unmounted (dead code). The upgrade trigger lives in
+  // the active dissatisfaction-signal component now, not here.
   if (phase === "submitted") {
     if (!justSubmitted) return null;
     const givenRating = existing?.rating ?? pendingRating;

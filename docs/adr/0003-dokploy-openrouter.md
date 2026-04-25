@@ -1,9 +1,9 @@
 # ADR 0003 — Self-host on Dokploy + route LLM calls through OpenRouter
 
 **Date:** 2026-04-21
-**Status:** Accepted (planned, not yet implemented)
+**Status:** Partially **SUPERSEDED** by [ADR 0009](0009-openai-direct-only.md) on 2026-04-25 — OpenRouter half only; Dokploy deploy half remains valid (see `docs/tasks/active/2026-04-22-dokploy-dockerfile.md`)
 **Supersedes:** partial — supersedes the Vercel-first framing in earlier `docs/deployment-roadmap.md` Phase 1 and the direct-SDK wiring in `matura-app/src/lib/grading.ts`
-**Superseded by:** n/a
+**Superseded by:** partially by [ADR 0009](0009-openai-direct-only.md) (OpenRouter half only)
 
 ## Context
 

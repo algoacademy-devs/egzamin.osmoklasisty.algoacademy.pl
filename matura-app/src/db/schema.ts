@@ -157,6 +157,47 @@ export const payments = pgTable(
   ],
 );
 
+// anon_grade_counters: per-IP-hash AI-grade counter for anonymous visitors.
+// One row per unique ip_hash. Lifetime cap = 1 (per quota spec, [HUMAN]
+// 2026-04-25; ADR 0010 — drafted in Task 11 of three-tier-grading-quota plan).
+//
+// Stored hash = SHA-256(ip + GRADING_IP_PEPPER) per src/lib/grading-quota.ts.
+// Raw IP is NEVER persisted (PII per GDPR). Pepper rotation = effective amnesia
+// (every existing hash mismatches the new pepper, equivalent to wiping the
+// table without touching its rows).
+//
+// Why a dedicated table rather than reusing `events`: enforcement is a hot
+// read path (every anon /api/grade call). Single-row PK lookup beats
+// `SELECT COUNT(*) FROM events WHERE …` and avoids vacuum/bloat on the
+// audit table.
+export const anonGradeCounters = pgTable(
+  "anon_grade_counters",
+  {
+    ipHash: text("ip_hash").primaryKey(),
+    count: integer("count").notNull().default(0),
+    firstGradeAt: timestamp("first_grade_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastGradeAt: timestamp("last_grade_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    // Defense-in-depth: route.ts gates at ANON_TIER_GRADE_QUOTA (1), but a
+    // bug in any helper that bypassed the gate would silently grant
+    // unlimited grades. DB-level cap protects the invariant — an UPSERT
+    // that would push count above 1 raises a CHECK violation, surfaces in
+    // events log, and refuses to corrupt the row. If product ever bumps
+    // the anon cap (e.g. to 2 or 3), update both this CHECK and
+    // ANON_TIER_GRADE_QUOTA in src/lib/grading-quota.ts and supersede
+    // ADR 0010 explicitly.
+    check("anon_count_within_cap", sql`${t.count} >= 0 AND ${t.count} <= 1`),
+  ],
+);
+
+export type AnonGradeCounter = typeof anonGradeCounters.$inferSelect;
+export type NewAnonGradeCounter = typeof anonGradeCounters.$inferInsert;
+
 // events: generic audit/analytics log.
 // type uses dot-namespaced strings: "grading.requested", "auth.verify_failed",
 // "stripe.checkout.completed", "stripe.payment.refunded", etc.
