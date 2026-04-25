@@ -13,22 +13,6 @@ _Updated: 2026-04-25 EOD (three-tier grading quota PR `feat/three-tier-grading-q
 
 ## In progress (active work, parallelised across branches/worktrees)
 
-- [`fix-middleware-redirect-origin`](../tasks/active/2026-04-26-fix-middleware-redirect-origin.md) —
-  **P0 prod bug, code-complete + verified locally 2026-04-26 01:05**.
-  Branch `fix/middleware-redirect-origin` (świeży z `origin/main`).
-  User zgłosił `matura.algoacademy.pl/zadania` + login → `/app` na www
-  zamiast `/zadania`. Phase 1 evidence: middleware emitował
-  `redirectTo=https://0.0.0.0:3000/<path>` (Docker bind leak przez
-  `request.nextUrl.href`); www proxy odrzucał, fallback `/app`. Fix:
-  `redirectTo = ${MATURA_ORIGIN}${pathname}${nextUrl.search}` w
-  `middleware.ts:163-176`, plus NODE_ENV-aware default w
-  `MATURA_ORIGIN` (oba `middleware.ts` + `auth-urls.ts`) żeby dev nie
-  kierował na prod. Memory `project_post_login_redirect_bug.md` była
-  w błędzie (typowała `~/algoacademy.pl/src/proxy.ts:9-14` jako primary
-  cause — to potencjalnie bug #2, nie main objaw). Local verification
-  (Playwright MCP + curl 4 trasy + query-string roundtrip) zielone,
-  tsc/lint/build zielone. Pełen round-trip czeka na Dokploy redeploy.
-
 - [`three-tier-grading-quota`](../tasks/active/2026-04-25-three-tier-grading-quota.md) —
   **P0 pre-launch, code-complete + audited 2026-04-25 EOD**. PR branch
   `feat/three-tier-grading-quota`, HEAD `90462a7`+ post-audit fixes,
@@ -109,6 +93,15 @@ the unblocking task is either in progress or on the Next-up queue)_
 
 _Move closed tasks here with date + commit short-SHA._
 
+- 2026-04-26 — fix login redirect z chronionych tras (`/zadania`,
+  `/progress`, `/task/*`, `/solve/*`, `/profil`) — middleware
+  emitował `redirectTo=https://0.0.0.0:3000/<path>` (Docker bind
+  leak przez `request.nextUrl.href` w Next.js standalone), www proxy
+  odrzucał, fallback `/app`. Fix: `MATURA_ORIGIN` env (z NODE_ENV-aware
+  default) zamiast `request.nextUrl.href`, mirror do `auth-urls.ts` dla
+  spójności. Commit `fb7ff5c`, merge `b0de808` (PR #12), curl prod 7/7
+  zielone, manual round-trip user-confirmed. Task:
+  [`docs/tasks/done/2026-04-26-fix-middleware-redirect-origin.md`](../tasks/done/2026-04-26-fix-middleware-redirect-origin.md).
 - 2026-04-24 — PR difficulty bands: klasyfikacja z `cke_percent` (<15/30/50/70
   → 5 band). Zunifikowane przez `difficultyClass/Label/Color` w
   `task-presentation.ts` + rewrite desktop 4-tier pill na 5-tier (`task-browser.tsx`).

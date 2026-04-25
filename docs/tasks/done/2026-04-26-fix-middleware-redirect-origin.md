@@ -1,9 +1,11 @@
 ---
 id: 2026-04-26-fix-middleware-redirect-origin
-status: active
+status: done
 priority: P0
 created: 2026-04-26
-updated: 2026-04-26 00:50
+updated: 2026-04-26 (deploy verified end-to-end)
+shipped-commit: fb7ff5c
+shipped-merge: b0de808
 blocks: []
 blocked-by: []
 owner: devs@
@@ -38,6 +40,8 @@ Ship-blocker, nie nice-to-have.
 - 2026-04-26 00:50 — Resync.sh ruszony w tle (node_modules / .venv brakowały po fresh worktree). Następnie tsc + lint + build + lokalna weryfikacja curl.
 - 2026-04-26 00:53 — Verification green w lokalnym devie. `MATURA_ORIGIN=https://sentinel.test DEV_MOCK_USER_EMAIL= npm run dev`, anon curl 4 trasy: `/zadania`, `/progress`, `/task/[id]?foo=bar`, `/`. Wszędzie `Location` header zawiera `redirectTo=https%3A%2F%2Fsentinel.test%2F<path>` z query stringiem zachowanym. `/` (PUBLIC_PATH) zwraca 200 bez redirectu — zachowanie nienaruszone.
 - 2026-04-26 01:05 — User zwrócił uwagę: po fixie w devie bez sentinela `MATURA_ORIGIN` default w kodzie był na prod (`matura.algoacademy.pl`), więc dev bez `.env.local` emitowałby `redirectTo=https://matura.algoacademy.pl/...` zamiast `localhost:3001`. Praktycznie nie objawia się (DEV_MOCK_USER_EMAIL i tak skipuje branch), ale brzydkie. Fix #2: NODE_ENV-aware default w `middleware.ts:11-19` + symetrycznie `auth-urls.ts:1-9`. Zaktualizowany komentarz w `.env.local.example:50-53`. Re-curl bez sentinela: `/zadania` → `redirectTo=http://localhost:3001/zadania` ✓, `/task/...?bar=baz` → `redirectTo=http://localhost:3001/task/...?bar=baz` ✓ (query zachowane). Prod kontrolnie nadal `0.0.0.0:3000` (fix nie zdeployowany). tsc + lint zielone po obu zmianach.
+- 2026-04-26 01:25 — Branch przemianowany z `fix/middleware-redirect-origin` (programmer-perspective) na `fix/login-redirect-from-zadania` (user-symptom-perspective). Commit subject też zmieniony: `fix(app): login bug on /zadania (sent user to /app instead of back)`. Stary remote branch usunięty, nowy push z amended commit `fb7ff5c`. Pre-commit hooks ponownie zielone.
+- 2026-04-26 01:30 — User zmergeował PR #12 na main (merge commit `b0de808`). Dokploy auto-redeploy zakończony. Curl prod 7/7 zielone: `/zadania`, `/progress`, `/task/[id]`, `/solve/[id]`, `/profil`, `/task/[id]?foo=bar` (query roundtrip), `/` (PUBLIC 200). Wszystko teraz emituje `redirectTo=https://matura.algoacademy.pl/<path>`, żadnego `0.0.0.0:3000`. User potwierdził też manual round-trip post-login ("dziala") — login z chronionych tras zwraca user'a tam gdzie kliknął, nie na `algoacademy.pl/app`. Bug zamknięty end-to-end.
 
 ## Edge cases / gotchas odkryte podczas pracy
 
@@ -82,8 +86,8 @@ Ship-blocker, nie nice-to-have.
 - [x] `npm run lint` — green (3 warningi pre-existing w `solve-task-shell.tsx`, niepowiązane)
 - [x] `npm run build` — green (1098 stron wygenerowanych)
 - [x] Lokalna weryfikacja: dev server + curl `/zadania` z anon (DEV_MOCK_USER_EMAIL puste) → Location header zawiera `redirectTo=<MATURA_ORIGIN>/zadania`
-- [ ] Po deployu na prod: `curl -sI https://matura.algoacademy.pl/zadania | grep location` zwraca `redirectTo=https%3A%2F%2Fmatura.algoacademy.pl%2Fzadania`
-- [ ] Po deployu: ręczny test loginu z `/zadania` → ląduje z powrotem na `/zadania`, nie `algoacademy.pl/app`
+- [x] Po deployu na prod: `curl -sI https://matura.algoacademy.pl/zadania | grep location` zwraca `redirectTo=https%3A%2F%2Fmatura.algoacademy.pl%2Fzadania` ✓ (verified 2026-04-26 ok. 01:30)
+- [x] Po deployu: ręczny test loginu z `/zadania` → ląduje z powrotem na `/zadania`, nie `algoacademy.pl/app` ✓ (user-confirmed 2026-04-26)
 
 ## Next concrete step (if I walked away right now)
 
