@@ -1,8 +1,12 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "./client";
+import { upsertArkuszImageRows as upsertArkusz } from "./image-arkusz-writes";
+import type { ImageRowInsert } from "./image-arkusz-writes";
 import { users, payments, attempts, events, image } from "./schema";
 import type { MaturaUser } from "@/lib/auth/get-user";
+
+export type { ImageRowInsert };
 
 // Upsert user from SSO into local cache. Safe to call on every authed request.
 export async function upsertUser(user: MaturaUser): Promise<void> {
@@ -54,8 +58,6 @@ export async function logEvent(data: NewEvent): Promise<void> {
   await db.insert(events).values(data).onConflictDoNothing();
 }
 
-export type ImageRowInsert = typeof image.$inferInsert;
-
 /** PNG bytes for solve flow — `taskNr` must match stem extracted from filename / task JSON `number`. */
 export async function getArkuszImageBytesFromDb(
   year: string,
@@ -77,29 +79,6 @@ export async function getArkuszImageBytesFromDb(
   return b ?? null;
 }
 
-/** Remove `image` rows for each (year, level) pair (only those pairs — other levels/years stay). */
-export async function deleteImageRowsForYearLevelPairs(
-  pairs: readonly { year: string; level: "pp" | "pr" }[],
-): Promise<void> {
-  const seen = new Set<string>();
-  for (const p of pairs) {
-    const k = `${p.year}\0${p.level}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    await db
-      .delete(image)
-      .where(and(eq(image.year, p.year), eq(image.level, p.level)));
-  }
-}
-
-export async function insertArkuszImageRows(rows: ImageRowInsert[]): Promise<number> {
-  if (rows.length === 0) return 0;
-  const chunkSize = 50;
-  let inserted = 0;
-  for (let i = 0; i < rows.length; i += chunkSize) {
-    const chunk = rows.slice(i, i + chunkSize);
-    const ret = await db.insert(image).values(chunk).returning({ id: image.id });
-    inserted += ret.length;
-  }
-  return inserted;
+export async function upsertArkuszImageRows(rows: ImageRowInsert[]) {
+  return upsertArkusz(db, rows);
 }

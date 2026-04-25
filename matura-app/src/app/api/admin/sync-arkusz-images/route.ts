@@ -1,8 +1,9 @@
 import { readFile } from "node:fs/promises";
+import { basename } from "node:path";
 
 import { NextResponse } from "next/server";
 
-import { deleteImageRowsForYearLevelPairs, insertArkuszImageRows } from "@/db/queries";
+import { upsertArkuszImageRows } from "@/db/queries";
 import { scanArkuszImageFilesForDb } from "@/lib/images/arkusz-image-registry";
 import { safeLogEvent } from "@/lib/events";
 
@@ -38,13 +39,19 @@ function serviceUnavailable(message: string) {
  * Scans `matura-scraper/data/assets/matura/{pp|pr}/{year}/arkusz-images/*.png`
  * and writes PNG bytes into `image` (BYTEA + task_nr + year TEXT + level pp|pr).
  *
- * Before insert, deletes existing `image` rows only for `(year, level)` pairs that
- * appear in this scan (so e.g. PP 2024 sync does not remove PR 2024).
+ * For each distinct `(year, level, task_nr)` found under `arkusz-images/`, **inserts
+ * or updates** the PNG bytea (keeps the same `id` on update). DB rows for tasks with
+ * no file on disk are **not** removed.
  *
  * Auth: header `x-arkusz-sync-secret` must match env `ARKUSZ_IMAGES_SYNC_SECRET`.
  *
  * Optional JSON body: `{ "year": 2024, "level": "pp" }` (level: pp|pr, case-insensitive)
  * to scan a single exam year + level; omit both for a full scan.
+ *
+ * Filename → DB mapping (page suffix is not stored; only the stem task id is used):
+ * `matura-scraper/data/assets/matura/pr/2023/arkusz-images/2023_task12.1_page020.png`
+ * → `year = "2023"`, `level = "pr"`, `task_nr = "12.1"`.
+ * Lookup at runtime is by `(year, level, task_nr)`.
  */
 export async function POST(request: Request) {
   const expected = process.env.ARKUSZ_IMAGES_SYNC_SECRET;
@@ -105,29 +112,28 @@ export async function POST(request: Request) {
   };
 
   if (dryRun) {
+    const sampleLimit = 80;
+    const sample = deduped.slice(0, sampleLimit).map((f) => ({
+      year: f.year,
+      level: f.level,
+      taskNr: f.problemNr,
+      fileName: basename(f.filePath),
+    }));
     return NextResponse.json(
       {
         dryRun: true,
         filter: filterPayload,
         scanned: files.length,
         deduped: deduped.length,
-        inserted: 0,
+        upserted: 0,
+        sample,
+        sampleTruncated: deduped.length > sampleLimit,
       },
       { headers: { "Cache-Control": "no-store" } },
     );
   }
 
-  const pairsToReplace = Array.from(
-    new Map(
-      deduped.map((f) => [
-        `${String(f.year)}\0${f.level}`,
-        { year: String(f.year), level: f.level },
-      ]),
-    ).values(),
-  );
-  await deleteImageRowsForYearLevelPairs(pairsToReplace);
-
-  const rowsToInsert = await Promise.all(
+  const rowsToUpsert = await Promise.all(
     deduped.map(async (f) => ({
       image: await readFile(f.filePath),
       taskNr: f.problemNr,
@@ -136,12 +142,12 @@ export async function POST(request: Request) {
     })),
   );
 
-  const inserted = await insertArkuszImageRows(rowsToInsert);
+  const upserted = await upsertArkuszImageRows(rowsToUpsert);
 
   void safeLogEvent("admin.sync_arkusz_images.completed", null, {
     scanned: files.length,
     deduped: deduped.length,
-    inserted,
+    upserted,
     filter_year: yearFilter ?? null,
     filter_level: levelFilter ?? null,
   });
@@ -152,7 +158,7 @@ export async function POST(request: Request) {
       filter: filterPayload,
       scanned: files.length,
       deduped: deduped.length,
-      inserted,
+      upserted,
     },
     { headers: { "Cache-Control": "no-store" } },
   );

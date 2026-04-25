@@ -1,26 +1,28 @@
 /**
  * Copy stem PNGs from matura-scraper into Postgres `image` (BYTEA).
+ * Inserts/updates only for files that exist on disk. Existing DB rows are never removed
+ * when a file is missing from arkusz-images.
  *
  * Usage (from matura-app, requires DATABASE_URL in .env):
  *   npx tsx --env-file=.env scripts/load-arkusz-images.ts all
- *     → every pp+pr year found under data/assets/matura (TRUNCATE `image` first)
+ *     → every pp+pr year under assets (upsert from scan)
  *
  *   npx tsx --env-file=.env scripts/load-arkusz-images.ts all pp
- *     → all years, pp only (DELETE WHERE level = 'pp', then insert)
+ *     → all years, pp only
  *
  *   npx tsx --env-file=.env scripts/load-arkusz-images.ts 2024
- *     → both pp and pr for that calendar year only
+ *     → both pp and pr for that year
  *
  *   npx tsx --env-file=.env scripts/load-arkusz-images.ts 2024 pp
  *     → that year + level only
  */
 import { readFile } from "node:fs/promises";
 
-import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
-import { image } from "../src/db/schema";
+import { upsertArkuszImageRows } from "../src/db/image-arkusz-writes";
+import * as fullSchema from "../src/db/schema";
 import {
   scanArkuszImageFilesForDb,
   type ScanArkuszImageRegistryFilter,
@@ -76,7 +78,7 @@ async function main() {
       }
     });
 
-  const db = drizzle(pool, { schema: { image } });
+  const db = drizzle(pool, { schema: fullSchema });
 
   let scanFilter: ScanArkuszImageRegistryFilter | undefined;
   if (isAll) {
@@ -103,51 +105,21 @@ async function main() {
 
   console.log(`Scanned ${files.length} files, ${deduped.length} after dedupe`);
 
-  if (isAll) {
-    if (levelArg === "pp") {
-      await db.delete(image).where(eq(image.level, "pp"));
-      console.log("Deleted existing rows with level=pp");
-    } else if (levelArg === "pr") {
-      await db.delete(image).where(eq(image.level, "pr"));
-      console.log("Deleted existing rows with level=pr");
-    } else {
-      await pool.query("TRUNCATE TABLE image");
-      console.log("TRUNCATE image (full reload)");
-    }
-  } else {
-    const yearNum = Number(first);
-    if (levelArg === "pp" || levelArg === "pr") {
-      await db
-        .delete(image)
-        .where(
-          and(eq(image.year, String(yearNum)), eq(image.level, levelArg as "pp" | "pr")),
-        );
-    } else {
-      await db.delete(image).where(eq(image.year, String(yearNum)));
-    }
-  }
-
-  const chunkSize = 25;
-  let inserted = 0;
-  for (let i = 0; i < deduped.length; i += chunkSize) {
-    const chunk = deduped.slice(i, i + chunkSize);
-    const rows = await Promise.all(
-      chunk.map(async (f) => ({
-        image: await readFile(f.filePath),
-        taskNr: f.problemNr,
-        year: String(f.year),
-        level: f.level,
-      })),
-    );
-    const ret = await db.insert(image).values(rows).returning({ id: image.id });
-    inserted += ret.length;
-  }
+  const rows = await Promise.all(
+    deduped.map(async (f) => ({
+      image: await readFile(f.filePath),
+      taskNr: f.problemNr,
+      year: String(f.year),
+      level: f.level,
+    })),
+  );
+  const upserted = await upsertArkuszImageRows(db, rows);
 
   await pool.end();
   console.log(
     JSON.stringify(
       {
-        inserted,
+        upserted,
         mode: isAll ? `all${levelArg ? `_${levelArg}` : ""}` : first,
       },
       null,

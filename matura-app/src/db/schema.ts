@@ -8,6 +8,7 @@ import {
   jsonb,
   timestamp,
   index,
+  uniqueIndex,
   check,
   customType,
 } from "drizzle-orm/pg-core";
@@ -188,6 +189,7 @@ export const events = pgTable(
 
 // Per-task arkusz stem PNG bytes. Sync via POST /api/admin/sync-arkusz-images.
 // id: UUID default gen_random_uuid(); task_nr: stem from filename `{year}_task{nr}_page*.png`.
+// Natural key: (year, level, task_nr) — one row per exam sheet stem.
 export const image = pgTable(
   "image",
   {
@@ -199,6 +201,6 @@ export const image = pgTable(
   },
   (t) => [
     check("image_level_check", sql`${t.level} IN ('pp','pr')`),
-    index("idx_image_year_level_task").on(t.year, t.level, t.taskNr),
+    uniqueIndex("image_year_level_task_uq").on(t.year, t.level, t.taskNr),
   ],
 );
