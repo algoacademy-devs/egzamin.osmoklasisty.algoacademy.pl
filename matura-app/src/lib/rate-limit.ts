@@ -45,11 +45,33 @@ function bucketFor(namespace: string): Map<string, Bucket> {
   return m;
 }
 
-function pruneStale(map: Map<string, Bucket>, now: number, windowMs: number): void {
+function pruneStale(
+  map: Map<string, Bucket>,
+  now: number,
+  windowMs: number,
+  namespace: string,
+): void {
+  let pruned = 0;
   for (const [key, entry] of map.entries()) {
     if (now - entry.windowStart >= windowMs) {
       map.delete(key);
+      pruned++;
     }
+  }
+  // Observability: if we're past MAX_ENTRIES but pruned nothing, the cache
+  // is in a degraded state (sustained high traffic with all windows fresh).
+  // Log a Dokploy-stdout breadcrumb. Cannot use safeLogEvent — that module
+  // is `import "server-only"` and rate-limit runs in middleware/Edge runtime
+  // where Node-only DB access is not available. console.warn lands in
+  // Dokploy logs; founder can grep "prune_starved" if memory growth is
+  // suspected.
+  if (pruned === 0 && map.size > MAX_ENTRIES) {
+    console.warn(
+      `[rate-limit] prune_starved: namespace=${namespace}, size=${map.size}, ` +
+        `windowMs=${windowMs}, max=${MAX_ENTRIES}. All entries fresh — memory ` +
+        `may grow until windows roll over. Observable only here (no structured ` +
+        `event from Edge runtime).`,
+    );
   }
 }
 
@@ -77,7 +99,7 @@ export function rateLimitAllow(
   const entry = map.get(key);
   if (!entry || now - entry.windowStart >= windowMs) {
     map.set(key, { count: 1, windowStart: now });
-    if (map.size > MAX_ENTRIES) pruneStale(map, now, windowMs);
+    if (map.size > MAX_ENTRIES) pruneStale(map, now, windowMs, namespace);
     return true;
   }
   if (entry.count >= max) return false;

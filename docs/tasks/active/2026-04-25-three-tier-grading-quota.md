@@ -429,14 +429,76 @@ hard 402. Pasuje do base-value principle.
   GRADING_IP_PEPPER which weren't loaded in this session; flagged
   as residual verification gap.
 
+- 2026-04-25 Wave G9 (post-G-wave consolidated hardening) completed:
+  - G9.1 — `client-ip.ts` comment rewritten to call out Traefik APPENDS
+    by default (not strips), with hard requirement on
+    `forwardedHeaders.trustedIPs` config at the proxy. Plus
+    `grading-quota.ts` `hashClientIp` now canonicalizes IPv6 to its /64
+    prefix before hashing — closes the residential-/64 rotation bypass
+    where attacker cycles host bits to get fresh quotas. IPv4 unchanged
+    (full address). IPv4-mapped-IPv6 (`::ffff:1.2.3.4`) unwraps to its
+    IPv4 form so dual-stack networks share the same quota slot. 3 new
+    unit tests added (different /64, same /64 different host,
+    v4-mapped equivalence).
+  - G9.2 — middleware CORS now also requires `Sec-Fetch-Site === "same-origin"`
+    when `Origin` is missing in production. Closes the cross-site
+    `<form method=POST enctype=multipart/form-data>` CSRF gap where
+    browsers omit Origin but always set Sec-Fetch-Site. curl/Postman
+    don't send Sec-Fetch-Site at all → still allowed.
+  - G9.3 — `rate-limit.ts` `pruneStale` now logs a Dokploy-stdout
+    `[rate-limit] prune_starved` breadcrumb when pruned=0 AND
+    map.size > MAX_ENTRIES (sustained burst with all windows fresh).
+    Cannot use safeLogEvent — Edge runtime can't reach `server-only`
+    DB module; console.warn is the only viable channel.
+  - G9.4 — added `tier: "resolving"` to grading.upsert_user_failed +
+    grading.is_premium_check_failed events (fired before tier resolution
+    in STAGE 1). Restores SQL `GROUP BY payload->>'tier'` aggregation
+    coverage — these events were silently NULL-bucketed.
+  - G9.5 — deleted dead `incrementAnonGradeCounter` and
+    `countAnonGradesByIpHash` helpers from queries.ts (zero callers
+    post-F4+F6). Also dropped now-unused `anonGradeCounters` import —
+    `tryReserveAnonGrade` uses raw `sql` template, not the typed table.
+  - Verification: `tsc --noEmit` clean, `npm run lint` clean,
+    `npm run build` green (1096 static pages), `npx vitest run`
+    46/46 pass (43 prior + 3 new IPv6 cases). Empirical curl smoke
+    test deferred — local dev server on :3001 returns 500 on all
+    routes (env not loaded; same gap flagged in F6 entry). The IPv6
+    /64 hardening is covered by unit tests in grading-quota.test.ts;
+    the CORS Sec-Fetch-Site path lacks unit coverage but the matter
+    is verifiable via prod logs (browser-issued cross-site POST →
+    cors_blocked event in `events` table).
+  - G9.6 — middleware now `import { getClientIp } from "@/lib/client-ip"`;
+    deleted local `extractClientIp` (was duplicate). client-ip.ts has no
+    `server-only` directive so Edge runtime imports cleanly.
+
+## Edge cases / gotchas
+
+- IPv6 /64 canonicalization: standard end-user allocation per RFC 6177
+  is /64. /48 and /56 exist too but are ISP-level — aggregating those
+  would block too many legit users on shared mobile/coffee-shop
+  networks. /64 = "1 grade per household-shaped network" matches IPv4
+  "1 grade per address" semantics.
+- `Sec-Fetch-Site` is only set by browsers — non-browser clients (curl,
+  Postman, server-to-server) don't send it. The G9.2 logic preserves
+  the existing "no Origin header = legit non-browser request" semantic
+  for those; only browser-issued cross-site requests (where the header
+  IS present and != "same-origin") get rejected.
+- `pruneStale` runs in middleware/Edge runtime — `import "server-only"`
+  is unreachable from there. console.warn is the ONLY observability
+  channel; structured event logging (safeLogEvent) cannot be added
+  here without refactoring the rate-limit module out of Edge.
+
 ## Next concrete step
 
-F6 closes the F5 code-review blocker. Remaining: smoke test all 3
-tiers on localhost (Task 13) once founder pastes the F1 CHECK SQL
-(`migrations/manual/2026-04-25-anon-count-check.sql`) into Drizzle
-Gateway. Curl-level repro of the F5→F6 fix (anon hits cap → 402, not
-503) is the single most important post-deploy check — verify in
-prod logs after first anon abuser shows up. Then: production env
-verification (OPENAI_API_KEY, GRADING_IP_PEPPER, DATABASE_URL all
-set per F3.3 instrumentation), Stripe checkout end-to-end, then
-launch.
+Finish G9.5 (delete dead helpers) + G9.6 verification, run full
+verification (`tsc --noEmit && lint && build && vitest run`), commit
+the wave, smoke-test the IPv6 /64 hardening empirically via curl
+(third request from same /64 should 402, not 200). Once G9 lands:
+smoke test all 3 tiers on localhost (Task 13) once founder pastes
+the F1 CHECK SQL (`migrations/manual/2026-04-25-anon-count-check.sql`)
+into Drizzle Gateway. Curl-level repro of the F5→F6 fix (anon hits
+cap → 402, not 503) is the single most important post-deploy check
+— verify in prod logs after first anon abuser shows up. Then:
+production env verification (OPENAI_API_KEY, GRADING_IP_PEPPER,
+DATABASE_URL all set per F3.3 instrumentation), Stripe checkout
+end-to-end, then launch.

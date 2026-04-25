@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { rateLimitAllow } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/client-ip";
 
 // SSO model: algoacademy.pl owns the user + session tables; the session
 // cookie lives on `.algoacademy.pl` and reaches this subdomain automatically.
@@ -40,20 +41,6 @@ const DEV_MOCK_USER_EMAIL = process.env.DEV_MOCK_USER_EMAIL;
 const GRADE_RATE_LIMIT_MAX = 30;
 const GRADE_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
-function extractClientIp(request: NextRequest): string | null {
-  const xff = request.headers.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const real = request.headers.get("x-real-ip");
-  if (real) {
-    const trimmed = real.trim();
-    if (trimmed) return trimmed;
-  }
-  return null;
-}
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -65,32 +52,58 @@ export async function middleware(request: NextRequest) {
     // CORS lock: cross-site script can otherwise fire /api/grade from
     // attacker.com via fetch/multipart. Browser sends `Origin` on
     // cross-origin POSTs; if present and not OUR origin, reject.
-    // Same-origin browser calls (and curl/Postman/server-to-server with
-    // no Origin header) are still allowed — preserves the existing
-    // semantic where the route is callable without an Origin.
+    //
+    // Origin-missing case: cross-site `<form method="POST"
+    // enctype="multipart/form-data">` can fire WITHOUT an Origin header in
+    // some browsers, slipping past a naive same-origin check. We close that
+    // gap with `Sec-Fetch-Site` — a fetch-metadata header that browsers set
+    // automatically and that JavaScript CANNOT spoof. In production:
+    //   - Origin present + matches MATURA_ORIGIN  → allow
+    //   - Origin present + mismatch               → 403
+    //   - Origin missing + Sec-Fetch-Site present + != "same-origin" → 403
+    //     (browser-issued cross-site form CSRF)
+    //   - Origin missing + Sec-Fetch-Site missing → allow (curl, Postman,
+    //     server-to-server — non-browser clients don't set the header)
+    // Dev keeps a localhost escape hatch so MATURA_ORIGIN pointing at prod
+    // doesn't break local testing.
     const origin = request.headers.get("origin");
-    if (origin && origin !== MATURA_ORIGIN) {
-      // In dev, allow request.url's own origin too (so localhost:3000 →
-      // localhost:3000 doesn't get rejected when MATURA_ORIGIN points
-      // at prod).
-      const selfOrigin = new URL(request.url).origin;
-      if (
-        process.env.NODE_ENV === "production" ||
-        origin !== selfOrigin
-      ) {
-        return NextResponse.json(
-          {
-            error: {
-              type: "cors_blocked",
-              message: "Cross-origin requests are not permitted.",
+    const fetchSite = request.headers.get("sec-fetch-site");
+    const selfOrigin = new URL(request.url).origin;
+    if (origin) {
+      if (origin !== MATURA_ORIGIN) {
+        const isLocalhostDev =
+          process.env.NODE_ENV !== "production" && origin === selfOrigin;
+        if (!isLocalhostDev) {
+          return NextResponse.json(
+            {
+              error: {
+                type: "cors_blocked",
+                message: "Cross-origin requests are not permitted.",
+              },
             },
-          },
-          { status: 403, headers: { "Cache-Control": "no-store" } },
-        );
+            { status: 403, headers: { "Cache-Control": "no-store" } },
+          );
+        }
       }
+    } else if (
+      process.env.NODE_ENV === "production" &&
+      fetchSite &&
+      fetchSite !== "same-origin"
+    ) {
+      // Browser sent the request (Sec-Fetch-Site present) but it's not
+      // same-origin — classic cross-site form CSRF without an Origin header.
+      return NextResponse.json(
+        {
+          error: {
+            type: "cors_blocked",
+            message: "Cross-site request blocked (Sec-Fetch-Site).",
+          },
+        },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
     }
 
-    const ip = extractClientIp(request);
+    const ip = getClientIp(request);
     if (
       ip &&
       !rateLimitAllow(

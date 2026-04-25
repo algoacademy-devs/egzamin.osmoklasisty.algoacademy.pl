@@ -1,13 +1,7 @@
 import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "./client";
-import {
-  users,
-  payments,
-  attempts,
-  events,
-  anonGradeCounters,
-} from "./schema";
+import { users, payments, attempts, events } from "./schema";
 import type { MaturaUser } from "@/lib/auth/get-user";
 
 // Upsert user from SSO into local cache. Safe to call on every authed request.
@@ -164,47 +158,6 @@ export async function countUserGradesToday(userId: string): Promise<number> {
                          AT TIME ZONE 'Europe/Warsaw')
   `);
   return result.rows[0]?.count ?? 0;
-}
-
-/**
- * Look up anon AI-grade count for a SHA-256 hashed IP. Returns 0 when
- * no row exists (i.e., this hashed IP has never graded).
- */
-export async function countAnonGradesByIpHash(
-  ipHash: string,
-): Promise<number> {
-  const rows = await db
-    .select({ count: anonGradeCounters.count })
-    .from(anonGradeCounters)
-    .where(eq(anonGradeCounters.ipHash, ipHash))
-    .limit(1);
-  return rows[0]?.count ?? 0;
-}
-
-/**
- * UPSERT the anon grade counter for a hashed IP.
- * - First grade for an IP: inserts row with count=1, sets first_grade_at +
- *   last_grade_at to NOW().
- * - Subsequent grades: increments count, updates last_grade_at, leaves
- *   first_grade_at.
- *
- * Called from /api/grade route AFTER a successful anon grade lands (don't
- * pre-increment — only count grades that actually completed).
- *
- * NOTE: kept for backwards compatibility. The race-safe replacement is
- * `tryReserveAnonGrade`, which combines gate check + increment in a
- * single SQL statement. Prefer that helper on any new gate path.
- */
-export async function incrementAnonGradeCounter(
-  ipHash: string,
-): Promise<void> {
-  await db.execute(sql`
-    INSERT INTO anon_grade_counters (ip_hash, count, first_grade_at, last_grade_at)
-    VALUES (${ipHash}, 1, NOW(), NOW())
-    ON CONFLICT (ip_hash) DO UPDATE
-      SET count = anon_grade_counters.count + 1,
-          last_grade_at = NOW()
-  `);
 }
 
 /**

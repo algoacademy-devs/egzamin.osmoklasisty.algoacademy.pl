@@ -307,6 +307,7 @@ export async function POST(request: Request) {
       safeLogEvent("grading.upsert_user_failed", user.id, {
         ...buildCtx({ request, requestId, userId: user.id }),
         ...errorPayload(e),
+        tier: "resolving",
       });
     }
 
@@ -319,6 +320,7 @@ export async function POST(request: Request) {
       safeLogEvent("grading.is_premium_check_failed", user.id, {
         ...buildCtx({ request, requestId, userId: user.id }),
         ...errorPayload(e),
+        tier: "resolving",
       });
       return errorResponse(
         503,
