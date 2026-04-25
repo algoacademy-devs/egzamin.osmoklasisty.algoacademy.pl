@@ -45,7 +45,9 @@ import {
 // pending 2-week signal review before deletion.
 import { GradingDisputeButton } from "@/components/solve/grading-dispute-button";
 import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
+import { SpeedUpgradeCard } from "@/components/solve/speed-upgrade-card";
 import { prepareUploadImage } from "@/lib/image-processing";
+import { buildLoginUrl } from "@/lib/auth/auth-urls";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -242,18 +244,101 @@ type Phase = "intro" | "capture" | "grading" | "result";
 // so we can render a friendly Polish error card with headline + body + retry
 // buttons on grading failures (502/503/timeout/413/network/other) without
 // regressing validation UX.
-type GradingErrorKind = "unavailable" | "too_large" | "network";
+//
+// Lane 1 (2026-04-25): added quota_exceeded_anon, quota_exceeded_free,
+// rate_limit_premium_minute, rate_limit_premium_day so the UI can render
+// the right CTA per tier instead of mapping all 402/429 to "network" and
+// dropping the server's Polish message + login_url + retry_after_seconds.
+// See route.ts STAGE 1 for the payload shapes.
+type GradingErrorKind =
+  | "unavailable"
+  | "too_large"
+  | "network"
+  | "quota_exceeded_anon"
+  | "quota_exceeded_free"
+  | "rate_limit_premium_minute"
+  | "rate_limit_premium_day";
 interface GradingError {
   kind: GradingErrorKind;
   status?: number;
   /** Raw server/transport message, retained for the "Zgłoś błąd" mail body. */
   detail?: string;
+  /** Anon path — algoacademy.pl SSO login URL with redirectTo back here. */
+  loginUrl?: string;
+  /** Premium per-minute path — countdown seconds until the user can retry. */
+  retryAfterSeconds?: number | null;
+  /** Polish message from `error.message` — preferred over GRADING_ERROR_COPY. */
+  serverMessage?: string;
+}
+
+function readErrorPayload(payload: unknown): {
+  type?: string;
+  message?: string;
+  loginUrl?: string;
+  retryAfterSeconds?: number | null;
+} {
+  if (!isRecord(payload) || !isRecord(payload.error)) return {};
+  const err = payload.error;
+  const type = asString(err.type);
+  const message = asString(err.message);
+  const loginUrl = asString(err.login_url);
+  // retry_after_seconds may be explicit `null` (premium-day) — preserve the
+  // distinction from "not present" so the countdown branch can decide.
+  const retryRaw = err.retry_after_seconds;
+  const retryAfterSeconds =
+    typeof retryRaw === "number" && Number.isFinite(retryRaw)
+      ? retryRaw
+      : retryRaw === null
+        ? null
+        : undefined;
+  return { type, message, loginUrl, retryAfterSeconds };
 }
 
 function classifyGradingError(
   status: number | null,
   rawMessage: string | undefined,
+  payload: unknown,
 ): GradingError {
+  const parsed = readErrorPayload(payload);
+
+  if (status === 402 && parsed.type === "anon_quota_exceeded") {
+    return {
+      kind: "quota_exceeded_anon",
+      status,
+      detail: rawMessage,
+      loginUrl: parsed.loginUrl,
+      serverMessage: parsed.message,
+    };
+  }
+  if (status === 402 && parsed.type === "free_tier_quota_exceeded") {
+    return {
+      kind: "quota_exceeded_free",
+      status,
+      detail: rawMessage,
+      serverMessage: parsed.message,
+    };
+  }
+  if (status === 429 && parsed.type === "premium_rate_limit_minute") {
+    return {
+      kind: "rate_limit_premium_minute",
+      status,
+      detail: rawMessage,
+      retryAfterSeconds:
+        typeof parsed.retryAfterSeconds === "number"
+          ? parsed.retryAfterSeconds
+          : 60,
+      serverMessage: parsed.message,
+    };
+  }
+  if (status === 429 && parsed.type === "premium_rate_limit_day") {
+    return {
+      kind: "rate_limit_premium_day",
+      status,
+      detail: rawMessage,
+      serverMessage: parsed.message,
+    };
+  }
+
   if (status === 502 || status === 503 || status === 504) {
     return { kind: "unavailable", status, detail: rawMessage };
   }
@@ -285,6 +370,22 @@ const GRADING_ERROR_COPY: Record<
   network: {
     headline: "Ocenianie się nie powiodło",
     body: "Coś poszło nie tak. Sprawdź połączenie internetowe i spróbuj ponownie.",
+  },
+  quota_exceeded_anon: {
+    headline: "Wykorzystałeś darmową ocenę",
+    body: "Zaloguj się przez algoacademy.pl, żeby dostać 20 darmowych ocen.",
+  },
+  quota_exceeded_free: {
+    headline: "Limit 20 ocen wykorzystany",
+    body: "Premium daje nieograniczone oceny i lepszy model. Dalej możesz rozwiązywać i self-grade'ować.",
+  },
+  rate_limit_premium_minute: {
+    headline: "Spróbuj za chwilę",
+    body: "Limit 5 ocen na minutę wyczerpany. Spróbuj ponownie za moment.",
+  },
+  rate_limit_premium_day: {
+    headline: "Limit dzienny wyczerpany",
+    body: "Limit 50 ocen dziennie wyczerpany. Reset o północy (czas polski).",
   },
 };
 
@@ -527,10 +628,14 @@ export function SolveTaskShell({
 
       setPhase("grading");
 
-      // `responseStatus` is hoisted so the catch block can tell network
-      // failures (null) from non-2xx server responses (number) and map them
-      // to the right error-card copy via classifyGradingError.
+      // `responseStatus` and `responsePayload` are hoisted so the catch block
+      // can tell network failures (null) from non-2xx server responses
+      // (number + parsed JSON) and map them to the right error-card copy
+      // via classifyGradingError. Lane 1 (2026-04-25) widened classify to
+      // read `error.type` / `error.login_url` / `error.retry_after_seconds`
+      // for the 402/429 quota paths.
       let responseStatus: number | null = null;
+      let responsePayload: unknown = null;
 
       try {
         // Invariant A: request body is identical to the previous implementation.
@@ -550,6 +655,7 @@ export function SolveTaskShell({
         responseStatus = response.status;
 
         const payload = (await response.json().catch(() => null)) as unknown;
+        responsePayload = payload;
 
         if (!response.ok) {
           const fallbackMessage = `Ocena nie powiodła się (${response.status}).`;
@@ -620,7 +726,9 @@ export function SolveTaskShell({
         // raw message into the validation `error` banner).
         const rawMessage =
           submissionError instanceof Error ? submissionError.message : undefined;
-        setGradingError(classifyGradingError(responseStatus, rawMessage));
+        setGradingError(
+          classifyGradingError(responseStatus, rawMessage, responsePayload),
+        );
         // Return to intro (keeps the error card visible); photo state kept
         // so the retry button can re-post the same file via lastSubmittedFile.
         setPhase("intro");
@@ -1197,6 +1305,11 @@ function SolveIntro({
 // banner. Icon + headline + mapped body + retry/new-photo buttons + small
 // "Zgłoś błąd" mailto (followup — plain mailto for now; a proper feedback
 // channel is tracked under docs/user-feedback-strategy.md).
+//
+// Lane 1 (2026-04-25): per-kind CTAs. The default kinds (unavailable /
+// too_large / network) keep their original retry + new-photo buttons.
+// The 4 quota kinds replace those with the right action (login for anon,
+// Stripe for free, countdown / midnight reset for premium).
 function GradingErrorCard({
   error,
   canRetrySamePhoto,
@@ -1230,6 +1343,12 @@ function GradingErrorCard({
       .join("\n"),
   );
 
+  // Headline + body — server's Polish message wins when present (matches the
+  // /api/grade route's authoritative copy + numbers); local fallback covers
+  // the network/transport errors that have no server message.
+  const headline = copy.headline;
+  const body = error.serverMessage ?? copy.body;
+
   return (
     <section
       role="alert"
@@ -1258,34 +1377,20 @@ function GradingErrorCard({
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="font-serif text-base leading-tight text-ink">
-            {copy.headline}
+            {headline}
           </h3>
           <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-            {copy.body}
+            {body}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2">
-        {canRetrySamePhoto ? (
-          <Button
-            variant="primary"
-            size="md"
-            fullWidth
-            onClick={onRetrySamePhoto}
-          >
-            Spróbuj ponownie z tym samym zdjęciem
-          </Button>
-        ) : null}
-        <Button
-          variant="secondary"
-          size="md"
-          fullWidth
-          onClick={onChooseNewPhoto}
-        >
-          Zrób nowe zdjęcie
-        </Button>
-      </div>
+      <GradingErrorActions
+        error={error}
+        canRetrySamePhoto={canRetrySamePhoto}
+        onRetrySamePhoto={onRetrySamePhoto}
+        onChooseNewPhoto={onChooseNewPhoto}
+      />
 
       <div className="mt-2 text-right">
         <a
@@ -1296,6 +1401,238 @@ function GradingErrorCard({
         </a>
       </div>
     </section>
+  );
+}
+
+function paymentErrorMessage(payload: unknown, fallback: string): string {
+  if (!isRecord(payload)) return fallback;
+  const top = asString(payload.message);
+  if (top) return top;
+  if (isRecord(payload.error)) {
+    const nested = asString(payload.error.message);
+    if (nested) return nested;
+  }
+  return fallback;
+}
+
+function GradingErrorActions({
+  error,
+  canRetrySamePhoto,
+  onRetrySamePhoto,
+  onChooseNewPhoto,
+}: {
+  error: GradingError;
+  canRetrySamePhoto: boolean;
+  onRetrySamePhoto: () => void;
+  onChooseNewPhoto: () => void;
+}) {
+  // Anon path — primary CTA = SSO login on algoacademy.pl. Hide retry/new
+  // photo (login is the only useful next step). Rendered as an <a> styled
+  // like the primary Button (Button primitive doesn't expose asChild) so a
+  // full-page navigation happens on click rather than a fetch.
+  if (error.kind === "quota_exceeded_anon") {
+    const loginHref =
+      error.loginUrl && error.loginUrl.length > 0
+        ? error.loginUrl
+        : buildLoginUrl(
+            typeof window !== "undefined"
+              ? `${window.location.origin}${window.location.pathname}${window.location.search}${window.location.hash}`
+              : undefined,
+          );
+    return (
+      <div className="mt-4 flex flex-col gap-2">
+        <a
+          href={loginHref}
+          className={
+            "btn-chunky btn-primary inline-flex h-10 w-full items-center " +
+            "justify-center gap-2 rounded-sm px-4 text-sm font-bold " +
+            "whitespace-nowrap focus-visible:outline focus-visible:outline-2 " +
+            "focus-visible:outline-offset-2 focus-visible:outline-accent"
+          }
+        >
+          Zaloguj się
+        </a>
+      </div>
+    );
+  }
+
+  // Free path — primary CTA = Stripe checkout via /api/payment, mirroring
+  // BetterModelSupportCard.goToCheckout exactly (same body, same return_url
+  // shape, same error handling).
+  if (error.kind === "quota_exceeded_free") {
+    return <FreeQuotaCheckoutAction />;
+  }
+
+  // Premium per-minute — countdown until retry is meaningful.
+  if (error.kind === "rate_limit_premium_minute") {
+    return (
+      <PremiumMinuteRetryAction
+        retryAfterSeconds={
+          typeof error.retryAfterSeconds === "number"
+            ? error.retryAfterSeconds
+            : 60
+        }
+        canRetrySamePhoto={canRetrySamePhoto}
+        onRetrySamePhoto={onRetrySamePhoto}
+      />
+    );
+  }
+
+  // Premium per-day — no countdown (would be hours). Static reset hint only.
+  if (error.kind === "rate_limit_premium_day") {
+    return (
+      <div className="mt-4 flex flex-col gap-2">
+        <p className="text-xs leading-relaxed text-ink-subtle">
+          Reset o północy (czas polski). Do tego czasu możesz dalej
+          rozwiązywać i self-grade&apos;ować.
+        </p>
+      </div>
+    );
+  }
+
+  // Default — original retry / new-photo pair (unavailable / too_large /
+  // network).
+  return (
+    <div className="mt-4 flex flex-col gap-2">
+      {canRetrySamePhoto ? (
+        <Button
+          variant="primary"
+          size="md"
+          fullWidth
+          onClick={onRetrySamePhoto}
+        >
+          Spróbuj ponownie z tym samym zdjęciem
+        </Button>
+      ) : null}
+      <Button
+        variant="secondary"
+        size="md"
+        fullWidth
+        onClick={onChooseNewPhoto}
+      >
+        Zrób nowe zdjęcie
+      </Button>
+    </div>
+  );
+}
+
+function FreeQuotaCheckoutAction() {
+  const [busy, setBusy] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  const goToCheckout = useCallback(async () => {
+    setPaymentError(null);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product: "default",
+          return_url: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+        }),
+      });
+      const data: unknown = await res.json().catch(() => null);
+      if (!res.ok) {
+        setPaymentError(
+          paymentErrorMessage(
+            data,
+            "Nie udało się otworzyć płatności. Spróbuj za chwilę.",
+          ),
+        );
+        setBusy(false);
+        return;
+      }
+      const url =
+        isRecord(data) && typeof data.url === "string" ? data.url : null;
+      if (!url) {
+        setPaymentError("Brak adresu płatności. Spróbuj ponownie.");
+        setBusy(false);
+        return;
+      }
+      window.location.href = url;
+    } catch {
+      setPaymentError(
+        "Problem z połączeniem. Sprawdź internet i spróbuj ponownie.",
+      );
+      setBusy(false);
+    }
+  }, []);
+
+  return (
+    <div className="mt-4 flex flex-col gap-2">
+      <Button
+        variant="primary"
+        size="md"
+        fullWidth
+        disabled={busy}
+        leadingIcon={<SparkIcon width={18} height={18} />}
+        onClick={() => void goToCheckout()}
+      >
+        {busy ? "Przekierowanie…" : "Kup premium"}
+      </Button>
+      <p className="text-center text-[11px] text-ink-subtle">
+        Bezpieczna płatność Stripe
+      </p>
+      {paymentError ? (
+        <p className="text-center text-xs text-bad" role="alert">
+          {paymentError}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function PremiumMinuteRetryAction({
+  retryAfterSeconds,
+  canRetrySamePhoto,
+  onRetrySamePhoto,
+}: {
+  retryAfterSeconds: number;
+  canRetrySamePhoto: boolean;
+  onRetrySamePhoto: () => void;
+}) {
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    Math.max(0, Math.floor(retryAfterSeconds)),
+  );
+
+  useEffect(() => {
+    setSecondsLeft(Math.max(0, Math.floor(retryAfterSeconds)));
+  }, [retryAfterSeconds]);
+
+  useEffect(() => {
+    if (secondsLeft <= 0) return;
+    const intervalId = setInterval(() => {
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(intervalId);
+  }, [secondsLeft]);
+
+  const ready = secondsLeft <= 0;
+
+  return (
+    <div className="mt-4 flex flex-col gap-2">
+      {ready ? (
+        canRetrySamePhoto ? (
+          <Button
+            variant="primary"
+            size="md"
+            fullWidth
+            onClick={onRetrySamePhoto}
+          >
+            Spróbuj ponownie z tym samym zdjęciem
+          </Button>
+        ) : (
+          <p className="text-xs text-ink-subtle">
+            Możesz spróbować ponownie.
+          </p>
+        )
+      ) : (
+        <Button variant="primary" size="md" fullWidth disabled>
+          {`Spróbuj za ${secondsLeft} s`}
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -1365,6 +1702,12 @@ const GRADING_REASSURANCES = [
 
 const EXPECTED_DURATION_MS = 12_000;
 const REASSURANCE_ROTATION_MS = 4_500;
+// Speed-upgrade CTA appears once the elapsed grading time crosses this
+// threshold — long enough that fast paths never see it (gpt-5.4 anon/premium
+// typically resolves under 6s), short enough that the slow free path
+// (gpt-5-mini, 12-30s for photo grading) hits it well before the result
+// lands. See ADR 0010 + task 2026-04-25-three-tier-grading-quota.md.
+const SPEED_UPGRADE_THRESHOLD_MS = 8_000;
 
 function SolveGrading({
   task,
@@ -1454,6 +1797,11 @@ function SolveGrading({
           />
         </div>
       </div>
+
+      {/* Speed-upgrade CTA — appears after SPEED_UPGRADE_THRESHOLD_MS, hidden
+          for premium users (handled inside the card). Inline + non-modal so
+          the loader's perceived progress isn't broken. */}
+      <SpeedUpgradeCard visible={elapsed >= SPEED_UPGRADE_THRESHOLD_MS} />
 
       <style>{`
         .dots::after {

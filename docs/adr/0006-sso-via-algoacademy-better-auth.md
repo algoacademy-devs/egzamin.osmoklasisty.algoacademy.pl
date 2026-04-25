@@ -1,9 +1,11 @@
 # ADR 0006 — Single sign-on via algoacademy.pl better-auth
 
+> **Note 2026-04-25:** The "anon = browse + manual self-grade only, zero DB footprint" rule from this ADR is partially **SUPERSEDED** by [ADR 0010](0010-three-tier-grading-quota.md): anon now gets 1 AI grade lifetime tracked via SHA-256-hashed IP in `anon_grade_counters` (raw IP never stored, GDPR-safe). Login + cookie-verification rules from this ADR remain authoritative.
+
 **Date:** 2026-04-24
 **Status:** Accepted (planned, ships as PR `feat/sso-via-algoacademy` + sibling `feat/sso-trust-matura-subdomain` on algoacademy.pl)
 **Supersedes:** partial — supersedes the "NextAuth.js + Google OAuth" + "Postgres (Neon / Supabase) deferred" language in `docs/deployment-roadmap.md` Phase 2 and the hardcoded 3-user stub in `matura-app/src/app/login/actions.ts`
-**Superseded by:** n/a
+**Superseded by:** partially by [ADR 0010](0010-three-tier-grading-quota.md) — anon-zero-DB-footprint clause only
 
 ## Context
 
@@ -128,3 +130,46 @@ PR ships only after the new endpoints are live in production, and only after
   so cross-port cookie sharing between `localhost:3000` and `localhost:3001` only
   works because the browser treats them as the same host. Production and staging
   use the real `.algoacademy.pl` domain where the attribute applies normally.
+
+## Amendment — 2026-04-24 — three-tier AI grading (anon / free / premium)
+
+**`[HUMAN]` directive late 2026-04-24** updates the access model for `/api/grade`
+from a binary "logged-in or 401" to three tiers:
+
+1. **Anonymous (no cookie)** — gets **1 free AI grade as a teaser**. Tracked
+   client-side via `localStorage["matura:anon-grade-used"] = "1"`. No DB row
+   is written for anon (no `users` row exists, FK constraint cannot be
+   satisfied), but `events` rows are still emitted with `userId=null` and
+   `is_anon=true` for observability. The LS flag is intentionally bypassable
+   (clearing storage resets the teaser) — adequate friction for a conversion
+   funnel, not a hardened quota.
+2. **Logged-in free** — gets `FREE_TIER_GRADE_QUOTA = 30` lifetime grades,
+   server-enforced via `countUserAiGrades(userId)` against the `attempts`
+   table (counts ALL rows including rejected ones, since every row equals
+   one billed OpenAI call). After the cap, `/api/grade` returns
+   **HTTP 402** with `{ error: { type: "quota_exceeded", limit, attempts_used } }`.
+2a. **Quota count fail-open.** If the COUNT query fails (transient DB blip),
+   the request is allowed through. Better UX than blocking a paying
+   customer on a glitch; observe via `grading.quota_count_failed` events.
+3. **Premium (`isUserPremium = true`)** — unlimited grades, stronger model.
+   Bypasses quota check entirely.
+
+**What this changes about the original ADR:**
+
+- `/api/grade` is no longer login-gated. Middleware adds it to
+  `PUBLIC_API_PREFIXES` along with `/solve/*` in `PUBLIC_PATH_PREFIXES`.
+  Logged-only routes (e.g. `/zadania`, `/profil`, `/progress`) still go
+  through the SSO redirect.
+- The original ADR's "anon AI-grade KILLED" framing is **superseded**.
+- `users` row policy is **unchanged**: still only created on verified-cookie
+  upsert. Anon never gets a row.
+- Cookie verification + dev-mode bypass + redirect targets — **all unchanged**.
+
+Client UX (in `src/components/solve/solve-task-shell.tsx`):
+- `GradingErrorKind` extended with `quota_exceeded_logged` (server 402) and
+  `quota_exceeded_anon` (client LS short-circuit).
+- `GradingErrorCard` swaps retry buttons for `<BetterModelSupportCard />`
+  on quota kinds; anon also gets a "Zaloguj się i kontynuuj" CTA.
+
+See [`docs/tasks/active/2026-04-24-free-tier-grade-quota.md`](../tasks/active/2026-04-24-free-tier-grade-quota.md)
+for the full implementation log.

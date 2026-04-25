@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-24 (late: DB-pivot to Postgres-on-Dokploy + ADR 0006 cross-domain cookie auth; anon AI-grade flow KILLED, backend-DB promoted to MUST)_
+_Updated: 2026-04-25 EOD (three-tier grading quota PR `feat/three-tier-grading-quota` code-complete + post-audit; locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded; founder-requested deep audit complete — 3 small fixes applied + 1 [HUMAN] decision deferred to post-launch)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -13,6 +13,23 @@ _Updated: 2026-04-24 (late: DB-pivot to Postgres-on-Dokploy + ADR 0006 cross-dom
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`three-tier-grading-quota`](../tasks/active/2026-04-25-three-tier-grading-quota.md) —
+  **P0 pre-launch, code-complete + audited 2026-04-25 EOD**. PR branch
+  `feat/three-tier-grading-quota`, HEAD `90462a7`+ post-audit fixes,
+  ready-to-merge after 4-step deploy checklist (Traefik trustedIPs,
+  GRADING_IP_PEPPER env, paste BOTH manual SQL files, open PR). Locked
+  `[HUMAN]` 2026-04-25 as [ADR 0010](../adr/0010-three-tier-grading-quota.md):
+  anon=1 by SHA-256-hashed IP on `gpt-5.4`, logged-free=20 on
+  `gpt-5-mini`, premium unlimited on `gpt-5.4` (5/min + 50/day Warsaw
+  reset). Founder-requested deep audit identified 6 findings: 3 small
+  fixes applied (A1 = CREATE TABLE migration file added so schema is
+  repo-reproducible, A2 = IPv4 port-stripping in `getClientIp` defense,
+  A3 = JSDoc on premium overshoot), 3 accepted trade-offs (anon
+  slot-burn on OpenAI fail, Stripe webhook race, residual +1
+  overshoots). One [HUMAN] decision deferred (A4 = premium-downgrade
+  behaviour: do prior premium-period grades count against post-downgrade
+  free 20-cap?) — pre-launch zero impact, no premium users yet. Detail
+  in task file's LAUNCH STATUS block.
 - [`postgres-oauth-persistence`](../tasks/active/2026-04-24-postgres-oauth-persistence.md) —
   **P0 pre-launch, late 2026-04-24 CEO-driven pivot**: attempts z localStorage
   → Postgres na Dokployu (Drizzle Gateway na `db.algoacademy.pl`), 4 tabele
@@ -147,6 +164,14 @@ _Things agents flagged as "don't pick silently". Move to a task's
 
 ### Pending user decision (non-escalated)
 
+- **A4 — Premium-downgrade behaviour** (`three-tier-grading-quota`)
+  — does prior premium-period grading count against the post-downgrade
+  free 20-cap? Currently YES (plain `COUNT(*)` over user_id). Pre-launch
+  zero impact (no premium users), but needs a call before first premium
+  cancellation. Two stances: (a) strict (used trial, paid, cancelled —
+  no reset), (b) pragmatic (premium time excluded, add `is_premium_grade
+  = false` filter — column already on schema). Detail in task file's
+  Open question section.
 - **Cost-eval accuracy floor** (`cost-efficiency-eval`) — 90% human
   agreement. If no cheaper model hits it, stick with Sonnet 4.6 as
   launched. Decision revisited post-eval, not pre-launch.
@@ -169,7 +194,7 @@ _Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
 - `[AGENT]` Kill switch: `GRADING_ENABLED` env flag. Not user-confirmed; agent picked based on simpler attack surface. → `launch-readiness-ops`
 - `[HUMAN]` Default model: `anthropic/claude-sonnet-4-6` ("chyba grading default chcielismy sonneta 4.6 bo zajebiscie ocenia" — 2026-04-22) → `openrouter-migration`
 - `[AGENT]` Deprecate `GEMINI_API_KEY` / `OPENAI_API_KEY` env vars: hard break. No user confirmation; pre-launch low-cost call. → `openrouter-migration`
-- `[HUMAN]` Freemium: 30 free graded/account then paywall ("per konto 30 ocen za free a potem paywall zrobimy" — 2026-04-22) → `docs/capacity-and-cost-model.md`
+- ~~`[HUMAN]` Freemium: 30 free graded/account then paywall ("per konto 30 ocen za free a potem paywall zrobimy" — 2026-04-22)~~ → **SUPERSEDED 2026-04-25** by [ADR 0010](../adr/0010-three-tier-grading-quota.md): logged-free=20 lifetime, plus anon=1 + premium 5/min+50/day (three-tier model with model differentiation).
 - `[INFERRED]` Crops format: PNG, stored at `matura-app/public/task-figures/`. Derived from "model-friendly + Next static serve". User did not explicitly pick format. → `geometry-multimodal-crops`
 - `[HUMAN]` Postgres for persistence (user accounts + attempts): confirmed ("na pewno postgres uzywamy" — 2026-04-22). Task data stays in JSON files (unchanged from prior decision).
 - `[HUMAN]` X-Forwarded-For extraction is PRE-LAUNCH CRITICAL — user flagged "koniecznie musisz to tam gdzieś dopisać" 2026-04-22. → `docs/capacity-and-cost-model.md`, `launch-readiness-ops`
@@ -178,7 +203,7 @@ _Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
 
 - `[HUMAN]` **Ship approach**: ship-today, iterate-live. Zero multi-week critical path. Feedback loop already działa (Discord webhook z feedback widget + dispute button + grading rejection pipeline). → `launch-plan.md`
 - `[HUMAN]` **Base value principle**: app must be useful first-visit even when AI layer fails. Base = baza + progress + self-grade; AI grading = upgrade on top, not baseline. Triage: base-layer bugs P0, AI-layer bugs P1. → memory `project_base_value_non_ai.md` + `launch-plan.md`
-- ~~`[HUMAN]` **Anon flow**: 3 AI grades/IP lifetime~~ → **SUPERSEDED late 2026-04-24** by ADR 0006. New: AI grading login-gated only; anon = browse + manual self-grade, zero DB footprint.
+- ~~`[HUMAN]` **Anon flow**: 3 AI grades/IP lifetime~~ → **SUPERSEDED late 2026-04-24** by ADR 0006 (login-gated only, zero DB footprint), then **SUPERSEDED AGAIN 2026-04-25** by [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon = 1 AI grade lifetime per hashed IP on `gpt-5.4`, server-enforced via `anon_grade_counters`.
 - `[HUMAN]` **Contact channel locked**: `kontakt@algoacademy.pl` w footer każdej publicznej strony, bez sztywnego <1h SLA (closes escalation from 2026-04-22 round). → `launch-plan.md`
 - `[AGENT]` **Landing relocation** (rec C): current countdown + hero content → `/o-projekcie` (link w footer + nav); thin countdown-only strip PP/PR nad task browserem na `/`. Resolves countdown-target + first-fold open questions from 2026-04-22 round.
 - `[HUMAN]` **Sentry out of MUST** — Discord webhook z feedback + disputów + grading-call logs wystarczają na starcie. Post-launch zostaje jako SHOULD. → `launch-plan.md`
@@ -192,7 +217,7 @@ _Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
 
 - `[HUMAN]` **Auth model** = cross-domain HMAC cookie z `algoacademy.pl` main. Matura-app **NEVER** performs login. ADR 0006 = permanent lock. Any future PR introducing Auth.js / OAuth / passwords / magic links = reject unless supersedes ADR 0006. → `CLAUDE.md § Auth model` + `memory/project_auth_model.md`
 - `[HUMAN]` **V1 Postgres schema** = 3 tabele (users, attempts, events). Not 4, not 5. No accounts/sessions (auth external), no email_captures (folded into events), no subscriptions (V2). → spec.
-- `[HUMAN]` **AI grading login-gated** z pierwszego dnia. Anon = browse + manual self-grade (localStorage, unchanged). `/api/grade` 401 + redirect gdy brak cookie.
+- ~~`[HUMAN]` **AI grading login-gated** z pierwszego dnia. Anon = browse + manual self-grade (localStorage, unchanged). `/api/grade` 401 + redirect gdy brak cookie.~~ → **SUPERSEDED 2026-04-25** by [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon now gets 1 AI grade lifetime on `gpt-5.4` (server-enforced by hashed IP). Login + cookie-verification rules from ADR 0006 unchanged.
 - `[HUMAN]` **Stripe** jako payment provider (V2, deferred — nie blokuje V1 schematu).
 - `[AGENT]` **Drizzle ORM** + **Drizzle Gateway na `db.algoacademy.pl`** jako admin UI. `generate` + `migrate` workflow (nie `push`) docelowo. Push jednorazowo przy setupie.
 - `[AGENT]` **HMAC SHA-256** (nie JWT) dla cookie verification — user said "nie wiem", default safe pick. Format cookie: `base64(userId).base64(name).hex(hmac)` (needs confirmation with algoacademy.pl owner).

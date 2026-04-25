@@ -77,12 +77,17 @@ export function requestContext(data: {
 }
 
 // Serialize an Error instance into a logger-safe payload (message + trimmed stack).
+// Defense-in-depth: cap message at 1000 chars so a future contributor who
+// bundles user-input verbatim into a thrown Error.message can't bloat the
+// events table or leak large prompt fragments. See LOGGING SAFETY POLICY above.
 export function errorPayload(error: unknown): Record<string, unknown> {
   if (error instanceof Error) {
+    const message =
+      error.message.length > 1000 ? error.message.slice(0, 997) + "..." : error.message;
     return {
-      error: error.message,
+      error: message,
       stack: error.stack?.split("\n").slice(0, 8) ?? null,
     };
   }
-  return { error: String(error) };
+  return { error: String(error).slice(0, 1000) };
 }
