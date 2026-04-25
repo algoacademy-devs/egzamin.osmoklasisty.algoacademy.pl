@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   loadAttempts,
@@ -46,13 +46,33 @@ function levelShort(level: Level): string {
   return level === "PP" ? "PP" : "PR";
 }
 
-export interface ProgressRecentAttemptsProps {
-  tasks: TaskListItem[];
+/** Left stripe on each row: green = max points, yellow = ≥50%, red = <50%. */
+function leftStripeClass(attempt: StoredAttempt): string {
+  const score = extractScore(attempt);
+  if (!score || score.max <= 0) {
+    return "border-l-2 border-l-border";
+  }
+  if (score.awarded >= score.max) {
+    return "border-l-2 border-l-ok";
+  }
+  const ratio = score.awarded / score.max;
+  if (ratio >= 0.5) {
+    return "border-l-2 border-l-warn";
+  }
+  return "border-l-2 border-l-bad";
 }
 
-export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
+export interface ProgressRecentAttemptsProps {
+  tasks: TaskListItem[];
+  /** From URL `?filter=wszystkie` (default: only open tasks). */
+  showOpenOnly: boolean;
+}
+
+export function ProgressRecentAttempts({
+  tasks,
+  showOpenOnly: openOnly,
+}: ProgressRecentAttemptsProps) {
   const level = useTargetLevel();
-  const [openOnly, setOpenOnly] = useState(true);
 
   const taskById = useMemo(
     () => new Map(tasks.map((t) => [t.id, t])),
@@ -93,29 +113,28 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
   return (
     <section
       className="space-y-4"
-      aria-label="Ostatnio oceniane rozwiązania"
+      aria-label="Ostatnie rozwiązania"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <p className="max-w-prose text-sm text-ink-muted text-pretty">
-          Lista pogrubia zadania otwarte (długa ocena AI). Kliknij wiersz,
-          aby wrócić do <span className="whitespace-nowrap">/solve</span> do
-          Twojej ostatniej oceny tego zadania.
-        </p>
-        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            checked={openOnly}
-            onChange={(e) => setOpenOnly(e.target.checked)}
-            className="size-4 rounded border-border text-ink focus-visible:ring-2 focus-visible:ring-accent"
-          />
-          <span>Tylko zadania otwarte</span>
-        </label>
-      </div>
+      <p className="max-w-prose text-sm text-ink-muted text-pretty">
+        {openOnly ? (
+          <>
+            Pasek boczny pokazuje jakość ostatniej oceny. Kliknij wiersz, aby
+            wrócić do <span className="whitespace-nowrap">/solve</span> do
+            Twojego wyniku.
+          </>
+        ) : (
+          <>
+            Wszystkie ostatnie oceny, także zamknięte (szybka ocena). Otwarte
+            są wypchnięte na górę. Kliknij wiersz, aby otworzyć{" "}
+            <span className="whitespace-nowrap">/solve</span>.
+          </>
+        )}
+      </p>
 
       {rows.length === 0 ? (
         <p className="rounded-sm border border-border bg-surface px-4 py-6 text-sm text-ink-muted">
           {openOnly
-            ? "Brak ostatnich ocen zadań otwartych dla wybranego poziomu. Odznacz filtr albo wybierz „Wszystkie”, aby zobaczyć pozostałe typy zadań."
+            ? "Brak ostatnich ocen zadań otwartych dla wybranego poziomu. Użyj „Wszystkie” u góry, aby zobaczyć inne typy zadań."
             : "Brak jeszcze ocenionych rozwiązań. Po ocenie AI w /solve pojawią się tutaj."}
         </p>
       ) : (
@@ -126,10 +145,7 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
             const type = task?.task_type;
             const isOpen = type === "open";
             return (
-              <li
-                key={a.id}
-                className={isOpen ? "border-l-2 border-l-accent" : ""}
-              >
+              <li key={a.id} className={leftStripeClass(a)}>
                 <Link
                   href={`/solve/${a.taskId}`}
                   className={

@@ -14,11 +14,11 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-26 — solve: next-task link pod paskiem w trakcie oceny, brak ekranu ładowania AI gdy wyczerpany limit 20 darmowych ocen (preflight z DB)
+## 2026-04-26 — solve: sąsiednie zadania (poprzednie/następne) w kolejności bazy pod wyborem ABCD, na wyniku i na ekranie ładowania AI, spójne query z listy zadań, next-task link pod paskiem w trakcie oceny, brak ekranu ładowania AI przy wyczerpanym limicie 20 darmowych ocen (preflight z DB), instant P/F (wiersze stwierdzeń + karty P i F) dla zamkniętych 1-pkt
 
-Handoff do `/solve/…` bez kończenia długiego requestu; przy wyczerpanym limicie komunikat „Limit 20…” od razu po wyborze zdjęcia, bez `capture`/`grading`.
+Nawigacja sekwencyjna także w fazie `grading`; reszta bez zmian — filtry w URL, handoff, limity, preflight; zadania `closed_tf` z kluczem `FF` / `PF / FP` oceniane lokalnie po uzupełnieniu wszystkich par.
 
-## 2026-04-25 — /progress: trzeci widok „Ostatnio oceniane” (chronologiczna lista ocen z localStorage, domyślny filtr zadań otwartych, link do ostatniej oceny w /solve)
+## 2026-04-25 — /progress: trzeci widok „Ostatnie rozwiązania” (chronologiczna lista ocen z localStorage, domyślny filtr zadań otwartych, link do ostatniej oceny w /solve)
 
 Ułatwia nawigację, gdy długa ocena AI trwa w tle i student przechodzi dalej; uzupełnienie pod przyszłe powiadomienia po zakończeniu oceny.
 

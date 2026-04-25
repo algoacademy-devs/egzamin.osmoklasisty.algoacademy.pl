@@ -16,12 +16,13 @@ import {
 import { LevelFilterToggle } from "@/components/progress/level-toggle";
 import { MasteryLegend } from "@/components/progress/task-tile";
 import { ProgressRecentAttempts } from "@/components/progress/progress-recent-attempts";
+import { ProgressRecentFilterToggle } from "@/components/progress/progress-recent-filter-toggle";
 import type { MegaTag, SubTag } from "@/lib/types";
 
 export default async function ProgressPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; filter?: string }>;
 }) {
   const params = await searchParams;
   const view: ProgressView =
@@ -30,6 +31,11 @@ export default async function ProgressPage({
       : params.view === "ostatnie"
         ? "ostatnie"
         : "matury";
+  const recentListFilter =
+    view === "ostatnie" && params.filter === "wszystkie"
+      ? ("wszystkie" as const)
+      : ("otwarte" as const);
+  const showOpenOnly = recentListFilter === "otwarte";
 
   const tasks = getTaskListItems();
   const years = getYears();
@@ -59,9 +65,16 @@ export default async function ProgressPage({
 
         <MasteryLegend />
 
-        <div className="flex flex-wrap gap-3">
-          <ProgressViewToggle active={view} />
-          <LevelFilterToggle />
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <ProgressViewToggle active={view} />
+            <LevelFilterToggle />
+          </div>
+          {view === "ostatnie" ? (
+            <div className="flex flex-wrap items-center">
+              <ProgressRecentFilterToggle active={recentListFilter} />
+            </div>
+          ) : null}
         </div>
 
         {view === "matury" ? (
@@ -79,7 +92,10 @@ export default async function ProgressPage({
           </Suspense>
         ) : (
           <Suspense>
-            <ProgressRecentAttempts tasks={tasks} />
+            <ProgressRecentAttempts
+              tasks={tasks}
+              showOpenOnly={showOpenOnly}
+            />
           </Suspense>
         )}
 

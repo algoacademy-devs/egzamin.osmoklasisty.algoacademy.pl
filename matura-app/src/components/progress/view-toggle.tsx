@@ -22,6 +22,10 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
     } else {
       params.set("view", next);
     }
+    // "Ostatnie rozwiązania" list filter is irrelevant on other views — keep URLs tidy.
+    if (next !== "ostatnie") {
+      params.delete("filter");
+    }
     const query = params.toString();
     router.replace(query ? `/progress?${query}` : "/progress", { scroll: false });
   }
@@ -72,7 +76,7 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
             : "text-ink-muted hover:text-ink")
         }
       >
-        Ostatnio oceniane
+        Ostatnie rozwiązania
       </button>
     </div>
   );
