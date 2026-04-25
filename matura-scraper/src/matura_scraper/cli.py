@@ -35,6 +35,7 @@ from matura_scraper.extract_sprawozdanie_solutions import (
     extract_sprawozdanie_solution_images,
     try_pp_pr_sprawozdanie_split,
 )
+from matura_scraper.merge_arkusz_informacja_stems import merge_informacja_into_task_stems
 from matura_scraper.pipeline import MaturaPipeline
 from matura_scraper.schemas import SubTag, TaskSet
 from matura_scraper.validate import validate_task_set
@@ -140,6 +141,25 @@ def _build_parser() -> argparse.ArgumentParser:
             "Export every PDF-embedded image (e.g. {year}_page1_img00.png, {year}_tasks_1-2_img00.png). "
             "Omit for output limited to per-task files from --render-task-pages / --render-task-figures only."
         ),
+    )
+    img.add_argument(
+        "--no-merge-informacja-stems",
+        action="store_true",
+        help=(
+            "With --render-task-pages: do not stack *tasks_des* informacja PNGs on top of per-task "
+            "stem PNGs after export (default is to merge in place)."
+        ),
+    )
+
+    merge_inf = subparsers.add_parser(
+        "merge-informacja-stems",
+        help="Stack *tasks_des* informacja PNGs on top of matching per-task *task*_page*.png in a folder.",
+    )
+    merge_inf.add_argument(
+        "--dir",
+        type=Path,
+        required=True,
+        help="arkusz-images directory (e.g. data/assets/matura/pp/2020/arkusz-images)",
     )
 
     sol = subparsers.add_parser(
@@ -342,6 +362,7 @@ def _handle_extract_arkusz_images(
     force: bool,
     include_embedded_rasters: bool,
     render_task_pages: bool,
+    merge_informacja_into_stems: bool,
     dpi: int,
     full_page_render: bool,
     task_page_crop: str,
@@ -378,6 +399,7 @@ def _handle_extract_arkusz_images(
         task_page_crop=crop_mode,
         render_task_page_top_trim_px=max(0, task_page_top_trim_px),
         render_task_page_bottom_trim_px=max(0, task_page_bottom_trim_px),
+        merge_informacja_into_stems=merge_informacja_into_stems,
     )
     console.print(f"Output directory: {resolved_out}")
     return 0
@@ -517,6 +539,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.force,
             args.include_embedded_rasters,
             args.render_task_pages,
+            not args.no_merge_informacja_stems,
             args.dpi,
             args.full_page_render,
             args.task_page_crop,
@@ -524,6 +547,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.task_page_top_trim_px,
             args.task_page_bottom_trim_px,
         )
+    if args.command == "merge-informacja-stems":
+        results = merge_informacja_into_task_stems(args.dir, c=console)
+        console.print(f"Updated {len(results)} task PNG(s).")
+        return 0
     if args.command == "extract-sprawozdanie-solutions":
         return _handle_extract_sprawozdanie_solutions(
             args.tasks_json,

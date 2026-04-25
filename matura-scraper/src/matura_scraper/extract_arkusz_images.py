@@ -21,6 +21,7 @@ import pdfplumber
 from pydantic import BaseModel, ConfigDict, Field
 from rich.console import Console
 
+from matura_scraper.merge_arkusz_informacja_stems import merge_informacja_into_task_stems
 from matura_scraper.schemas import ArkuszSharedInfoBlock
 from matura_scraper.task_figure_clip import (
     compute_vector_figure_rect,
@@ -525,6 +526,7 @@ def extract_arkusz_embedded_images(
     task_page_crop: TaskPageCropMode = "content",
     render_task_page_top_trim_px: int = _DEFAULT_TASK_PAGE_TOP_TRIM_PX,
     render_task_page_bottom_trim_px: int = _DEFAULT_TASK_PAGE_BOTTOM_TRIM_PX,
+    merge_informacja_into_stems: bool = True,
 ) -> list[Path]:
     """Write images to ``out_dir``; returns list of written paths.
 
@@ -549,6 +551,12 @@ def extract_arkusz_embedded_images(
     With clipped task-page renders, ``render_task_page_top_trim_px`` and
     ``render_task_page_bottom_trim_px`` (default 15 each) move the top edge down
     and bottom edge up by that many **pixels** in the output (at ``render_dpi``).
+
+    When ``merge_informacja_into_stems`` is true (default) and
+    ``render_task_pages`` is true, after all renders each shared
+    ``{year}_tasks_des_…_pageNNN.png`` is stacked on top of the matching
+    ``{year}_task<n>_pageNNN.png`` files (in place); see
+    :func:`matura_scraper.merge_arkusz_informacja_stems.merge_informacja_into_task_stems`.
 
     After ``get_pixmap``, each task PNG is rebuilt so the **edge** white bands (all
     rows 255) match ``_POST_RENDER_TARGET_WHITE_EDGE_ROWS`` (30) at the top and
@@ -843,6 +851,15 @@ def extract_arkusz_embedded_images(
         doc.close()
         if tmp_pdf is not None:
             tmp_pdf.unlink(missing_ok=True)
+
+    if render_task_pages and merge_informacja_into_stems:
+        for r in merge_informacja_into_task_stems(out_dir, c=console):
+            for row in page_renders:
+                if str(row.get("file")) == r.task_png.name:
+                    row["width"] = r.width
+                    row["height"] = r.height
+                    row["merged_informacja_from"] = r.des_source
+                    break
 
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(
