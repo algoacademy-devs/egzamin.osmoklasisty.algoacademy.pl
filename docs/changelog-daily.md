@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-26 — fix kwoty AI grading liczyły self-grade ABCD jako AI (4 quota counters w `db/queries.ts` filtrują `provider <> 'self'`)
+
+Bug: użytkownik co rozwiązał 20 zamkniętych ABCD (instant local grade, `provider='self'`, zero tokenów) dostawał 402 `free_tier_quota_exceeded` na pierwszym AI grade — quota counters robiły `COUNT(*) FROM attempts WHERE user_id = ?` bez rozróżnienia AI vs self; fix: dodane `AND provider <> 'self'` do `checkFreeQuota` + `countUserGradesLastMinute` + `countUserGradesToday` + `countUserGrades` (display helper, dziś bez callerów ale spójność dla nadchodzącego self-grade UI gdzie student ręcznie wpisuje ile punktów dostał — też `provider='self'`); live DB potwierdziło real-user impact: user `019dc360` był 24/20 BLOCKED przy realnych 6 AI, po fixie 6/20; ADR 0010 Q1 ("count ALL attempts including rejects, tokens were spent") zostaje w mocy ale jego intent dotyczy tylko wierszy z token-cost — exclusion jest consistent z policy, nie deviation; schema strict (`provider TEXT NOT NULL`, tylko `self` + `openai` w prod, brak NULLi i legacy `gemini`).
+
 ## 2026-04-25 — tabela `image` (BYTEA + task_nr + year TEXT + level pp/pr), sync z PNG na dysku, solve czyta z Postgres, ruff format w scraperze pod CI
 
 Solve serwuje stem PNG z `GET /api/solve/arkusz-image` po kluczu (year, level, task_nr z kodowaniem numerów z kropką); `POST /api/admin/sync-arkusz-images` wczytuje pliki z matura-scraper i zastępuje wiersze per para (rok, poziom); `/api/arkusz-images` nadal serwuje pliki z dysku bez DB; `cli.py` + `extract_arkusz_images.py` dopasowane do `ruff format` (zielony check w GitHub Actions).

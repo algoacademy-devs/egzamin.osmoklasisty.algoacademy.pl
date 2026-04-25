@@ -84,10 +84,14 @@ export async function upsertArkuszImageRows(rows: ImageRowInsert[]) {
 }
 
 /**
- * Lifetime count of this user's attempts (no time filter). Used for
+ * Lifetime count of this user's AI-graded attempts (no time filter). Used for
  * logged-free tier quota check: refuse on count >= FREE_TIER_GRADE_QUOTA.
  *
- * Counts ALL attempts including rejects (per Q1 lock — tokens were spent).
+ * Counts ALL AI attempts including rejects (per Q1 lock — tokens were spent).
+ * EXCLUDES `provider = 'self'` rows: closed-answer ABCD instant-grade and the
+ * upcoming explicit self-grade UI both write `provider='self'` (zero token
+ * cost), so they must not consume the AI quota — that was the 2026-04-26 bug
+ * where users doing only ABCD got blocked from AI grading.
  *
  * NOTE: prefer `checkFreeQuota` for the gate check — this helper is kept
  * for callers that only need the count for display (e.g. progress UI).
@@ -99,6 +103,7 @@ export async function countUserGrades(userId: string): Promise<number> {
   const result = await db.execute<{ count: number }>(sql`
     SELECT COUNT(*)::int AS count FROM attempts
     WHERE user_id = ${userId}
+      AND provider <> 'self'
   `);
   return result.rows[0]?.count ?? 0;
 }
@@ -141,7 +146,11 @@ export async function countUserGrades(userId: string): Promise<number> {
  *   2. Run the OpenAI call.
  *   3. INSERT INTO attempts on success path (existing logic).
  *
- * Counts ALL attempts including rejects (per Q1 lock — tokens were spent).
+ * Counts ALL AI attempts including rejects (per Q1 lock — tokens were spent).
+ * EXCLUDES `provider = 'self'`: closed-answer ABCD instant-grade and the
+ * upcoming explicit self-grade UI write `provider='self'` (zero token cost),
+ * so they must not consume the AI quota. Bug fix 2026-04-26 — see
+ * docs/tasks/active/2026-04-26-quota-ai-only-filter.md.
  */
 export async function checkFreeQuota(
   userId: string,
@@ -151,16 +160,19 @@ export async function checkFreeQuota(
   const result = await db.execute<{ count: number }>(sql`
     SELECT COUNT(*)::int AS count FROM attempts
     WHERE user_id = ${userId}
+      AND provider <> 'self'
   `);
   const count = result.rows[0]?.count ?? 0;
   return { allowed: count < cap, count };
 }
 
 /**
- * Count this user's attempts in the last 60 seconds. Used for premium
- * per-minute rate limit (5/min cap per [HUMAN] 2026-04-25 / ADR 0010).
+ * Count this user's AI-graded attempts in the last 60 seconds. Used for
+ * premium per-minute rate limit (5/min cap per [HUMAN] 2026-04-25 / ADR 0010).
  *
- * Counts ALL attempts including rejects (per Q1 lock — tokens were spent).
+ * Counts ALL AI attempts including rejects (per Q1 lock — tokens were spent).
+ * EXCLUDES `provider = 'self'`: zero-cost self/instant grades must not burn
+ * the AI rate limit (bug fix 2026-04-26).
  *
  * Same residual race window as `checkFreeQuota` — two parallel requests
  * at count=4 can both pass and INSERT, ending at 6/min. Overshoot is
@@ -177,14 +189,18 @@ export async function countUserGradesLastMinute(
   const result = await db.execute<{ count: number }>(sql`
     SELECT COUNT(*)::int AS count FROM attempts
     WHERE user_id = ${userId}
+      AND provider <> 'self'
       AND created_at > NOW() - INTERVAL '1 minute'
   `);
   return result.rows[0]?.count ?? 0;
 }
 
 /**
- * Count this user's attempts since Europe/Warsaw 00:00 today. Used for
- * premium per-day rate limit (50/day cap per [HUMAN] 2026-04-25 / ADR 0010).
+ * Count this user's AI-graded attempts since Europe/Warsaw 00:00 today. Used
+ * for premium per-day rate limit (50/day cap per [HUMAN] 2026-04-25 / ADR 0010).
+ *
+ * EXCLUDES `provider = 'self'` for the same reason as the per-minute counter
+ * (bug fix 2026-04-26 — self-grades are free, must not consume AI quota).
  *
  * Reset clock = Polish midnight (intuitive for matura students per Q2 lock).
  */
@@ -192,6 +208,7 @@ export async function countUserGradesToday(userId: string): Promise<number> {
   const result = await db.execute<{ count: number }>(sql`
     SELECT COUNT(*)::int AS count FROM attempts
     WHERE user_id = ${userId}
+      AND provider <> 'self'
       AND created_at >= (date_trunc('day', NOW() AT TIME ZONE 'Europe/Warsaw')
                          AT TIME ZONE 'Europe/Warsaw')
   `);
