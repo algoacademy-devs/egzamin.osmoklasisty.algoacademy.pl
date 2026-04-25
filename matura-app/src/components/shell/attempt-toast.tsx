@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  ATTEMPTS_STORAGE_KEY,
   ATTEMPTS_UPDATED_EVENT,
   loadAttempts,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { BG_GRADE_TOAST_ATTEMPT_ID_KEY } from "@/lib/grading-in-flight";
 import { extractScore } from "@/lib/score";
 import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 
@@ -27,17 +30,25 @@ import { CheckIcon, CloseIcon } from "@/components/ui/icons";
  * - Every update event reads the newest attempt; if its ID is new vs the
  *   last-seen ID, push a toast and advance the seen-ID cursor.
  *
+ * **Background grading:** if the user navigates while `/api/grade` is
+ * still running, a late save shows a longer, task-numbered snackbar with a
+ * link to `/solve/[taskId]` (see `grading-in-flight.ts` + GradingNavCapture).
+ *
  * Not rendered on the public landing (gated by the authed-only branch in
  * `layout.tsx`; anonymous visitors never mount this component).
  */
 
 const TOAST_TTL_MS = 2500;
+const BACKGROUND_TOAST_TTL_MS = 12_000;
 
 interface ToastState {
   key: number;
   attemptId: string;
   label: string;
   badge: string | null;
+  /** Set when the user left the solve view during an in-flight AI grade. */
+  resultHref?: string;
+  ttlMs: number;
 }
 
 function formatLabel(attempt: StoredAttempt): {
@@ -81,19 +92,40 @@ export function AttemptToast() {
       if (newest.id === lastSeenIdRef.current) return;
       lastSeenIdRef.current = newest.id;
 
+      const bgHint =
+        typeof window !== "undefined"
+          ? window.sessionStorage.getItem(BG_GRADE_TOAST_ATTEMPT_ID_KEY)
+          : null;
+      const isBackground =
+        bgHint !== null && bgHint === newest.id && typeof window !== "undefined";
+      if (isBackground) {
+        window.sessionStorage.removeItem(BG_GRADE_TOAST_ATTEMPT_ID_KEY);
+        const { badge } = formatLabel(newest);
+        setToast({
+          key: Date.now(),
+          attemptId: newest.id,
+          label: `Ocena modelu gotowa — zad. ${newest.taskNumber}`,
+          badge,
+          resultHref: `/solve/${newest.taskId}`,
+          ttlMs: BACKGROUND_TOAST_TTL_MS,
+        });
+        return;
+      }
+
       const { label, badge } = formatLabel(newest);
       setToast({
         key: Date.now(),
         attemptId: newest.id,
         label,
         badge,
+        ttlMs: TOAST_TTL_MS,
       });
     };
 
     const handleStorage = (event: StorageEvent) => {
       // `attempts.ts` owns the key; any change there should refresh the cache
       // and evaluate. null key = storage.clear() (also trigger re-read).
-      if (event.key === null || event.key === "matura:grading-attempts:v1") {
+      if (event.key === null || event.key === ATTEMPTS_STORAGE_KEY) {
         handleUpdate();
       }
     };
@@ -112,7 +144,7 @@ export function AttemptToast() {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setToast((current) => (current?.key === toast.key ? null : current));
-    }, TOAST_TTL_MS);
+    }, toast.ttlMs);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
@@ -120,40 +152,82 @@ export function AttemptToast() {
 
   if (!toast) return null;
 
+  const bodyClassName =
+    "pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-md bg-ink px-4 py-3 text-sm text-surface shadow-modal";
+
   return (
     <div
       role="status"
       aria-live="polite"
       className="pointer-events-none fixed inset-x-4 bottom-[calc(64px+env(safe-area-inset-bottom)+16px)] z-50 flex justify-center lg:inset-auto lg:bottom-4 lg:right-4 lg:justify-end"
     >
-      <button
-        type="button"
-        onClick={() => setToast(null)}
-        aria-label="Zamknij powiadomienie"
-        className="pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-md bg-ink px-4 py-3 text-sm text-surface shadow-modal"
-        style={{
-          animation: "attempt-toast-in 200ms ease-out",
-        }}
-      >
-        <span
-          aria-hidden="true"
-          className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok text-white"
+      {toast.resultHref ? (
+        <div
+          className={`${bodyClassName} gap-0 p-0`}
+          style={{
+            animation: "attempt-toast-in 200ms ease-out",
+          }}
         >
-          <CheckIcon width={12} height={12} />
-        </span>
-        <span className="flex-1 text-left font-medium">{toast.label}</span>
-        {toast.badge ? (
-          <span className="shrink-0 rounded-pill bg-white/10 px-2 py-0.5 text-xs font-semibold tabular-nums">
-            {toast.badge}
+          <Link
+            href={toast.resultHref}
+            onClick={() => setToast(null)}
+            aria-label={`Otwórz wynik: ${toast.label}`}
+            className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-3"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok text-white"
+            >
+              <CheckIcon width={12} height={12} />
+            </span>
+            <span className="min-w-0 flex-1 text-left font-medium text-surface">
+              {toast.label}
+            </span>
+            {toast.badge ? (
+              <span className="shrink-0 rounded-pill bg-white/10 px-2 py-0.5 text-xs font-semibold tabular-nums">
+                {toast.badge}
+              </span>
+            ) : null}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Zamknij powiadomienie"
+            className="mr-3 inline-flex shrink-0 self-stretch items-center text-surface opacity-60 hover:opacity-100"
+          >
+            <CloseIcon width={14} height={14} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setToast(null)}
+          aria-label="Zamknij powiadomienie"
+          className={bodyClassName}
+          style={{
+            animation: "attempt-toast-in 200ms ease-out",
+          }}
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ok text-white"
+          >
+            <CheckIcon width={12} height={12} />
           </span>
-        ) : null}
-        <CloseIcon
-          width={14}
-          height={14}
-          aria-hidden="true"
-          className="shrink-0 opacity-60"
-        />
-      </button>
+          <span className="flex-1 text-left font-medium">{toast.label}</span>
+          {toast.badge ? (
+            <span className="shrink-0 rounded-pill bg-white/10 px-2 py-0.5 text-xs font-semibold tabular-nums">
+              {toast.badge}
+            </span>
+          ) : null}
+          <CloseIcon
+            width={14}
+            height={14}
+            aria-hidden="true"
+            className="shrink-0 opacity-60"
+          />
+        </button>
+      )}
       <style>{`
         @keyframes attempt-toast-in {
           from { opacity: 0; transform: translateY(8px) }

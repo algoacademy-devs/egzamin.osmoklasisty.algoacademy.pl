@@ -27,6 +27,11 @@ import {
   saveAttempt,
   type StoredAttempt,
 } from "@/lib/attempts";
+import {
+  setGradingTaskInFlight,
+  prepareBackgroundGradeToast,
+  clearExpectBackgroundGradeForTask,
+} from "@/lib/grading-in-flight";
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
@@ -523,6 +528,14 @@ export function SolveTaskShell({
   }, []);
 
   useEffect(() => {
+    if (phase === "grading") {
+      setGradingTaskInFlight(task.id);
+      return () => setGradingTaskInFlight(null);
+    }
+    setGradingTaskInFlight(null);
+  }, [phase, task.id]);
+
+  useEffect(() => {
     setAttempts(loadAttemptsForTask(task.id));
   }, [task.id]);
 
@@ -934,10 +947,12 @@ export function SolveTaskShell({
             result: normalized,
           };
 
+          prepareBackgroundGradeToast(task.id, attempt.id);
           const nextAttempts = saveAttempt(attempt);
           setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
         }
       } catch (submissionError) {
+        clearExpectBackgroundGradeForTask();
         // A-030: classify into a structured error so SolveIntro can render
         // the branded error card (vs the pre-A-030 behavior of throwing the
         // raw message into the validation `error` banner).

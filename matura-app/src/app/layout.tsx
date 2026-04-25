@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Nunito, Fraunces } from "next/font/google";
 import "./globals.css";
 import { AttemptToast } from "@/components/shell/attempt-toast";
+import { GradingNavCapture } from "@/components/shell/grading-nav-capture";
 import { BottomTabBar } from "@/components/shell/bottom-tab-bar";
 import { DesktopTopBar } from "@/components/shell/desktop-top-bar";
 import { MobileTopBar } from "@/components/shell/mobile-top-bar";
@@ -92,6 +93,7 @@ export default async function RootLayout({
               </main>
               <BottomTabBar />
             </div>
+            <GradingNavCapture />
             <AttemptToast />
           </div>
         ) : (
