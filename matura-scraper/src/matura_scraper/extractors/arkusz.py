@@ -78,6 +78,15 @@ def _parse_informacja_heading_to_task_numbers(heading: str) -> list[str] | None:
         if a <= b:
             return [str(n) for n in range(a, b + 1)]
         return None
+    # Enumerated list: "10. i 11." (Polish) — e.g. 2016 PP; must not use findall on "7.–9." (no " i ").
+    if re.match(
+        r"^Informacja\s+do\s+zadań\s+",
+        s,
+        re.IGNORECASE,
+    ) and re.search(r"\s+i\s+", s, re.IGNORECASE):
+        found = re.findall(r"\b(\d+)\s*\.", s)
+        if len(found) >= 2:
+            return list(dict.fromkeys(found))
     return None
 
 

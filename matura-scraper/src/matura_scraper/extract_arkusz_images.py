@@ -457,13 +457,67 @@ def _fitz_text_lines_with_rects(fitz_page: Any) -> list[tuple[Any, str]]:
     return out
 
 
-def _fitz_rect_informacja_block_only(fitz_page: Any, first_task_number: str) -> Any | None:
-    """PDF rect covering only the shared ``Informacja …`` block, stopping above ``Zadanie {first}.``"""
+def _light_gray_row_fill_color(fill: object) -> bool:
+    """CKE *Informacja* / task row shading uses ~0.75 RGB fills (0–1 or 0–255 in some PDFs)."""
+    if fill is None or not isinstance(fill, (list, tuple)) or len(fill) < 3:
+        return False
+    r, g, b = (float(x) for x in fill[:3])
+    if r > 1.5 or g > 1.5 or b > 1.5:  # 8-bit
+        r, g, b = r / 255.0, g / 255.0, b / 255.0
+    if not (0.65 < r < 0.92 and 0.65 < g < 0.92 and 0.65 < b < 0.92):
+        return False
+    return max(r, g, b) - min(r, g, b) < 0.1
+
+
+def _cke_full_width_gray_filled_bands(fitz_page: Any) -> list[Any]:
+    """Vector rectangles for light gray **column** background rows (excludes inner hairline rules)."""
+    try:
+        page_rect = fitz_page.rect
+        page_w = float(page_rect.width)
+    except (AttributeError, TypeError):
+        return []
+    out: list[Any] = []
+    for d in fitz_page.get_drawings() or []:
+        if d.get("type") != "f":
+            continue
+        if not _light_gray_row_fill_color(d.get("fill")):
+            continue
+        r = d.get("rect")
+        if r is None:
+            continue
+        rc = fitz.Rect(r)
+        if rc.is_empty or rc.height < 2.5:
+            continue
+        # Full sheet column (not the narrow ~183–460 pt grid ticks between figures).
+        touches_left = rc.x0 < page_w * 0.22
+        touches_right = rc.x1 > page_w * 0.74
+        is_full_column = touches_left and touches_right
+        is_page_wide = rc.width > 0.58 * page_w
+        if not (is_full_column or is_page_wide):
+            continue
+        out.append(rc)
+    return out
+
+
+def _fitz_y_ranges_overlap(ra: Any, y0: float, y1: float) -> bool:
+    if ra is None or ra.is_empty or y1 <= y0 + 0.5:
+        return False
+    return not (ra.y1 < y0 or ra.y0 > y1)
+
+
+def _fitz_rect_informacja_block_only(
+    fitz_page: Any, first_task_number: str, *, render_dpi: int = 160
+) -> Any | None:
+    """PDF rect covering the shared ``Informacja …`` block, stopping above ``Zadanie {first}.``
+
+    Horizontally: **wider of** padded line-union and overlapping full-column gray bands, then
+    ~22pt extra margin on each side (clamped to the page) so we crop less aggressively than
+    gray or text alone.
+    """
     try:
         page_rect = fitz_page.rect
     except (AttributeError, TypeError):
         return None
-    margin = 32.0
     pad_top = 2.0
     gap_above_zad = 2.0
     line_pad_bottom = 4.0
@@ -510,12 +564,33 @@ def _fitz_rect_informacja_block_only(fitz_page: Any, first_task_number: str) -> 
     if y1 <= y0 + 0.5:
         return None
 
-    c = fitz.Rect(
-        float(page_rect.x0) + margin,
-        y0,
-        float(page_rect.x1) - margin,
-        y1,
-    )
+    # Horizontal: union of (1) padded line bboxes and (2) full-column gray rows overlapping [y0,y1],
+    # then extra outward margin — prefer cutting *less* (wider) than a single heuristic alone.
+    block_lines = lines[start_i:zad_i]
+    text_pad_pt = 40.0 * 72.0 / max(float(render_dpi), 1.0)
+    text_x0 = min(float(r.x0) for r, _ in block_lines) - text_pad_pt
+    text_x1 = max(float(r.x1) for r, _ in block_lines) + text_pad_pt
+
+    gray_bands = _cke_full_width_gray_filled_bands(fitz_page)
+    over_gray = [b for b in gray_bands if _fitz_y_ranges_overlap(b, y0, y1)]
+    if over_gray:
+        gx0 = min(float(b.x0) for b in over_gray)
+        gx1 = max(float(b.x1) for b in over_gray)
+        x0 = min(text_x0, gx0)
+        x1 = max(text_x1, gx1)
+    else:
+        x0, x1 = text_x0, text_x1
+
+    # Additional outward padding (PDF pt) so edges are not tight to gray/text.
+    out_pt = 22.0
+    x0 -= out_pt
+    x1 += out_pt
+    x0 = max(float(page_rect.x0), x0)
+    x1 = min(float(page_rect.x1), x1)
+    if x1 <= x0 + 0.5:
+        return None
+
+    c = fitz.Rect(x0, y0, x1, y1)
     c &= page_rect
     if c.is_empty or c.width * c.height < 1.0:
         return None
@@ -528,7 +603,7 @@ def _fitz_rect_union_line_range(
     i1: int,
     page_rect: Any,
 ) -> Any | None:
-    """Union of fitz line rectangles from ``i0`` to ``i1`` inclusive, with same margins as informacja clip."""
+    """Union of fitz line rectangles from ``i0`` to ``i1`` inclusive; 32pt horizontal inset from the page (tasks2_des)."""
     if i0 < 0 or i1 < i0 or i1 >= len(line_rects):
         return None
     margin = 32.0
@@ -793,7 +868,11 @@ def extract_arkusz_embedded_images(
                             continue
                         try:
                             fitz_p = doc[p_inf - 1]
-                            clip_r = _fitz_rect_informacja_block_only(fitz_p, block.applies_to_task_numbers[0])
+                            clip_r = _fitz_rect_informacja_block_only(
+                                fitz_p,
+                                block.applies_to_task_numbers[0],
+                                render_dpi=render_dpi,
+                            )
                             if clip_r is None or clip_r.is_empty:
                                 console.print(
                                     f"[yellow]shared informacja: could not locate clip on page {p_inf} "

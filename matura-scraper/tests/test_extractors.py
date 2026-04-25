@@ -1110,6 +1110,30 @@ def test_extract_arkusz_informacja_block_for_task_range(
     assert "Informacja" in shared[0].heading
 
 
+def test_extract_arkusz_informacja_block_enumerated_with_i(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """2016 PP: ``Informacja do zadań 10. i 11.`` (conjunction, not a dash range)."""
+    from matura_scraper.extractors import arkusz as arkusz_module
+
+    fake_pdf = FakePdf(
+        [
+            FakePage(
+                text=(
+                    "Informacja do zadań 10. i 11.\n"
+                    "Na rysunku przedstawiony jest fragment paraboli.\n"
+                    "Zadanie 10. (0–1) Wyznacz f(0).\n"
+                )
+            )
+        ]
+    )
+    monkeypatch.setattr(arkusz_module.pdfplumber, "open", lambda _path: fake_pdf)
+
+    _blocks, _stems, shared = arkusz_module.extract_arkusz_with_stems(Path("arkusz_2016_like.pdf"))
+    assert len(shared) == 1
+    assert shared[0].applies_to_task_numbers == ["10", "11"]
+
+
 def test_extract_arkusz_parent_stems_empty_when_no_multipart() -> None:
     """When the arkusz has no multi-part tasks, parent_stems is empty dict."""
     from matura_scraper.extractors.arkusz import _extract_parent_stems_per_page
