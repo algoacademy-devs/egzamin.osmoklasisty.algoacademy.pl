@@ -12,9 +12,10 @@ import {
   type GradingTier,
   validateSubmissionFile,
 } from "@/lib/grading";
+import { MAX_PHOTO_BYTES, isAllowedPhotoMime } from "@/lib/file-validation";
 import { getUser, type MaturaUser } from "@/lib/auth/get-user";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
-import { getClientIp } from "@/lib/client-ip";
+import { getClientIp, isPrivateOrLoopback } from "@/lib/client-ip";
 import { hashClientIp } from "@/lib/grading-quota";
 import {
   checkFreeQuota,
@@ -82,6 +83,30 @@ function errorResponse(
   );
 }
 
+// Upper-bound the decoded byte length of a base64 string without actually
+// decoding (Buffer.from + length would double the memory cost). Ignores
+// trailing `=` padding for the upper bound — accurate to within 2 bytes.
+function base64DecodedByteLength(base64: string): number {
+  return Math.ceil((base64.length * 3) / 4);
+}
+
+// Parse a `data:image/png;base64,…` URL into MIME + base64 body. Returns
+// null for anything that doesn't strictly match the data: URL grammar
+// (no data: prefix, missing ;base64 marker, no comma separator).
+function parseDataUrl(value: string): { mime: string; base64: string } | null {
+  if (!value.startsWith("data:")) return null;
+  const commaIdx = value.indexOf(",");
+  if (commaIdx === -1) return null;
+  const meta = value.slice("data:".length, commaIdx);
+  const base64 = value.slice(commaIdx + 1);
+  // Only accept base64-encoded data URLs — text/url-encoded form is not
+  // something a legit photo upload ever produces and we don't want to
+  // grow a code path for it.
+  if (!meta.endsWith(";base64")) return null;
+  const mime = meta.slice(0, -";base64".length).trim().toLowerCase();
+  return { mime, base64 };
+}
+
 async function readJsonSubmission(request: Request): Promise<{
   taskId: string;
   studentText?: string;
@@ -95,20 +120,51 @@ async function readJsonSubmission(request: Request): Promise<{
   const studentText =
     typeof body.studentText === "string" ? body.studentText.trim() : "";
 
+  // ── photoDataUrl path ──
+  // Multipart goes through validateSubmissionFile (15 MB cap + MIME
+  // allowlist). The JSON path historically did NEITHER, so an attacker
+  // could send a 200 MB base64 blob with an arbitrary MIME ("image/svg+xml"
+  // for prompt-injection polyglot, or no MIME at all) straight into
+  // OpenAI Vision with detail: "high". That's a single-curl OpenAI bill
+  // bomb that bypasses the per-tier quota gate (anon burns 1 grade but
+  // gets a $$$$$ Vision call). Mirror the multipart validation here.
   if (typeof body.photoDataUrl === "string" && body.photoDataUrl.trim()) {
-    return { taskId, studentText: studentText || undefined, photoDataUrl: body.photoDataUrl.trim() };
+    const trimmed = body.photoDataUrl.trim();
+    const parsed = parseDataUrl(trimmed);
+    if (!parsed) {
+      throw new Error("Nieprawidłowy format zdjęcia (oczekiwano data: URL).");
+    }
+    if (!isAllowedPhotoMime(parsed.mime)) {
+      throw new Error("Plik musi być obrazem (JPEG, PNG, WebP, HEIC).");
+    }
+    if (base64DecodedByteLength(parsed.base64) > MAX_PHOTO_BYTES) {
+      throw new Error("Plik ze zdjęciem jest zbyt duży. Maksymalny rozmiar to 15 MB.");
+    }
+    if (parsed.base64.length === 0) {
+      throw new Error("Plik ze zdjęciem jest pusty.");
+    }
+    return { taskId, studentText: studentText || undefined, photoDataUrl: trimmed };
   }
 
+  // ── photoBase64 + photoMimeType path ──
   if (
     typeof body.photoBase64 === "string" &&
     body.photoBase64.trim() &&
     typeof body.photoMimeType === "string" &&
     body.photoMimeType.trim()
   ) {
+    const mime = body.photoMimeType.trim().toLowerCase();
+    const base64 = body.photoBase64.trim();
+    if (!isAllowedPhotoMime(mime)) {
+      throw new Error("Plik musi być obrazem (JPEG, PNG, WebP, HEIC).");
+    }
+    if (base64DecodedByteLength(base64) > MAX_PHOTO_BYTES) {
+      throw new Error("Plik ze zdjęciem jest zbyt duży. Maksymalny rozmiar to 15 MB.");
+    }
     return {
       taskId,
       studentText: studentText || undefined,
-      photoDataUrl: `data:${body.photoMimeType.trim()};base64,${body.photoBase64.trim()}`,
+      photoDataUrl: `data:${mime};base64,${base64}`,
     };
   }
 
@@ -220,6 +276,27 @@ export async function POST(request: Request) {
         undefined,
         ["X-Forwarded-For"],
       );
+    }
+    // Suspicious-XFF signal: when the leftmost XFF address is RFC1918 /
+    // loopback / link-local in production, Traefik's `forwardedHeaders.
+    // trustedIPs` is almost certainly misconfigured (or absent). Real
+    // internet clients NEVER appear with these prefixes. Emit a
+    // structured event so a SQL probe can spot the misconfig before
+    // the anon quota gate becomes silently bypassable. Fail-open (we
+    // still proceed with the request) — closing on this would 503
+    // legit local-dev curls and health probes; the signal is what
+    // matters. Skipped in dev (would fire on every localhost call).
+    if (
+      process.env.NODE_ENV === "production" &&
+      isPrivateOrLoopback(ip)
+    ) {
+      safeLogEvent("grading.suspicious_xff", null, {
+        ...buildCtx({ request, requestId }),
+        tier: "anon",
+        // Log only the FIRST OCTET of an IPv4 / first hextet of IPv6
+        // for diagnostic purposes; full IP is PII even in events.
+        ip_first_segment: ip.split(/[.:]/)[0] ?? null,
+      });
     }
     const pepper = process.env.GRADING_IP_PEPPER?.trim();
     if (!pepper) {
@@ -445,7 +522,10 @@ export async function POST(request: Request) {
         extra: {
           tier,
           has_openai_api_key: Boolean(process.env.OPENAI_API_KEY?.trim()),
-          openai_base_url_env: process.env.OPENAI_BASE_URL ?? null,
+          // Boolean per ADR 0008 banner — env var VALUES never logged.
+          // Was previously the raw URL string; sufficient signal for
+          // "is this a customised proxy?" without leaking the URL.
+          has_openai_base_url_override: Boolean(process.env.OPENAI_BASE_URL?.trim()),
         },
       }),
     );

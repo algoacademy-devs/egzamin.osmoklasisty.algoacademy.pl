@@ -13,9 +13,11 @@
 -- Founder action: paste this entire file into Drizzle Gateway against
 -- `db.algoacademy.pl` BEFORE merging the feat/three-tier-grading-quota
 -- PR. Idempotency-safe — re-running is a no-op once the table + CHECK
--- exist. Companion file `2026-04-25-anon-count-check.sql` adds the
--- CHECK constraint separately (also idempotent); applying both in
--- either order leaves the same final state.
+-- exist. **This single file is sufficient** — it contains BOTH the
+-- CREATE TABLE and the CHECK constraint. The sibling file
+-- `2026-04-25-anon-count-check.sql` is now a no-op patch for legacy
+-- environments that already have the table but lack the CHECK; new
+-- deploys paste THIS file alone.
 --
 -- Schema source-of-truth: src/db/schema.ts § anonGradeCounters.
 

@@ -56,3 +56,35 @@ function stripIpv4Port(ip: string): string {
   }
   return ip;
 }
+
+// True if `ip` is an RFC1918 private IPv4 address, loopback, or IPv6
+// loopback / unique-local. Used to spot misconfigured proxy chains where
+// XFF leftmost ends up being internal (Traefik default-trusts the whole
+// chain → app sees an internal hop as "the client", anon quota is
+// bypassable). Real internet clients should NEVER appear here.
+//
+// We don't fail-closed on this — a legit local-dev curl would trigger it
+// — we just emit a signal the operator can grep for in `events`. If
+// Dokploy/Traefik is configured correctly, this fires zero times in
+// production; if it fires, something is wrong.
+export function isPrivateOrLoopback(ip: string): boolean {
+  // IPv6 forms first — match before the dot-check below.
+  if (ip === "::1" || ip === "::") return true;
+  if (ip.startsWith("fc") || ip.startsWith("fd")) return true; // fc00::/7 unique-local
+  if (ip.startsWith("fe80:")) return true; // link-local
+  // IPv4-mapped-IPv6 → unwrap to IPv4 numeric for the test.
+  const v4Mapped = ip.match(/^::ffff:(\d+)\.(\d+)\.(\d+)\.(\d+)$/i);
+  const parts = v4Mapped
+    ? v4Mapped.slice(1, 5).map((n) => Number.parseInt(n, 10))
+    : ip.split(".").map((n) => Number.parseInt(n, 10));
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n) || n < 0 || n > 255)) {
+    return false;
+  }
+  const [a, b] = parts as [number, number, number, number];
+  if (a === 10) return true; // 10.0.0.0/8
+  if (a === 127) return true; // loopback
+  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
+  if (a === 192 && b === 168) return true; // 192.168.0.0/16
+  if (a === 169 && b === 254) return true; // link-local
+  return false;
+}

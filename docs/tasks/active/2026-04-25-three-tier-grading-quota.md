@@ -22,44 +22,100 @@ owner: agent + [HUMAN] decisions on Q1-Q4
 
 ### 🔒 Pre-merge checklist (do these in order before clicking Merge)
 
-- [ ] **1. Verify Traefik `forwardedHeaders.trustedIPs` config** —
-  Dokploy's Traefik APPENDS to `X-Forwarded-For` by default (does NOT
-  strip client-supplied values). Without `forwardedHeaders.trustedIPs`
-  pointing at the upstream proxy(ies), an attacker can spoof
-  `X-Forwarded-For: 1.2.3.4` and burn a *different IP's* anon quota.
-  See `client-ip.ts` G9.1 comment for the exact failure mode. Confirm
-  in Dokploy → matura-app service → Traefik labels OR
-  `traefik.toml` that `forwardedHeaders.trustedIPs` is set to the
-  load-balancer/proxy IP range. **Without this, anon quota is
-  effectively spoofable.**
+- [ ] **1. Configure Traefik `forwardedHeaders.trustedIPs`** —
+  THIS IS THE SINGLE BIGGEST OPERATIONAL FOOTGUN. Traefik APPENDS to
+  `X-Forwarded-For` by default (does NOT strip client-supplied values).
+  Without `forwardedHeaders.trustedIPs` configured, an attacker can
+  spoof `X-Forwarded-For: 1.2.3.4` and burn a *different IP's* anon
+  quota — anon=1 becomes effectively unlimited.
+
+  **Critical Dokploy detail (R1.4 finding 2026-04-25):** this option is
+  **STATIC CONFIG ONLY** — it CANNOT be set via Docker labels on the
+  matura-app service. You must edit Traefik's static configuration:
+
+  Option A — `traefik.yml` (static config file):
+  ```yaml
+  entryPoints:
+    websecure:
+      forwardedHeaders:
+        trustedIPs:
+          - 172.16.0.0/12     # Docker bridge network range (Dokploy default)
+          - 127.0.0.1/32      # Loopback (only if Traefik runs host-mode)
+          # Add Cloudflare egress ranges here if a CDN sits in front of Traefik:
+          # - 173.245.48.0/20
+          # - 103.21.244.0/22
+          # - ... (full list at https://www.cloudflare.com/ips-v4/)
+  ```
+
+  Option B — Traefik CLI flag (if Traefik launches via docker-compose
+  or systemd):
+  ```
+  --entryPoints.websecure.forwardedHeaders.trustedIPs=172.16.0.0/12,127.0.0.1/32
+  ```
+
+  In Dokploy this typically lives under **Settings → Traefik** (or in
+  the Traefik service's docker-compose definition). Setting Docker
+  labels on the matura-app service WILL NOT WORK for this option.
+
+  **Runtime verification post-deploy:** after configuring Traefik,
+  curl from a known public IP and check the `events` table for
+  `grading.suspicious_xff` rows. If any appear (we log when leftmost
+  is RFC1918 / loopback / link-local in production), Traefik is still
+  misconfigured and anon quota is silently bypassable. Real internet
+  clients should NEVER produce that event. Query:
+  ```sql
+  SELECT created_at, payload->>'ip_first_segment'
+  FROM events
+  WHERE type = 'grading.suspicious_xff'
+  ORDER BY created_at DESC
+  LIMIT 50;
+  ```
 
 - [ ] **2. Set `GRADING_IP_PEPPER` in Dokploy env** —
-  Generate via `openssl rand -hex 32` (≥32 bytes). Local dev value is
-  in `matura-app/.env.local` (`981de3c3d6f4fc7cfb3916fdafb15a3baf26dab5d0e7f97ebd6202a715ae1780`)
-  but **MUST be different in prod** (rotating dev pepper into prod ≡
-  amnesia for all anon counters, fine, but use a fresh value for
-  hygiene). Without it, `instrumentation.ts` boot-asserts and the
-  app refuses to start in production. `/api/grade` returns 503
-  `ip_pepper_missing` for anon path.
+  Generate via `openssl rand -hex 32` (produces a 64-char hex string,
+  32 bytes of entropy). The boot check (`src/instrumentation.ts`)
+  refuses to start the container if the value is:
+  - Missing or whitespace-only
+  - Shorter than 32 characters
+  - Any of the placeholder sentinels (`undefined`, `null`, `changeme`,
+    `placeholder`, `secret`, `password`, `replace_me`, `example`, etc.)
 
-- [ ] **3. Apply CHECK constraint via Drizzle Gateway** —
-  Paste `matura-app/migrations/manual/2026-04-25-anon-count-check.sql`
-  (idempotent DO block) into `db.algoacademy.pl` Drizzle Gateway SQL
-  console. Adds `anon_count_within_cap CHECK (count >= 0 AND count <= 1)`
-  to `anon_grade_counters`. F6 fixed the UPSERT semantic so this CHECK
-  is structurally satisfied (counter never exceeds 1) — the constraint
-  is defense-in-depth, not load-bearing. Re-running the SQL is a no-op.
-  **Schema for `anon_grade_counters` itself** must already exist —
-  check `\d anon_grade_counters` in Drizzle Gateway. If missing, the
-  CREATE TABLE was sent inline in chat 2026-04-25 (see Stan pracy
-  Task 5 entry); regenerate from `src/db/schema.ts` if needed.
+  Set in **Dokploy → matura-app service → Environment**. Paste the
+  raw hex output from `openssl` — no surrounding quotes, no leading/
+  trailing whitespace, no BOM. The boot check trims whitespace but
+  literal quotes become part of the secret and silently break anon
+  counter continuity if re-pasted differently later.
+
+  Pepper rotation strategy: change the pepper = effective wipe of all
+  anon counters (every existing hash mismatches the new pepper). Use
+  this as the "soft reset" mechanism instead of `DELETE FROM
+  anon_grade_counters`.
+
+- [ ] **3. Apply database schema via Drizzle Gateway** —
+  Paste `matura-app/migrations/manual/2026-04-25-anon-grade-counters.sql`
+  (idempotent — contains BOTH `CREATE TABLE IF NOT EXISTS` and the
+  `anon_count_within_cap CHECK` in one DO block) into `db.algoacademy.pl`
+  Drizzle Gateway SQL console.
+
+  This is the canonical migration. The sibling file
+  `2026-04-25-anon-count-check.sql` is a no-op patch retained for
+  legacy environments where the table existed but the CHECK didn't —
+  new deploys do NOT need to apply it.
+
+  Verify post-paste:
+  ```sql
+  \d anon_grade_counters
+  -- Expect: ip_hash text PK, count integer NOT NULL DEFAULT 0,
+  -- first_grade_at + last_grade_at timestamptz NOT NULL DEFAULT now(),
+  -- CHECK constraint anon_count_within_cap (count >= 0 AND count <= 1)
+  ```
 
 - [ ] **4. Open the PR via GitHub UI or `gh pr create`** —
   Title: `feat(grading): three-tier quota + premium rate limit + dual upgrade CTAs`.
   Base: `main`. Head: `feat/three-tier-grading-quota`. Body should
   point to ADR 0010 + ADR 0009 + this task file's launch-status block.
-  Squash-merge or merge-commit both fine — branch has 19 commits, all
-  green per G-wave; squash-merge gives a cleaner main log.
+  Squash-merge gives a cleaner main log; the branch has 20+ commits
+  including 6 fix-waves + post-audit hardening.
 
 ### 🛡️ G-wave reviewer verdicts (8 reviewers, all GREEN)
 
@@ -691,16 +747,346 @@ hard 402. Pasuje do base-value principle.
 
 **Pre-merge** — apply the 4-item checklist in the LAUNCH STATUS block
 at the top of this file (Traefik trustedIPs verify, GRADING_IP_PEPPER
-in Dokploy, paste BOTH manual SQL files into Drizzle Gateway, open PR).
-The two SQL files are now both in repo:
-- `migrations/manual/2026-04-25-anon-grade-counters.sql` (A1, NEW —
-  CREATE TABLE for anon_grade_counters)
-- `migrations/manual/2026-04-25-anon-count-check.sql` (F1 — CHECK
-  constraint)
-Both idempotent. Apply in either order.
+in Dokploy, paste manual SQL into Drizzle Gateway, open PR).
+
+The canonical migration is `migrations/manual/2026-04-25-anon-grade-counters.sql`
+(includes BOTH CREATE TABLE and CHECK in one idempotent file). Sibling
+file `2026-04-25-anon-count-check.sql` is a no-op patch retained for
+legacy environments — new deploys paste the canonical file alone.
 
 **Before first premium downgrade** — answer A4 ([HUMAN] decision on
 whether premium-period grades count against post-downgrade free quota).
 
 **Post-merge** — run the smoke test checklist + post-launch SQL queries
 listed in the LAUNCH STATUS block.
+
+- 2026-04-25 EOD (post-audit-2 R1 wave) — Founder requested ONE more
+  review pass before merge ("super business critical"). Spawned 5
+  opus-4.7 specialist agents in parallel (security-auditor adversarial,
+  feature-dev code-reviewer fresh-eyes on b84f9d1, observability-engineer
+  event coverage + PII scrub, infra-engineer deploy artifacts,
+  ai-engineer tier→model + UX cards + prompt lock). Verdicts:
+  R1.2/R1.5 APPROVED, R1.3 GAPS-FOUND, R1.4 DEPLOY-RISK,
+  **R1.1 FIX-FIRST with two P0 holes** that the prior 8 G-wave
+  reviewers all missed. Fix wave R2 in progress, addresses 10 findings.
+
+  **R2 fixes applied so far:**
+  - **P0 #1 — JSON body bypass** (R1.1): `readJsonSubmission` accepted
+    arbitrary `photoDataUrl` / `photoBase64` of any size and any MIME
+    type — single curl could send 200MB body to gpt-5.4 with
+    detail:"high" → OpenAI bill bomb, completely bypassing tier quotas.
+    Mirrored multipart's MIME allowlist + 15MB cap into the JSON path
+    via new `isAllowedPhotoMime` + `parseDataUrl` + base64 size check
+    helpers in `file-validation.ts` and `route.ts`. Allowlist:
+    `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`.
+    Blocks the SVG-as-image polyglot prompt-injection vector too.
+  - **P0 #2 — Pepper degenerate values** (R1.1): boot-check accepted
+    `"undefined"`, `"changeme"`, `"x"`, etc. Added `validatePepper()`
+    in `instrumentation.ts` enforcing 32-char minimum + sentinel
+    rejection (15 placeholder values). With known-short pepper the
+    SHA-256(IP+pepper) becomes publicly precomputable, breaking the
+    ADR 0010 GDPR-pseudonymity claim. Boot-crash on detection in prod;
+    warn in dev.
+  - **P1 — SQL ordering trap** (R1.4 + R1.2): file 2 (CHECK-only)
+    used `'anon_grade_counters'::regclass` which raises if table
+    missing → "either order" claim was false. Switched to
+    `to_regclass('anon_grade_counters') IS NULL` early-return
+    (no-op gracefully on fresh DB). Updated both file headers:
+    file 1 is now canonical (CREATE TABLE + CHECK in one idempotent
+    file), file 2 is documented as no-op patch for legacy envs.
+  - **P1 — Suspicious-XFF signal** (R1.1): added
+    `isPrivateOrLoopback(ip)` helper in `client-ip.ts` and wired into
+    the anon path of `route.ts` to emit `grading.suspicious_xff`
+    event when leftmost XFF is RFC1918 / loopback / link-local. Real
+    internet clients should never appear here; this is the
+    silent-Traefik-misconfig signal we previously had no way to
+    detect. Fail-open (signal only, doesn't reject the request) so
+    legit dev curls and internal health-check probes don't 503.
+
+  **R2 fixes — all applied 2026-04-25 EOD:**
+  - P1 — Concrete Traefik static-config instructions (Option A YAML +
+    Option B CLI flag, with note that Docker labels do NOT work for
+    `forwardedHeaders.trustedIPs`); plus runtime verification SQL
+    against `grading.suspicious_xff` events.
+  - P1 — Appendix A (smoke tests) + Appendix B (post-launch SQL)
+    written below.
+  - P2 — `route.ts` STAGE 2 logs `has_openai_base_url_override:
+    Boolean(...)` instead of the raw URL string (ADR 0008 banner
+    consistency).
+  - P2 — `.env.local.example` updated with whitespace/quote/BOM
+    warning, OPENAI_MODEL legacy-override caveat, and corrected
+    description ("REFUSES TO START" instead of "returns 503").
+
+---
+
+## Appendix A — Smoke test checklist (post-merge, run on staging Dokploy)
+
+Run these in order. Each step has an expected curl/SQL outcome — if
+something deviates, STOP and investigate before allowing real users.
+
+**Setup**: have two terminals open, one for curl, one connected to
+Drizzle Gateway / `psql` on the staging DB. Have a real test photo
+(JPEG, 1-2 MB) at `./photo.jpg`.
+
+### A.1 — Anon happy path
+
+```bash
+# Fresh IP, no cookie. Expect 200 + grading result.
+curl -X POST https://staging.matura.algoacademy.pl/api/grade \
+  -H "Origin: https://staging.matura.algoacademy.pl" \
+  -F "taskId=matura_pp_2025_01" \
+  -F "photo=@photo.jpg"
+```
+Expected: `200`, JSON body with `points_awarded`, `summary`, etc.,
+**NO `attempt_id` field** (anon strips per ADR 0010).
+
+SQL verify:
+```sql
+SELECT count, first_grade_at FROM anon_grade_counters
+WHERE ip_hash = (SELECT encode(digest('YOUR_IP|YOUR_PEPPER', 'sha256'), 'hex'));
+-- Expect: count=1, first_grade_at = just now
+```
+
+### A.2 — Anon quota exceeded
+
+```bash
+# Same IP, second request. Expect 402.
+curl -X POST https://staging.matura.algoacademy.pl/api/grade \
+  -H "Origin: https://staging.matura.algoacademy.pl" \
+  -F "taskId=matura_pp_2025_02" \
+  -F "photo=@photo.jpg"
+```
+Expected: `402`, `{ "error": { "type": "anon_quota_exceeded",
+"message": "Wykorzystałeś darmową ocenę…", "login_url": "..." } }`.
+
+SQL verify: row in `events` with `type = 'grading.rejected_anon_quota_exceeded'`
+and `payload->>'tier' = 'anon'`.
+
+### A.3 — JSON body bypass attempt (P0 fix verification)
+
+```bash
+# 200MB base64 blob — should be REJECTED at parse time, NOT forwarded
+# to OpenAI. Expect 400 invalid_request "zbyt duży".
+python3 -c 'import base64,sys;sys.stdout.write(base64.b64encode(b"\x00"*200_000_000).decode())' > big.b64
+curl -X POST https://staging.matura.algoacademy.pl/api/grade \
+  -H "Origin: https://staging.matura.algoacademy.pl" \
+  -H "Content-Type: application/json" \
+  --data "{\"taskId\":\"matura_pp_2025_01\",\"photoDataUrl\":\"data:image/png;base64,$(cat big.b64)\"}"
+```
+Expected: `400`, `"Plik ze zdjęciem jest zbyt duży."`. Check OpenAI
+billing dashboard — should show NO new requests.
+
+```bash
+# SVG polyglot — should be REJECTED (MIME not in allowlist).
+curl -X POST https://staging.matura.algoacademy.pl/api/grade \
+  -H "Origin: https://staging.matura.algoacademy.pl" \
+  -H "Content-Type: application/json" \
+  --data '{"taskId":"matura_pp_2025_01","photoMimeType":"image/svg+xml","photoBase64":"PHN2Zy8+"}'
+```
+Expected: `400`, `"Plik musi być obrazem (JPEG, PNG, WebP, HEIC)."`.
+
+### A.4 — Logged-free happy path + 20-quota
+
+After logging in via algoacademy.pl SSO, repeat A.1 with the cookie.
+Expected: `200`, JSON body **WITH** `attempt_id`.
+
+```sql
+-- After grading, verify attempts row landed:
+SELECT id, points_awarded, model, is_premium_grade, rejection_reason
+FROM attempts WHERE user_id = '<your-uuid>'
+ORDER BY created_at DESC LIMIT 1;
+-- Expect: model='gpt-5-mini', is_premium_grade=false
+```
+
+### A.5 — Logged-free quota exceeded
+
+Use a test account with 20 attempts already in the DB:
+```sql
+-- Force-cap the test account to 20 attempts (run only on staging):
+INSERT INTO attempts (user_id, task_id, ...) SELECT ... FROM generate_series(1, 20);
+```
+Then submit one more grade — expect `402` with `free_tier_quota_exceeded`.
+
+### A.6 — Premium tier model + rate limit
+
+Mark a test account premium:
+```sql
+INSERT INTO payments (user_id, status, amount_pln, ...)
+VALUES ('<test-uuid>', 'completed', 5000, ...);
+```
+Submit a grade — expect `200` with `model='gpt-5.4'` in attempts.
+
+Submit 6 grades in 60 seconds — the 6th should `429` with
+`premium_rate_limit_minute`, `Retry-After: 60`.
+
+Submit grades until daily count = 50 — the 51st should `429` with
+`premium_rate_limit_day`. Reset clock = Europe/Warsaw 00:00.
+
+### A.7 — Boot-check refuses bad pepper
+
+Set `GRADING_IP_PEPPER=changeme` and redeploy. Expected: container
+crash loop in Dokploy logs:
+```
+[boot-check] Environment validation failed:
+  - GRADING_IP_PEPPER: must not be a placeholder value...
+```
+
+### A.8 — Suspicious-XFF signal fires on misconfig
+
+Curl from inside the Docker network without setting Traefik's
+trustedIPs:
+```bash
+docker exec dokploy-traefik wget --header='X-Forwarded-For: 10.0.0.1' \
+  -O - https://staging.matura.algoacademy.pl/api/grade ...
+```
+Then check:
+```sql
+SELECT created_at, payload FROM events
+WHERE type = 'grading.suspicious_xff'
+ORDER BY created_at DESC LIMIT 5;
+-- Expect: rows with payload->>'ip_first_segment' = '10' or '127' etc.
+```
+If you see these against legitimate user traffic post-launch, Traefik
+trust chain is broken.
+
+---
+
+## Appendix B — Post-launch SQL queries (run 24h + 7d after launch)
+
+Run from Drizzle Gateway. All use the `events` table per ADR 0008.
+
+### B.1 — Tier distribution (sanity check)
+
+```sql
+SELECT
+  payload->>'tier' AS tier,
+  COUNT(*) AS event_count,
+  COUNT(DISTINCT user_id) FILTER (WHERE user_id IS NOT NULL) AS distinct_users
+FROM events
+WHERE type LIKE 'grading.%'
+  AND created_at > NOW() - INTERVAL '24 hours'
+GROUP BY 1
+ORDER BY 2 DESC;
+-- Expect: anon, free, premium each present. Tier='unknown' / 'resolving'
+-- should be very low (only fires on STAGE 0 / pre-tier resolution failures).
+-- A high count of either signals a real problem.
+```
+
+### B.2 — Quota gate effectiveness (402/429 ratios)
+
+```sql
+SELECT
+  type,
+  payload->>'tier' AS tier,
+  COUNT(*) AS rejections
+FROM events
+WHERE type IN (
+  'grading.rejected_anon_quota_exceeded',
+  'grading.rejected_quota_exceeded',
+  'grading.rejected_premium_rate_limit'
+)
+  AND created_at > NOW() - INTERVAL '24 hours'
+GROUP BY 1, 2
+ORDER BY 3 DESC;
+-- Expect: some anon and free rejections (people hitting their cap = working).
+-- Premium rejections should be RARE — if many, premium users are abusing
+-- and we should consider tightening 50/day or moving to subscription.
+```
+
+### B.3 — Anon spoof signal (CRITICAL — Traefik trust chain check)
+
+```sql
+SELECT
+  date_trunc('hour', created_at) AS hour,
+  COUNT(*) AS suspicious_count,
+  COUNT(DISTINCT payload->>'ip_first_segment') AS distinct_first_octets
+FROM events
+WHERE type = 'grading.suspicious_xff'
+  AND created_at > NOW() - INTERVAL '24 hours'
+GROUP BY 1
+ORDER BY 1 DESC;
+-- Expect: ZERO rows in production. Any non-zero count = Traefik
+-- forwardedHeaders.trustedIPs is misconfigured AND anon quota is being
+-- bypassable by header spoof. Stop-the-world: fix Traefik immediately.
+```
+
+### B.4 — Premium daily-cap saturation
+
+```sql
+SELECT
+  date_trunc('day', created_at AT TIME ZONE 'Europe/Warsaw') AS day,
+  payload->>'window' AS window_kind,
+  COUNT(*) AS hits,
+  COUNT(DISTINCT user_id) AS distinct_users
+FROM events
+WHERE type = 'grading.rejected_premium_rate_limit'
+  AND created_at > NOW() - INTERVAL '7 days'
+GROUP BY 1, 2
+ORDER BY 1 DESC, 2;
+-- Expect: low row count. If a single user repeatedly hits 50/day,
+-- consider whether 50 is the right number or if the user is abusing.
+```
+
+### B.5 — OpenAI error breakdown
+
+```sql
+SELECT
+  payload->>'openai_error_type' AS err_type,
+  (payload->>'http_status')::int AS http_status,
+  payload->>'model' AS model,
+  COUNT(*) AS occurrences
+FROM events
+WHERE type = 'grading.provider_error'
+  AND created_at > NOW() - INTERVAL '24 hours'
+GROUP BY 1, 2, 3
+ORDER BY 4 DESC;
+-- Useful for spotting: rate_limit_exceeded (we're hitting OpenAI
+-- org limits), insufficient_quota (billing alert), 5xx storms (OpenAI
+-- outage — may need eval harness re-run).
+```
+
+### B.6 — End-to-end success rate per tier
+
+```sql
+WITH stats AS (
+  SELECT
+    payload->>'tier' AS tier,
+    type,
+    COUNT(*) AS n
+  FROM events
+  WHERE type IN ('grading.requested', 'grading.succeeded', 'grading.failed')
+    AND created_at > NOW() - INTERVAL '24 hours'
+  GROUP BY 1, 2
+)
+SELECT
+  tier,
+  SUM(n) FILTER (WHERE type = 'grading.requested') AS requested,
+  SUM(n) FILTER (WHERE type = 'grading.succeeded') AS succeeded,
+  SUM(n) FILTER (WHERE type = 'grading.failed') AS failed,
+  ROUND(100.0 * SUM(n) FILTER (WHERE type = 'grading.succeeded')
+    / NULLIF(SUM(n) FILTER (WHERE type = 'grading.requested'), 0), 2) AS pct_succeeded
+FROM stats
+GROUP BY 1
+ORDER BY 1;
+-- Expect: pct_succeeded > 95% per tier in steady state. Lower = OpenAI
+-- issues OR our prompt is failing on a class of inputs (check provider_error
+-- for the trend).
+```
+
+### B.7 — Cost watch (token consumption per tier)
+
+```sql
+SELECT
+  payload->>'tier' AS tier,
+  payload->>'model' AS model,
+  COUNT(*) AS grades,
+  SUM((payload->>'input_tokens')::bigint) AS input_tokens,
+  SUM((payload->>'output_tokens')::bigint) AS output_tokens
+FROM events
+WHERE type = 'grading.succeeded'
+  AND created_at > NOW() - INTERVAL '24 hours'
+GROUP BY 1, 2
+ORDER BY 1, 2;
+-- Use to estimate daily OpenAI bill. If a single tier is >90% of cost,
+-- consider whether the tier→model mapping in ADR 0010 still makes sense.
+```
