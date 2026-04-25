@@ -48,6 +48,7 @@ import { BetterModelSupportCard } from "@/components/solve/better-model-support-
 import { SpeedUpgradeCard } from "@/components/solve/speed-upgrade-card";
 import { prepareUploadImage } from "@/lib/image-processing";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
+import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
