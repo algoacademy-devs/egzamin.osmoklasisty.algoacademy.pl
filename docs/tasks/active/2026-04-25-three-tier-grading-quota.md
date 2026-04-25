@@ -436,6 +436,25 @@ hard 402. Pasuje do base-value principle.
     `npm run lint` clean, `npm run build` clean (1096 static pages),
     `npx vitest run` 43/43 pass after `rm tsconfig.tsbuildinfo` +
     `rm -rf .next`.
+- 2026-04-25 Lane 1 (UI quota error handling) — plan
+  `cached-humming-elephant.md`. Single-file change in
+  `src/components/solve/solve-task-shell.tsx`: extended `GradingErrorKind`
+  with 4 quota kinds (anon / free / premium-min / premium-day),
+  `GradingError` carries `loginUrl` / `retryAfterSeconds` / `serverMessage`,
+  `classifyGradingError` now reads `error.type` from the parsed 402/429
+  payload. `GradingErrorCard` renders kind-specific CTAs:
+  "Zaloguj się" (algoacademy.pl SSO via `buildLoginUrl()`), "Kup premium"
+  (POST `/api/payment` mirroring `BetterModelSupportCard.goToCheckout`
+  exactly), live countdown "Spróbuj za X s" (premium per-minute), static
+  "Reset o północy (czas polski)" (premium per-day). Server's Polish
+  `error.message` wins over `GRADING_ERROR_COPY` body — copy stays in
+  sync with route.ts authoritative numbers (20 / 5 / 50). Closes the
+  founder-review #1 critical gap: server quota worked end-to-end since
+  Wave F4 but UI silently mapped every 402/429 to "Sprawdź połączenie
+  internetowe". Gotcha: `Button` primitive has no `asChild` API, so the
+  anon login CTA is rendered as a styled `<a>` (full-page nav, not a
+  POST). Verified locally tsc + lint clean. Commit SHA filled in
+  post-commit.
 
 ## Decyzje podjęte w trakcie
 
