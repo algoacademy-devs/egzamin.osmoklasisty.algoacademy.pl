@@ -10,7 +10,7 @@ import {
 } from "@/lib/attempts";
 import { extractScore } from "@/lib/score";
 import { useTargetLevel } from "@/components/progress/progress-tracker";
-import type { Level, TaskListItem, TaskType } from "@/lib/types";
+import type { Level, TaskListItem } from "@/lib/types";
 
 function formatRelativeOrDate(timestamp: string): string {
   try {
@@ -36,12 +36,6 @@ function formatRelativeOrDate(timestamp: string): string {
   }
 }
 
-function taskTypeLabel(type: TaskType | undefined): string {
-  if (type === "open") return "Otwarte";
-  if (type === "closed_abcd" || type === "closed_tf") return "Zamknięte";
-  return "";
-}
-
 function levelShort(level: Level): string {
   return level === "PP" ? "PP" : "PR";
 }
@@ -64,20 +58,12 @@ function leftStripeClass(attempt: StoredAttempt): string {
 
 export interface ProgressRecentAttemptsProps {
   tasks: TaskListItem[];
-  /** From URL `?filter=wszystkie` (default: only open tasks). */
-  showOpenOnly: boolean;
 }
 
-export function ProgressRecentAttempts({
-  tasks,
-  showOpenOnly: openOnly,
-}: ProgressRecentAttemptsProps) {
+export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
   const level = useTargetLevel();
 
-  const taskById = useMemo(
-    () => new Map(tasks.map((t) => [t.id, t])),
-    [tasks],
-  );
+  const taskById = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
 
   const attempts = useSyncExternalStore(
     subscribeToAttempts,
@@ -92,58 +78,27 @@ export function ProgressRecentAttempts({
       list = list.filter((a) => a.sourceLevel === level);
     }
 
-    if (openOnly) {
-      list = list.filter(
-        (a) => taskById.get(a.taskId)?.task_type === "open",
-      );
-    }
-
     const openRank = (a: StoredAttempt) =>
       taskById.get(a.taskId)?.task_type === "open" ? 0 : 1;
 
     return [...list].sort((a, b) => {
-      if (!openOnly) {
-        const ro = openRank(a) - openRank(b);
-        if (ro !== 0) return ro;
-      }
+      const ro = openRank(a) - openRank(b);
+      if (ro !== 0) return ro;
       return b.createdAt.localeCompare(a.createdAt);
     });
-  }, [attempts, level, openOnly, taskById]);
+  }, [attempts, level, taskById]);
 
   return (
-    <section
-      className="space-y-4"
-      aria-label="Ostatnie rozwiązania"
-    >
-      <p className="max-w-prose text-sm text-ink-muted text-pretty">
-        {openOnly ? (
-          <>
-            Pasek boczny pokazuje jakość ostatniej oceny. Kliknij wiersz, aby
-            wrócić do <span className="whitespace-nowrap">/solve</span> do
-            Twojego wyniku.
-          </>
-        ) : (
-          <>
-            Wszystkie ostatnie oceny, także zamknięte (szybka ocena). Otwarte
-            są wypchnięte na górę. Kliknij wiersz, aby otworzyć{" "}
-            <span className="whitespace-nowrap">/solve</span>.
-          </>
-        )}
-      </p>
-
+    <section className="space-y-4" aria-label="Ostatnie rozwiązania">
       {rows.length === 0 ? (
         <p className="rounded-sm border border-border bg-surface px-4 py-6 text-sm text-ink-muted">
-          {openOnly
-            ? "Brak ostatnich ocen zadań otwartych dla wybranego poziomu. Użyj „Wszystkie” u góry, aby zobaczyć inne typy zadań."
-            : "Brak jeszcze ocenionych rozwiązań. Po ocenie AI w /solve pojawią się tutaj."}
+          Brak jeszcze ocenionych rozwiązań. Po ocenie w /solve pojawią się tutaj.
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-sm border border-border bg-surface">
           {rows.map((a) => {
-            const task = taskById.get(a.taskId);
             const score = extractScore(a);
-            const type = task?.task_type;
-            const isOpen = type === "open";
+
             return (
               <li key={a.id} className={leftStripeClass(a)}>
                 <Link
@@ -162,18 +117,6 @@ export function ProgressRecentAttempts({
                           · {levelShort(a.sourceLevel)} {a.sourceYear}
                         </span>
                       </span>
-                      {type ? (
-                        <span
-                          className={
-                            "inline-flex rounded-pill border px-2 py-0.5 text-xs font-medium tabular-nums " +
-                            (isOpen
-                              ? "border-accent/40 bg-chip text-ink"
-                              : "border-border text-ink-muted")
-                          }
-                        >
-                          {taskTypeLabel(type)}
-                        </span>
-                      ) : null}
                     </div>
                     {a.taskTitle ? (
                       <p className="line-clamp-2 text-xs text-ink-muted">

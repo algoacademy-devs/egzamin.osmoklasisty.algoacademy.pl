@@ -22,12 +22,10 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
     } else {
       params.set("view", next);
     }
-    // "Ostatnie rozwiązania" list filter is irrelevant on other views — keep URLs tidy.
-    if (next !== "ostatnie") {
-      params.delete("filter");
-    }
     const query = params.toString();
-    router.replace(query ? `/progress?${query}` : "/progress", { scroll: false });
+    router.replace(query ? `/progress?${query}` : "/progress", {
+      scroll: false,
+    });
   }
 
   return (
@@ -36,6 +34,21 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
       aria-label="Widok postępu"
       className="inline-flex max-w-full flex-wrap rounded-pill border border-border bg-surface p-0.5 text-sm font-medium"
     >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={active === "ostatnie"}
+        onClick={() => setView("ostatnie")}
+        className={
+          "min-h-9 rounded-pill px-3 transition-colors sm:px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+          (active === "ostatnie"
+            ? "bg-ink text-surface"
+            : "text-ink-muted hover:text-ink")
+        }
+      >
+        Ostatnie zgłoszenia
+      </button>
+
       <button
         type="button"
         role="tab"
@@ -63,20 +76,6 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
         }
       >
         Wg arkusza
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={active === "ostatnie"}
-        onClick={() => setView("ostatnie")}
-        className={
-          "min-h-9 rounded-pill px-3 transition-colors sm:px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-          (active === "ostatnie"
-            ? "bg-ink text-surface"
-            : "text-ink-muted hover:text-ink")
-        }
-      >
-        Ostatnie rozwiązania
       </button>
     </div>
   );
