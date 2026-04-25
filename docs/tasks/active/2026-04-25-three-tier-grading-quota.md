@@ -11,6 +11,150 @@ owner: agent + [HUMAN] decisions on Q1-Q4
 
 # Three-tier grading quota + premium rate limiting + dual upgrade triggers
 
+---
+
+## 🚀 LAUNCH STATUS — 2026-04-25 EOD (read this FIRST tomorrow)
+
+**Branch:** `feat/three-tier-grading-quota` — pushed to origin
+**HEAD SHA:** `90462a7` (G9 hardening — IPv6 /64, CORS+SecFetchSite, prune obs, tier on early events, dedup)
+**Status:** Code-complete, all 8 G-wave reviewers green, **NOT YET MERGED**.
+**Founder request 2026-04-25 EOD:** *"z tych wsyzstkich 'co zostalo' - koniecznie muisz tam gdzie dodac do contextu ai itp itd i wgl calym ozliwy kontekst ja do tego wroce jutro"* — full handoff persisted here.
+
+### 🔒 Pre-merge checklist (do these in order before clicking Merge)
+
+- [ ] **1. Verify Traefik `forwardedHeaders.trustedIPs` config** —
+  Dokploy's Traefik APPENDS to `X-Forwarded-For` by default (does NOT
+  strip client-supplied values). Without `forwardedHeaders.trustedIPs`
+  pointing at the upstream proxy(ies), an attacker can spoof
+  `X-Forwarded-For: 1.2.3.4` and burn a *different IP's* anon quota.
+  See `client-ip.ts` G9.1 comment for the exact failure mode. Confirm
+  in Dokploy → matura-app service → Traefik labels OR
+  `traefik.toml` that `forwardedHeaders.trustedIPs` is set to the
+  load-balancer/proxy IP range. **Without this, anon quota is
+  effectively spoofable.**
+
+- [ ] **2. Set `GRADING_IP_PEPPER` in Dokploy env** —
+  Generate via `openssl rand -hex 32` (≥32 bytes). Local dev value is
+  in `matura-app/.env.local` (`981de3c3d6f4fc7cfb3916fdafb15a3baf26dab5d0e7f97ebd6202a715ae1780`)
+  but **MUST be different in prod** (rotating dev pepper into prod ≡
+  amnesia for all anon counters, fine, but use a fresh value for
+  hygiene). Without it, `instrumentation.ts` boot-asserts and the
+  app refuses to start in production. `/api/grade` returns 503
+  `ip_pepper_missing` for anon path.
+
+- [ ] **3. Apply CHECK constraint via Drizzle Gateway** —
+  Paste `matura-app/migrations/manual/2026-04-25-anon-count-check.sql`
+  (idempotent DO block) into `db.algoacademy.pl` Drizzle Gateway SQL
+  console. Adds `anon_count_within_cap CHECK (count >= 0 AND count <= 1)`
+  to `anon_grade_counters`. F6 fixed the UPSERT semantic so this CHECK
+  is structurally satisfied (counter never exceeds 1) — the constraint
+  is defense-in-depth, not load-bearing. Re-running the SQL is a no-op.
+  **Schema for `anon_grade_counters` itself** must already exist —
+  check `\d anon_grade_counters` in Drizzle Gateway. If missing, the
+  CREATE TABLE was sent inline in chat 2026-04-25 (see Stan pracy
+  Task 5 entry); regenerate from `src/db/schema.ts` if needed.
+
+- [ ] **4. Open the PR via GitHub UI or `gh pr create`** —
+  Title: `feat(grading): three-tier quota + premium rate limit + dual upgrade CTAs`.
+  Base: `main`. Head: `feat/three-tier-grading-quota`. Body should
+  point to ADR 0010 + ADR 0009 + this task file's launch-status block.
+  Squash-merge or merge-commit both fine — branch has 19 commits, all
+  green per G-wave; squash-merge gives a cleaner main log.
+
+### 🛡️ G-wave reviewer verdicts (8 reviewers, all GREEN)
+
+Spawned in parallel after Tasks 1-11 finished:
+
+| Reviewer | Verdict | Key findings |
+|---|---|---|
+| **G1 — code-quality** | ✅ pass after F1+F6 | Caught CHECK+UPSERT collision (F5/F6 fix), errorPayload PII bleed (F2 fix), CORS missing-Origin gap (G9.2 fix) |
+| **G2 — security-auditor** | ✅ pass after G9.1 | XFF spoofing pre-Traefik, IPv6 /64 rotation bypass (G9.1 fix), `Sec-Fetch-Site` CSRF gap (G9.2 fix) |
+| **G3 — observability-engineer** | ✅ pass after G9.4 | tier missing on `upsert_user_failed`/`is_premium_check_failed` events broke SQL aggregation (G9.4 fix) |
+| **G4 — qa-engineer** | ✅ pass after F3.1 | QualityUpgradeCard mounted in dead `GradeFeedback` component → wired into `GradingDisputeButton` |
+| **G5 — feature-dev:code-reviewer** | ✅ pass | Branch coverage of route.ts STAGE 0-8 monotonic, atomic gates correct |
+| **G6 — qa-engineer (smoke)** | ✅ pass (3 of 8 verifiable) | Empirical 3-curl reproduction: anon 1st=200, anon 2nd=402, free=200; remaining 5 deferred to staging |
+| **G7 — design-ux** | ✅ pass | Pass-D visual tokens used correctly in both upgrade cards |
+| **G8 — ai-engineer** | ✅ pass after F4.9 | `temperature_sent: bool` → `temperature_param_value: 0|null` (future-locked-models proof) |
+
+### 🔁 Post-merge follow-ups (do AFTER merge, not before)
+
+1. **Smoke-test all 3 tiers in staging Dokploy** — run the 8-step
+   protocol in [§ Appendix A — Smoke test checklist](#appendix-a--smoke-test-checklist)
+   below. Anon path requires curl from a fresh IP (or `X-Forwarded-For`
+   header IF + only IF Traefik trustedIPs is configured to allow it).
+2. **Run [§ Appendix B — Post-launch SQL queries](#appendix-b--post-launch-sql-queries)**
+   24h after first real traffic — flush out: tier distribution, 402/429
+   ratios, anon spoof signal, premium per-day saturation. Cap miss-fires
+   surface as `events.payload->>'tier' = 'unknown'` rows; investigate
+   any non-zero count.
+3. **Cross-reference anon UX gap in `public-ia-bloat-cut`** — anon
+   visitors currently can't reach `/zadania` from the browser
+   (only via curl). G6 finding. Out-of-scope for this PR; lives in
+   the IA-bloat-cut task. Add a one-liner there pointing to this
+   task as the dependency that established the anon DB row.
+4. **Move task file to `docs/tasks/done/`** with a final commit-SHA
+   line in Stan pracy + update `docs/state/current.md` In-progress →
+   Recently done.
+5. **Stripe Checkout end-to-end** — both upgrade cards POST to
+   `/api/payment` with `return_url`. Verify staging that the redirect
+   flow round-trips correctly to a test mode session. Premium status
+   returns via `useIsPremium()` hook — confirm the `payments` table
+   `status='completed'` row appears post-checkout.
+6. **Consider advisory locks for free-tier overshoot** if cost data
+   shows real abuse. F1.2 JSDoc documents the +1 overshoot tradeoff;
+   ADR 0010 Q1 makes it policy-consistent. Don't refactor pre-launch.
+
+### ⚠️ Known residual risks (accepted, documented, not blocking)
+
+- **VPN/Tor/mobile-NAT bypass anon-IP** — accepted per `[HUMAN]`
+  2026-04-25 ("motivated bypass = lead").
+- **Free-tier +1 overshoot under tight 2-tab race** — bounded to 1 grade
+  per concurrency burst; ADR 0010 Q1 ("counts ALL attempts including
+  rejects") makes this policy-consistent.
+- **Premium rate-limit +1 overshoot** under tight race (5/min, 50/day) —
+  same pattern as free-tier. Bounded to +1, premium users pay so
+  economic impact is nil. Documented in `countUserGradesLastMinute`
+  JSDoc (audit fix A3).
+- **Anon UX gap** — anon can't reach `/zadania` from browser without
+  IA-bloat-cut shipping. Curl works. Not a launch blocker per founder
+  ("anon is teaser, login is the funnel").
+- **Single-replica rate limiter** — in-memory Map, 30/h/IP. Horizontal
+  scale needs Redis OR accept the multiplier. Pre-launch single-replica
+  Dokploy = fine.
+- **Anon slot-burn on OpenAI failure asymmetry** — anon reservation in
+  STAGE 1 precedes the grading call in STAGE 7, so an OpenAI 500
+  consumes the anon's lifetime grade. Free-tier path inserts attempts
+  row only on success → free user can retry failed grades for free.
+  Asymmetric but ADR 0010 Q1 + F6 DoS-prevention rationale make it
+  intended. Acceptable for a teaser tier.
+
+### ❓ Open question — needs `[HUMAN]` decision before first premium downgrade
+
+**A4 — Premium-downgrade behaviour: do prior premium-period grades count
+against the post-downgrade free 20-cap?**
+
+Currently: `checkFreeQuota` does plain `SELECT COUNT(*) FROM attempts
+WHERE user_id = $1` — counts EVERYTHING including premium-period rows.
+A user who graded 200 times as premium then cancels is instantly capped
+on their next free grade.
+
+Two semantically valid stances:
+
+- **(a) Strict** — 20 lifetime free grades, premium time counts. „You
+  used your trial, paid, cancelled — no reset." Defends against people
+  signing up free, hitting cap, paying for 1 month of premium just to
+  unlock more, then cancelling to reset.
+- **(b) Pragmatic** — 20 free-tier grades, premium time excluded. Add
+  `AND is_premium_grade = false` to the COUNT (column already exists
+  on `attempts` schema). Aligns with intuitive "premium is unlimited,
+  free is 20".
+
+Pre-launch impact: zero (no premium users exist yet). Decision needed
+before the first premium subscriber ever cancels. Park this question
+in `docs/state/current.md` under "Open questions" at next docs sync.
+
+---
+
 ## Cel
 
 Zaszyć w kodzie + UI trzytierowy model AI grading dokładnie według spec'a
@@ -488,17 +632,75 @@ hard 402. Pasuje do base-value principle.
   channel; structured event logging (safeLogEvent) cannot be added
   here without refactoring the rate-limit module out of Edge.
 
+- 2026-04-25 EOD — Founder requested „super thorough rethinking" of the
+  whole quota system before merge. Performed 5-axis audit (code re-read,
+  tier-path traces, edge cases, observability, integration). Six findings
+  triaged:
+  - **A1 (P1, FIXED)** — `anon_grade_counters` CREATE TABLE existed only
+    in chat history + `src/db/schema.ts`; no SQL file in repo. Founder
+    was expected to remember the CREATE TABLE from a 2026-04-25 chat
+    paste. Added idempotent `migrations/manual/2026-04-25-anon-grade-counters.sql`
+    so the schema is reproducible from the repo. Companion CHECK file
+    unchanged. Either-order-applicable.
+  - **A2 (P2, FIXED)** — `getClientIp` did NOT strip `:PORT` from IPv4
+    XFF values. Default Traefik doesn't append port, but HAProxy
+    `option forwardfor` and some nginx configs do — if the proxy chain
+    ever changes, every ephemeral source port becomes a "fresh IP" and
+    the anon quota is silently unenforceable. Added port-stripping for
+    IPv4 only (IPv6 left untouched — `:` count distinguishes; full IPv6
+    addresses already contain `:`, /64 canon masks host bits). Three
+    new unit tests.
+  - **A3 (P3, DOCUMENTED)** — Premium rate-limit (5/min, 50/day) has
+    the same +1 overshoot race as `checkFreeQuota` — two parallel
+    requests at count=4 can both pass. Bounded to +1 per concurrency
+    burst, premium users pay so economic impact is nil. Added JSDoc
+    on `countUserGradesLastMinute` mirroring `checkFreeQuota`'s lock
+    trade-off. No behavior change.
+  - **A4 ([HUMAN] DECISION NEEDED, NOT BLOCKING)** — `checkFreeQuota`
+    counts ALL attempts via `SELECT COUNT(*)`, which includes attempts
+    made during a (possibly past) premium subscription. After
+    downgrade, user is instantly capped despite their premium grades
+    not "using up" the free 20-cap. Pre-launch zero impact (no premium
+    users yet). Two semantically valid stances:
+    - (a) Strict: 20 lifetime grades period, premium time counts.
+      Founder defends with „you used your trial, paid, cancelled — no
+      reset". Currently implemented behaviour.
+    - (b) Pragmatic: 20 free-tier grades, premium time doesn't count.
+      Filter `WHERE is_premium_grade = false` (column already exists
+      on schema). Aligns with intuitive "premium is unlimited, free
+      is 20".
+      **Defer to founder before first premium downgrade ever happens.**
+      Track in `Open questions / needs user input`. Not blocking
+      launch.
+  - **A5 (DOCUMENTED, ACCEPTED)** — Anon path slot-burns even on OpenAI
+    failure (reservation in STAGE 1 precedes grading in STAGE 7);
+    free path does NOT burn quota on OpenAI failure (no attempts row
+    inserted on STAGE 8 fail). Asymmetric but intended per ADR 0010
+    Q1 + F6 DoS-prevention rationale. Already documented.
+  - **A6 (DOCUMENTED, ACCEPTED)** — Stripe webhook race between
+    Checkout success-redirect and `checkout.session.completed`
+    webhook firing — user lands on app with `useIsPremium()=false`,
+    refresh = premium. UX hiccup, not a correctness bug. No change.
+
+  Verification: `tsc --noEmit` clean, `npm run lint` clean,
+  `npx vitest run` 49/49 pass (46 prior + 3 new IPv4-port-strip).
+  `npm run build` skipped on this milestone — no Next.js config or
+  route handler changes; tsc + lint + vitest cover the surface.
+
 ## Next concrete step
 
-Finish G9.5 (delete dead helpers) + G9.6 verification, run full
-verification (`tsc --noEmit && lint && build && vitest run`), commit
-the wave, smoke-test the IPv6 /64 hardening empirically via curl
-(third request from same /64 should 402, not 200). Once G9 lands:
-smoke test all 3 tiers on localhost (Task 13) once founder pastes
-the F1 CHECK SQL (`migrations/manual/2026-04-25-anon-count-check.sql`)
-into Drizzle Gateway. Curl-level repro of the F5→F6 fix (anon hits
-cap → 402, not 503) is the single most important post-deploy check
-— verify in prod logs after first anon abuser shows up. Then:
-production env verification (OPENAI_API_KEY, GRADING_IP_PEPPER,
-DATABASE_URL all set per F3.3 instrumentation), Stripe checkout
-end-to-end, then launch.
+**Pre-merge** — apply the 4-item checklist in the LAUNCH STATUS block
+at the top of this file (Traefik trustedIPs verify, GRADING_IP_PEPPER
+in Dokploy, paste BOTH manual SQL files into Drizzle Gateway, open PR).
+The two SQL files are now both in repo:
+- `migrations/manual/2026-04-25-anon-grade-counters.sql` (A1, NEW —
+  CREATE TABLE for anon_grade_counters)
+- `migrations/manual/2026-04-25-anon-count-check.sql` (F1 — CHECK
+  constraint)
+Both idempotent. Apply in either order.
+
+**Before first premium downgrade** — answer A4 ([HUMAN] decision on
+whether premium-period grades count against post-downgrade free quota).
+
+**Post-merge** — run the smoke test checklist + post-launch SQL queries
+listed in the LAUNCH STATUS block.

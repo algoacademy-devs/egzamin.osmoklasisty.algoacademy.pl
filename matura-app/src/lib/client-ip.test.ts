@@ -35,4 +35,19 @@ describe("getClientIp", () => {
     const r = makeRequest({ "x-forwarded-for": "   " });
     expect(getClientIp(r)).toBeNull();
   });
+
+  it("strips :PORT from IPv4 XFF value (HAProxy-style proxy chain)", () => {
+    const r = makeRequest({ "x-forwarded-for": "1.2.3.4:54321" });
+    expect(getClientIp(r)).toBe("1.2.3.4");
+  });
+
+  it("strips :PORT from IPv4 X-Real-IP fallback", () => {
+    const r = makeRequest({ "x-real-ip": "5.6.7.8:443" });
+    expect(getClientIp(r)).toBe("5.6.7.8");
+  });
+
+  it("leaves IPv6 untouched (port stripping is IPv4-only)", () => {
+    const r = makeRequest({ "x-forwarded-for": "2001:db8::1" });
+    expect(getClientIp(r)).toBe("2001:db8::1");
+  });
 });

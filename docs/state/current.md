@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-25 (three-tier grading quota locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded)_
+_Updated: 2026-04-25 EOD (three-tier grading quota PR `feat/three-tier-grading-quota` code-complete + post-audit; locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded; founder-requested deep audit complete — 3 small fixes applied + 1 [HUMAN] decision deferred to post-launch)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -14,19 +14,22 @@ _Updated: 2026-04-25 (three-tier grading quota locked as [ADR 0010](../adr/0010-
 ## In progress (active work, parallelised across branches/worktrees)
 
 - [`three-tier-grading-quota`](../tasks/active/2026-04-25-three-tier-grading-quota.md) —
-  **P0 pre-launch, locked `[HUMAN]` 2026-04-25** as
-  [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 lifetime
-  by SHA-256-hashed IP on `gpt-5.4` (server-side, `anon_grade_counters`
-  table — supersedes earlier LS-only flag), logged-free=20 lifetime on
-  `gpt-5-mini` (DB count on `attempts`, counts rejects), premium
-  unlimited on `gpt-5.4` rate-limited 5/min + 50/day (Warsaw 00:00
-  reset). Tasks 1-10 done: ADR 0009 restored, FREE_TIER_GRADE_QUOTA
-  30→20, `client-ip.ts` + `grading-quota.ts` (TDD), `anon_grade_counters`
-  schema, 4 query helpers, tier-aware provider config, `/api/grade`
-  three-tier dispatch, SpeedUpgradeCard (loader >8s) + QualityUpgradeCard
-  (post-thumbs-down), ADR 0010 written, ADR 0006 anon-zero-DB clause
-  partially superseded. Next: Task 12 close-out + Task 13 end-to-end
-  smoke test all 3 tiers.
+  **P0 pre-launch, code-complete + audited 2026-04-25 EOD**. PR branch
+  `feat/three-tier-grading-quota`, HEAD `90462a7`+ post-audit fixes,
+  ready-to-merge after 4-step deploy checklist (Traefik trustedIPs,
+  GRADING_IP_PEPPER env, paste BOTH manual SQL files, open PR). Locked
+  `[HUMAN]` 2026-04-25 as [ADR 0010](../adr/0010-three-tier-grading-quota.md):
+  anon=1 by SHA-256-hashed IP on `gpt-5.4`, logged-free=20 on
+  `gpt-5-mini`, premium unlimited on `gpt-5.4` (5/min + 50/day Warsaw
+  reset). Founder-requested deep audit identified 6 findings: 3 small
+  fixes applied (A1 = CREATE TABLE migration file added so schema is
+  repo-reproducible, A2 = IPv4 port-stripping in `getClientIp` defense,
+  A3 = JSDoc on premium overshoot), 3 accepted trade-offs (anon
+  slot-burn on OpenAI fail, Stripe webhook race, residual +1
+  overshoots). One [HUMAN] decision deferred (A4 = premium-downgrade
+  behaviour: do prior premium-period grades count against post-downgrade
+  free 20-cap?) — pre-launch zero impact, no premium users yet. Detail
+  in task file's LAUNCH STATUS block.
 - [`postgres-oauth-persistence`](../tasks/active/2026-04-24-postgres-oauth-persistence.md) —
   **P0 pre-launch, late 2026-04-24 CEO-driven pivot**: attempts z localStorage
   → Postgres na Dokployu (Drizzle Gateway na `db.algoacademy.pl`), 4 tabele
@@ -161,6 +164,14 @@ _Things agents flagged as "don't pick silently". Move to a task's
 
 ### Pending user decision (non-escalated)
 
+- **A4 — Premium-downgrade behaviour** (`three-tier-grading-quota`)
+  — does prior premium-period grading count against the post-downgrade
+  free 20-cap? Currently YES (plain `COUNT(*)` over user_id). Pre-launch
+  zero impact (no premium users), but needs a call before first premium
+  cancellation. Two stances: (a) strict (used trial, paid, cancelled —
+  no reset), (b) pragmatic (premium time excluded, add `is_premium_grade
+  = false` filter — column already on schema). Detail in task file's
+  Open question section.
 - **Cost-eval accuracy floor** (`cost-efficiency-eval`) — 90% human
   agreement. If no cheaper model hits it, stick with Sonnet 4.6 as
   launched. Decision revisited post-eval, not pre-launch.

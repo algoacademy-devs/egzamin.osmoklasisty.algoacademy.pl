@@ -132,6 +132,15 @@ export async function checkFreeQuota(
  * per-minute rate limit (5/min cap per [HUMAN] 2026-04-25 / ADR 0010).
  *
  * Counts ALL attempts including rejects (per Q1 lock — tokens were spent).
+ *
+ * Same residual race window as `checkFreeQuota` — two parallel requests
+ * at count=4 can both pass and INSERT, ending at 6/min. Overshoot is
+ * bounded to +1 per concurrency burst (the extra attempt's COUNT reads
+ * the prior request's INSERT only after that INSERT lands; tight races
+ * see the lower count). Premium users pay for the service so the small
+ * overshoot is a non-issue economically; deploying advisory locks to
+ * close it would add pool-pinning complexity for sub-percent benefit.
+ * See `checkFreeQuota` JSDoc for the full advisory-lock trade-off.
  */
 export async function countUserGradesLastMinute(
   userId: string,
