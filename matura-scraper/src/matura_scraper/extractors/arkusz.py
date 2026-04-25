@@ -108,9 +108,7 @@ def _line_starts_task_with_points(line: str) -> bool:
     return _extract_points(line) is not None
 
 
-def _extract_informacja_blocks_per_page(
-    lines: list[str], page_number: int
-) -> list[ArkuszSharedInfoBlock]:
+def _extract_informacja_blocks_per_page(lines: list[str], page_number: int) -> list[ArkuszSharedInfoBlock]:
     """Collect shared ``Informacja do zadań …`` blocks (one entry per header on this page)."""
     out: list[ArkuszSharedInfoBlock] = []
     i = 0
@@ -271,9 +269,7 @@ def parent_stem_line_spans_on_page(lines: list[str]) -> list[tuple[str, int, int
     for i, (number, line_idx, points) in enumerate(markers):
         if points is not None:
             continue
-        has_children = any(
-            other_number.startswith(f"{number}.") for other_number, _, _ in markers[i + 1 :]
-        )
+        has_children = any(other_number.startswith(f"{number}.") for other_number, _, _ in markers[i + 1 :])
         if not has_children:
             continue
         next_marker_idx = markers[i + 1][1] if i + 1 < len(markers) else len(lines)

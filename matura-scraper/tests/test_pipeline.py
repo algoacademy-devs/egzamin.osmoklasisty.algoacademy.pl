@@ -584,9 +584,7 @@ def test_pipeline_injects_parent_stem_into_grading_rubric() -> None:
                 )
             ]
 
-        def extract_with_stems(
-            self, pdf_path: Path
-        ) -> tuple[list[RawArkuszTask], dict[str, str], list]:
+        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str], list]:
             return (
                 self.extract(pdf_path),
                 {
@@ -656,9 +654,7 @@ def test_pipeline_no_parent_stem_injection_for_toplevel_tasks() -> None:
                 )
             ]
 
-        def extract_with_stems(
-            self, pdf_path: Path
-        ) -> tuple[list[RawArkuszTask], dict[str, str], list]:
+        def extract_with_stems(self, pdf_path: Path) -> tuple[list[RawArkuszTask], dict[str, str], list]:
             # Even if stems exist for other parents, this task has no parent
             return self.extract(pdf_path), {"12": "some irrelevant stem"}, []
 

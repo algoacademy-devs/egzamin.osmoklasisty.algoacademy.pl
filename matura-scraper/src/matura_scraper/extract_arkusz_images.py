@@ -505,9 +505,7 @@ def _fitz_y_ranges_overlap(ra: Any, y0: float, y1: float) -> bool:
     return not (ra.y1 < y0 or ra.y0 > y1)
 
 
-def _fitz_rect_informacja_block_only(
-    fitz_page: Any, first_task_number: str, *, render_dpi: int = 160
-) -> Any | None:
+def _fitz_rect_informacja_block_only(fitz_page: Any, first_task_number: str, *, render_dpi: int = 160) -> Any | None:
     """PDF rect covering the shared ``Informacja …`` block, stopping above ``Zadanie {first}.``
 
     Horizontally: **wider of** padded line-union and overlapping full-column gray bands, then
@@ -603,7 +601,7 @@ def _fitz_rect_union_line_range(
     i1: int,
     page_rect: Any,
 ) -> Any | None:
-    """Union of fitz line rectangles from ``i0`` to ``i1`` inclusive; 32pt horizontal inset from the page (tasks2_des)."""
+    """Union of fitz line rects from ``i0`` to ``i1``; 32pt horizontal inset (tasks2_des)."""
     if i0 < 0 or i1 < i0 or i1 >= len(line_rects):
         return None
     margin = 32.0
@@ -928,9 +926,7 @@ def extract_arkusz_embedded_images(
                                 console.print(f"[dim]skip tasks2_des page (exists): {dest_t2.name}[/dim]")
                                 tasks2_des_renders.append(row_t2)
                                 continue
-                            clip_t2 = _fitz_rect_union_line_range(
-                                line_rects2, i0, i1, page_rect2
-                            )
+                            clip_t2 = _fitz_rect_union_line_range(line_rects2, i0, i1, page_rect2)
                             if clip_t2 is None or clip_t2.is_empty:
                                 console.print(
                                     f"[yellow]tasks2_des: no clip for parent {parent_num} on page {p2}; "
@@ -944,9 +940,7 @@ def extract_arkusz_embedded_images(
                                 clip_t2.y1,
                             ]
                             try:
-                                pix2 = fitz_p2.get_pixmap(
-                                    dpi=render_dpi, alpha=False, clip=clip_t2
-                                )
+                                pix2 = fitz_p2.get_pixmap(dpi=render_dpi, alpha=False, clip=clip_t2)
                                 pix2 = _normalize_top_bottom_white_row_margins_pixmap(
                                     pix2, target_white_rows=_POST_RENDER_TARGET_WHITE_EDGE_ROWS
                                 )
@@ -956,17 +950,11 @@ def extract_arkusz_embedded_images(
                                 pix2 = _trim_leading_trailing_white_columns_pixmap(pix2)
                                 pix2.save(str(dest_t2))
                             except Exception as exc2:
-                                console.print(
-                                    f"[yellow]tasks2_des page {p2} render failed: {exc2}[/yellow]"
-                                )
+                                console.print(f"[yellow]tasks2_des page {p2} render failed: {exc2}[/yellow]")
                                 continue
                             written.append(dest_t2)
-                            tasks2_des_renders.append(
-                                {**row_t2, "width": pix2.width, "height": pix2.height}
-                            )
-                            console.print(
-                                f"[green]rendered (tasks2_des parent {parent_num})[/green] {dest_t2.name}"
-                            )
+                            tasks2_des_renders.append({**row_t2, "width": pix2.width, "height": pix2.height})
+                            console.print(f"[green]rendered (tasks2_des parent {parent_num})[/green] {dest_t2.name}")
 
                 if render_task_figures:
                     for task in source.tasks:
