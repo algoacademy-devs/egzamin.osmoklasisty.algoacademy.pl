@@ -1,6 +1,6 @@
 # Daily Development Log
 
-Jedna pozycja per dzień — **header + jedno zdanie**. Co *realnie* się wydarzyło,
+Jedna pozycja per dzień — **header + jedno zdanie**. Co _realnie_ się wydarzyło,
 nie lista commitów. Celowo płytsze niż CHANGELOG.md: scrollujesz tydzień w 5 sekund,
 header robi 80% roboty, zdanie body daje ubezpieczenie na wypadek gdybyś chciał sobie
 przypomnieć szczegół za miesiąc.
@@ -17,6 +17,10 @@ przypomnieć szczegół za miesiąc.
 ## 2026-04-25 — tabela `image` (BYTEA + task_nr + year TEXT + level pp/pr), sync z PNG na dysku, solve czyta z Postgres, ruff format w scraperze pod CI
 
 Solve serwuje stem PNG z `GET /api/solve/arkusz-image` po kluczu (year, level, task_nr z kodowaniem numerów z kropką); `POST /api/admin/sync-arkusz-images` wczytuje pliki z matura-scraper i zastępuje wiersze per para (rok, poziom); `/api/arkusz-images` nadal serwuje pliki z dysku bez DB; `cli.py` + `extract_arkusz_images.py` dopasowane do `ruff format` (zielony check w GitHub Actions).
+
+## 2026-04-25 — `next build --webpack` na produkcji, naprawa CI (lightningcss + Turbopack na Linuxie)
+
+Next 16 domyślnie używa Turbopacka do `next build`; PostCSS/Tailwind ładuje natywny `lightningcss`, który w tym łańcuchu na GitHub Actions (ubuntu) nie rozwiązywał modułu — jawne `--webpack` omija problem.
 
 ## 2026-04-24 — DB-pivot round (Postgres-on-Dokploy + ADR 0006 cross-domain cookie auth locked; anon AI-grade flow + email-capture KILLED; 3-table V1 schema users/attempts/events specced; CLAUDE.md § Auth model + memory added; launch-plan.md superseded-section appended; postgres-oauth-persistence task opened as P0; separately committed kontakt@ mailto sweep src fixes — stats footer + solve-shell zgłoś-błąd mailto), plus earlier same day: nav & copy harmonization pass (Baza zadań / Ćwicz / Postępy + matching H1s across /zadania?view=trening + /progress + worst-topics link), PP/PR znormalizowane do 3-register rule (Podstawa/Rozszerzenie w filter pills, Matura podstawowa/rozszerzona w countdown/profile/sidebar, PP/PR abbrev tylko w dense stats cells), cold-visit defaults na /zadania seeded level=PP + year=latest + sort=number-asc + closed-before-open w difficulty-asc, /progress dostało visible PP/PR toggle + clickable matura cards linkujące do baza pre-filtered, launch MoSCoW round zamknięty (ship-today approach + anon 3 free AI grades + landing → /o-projekcie + base-value principle + kontakt@algoacademy.pl)
 
