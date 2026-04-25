@@ -241,29 +241,49 @@ hard 402. Pasuje do base-value principle.
   lives in route.ts payload, F4's territory; flagged for them.
   Verification: tsc + lint + build green.
 
-- 2026-04-25 Fix-wave F3.1 (UI — wire QualityUpgradeCard into the LIVE
-  solve path) IN PROGRESS:
-  Approach pivot — qa-engineer flagged that commit `0c82365` shipped
-  dead code: `QualityUpgradeCard` was mounted inside `grade-feedback.tsx`,
-  but `GradeFeedback` was unmounted 2026-04-23 in favour of
-  `GradingDisputeButton`. Card was unreachable, ADR 0010 §5 quality
-  upgrade trigger inert.
-  Fix (Pattern A — keep card co-located with the dissatisfaction signal):
-  moved `QualityUpgradeCard` mounting from `grade-feedback.tsx` (dead
-  component) into `grading-dispute-button.tsx` `submitted` phase.
-  Replaced terminal `dismissed` state with `upgrade-only`: after the
-  THANKS_TTL_MS toast elapses, the toast disappears but the upgrade
-  card stays mounted so the user has a clickable Stripe path. Premium
-  users hit the existing `useIsPremium()` short-circuit inside the
-  card → renders null → visually equivalent to the prior "auto-vanish"
-  behaviour. Free-tier sees the upgrade CTA persist past the toast.
-  Still TODO in this fix-wave: remove the dead `QualityUpgradeCard`
-  reference from `grade-feedback.tsx` (file kept on disk per the existing
-  comment direction — only the QualityUpgradeCard import + render goes),
-  verify Speed-card timer cleanup (F3.2 — likely OK because SolveGrading
-  unmounts when phase transitions away from "grading"), add
-  `instrumentation.ts` boot-check (F3.3), document boot vars in
-  `.env.local.example` (F3.4).
+- 2026-04-25 Fix-wave F3 (UI + boot infrastructure) completed:
+  F3.1 — qa-engineer flagged that commit `0c82365` shipped dead code:
+  `QualityUpgradeCard` was mounted inside `grade-feedback.tsx`, but
+  `GradeFeedback` had been unmounted 2026-04-23 in favour of
+  `GradingDisputeButton`. The card was unreachable; ADR 0010 §5 quality
+  upgrade trigger inert. Fix (Pattern A — co-locate the card with the
+  dissatisfaction signal): moved `QualityUpgradeCard` mount from
+  `grade-feedback.tsx` (dead component) into `grading-dispute-button.tsx`'s
+  `submitted` phase. Renamed terminal phase `dismissed` → `upgrade-only`:
+  after THANKS_TTL_MS the toast disappears but `<QualityUpgradeCard />`
+  stays mounted so the user has a clickable Stripe path. Premium users
+  hit the existing `useIsPremium()` short-circuit inside the card → it
+  renders null → visually identical to the prior "auto-vanish" behaviour.
+  Free-tier sees the upgrade CTA persist past the toast.
+  Cleanup: removed the dead `QualityUpgradeCard` import + thumbs-down
+  branch from `grade-feedback.tsx`. File kept on disk (lib/grading-feedback.ts
+  too) per the existing 2-week-review comment in `solve-task-shell.tsx`,
+  but a banner JSDoc comment in grade-feedback.tsx now warns against
+  re-mounting (revival = ADR; refactor → no longer reintroduces dead-code).
+  F3.2 — Speed card timer cleanup VERIFIED OK in code; no fix needed.
+  `<SpeedUpgradeCard visible={...} />` is only rendered inside
+  `SolveGrading`, which is itself conditionally rendered via
+  `phase === "grading"` in solve-task-shell.tsx (line ~783). The
+  `setInterval` that drives `elapsed` lives in `SolveGrading`'s
+  `useEffect` and has a `clearInterval` cleanup, so when grading
+  completes the entire subtree unmounts and the timer is GC'd. The
+  card cannot persist past the grading phase.
+  F3.3 — created `matura-app/src/instrumentation.ts` with `register()`
+  exporting boot-time env-var assertions. Required: OPENAI_API_KEY,
+  GRADING_IP_PEPPER, DATABASE_URL. In production missing vars throw
+  → Dokploy surfaces crash loop. In dev missing vars only `console.warn`
+  → partial-env workflows unaffected. Guarded with
+  `NEXT_RUNTIME !== "nodejs"` early-return so Edge instances don't
+  trigger crashes (we don't deploy any Edge routes today; pattern
+  from official Next.js docs §"Importing runtime-specific code"). File
+  lives in `src/` (not repo root) because this app uses the `src/`
+  convention — Next.js docs §Convention explicitly say to place it
+  inside `src` when that folder is in use.
+  F3.4 — added a 5-line header block to `.env.local.example` listing
+  the three boot-asserted vars and the dev-vs-prod semantic difference.
+  Verification: tsc + lint + build green (1096 static pages, Next.js 16.2.3).
+  Did NOT touch route.ts / queries.ts / schema.ts / middleware.ts /
+  grading.ts / events.ts (parallel fix-wave scope discipline).
 
 - 2026-04-25 Fix-wave F1 (DB layer + middleware hardening) completed:
   F1.1 — added `tryReserveAnonGrade(ipHash, cap)` in `src/db/queries.ts`:
