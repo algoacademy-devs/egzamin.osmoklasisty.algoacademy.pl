@@ -1137,6 +1137,18 @@ def test_extract_arkusz_parent_stems_ignores_header_only_parents() -> None:
     assert _extract_parent_stems_per_page(lines) == {}
 
 
+def test_parent_stem_line_spans_on_page_for_multipart() -> None:
+    from matura_scraper.extractors.arkusz import parent_stem_line_spans_on_page
+
+    lines = [
+        "Zadanie 12.",
+        "Wspólny wykres i dane do zadań 12.1.–12.2.",
+        "Zadanie 12.1. (0-1) Dokończ zdanie.",
+    ]
+    # Header line + body line only; first subtask starts at line index 2.
+    assert parent_stem_line_spans_on_page(lines) == [("12", 0, 1)]
+
+
 def test_extract_arkusz_deduplicates_repeated_headings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

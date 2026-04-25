@@ -21,6 +21,7 @@ import pdfplumber
 from pydantic import BaseModel, ConfigDict, Field
 from rich.console import Console
 
+from matura_scraper.extractors.arkusz import parent_stem_line_spans_on_page
 from matura_scraper.merge_arkusz_informacja_stems import merge_informacja_into_task_stems
 from matura_scraper.schemas import ArkuszSharedInfoBlock
 from matura_scraper.task_figure_clip import (
@@ -412,6 +413,11 @@ def _filename_for_informacja_page_png(year: int, applies_to: list[str], page_1: 
     return f"{year}_tasks_des_{seg}_page{page_1:03d}.png"
 
 
+def _filename_for_tasks2_des_page_png(year: int, parent_task_number: str, page_1: int) -> str:
+    """Raster filename for a point-less *Zadanie N.* parent block (shared stem before 12.1, …)."""
+    return f"{year}_tasks2_des_{parent_task_number}_page{page_1:03d}.png"
+
+
 def _line_rect_from_fitz_line_dict(line: dict[str, Any]) -> Any | None:
     """Bounding box for one line from ``get_text('dict')`` (union of spans if needed)."""
     bb = line.get("bbox")
@@ -513,6 +519,36 @@ def _fitz_rect_informacja_block_only(fitz_page: Any, first_task_number: str) -> 
     return c
 
 
+def _fitz_rect_union_line_range(
+    line_rects: list[tuple[Any, str]],
+    i0: int,
+    i1: int,
+    page_rect: Any,
+) -> Any | None:
+    """Union of fitz line rectangles from ``i0`` to ``i1`` inclusive, with same margins as informacja clip."""
+    if i0 < 0 or i1 < i0 or i1 >= len(line_rects):
+        return None
+    margin = 32.0
+    pad_top = 2.0
+    pad_bottom = 4.0
+    y0 = float(line_rects[i0][0].y0) - pad_top
+    y1 = float(line_rects[i1][0].y1) + pad_bottom
+    y0 = max(y0, float(page_rect.y0))
+    y1 = min(y1, float(page_rect.y1))
+    if y1 <= y0 + 0.5:
+        return None
+    c = fitz.Rect(
+        float(page_rect.x0) + margin,
+        y0,
+        float(page_rect.x1) - margin,
+        y1,
+    )
+    c &= page_rect
+    if c.is_empty or c.width * c.height < 1.0:
+        return None
+    return c
+
+
 def extract_arkusz_embedded_images(
     source: ArkuszImageSource,
     out_dir: Path,
@@ -539,6 +575,10 @@ def extract_arkusz_embedded_images(
     for each **Informacja do zadań …** block a cropped PNG
     ``{year}_tasks_des_{n1}_{n2}_…_pageXXX.png`` — only the shared intro (not the
     following ``Zadanie`` lines), then the same margin / column trim as stems.
+
+    For a **point-less** *Zadanie N.* parent header (newer CKE, multi-part blocks)
+    the pipeline also writes ``{year}_tasks2_des_N_pageXXX.png`` — only that parent
+    stem (before *Zadanie N.1.* …); used by a different merge pass than ``tasks_des_*``.
 
     ``task_page_crop`` controls clipping for those renders:
 
@@ -588,6 +628,7 @@ def extract_arkusz_embedded_images(
     manifest_rows: list[dict[str, object]] = []
     page_renders: list[dict[str, object]] = []
     des_renders: list[dict[str, object]] = []
+    tasks2_des_renders: list[dict[str, object]] = []
     figure_renders: list[dict[str, object]] = []
 
     try:
@@ -770,6 +811,73 @@ def extract_arkusz_embedded_images(
                         des_renders.append({**row_des, "width": pix.width, "height": pix.height})
                         console.print(f"[green]rendered (informacja page)[/green] {dest.name}")
 
+                    seen_tasks2_parent: set[str] = set()
+                    for p2 in range(1, doc.page_count + 1):
+                        fitz_p2 = doc[p2 - 1]
+                        try:
+                            page_rect2 = fitz_p2.rect
+                        except (AttributeError, TypeError):
+                            continue
+                        line_rects2 = _fitz_text_lines_with_rects(fitz_p2)
+                        if not line_rects2:
+                            continue
+                        line_texts2 = [t.strip() for _r, t in line_rects2]
+                        for parent_num, i0, i1 in parent_stem_line_spans_on_page(line_texts2):
+                            if parent_num in seen_tasks2_parent:
+                                continue
+                            seen_tasks2_parent.add(parent_num)
+                            base_t2 = _filename_for_tasks2_des_page_png(year, parent_num, p2)
+                            dest_t2 = out_dir / base_t2
+                            row_t2: dict[str, object] = {
+                                "file": base_t2,
+                                "kind": "parent_stem_tasks2_des_page",
+                                "parent_task_number": parent_num,
+                                "arkusz_pdf_page": p2,
+                            }
+                            if dest_t2.exists() and not force:
+                                console.print(f"[dim]skip tasks2_des page (exists): {dest_t2.name}[/dim]")
+                                tasks2_des_renders.append(row_t2)
+                                continue
+                            clip_t2 = _fitz_rect_union_line_range(
+                                line_rects2, i0, i1, page_rect2
+                            )
+                            if clip_t2 is None or clip_t2.is_empty:
+                                console.print(
+                                    f"[yellow]tasks2_des: no clip for parent {parent_num} on page {p2}; "
+                                    f"skip {base_t2}[/yellow]"
+                                )
+                                continue
+                            row_t2["clip_pdf"] = [
+                                clip_t2.x0,
+                                clip_t2.y0,
+                                clip_t2.x1,
+                                clip_t2.y1,
+                            ]
+                            try:
+                                pix2 = fitz_p2.get_pixmap(
+                                    dpi=render_dpi, alpha=False, clip=clip_t2
+                                )
+                                pix2 = _normalize_top_bottom_white_row_margins_pixmap(
+                                    pix2, target_white_rows=_POST_RENDER_TARGET_WHITE_EDGE_ROWS
+                                )
+                                pix2 = _trim_pixmap_left_right_columns(
+                                    pix2, _POST_RENDER_TRIM_LEFT_PX, _POST_RENDER_TRIM_RIGHT_PX
+                                )
+                                pix2 = _trim_leading_trailing_white_columns_pixmap(pix2)
+                                pix2.save(str(dest_t2))
+                            except Exception as exc2:
+                                console.print(
+                                    f"[yellow]tasks2_des page {p2} render failed: {exc2}[/yellow]"
+                                )
+                                continue
+                            written.append(dest_t2)
+                            tasks2_des_renders.append(
+                                {**row_t2, "width": pix2.width, "height": pix2.height}
+                            )
+                            console.print(
+                                f"[green]rendered (tasks2_des parent {parent_num})[/green] {dest_t2.name}"
+                            )
+
                 if render_task_figures:
                     for task in source.tasks:
                         if task.arkusz_pdf_page is None:
@@ -869,6 +977,7 @@ def extract_arkusz_embedded_images(
                 "images": manifest_rows,
                 "rendered_pages": page_renders,
                 "shared_informacja_pages": des_renders,
+                "tasks2_des_pages": tasks2_des_renders,
                 "rendered_figures": figure_renders,
             },
             indent=2,

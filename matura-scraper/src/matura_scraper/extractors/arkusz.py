@@ -244,6 +244,35 @@ def _extract_parent_stems_per_page(lines: list[str]) -> dict[str, str]:
     return stems
 
 
+def parent_stem_line_spans_on_page(lines: list[str]) -> list[tuple[str, int, int]]:
+    """Line index span ``[i0, i1]`` (inclusive) for each *Zadanie N.* parent header (no points) that has sub-tasks.
+
+    Uses the same marker rules as :func:`_extract_parent_stems_per_page` — ``i0`` is the
+    *Zadanie N.* line, ``i1`` is the last line of shared content before the first
+    *Zadanie N.m.* (or other next marker) line. Used to rasterize
+    ``{year}_tasks2_des_N_pageXXX.png`` for newer multi-part layouts.
+    """
+    markers: list[tuple[str, int, int | None]] = []
+    for idx, line in enumerate(lines):
+        match = _TASK_START_RE.search(line)
+        if match is None:
+            continue
+        markers.append((match.group("number"), idx, _extract_points(line)))
+    out: list[tuple[str, int, int]] = []
+    for i, (number, line_idx, points) in enumerate(markers):
+        if points is not None:
+            continue
+        has_children = any(
+            other_number.startswith(f"{number}.") for other_number, _, _ in markers[i + 1 :]
+        )
+        if not has_children:
+            continue
+        next_marker_idx = markers[i + 1][1] if i + 1 < len(markers) else len(lines)
+        end_inclusive = next_marker_idx - 1
+        out.append((number, line_idx, end_inclusive))
+    return out
+
+
 def _block_to_raw_task(block: ArkuszBlock) -> RawArkuszTask:
     return RawArkuszTask(
         number=block.number,
