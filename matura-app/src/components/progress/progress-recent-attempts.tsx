@@ -22,7 +22,10 @@ function parsePageParam(raw: string | null): number {
   return n;
 }
 
-function buildProgressListHref(searchParams: URLSearchParams, page: number): string {
+function buildProgressListHref(
+  searchParams: URLSearchParams,
+  page: number,
+): string {
   const next = new URLSearchParams(searchParams.toString());
   if (page <= 1) {
     next.delete("page");
@@ -31,6 +34,52 @@ function buildProgressListHref(searchParams: URLSearchParams, page: number): str
   }
   const q = next.toString();
   return q ? `/progress?${q}` : "/progress";
+}
+
+/** Mirrors task-browser `getPaginationItems` — ellipsis when many pages. */
+function getPaginationItems(
+  currentPage: number,
+  totalPages: number,
+): Array<number | "ellipsis"> {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const pages = new Set<number>([1, totalPages, currentPage]);
+
+  for (const offset of [-1, 1]) {
+    const page = currentPage + offset;
+    if (page > 1 && page < totalPages) {
+      pages.add(page);
+    }
+  }
+
+  if (currentPage <= 3) {
+    pages.add(2);
+    pages.add(3);
+    pages.add(4);
+  }
+
+  if (currentPage >= totalPages - 2) {
+    pages.add(totalPages - 1);
+    pages.add(totalPages - 2);
+    pages.add(totalPages - 3);
+  }
+
+  const sortedPages = [...pages]
+    .filter((page) => page >= 1 && page <= totalPages)
+    .sort((left, right) => left - right);
+  const items: Array<number | "ellipsis"> = [];
+
+  for (const page of sortedPages) {
+    const previous = items[items.length - 1];
+    if (typeof previous === "number" && page - previous > 1) {
+      items.push("ellipsis");
+    }
+    items.push(page);
+  }
+
+  return items;
 }
 
 function formatRelativeOrDate(timestamp: string): string {
@@ -147,162 +196,160 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
     <section className="space-y-4" aria-label="Ostatnie rozwiązania">
       {rows.length === 0 ? (
         <p className="rounded-sm border border-border bg-surface px-4 py-6 text-sm text-ink-muted">
-          Brak jeszcze ocenionych rozwiązań. Po ocenie w /solve pojawią się tutaj.
+          Brak jeszcze ocenionych rozwiązań. Po ocenie w /solve pojawią się
+          tutaj.
         </p>
       ) : (
         <>
-        <ul className="divide-y divide-border rounded-sm border border-border bg-surface">
-          {pageRows.map((a) => {
-            const score = extractScore(a);
+          <ul className="divide-y divide-border rounded-sm border border-border bg-surface">
+            {pageRows.map((a) => {
+              const score = extractScore(a);
 
-            return (
-              <li key={a.id} className={leftStripeClass(a)}>
-                <Link
-                  href={`/solve/${a.taskId}?${new URLSearchParams({
-                    attempt: a.id,
-                    from: "progress",
-                  }).toString()}`}
-                  className={
-                    "flex flex-col gap-1 px-4 py-3 transition-colors sm:flex-row sm:items-baseline sm:justify-between " +
-                    "hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  }
-                >
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="font-medium tabular-nums text-ink">
-                        {a.taskNumber ? `Zad. ${a.taskNumber}` : a.taskId}
-                        <span className="font-normal text-ink-muted">
-                          {" "}
-                          · {levelShort(a.sourceLevel)} {a.sourceYear}
+              return (
+                <li key={a.id} className={leftStripeClass(a)}>
+                  <Link
+                    href={`/solve/${a.taskId}?${new URLSearchParams({
+                      attempt: a.id,
+                      from: "progress",
+                    }).toString()}`}
+                    className={
+                      "flex flex-col gap-1 px-4 py-3 transition-colors sm:flex-row sm:items-baseline sm:justify-between " +
+                      "hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    }
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="font-medium tabular-nums text-ink">
+                          {a.taskNumber ? `Zad. ${a.taskNumber}` : a.taskId}
+                          <span className="font-normal text-ink-muted">
+                            {" "}
+                            · {levelShort(a.sourceLevel)} {a.sourceYear}
+                          </span>
                         </span>
-                      </span>
+                      </div>
+                      {a.taskTitle ? (
+                        <p className="line-clamp-2 text-xs text-ink-muted">
+                          {a.taskTitle}
+                        </p>
+                      ) : null}
                     </div>
-                    {a.taskTitle ? (
-                      <p className="line-clamp-2 text-xs text-ink-muted">
-                        {a.taskTitle}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 sm:flex-col sm:items-end sm:text-right">
-                    {score ? (
-                      <span className="font-serif text-lg tabular-nums text-ink">
-                        {score.awarded}/{score.max} pkt
-                      </span>
-                    ) : (
-                      <span className="text-xs text-ink-muted">Ocenione</span>
-                    )}
-                    <time
-                      className="text-xs tabular-nums text-ink-muted"
-                      dateTime={a.createdAt}
-                    >
-                      {formatRelativeOrDate(a.createdAt)}
-                    </time>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                    <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 sm:flex-col sm:items-end sm:text-right">
+                      {score ? (
+                        <span className="font-serif text-lg tabular-nums text-ink">
+                          {score.awarded}/{score.max} pkt
+                        </span>
+                      ) : (
+                        <span className="text-xs text-ink-muted">Ocenione</span>
+                      )}
+                      <time
+                        className="text-xs tabular-nums text-ink-muted"
+                        dateTime={a.createdAt}
+                      >
+                        {formatRelativeOrDate(a.createdAt)}
+                      </time>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
-        {totalPages > 1 ? (
-          <div className="space-y-3">
+          {totalPages > 1 ? (
             <nav
-              className="flex flex-wrap items-stretch justify-center gap-2 sm:gap-3"
+              className="grid w-full min-w-0 max-sm:grid-cols-2 sm:grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-2 gap-y-2 sm:gap-x-3"
               aria-label="Paginacja listy"
             >
-              <div
-                className={
-                  "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm border border-border px-2 sm:min-w-0 sm:px-3 " +
-                  (currentPage > 1 ? "bg-surface" : "bg-chip/60")
-                }
-              >
+              <div className="min-w-0 justify-self-start max-sm:row-start-1 max-sm:col-start-1">
                 {currentPage > 1 ? (
                   <Link
                     href={buildProgressListHref(
                       new URLSearchParams(queryString),
                       currentPage - 1,
                     )}
-                    className="text-sm font-medium text-ink transition-colors hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
                     scroll={false}
+                    aria-label="Poprzednia strona"
                   >
                     ← Poprzednia
                   </Link>
                 ) : (
-                  <span className="text-sm text-ink-subtle" aria-disabled="true">
+                  <span
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-chip/60 px-2.5 py-2 text-sm text-ink-subtle sm:px-3"
+                    aria-disabled="true"
+                  >
                     ← Poprzednia
                   </span>
                 )}
               </div>
-              <div className="flex min-h-11 min-w-0 max-w-full flex-1 items-center justify-center rounded-sm border border-border bg-surface px-3 py-2 sm:flex-none sm:px-5">
-                <span className="text-center text-sm tabular-nums text-ink-muted">
-                  Strona {currentPage} z {totalPages}
-                  <span className="text-ink-subtle"> · łącznie {rows.length}</span>
-                </span>
-              </div>
+
               <div
-                className={
-                  "flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm border border-border px-2 sm:min-w-0 sm:px-3 " +
-                  (currentPage < totalPages ? "bg-surface" : "bg-chip/60")
-                }
+                className="flex min-h-11 min-w-0 max-sm:col-span-2 max-sm:row-start-2 max-sm:max-w-full max-sm:overflow-x-auto max-sm:justify-center max-sm:pb-0.5 sm:col-start-2 sm:row-start-1 sm:px-1"
+                role="list"
+                aria-label="Wybierz stronę"
               >
+                <div className="flex w-max min-w-0 max-w-full flex-nowrap items-center justify-center gap-1 sm:gap-1.5">
+                  {getPaginationItems(currentPage, totalPages).map(
+                    (item, index) => {
+                      const qs = new URLSearchParams(queryString);
+                      return item === "ellipsis" ? (
+                        <span
+                          key={`e-${index}`}
+                          className="px-0.5 text-sm text-ink-subtle"
+                          aria-hidden="true"
+                        >
+                          …
+                        </span>
+                      ) : (
+                        <div key={item} role="listitem">
+                          {item === currentPage ? (
+                            <span
+                              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-ink bg-ink text-sm font-semibold tabular-nums text-surface"
+                              aria-current="page"
+                              aria-label={`Strona ${item}`}
+                            >
+                              {item}
+                            </span>
+                          ) : (
+                            <Link
+                              href={buildProgressListHref(qs, item)}
+                              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-border bg-surface text-sm font-semibold tabular-nums text-ink-muted transition-colors hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              scroll={false}
+                              aria-label={`Strona ${item}`}
+                            >
+                              {item}
+                            </Link>
+                          )}
+                        </div>
+                      );
+                    },
+                  )}
+                </div>
+              </div>
+
+              <div className="min-w-0 justify-self-end max-sm:row-start-1 max-sm:col-start-2">
                 {currentPage < totalPages ? (
                   <Link
                     href={buildProgressListHref(
                       new URLSearchParams(queryString),
                       currentPage + 1,
                     )}
-                    className="text-sm font-medium text-ink transition-colors hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
                     scroll={false}
+                    aria-label="Następna strona"
                   >
                     Następna →
                   </Link>
                 ) : (
-                  <span className="text-sm text-ink-subtle" aria-disabled="true">
+                  <span
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-chip/60 px-2.5 py-2 text-sm text-ink-subtle sm:px-3"
+                    aria-disabled="true"
+                  >
                     Następna →
                   </span>
                 )}
               </div>
             </nav>
-
-            {totalPages <= 12 ? (
-              <div
-                className="flex flex-wrap justify-center gap-2"
-                role="list"
-                aria-label="Wybierz stronę"
-              >
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                  (pageNum) => {
-                    const pageHref = buildProgressListHref(
-                      new URLSearchParams(queryString),
-                      pageNum,
-                    );
-                    const isActive = pageNum === currentPage;
-                    return (
-                      <div key={pageNum} role="listitem">
-                        {isActive ? (
-                          <span
-                            className="flex size-10 items-center justify-center rounded-sm border border-border bg-ink text-sm font-medium tabular-nums text-surface"
-                            aria-current="page"
-                          >
-                            {pageNum}
-                          </span>
-                        ) : (
-                          <Link
-                            href={pageHref}
-                            className="flex size-10 items-center justify-center rounded-sm border border-border bg-surface text-sm font-medium tabular-nums text-ink transition-colors hover:bg-chip/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                            scroll={false}
-                          >
-                            {pageNum}
-                          </Link>
-                        )}
-                      </div>
-                    );
-                  },
-                )}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+          ) : null}
         </>
       )}
     </section>

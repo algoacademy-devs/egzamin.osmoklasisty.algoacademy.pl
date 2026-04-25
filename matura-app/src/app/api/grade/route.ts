@@ -32,11 +32,16 @@ import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 
 export const runtime = "nodejs";
 
-/** dev-only: `DEV_MOCK_GRADING=1` — no OpenAI, optional delay, ignores quota */
+/**
+ * dev-only: `DEV_MOCK_GRADING=1` in `.env.local` — no OpenAI, optional delay, ignores quota.
+ * **Ships off** — re-enable for local notification/loading tests by setting the return
+ * to `process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"`.
+ */
 function isDevMockGradingEnabled(): boolean {
-  return (
-    process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"
-  );
+  return false;
+  // return (
+  //   process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"
+  // );
 }
 
 function getDevMockGradingDelayMs(): number {

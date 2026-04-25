@@ -23,15 +23,16 @@ export default async function SolvePage({
     notFound();
   }
 
-  const isDevMockGrading =
-    process.env.NODE_ENV !== "production" &&
-    process.env.DEV_MOCK_GRADING === "1";
+  // Local mock only (pairs with isDevMockGradingEnabled in /api/grade). Off for prod.
+  // const isDevMockGrading =
+  //   process.env.NODE_ENV !== "production" &&
+  //   process.env.DEV_MOCK_GRADING === "1";
+  const isDevMockGrading = false;
 
   let freeTierAiQuotaExhausted = false;
   const user = await getUser();
-  // With DEV_MOCK_GRADING, /api/grade skips quota — do not block the solve
-  // shell (no photo → loading) for UX / notification testing when the real
-  // cap is already hit.
+  // When mock is on, /api/grade skips quota — do not block the solve shell for testing
+  // at 20/20. Leave `isDevMockGrading` false in production.
   if (user && !isDevMockGrading) {
     try {
       const premium = await isUserPremium(user.id);
