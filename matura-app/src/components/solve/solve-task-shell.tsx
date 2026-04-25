@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -496,7 +496,12 @@ export function SolveTaskShell({
   const blockAutoResultPhaseRef = useRef(false);
 
   const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
   const attemptIdFromUrl = searchParams.get("attempt");
+  /** /progress list uses ?from=progress; after a fresh in-session score we drop it so tab + back match normal /solve. */
+  const backToProgressList =
+    searchParams.get("from") === "progress" && result === null;
   const buildSolveHref = useCallback(
     (taskId: string) => {
       const next = new URLSearchParams(searchParams.toString());
@@ -575,6 +580,15 @@ export function SolveTaskShell({
     setPhotoPreviewUrl(nextUrl);
     return () => URL.revokeObjectURL(nextUrl);
   }, [photo]);
+
+  useEffect(() => {
+    if (result === null) return;
+    if (searchParams.get("from") !== "progress") return;
+    const next = new URLSearchParams(searchParams.toString());
+    if (!next.has("from")) return;
+    next.delete("from");
+    router.replace(withQuery(pathname, next.toString()));
+  }, [result, searchParams, pathname, router]);
 
   // Which stored row drives fallback + dispute: ?attempt=id (e.g. from /progress
   // list) or else newest; a fresh in-session `result` always ties to attempts[0].
@@ -1081,12 +1095,16 @@ export function SolveTaskShell({
         {phase === "intro" || phase === "result" ? (
           <div className="flex items-center justify-between">
             <Link
-              href="/zadania"
+              href={
+                backToProgressList
+                  ? "/progress?view=ostatnie"
+                  : "/zadania"
+              }
               className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
               style={{ transition: "color var(--motion-fast) ease-out" }}
             >
               <BackIcon width={14} height={14} aria-hidden="true" />
-              Lista zadań
+              {backToProgressList ? "Lista zgłoszeń" : "Lista zadań"}
             </Link>
             <button
               aria-label={
@@ -1170,6 +1188,7 @@ export function SolveTaskShell({
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
+              showArkuszStem={Boolean(attemptIdFromUrl && result === null)}
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
@@ -1335,20 +1354,32 @@ export function SolveTaskShell({
 // Phase views
 // ═════════════════════════════════════════════════════════════════════════════
 
-function ArkuszTaskStemImage({ task }: { task: Task }) {
+function ArkuszTaskStemImage({
+  task,
+  topSpaced = true,
+}: {
+  task: Task;
+  /** When false, no top margin (parent handles spacing, e.g. in result card). */
+  topSpaced?: boolean;
+}) {
   const src = getSolveArkuszImagePublicUrl(task);
   const [showImage, setShowImage] = useState(true);
   if (!showImage) {
     const excerpt = stripTaskPrefix(task.title);
     if (!excerpt.trim()) return null;
     return (
-      <p className="mt-2 text-sm leading-snug text-ink-muted line-clamp-4 text-pretty">
+      <p
+        className={
+          (topSpaced ? "mt-2 " : "") +
+          "text-sm leading-snug text-ink-muted line-clamp-4 text-pretty"
+        }
+      >
         {excerpt}
       </p>
     );
   }
   return (
-    <div className="mt-2 w-full overflow-hidden ">
+    <div className={(topSpaced ? "mt-2 " : "") + "w-full overflow-hidden"}>
       {/* next/image + fill needs a fixed box; here height must follow PNG dimensions. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- intrinsic height from file at w-full */}
       <img
@@ -2320,6 +2351,7 @@ function useCountUp(
 function SolveResultView({
   task,
   result,
+  showArkuszStem = false,
   nextTaskId,
   nextTaskItem,
   nextTaskIsWeakSpot,
@@ -2332,6 +2364,8 @@ function SolveResultView({
 }: {
   task: Task;
   result: NormalizedGradeResult;
+  /** When true, arkusz stem image sits in this card under points, above key mistake. */
+  showArkuszStem?: boolean;
   nextTaskId: string | undefined;
   nextTaskItem: TaskListItem | null;
   nextTaskIsWeakSpot: boolean;
@@ -2430,6 +2464,18 @@ function SolveResultView({
           </div>
         ) : null}
       </div>
+
+      {showArkuszStem ? (
+        <div
+          className="border-t border-border bg-surface px-5 pt-4 pb-1"
+          aria-label="Treść zadania"
+        >
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-subtle">
+            Treść zadania
+          </p>
+          <ArkuszTaskStemImage task={task} topSpaced={false} />
+        </div>
+      ) : null}
 
       {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked
           Kluczowy błąd + Podsumowanie + Uzasadnienie + Kryteria + Błędy +

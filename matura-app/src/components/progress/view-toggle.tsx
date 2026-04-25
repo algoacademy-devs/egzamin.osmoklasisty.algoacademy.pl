@@ -22,6 +22,9 @@ export function ProgressViewToggle({ active }: { active: ProgressView }) {
     } else {
       params.set("view", next);
     }
+    if (next !== "ostatnie") {
+      params.delete("page");
+    }
     const query = params.toString();
     router.replace(query ? `/progress?${query}` : "/progress", {
       scroll: false,

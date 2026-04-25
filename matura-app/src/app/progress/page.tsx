@@ -21,7 +21,7 @@ import type { MegaTag, SubTag } from "@/lib/types";
 export default async function ProgressPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const view: ProgressView =

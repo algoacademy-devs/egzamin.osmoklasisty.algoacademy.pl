@@ -19,22 +19,22 @@ import { CheckIcon, CloseIcon } from "@/components/ui/icons";
  * and surfaces each **new** attempt the user has not "finished" seeing (dismiss
  * or auto-dismiss) — not only `attempts[0]`. A FIFO queue: if several grades
  * complete, toasts play one after another instead of the latest replacing
- * the rest. Tap the toast to dismiss early.
+ * the rest. Auto-hides after 10s; user can close earlier.
  *
  * On mount, every attempt already in `localStorage` is marked "seen" (no
  * phantom toasts for history). Cross-tab saves still queue if this tab
  * has not yet shown a toast for that `attempt.id`.
  *
  * **Background grading:** if the user navigates while `/api/grade` is
- * still running, a late save can show a longer, task-numbered snackbar with a
+ * still running, a late save can show a task-numbered snackbar with a
  * link to `/solve/[taskId]` (see `grading-in-flight.ts` + GradingNavCapture).
  *
  * Not rendered on the public landing (gated by the authed-only branch in
  * `layout.tsx`; anonymous visitors never mount this component).
  */
 
-const TOAST_TTL_MS = 2500;
-const BACKGROUND_TOAST_TTL_MS = 12_000;
+/** Visible for 10s unless the user dismisses first. */
+const TOAST_TTL_MS = 10_000;
 
 interface ToastState {
   key: number;
@@ -85,7 +85,7 @@ function buildToastStateForAttempt(attempt: StoredAttempt): ToastState {
       label: `Ocena modelu gotowa — Zadanie ${attempt.taskNumber} · ${attempt.sourceYear} ${attempt.sourceLevel}`,
       badge,
       resultHref: `/solve/${attempt.taskId}`,
-      ttlMs: BACKGROUND_TOAST_TTL_MS,
+      ttlMs: TOAST_TTL_MS,
     };
   }
   const { label, badge } = formatLabel(attempt);

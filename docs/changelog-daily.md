@@ -14,9 +14,9 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-26 — solve: sąsiednie zadania (poprzednie/następne) w kolejności bazy pod wyborem ABCD, na wyniku i na ekranie ładowania AI, spójne query z listy zadań, next-task link pod paskiem w trakcie oceny, brak ekranu ładowania AI przy wyczerpanym limicie 20 darmowych ocen (preflight z DB), instant P/F (wiersze stwierdzeń + karty P i F) dla zamkniętych 1-pkt
+## 2026-04-26 — solve: sąsiednie zadania (poprzednie/następne) w kolejności bazy pod wyborem ABCD, na wyniku i na ekranie ładowania AI, spójne query z listy zadań, next-task link pod paskiem w trakcie oceny, brak ekranu ładowania AI przy wyczerpanym limicie 20 darmowych ocen (preflight z DB), instant P/F (wiersze stwierdzeń + karty P i F) dla zamkniętych 1-pkt, treść zadania na wyniku tylko przy wejściu z /progress z `?attempt=`, nawigacja: `?from=progress` + „Lista zgłoszeń” → /progress?view=ostatnie + aktywna zakładka Postępy do pierwszej oceny w sesji, potem jak zwykły /solve
 
-Nawigacja sekwencyjna także w fazie `grading`; reszta bez zmian — filtry w URL, handoff, limity, preflight; zadania `closed_tf` z kluczem `FF` / `PF / FP` oceniane lokalnie po uzupełnieniu wszystkich par.
+Nawigacja sekwencyjna także w fazie `grading`; reszta bez zmian — filtry w URL, handoff, limity, preflight; zadania `closed_tf` z kluczem `FF` / `PF / FP` oceniane lokalnie po uzupełnieniu wszystkich par; po świeżej ocenie w sesji wynik zostaje bez duplikatu treści u góry.
 
 ## 2026-04-25 — /progress: trzeci widok „Ostatnie rozwiązania” (chronologiczna lista ocen z localStorage, domyślny filtr zadań otwartych, link do ostatniej oceny w /solve)
 
