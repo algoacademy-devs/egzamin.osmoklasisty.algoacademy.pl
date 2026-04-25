@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { rateLimitAllow } from "@/lib/rate-limit";
 
 // SSO model: algoacademy.pl owns the user + session tables; the session
 // cookie lives on `.algoacademy.pl` and reaches this subdomain automatically.
 // See docs/adr/0006-sso-via-algoacademy-better-auth.md.
 const AUTH_URL = process.env.AUTH_URL ?? "https://www.algoacademy.pl";
 const SESSION_ENDPOINT = `${AUTH_URL}/api/auth/matura-check`;
+const MATURA_ORIGIN =
+  process.env.MATURA_ORIGIN ?? "https://matura.algoacademy.pl";
 
 // `/` is the public landing — anonymous visitors should see it, authenticated
 // ones bounce into the app.
@@ -27,8 +30,98 @@ const PUBLIC_API_PREFIXES = [
 // DEV_MOCK_USER_EMAIL is set and we are not in production.
 const DEV_MOCK_USER_EMAIL = process.env.DEV_MOCK_USER_EMAIL;
 
+// Per-IP rate limit for `/api/grade` — 30 req / 1 hour / IP. Anon-tier
+// quota is 1 lifetime by ip_hash, but a single IP rotating user_id (or
+// abusing the logged-free 20-cap across multiple accounts) can still
+// drive cost. 30/h/IP is loose enough for legit study sessions (one
+// grade every 2 minutes) and tight enough that automated abuse hits it
+// fast. Rate limit BEFORE auth check so the throttle applies to anon
+// AND logged callers identically.
+const GRADE_RATE_LIMIT_MAX = 30;
+const GRADE_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+
+function extractClientIp(request: NextRequest): string | null {
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff) {
+    const first = xff.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const real = request.headers.get("x-real-ip");
+  if (real) {
+    const trimmed = real.trim();
+    if (trimmed) return trimmed;
+  }
+  return null;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // ── /api/grade — CORS lock + per-IP rate limit ─────────────────────────
+  // Cheaper origin check first, then rate limit, then bypass auth (route
+  // handler does its own three-tier dispatch per ADR 0010). Run BEFORE
+  // PUBLIC_API_PREFIXES so the throttle applies to anon AND logged callers.
+  if (pathname.startsWith("/api/grade")) {
+    // CORS lock: cross-site script can otherwise fire /api/grade from
+    // attacker.com via fetch/multipart. Browser sends `Origin` on
+    // cross-origin POSTs; if present and not OUR origin, reject.
+    // Same-origin browser calls (and curl/Postman/server-to-server with
+    // no Origin header) are still allowed — preserves the existing
+    // semantic where the route is callable without an Origin.
+    const origin = request.headers.get("origin");
+    if (origin && origin !== MATURA_ORIGIN) {
+      // In dev, allow request.url's own origin too (so localhost:3000 →
+      // localhost:3000 doesn't get rejected when MATURA_ORIGIN points
+      // at prod).
+      const selfOrigin = new URL(request.url).origin;
+      if (
+        process.env.NODE_ENV === "production" ||
+        origin !== selfOrigin
+      ) {
+        return NextResponse.json(
+          {
+            error: {
+              type: "cors_blocked",
+              message: "Cross-origin requests are not permitted.",
+            },
+          },
+          { status: 403, headers: { "Cache-Control": "no-store" } },
+        );
+      }
+    }
+
+    const ip = extractClientIp(request);
+    if (
+      ip &&
+      !rateLimitAllow(
+        ip,
+        "grade",
+        GRADE_RATE_LIMIT_MAX,
+        GRADE_RATE_LIMIT_WINDOW_MS,
+      )
+    ) {
+      return NextResponse.json(
+        {
+          error: {
+            type: "rate_limited",
+            message:
+              "Za dużo prób z tego IP. Spróbuj za godzinę.",
+          },
+        },
+        {
+          status: 429,
+          headers: {
+            "Cache-Control": "no-store",
+            "Retry-After": String(
+              Math.ceil(GRADE_RATE_LIMIT_WINDOW_MS / 1000),
+            ),
+          },
+        },
+      );
+    }
+    // Fall through into the public-prefix branch below — auth bypass for
+    // /api/grade is intentional (route handler implements three-tier).
+  }
 
   if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) {
     return NextResponse.next();

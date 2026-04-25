@@ -241,8 +241,80 @@ hard 402. Pasuje do base-value principle.
   lives in route.ts payload, F4's territory; flagged for them.
   Verification: tsc + lint + build green.
 
+- 2026-04-25 Fix-wave F3.1 (UI — wire QualityUpgradeCard into the LIVE
+  solve path) IN PROGRESS:
+  Approach pivot — qa-engineer flagged that commit `0c82365` shipped
+  dead code: `QualityUpgradeCard` was mounted inside `grade-feedback.tsx`,
+  but `GradeFeedback` was unmounted 2026-04-23 in favour of
+  `GradingDisputeButton`. Card was unreachable, ADR 0010 §5 quality
+  upgrade trigger inert.
+  Fix (Pattern A — keep card co-located with the dissatisfaction signal):
+  moved `QualityUpgradeCard` mounting from `grade-feedback.tsx` (dead
+  component) into `grading-dispute-button.tsx` `submitted` phase.
+  Replaced terminal `dismissed` state with `upgrade-only`: after the
+  THANKS_TTL_MS toast elapses, the toast disappears but the upgrade
+  card stays mounted so the user has a clickable Stripe path. Premium
+  users hit the existing `useIsPremium()` short-circuit inside the
+  card → renders null → visually equivalent to the prior "auto-vanish"
+  behaviour. Free-tier sees the upgrade CTA persist past the toast.
+  Still TODO in this fix-wave: remove the dead `QualityUpgradeCard`
+  reference from `grade-feedback.tsx` (file kept on disk per the existing
+  comment direction — only the QualityUpgradeCard import + render goes),
+  verify Speed-card timer cleanup (F3.2 — likely OK because SolveGrading
+  unmounts when phase transitions away from "grading"), add
+  `instrumentation.ts` boot-check (F3.3), document boot vars in
+  `.env.local.example` (F3.4).
+
+- 2026-04-25 Fix-wave F1 (DB layer + middleware hardening) completed:
+  F1.1 — added `tryReserveAnonGrade(ipHash, cap)` in `src/db/queries.ts`:
+  single-statement UPSERT…RETURNING count; concurrent calls from same
+  ip_hash now serialize on the row PK lock instead of racing through the
+  count-then-increment window. Legacy `countAnonGradesByIpHash` +
+  `incrementAnonGradeCounter` retained for compat (F4 will migrate
+  route.ts to the new helper). Pre-increment-then-check semantic
+  documented in JSDoc — counter not decremented on refusal per ADR 0010
+  Q1 lock.
+  F1.2 — added `checkFreeQuotaWithLock(userId, cap)` returning
+  `{ allowed, count }`. Accepted residual race: kept simple COUNT (no pg
+  advisory lock) — pool-scoped advisory locks are non-trivial across
+  Drizzle's connection pool and the bounded overshoot per concurrency
+  burst is at most 1 attempt (ADR 0010 Q1 makes it policy-consistent).
+  Tradeoff documented inline in the JSDoc; revisit if cost data
+  post-launch shows real overshoot abuse.
+  F1.3 — DB CHECK constraint on `anon_grade_counters.count` (>= 0 AND <=
+  1) added to `schema.ts`; raw SQL written to
+  `matura-app/migrations/manual/2026-04-25-anon-count-check.sql` (idempotent
+  DO block — safe to re-paste). Founder must paste into Drizzle Gateway
+  before F4's route.ts integration ships, otherwise tryReserveAnonGrade's
+  defense-in-depth is purely TS-level.
+  F1.4 — new `src/lib/rate-limit.ts` module: in-memory fixed-window per-key
+  rate limit, namespace-scoped, MAX_ENTRIES bound + on-overflow stale
+  prune. Wired into `middleware.ts` BEFORE the public-prefix bypass: 30
+  req/h/IP for anything matching `/api/grade*` (counts anon AND logged
+  callers identically — IP-keyed). 429 with proper `Retry-After`. Single-
+  replica caveat documented; horizontal scaling = Redis OR accept the
+  multiplier.
+  F1.5 — CORS lock on `/api/grade` in `middleware.ts`: rejects 403
+  `cors_blocked` when `Origin` header is set and not `MATURA_ORIGIN`
+  (with dev escape: localhost-self-origin allowed when NODE_ENV !==
+  "production"). Missing-Origin requests (curl/Postman/server-to-server)
+  preserved. Runs before the rate limit so cheaper check fails first.
+  Verification: `npx tsc --noEmit` clean (after wiping stale
+  tsbuildinfo), `npm run lint` 0 errors (1 pre-existing F3-territory
+  warning in grading-dispute-button.tsx unused import — not in F1 lane),
+  `npm run build` green (1096 static pages). `npx vitest run` 43/43
+  pass. Build initially picked up a stale `.next` Turbopack cache
+  pointing at "dismissed" Phase enum — `rm -rf .next` fixed it; gotcha
+  for next agent: when build complains about a Phase value that's no
+  longer in source, blow away `.next`. F4 (route.ts integration) will
+  wire `tryReserveAnonGrade` + `checkFreeQuotaWithLock` into the actual
+  gate.
+
 ## Next concrete step
 
-Tasks 1-11 + Fix-wave F2 (grading.ts + events.ts hardening) completed.
-F2.5 + F2.6 flagged for F1 / F4 respectively. Next: Task 12 (move task
-file to done/) and Task 13 (end-to-end smoke test all 3 tiers + push).
+F1 done. F3.1 still mid-flight per earlier entry (dispute button wired;
+cleanup of grade-feedback.tsx pending). After F3.1: F3.2 verification,
+F3.3 instrumentation.ts, F3.4 env example doc. F4 then integrates F1.1
++ F1.2 helpers into `src/app/api/grade/route.ts`. Founder action item:
+paste `migrations/manual/2026-04-25-anon-count-check.sql` into Drizzle
+Gateway before F4 ships.
