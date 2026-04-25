@@ -492,12 +492,20 @@ export function SolveTaskShell({
   const [tfChoices, setTfChoices] = useState<("P" | "F" | null)[]>([]);
   const resultRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  /** After "Rozwiąż jeszcze raz", block re-opening the cached result from intro. */
+  const blockAutoResultPhaseRef = useRef(false);
 
   const searchParams = useSearchParams();
-  const listQuery = searchParams.toString();
+  const attemptIdFromUrl = searchParams.get("attempt");
   const buildSolveHref = useCallback(
-    (taskId: string) => withQuery(`/solve/${taskId}`, listQuery),
-    [listQuery],
+    (taskId: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      if (taskId !== task.id) {
+        next.delete("attempt");
+      }
+      return withQuery(`/solve/${taskId}`, next.toString());
+    },
+    [searchParams, task.id],
   );
 
   /** Neighbors in `getTaskListItems()` order (same as static task list). */
@@ -540,6 +548,10 @@ export function SolveTaskShell({
   }, [task.id]);
 
   useEffect(() => {
+    blockAutoResultPhaseRef.current = false;
+  }, [task.id]);
+
+  useEffect(() => {
     setSelectedVersion(0);
   }, [task.id]);
 
@@ -564,9 +576,24 @@ export function SolveTaskShell({
     return () => URL.revokeObjectURL(nextUrl);
   }, [photo]);
 
-  // If the user already has attempts on this task and hasn't started a new
-  // flow, show the most recent result on entry.
-  const latestAttempt = attempts[0] ?? null;
+  // Which stored row drives fallback + dispute: ?attempt=id (e.g. from /progress
+  // list) or else newest; a fresh in-session `result` always ties to attempts[0].
+  const primaryStoredAttempt = useMemo((): StoredAttempt | null => {
+    if (attempts.length === 0) {
+      return null;
+    }
+    if (result !== null) {
+      return attempts[0] ?? null;
+    }
+    if (attemptIdFromUrl) {
+      const fromUrl = attempts.find((a) => a.id === attemptIdFromUrl);
+      if (fromUrl) {
+        return fromUrl;
+      }
+    }
+    return attempts[0] ?? null;
+  }, [attempts, result, attemptIdFromUrl]);
+
   const tfPartial =
     isInstantTf &&
     tfChoices.length > 0 &&
@@ -585,18 +612,21 @@ export function SolveTaskShell({
       result === null &&
       ((tfAllNull && !isMultiVersion) || tfPartial));
   const fallbackResult =
-    !suppressAttemptFallback && latestAttempt
-      ? normalizeGradeResult(latestAttempt.result)
+    !suppressAttemptFallback && primaryStoredAttempt
+      ? normalizeGradeResult(primaryStoredAttempt.result)
       : null;
   const currentResult = result ?? fallbackResult;
   /** ID of the attempt whose result is currently on screen — used by
    *  GradeFeedback to scope thumbs-up/down signals per attempt. */
-  const currentAttemptId = attempts[0]?.id ?? null;
+  const currentAttemptId = primaryStoredAttempt?.id ?? null;
 
-  // On mount: if we have a cached attempt and we're not in a fresh-pick
-  // instant-grade state, jump straight to result so returning users see
-  // their last grade.
+  // Cached grade on this task: go straight to the assessment view. Re-runs
+  // when attempts hydrate from localStorage; `blockAutoResultPhaseRef` keeps
+  // "Rozwiąż jeszcze raz" on intro. Per-task: reset the ref in `task.id` effect.
   useEffect(() => {
+    if (blockAutoResultPhaseRef.current) {
+      return;
+    }
     if (
       phase === "intro" &&
       currentResult &&
@@ -605,8 +635,7 @@ export function SolveTaskShell({
     ) {
       setPhase("result");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [phase, currentResult, result, suppressAttemptFallback]);
 
   // Auto-scroll to result when we enter the result phase.
   useEffect(() => {
@@ -986,6 +1015,7 @@ export function SolveTaskShell({
 
   // "Rozwiąż jeszcze raz" — reset to intro, clear transient state, keep history.
   const handleRetry = useCallback(() => {
+    blockAutoResultPhaseRef.current = true;
     setResult(null);
     setPhoto(null);
     setStudentText("");

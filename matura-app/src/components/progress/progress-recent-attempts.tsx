@@ -147,7 +147,7 @@ export function ProgressRecentAttempts({
             return (
               <li key={a.id} className={leftStripeClass(a)}>
                 <Link
-                  href={`/solve/${a.taskId}`}
+                  href={`/solve/${a.taskId}?attempt=${encodeURIComponent(a.id)}`}
                   className={
                     "flex flex-col gap-1 px-4 py-3 transition-colors sm:flex-row sm:items-baseline sm:justify-between " +
                     "hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
