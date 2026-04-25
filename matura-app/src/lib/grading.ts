@@ -132,10 +132,32 @@ export class GradingProviderError extends Error {
   ) {
     super(message);
     this.name = "GradingProviderError";
+    // Restore prototype chain — required for `instanceof` to survive
+    // older transpilation targets (ES5). Modern target works without it,
+    // but this is a 1-line defensive measure that prevents a silent
+    // regression if tsconfig target is ever lowered.
+    Object.setPrototypeOf(this, GradingProviderError.prototype);
     this.httpStatus = details.httpStatus;
     this.openaiErrorType = details.openaiErrorType;
     this.openaiErrorCode = details.openaiErrorCode;
     this.openaiRequestId = details.openaiRequestId;
+  }
+
+  /**
+   * Custom serialization for `JSON.stringify` and event payloads.
+   * Without this, Error.message is non-enumerable and gets dropped.
+   * Used by route.ts to fold structured fields into the
+   * `grading.provider_error` event payload.
+   */
+  toJSON(): Record<string, unknown> {
+    return {
+      name: this.name,
+      message: this.message,
+      http_status: this.httpStatus,
+      openai_error_type: this.openaiErrorType,
+      openai_error_code: this.openaiErrorCode,
+      openai_request_id: this.openaiRequestId,
+    };
   }
 }
 
@@ -392,7 +414,7 @@ function buildPrompt(task: Task, studentText?: string): string {
   return lines.join("\n");
 }
 
-type GradingTier = "anon" | "free" | "premium";
+export type GradingTier = "anon" | "free" | "premium";
 
 type ProviderOpts = { tier?: GradingTier };
 
@@ -715,16 +737,19 @@ export async function callOpenAIGrader(
       } catch {
         // non-JSON error body (HTML 502 from edge proxy, etc.) — leave null
       }
-      throw new GradingProviderError(
-        openaiError?.message
-          ?? `OpenAI request failed with status ${response.status}: ${responseText.slice(0, 500)}`,
-        {
-          httpStatus: response.status,
-          openaiErrorType: openaiError?.type ?? null,
-          openaiErrorCode: openaiError?.code ?? null,
-          openaiRequestId: response.headers.get("x-request-id"),
-        },
-      );
+      // ADR 0008: never embed responseText in the message — OpenAI bodies can
+      // echo prompt fragments (student PII, full system prompt). Structured
+      // fields below (httpStatus, openaiErrorType, openaiErrorCode,
+      // openaiRequestId) carry all the diagnostic value we need; non-JSON
+      // edge-proxy 502 bodies stay opaque to keep the safety floor intact.
+      const message =
+        openaiError?.message ?? `OpenAI request failed with status ${response.status}`;
+      throw new GradingProviderError(message, {
+        httpStatus: response.status,
+        openaiErrorType: openaiError?.type ?? null,
+        openaiErrorCode: openaiError?.code ?? null,
+        openaiRequestId: response.headers.get("x-request-id"),
+      });
     }
 
     const payload = JSON.parse(responseText) as {

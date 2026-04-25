@@ -220,7 +220,29 @@ hard 402. Pasuje do base-value principle.
 
 - 2026-04-25 Task 11 (ADR 0010 + amend ADR 0006) completed: ADR 0010 written with full three-tier policy + 8 numbered locked rules; ADR 0006 anon-zero-DB clause noted as partially superseded; state/current.md refreshed.
 
+- 2026-04-25 Fix-wave F2 (grading lib + events hardening) completed:
+  F2.1 strip OpenAI body from `GradingProviderError.message` — was embedding
+  up to 500 chars of `responseText` into the error message via fallback,
+  which lands in `events.error` field through `errorPayload(error)`.
+  Direct ADR 0008 violation (banned: "API response bodies from OpenAI
+  may echo prompt text"). New shape: `openaiError?.message ?? "OpenAI
+  request failed with status N"` — structured fields (httpStatus,
+  openaiErrorType, openaiErrorCode, openaiRequestId) carry diagnostics.
+  F2.2 length-cap `errorPayload.error` at 1000 chars (defense-in-depth
+  vs future contributors bundling user input into Error.message).
+  F2.3 `GradingProviderError` got `toJSON()` (so JSON.stringify keeps
+  structured fields) + `Object.setPrototypeOf` (instanceof survival
+  under ES5 transpilation). F2 will use `...error.toJSON()` in route.ts.
+  F2.4 `GradingTier` type now `export`ed (was module-private; route.ts
+  re-declared inline → drift risk). F4 will import.
+  F2.5 (drop dead `AnonGradeCounter`/`NewAnonGradeCounter` schema exports)
+  DEFERRED — schema.ts is F1's territory; flagged for them.
+  F2.6 (`temperature_sent` boolean → `temperature_param_value`) DEFERRED —
+  lives in route.ts payload, F4's territory; flagged for them.
+  Verification: tsc + lint + build green.
+
 ## Next concrete step
 
-Tasks 1-11 completed. Next: Task 12 (move task file to done/) and
-Task 13 (end-to-end smoke test all 3 tiers + push).
+Tasks 1-11 + Fix-wave F2 (grading.ts + events.ts hardening) completed.
+F2.5 + F2.6 flagged for F1 / F4 respectively. Next: Task 12 (move task
+file to done/) and Task 13 (end-to-end smoke test all 3 tiers + push).
