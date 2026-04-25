@@ -120,6 +120,25 @@ hard 402. Pasuje do base-value principle.
   `GradingResult` zawiera nieoptymalności rozwiązania ucznia. NIE
   myliłem ich z `rejection_reason` — to odrębne. „Bad grade" trigger
   upgrade CTA słucha thumbs-down feedbacku, NIE samego score.
+- **Anon slot-burn na STAGE 3-5 fails (F6 LOCKED)**: anon reservation
+  happens BEFORE body parse / task lookup / photo check. Malformed
+  multipart, missing taskId, blank photo → still consume the lifetime
+  grade. Per ADR 0010 Q1 ("counts ALL attempts including rejects")
+  this is policy-consistent. The alternative (reserve after STAGE 5)
+  would open a DoS surface where anons spam cheap validation requests
+  at no quota cost — strictly worse. UX mitigation lives in the
+  upload-form copy, not in the gate placement. DO NOT move the
+  reservation later without superseding ADR 0010 Q1.
+- **`tryReserveAnonGrade` is INSERT-OR-NOTHING (F6 LOCKED)**: counter
+  never exceeds 1. Rejection path does a follow-up SELECT to read the
+  existing count for the observability event — non-atomic vs a
+  hypothetical concurrent decrement, but we never decrement so the
+  read is sound. Trade-off: `last_grade_at` is NOT updated on the
+  second attempt (DO NOTHING leaves the row alone). Audit signal
+  comes from `events.grading.rejected_anon_quota_exceeded` rows
+  instead. The F1 CHECK constraint `count <= 1` is now structurally
+  guaranteed, so the 2nd anon attempt returns a clean 402, not a
+  503 from a CHECK violation (which was the F5 blocker).
 
 ## Stan pracy
 
@@ -376,11 +395,48 @@ hard 402. Pasuje do base-value principle.
   wire `tryReserveAnonGrade` + `checkFreeQuotaWithLock` into the actual
   gate.
 
+- 2026-04-25 Fix-wave F6 (CHECK+UPSERT collision fix) completed:
+  F5's final code-review found a HIGH bug — the F1 CHECK constraint
+  `count <= 1` collides with the F1 `tryReserveAnonGrade` post-
+  increment-then-test semantic. The 2nd anon request from the same IP
+  triggered `count = count + 1 = 2`, which violates the CHECK; Postgres
+  threw, route.ts caught the throw and returned 503
+  `anon_quota_unavailable` instead of the expected clean 402
+  `anon_quota_exceeded`. Quota-exhausted anons saw a server error
+  instead of "you used your free grade".
+  Fix: rewrote `tryReserveAnonGrade` as `ON CONFLICT DO NOTHING
+  RETURNING count` + a follow-up SELECT inside the same function for
+  the rejection-path count. First attempt INSERTs (`count=1`,
+  `reserved=true`). Subsequent attempts hit DO NOTHING — RETURNING is
+  empty — and we SELECT the existing count for the observability
+  event (`reserved=false`, `count=1`). Counter NEVER exceeds 1, CHECK
+  constraint is structurally guaranteed, 2nd anon returns clean 402.
+  `cap` parameter retained for signature stability; documented as
+  unused in JSDoc with `void cap` to satisfy lint.
+  Secondary: renamed `checkFreeQuotaWithLock` → `checkFreeQuota` in
+  queries.ts + route.ts call site (F5 code-review: name promised a
+  lock that doesn't exist; misleading for future readers). The
+  +1-overshoot tradeoff JSDoc kept verbatim.
+  Tertiary: added inline comment block in route.ts STAGE 1 anon
+  branch documenting the slot-burn-on-STAGE-3-5-fails as accepted
+  ADR 0010 Q1 policy. Order of stages NOT changed — moving
+  reservation post-STAGE-5 opens a DoS surface where anons spam
+  cheap validation requests at no quota cost.
+  Verification: `tsc --noEmit` clean, `npm run lint` clean,
+  `npm run build` green (1096 static pages), `npx vitest run` 43/43
+  pass after `rm tsconfig.tsbuildinfo` + `rm -rf .next`. Curl
+  reproduction skipped — dev server requires DATABASE_URL +
+  GRADING_IP_PEPPER which weren't loaded in this session; flagged
+  as residual verification gap.
+
 ## Next concrete step
 
-F1 done. F3.1 still mid-flight per earlier entry (dispute button wired;
-cleanup of grade-feedback.tsx pending). After F3.1: F3.2 verification,
-F3.3 instrumentation.ts, F3.4 env example doc. F4 then integrates F1.1
-+ F1.2 helpers into `src/app/api/grade/route.ts`. Founder action item:
-paste `migrations/manual/2026-04-25-anon-count-check.sql` into Drizzle
-Gateway before F4 ships.
+F6 closes the F5 code-review blocker. Remaining: smoke test all 3
+tiers on localhost (Task 13) once founder pastes the F1 CHECK SQL
+(`migrations/manual/2026-04-25-anon-count-check.sql`) into Drizzle
+Gateway. Curl-level repro of the F5→F6 fix (anon hits cap → 402, not
+503) is the single most important post-deploy check — verify in
+prod logs after first anon abuser shows up. Then: production env
+verification (OPENAI_API_KEY, GRADING_IP_PEPPER, DATABASE_URL all
+set per F3.3 instrumentation), Stripe checkout end-to-end, then
+launch.

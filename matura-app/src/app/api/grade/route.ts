@@ -17,7 +17,7 @@ import { buildLoginUrl } from "@/lib/auth/auth-urls";
 import { getClientIp } from "@/lib/client-ip";
 import { hashClientIp } from "@/lib/grading-quota";
 import {
-  checkFreeQuotaWithLock,
+  checkFreeQuota,
   countUserGradesLastMinute,
   countUserGradesToday,
   insertAttempt,
@@ -237,11 +237,23 @@ export async function POST(request: Request) {
     }
     ipHash = hashClientIp(ip, pepper);
 
-    // Atomic UPSERT replaces the legacy count-then-increment race window.
-    // tryReserveAnonGrade increments-and-returns in one SQL statement;
-    // reservation.reserved=false means the cap was already met. Slot stays
-    // consumed even if grading later fails (per ADR 0010 Q1 — counts ALL
-    // attempts including rejects).
+    // Atomic INSERT-OR-NOTHING replaces the legacy count-then-increment
+    // race window. tryReserveAnonGrade returns reserved=true iff the
+    // INSERT actually landed (first attempt for this ip_hash); a second
+    // attempt hits ON CONFLICT DO NOTHING and returns reserved=false
+    // without touching count, so the F1 CHECK `count <= 1` always
+    // holds and the user gets a clean 402, not a 503 from a CHECK
+    // violation. Slot stays consumed even if grading later fails
+    // (per ADR 0010 Q1 — counts ALL attempts including rejects).
+    //
+    // The slot is reserved BEFORE body parse / task lookup / photo check
+    // (STAGE 3-5). ADR 0010 Q1 ("counts ALL attempts including rejects")
+    // aligns with this: an anon user with a malformed multipart upload
+    // still consumes their lifetime grade. The alternative (reserve
+    // after STAGE 5) opens a DoS surface where anons can spam cheap
+    // validation requests at no quota cost — moving the gate later is a
+    // strictly worse trade for the launch window. Trade-off accepted;
+    // UX mitigation is in the upload-form copy ("ostatnia darmowa").
     let reservation: { reserved: boolean; count: number };
     try {
       reservation = await tryReserveAnonGrade(ipHash, ANON_TIER_GRADE_QUOTA);
@@ -379,7 +391,7 @@ export async function POST(request: Request) {
       // OpenAI bill. 503 is recoverable; unlimited free grades is not.
       let quota: { allowed: boolean; count: number };
       try {
-        quota = await checkFreeQuotaWithLock(user.id, FREE_TIER_GRADE_QUOTA);
+        quota = await checkFreeQuota(user.id, FREE_TIER_GRADE_QUOTA);
       } catch (e) {
         safeLogEvent("grading.quota_count_failed", user.id, {
           ...buildCtx({ request, requestId, userId: user.id }),

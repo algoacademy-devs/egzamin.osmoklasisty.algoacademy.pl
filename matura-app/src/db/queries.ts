@@ -66,11 +66,11 @@ export async function logEvent(data: NewEvent): Promise<void> {
  *
  * Counts ALL attempts including rejects (per Q1 lock — tokens were spent).
  *
- * NOTE: prefer `checkFreeQuotaWithLock` for the gate check — this helper is
- * kept for callers that only need the count for display (e.g. progress UI).
+ * NOTE: prefer `checkFreeQuota` for the gate check — this helper is kept
+ * for callers that only need the count for display (e.g. progress UI).
  * Reason: read-then-write on the gate path races; two parallel free-tier
  * requests at count=19 can both pass and burn 21 OpenAI calls. See
- * `checkFreeQuotaWithLock` JSDoc for the chosen mitigation.
+ * `checkFreeQuota` JSDoc for the chosen mitigation.
  */
 export async function countUserGrades(userId: string): Promise<number> {
   const result = await db.execute<{ count: number }>(sql`
@@ -81,9 +81,13 @@ export async function countUserGrades(userId: string): Promise<number> {
 }
 
 /**
- * Atomically check if a free-tier user is below the lifetime grade cap.
- * Returns `{ allowed, count }` where `allowed=true` means the caller may
- * proceed with grading.
+ * Check if a free-tier user is below the lifetime grade cap. Returns
+ * `{ allowed, count }` where `allowed=true` means the caller may proceed
+ * with grading.
+ *
+ * Name history: was `checkFreeQuotaWithLock` until F6 — the name promised
+ * a lock that does not exist. Renamed to `checkFreeQuota` so future
+ * readers don't trust a non-existent guarantee.
  *
  * Concurrency model — accepted residual race:
  *   The cleaner pattern (Postgres advisory lock around COUNT + later
@@ -116,7 +120,7 @@ export async function countUserGrades(userId: string): Promise<number> {
  *
  * Counts ALL attempts including rejects (per Q1 lock — tokens were spent).
  */
-export async function checkFreeQuotaWithLock(
+export async function checkFreeQuota(
   userId: string,
   cap: number,
 ): Promise<{ allowed: boolean; count: number }> {
@@ -207,42 +211,58 @@ export async function incrementAnonGradeCounter(
  * Atomically reserve an anon grade slot for the given hashed IP.
  *
  * Returns `{ reserved, count }`:
- *   - `reserved=true` ⇒ this caller has consumed slot N (post-increment)
- *     and may proceed with grading.
- *   - `reserved=false` ⇒ the cap was already at or above the limit; the
- *     caller MUST refuse and return 402.
+ *   - `reserved=true` ⇒ this caller has just inserted the first row for
+ *     this `ip_hash` (count=1). May proceed with grading.
+ *   - `reserved=false` ⇒ a row already exists for this `ip_hash`; the
+ *     anon already used their lifetime slot. Caller MUST return 402.
  *
- * Concurrency: the entire UPSERT is a single SQL statement. Two parallel
- * requests from the same `ip_hash` serialize on the row's PK lock — one
- * lands first, increments count to 1; the other waits, sees the existing
- * row, increments to 2, and gets `reserved=false` (since 2 > cap=1). No
- * read-then-write window. Trivial 2-tab bypass that the legacy
- * count-then-increment pattern allowed is closed.
+ * Implementation: atomic INSERT-OR-NOTHING. The first request from a
+ * given `ip_hash` inserts `count=1` and `RETURNING` yields the new row
+ * (`reserved=true`). Every subsequent request hits `ON CONFLICT DO
+ * NOTHING` — no row is affected, `RETURNING` is empty, and we then
+ * SELECT the existing row's count to populate the rejection-path
+ * observability event. The counter NEVER exceeds 1, so the F1 CHECK
+ * constraint `count <= 1` is always satisfied; the 2nd anon attempt
+ * returns a clean 402, not a 503 from a CHECK violation.
  *
- * Pre-increment-then-check semantic: by the time we know `count > cap`,
- * an attempt was already counted. The caller refuses the OpenAI call and
- * returns 402, so no additional cost is incurred. The counter is NOT
- * decremented on refusal — that's the desired behaviour per ADR 0010
- * Q1 lock ("counts ALL attempts including rejects"). The "lifetime"
- * semantic of anon = 1 grade is preserved: hash sees count=1 once, then
- * every subsequent attempt bounces.
+ * Concurrency: two parallel requests from the same `ip_hash` serialize
+ * on the PK row lock during INSERT. The first to land wins (`reserved=
+ * true`, count=1); the second sees the existing row, takes the DO
+ * NOTHING branch, and the SELECT reads count=1. No read-then-write race
+ * window for the increment because we don't increment.
  *
- * If the OpenAI call later fails, the increment is LEFT IN PLACE — the
- * user "used" their slot when they made the request. Conservative for
- * cost, slightly user-unfriendly (failed grade still counts).
+ * Trade-off: under DO NOTHING, `last_grade_at` is NOT updated on the
+ * second attempt. Loses signal for debugging anon retry patterns (when
+ * did this hash try again?). ADR 0010 doesn't require it; the audit
+ * trail in `events` (grading.rejected_anon_quota_exceeded rows carry
+ * the request timestamp) covers the same need.
+ *
+ * The `cap` parameter is retained for signature stability with the
+ * `tryReserveFooQuota(id, cap)` family. We no longer compare against
+ * it inside this function — the contract is "did INSERT succeed?",
+ * which is equivalent to "was this anon's first attempt?". With cap=1
+ * (anon = 1 lifetime grade per ADR 0010), the two phrasings collapse
+ * to the same answer.
  */
 export async function tryReserveAnonGrade(
   ipHash: string,
   cap: number,
 ): Promise<{ reserved: boolean; count: number }> {
-  const result = await db.execute<{ count: number }>(sql`
+  void cap; // see JSDoc — kept for signature stability, not used here.
+  const insertResult = await db.execute<{ count: number }>(sql`
     INSERT INTO anon_grade_counters (ip_hash, count, first_grade_at, last_grade_at)
     VALUES (${ipHash}, 1, NOW(), NOW())
-    ON CONFLICT (ip_hash) DO UPDATE
-      SET count = anon_grade_counters.count + 1,
-          last_grade_at = NOW()
+    ON CONFLICT (ip_hash) DO NOTHING
     RETURNING count
   `);
-  const count = result.rows[0]?.count ?? 0;
-  return { reserved: count <= cap, count };
+  if (insertResult.rows[0]) {
+    return { reserved: true, count: insertResult.rows[0].count };
+  }
+  // Row already existed — read current count for the rejection-path event.
+  // Non-atomic relative to a hypothetical concurrent decrement, but we
+  // never decrement so the read is sound.
+  const readResult = await db.execute<{ count: number }>(sql`
+    SELECT count FROM anon_grade_counters WHERE ip_hash = ${ipHash}
+  `);
+  return { reserved: false, count: readResult.rows[0]?.count ?? 0 };
 }
