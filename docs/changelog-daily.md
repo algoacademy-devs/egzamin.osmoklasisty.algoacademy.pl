@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-25 — /progress: trzeci widok „Ostatnio oceniane” (chronologiczna lista ocen z localStorage, domyślny filtr zadań otwartych, link do ostatniej oceny w /solve)
+
+Ułatwia nawigację, gdy długa ocena AI trwa w tle i student przechodzi dalej; uzupełnienie pod przyszłe powiadomienia po zakończeniu oceny.
+
 ## 2026-04-25 — tabela `image` (BYTEA + task_nr + year TEXT + level pp/pr), sync z PNG na dysku, solve czyta z Postgres, ruff format w scraperze pod CI
 
 Solve serwuje stem PNG z `GET /api/solve/arkusz-image` po kluczu (year, level, task_nr z kodowaniem numerów z kropką); `POST /api/admin/sync-arkusz-images` wczytuje pliki z matura-scraper i zastępuje wiersze per para (rok, poziom); `/api/arkusz-images` nadal serwuje pliki z dysku bez DB; `cli.py` + `extract_arkusz_images.py` dopasowane do `ruff format` (zielony check w GitHub Actions).
