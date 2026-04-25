@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { hrefToZadaniaList } from "@/lib/zadania-href";
 import {
   useCallback,
   useEffect,
@@ -1098,7 +1099,7 @@ export function SolveTaskShell({
               href={
                 backToProgressList
                   ? "/progress?view=ostatnie"
-                  : "/zadania"
+                  : hrefToZadaniaList(searchParams)
               }
               className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
               style={{ transition: "color var(--motion-fast) ease-out" }}
