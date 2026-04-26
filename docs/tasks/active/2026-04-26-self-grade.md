@@ -45,6 +45,14 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #20: LLM-fix multi-etap inline fractions (re-dispatch
+  z mniejszymi batchami after timeout). 5 paralelnych Sonnet subagentów ×
+  8 tasków każdy = 40 multi-etap rubrics processed. Pierwsza próba batch 3+4
+  miała unescaped Polish „...\" quotes → JSON corruption, fix regex
+  `„([^"\n]{1,300})"` → `„...\"` (proper closing). Final 39 tasks updated
+  z reconstructed inline fractions: `(m+8)/(2−m)`, `x = 8/3`, `(x₁−x₂)²`,
+  `[(2(2m+1))/(2−m)]² −4⋅(m+8)/(2−m) ≤ 180`, etc.
+  Multi-etap rubryki teraz czytelne wewnątrz collapsible.
 - 2026-04-26 — Iteration #19: no spoiler-by-default. Founder: „wejście
   w niezrobione zadanie powinno otwierać tryb solve, nie historię ze
   spoilerem". Auto-result-jump (`solve-task-shell.tsx:683`) teraz gated
