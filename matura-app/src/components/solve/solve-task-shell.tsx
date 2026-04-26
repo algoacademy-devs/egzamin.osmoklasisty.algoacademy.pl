@@ -1272,11 +1272,14 @@ export function SolveTaskShell({
         ) : null}
 
         {phase === "self-grade" ? (
-          <SelfGradeForm
-            task={task}
-            onSubmit={handleSelfGradeSubmit}
-            onCancel={() => setPhase("intro")}
-          />
+          <>
+            <ArkuszTaskStemImage task={task} />
+            <SelfGradeForm
+              task={task}
+              onSubmit={handleSelfGradeSubmit}
+              onCancel={() => setPhase("intro")}
+            />
+          </>
         ) : null}
 
         {phase === "result" && currentResult ? (
@@ -1772,21 +1775,8 @@ function SolveIntro({
             Prześlij rozwiązanie
           </Button>
 
-          {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
-              ABCD/TF tasks don't need rubric-based self-assessment; they have exact
-              letter/key matching). Only multi-point open tasks qualify. */}
-          {task.max_points >= 2 ? (
-            <button
-              type="button"
-              onClick={onSelfGrade}
-              className="mt-2 inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-border bg-transparent px-4 py-2.5 text-sm font-medium text-ink hover:bg-chip transition"
-            >
-              <span aria-hidden="true">✏️</span>
-              <span>Oceń samodzielnie</span>
-            </button>
-          ) : null}
-
-          {/* Optional student notes — default-closed <details>.
+          {/* Optional student notes — default-closed <details>, grouped with the
+              AI button to signal it's an AI-path helper.
               Label rewritten per audit #22: previously "Dodaj notatkę dla
               AI (opcjonalnie)" hid motivation behind the ▶ expander, so
               students didn't know *when* a note helps. The new label
@@ -1829,6 +1819,31 @@ function SolveIntro({
               </div>
             </div>
           </details>
+
+          {/* "albo" divider — separates the AI path above from the manual
+              self-grade path below. Only shown when self-grade is available
+              (max_points >= 2) so the divider is never orphaned. */}
+          {task.max_points >= 2 ? (
+            <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
+              <hr className="flex-1 border-border" />
+              <span>albo</span>
+              <hr className="flex-1 border-border" />
+            </div>
+          ) : null}
+
+          {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
+              ABCD/TF tasks don't need rubric-based self-assessment; they have exact
+              letter/key matching). Only multi-point open tasks qualify. */}
+          {task.max_points >= 2 ? (
+            <button
+              type="button"
+              onClick={onSelfGrade}
+              className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-border bg-transparent px-4 py-2.5 text-sm font-medium text-ink hover:bg-chip transition"
+            >
+              <span aria-hidden="true">✏️</span>
+              <span>Oceń samodzielnie</span>
+            </button>
+          ) : null}
 
           <SequentialTaskNav
             buildSolveHref={buildSolveHref}

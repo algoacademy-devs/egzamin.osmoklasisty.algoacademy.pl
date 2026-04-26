@@ -200,6 +200,16 @@ i nie ma już quoty wypada cicho.
   historical self-grade LS loads showing note in "Szczegóły oceny" panel.
   tsc + lint + 123 tests green.
 
+- 2026-04-26 — UX fixes after live testing: (1) Rubric section in `SelfGradeForm` replaced wall-of-text
+  `<pre>` with clean tier list when parser hits (highest-first, selected tier highlighted in emerald),
+  collapsed `<details>` "Pełna rubryka CKE" below it; parser-fail path gets single collapsed `<details>`
+  "Pokaż rubrykę CKE (długi tekst)". (2) `<ArkuszTaskStemImage>` added before `<SelfGradeForm>` in
+  `solve-task-shell.tsx` — task stem stays visible during self-grade phase (was disappearing). (3)
+  "Masz nieczytelne pismo" `<details>` moved to sit directly below AI primary CTA (was after both
+  CTAs); "albo" divider (two `<hr>` + centered text) added between AI block and "Oceń samodzielnie"
+  CTA; divider only rendered when `task.max_points >= 2` so it's never orphaned. Also removed stale
+  `mt-2` from the self-grade button (parent spacing handles it). tsc + lint + 123 tests green.
+
 ## Next concrete step (if I walked away right now)
 
 Tasks 7, 8, 9, 10, 11, 12 done. Self-grade core flow is fully wired and badges are

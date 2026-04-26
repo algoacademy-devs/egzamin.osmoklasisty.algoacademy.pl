@@ -136,22 +136,71 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         })}
       </div>
 
-      {/* Rubric section label */}
-      <div className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase">
-        Schemat oceniania CKE
-      </div>
-
-      {/* Rubric block */}
-      <div
-        className={[
-          "rounded-md border p-2.5",
-          "bg-[#f7f7f4] border-[#e5e5e7]",
-          "dark:bg-surface dark:border-border",
-          "text-[11px] leading-snug max-h-[180px] overflow-y-auto",
-        ].join(" ")}
-      >
-        <pre className="whitespace-pre-wrap font-sans">{task.grading_rubric}</pre>
-      </div>
+      {/* Rubric section */}
+      {tiers !== null ? (
+        <>
+          {/* Clean tier list when parser succeeded */}
+          <div className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase">
+            Punktacja CKE
+          </div>
+          <div className="flex flex-col gap-1">
+            {[...tiers].reverse().map((tier) => {
+              const isSelected = selectedPoints === tier.points;
+              return (
+                <div
+                  key={tier.points}
+                  className={[
+                    "flex items-baseline gap-2 rounded-sm px-2 py-1 text-[12px] leading-relaxed transition-colors",
+                    isSelected
+                      ? "bg-emerald-50 text-emerald-900 dark:bg-[rgba(52,199,89,0.15)] dark:text-[#6ee08e]"
+                      : "text-ink",
+                  ].join(" ")}
+                >
+                  <span className="w-14 shrink-0 font-bold tabular-nums text-right">
+                    {tier.points} pkt
+                  </span>
+                  <span className="text-ink-muted">{tier.description}</span>
+                </div>
+              );
+            })}
+          </div>
+          {/* Collapsed full rubric for curious users */}
+          <details className="group rounded-sm border border-border">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[11px] text-ink-subtle hover:text-ink">
+              <span
+                aria-hidden="true"
+                className="text-[10px] transition-transform group-open:rotate-90"
+              >
+                ▶
+              </span>
+              Pełna rubryka CKE
+            </summary>
+            <div className="border-t border-border px-3 py-2">
+              <pre className="whitespace-pre-wrap font-sans text-[11px] leading-snug text-ink-muted">
+                {task.grading_rubric}
+              </pre>
+            </div>
+          </details>
+        </>
+      ) : (
+        /* Parser failed — single collapsed details, no section label */
+        <details className="group rounded-sm border border-border">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[11px] text-ink-subtle hover:text-ink">
+            <span
+              aria-hidden="true"
+              className="text-[10px] transition-transform group-open:rotate-90"
+            >
+              ▶
+            </span>
+            Pokaż rubrykę CKE (długi tekst)
+          </summary>
+          <div className="border-t border-border px-3 py-2 max-h-[200px] overflow-y-auto">
+            <pre className="whitespace-pre-wrap font-sans text-[11px] leading-snug text-ink-muted">
+              {task.grading_rubric}
+            </pre>
+          </div>
+        </details>
+      )}
 
       {/* Note section label */}
       <div className="flex items-baseline gap-1.5">
