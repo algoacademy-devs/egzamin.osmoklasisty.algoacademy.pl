@@ -3,6 +3,7 @@ import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 import { isUserPremium } from "@/db/queries";
 import { MaturaGoalToggle } from "@/components/profil/matura-goal-toggle";
+import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
 
 /**
  * Profile page — minimal placeholder per MISMATCH-003.
@@ -65,6 +66,12 @@ export default async function ProfilePage() {
         ) : null}
 
         <MaturaGoalToggle />
+
+        {!isPremium ? (
+          <div className="mt-4">
+            <BetterModelSupportCard />
+          </div>
+        ) : null}
 
         <div className="mt-6 space-y-2 text-sm">
           <Link
