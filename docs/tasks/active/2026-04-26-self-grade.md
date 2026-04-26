@@ -45,6 +45,13 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #12: tier order normalized to MAX-FIRST (founder
+  feedback: student wants to instantly check „did I get max?"). Python pass
+  reorders 167/213 tasks to descending. Plus recovered 5 PR 2024-2025 outliers
+  (multi-sposób tasks where batch 8 agent bailed) by extracting only the
+  FIRST „Zasady oceniania (dla sposobu I i II)" block — most generic, covers
+  popular methods. Final coverage: **218/222 = 98.2%**. 4 truly-truncated
+  source rubrics (PR 2015-2018 zad 5/6) fall back to raw text.
 - 2026-04-26 — Iteration #11: extended cleanup beyond SelfGradeForm. Founder
   found raw bloated rubric on `/task/[id]` page (`task/[id]/page.tsx` rendered
   raw `task.grading_rubric` w 2 miejscach: collapsible „Pełny tekst CKE" +
