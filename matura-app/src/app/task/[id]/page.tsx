@@ -100,7 +100,7 @@ export default async function TaskDetailPage({
         ? `${task.pdf_urls.zasady}#page=${task.zasady_pdf_page}`
         : task.pdf_urls.zasady,
       label: "Zasady oceniania",
-      meta: "rubryka",
+      meta: task.zasady_pdf_page ? `str. ${task.zasady_pdf_page}` : "rubryka",
       icon: <BookIcon width={18} height={18} />,
     },
   ];
@@ -210,8 +210,8 @@ export default async function TaskDetailPage({
               </MetaCard>
 
               <MetaCard label="Trudność">
-                <div className="mt-2 flex items-baseline gap-1">
-                  <span className="font-serif text-2xl leading-none tabular-nums text-ink">
+                <div className="mt-auto flex items-baseline gap-1 pt-2">
+                  <span className="font-serif text-3xl leading-none tabular-nums text-ink">
                     {difficultyScore}
                   </span>
                   <span className="text-xs text-ink-subtle">/ 100</span>
@@ -224,7 +224,7 @@ export default async function TaskDetailPage({
               <MetaCard label="Rozwiązało">
                 {hasSolveRate ? (
                   <>
-                    <div className="mt-2 font-serif text-2xl leading-none tabular-nums text-ink">
+                    <div className="mt-auto pt-2 font-serif text-3xl leading-none tabular-nums text-ink">
                       {Math.round(task.cke_percent)}%
                     </div>
                     <div className="mt-1 text-xs text-ink-subtle">
@@ -233,7 +233,7 @@ export default async function TaskDetailPage({
                   </>
                 ) : (
                   <>
-                    <div className="mt-2 font-serif text-2xl leading-none text-ink-subtle">
+                    <div className="mt-auto pt-2 font-serif text-3xl leading-none text-ink-subtle">
                       —
                     </div>
                     <div className="mt-1 text-xs text-ink-subtle">
@@ -245,7 +245,7 @@ export default async function TaskDetailPage({
 
               <a
                 href="#twoje-proby"
-                className="group rounded-md border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="group flex flex-col rounded-md border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {/* Twoje próby — acts as a link down to the attempts list. T8 of
                 the audit follow-up: click the count, land where the details
@@ -361,14 +361,10 @@ export default async function TaskDetailPage({
                     </dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="pt-1 text-ink-muted">Twoje próby</dt>
+                    <dt className="pt-0.5 text-ink-muted">Twoje próby</dt>
                     <dd>
-                      <Suspense
-                        fallback={
-                          <span className="text-sm text-ink-subtle">…</span>
-                        }
-                      >
-                        <TaskAttemptsCount taskId={task.id} />
+                      <Suspense fallback={<span className="font-serif text-lg text-ink-subtle">…</span>}>
+                        <TaskAttemptsCount taskId={task.id} compact />
                       </Suspense>
                     </dd>
                   </div>
@@ -420,7 +416,7 @@ function MetaCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-md border border-border bg-surface p-4">
+    <div className="flex flex-col rounded-md border border-border bg-surface p-4">
       <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
         {label}
       </div>
