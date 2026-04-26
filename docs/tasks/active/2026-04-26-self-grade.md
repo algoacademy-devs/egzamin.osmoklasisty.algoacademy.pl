@@ -1,0 +1,169 @@
+---
+id: 2026-04-26-self-grade
+status: active
+priority: P1
+created: 2026-04-26
+updated: 2026-04-26 EOD
+blocks: []
+blocked-by: []
+owner: —
+---
+
+# Self-grade dla zadań wielopunktowych — student sam przyznaje punkty
+
+## Cel
+
+Student na ekranie `/solve/[id]` zadania wielopunktowego (≥2 pkt, nie-instant)
+widzi obok zielonego „📷 Sprawdź AI" drugi przycisk „✏️ Oceń samodzielnie".
+Klik → form z chipami `0..max_points` + pełna rubryka CKE jako tekst +
+opcjonalny solution box gdy `solution_short` istnieje + textarea notatki
+≥20 znaków → submit zapisuje `StoredAttempt` ze `source: "self"` (LS dla anon,
+LS + DB `provider='self'` dla logged-in). Wpis pojawia się na „Moje zgłoszenia"
+i task detail z badge „✏️ Własna" (obok 🤖 AI / ⚡ Auto dla istniejących źródeł).
+Self-grade NIE liczy się do AI quoty.
+
+## Dlaczego to się robi TERAZ (intencja + wartość biznesowa)
+
+Bezpośrednia prośba CEO 2026-04-26: po wyczerpaniu AI quoty (anon=1, free=20,
+premium=50/dzień per ADR 0010) student nie ma jak rejestrować swoich rozwiązań.
+To psuje **Base Value Principle** (CLAUDE.md § Auth model): „app must be useful
+first-visit even when AI layer fails. Base = baza + progress + self-grade +
+AI grading". Self-grade jest czwartym elementem bazy obok task browser, progress,
+manual instant ABCD — bez niego student bez quoty po prostu nic nie może
+zarejestrować.
+
+Market window: maj 2026, panic-study peak ostatnie 2-4 tygodnie. Studenci
+wpadną do appki w czasie gdy free quota się wyczerpie szybko (20 zadań to
+1 sesja nauki). Bez self-grade fallbacku: użytkownik traci możliwość trackowania
+postępu = traci powód do powrotu = traci się akwizycja (która zalezy od trust =
+„apka dziala nawet gdy AI fail").
+
+P1 (nie P0) bo: nie blokuje launchu (instant ABCD już daje ścieżkę bez AI dla
+1-pkt zadań, AI grading działa, postęp jest trackowany dla AI attemptów).
+Ale must-have przed peak season — bez tego user który przyjdzie na 5-tą sesję
+i nie ma już quoty wypada cicho.
+
+## Stan pracy (rolling log — append, never rewrite history)
+
+- 2026-04-26 — `AttemptSourceBadge` komponent zaimplementowany w
+  `matura-app/src/components/ui/attempt-source-badge.tsx`: 3 warianty
+  (ai/self/instant), dark mode, Tailwind arbitrary-value hex colors, tsc + lint
+  zielone. Gotowy do importu przez `progress-recent-attempts.tsx` i
+  `task-attempts.tsx`.
+- 2026-04-26 EOD — brainstorming complete, decyzje Q1-Q4 + Variant D z user'a:
+  - Q1=B (secondary CTA pod camerą), Q2=Variant D (chipy + rubryka tekst),
+    Q3=B (required note ≥20 znaków), Q4 wszystko TAK
+  - AI primary CTA zielony `#16a34a` (user request)
+  - Spec napisany: `docs/superpowers/specs/2026-04-26-self-grade-design.md`
+  - Mockupy w `.superpowers/brainstorm/57705-1777222121/content/`:
+    `self-grade-flow.html` (full flow), `variants.html` (3 alternatywy A/B/C),
+    `recommended-variant-d.html` (final pick z data evidence)
+  - Data analysis: parser tier-radio coverage 63% multipoint open
+    (90-96% dla 2021+, 30-45% dla 2015-2020). `solution_short` 12% multipoint
+    open. Wniosek: chipy jako primary input, parser jako enhancement.
+  - Pending: user review speca przed `writing-plans` invocation
+
+## Edge cases / gotchas odkryte podczas pracy
+
+- **Format rubryki pęknął w 2021** — nowe (2021+) używają „X pkt – opis",
+  stare (2015-2020) używają „Zdający otrzymuje ... X p. gdy:" + multi-sposób
+  („I sposób / II sposób") z osobnymi schematami punktowania per sposób.
+  Parser musi łapać oba formaty. Stare rubryki to często długa proza —
+  rendering jako `white-space: pre-wrap` z scroll'em (max-height ~160px).
+- **`solution_short` jest dostępny tylko dla 12% multipoint open tasks**
+  (28/227). Ale dla closed_abcd 99% (315/318) — czyli highlight box „Poprawna
+  odpowiedź" pomocny głównie dla 1-pkt zadań (te i tak idą instant grade).
+  Dla multipoint open box pojawi się rzadko. To OK — rubryka pod spodem zawsze
+  zawiera info.
+- **`StoredAttempt` nie miało pola `source`** przed tym tasksem. Backfill
+  na `loadAttempts()`: `fileName==='' && fileSize===0` → `source='instant'`,
+  inaczej → `source='ai'`. Backfill jednorazowy, persisted back to LS.
+- **`provider` w DB schema już zarezerwowane na `'self'`** — `queries.ts` ma
+  `WHERE provider <> 'self'` w COUNT funkcjach AI quota. Czyli zero zmian
+  w quota logic.
+- **Anon nigdy nie ma DB row** (ADR 0006) — anon self-grade zostaje LS-only,
+  bez problemu (instant ABCD już tak działa).
+
+## Decyzje podjęte w trakcie (inline)
+
+- `[HUMAN]` 2026-04-26 — Q1: pozycja przycisku = secondary CTA pod „Sprawdź AI"
+  (Variant B z brainstorm round 1). Powód: nie zmienia happy path AI primary.
+- `[HUMAN]` 2026-04-26 — Q2: form shape = Variant D (chipy 0..max + rubryka
+  jako tekst + opcjonalny solution box). Powód: dane pokazały że tier-radio
+  pokrywa tylko 63%, a slider gorszy dla 2-3 pkt. Chipy działają zawsze,
+  parser jako enhancement.
+- `[HUMAN]` 2026-04-26 — Q3: required note ≥20 znaków. Powód: zerowy
+  proof-of-work to zaproszenie do oszustwa, lekka friction OK.
+- `[HUMAN]` 2026-04-26 — Q4: anon TAK, multi-attempt TAK, immutable TAK,
+  badges TAK.
+- `[HUMAN]` 2026-04-26 — Color: AI primary CTA zielony `#16a34a` (Tailwind
+  green-600). Self-grade outline neutral. Badges: AI niebieski / Self pomarańcz
+  / Auto szary.
+- `[AGENT]` 2026-04-26 — Solution box empty-state: hides when `solution_short`
+  brak (zamiast pokazywać „CKE nie podaje" message). User pominął to pytanie
+  w Q4-bundle — pick na podstawie „mniej UI = lepiej dla 88% zadań które
+  by zobaczyły komunikat". Re-confirm na user review speca.
+- `[AGENT]` 2026-04-26 — `result` JSONB shape różny per source w tej samej
+  kolumnie (vs osobnej kolumny `self_grade_result`). Pick: tego samego pola.
+  Re-confirm na user review.
+
+## Acceptance criteria
+
+- [ ] Spec [`2026-04-26-self-grade-design.md`](../../superpowers/specs/2026-04-26-self-grade-design.md)
+      reviewed by user, approved
+- [ ] Implementation plan napisany przez `writing-plans` skill
+- [ ] Parser `grading-rubric-parser.ts` + test z corpus gate ≥60% hit rate
+      (current: 63%)
+- [ ] DB migration `note` + `rubric_tier_index` columns + provider check
+      constraint update wgrane do Drizzle Gateway
+- [ ] `SelfGradeForm` komponent renderuje chipy + rubrykę + (opcjonalnie)
+      solution box + textarea + submit, z walidacją client-side
+- [ ] `AttemptSourceBadge` komponent renderuje 3 warianty
+- [ ] API `/api/attempts` POST przyjmuje `source: "self"`, waliduje note
+      i points, persistuje do DB z `provider='self'`
+- [ ] Solve-shell integration: secondary CTA pokazuje się dla tasków
+      `!isInstantGrade`, klik prowadzi do phase `"self-grade"`, submit do
+      `"result"`, anuluj wraca do `"intro"`
+- [ ] Badges w `progress-recent-attempts.tsx` + `task-attempts.tsx`
+- [ ] Manual E2E checklist (sekcja 9.3 speca) zielony
+- [ ] Self-grade NIE pojawia się w AI quota counters (regression test
+      w `queries.test.ts` lub manual w Drizzle Gateway: COUNT po
+      `provider='self'` insert nie zmienia AI counters)
+- [ ] `safeLogEvent('attempt.self_graded', ...)` dorzucone, treść notatki
+      NIGDY nie loguje się (tylko length + parserHit boolean)
+- [ ] Docs: task file → done, `current.md` updated, `changelog-daily.md`
+      entry dla dnia mergu
+
+## Next concrete step (if I walked away right now)
+
+User reviews spec at `docs/superpowers/specs/2026-04-26-self-grade-design.md` —
+zwłaszcza sekcja 10 (Open questions), żeby potwierdzić:
+
+1. Solution box hides gdy `solution_short` brak (vs pokazuje „CKE nie podaje"
+   message)
+2. `result` JSONB shape różny per source w tej samej kolumnie (vs osobnej
+   `self_grade_result` kolumny)
+
+Po user OK → invoke `writing-plans` skill żeby przerobić sekcję 11
+(Implementation order) speca w pełen plan z TodoWrite. Pierwszy concrete
+ticket: `parser + test` (1-2h, standalone, zero dependencies).
+
+## Open questions / needs user input
+
+- Solution box empty-state — hides (default) lub message „CKE nie podaje
+  krótkiej odpowiedzi"? (zadane w chacie, user pominął — agent picked
+  „hide", potrzebne re-confirmation)
+- `result` JSONB shape — wspólne pole różny shape per source, czy osobna
+  kolumna `self_grade_result`?
+
+## Research / sources actually used
+
+- `matura-scraper/data/processed/matura/*.json` — 541 tasks corpus,
+  parser coverage analysis, `solution_short` availability stats
+- [`docs/superpowers/specs/2026-04-26-self-grade-design.md`](../../superpowers/specs/2026-04-26-self-grade-design.md) — full design
+- [`docs/adr/0006-sso-via-algoacademy-better-auth.md`](../../adr/0006-sso-via-algoacademy-better-auth.md) —
+  anon LS-only, logged-in DB persist
+- [`docs/adr/0010-three-tier-grading-quota.md`](../../adr/0010-three-tier-grading-quota.md) —
+  self-grade NIE liczy do AI quoty (queries.ts już ma `WHERE provider <> 'self'`)
+- Mockupy w visual-companion: `.superpowers/brainstorm/57705-1777222121/content/`
+  (gitignored, nie persistowane do `docs/`)
