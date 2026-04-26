@@ -56,11 +56,9 @@ export default async function ProfilePage() {
         </div>
 
         {isPremium ? (
-          <div className="mt-5 rounded-md border border-accent/25 bg-accent-soft/40 px-4 py-3 text-sm leading-relaxed text-ink">
-            <p className="text-pretty">
-              <span className="font-semibold text-accent-ink">Dziękujemy!</span>{" "}
-              Twoje wsparcie pozwala nam rozwijać matura.algoacademy.pl. Twoje
-              rozwiązania są teraz oceniane silniejszym modelem AI.
+          <div className="mt-5 rounded-md border border-accent/25 bg-accent-soft/40 px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-ink">
+              ✦ Konto premium
             </p>
           </div>
         ) : null}
