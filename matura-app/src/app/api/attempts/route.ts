@@ -6,6 +6,7 @@ import { attempts } from "@/db/schema";
 import { upsertUser } from "@/db/queries";
 import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 import type { Level } from "@/lib/types";
+import { validateSelfGradePayload } from "./validation";
 
 export const runtime = "nodejs";
 
@@ -92,6 +93,8 @@ type PostBody = {
   fileName?: unknown;
   fileSize?: unknown;
   createdAt?: unknown;
+  source?: unknown;
+  note?: unknown;
   result?: unknown;
 };
 
@@ -144,6 +147,51 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_attempt" }, { status: 400 });
   }
 
+  // Resolve attempt source — top-level body field takes precedence over
+  // whatever may be inside `result`. Default is "ai" for all legacy/migrated
+  // attempts that don't declare a source.
+  const source: "ai" | "self" | "instant" =
+    body.source === "self" || body.source === "instant" ? body.source : "ai";
+
+  const result = (body.result ?? {}) as Record<string, unknown>;
+  const pointsAwarded = numOr(result.points_awarded ?? result.pointsAwarded, 0);
+  const maxPoints = numOr(result.max_points ?? result.maxPoints, 1);
+
+  // Self-grade branch: validate note + points, then override all AI-specific
+  // fields with server-authoritative values so clients can't fake provider/model.
+  if (source === "self") {
+    // Note may arrive at top-level (server contract) or inside result (client
+    // wires it both ways per spec § 7). Accept either; top-level wins.
+    const noteForValidation =
+      typeof body.note === "string"
+        ? body.note
+        : typeof result.note === "string"
+          ? result.note
+          : "";
+
+    const validation = validateSelfGradePayload({
+      note: noteForValidation,
+      pointsAwarded,
+      maxPoints,
+    });
+
+    if (!validation.ok) {
+      safeLogEvent("attempts.rejected_self_grade_validation", user.id, {
+        ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
+        attempt_id: id,
+        task_id: taskId,
+        code: validation.code,
+        note_length: noteForValidation.length,
+        points_awarded: pointsAwarded,
+        max_points: maxPoints,
+      });
+      return NextResponse.json(
+        { error: "invalid_attempt", code: validation.code },
+        { status: 400 },
+      );
+    }
+  }
+
   // Ensure users row exists before the FK.
   try {
     await upsertUser(user);
@@ -154,15 +202,34 @@ export async function POST(request: Request) {
     });
   }
 
-  const result = (body.result ?? {}) as Record<string, unknown>;
-  const pointsAwarded = numOr(result.points_awarded ?? result.pointsAwarded, 0);
-  const maxPoints = numOr(result.max_points ?? result.maxPoints, 1);
-  const confidence = clamp01(numOr(result.confidence, 1));
-  const needHumanReview = Boolean(result.need_human_review ?? result.needHumanReview);
-  const rejectionReason = normalizeRejection(result.rejection_reason ?? result.rejectionReason);
-  const provider = typeof result.provider === "string" ? result.provider : "self";
-  const model = typeof result.model === "string" ? result.model : "self";
-  const usage = (result.usage ?? {}) as { input_tokens?: unknown; output_tokens?: unknown };
+  // Resolve per-field values. For source="self" the AI-specific fields are
+  // overridden server-side — clients cannot claim provider="openai" on a self-grade.
+  let provider: string;
+  let model: string;
+  let confidence: number;
+  let needHumanReview: boolean;
+  let rejectionReason: string;
+  let inputTokens: number | null;
+  let outputTokens: number | null;
+
+  if (source === "self") {
+    provider = "self";
+    model = "self";
+    confidence = 1.0;
+    needHumanReview = false;
+    rejectionReason = "none";
+    inputTokens = null;
+    outputTokens = null;
+  } else {
+    confidence = clamp01(numOr(result.confidence, 1));
+    needHumanReview = Boolean(result.need_human_review ?? result.needHumanReview);
+    rejectionReason = normalizeRejection(result.rejection_reason ?? result.rejectionReason);
+    provider = typeof result.provider === "string" ? result.provider : "self";
+    model = typeof result.model === "string" ? result.model : "self";
+    const usage = (result.usage ?? {}) as { input_tokens?: unknown; output_tokens?: unknown };
+    inputTokens = typeof usage.input_tokens === "number" ? usage.input_tokens : null;
+    outputTokens = typeof usage.output_tokens === "number" ? usage.output_tokens : null;
+  }
 
   try {
     await db
@@ -184,11 +251,21 @@ export async function POST(request: Request) {
         confidence,
         needHumanReview,
         rejectionReason,
-        inputTokens: typeof usage.input_tokens === "number" ? usage.input_tokens : null,
-        outputTokens: typeof usage.output_tokens === "number" ? usage.output_tokens : null,
+        inputTokens,
+        outputTokens,
         result,
       })
       .onConflictDoNothing({ target: attempts.id });
+
+    // Compute note_length for self-grade logging (never log note content).
+    const noteLength =
+      source === "self"
+        ? typeof body.note === "string"
+          ? body.note.length
+          : typeof result.note === "string"
+            ? result.note.length
+            : 0
+        : undefined;
 
     safeLogEvent("attempt.saved_from_client", user.id, {
       ...requestContext({ request, requestId, userId: user.id, route: ROUTE }),
@@ -196,10 +273,13 @@ export async function POST(request: Request) {
       task_id: taskId,
       provider,
       model,
+      source,
       points_awarded: pointsAwarded,
       max_points: maxPoints,
       source_level: sourceLevel,
       source_year: sourceYear,
+      parser_hit: result.rubric_tier_index !== null && result.rubric_tier_index !== undefined,
+      ...(source === "self" ? { note_length: noteLength } : {}),
     });
 
     return NextResponse.json({ id }, { status: 200 });

@@ -94,6 +94,9 @@ i nie ma już quoty wypada cicho.
   w quota logic.
 - **Anon nigdy nie ma DB row** (ADR 0006) — anon self-grade zostaje LS-only,
   bez problemu (instant ABCD już tak działa).
+- **Next.js App Router bans non-handler exports from `route.ts`** — tsc zgłasza
+  TS2344 gdy `route.ts` eksportuje `validateSelfGradePayload`. Fix: pure helper
+  wyeksportowany z `validation.ts`, importowany przez `route.ts` i `route.test.ts`.
 
 ## Decyzje podjęte w trakcie (inline)
 
@@ -152,15 +155,28 @@ i nie ma już quoty wypada cicho.
   textarea with 20-char gate, counter, submit/cancel actions. `handleSubmit` builds full
   `SelfGradeResult` payload incl. `rubric_tier_index`. Defensive `max_points < 2` guard
   returns null. tsc + lint + 111 tests green.
+- 2026-04-26 — Task 10 done: `POST /api/attempts` extended with `source="self"` validation
+  + server-authoritative overrides. Gotcha: Next.js App Router forbids exporting non-handler
+  names from `route.ts` files (tsc error TS2344 on `validateSelfGradePayload` export) — fixed
+  by extracting the pure helper to `validation.ts` alongside `route.ts`, imported by both
+  the route and the test file. Changes: `PostBody` type gets `source?` + `note?` fields;
+  `source` resolved from top-level body (default "ai"); self-grade branch validates note
+  length [20,2000] + pointsAwarded in [0,maxPoints] (integer), returns 400 with error code on
+  failure; server overrides provider/model/confidence/needHumanReview/rejectionReason/tokens
+  for source="self"; `safeLogEvent` updated with `source`, `parser_hit`, `note_length`
+  (content never logged). 12 new unit tests in `route.test.ts` via `validation.ts`. 123
+  tests total, tsc + lint green.
 
 ## Next concrete step (if I walked away right now)
 
-Task 8 complete. Next: integrate `SelfGradeForm` into `solve-task-shell.tsx` (secondary CTA
-+ phase machine), then Task 10 API extension for `source="self"`.
-Prereqs done: `source` field in `StoredAttempt`, `SelfGradeResult` type,
-`AttemptSourceBadge` component. Form needs: chips 0..max_points, rubric text,
-optional solution_short box, textarea note ≥20 chars, submit saves
-`StoredAttempt` with `source: "self"`.
+Tasks 7, 8, 9, 10 done. Next: integrate `SelfGradeForm` into `solve-task-shell.tsx`
+(secondary CTA + phase machine). The form component is in
+`src/components/solve/self-grade-form.tsx`, ready to import. Shell needs:
+- Secondary CTA „✏️ Oceń samodzielnie" shown when `!isInstantGrade`, below the AI CTA
+- Phase machine: `"intro"` → `"self-grade"` on click, `"self-grade"` → `"result"` on submit,
+  `"self-grade"` → `"intro"` on cancel
+- On submit: call `saveAttempt({ ...selfGradeResult, source: "self" })`, then transition to
+  `"result"` phase showing the self-grade summary badge
 
 ## Open questions / needs user input
 
