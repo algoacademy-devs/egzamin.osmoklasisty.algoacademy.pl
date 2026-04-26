@@ -10,6 +10,8 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type KeyboardEvent,
+  type MutableRefObject,
   type ReactNode,
 } from "react";
 import Confetti from "react-confetti";
@@ -58,6 +60,10 @@ import { SpeedUpgradeCard } from "@/components/solve/speed-upgrade-card";
 import { prepareUploadImage } from "@/lib/image-processing";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
 import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
+import {
+  getInstantThreeDigitAcceptedAnswers,
+  instantThreeDigitSummary,
+} from "@/lib/instant-three-digit-answer";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -271,7 +277,8 @@ function formatTfKeyForSummary(s: string): string {
 // ═════════════════════════════════════════════════════════════════════════════
 // Phase state machine
 //
-// intro    — initial view. For instant-grade ABCD, shows answer picker inline.
+// intro    — initial view. For instant-grade ABCD / 3-digit PR kratki, shows
+//            picker inline.
 //            For non-instant, shows camera CTA that opens the native file picker.
 // capture  — brief transient state while the selected file is being validated
 //            (preprocessing happens inline too — current pipeline is synchronous
@@ -461,7 +468,13 @@ export function SolveTaskShell({
   const isInstantAbc =
     task.task_type === "closed_abcd" && task.max_points === 1;
   const isInstantTf = maybeTfVersions !== null;
-  const isInstantGrade = isInstantAbc || isInstantTf;
+  const threeDigitAccepted = useMemo(
+    () => getInstantThreeDigitAcceptedAnswers(task),
+    [task.id, task.answer_key],
+  );
+  const isInstantThreeDigit = threeDigitAccepted !== null;
+  const isInstantGrade =
+    isInstantAbc || isInstantTf || isInstantThreeDigit;
   // PP exams: multiple versions share an answer_key string like "A / B / C" or "PF / FP"
   const answerVersions = useMemo(() => {
     if (maybeTfVersions) return maybeTfVersions;
@@ -491,6 +504,17 @@ export function SolveTaskShell({
   const [selectedVersion, setSelectedVersion] = useState(0);
   /** P/F per row; length matches answer key. Instant TF only. */
   const [tfChoices, setTfChoices] = useState<("P" | "F" | null)[]>([]);
+  const [threeDigits, setThreeDigits] = useState<[string, string, string]>([
+    "",
+    "",
+    "",
+  ]);
+  const threeDigitRefs = useRef<(HTMLInputElement | null)[]>([
+    null,
+    null,
+    null,
+  ]);
+  const threeDigitLockRef = useRef(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   /** After "Rozwiąż jeszcze raz", block re-opening the cached result from intro. */
@@ -562,6 +586,11 @@ export function SolveTaskShell({
   }, [task.id]);
 
   useEffect(() => {
+    setThreeDigits(["", "", ""]);
+    threeDigitLockRef.current = false;
+  }, [task.id]);
+
+  useEffect(() => {
     if (!isInstantTf) {
       setTfChoices([]);
       return;
@@ -623,7 +652,10 @@ export function SolveTaskShell({
       !isMultiVersion) ||
     (isInstantTf &&
       result === null &&
-      ((tfAllNull && !isMultiVersion) || tfPartial));
+      ((tfAllNull && !isMultiVersion) || tfPartial)) ||
+    (isInstantThreeDigit &&
+      result === null &&
+      threeDigits.every((d) => d === ""));
   const fallbackResult =
     !suppressAttemptFallback && primaryStoredAttempt
       ? normalizeGradeResult(primaryStoredAttempt.result)
@@ -856,6 +888,110 @@ export function SolveTaskShell({
     [isInstantTf, answerVersions, selectedVersion, submitTfInstant],
   );
 
+  const submitThreeDigits = useCallback(
+    (trip: [string, string, string]) => {
+      if (threeDigitLockRef.current) return;
+      if (!threeDigitAccepted) return;
+      threeDigitLockRef.current = true;
+      const joined = trip.join("");
+      const correct = threeDigitAccepted.includes(joined);
+      const summary = instantThreeDigitSummary(correct, threeDigitAccepted);
+
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: correct ? 2 : 0,
+        maxPoints: 2,
+        needHumanReview: false,
+        summary,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: correct ? 2 : 0,
+          max_points: 2,
+          selected_three_digit: joined,
+          instant_kind: "three_digit",
+        },
+      };
+
+      setResult(normalized);
+      setPhase("result");
+
+      if (confettiEnabled && correct) {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 5000);
+      }
+
+      const attempt: StoredAttempt = {
+        id:
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${task.id}-${Date.now()}`,
+        taskId: task.id,
+        taskNumber: task.number,
+        taskTitle: task.title,
+        sourceYear: task.source_year,
+        sourceLevel: task.source_level,
+        fileName: "",
+        fileSize: 0,
+        createdAt: new Date().toISOString(),
+        result: normalized,
+      };
+
+      const nextAttempts = saveAttempt(attempt);
+      setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+    },
+    [confettiEnabled, task, threeDigitAccepted],
+  );
+
+  const handleThreeDigitInput = useCallback(
+    (index: number, value: string) => {
+      const digit = value.replace(/\D/g, "").slice(-1);
+      setThreeDigits((prev) => {
+        const next: [string, string, string] = [...prev];
+        next[index] = digit;
+        if (digit && index < 2) {
+          queueMicrotask(() => threeDigitRefs.current[index + 1]?.focus());
+        }
+        if (next.every((c) => c.length === 1)) {
+          queueMicrotask(() => submitThreeDigits(next));
+        }
+        return next;
+      });
+    },
+    [submitThreeDigits],
+  );
+
+  const handleThreeDigitKeyDown = useCallback(
+    (index: number, e: KeyboardEvent<HTMLInputElement>) => {
+      if (e.key !== "Backspace") return;
+      if (threeDigits[index]) return;
+      if (index <= 0) return;
+      e.preventDefault();
+      setThreeDigits((prev) => {
+        const next: [string, string, string] = [...prev];
+        next[index - 1] = "";
+        return next;
+      });
+      queueMicrotask(() => threeDigitRefs.current[index - 1]?.focus());
+    },
+    [threeDigits],
+  );
+
+  const handleThreeDigitPaste = useCallback(
+    (text: string) => {
+      const digitsOnly = text.replace(/\D/g, "").slice(0, 3);
+      if (digitsOnly.length !== 3) return;
+      const trip: [string, string, string] = [
+        digitsOnly[0] ?? "",
+        digitsOnly[1] ?? "",
+        digitsOnly[2] ?? "",
+      ];
+      setThreeDigits(trip);
+      queueMicrotask(() => submitThreeDigits(trip));
+    },
+    [submitThreeDigits],
+  );
+
   // ── API-grade path (Invariant A + G) ────────────────────────────────────
   // Called when the user selects a file via the hidden <input type="file">.
   // Validation runs inline; if it passes, we briefly show the capture phase
@@ -1049,6 +1185,8 @@ export function SolveTaskShell({
     setSelectedAnswer(null);
     setSelectedVersion(0);
     setTfChoices([]);
+    setThreeDigits(["", "", ""]);
+    threeDigitLockRef.current = false;
     setPhase("intro");
   }, []);
 
@@ -1155,13 +1293,20 @@ export function SolveTaskShell({
         {phase === "intro" ? (
           <SolveIntro
             task={task}
+            hasPriorSubmissions={attempts.length > 0}
             isInstantGrade={isInstantGrade}
             isInstantTf={isInstantTf}
+            isInstantThreeDigit={isInstantThreeDigit}
             answerVersions={answerVersions}
             selectedAnswer={selectedAnswer}
             selectedVersion={selectedVersion}
             tfChoices={tfChoices}
+            threeDigits={threeDigits}
+            threeDigitRefs={threeDigitRefs}
             onTfSelect={handleTfSelect}
+            onThreeDigitInput={handleThreeDigitInput}
+            onThreeDigitKeyDown={handleThreeDigitKeyDown}
+            onThreeDigitPaste={handleThreeDigitPaste}
             studentText={studentText}
             onStudentTextChange={setStudentText}
             onAnswerSelect={handleAnswerSelect}
@@ -1213,9 +1358,9 @@ export function SolveTaskShell({
               buildSolveHref={buildSolveHref}
               feedbackSlot={
                 /* Grading-dispute button — fresh attempts only +
-                   NON-instant-grade only. Closed_abcd 1-pkt tasks are
-                   scored locally by letter-match (no AI call), so
-                   "nie zgadzam się z oceną" doesn't apply.
+                   NON-instant-grade only. Closed_abcd 1-pkt and PR
+                   three-digit kratki tasks are scored locally (no AI call),
+                   so "nie zgadzam się z oceną" doesn't apply.
 
                    Historical attempts (result === null, showing a
                    previously-saved attempt from attempts list) are
@@ -1493,13 +1638,20 @@ function SequentialTaskNav({
 
 function SolveIntro({
   task,
+  hasPriorSubmissions,
   isInstantGrade,
   isInstantTf,
+  isInstantThreeDigit,
   answerVersions,
   selectedAnswer,
   selectedVersion,
   tfChoices,
+  threeDigits,
+  threeDigitRefs,
   onTfSelect,
+  onThreeDigitInput,
+  onThreeDigitKeyDown,
+  onThreeDigitPaste,
   studentText,
   onStudentTextChange,
   onAnswerSelect,
@@ -1514,13 +1666,21 @@ function SolveIntro({
   buildSolveHref,
 }: {
   task: Task;
+  /** After at least one saved attempt, stem sits in „Treść zadania” accordion; first visit is flat. */
+  hasPriorSubmissions: boolean;
   isInstantGrade: boolean;
   isInstantTf: boolean;
+  isInstantThreeDigit: boolean;
   answerVersions: string[];
   selectedAnswer: AnswerLetter | null;
   selectedVersion: number;
   tfChoices: ("P" | "F" | null)[];
+  threeDigits: [string, string, string];
+  threeDigitRefs: MutableRefObject<(HTMLInputElement | null)[]>;
   onTfSelect: (row: number, choice: "P" | "F") => void;
+  onThreeDigitInput: (index: number, value: string) => void;
+  onThreeDigitKeyDown: (index: number, e: KeyboardEvent<HTMLInputElement>) => void;
+  onThreeDigitPaste: (text: string) => void;
   studentText: string;
   onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
@@ -1555,7 +1715,11 @@ function SolveIntro({
       {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
           Zadanie {task.number}. (0–{task.max_points})
         </h2> */}
-      <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
+      {hasPriorSubmissions ? (
+        <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
+      ) : (
+        <ArkuszTaskStemImage task={task} />
+      )}
       {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
           style={{ transition: "background-color var(--motion-fast) ease-out" }}
@@ -1575,7 +1739,9 @@ function SolveIntro({
             {!isInstantTf ? (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <h3 className="text-sm font-semibold text-ink">
-                  Wybierz odpowiedź
+                  {isInstantThreeDigit
+                    ? "Wpisz trzy cyfry w kratki"
+                    : "Wybierz odpowiedź"}
                 </h3>
               </div>
             ) : null}
@@ -1624,6 +1790,41 @@ function SolveIntro({
                     );
                   });
                 })()}
+              </div>
+            ) : isInstantThreeDigit ? (
+              <div
+                className="mt-3 flex justify-center"
+                onPaste={(e) => {
+                  const text = e.clipboardData.getData("text");
+                  if (text.replace(/\D/g, "").length >= 3) {
+                    e.preventDefault();
+                    onThreeDigitPaste(text);
+                  }
+                }}
+              >
+                <div
+                  className="grid grid-cols-3 gap-2 sm:gap-3"
+                  role="group"
+                  aria-label="Wpisz trzy cyfry odpowiedzi od lewej do prawej"
+                >
+                  {([0, 1, 2] as const).map((i) => (
+                    <input
+                      aria-label={`Cyfra ${i + 1} z trzech`}
+                      autoComplete="one-time-code"
+                      className="h-14 w-14 shrink-0 rounded-sm border border-border bg-chip text-center font-serif text-2xl font-semibold tabular-nums text-ink outline-none focus:outline focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent sm:h-16 sm:w-16"
+                      inputMode="numeric"
+                      key={i}
+                      maxLength={1}
+                      onChange={(e) => onThreeDigitInput(i, e.target.value)}
+                      onKeyDown={(e) => onThreeDigitKeyDown(i, e)}
+                      ref={(el) => {
+                        threeDigitRefs.current[i] = el;
+                      }}
+                      type="text"
+                      value={threeDigits[i]}
+                    />
+                  ))}
+                </div>
               </div>
             ) : (
               <div className="mt-3 grid grid-cols-4 gap-2">
