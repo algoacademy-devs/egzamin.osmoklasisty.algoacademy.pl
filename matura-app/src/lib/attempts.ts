@@ -100,6 +100,36 @@ export function loadAttemptsForTask(taskId: string): StoredAttempt[] {
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
 }
 
+/**
+ * Grading provider on the stored result (`openai` from /api/grade; `self` when
+ * absent — instant ABCD/TF/three-digit and any explicit self-grade). Matches
+ * POST /api/attempts normalization.
+ */
+export function getStoredAttemptProvider(attempt: StoredAttempt): string {
+  const r = attempt.result;
+  if (typeof r !== "object" || r === null) {
+    return "self";
+  }
+  const rec = r as Record<string, unknown>;
+  const raw = rec.raw;
+  if (typeof raw === "object" && raw !== null) {
+    const p = (raw as Record<string, unknown>).provider;
+    if (typeof p === "string" && p.length > 0) {
+      return p;
+    }
+  }
+  const top = rec.provider;
+  if (typeof top === "string" && top.length > 0) {
+    return top;
+  }
+  return "self";
+}
+
+/** True when the attempt came from the AI grader (not instant/local self-check). */
+export function isAiModelGradedAttempt(attempt: StoredAttempt): boolean {
+  return getStoredAttemptProvider(attempt) !== "self";
+}
+
 export function saveAttempt(attempt: StoredAttempt): StoredAttempt[] {
   const attempts = readRawAttempts();
   const nextAttempts = [attempt, ...attempts.filter((item) => item.id !== attempt.id)];
