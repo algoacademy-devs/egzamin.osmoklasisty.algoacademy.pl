@@ -45,6 +45,14 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-27 — Iteration #24: broader old-format normalize. Founder caught
+  pp_2019_32 wciąż miał raw `Pokonanie zasadniczych trudności zadania
+  ............ 3 p.` / `Rozwiązanie, w którym jest istotny postęp ........ 2 p.`
+  / `Rozwiązanie, w którym postęp jest wprawdzie niewielki, ale konieczny...`
+  Mój poprzedni regex był za wąski (wymagał `Pokonanie\s+trudności` bez
+  `zadania` suffix, `postęp\s+(jest)?\s+(niewielki|istotny)` w ścisłym order).
+  Broader pattern teraz catch'uje wszystkie warianty, 5 dodatkowych tasków
+  znormalizowano. Final audit: **0 remaining old-format**.
 - 2026-04-27 — Iteration #23: multi-sposób duplicate tier fix + per-etap
   (max N pkt) annotation. Founder caught:
   (1) `pr_2024_07` (4 pkt) pokazywał `4 pkt – ...` 3 razy + `(dla sposobu III/IV)`
