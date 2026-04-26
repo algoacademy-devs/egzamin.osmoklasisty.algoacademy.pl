@@ -1411,7 +1411,17 @@ export function SolveTaskShell({
 
         {phase === "self-grade" ? (
           <>
-            <ArkuszTaskStemImage task={task} />
+            {/* Task content collapsible — student saw it on intro, defaults closed
+                during self-grade to minimize mobile scroll. Click to peek if needed. */}
+            <details className="group rounded-md border border-border bg-surface">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] text-ink-subtle hover:text-ink">
+                <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
+                Pokaż treść zadania
+              </summary>
+              <div className="border-t border-border p-2">
+                <ArkuszTaskStemImage task={task} topSpaced={false} />
+              </div>
+            </details>
             <SelfGradeForm
               task={task}
               onSubmit={handleSelfGradeSubmit}

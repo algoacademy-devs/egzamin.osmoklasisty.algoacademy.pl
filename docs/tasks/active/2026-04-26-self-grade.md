@@ -45,6 +45,13 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #13: mobile-first declutter. Founder: „user na
+  telefonie chce jak najmniej klikać/scrollować".
+  → Notatka collapsed default („▶ Dodaj notatkę (opcjonalnie)") — większość
+    userów nie pisze notatek, było visual noise.
+  → Treść zadania (`<ArkuszTaskStemImage>`) collapsed default w self-grade
+    phase (student widział na intro) — peek toggle „▶ Pokaż treść zadania".
+  Net: ~40% short scroll, chips + rubryka + Zapisz w jednym viewport mobile.
 - 2026-04-26 — Iteration #12: tier order normalized to MAX-FIRST (founder
   feedback: student wants to instantly check „did I get max?"). Python pass
   reorders 167/213 tasks to descending. Plus recovered 5 PR 2024-2025 outliers

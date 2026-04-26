@@ -172,15 +172,21 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         </a>
       )}
 
-      {/* Note (optional) */}
-      <textarea
-        rows={2}
-        maxLength={2000}
-        placeholder="Notatka (opcjonalnie)"
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        className="w-full rounded-md border border-[#d1d1d6] dark:border-border bg-white dark:bg-surface dark:text-ink p-2 text-[12px] resize-vertical placeholder:text-ink-subtle focus:outline-none focus:ring-1 focus:ring-[#16a34a] focus:border-[#16a34a]"
-      />
+      {/* Note (optional) — collapsed by default to reduce mobile friction. */}
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] text-ink-subtle hover:text-ink-muted">
+          <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
+          Dodaj notatkę (opcjonalnie)
+        </summary>
+        <textarea
+          rows={2}
+          maxLength={2000}
+          placeholder="Co zapamiętać?"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          className="mt-2 w-full rounded-md border border-[#d1d1d6] dark:border-border bg-white dark:bg-surface dark:text-ink p-2 text-[12px] resize-vertical placeholder:text-ink-subtle focus:outline-none focus:ring-1 focus:ring-[#16a34a] focus:border-[#16a34a]"
+        />
+      </details>
 
       {/* Actions — sticky at viewport bottom on mobile (no scroll-to-find).
           Padding-bottom on parent (sm:pb-0) keeps content above fixed bar.
