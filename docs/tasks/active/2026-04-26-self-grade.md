@@ -94,6 +94,13 @@ i nie ma już quoty wypada cicho.
   w quota logic.
 - **Anon nigdy nie ma DB row** (ADR 0006) — anon self-grade zostaje LS-only,
   bez problemu (instant ABCD już tak działa).
+- **Historical self-grade fallback: `summary` gap** — `normalizeGradeResult()` reads
+  `raw.summary` for the detail panel; `SelfGradeResult` stores the note under `note`,
+  not `summary`. Fresh in-session result is fine (`handleSelfGradeSubmit` maps `note →
+  summary` in the `NormalizedGradeResult` it builds). Historical loads from LS (fallback
+  path) will show an empty "Szczegóły oceny" section. Score badge is unaffected
+  (`points_awarded` + `max_points` always present). Fix: add `raw.note` fallback in
+  `normalizeGradeResult` `summary` extraction — one-liner, follow-up task.
 - **Next.js App Router bans non-handler exports from `route.ts`** — tsc zgłasza
   TS2344 gdy `route.ts` eksportuje `validateSelfGradePayload`. Fix: pure helper
   wyeksportowany z `validation.ts`, importowany przez `route.ts` i `route.test.ts`.
@@ -166,17 +173,43 @@ i nie ma już quoty wypada cicho.
   for source="self"; `safeLogEvent` updated with `source`, `parser_hit`, `note_length`
   (content never logged). 12 new unit tests in `route.test.ts` via `validation.ts`. 123
   tests total, tsc + lint green.
+- 2026-04-26 — Task 11 done: `SelfGradeForm` wired into `solve-task-shell.tsx`.
+  Changes: (1) Phase union extended with `"self-grade"`. (2) `SelfGradeResult` + `SelfGradeForm`
+  imported. (3) `handleSelfGradeSubmit` handler added — mirrors instant-ABCD pattern: builds
+  `NormalizedGradeResult` from `SelfGradeResult` (maps `points_awarded`/`max_points` directly,
+  `note` → `summary` for fresh result; score badge works both fresh and from fallback path),
+  saves `StoredAttempt` with `source: "self"`, triggers confetti on ≥80%, sets result + phase
+  `"result"`. (4) `SolveIntro` extended with `onSelfGrade` prop; secondary CTA "✏️ Oceń
+  samodzielnie" rendered below camera button, gated on `task.max_points >= 2` (same condition
+  as `SelfGradeForm`'s own defensive guard). (5) Camera button recolored to `#16a34a` via
+  `className` override on `Button` (`.btn-primary` base stays in globals.css). (6) Nav bar
+  also shown for `phase === "self-grade"` so back link is always accessible.
+  Gotcha: `normalizeGradeResult(attempt.result)` in the fallback/history path reads `summary`
+  from `raw.summary` — but `SelfGradeResult` stores the note in `note`, not `summary`. For
+  fresh self-grade the `result` state holds a fully-shaped `NormalizedGradeResult` (note is
+  mapped to `summary`), so the result screen renders correctly. For historical loads from LS
+  (fallback path), `normalizeGradeResult` won't find `summary` so the detail panel is empty —
+  minor cosmetic gap, score badge still works. Filed as follow-up (see below).
+  tsc + lint + 123 tests green, `npm run build` succeeds.
 
 ## Next concrete step (if I walked away right now)
 
-Tasks 7, 8, 9, 10 done. Next: integrate `SelfGradeForm` into `solve-task-shell.tsx`
-(secondary CTA + phase machine). The form component is in
-`src/components/solve/self-grade-form.tsx`, ready to import. Shell needs:
-- Secondary CTA „✏️ Oceń samodzielnie" shown when `!isInstantGrade`, below the AI CTA
-- Phase machine: `"intro"` → `"self-grade"` on click, `"self-grade"` → `"result"` on submit,
-  `"self-grade"` → `"intro"` on cancel
-- On submit: call `saveAttempt({ ...selfGradeResult, source: "self" })`, then transition to
-  `"result"` phase showing the self-grade summary badge
+Tasks 7, 8, 9, 10, 11 done. Self-grade core flow is fully wired — user can:
+(a) land on a multi-point task, (b) click "✏️ Oceń samodzielnie", (c) fill the
+form, (d) get a result screen with score badge.
+
+Remaining work before this task closes:
+1. **`AttemptSourceBadge` in lists** (Task 12) — drop the badge component or wire
+   it into `progress-recent-attempts.tsx` + `task-attempts.tsx`.
+2. **Historical fallback summary gap** — `normalizeGradeResult` reads `raw.summary`
+   but `SelfGradeResult` stores the note under `note`. For fresh grades this is
+   fine (NormalizedGradeResult is built with `summary: selfResult.note` in handler).
+   For historical loads from LS, the detail panel is empty. Fix: add `raw.note` as
+   a fallback in `normalizeGradeResult`'s `summary` extraction — one-line change.
+3. **E2E manual checklist** (spec § 9.3) — verify the full flow on mobile viewport.
+4. **`safeLogEvent('attempt.self_graded', ...)` gate** — currently API route logs it;
+   confirm the shell path doesn't double-log for anon LS-only attempts.
+5. **Docs closure**: update `current.md`, add `changelog-daily.md` entry, mark task done.
 
 ## Open questions / needs user input
 

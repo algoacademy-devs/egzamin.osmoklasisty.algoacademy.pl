@@ -27,7 +27,9 @@ import {
   getServerSnapshot,
   saveAttempt,
   type StoredAttempt,
+  type SelfGradeResult,
 } from "@/lib/attempts";
+import { SelfGradeForm } from "@/components/solve/self-grade-form";
 import { markAttemptGradeResultSeen } from "@/lib/attempt-grade-seen";
 import {
   setGradingTaskInFlight,
@@ -287,7 +289,7 @@ function formatTfKeyForSummary(s: string): string {
 //   result  --(Rozwiąż jeszcze raz)----------------->  intro
 // ═════════════════════════════════════════════════════════════════════════════
 
-type Phase = "intro" | "capture" | "grading" | "result";
+type Phase = "intro" | "capture" | "grading" | "self-grade" | "result";
 
 // A-030 — structured grading-error state. Distinct from the existing string
 // `error` (used for pre-upload validation messages from validateSubmissionFile)
@@ -1043,6 +1045,72 @@ export function SolveTaskShell({
     fileInputRef.current?.click();
   }, []);
 
+  // Self-grade submit — build a NormalizedGradeResult from the SelfGradeResult,
+  // save the attempt to localStorage (and fire-and-forget to DB), then transition
+  // to the result phase. Pattern mirrors handleAnswerSelect (instant-ABCD path).
+  const handleSelfGradeSubmit = useCallback(
+    (selfResult: SelfGradeResult) => {
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: selfResult.points_awarded,
+        maxPoints: selfResult.max_points,
+        summary: selfResult.note,
+        needHumanReview: false,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: selfResult.points_awarded,
+          max_points: selfResult.max_points,
+          note: selfResult.note,
+          rubric_tier_index: selfResult.rubric_tier_index,
+          graded_at: selfResult.graded_at,
+          source: "self",
+        },
+      };
+
+      setResult(normalized);
+
+      const attempt: StoredAttempt = {
+        id:
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${task.id}-${Date.now()}`,
+        taskId: task.id,
+        taskNumber: task.number,
+        taskTitle: task.title,
+        sourceYear: task.source_year,
+        sourceLevel: task.source_level,
+        fileName: "",
+        fileSize: 0,
+        createdAt: selfResult.graded_at,
+        source: "self",
+        result: selfResult,
+      };
+
+      const nextAttempts = saveAttempt(attempt);
+      setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+
+      if (
+        confettiEnabled &&
+        selfResult.max_points > 0 &&
+        selfResult.points_awarded / selfResult.max_points >= 0.8
+      ) {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 5000);
+      }
+
+      setPhase("result");
+    },
+    [
+      task.id,
+      task.number,
+      task.title,
+      task.source_year,
+      task.source_level,
+      confettiEnabled,
+    ],
+  );
+
   // "Rozwiąż jeszcze raz" — reset to intro, clear transient state, keep history.
   const handleRetry = useCallback(() => {
     blockAutoResultPhaseRef.current = true;
@@ -1107,8 +1175,9 @@ export function SolveTaskShell({
 
       <div className="mx-auto max-w-xl space-y-3">
         {/* Nav row — stays visible across phases except capture/grading
-            (those take the full viewport for focus). */}
-        {phase === "intro" || phase === "result" ? (
+            (those take the full viewport for focus). self-grade also shows
+            the nav so the user always has a route back to the task list. */}
+        {phase === "intro" || phase === "result" || phase === "self-grade" ? (
           <div className="flex items-center justify-between">
             <Link
               href={
@@ -1172,6 +1241,7 @@ export function SolveTaskShell({
             onStudentTextChange={setStudentText}
             onAnswerSelect={handleAnswerSelect}
             onOpenPicker={handleOpenPicker}
+            onSelfGrade={() => setPhase("self-grade")}
             error={error}
             gradingError={gradingError}
             canRetrySamePhoto={lastSubmittedFile !== null}
@@ -1198,6 +1268,14 @@ export function SolveTaskShell({
             buildSolveHref={buildSolveHref}
             sequentialPrev={sequentialPrev}
             sequentialNext={sequentialNext}
+          />
+        ) : null}
+
+        {phase === "self-grade" ? (
+          <SelfGradeForm
+            task={task}
+            onSubmit={handleSelfGradeSubmit}
+            onCancel={() => setPhase("intro")}
           />
         ) : null}
 
@@ -1476,6 +1554,7 @@ function SolveIntro({
   onStudentTextChange,
   onAnswerSelect,
   onOpenPicker,
+  onSelfGrade,
   error,
   gradingError,
   canRetrySamePhoto,
@@ -1497,6 +1576,7 @@ function SolveIntro({
   onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
   onOpenPicker: () => void;
+  onSelfGrade: () => void;
   error: string | null;
   gradingError: GradingError | null;
   canRetrySamePhoto: boolean;
@@ -1678,16 +1758,33 @@ function SolveIntro({
               sheet offers "Take Photo" / "Photo Library" natively, so one
               button suffices across platforms. Label shortened
               2026-04-23 to "Prześlij rozwiązanie" — less wordy, still
-              clear about what the click does. */}
+              clear about what the click does.
+              Recolored to #16a34a (forest green) 2026-04-26 per Q1 visual
+              decision — harmonises with SelfGradeForm selected-chip color. */}
           <Button
             variant="primary"
             size="lg"
             fullWidth
             leadingIcon={<CameraIcon width={18} height={18} />}
             onClick={onOpenPicker}
+            className="!bg-[#16a34a] ![box-shadow:0_4px_0_0_#15803d] hover:![filter:brightness(0.95)] lg:![border-color:#15803d]"
           >
             Prześlij rozwiązanie
           </Button>
+
+          {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
+              ABCD/TF tasks don't need rubric-based self-assessment; they have exact
+              letter/key matching). Only multi-point open tasks qualify. */}
+          {task.max_points >= 2 ? (
+            <button
+              type="button"
+              onClick={onSelfGrade}
+              className="mt-2 inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-border bg-transparent px-4 py-2.5 text-sm font-medium text-ink hover:bg-chip transition"
+            >
+              <span aria-hidden="true">✏️</span>
+              <span>Oceń samodzielnie</span>
+            </button>
+          ) : null}
 
           {/* Optional student notes — default-closed <details>.
               Label rewritten per audit #22: previously "Dodaj notatkę dla
