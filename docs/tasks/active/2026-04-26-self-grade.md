@@ -45,6 +45,15 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #21: dwa fixy po founder caught pp_2020_26.
+  (1) **isMultiEtap regex** za szeroki — łapał słowo „etap" w środku zdania
+      (np. „zrealizuje pierwszy etap rozwiązania"), false-positive 11 tasków
+      jako multi-etap. Tighter: `^...etap` z `re.M` (tylko line-start).
+  (2) **Old format „Zdający otrzymuje ... N p. gdy:"** nie znormalizowany
+      do `N pkt –` — LLM agent skupiał się na math, format pominął. Python
+      pass: regex replace 11 tasków, plus re-apply max-first reorder
+      (single-tier teraz po normalize, nie multi-etap).
+  pp_2020_26 teraz: 2 pkt na górze, 1 pkt poniżej, normalna chip + rubryka.
 - 2026-04-26 — Iteration #20: LLM-fix multi-etap inline fractions (re-dispatch
   z mniejszymi batchami after timeout). 5 paralelnych Sonnet subagentów ×
   8 tasków każdy = 40 multi-etap rubrics processed. Pierwsza próba batch 3+4

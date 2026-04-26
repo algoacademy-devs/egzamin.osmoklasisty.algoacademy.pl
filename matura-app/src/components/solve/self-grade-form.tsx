@@ -31,8 +31,10 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
 
   // Multi-etap tasks (29 z 222) — punkty sumują się niezależnie per etap.
   // Rubryka 20+ linii w UI = overwhelm. Default collapsed + amber notice.
+  // Tight: only LINE-START etap headers count. Inline mentions like
+  // „zrealizuje pierwszy etap rozwiązania" inside body text DON'T qualify.
   const isMultiEtap = useMemo(
-    () => /(Pierwszy|Drugi|Trzeci|Czwarty|Piąty|Szósty)\s+etap/i.test(rubricText),
+    () => /^(Pierwszy|Drugi|Trzeci|Czwarty|Piąty|Szósty)\s+etap/im.test(rubricText),
     [rubricText],
   );
 
