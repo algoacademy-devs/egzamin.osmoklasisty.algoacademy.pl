@@ -45,6 +45,14 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #17: multi-etap polish.
+  → Etap headers (Pierwszy/Drugi/Trzeci etap...) renderowane jako BOLD
+    z mt-5 + nowa linia (founder caught: były inline jako plain text).
+  → 932 lone-number artefakty wycięte (PDF column extraction leftovers
+    typu `2 4 2`, `1 2`, `3 13` na własnych liniach — denominatory ułamków
+    których agent nie zreconstrukował). Strip regex: `^[\d\s+\-−⋅.,/×]{1,15}$`
+    na własnej linii, drop. 218 tasków przeskanowanych, ~4-5 artefaktów per
+    task w średniej.
 - 2026-04-26 — Iteration #16: multi-etap UI fix. Founder: „uczeń przychodzi
   ma kliknąć od 0 do 4 i nagle ściana tekstu na 20 linii to dziwnie".
   Multi-etap rubryki (29/222 tasków) chowamy w `<details>` collapsed default,

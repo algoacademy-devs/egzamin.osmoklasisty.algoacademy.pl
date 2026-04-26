@@ -159,6 +159,7 @@ function RubricBody({
     | { kind: "tier"; pts: number; text: string }
     | { kind: "albo" }
     | { kind: "alt"; text: string }
+    | { kind: "etap"; text: string }
     | { kind: "para"; text: string };
 
   const blocks: Block[] = [];
@@ -175,6 +176,8 @@ function RubricBody({
       }
     } else if (bufKind === "alt") {
       blocks.push({ kind: "alt", text: text.replace(/^[–\-]\s*/, "") });
+    } else if (bufKind === "etap") {
+      blocks.push({ kind: "etap", text });
     } else if (bufKind === "para") {
       blocks.push({ kind: "para", text });
     }
@@ -195,7 +198,12 @@ function RubricBody({
     }
     const isTier = /^\d+\s*pkt\s*[–\-]/.test(line);
     const isAlt = /^[–\-]\s/.test(line);
-    if (isTier) {
+    const isEtap = /^(Pierwszy|Drugi|Trzeci|Czwarty|Piąty|Szósty)\s+etap/i.test(line);
+    if (isEtap) {
+      flushBuf();
+      bufKind = "etap";
+      buf.push(line);
+    } else if (isTier) {
       flushBuf();
       bufKind = "tier";
       buf.push(line);
@@ -227,6 +235,16 @@ function RubricBody({
             >
               <span className="font-bold text-ink">{b.pts} pkt</span>
               <span className="text-ink-muted"> – {b.text}</span>
+            </div>
+          );
+        }
+        if (b.kind === "etap") {
+          return (
+            <div
+              key={i}
+              className="font-bold text-ink mt-5 first:mt-0 mb-1 text-[13px]"
+            >
+              {b.text}
             </div>
           );
         }
