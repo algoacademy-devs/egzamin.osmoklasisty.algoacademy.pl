@@ -45,6 +45,16 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #22: full audit pass per founder request „przejrzyj
+  jsony jeszcze raz". Comprehensive Python sweep znalazł 4 patterns:
+  (1) Old format „Rozwiązanie pełne / Pokonanie zasadniczych trudności
+      ........ N p." → normalize to `N pkt –` (6 tasks)
+  (2) Number-first „N punkt(ów) zdający otrzymuje za:" → `N pkt –` (4 tasks)
+  (3) Bare „Uwagi" lines without `[\s.:]` after → strip via stricter regex (19 tasks)
+  (4) „Rozwiązanie (II sposób)" / „III sposób rozwiązania" tail blocks not
+      caught by extractor end-marker → strip until match (7 tasks)
+  Final state: 203/218 fully clean, 12 multi-etap z prose-only scoring
+  (UI działa, tylko brak per-tier highlight), 3 minor edge cases.
 - 2026-04-26 — Iteration #21: dwa fixy po founder caught pp_2020_26.
   (1) **isMultiEtap regex** za szeroki — łapał słowo „etap" w środku zdania
       (np. „zrealizuje pierwszy etap rozwiązania"), false-positive 11 tasków
