@@ -86,3 +86,61 @@ export function parseTieredRubric(
     .sort(([a], [b]) => b - a)
     .map(([points, description]) => ({ points, description }));
 }
+
+export interface RubricBlock {
+  /** Points for this tier (0..maxPoints). */
+  points: number;
+  /** First-line description (after "X pkt – ", trimmed; cap 250). */
+  headline: string;
+  /** Continuation lines until next "N pkt – " marker or end of rubric.
+   *  Includes "ALBO" alternatives and example lines. Empty when tier is one-liner. */
+  body: string[];
+}
+
+/**
+ * Slice a CKE rubric into per-tier blocks (full content, not just headline).
+ *
+ * Used for structured rendering: each tier becomes a card with header
+ * (`X pkt`) + main text + alternatives. Returns null when zero tiers found
+ * (callers fall back to plain `<pre>` of full rubric).
+ *
+ * Unlike `parseTieredRubric`, this preserves the entire multi-line block
+ * for each tier — including "ALBO" alternatives and inline math examples.
+ */
+export function parseRubricBlocks(
+  rubric: string | null | undefined,
+  maxPoints: number,
+): RubricBlock[] | null {
+  if (!rubric || maxPoints < 2) return null;
+
+  const lines = rubric.split("\n");
+  const tierStart = /^[\s•·*\-]*(\d+)\s*(?:pkt|p\.?|punkt(?:y|ów)?)\s*[–\-—:]\s*(.*)$/i;
+
+  const matches: Array<{ idx: number; points: number; headline: string }> = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i]?.match(tierStart);
+    if (!m) continue;
+    const ptsStr = m[1];
+    const headlineRaw = m[2];
+    if (ptsStr === undefined || headlineRaw === undefined) continue;
+    const pts = Number.parseInt(ptsStr, 10);
+    if (!Number.isFinite(pts) || pts < 0 || pts > maxPoints) continue;
+    if (matches.some((x) => x.points === pts)) continue;
+    matches.push({ idx: i, points: pts, headline: headlineRaw.trim().slice(0, MAX_DESC_LEN) });
+  }
+
+  if (matches.length === 0) return null;
+
+  const blocks: RubricBlock[] = [];
+  for (let k = 0; k < matches.length; k++) {
+    const cur = matches[k]!;
+    const nextIdx = matches[k + 1]?.idx ?? lines.length;
+    const body = lines
+      .slice(cur.idx + 1, nextIdx)
+      .map((l) => l.trimEnd())
+      .filter((l) => l.length > 0);
+    blocks.push({ points: cur.points, headline: cur.headline, body });
+  }
+
+  return blocks.sort((a, b) => b.points - a.points);
+}
