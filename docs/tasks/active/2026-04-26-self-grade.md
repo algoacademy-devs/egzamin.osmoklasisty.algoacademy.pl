@@ -145,9 +145,18 @@ i nie ma już quoty wypada cicho.
 - [ ] Docs: task file → done, `current.md` updated, `changelog-daily.md`
       entry dla dnia mergu
 
+- 2026-04-26 — Task 8 done: `SelfGradeForm` component implemented in
+  `matura-app/src/components/solve/self-grade-form.tsx`. Client component, self-contained,
+  no direct `saveAttempt` call. Renders chips 0..max_points (with parser-tier subtitles when
+  tiers available), CKE rubric as scrollable `<pre>`, optional `solution_short` box,
+  textarea with 20-char gate, counter, submit/cancel actions. `handleSubmit` builds full
+  `SelfGradeResult` payload incl. `rubric_tier_index`. Defensive `max_points < 2` guard
+  returns null. tsc + lint + 111 tests green.
+
 ## Next concrete step (if I walked away right now)
 
-Task 7 complete. Next: Task 8 — `SelfGradeForm` component.
+Task 8 complete. Next: integrate `SelfGradeForm` into `solve-task-shell.tsx` (secondary CTA
++ phase machine), then Task 10 API extension for `source="self"`.
 Prereqs done: `source` field in `StoredAttempt`, `SelfGradeResult` type,
 `AttemptSourceBadge` component. Form needs: chips 0..max_points, rubric text,
 optional solution_short box, textarea note ≥20 chars, submit saves
