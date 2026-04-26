@@ -11,7 +11,6 @@ import {
 } from "@/lib/attempt-grade-seen";
 import {
   isAiModelGradedAttempt,
-  isAiModelGradedAttempt,
   loadAttempts,
   subscribeToAttempts,
   getServerSnapshot,
