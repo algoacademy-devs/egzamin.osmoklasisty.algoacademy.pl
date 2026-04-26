@@ -470,7 +470,7 @@ export function SolveTaskShell({
   const isInstantTf = maybeTfVersions !== null;
   const threeDigitAccepted = useMemo(
     () => getInstantThreeDigitAcceptedAnswers(task),
-    [task.id, task.answer_key],
+    [task],
   );
   const isInstantThreeDigit = threeDigitAccepted !== null;
   const isInstantGrade =
@@ -1811,7 +1811,7 @@ function SolveIntro({
                     <input
                       aria-label={`Cyfra ${i + 1} z trzech`}
                       autoComplete="one-time-code"
-                      className="h-14 w-14 shrink-0 rounded-sm border border-border bg-chip text-center font-serif text-2xl font-semibold tabular-nums text-ink outline-none focus:outline focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent sm:h-16 sm:w-16"
+                      className="h-14 w-14 shrink-0 rounded-sm border border-border bg-chip text-center font-serif text-2xl font-semibold tabular-nums text-ink focus:outline-2 focus:-outline-offset-2 focus:outline-accent sm:h-16 sm:w-16"
                       inputMode="numeric"
                       key={i}
                       maxLength={1}

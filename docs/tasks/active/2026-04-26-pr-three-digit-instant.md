@@ -7,6 +7,7 @@ Zadania PR z trzema kratkami na cyfry (2 pkt all-or-nothing w zasadach CKE) maj�
 ## Stan pracy
 
 - [AGENT] 2026-04-26: lista ID + `answer_key` / override w `matura-app/src/lib/instant-three-digit-answer.ts`; UI trzech pól w `solve-task-shell.tsx`; PR 2019 = wiele poprawnych kodowań z zasad.
+- [AGENT] 2026-04-26: badge „Sprawdź ocenę” na `/progress` tylko dla prób z `provider !== self` (ocena AI), nie dla instant/local — `isAiModelGradedAttempt` w `attempts.ts` + warunek w `progress-recent-attempts.tsx`.
 
 ## Next concrete step
 
