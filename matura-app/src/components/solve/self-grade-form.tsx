@@ -172,9 +172,11 @@ function RubricBody({
     if (!buf.length || !bufKind) return;
     const text = buf.join(" ").trim();
     if (bufKind === "tier") {
-      const m = text.match(/^(\d+)\s*pkt\s*[–\-]\s*(.+)$/);
-      if (m?.[1] && m?.[2]) {
-        blocks.push({ kind: "tier", pts: parseInt(m[1], 10), text: m[2] });
+      // Allow empty description — `4 pkt –` (no inline desc) renders as header,
+      // followed body paragraphs render as separate continuation elements.
+      const m = text.match(/^(\d+)\s*pkt\s*[–\-]\s*(.*)$/);
+      if (m?.[1]) {
+        blocks.push({ kind: "tier", pts: parseInt(m[1], 10), text: (m[2] ?? "").trim() });
       }
     } else if (bufKind === "alt") {
       blocks.push({ kind: "alt", text: text.replace(/^[–\-]\s*/, "") });
@@ -236,7 +238,7 @@ function RubricBody({
               }
             >
               <span className="font-bold text-ink">{b.pts} pkt</span>
-              <span className="text-ink-muted"> – {b.text}</span>
+              {b.text && <span className="text-ink-muted"> – {b.text}</span>}
             </div>
           );
         }

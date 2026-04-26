@@ -45,6 +45,15 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-27 — Iteration #25: parser fix for empty-description tiers.
+  Founder caught: pp_2019_32 chips show 0..4 but rubric body shows ZERO
+  `N pkt` markers — only "Zdający obliczy k = 27" / "Zdający zapisze...". 
+  Bug: my normalize wrote `4 pkt –\n\nDescription paragraph`, ale RubricBody
+  parser regex `(.+)$` wymagał ≥1 znak description po dash. Empty desc
+  → tier silently dropped → no marker visible.
+  Fix: regex `(.*)` (zero-or-more), render conditionally `b.text && ...`.
+  Tier headers wszędzie teraz widoczne nawet bez inline opisu, body paragraphs
+  pokazują się jako continuation block.
 - 2026-04-27 — Iteration #24: broader old-format normalize. Founder caught
   pp_2019_32 wciąż miał raw `Pokonanie zasadniczych trudności zadania
   ............ 3 p.` / `Rozwiązanie, w którym jest istotny postęp ........ 2 p.`
