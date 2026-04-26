@@ -1198,7 +1198,9 @@ export function SolveTaskShell({
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
-              showArkuszStem={Boolean(attemptIdFromUrl && result === null)}
+              showArkuszStem={
+                isInstantGrade || Boolean(attemptIdFromUrl && result === null)
+              }
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
