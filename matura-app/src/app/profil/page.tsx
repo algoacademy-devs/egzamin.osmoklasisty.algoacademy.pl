@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 import { isUserPremium } from "@/db/queries";
+import { MaturaGoalToggle } from "@/components/profil/matura-goal-toggle";
 
 /**
  * Profile page — minimal placeholder per MISMATCH-003.
@@ -49,9 +50,7 @@ export default async function ProfilePage() {
                 </span>
               ) : null}
             </div>
-            <p className="text-sm text-ink-muted">
-              Maturzysta · matura podstawowa
-            </p>
+            <p className="text-sm text-ink-muted">{user?.email ?? ""}</p>
           </div>
         </div>
 
@@ -65,14 +64,7 @@ export default async function ProfilePage() {
           </div>
         ) : null}
 
-        <div className="mt-8 rounded-md border border-dashed border-border bg-surface p-5 text-sm text-ink-muted">
-          <p className="text-pretty">
-            Pełny profil (szkoła, cel maturalny, osiągnięcia, ustawienia
-            przypomnień, eksport postępu) pojawi się razem z kontem i
-            synchronizacją między urządzeniami. Na razie wszystkie dane są
-            zapisane lokalnie w tej przeglądarce.
-          </p>
-        </div>
+        <MaturaGoalToggle />
 
         <div className="mt-6 space-y-2 text-sm">
           <Link

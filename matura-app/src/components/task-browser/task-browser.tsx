@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   isAttemptGradeResultUnseen,
   getGradeSeenServerSnapshot,
@@ -530,6 +530,25 @@ export function TaskBrowser({
   // "Więcej filtrów" button — there's no longer a UI affordance that
   // needs the aggregate count, and ActiveFilterPills displays each
   // filter individually anyway.
+
+  // Apply the user's stored matura level preference (PP/PR) on cold visits.
+  // Only runs once on mount; skipped when the URL already has an explicit
+  // `?level=` param (bookmarks, share links, user explicitly changed it).
+  const levelPrefApplied = useRef(false);
+  useEffect(() => {
+    if (levelPrefApplied.current || levelParamPresent) return;
+    levelPrefApplied.current = true;
+    try {
+      const stored = window.localStorage.getItem("matura:target-level");
+      if (stored === "PR") {
+        const nextParams = new URLSearchParams(window.location.search);
+        nextParams.set("level", "PR");
+        router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
+      }
+    } catch {
+      // localStorage not available
+    }
+  }, [levelParamPresent, pathname, router]);
 
   function navigateSearchParams(
     updates: Record<string, string>,
