@@ -102,100 +102,98 @@ export function BetterModelSupportCard() {
           role="list"
           aria-label="Porównanie korzyści premium"
         >
-            <div
-              className="rounded-md border border-border bg-surface px-3 py-3 shadow-sm"
-              role="listitem"
-            >
-              <div className="flex items-start gap-2.5">
-                <span
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-ok-soft text-ok"
+          <div
+            className="rounded-md border border-border bg-surface px-3 py-3 shadow-sm"
+            role="listitem"
+          >
+            <div className="flex items-start gap-2.5">
+              <span
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-ok-soft text-ok"
+                aria-hidden="true"
+              >
+                <TargetIcon width={22} height={22} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-serif text-3xl font-semibold tabular-nums leading-none tracking-tight text-ink">
+                    50%
+                  </span>
+                  <span className="text-sm font-bold leading-snug text-ink">
+                    wyższa trafność
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-snug text-ink-muted">
+                  Wskażemy,{" "}
+                  <span className="font-medium text-ink">gdzie tkwi błąd</span>{" "}
+                  i{" "}
+                  <span className="font-medium text-ink">
+                    na czym dokładnie polega
+                  </span>
+                </p>
+
+                {/* 2/3 vs 1 toru = premium ma 1,5× długość = +50% względem dziś */}
+                <div
+                  className="mt-2.5 grid grid-cols-[max-content_1fr] items-center gap-x-2 gap-y-1.5"
                   aria-hidden="true"
                 >
-                  <TargetIcon width={22} height={22} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className="font-serif text-3xl font-semibold tabular-nums leading-none tracking-tight text-ink">
-                      50%
-                    </span>
-                    <span className="text-sm font-bold leading-snug text-ink">
-                      wyższa trafność
-                    </span>
+                  <span className="text-[10px] font-medium uppercase tracking-wide text-ink-subtle whitespace-nowrap">
+                    Dziś
+                  </span>
+                  <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
+                    <div className="h-full w-2/3 rounded-full bg-ink-subtle/45" />
                   </div>
-                  <p className="mt-1 text-xs leading-snug text-ink-muted">
-                    Wskażemy,{" "}
-                    <span className="font-medium text-ink">
-                      gdzie tkwi błąd
-                    </span>{" "}
-                    i{" "}
-                    <span className="font-medium text-ink">
-                      na czym dokładnie polega
-                    </span>
-                  </p>
-
-                  {/* 2/3 vs 1 toru = premium ma 1,5× długość = +50% względem dziś */}
-                  <div
-                    className="mt-2.5 grid grid-cols-[max-content_1fr] items-center gap-x-2 gap-y-1.5"
-                    aria-hidden="true"
-                  >
-                    <span className="text-[10px] font-medium uppercase tracking-wide text-ink-subtle whitespace-nowrap">
-                      Dziś
-                    </span>
-                    <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
-                      <div className="h-full w-2/3 rounded-full bg-ink-subtle/45" />
-                    </div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-ok whitespace-nowrap">
-                      Premium
-                    </span>
-                    <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
-                      <div className="h-full w-full rounded-full bg-ok" />
-                    </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-ok whitespace-nowrap">
+                    Premium
+                  </span>
+                  <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
+                    <div className="h-full w-full rounded-full bg-ok" />
                   </div>
                 </div>
               </div>
             </div>
-            <div
-              className="rounded-md border border-border bg-surface px-3 py-3 shadow-sm"
-              role="listitem"
-            >
-              <div className="flex items-start gap-2.5">
-                <span
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-warn-soft text-warn"
+          </div>
+          <div
+            className="rounded-md border border-border bg-surface px-3 py-3 shadow-sm"
+            role="listitem"
+          >
+            <div className="flex items-start gap-2.5">
+              <span
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-warn-soft text-warn"
+                aria-hidden="true"
+              >
+                <FireIcon width={22} height={22} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-serif text-3xl font-semibold tabular-nums leading-none tracking-tight text-ink">
+                    3×
+                  </span>
+                  <span className="text-sm font-bold leading-snug text-ink">
+                    szybszą odpowiedź
+                  </span>
+                </div>
+
+                {/* Pasek: pełna szerokość śladu = ten sam „tor”; wypełnienie 1/3 vs 1 = ~3× szybciej */}
+                <div
+                  className="mt-2.5 grid grid-cols-[max-content_1fr] items-center gap-x-2 gap-y-1.5"
                   aria-hidden="true"
                 >
-                  <FireIcon width={22} height={22} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className="font-serif text-3xl font-semibold tabular-nums leading-none tracking-tight text-ink">
-                      3×
-                    </span>
-                    <span className="text-sm font-bold leading-snug text-ink">
-                      szybszą odpowiedź
-                    </span>
+                  <span className="text-[10px] font-medium uppercase tracking-wide text-ink-subtle whitespace-nowrap">
+                    Dziś
+                  </span>
+                  <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
+                    <div className="h-full w-1/3 rounded-full bg-ink-subtle/50" />
                   </div>
-
-                  {/* Pasek: pełna szerokość śladu = ten sam „tor”; wypełnienie 1/3 vs 1 = ~3× szybciej */}
-                  <div
-                    className="mt-2.5 grid grid-cols-[max-content_1fr] items-center gap-x-2 gap-y-1.5"
-                    aria-hidden="true"
-                  >
-                    <span className="text-[10px] font-medium uppercase tracking-wide text-ink-subtle whitespace-nowrap">
-                      Dziś
-                    </span>
-                    <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
-                      <div className="h-full w-1/3 rounded-full bg-ink-subtle/50" />
-                    </div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-warn whitespace-nowrap">
-                      Premium
-                    </span>
-                    <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
-                      <div className="h-full w-full rounded-full bg-warn" />
-                    </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-warn whitespace-nowrap">
+                    Premium
+                  </span>
+                  <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
+                    <div className="h-full w-full rounded-full bg-warn" />
                   </div>
                 </div>
               </div>
             </div>
+          </div>
         </div>
 
         <p className="text-xs leading-relaxed text-ink-subtle">
@@ -213,7 +211,7 @@ export function BetterModelSupportCard() {
           leadingIcon={<SparkIcon width={18} height={18} />}
           onClick={() => void goToCheckout()}
         >
-          {busy ? "Przekierowanie…" : "Wesprzyj rozwój — Stripe"}
+          {busy ? "Przekierowanie…" : "Wesprzyj rozwój"}
         </Button>
         <p className="text-center text-[11px] text-ink-subtle">
           Bezpieczna płatność Stripe

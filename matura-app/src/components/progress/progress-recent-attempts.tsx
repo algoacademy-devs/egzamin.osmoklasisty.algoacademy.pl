@@ -10,6 +10,7 @@ import {
   subscribeAttemptGradeSeen,
 } from "@/lib/attempt-grade-seen";
 import {
+  isAiModelGradedAttempt,
   loadAttempts,
   subscribeToAttempts,
   getServerSnapshot,
@@ -218,7 +219,8 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
           <ul className="divide-y divide-border rounded-sm border border-border bg-surface">
             {pageRows.map((a) => {
               const score = extractScore(a);
-              const showCheckGradeBadge = isAttemptGradeResultUnseen(a.id);
+              const showCheckGradeBadge =
+                isAiModelGradedAttempt(a) && isAttemptGradeResultUnseen(a.id);
               void gradeSeenVersion;
 
               return (
