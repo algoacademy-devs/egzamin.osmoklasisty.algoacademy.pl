@@ -17,7 +17,6 @@ import {
 import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
 import {
-  formatSubTag,
   stripTaskPrefix,
   difficultyLabel,
 } from "@/lib/task-presentation";
