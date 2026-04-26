@@ -45,6 +45,15 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #15: multi-etap rubric reconstruction + max-first
+  reorder skip. Founder caught: pr_2025_11 (6 pkt task) showed only „1 pkt"
+  + „0 pkt" — agent stopped at first „Uwaga." between Etap I and Etap II.
+  Identified 37 multi-etap tasks (rubric has „Pierwszy/Drugi/Trzeci etap"
+  prose markers OR multiple „Zasady oceniania" headers). Re-extracted with:
+  (a) end marker = „Przykładowe rozwiązanie" only (skip inline „Uwaga.");
+  (b) inline Uwagi blocks stripped between etaps; (c) NO max-first reorder
+  for multi-etap (etap order is meaningful — Etap I/II/III/IV must stay).
+  29 tasks updated, sizes grew 3-50x (e.g., pr_2025_11: 153 → 2046 chars).
 - 2026-04-26 — Iteration #14: actions IMMEDIATELY after chips (founder:
   sticky-bottom = thumb stretch + iPhone safe-area issue). Order now:
   Header → Chips → [Anuluj | Zapisz] → Rubric → collapsed extras. Student
