@@ -37,6 +37,7 @@ import {
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
+import { MathText } from "@/components/math-text";
 import Button from "@/components/ui/button";
 import Chip from "@/components/ui/chip";
 import {
@@ -2645,7 +2646,7 @@ function SolveResultView({
         {result.keyMistake ? (
           <p className="border-l-2 border-bad pl-3 text-sm leading-relaxed text-ink">
             <span className="font-semibold text-bad">Kluczowy błąd: </span>
-            {result.keyMistake}
+            <MathText text={result.keyMistake} />
           </p>
         ) : null}
 
@@ -2695,7 +2696,7 @@ function SolveResultView({
                     Podsumowanie
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink">
-                    {result.summary}
+                    <MathText text={result.summary} />
                   </p>
                 </div>
               ) : null}
@@ -2706,7 +2707,7 @@ function SolveResultView({
                     Uzasadnienie
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                    {result.scoreRationale}
+                    <MathText text={result.scoreRationale} />
                   </p>
                 </div>
               ) : null}
@@ -2718,7 +2719,7 @@ function SolveResultView({
                   </div>
                   <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
                     {result.mistakesFound.map((item) => (
-                      <li key={item}>• {item}</li>
+                      <li key={item}>• <MathText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -2731,7 +2732,7 @@ function SolveResultView({
                   </div>
                   <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
                     {result.strengths.map((item) => (
-                      <li key={item}>• {item}</li>
+                      <li key={item}>• <MathText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -2834,7 +2835,7 @@ function SolveResultView({
             className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
-            Szczegóły zadania Szczegóły zadania
+            Szczegóły zadania
           </Link>
         </div>
       </div>
@@ -3010,7 +3011,7 @@ function CriterionRow({
         </span>
       </summary>
       <p className="border-t border-border px-3 py-2.5 text-xs leading-relaxed text-ink-subtle">
-        {criterion.explanation}
+        <MathText text={criterion.explanation ?? ""} />
       </p>
       {animationCss}
     </details>
