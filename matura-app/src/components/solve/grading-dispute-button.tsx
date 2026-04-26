@@ -31,7 +31,8 @@ import type { Task } from "@/lib/types";
  * on disk for a possible revival, orphaned pending 2-week signal review.
  *
  * Hidden when photo isn't in memory (historical attempts) or the grade
- * was instant-local (closed_abcd 1-pkt — no AI call to dispute).
+ * was instant-local (closed_abcd 1-pkt, PR three-digit kratki — no AI call
+ * to dispute).
  */
 
 export interface DisputeContext {

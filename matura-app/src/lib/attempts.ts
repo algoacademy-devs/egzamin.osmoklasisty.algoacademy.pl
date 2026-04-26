@@ -39,7 +39,9 @@ function readRawAttempts(): StoredAttempt[] {
     }
 
     const parsed = JSON.parse(raw) as unknown;
-    _cache = Array.isArray(parsed) ? (parsed as StoredAttempt[]) : EMPTY_ATTEMPTS;
+    _cache = Array.isArray(parsed)
+      ? (parsed as StoredAttempt[])
+      : EMPTY_ATTEMPTS;
     return _cache;
   } catch {
     _cache = EMPTY_ATTEMPTS;
@@ -134,7 +136,10 @@ export function isAiModelGradedAttempt(attempt: StoredAttempt): boolean {
 
 export function saveAttempt(attempt: StoredAttempt): StoredAttempt[] {
   const attempts = readRawAttempts();
-  const nextAttempts = [attempt, ...attempts.filter((item) => item.id !== attempt.id)];
+  const nextAttempts = [
+    attempt,
+    ...attempts.filter((item) => item.id !== attempt.id),
+  ];
   writeRawAttempts(nextAttempts);
 
   // Fire-and-forget: if the user is logged in, mirror the attempt to DB.

@@ -13,6 +13,9 @@ _Updated: 2026-04-25 EOD (three-tier grading quota PR `feat/three-tier-grading-q
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`pr-three-digit-instant`](../tasks/active/2026-04-26-pr-three-digit-instant.md) —
+  PR „kratki” (3 cyfry, 2 pkt) — instant lokalna ocena w `/solve`, lista lat
+  2015–2022 wg spec użytkownika; PR 2019 = wiele kodowań z zasad CKE.
 - [`three-tier-grading-quota`](../tasks/active/2026-04-25-three-tier-grading-quota.md) —
   **P0 pre-launch, code-complete + audited 2026-04-25 EOD**. PR branch
   `feat/three-tier-grading-quota`, HEAD `90462a7`+ post-audit fixes,
