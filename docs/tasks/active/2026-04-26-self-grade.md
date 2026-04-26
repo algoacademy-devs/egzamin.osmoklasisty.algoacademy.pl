@@ -45,6 +45,13 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #18: tighten artifact regex (founder concern).
+  Previous strip used `[\d\s+\-−⋅.,/×]{1,15}` which deleted lines like
+  `100−4` / `25−` / `+4` from 76 single-tier tasks (potentially legitimate
+  fragments). Restored from git, re-applied CONSERVATIVE regex `[\d\s.,]{1,12}`
+  — only pure digits/dots/commas/spaces. Now: 856 lines stripped (was 932),
+  0 single-tier tasks have operator-containing lines removed. Multi-etap
+  broken-fraction reconstruction still pending LLM-fix subagent.
 - 2026-04-26 — Iteration #17: multi-etap polish.
   → Etap headers (Pierwszy/Drugi/Trzeci etap...) renderowane jako BOLD
     z mt-5 + nowa linia (founder caught: były inline jako plain text).
