@@ -2690,7 +2690,7 @@ function SolveResultView({
             className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
-            Wróć do zadania
+            Szczegóły zadania
           </Link>
         </div>
       </div>
