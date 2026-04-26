@@ -45,6 +45,13 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #11: extended cleanup beyond SelfGradeForm. Founder
+  found raw bloated rubric on `/task/[id]` page (`task/[id]/page.tsx` rendered
+  raw `task.grading_rubric` w 2 miejscach: collapsible „Pełny tekst CKE" +
+  preview „Kryteria oceniania CKE"). Switch obu na cleaned-rubrics-v2 z
+  fallback do raw. Plus batch 5 corruption finally fixed (Polish quotes
+  workaround) → all 8 batches merged: **213 non-empty / 222 multipoint open
+  cleaned**. Remaining 9 truncated source rubrics fall back to raw text.
 - 2026-04-26 — Iteration #10: LLM cleanup of all 222 rubrics via 8 paralelnych
   Sonnet subagentów. Każdy bierze batch arkuszy, czyta raw broken-PDF-extraction
   text z `data/tasks/*.json`, reconstruktuje math z context (broken superscripts,

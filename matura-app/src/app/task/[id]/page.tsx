@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/icons";
 import { TaskDetailActions } from "@/components/task-detail/task-detail-actions";
 import { ZadaniaBackLink } from "@/components/task-detail/zadania-back-link";
+import cleanedRubrics from "@/data/cleaned-rubrics-v2.json";
+
+const CLEANED: Record<string, string> = cleanedRubrics as Record<string, string>;
 import {
   TaskAttempts,
   TaskAttemptsCount,
@@ -358,7 +361,7 @@ export default async function TaskDetailPage({
                     ze swoim rozwiązaniem.
                   </p>
                   <div className="whitespace-pre-wrap">
-                    {task.grading_rubric}
+                    {CLEANED[task.id] ?? task.grading_rubric}
                   </div>
                 </div>
               </Collapsible>
@@ -469,13 +472,13 @@ export default async function TaskDetailPage({
               {/* Rubric preview — first 3 criteria lines of the full
                   grading_rubric. The full rubric stays in the collapsible
                   on the left column. */}
-              {task.grading_rubric ? (
+              {(CLEANED[task.id] ?? task.grading_rubric) ? (
                 <div className="rounded-md border border-border bg-surface p-4">
                   <div className="pb-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
                     Kryteria oceniania CKE
                   </div>
                   <ul className="space-y-1.5 text-xs leading-relaxed text-ink-muted">
-                    {task.grading_rubric
+                    {(CLEANED[task.id] ?? task.grading_rubric)
                       .split("\n")
                       .map((line) => line.trim())
                       .filter((line) => line.length > 0)
