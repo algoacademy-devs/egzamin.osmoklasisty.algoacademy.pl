@@ -673,9 +673,11 @@ export function SolveTaskShell({
     markAttemptGradeResultSeen(currentAttemptId);
   }, [phase, currentAttemptId, currentResult]);
 
-  // Cached grade on this task: go straight to the assessment view. Re-runs
-  // when attempts hydrate from localStorage; `blockAutoResultPhaseRef` keeps
-  // "Rozwiąż jeszcze raz" on intro. Per-task: reset the ref in `task.id` effect.
+  // Cached grade on this task: go straight to the assessment view ONLY when
+  // student already maxed it (otherwise let them try again from intro — no
+  // spoiler-by-default). `?attempt=<id>` URL param overrides (explicit nav
+  // from /progress to view a specific attempt). `blockAutoResultPhaseRef`
+  // also overrides ("Rozwiąż jeszcze raz" → stay intro).
   useEffect(() => {
     if (blockAutoResultPhaseRef.current) {
       return;
@@ -686,9 +688,15 @@ export function SolveTaskShell({
       result === null &&
       !suppressAttemptFallback
     ) {
-      setPhase("result");
+      const maxPts = currentResult.maxPoints ?? 0;
+      const ptsAwarded = currentResult.pointsAwarded ?? 0;
+      const hasMaxScore = maxPts > 0 && ptsAwarded === maxPts;
+      const explicitAttemptNav = attemptIdFromUrl !== null;
+      if (hasMaxScore || explicitAttemptNav) {
+        setPhase("result");
+      }
     }
-  }, [phase, currentResult, result, suppressAttemptFallback]);
+  }, [phase, currentResult, result, suppressAttemptFallback, attemptIdFromUrl]);
 
   // Auto-scroll to result when we enter the result phase.
   useEffect(() => {

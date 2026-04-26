@@ -45,6 +45,14 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #19: no spoiler-by-default. Founder: „wejście
+  w niezrobione zadanie powinno otwierać tryb solve, nie historię ze
+  spoilerem". Auto-result-jump (`solve-task-shell.tsx:683`) teraz gated
+  na `hasMaxScore` (pointsAwarded === maxPoints). Bez max → stay intro.
+  Wyjątek: `?attempt=<id>` w URL (explicit nav z /progress) override'uje.
+  Plus: subagent LLM-fix multi-etap timeout'ował (10 min API limit, 40
+  tasków × ~3KB każdy za dużo na single dispatch). To-fix-later: mniejsze
+  batche lub manual pass na pojedyncze worst-offender tasks.
 - 2026-04-26 — Iteration #18: tighten artifact regex (founder concern).
   Previous strip used `[\d\s+\-−⋅.,/×]{1,15}` which deleted lines like
   `100−4` / `25−` / `+4` from 76 single-tier tasks (potentially legitimate
