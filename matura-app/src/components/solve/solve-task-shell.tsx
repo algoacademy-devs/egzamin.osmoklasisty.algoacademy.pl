@@ -17,8 +17,6 @@ import {
 import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
 import {
-  formatMegaTag,
-  formatSubTag,
   stripTaskPrefix,
   difficultyLabel,
 } from "@/lib/task-presentation";
@@ -473,8 +471,7 @@ export function SolveTaskShell({
     [task],
   );
   const isInstantThreeDigit = threeDigitAccepted !== null;
-  const isInstantGrade =
-    isInstantAbc || isInstantTf || isInstantThreeDigit;
+  const isInstantGrade = isInstantAbc || isInstantTf || isInstantThreeDigit;
   // PP exams: multiple versions share an answer_key string like "A / B / C" or "PF / FP"
   const answerVersions = useMemo(() => {
     if (maybeTfVersions) return maybeTfVersions;
@@ -536,6 +533,16 @@ export function SolveTaskShell({
       return withQuery(`/solve/${taskId}`, next.toString());
     },
     [searchParams, task.id],
+  );
+
+  /** Deep-link to a saved submission on this task (mirrors /progress list). */
+  const buildAttemptHref = useCallback(
+    (attemptId: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      next.set("attempt", attemptId);
+      return withQuery(pathname, next.toString());
+    },
+    [searchParams, pathname],
   );
 
   /** Neighbors in `getTaskListItems()` order (same as static task list). */
@@ -613,7 +620,8 @@ export function SolveTaskShell({
 
   useEffect(() => {
     if (result === null) return;
-    if (searchParams.get("from") !== "progress") return;
+    const from = searchParams.get("from");
+    if (from !== "progress" && from !== "browser") return;
     const next = new URLSearchParams(searchParams.toString());
     if (!next.has("from")) return;
     next.delete("from");
@@ -1343,9 +1351,11 @@ export function SolveTaskShell({
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
-              showArkuszStem={
-                isInstantGrade || Boolean(attemptIdFromUrl && result === null)
-              }
+              // Treść (obrazek z arkusza) gdy wynik jest tylko z pamięci/LS, nie ze
+              // świeżej sesji — m.in. wejście z Bazy z /solve bez ?attempt= albo
+              // z /progress?attempt=; po właśnie wykonanej ocenie `result` jest
+              // ustawione, więc duplikatu treści u góry nie ma.
+              showArkuszStem={result === null}
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
@@ -1400,35 +1410,6 @@ export function SolveTaskShell({
               }
             />
 
-            {/* Task details (collapsed, after result) */}
-            {/* <details className="group bg-surface border border-border rounded-md">
-              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-                <span className="text-sm font-semibold text-ink">
-                  Szczegóły zadania
-                </span>
-                <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">
-                  ▶
-                </span>
-              </summary>
-              <div className="space-y-3 border-t border-border px-4 py-3">
-                <div>
-                  <div className="text-xs text-ink-subtle">Dział</div>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <Chip variant="neutral" size="sm">
-                      {formatMegaTag(task.mega_tag)}
-                    </Chip>
-                    <Chip variant="neutral" size="sm">
-                      {formatSubTag(task.sub_tag)}
-                    </Chip>
-                  </div>
-                </div>
-                <div className="text-sm text-ink-muted">
-                  <span className="text-ink-subtle">Wymaganie: </span>
-                  {task.cke_requirement_code}
-                </div>
-              </div>
-            </details> */}
-
             {/* Attempt history — cross-tab sync preserved via saveAttempt/attempts store */}
             {attempts.length > 0 ? (
               <details className="group bg-surface border border-border rounded-md">
@@ -1460,11 +1441,23 @@ export function SolveTaskShell({
                       attempt.result,
                     );
                     const pct = scorePercent(normalizedResult);
+                    const isActive = attempt.id === currentAttemptId;
 
                     return (
-                      <div
-                        className="flex items-center justify-between rounded-sm bg-chip px-3 py-2.5"
+                      <Link
                         key={attempt.id}
+                        href={buildAttemptHref(attempt.id)}
+                        scroll={false}
+                        aria-current={isActive ? "true" : undefined}
+                        onClick={() => {
+                          setResult(null);
+                        }}
+                        className={
+                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                          (isActive
+                            ? "bg-surface ring-1 ring-inset ring-border-strong"
+                            : "bg-chip hover:bg-chip/70")
+                        }
                       >
                         <div className="min-w-0">
                           <div className="text-sm tabular-nums text-ink">
@@ -1494,7 +1487,7 @@ export function SolveTaskShell({
                             brak wyniku
                           </span>
                         )}
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>
@@ -1679,7 +1672,10 @@ function SolveIntro({
   threeDigitRefs: MutableRefObject<(HTMLInputElement | null)[]>;
   onTfSelect: (row: number, choice: "P" | "F") => void;
   onThreeDigitInput: (index: number, value: string) => void;
-  onThreeDigitKeyDown: (index: number, e: KeyboardEvent<HTMLInputElement>) => void;
+  onThreeDigitKeyDown: (
+    index: number,
+    e: KeyboardEvent<HTMLInputElement>,
+  ) => void;
   onThreeDigitPaste: (text: string) => void;
   studentText: string;
   onStudentTextChange: (value: string) => void;
@@ -2749,8 +2745,8 @@ function SolveResultView({
             Co-było-dobre into one expander. Each of those echoes what's
             already in the criteria accordion but sometimes adds nuance,
             so we keep them available without forcing the student to read
-            a wall of redundant text. Placed above premium / support so
-            grading detail stays primary. */}
+            a wall of redundant text. Placed before feedback / support so
+            the expandable grade narrative sits above the Stripe CTA. */}
         {result.summary ||
         result.scoreRationale ||
         result.mistakesFound.length > 0 ||
@@ -2820,9 +2816,9 @@ function SolveResultView({
         ) : null}
 
         {/*
-         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (`feedbackSlot`) and
-         * voluntary Stripe support (`BetterModelSupportCard`) sit under criteria + detail
-         * accordion. Instant “typing only” path skips the support card.
+         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (feedbackSlot) and
+         * voluntary Stripe support (`BetterModelSupportCard`) follow grade details.
+         * Instant “typing only” path skips the support card.
          */}
         {feedbackSlot || !isInstantGrade ? (
           <div className="space-y-3">
@@ -2913,7 +2909,7 @@ function SolveResultView({
             className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
-            Szczegóły zadania
+            Szczegóły zadania Szczegóły zadania
           </Link>
         </div>
       </div>
