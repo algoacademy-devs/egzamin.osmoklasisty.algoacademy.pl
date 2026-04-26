@@ -151,38 +151,43 @@ export function loadAttemptsForTask(taskId: string): StoredAttempt[] {
 }
 
 /**
- * Grading provider on the stored result (`openai` from /api/grade; `self` when
- * absent — instant ABCD/TF/three-digit and any explicit self-grade). Matches
- * POST /api/attempts normalization.
+ * True when the attempt was produced by the AI grader (photo path), not
+ * instant/local (ABCD, TF, digits, self-grade). Used for "Sprawdź ocenę" and
+ * dispute affordances that only apply to model-graded work.
+ *
+ * AI responses include `provider` on the raw API payload (nested under
+ * `result.raw` in NormalizedGradeResult). Instant paths omit it.
  */
-export function getStoredAttemptProvider(attempt: StoredAttempt): string {
-  const r = attempt.result;
-  if (typeof r !== "object" || r === null) {
-    return "self";
+export function isAiModelGradedAttempt(attempt: StoredAttempt): boolean {
+  if (typeof attempt.result !== "object" || attempt.result === null) {
+    return false;
   }
-  const rec = r as Record<string, unknown>;
-  const raw = rec.raw;
+  const top = attempt.result as Record<string, unknown>;
+  if (top.provider === "self") {
+    return false;
+  }
+  if (typeof top.provider === "string" && top.provider.length > 0) {
+    return true;
+  }
+  const raw = top.raw;
   if (typeof raw === "object" && raw !== null) {
-    const p = (raw as Record<string, unknown>).provider;
-    if (typeof p === "string" && p.length > 0) {
-      return p;
+    const r = raw as Record<string, unknown>;
+    if (r.provider === "self") {
+      return false;
+    }
+    if (typeof r.provider === "string" && r.provider.length > 0) {
+      return true;
     }
   }
-  const top = rec.provider;
-  if (typeof top === "string" && top.length > 0) {
-    return top;
-  }
-  return "self";
-}
-
-/** True when the attempt came from the AI grader (not instant/local self-check). */
-export function isAiModelGradedAttempt(attempt: StoredAttempt): boolean {
-  return getStoredAttemptProvider(attempt) !== "self";
+  return false;
 }
 
 export function saveAttempt(attempt: StoredAttempt): StoredAttempt[] {
   const attempts = readRawAttempts();
-  const nextAttempts = [attempt, ...attempts.filter((item) => item.id !== attempt.id)];
+  const nextAttempts = [
+    attempt,
+    ...attempts.filter((item) => item.id !== attempt.id),
+  ];
   writeRawAttempts(nextAttempts);
 
   // Fire-and-forget: if the user is logged in, mirror the attempt to DB.

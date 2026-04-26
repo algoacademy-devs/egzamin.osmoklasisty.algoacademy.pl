@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 /**
  * FilterBar — compact top row of the task browser.
  *
@@ -76,6 +78,31 @@ export function FilterBar({
   onRatingPresetChange,
   onResetFilters,
 }: FilterBarProps) {
+  const [inputValue, setInputValue] = useState(query);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setInputValue(query);
+  }, [query]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
+
+  function handleQueryChange(value: string) {
+    setInputValue(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => onQueryChange(value), 200);
+  }
+
+  function clearQuery() {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    setInputValue("");
+    onQueryChange("");
+  }
+
   return (
     <div className="space-y-3 lg:space-y-0">
       {/* Single row at lg+, wrap at smaller widths */}
@@ -93,15 +120,15 @@ export function FilterBar({
             spellCheck={false}
             type="search"
             name="taskSearch"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
+            value={inputValue}
+            onChange={(event) => handleQueryChange(event.target.value)}
             placeholder="Szukaj zadania (numer, dział, temat)…"
             className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle"
           />
-          {query.length > 0 ? (
+          {inputValue.length > 0 ? (
             <button
               type="button"
-              onClick={() => onQueryChange("")}
+              onClick={clearQuery}
               aria-label="Wyczyść wyszukiwanie"
               className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted transition hover:bg-chip hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >

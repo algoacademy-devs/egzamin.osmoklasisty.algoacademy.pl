@@ -220,7 +220,7 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
             {pageRows.map((a) => {
               const score = extractScore(a);
               const showCheckGradeBadge =
-                isAiModelGradedAttempt(a) && isAttemptGradeResultUnseen(a.id);
+                isAttemptGradeResultUnseen(a.id) && isAiModelGradedAttempt(a);
               void gradeSeenVersion;
 
               return (
@@ -245,9 +245,7 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
                           </span>
                         </span>
                         {showCheckGradeBadge ? (
-                          <span
-                            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info max-sm:mt-0.5"
-                          >
+                          <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info max-sm:mt-0.5">
                             <SparkleIcon
                               width={12}
                               height={12}

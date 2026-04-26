@@ -16,7 +16,10 @@ import {
 } from "react";
 import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
-import { stripTaskPrefix, difficultyLabel } from "@/lib/task-presentation";
+import {
+  stripTaskPrefix,
+  difficultyLabel,
+} from "@/lib/task-presentation";
 import {
   loadAttemptsForTask,
   loadAttempts,
@@ -36,6 +39,7 @@ import {
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
+import { MathText } from "@/components/math-text";
 import Button from "@/components/ui/button";
 import Chip from "@/components/ui/chip";
 import {
@@ -61,6 +65,14 @@ import {
   getInstantThreeDigitAcceptedAnswers,
   instantThreeDigitSummary,
 } from "@/lib/instant-three-digit-answer";
+import { buildExemplaryStoredAttempt } from "@/lib/exemplary-grade-attempt";
+import {
+  isRecord,
+  asString,
+  normalizeGradeResult,
+  type NormalizedGradeResult,
+  type GradeCriterion,
+} from "@/lib/grade-result-normalize";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -74,29 +86,6 @@ function isConfettiEnabled(): boolean {
   return stored !== "false";
 }
 
-type GradeCriterion = {
-  criterion?: string;
-  points?: number;
-  explanation?: string;
-};
-
-type NormalizedGradeResult = {
-  pointsAwarded?: number;
-  maxPoints?: number;
-  confidence?: number;
-  needHumanReview?: boolean;
-  summary?: string;
-  keyMistake?: string;
-  extractedSolution?: string;
-  scoreRationale?: string;
-  matchedRubricClause?: string;
-  rejectionReason?: string;
-  mistakesFound: string[];
-  strengths: string[];
-  criteria: GradeCriterion[];
-  raw: Record<string, unknown>;
-};
-
 // Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
 // bundle doesn't pull in the server-side Gemini SDK via grading.ts.
 const BLOCKING_REJECTIONS = new Set([
@@ -108,52 +97,6 @@ const BLOCKING_REJECTIONS = new Set([
 
 function withQuery(pathname: string, query: string): string {
   return query.length > 0 ? `${pathname}?${query}` : pathname;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function asNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : undefined;
-}
-
-function asBoolean(value: unknown): boolean | undefined {
-  return typeof value === "boolean" ? value : undefined;
-}
-
-function asString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim().length > 0
-    ? value
-    : undefined;
-}
-
-function asStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter(
-    (item): item is string =>
-      typeof item === "string" && item.trim().length > 0,
-  );
-}
-
-function asCriteria(value: unknown): GradeCriterion[] {
-  if (!Array.isArray(value)) return [];
-
-  return value
-    .filter(isRecord)
-    .map((item) => ({
-      criterion: asString(item.criterion),
-      points: asNumber(item.points),
-      explanation: asString(item.explanation),
-    }))
-    .filter(
-      (item) =>
-        Boolean(item.criterion) ||
-        typeof item.points === "number" ||
-        Boolean(item.explanation),
-    );
 }
 
 function extractErrorMessage(
@@ -174,44 +117,6 @@ function extractErrorMessage(
   }
 
   return fallbackMessage;
-}
-
-function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
-  const raw = isRecord(payload) ? payload : {};
-
-  const pointsAwarded = asNumber(
-    raw.points_awarded ?? raw.pointsAwarded ?? raw.awarded_points,
-  );
-  const maxPoints = asNumber(raw.max_points ?? raw.maxPoints);
-  const confidence = asNumber(raw.confidence);
-  const needHumanReview = asBoolean(
-    raw.need_human_review ?? raw.needHumanReview,
-  );
-  const summary = asString(raw.summary) ?? asString(raw.note); // self-grade stores note, not summary
-  const scoreRationale = asString(raw.score_rationale);
-  const matchedRubricClause = asString(raw.matched_rubric_clause);
-  const keyMistakeRaw = raw.key_mistake ?? raw.keyMistake;
-  const keyMistake =
-    typeof keyMistakeRaw === "string" && keyMistakeRaw.trim().length > 0
-      ? keyMistakeRaw.trim()
-      : undefined;
-
-  return {
-    pointsAwarded,
-    maxPoints,
-    confidence,
-    needHumanReview,
-    summary,
-    keyMistake,
-    extractedSolution: asString(raw.extracted_solution),
-    scoreRationale,
-    matchedRubricClause,
-    rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
-    mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),
-    strengths: asStringArray(raw.strengths),
-    criteria: asCriteria(raw.criteria),
-    raw,
-  };
 }
 
 function formatTimestamp(timestamp: string): string {
@@ -470,8 +375,7 @@ export function SolveTaskShell({
     [task],
   );
   const isInstantThreeDigit = threeDigitAccepted !== null;
-  const isInstantGrade =
-    isInstantAbc || isInstantTf || isInstantThreeDigit;
+  const isInstantGrade = isInstantAbc || isInstantTf || isInstantThreeDigit;
   // PP exams: multiple versions share an answer_key string like "A / B / C" or "PF / FP"
   const answerVersions = useMemo(() => {
     if (maybeTfVersions) return maybeTfVersions;
@@ -535,6 +439,16 @@ export function SolveTaskShell({
     [searchParams, task.id],
   );
 
+  /** Deep-link to a saved submission on this task (mirrors /progress list). */
+  const buildAttemptHref = useCallback(
+    (attemptId: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      next.set("attempt", attemptId);
+      return withQuery(pathname, next.toString());
+    },
+    [searchParams, pathname],
+  );
+
   /** Neighbors in `getTaskListItems()` order (same as static task list). */
   const { sequentialPrev, sequentialNext } = useMemo(() => {
     const idx = allTasks.findIndex((t) => t.id === task.id);
@@ -574,6 +488,30 @@ export function SolveTaskShell({
     setAttempts(loadAttemptsForTask(task.id));
   }, [task.id]);
 
+  /**
+   * Dev only: visiting `/solve/<open-task>?exemplary=1` inserts a fixed localStorage
+   * attempt with the same math-heavy mock as `DEV_MOCK_GRADING`, then opens the result
+   * view (no API call, no photo). Stripped from the URL after apply.
+   */
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    if (isInstantGrade) return;
+    const ex = searchParams.get("exemplary");
+    if (ex !== "1" && ex !== "true") return;
+
+    const attempt = buildExemplaryStoredAttempt(task);
+    const next = saveAttempt(attempt);
+    setAttempts(next.filter((item) => item.taskId === task.id));
+    setResult(null);
+    setPhase("result");
+
+    const nextSp = new URLSearchParams(searchParams.toString());
+    if (nextSp.has("exemplary")) {
+      nextSp.delete("exemplary");
+      router.replace(withQuery(pathname, nextSp.toString()));
+    }
+  }, [task, isInstantGrade, searchParams, pathname, router]);
+
   useEffect(() => {
     blockAutoResultPhaseRef.current = false;
   }, [task.id]);
@@ -610,7 +548,8 @@ export function SolveTaskShell({
 
   useEffect(() => {
     if (result === null) return;
-    if (searchParams.get("from") !== "progress") return;
+    const from = searchParams.get("from");
+    if (from !== "progress" && from !== "browser") return;
     const next = new URLSearchParams(searchParams.toString());
     if (!next.has("from")) return;
     next.delete("from");
@@ -1369,7 +1308,6 @@ export function SolveTaskShell({
         {phase === "intro" ? (
           <SolveIntro
             task={task}
-            hasPriorSubmissions={attempts.length > 0}
             isInstantGrade={isInstantGrade}
             isInstantTf={isInstantTf}
             isInstantThreeDigit={isInstantThreeDigit}
@@ -1441,9 +1379,11 @@ export function SolveTaskShell({
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
-              showArkuszStem={
-                isInstantGrade || Boolean(attemptIdFromUrl && result === null)
-              }
+              // Treść (obrazek z arkusza) gdy wynik jest tylko z pamięci/LS, nie ze
+              // świeżej sesji — m.in. wejście z Bazy z /solve bez ?attempt= albo
+              // z /progress?attempt=; po właśnie wykonanej ocenie `result` jest
+              // ustawione, więc duplikatu treści u góry nie ma.
+              showArkuszStem={result === null}
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
@@ -1499,35 +1439,6 @@ export function SolveTaskShell({
               }
             />
 
-            {/* Task details (collapsed, after result) */}
-            {/* <details className="group bg-surface border border-border rounded-md">
-              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-                <span className="text-sm font-semibold text-ink">
-                  Szczegóły zadania
-                </span>
-                <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">
-                  ▶
-                </span>
-              </summary>
-              <div className="space-y-3 border-t border-border px-4 py-3">
-                <div>
-                  <div className="text-xs text-ink-subtle">Dział</div>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <Chip variant="neutral" size="sm">
-                      {formatMegaTag(task.mega_tag)}
-                    </Chip>
-                    <Chip variant="neutral" size="sm">
-                      {formatSubTag(task.sub_tag)}
-                    </Chip>
-                  </div>
-                </div>
-                <div className="text-sm text-ink-muted">
-                  <span className="text-ink-subtle">Wymaganie: </span>
-                  {task.cke_requirement_code}
-                </div>
-              </div>
-            </details> */}
-
             {/* Attempt history — cross-tab sync preserved via saveAttempt/attempts store */}
             {attempts.length > 0 ? (
               <details className="group bg-surface border border-border rounded-md">
@@ -1559,11 +1470,23 @@ export function SolveTaskShell({
                       attempt.result,
                     );
                     const pct = scorePercent(normalizedResult);
+                    const isActive = attempt.id === currentAttemptId;
 
                     return (
-                      <div
-                        className="flex items-center justify-between rounded-sm bg-chip px-3 py-2.5"
+                      <Link
                         key={attempt.id}
+                        href={buildAttemptHref(attempt.id)}
+                        scroll={false}
+                        aria-current={isActive ? "true" : undefined}
+                        onClick={() => {
+                          setResult(null);
+                        }}
+                        className={
+                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                          (isActive
+                            ? "bg-surface ring-1 ring-inset ring-border-strong"
+                            : "bg-chip hover:bg-chip/70")
+                        }
                       >
                         <div className="min-w-0">
                           <div className="text-sm tabular-nums text-ink">
@@ -1593,7 +1516,7 @@ export function SolveTaskShell({
                             brak wyniku
                           </span>
                         )}
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>
@@ -1737,7 +1660,6 @@ function SequentialTaskNav({
 
 function SolveIntro({
   task,
-  hasPriorSubmissions,
   isInstantGrade,
   isInstantTf,
   isInstantThreeDigit,
@@ -1766,8 +1688,6 @@ function SolveIntro({
   buildSolveHref,
 }: {
   task: Task;
-  /** After at least one saved attempt, stem sits in „Treść zadania” accordion; first visit is flat. */
-  hasPriorSubmissions: boolean;
   isInstantGrade: boolean;
   isInstantTf: boolean;
   isInstantThreeDigit: boolean;
@@ -1779,7 +1699,10 @@ function SolveIntro({
   threeDigitRefs: MutableRefObject<(HTMLInputElement | null)[]>;
   onTfSelect: (row: number, choice: "P" | "F") => void;
   onThreeDigitInput: (index: number, value: string) => void;
-  onThreeDigitKeyDown: (index: number, e: KeyboardEvent<HTMLInputElement>) => void;
+  onThreeDigitKeyDown: (
+    index: number,
+    e: KeyboardEvent<HTMLInputElement>,
+  ) => void;
   onThreeDigitPaste: (text: string) => void;
   studentText: string;
   onStudentTextChange: (value: string) => void;
@@ -1816,11 +1739,7 @@ function SolveIntro({
       {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
           Zadanie {task.number}. (0–{task.max_points})
         </h2> */}
-      {hasPriorSubmissions ? (
-        <TaskStemAccordion task={task} defaultOpen />
-      ) : (
-        <ArkuszTaskStemImage task={task} />
-      )}
+      <ArkuszTaskStemImage task={task} />
       {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
           style={{ transition: "background-color var(--motion-fast) ease-out" }}
@@ -2860,7 +2779,7 @@ function SolveResultView({
         {result.keyMistake ? (
           <p className="border-l-2 border-bad pl-3 text-sm leading-relaxed text-ink">
             <span className="font-semibold text-bad">Kluczowy błąd: </span>
-            {result.keyMistake}
+            <MathText text={result.keyMistake} />
           </p>
         ) : null}
 
@@ -2885,8 +2804,8 @@ function SolveResultView({
             Co-było-dobre into one expander. Each of those echoes what's
             already in the criteria accordion but sometimes adds nuance,
             so we keep them available without forcing the student to read
-            a wall of redundant text. Placed above premium / support so
-            grading detail stays primary. */}
+            a wall of redundant text. Placed before feedback / support so
+            the expandable grade narrative sits above the Stripe CTA. */}
         {result.summary ||
         result.scoreRationale ||
         result.mistakesFound.length > 0 ||
@@ -2910,7 +2829,7 @@ function SolveResultView({
                     Podsumowanie
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink">
-                    {result.summary}
+                    <MathText text={result.summary} />
                   </p>
                 </div>
               ) : null}
@@ -2921,7 +2840,7 @@ function SolveResultView({
                     Uzasadnienie
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                    {result.scoreRationale}
+                    <MathText text={result.scoreRationale} />
                   </p>
                 </div>
               ) : null}
@@ -2933,7 +2852,7 @@ function SolveResultView({
                   </div>
                   <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
                     {result.mistakesFound.map((item) => (
-                      <li key={item}>• {item}</li>
+                      <li key={item}>• <MathText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -2946,7 +2865,7 @@ function SolveResultView({
                   </div>
                   <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
                     {result.strengths.map((item) => (
-                      <li key={item}>• {item}</li>
+                      <li key={item}>• <MathText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -2956,9 +2875,9 @@ function SolveResultView({
         ) : null}
 
         {/*
-         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (`feedbackSlot`) and
-         * voluntary Stripe support (`BetterModelSupportCard`) sit under criteria + detail
-         * accordion. Instant “typing only” path skips the support card.
+         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (feedbackSlot) and
+         * voluntary Stripe support (`BetterModelSupportCard`) follow grade details.
+         * Instant “typing only” path skips the support card.
          */}
         {feedbackSlot || !isInstantGrade ? (
           <div className="space-y-3">
@@ -3223,7 +3142,7 @@ function CriterionRow({
         </span>
       </summary>
       <p className="border-t border-border px-3 py-2.5 text-xs leading-relaxed text-ink-subtle">
-        {criterion.explanation}
+        <MathText text={criterion.explanation ?? ""} />
       </p>
       {animationCss}
     </details>

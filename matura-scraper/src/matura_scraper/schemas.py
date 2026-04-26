@@ -167,6 +167,7 @@ class Task(BaseModel):
     solution_short: str = ""
     grading_rubric: str = ""
     arkusz_pdf_page: int | None = None
+    zasady_pdf_page: int | None = None
     task_asset: TaskAsset | None = None
     pdf_page: int | None = None
     source_year: int

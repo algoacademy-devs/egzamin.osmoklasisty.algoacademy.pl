@@ -2,13 +2,21 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  isAttemptGradeResultUnseen,
+  getGradeSeenServerSnapshot,
+  getGradeSeenVersion,
+  subscribeAttemptGradeSeen,
+} from "@/lib/attempt-grade-seen";
+import {
+  isAiModelGradedAttempt,
   loadAttempts,
   subscribeToAttempts,
   getServerSnapshot,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { SparkleIcon } from "@/components/ui/icons";
 import type { TaskListItem } from "@/lib/types";
 import {
   difficultyClass,
@@ -131,9 +139,18 @@ function parsePage(value: string | null): number {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
+function stripDiacritics(value: string): string {
+  // NFD splits ó→o+U+0301, ą→a+U+0328, ż→z+U+0307 etc.; strip the combining marks.
+  // ł (U+0142) has no NFD form — handle it after lowercasing.
+  return value.normalize("NFD").replace(/̀-ͯ/g, "");
+}
+
 function normalizeSearchValue(value: string): string {
-  // Invariant H — pl-PL locale lowercasing for Polish diacritics.
-  return value.toLocaleLowerCase("pl-PL").replace(/\s+/g, " ").trim();
+  return stripDiacritics(value)
+    .toLocaleLowerCase("pl-PL")
+    .replace(/ł/g, "l")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function matchesTagFilters(
@@ -152,58 +169,14 @@ function matchesTagFilters(
   );
 }
 
-function matchesTaskSearch(task: TaskListItem, query: string): boolean {
-  if (!query) {
-    return true;
-  }
-
-  const relatedTagLabels = task.tag_refs.flatMap(([megaTag, subTag]) => [
-    formatMegaTag(megaTag),
-    formatSubTag(subTag),
-  ]);
-
-  // ⚠️ CRITICAL PRE-LAUNCH TODO — full-text search on task statements.
-  //
-  // The haystack below indexes only METADATA: task.number, task.id,
-  // task.title (usually just "Zadanie 1" — i.e. useless), source_year,
-  // source_level, formatted mega/sub tag names, task type label,
-  // related tag labels. The actual problem text (`task.statement`) and
-  // the grading rubric (`task.grading_rubric`) are NOT indexed.
-  //
-  // User impact: a student searching for "kwadratowa", "trójkąt",
-  // "pochodna", or any real math vocabulary finds nothing, because
-  // the only title value is the arkusz position, not the problem
-  // content. The search bar is, as the founder put it on 2026-04-24,
-  // "basically useless if this doesn't index the tasks yet."
-  //
-  // Paired decision (2026-04-24): the Dział filter UI was removed
-  // because it duplicated this broken search — low-value + high-bloat
-  // without a working text search to pair with. When this TODO ships,
-  // the Dział filter should come back as a companion affordance (pick
-  // Dział → narrow the search corpus by mega_tag). See task-browser
-  // filter-bar.tsx header comment and the public-ia-bloat-cut task
-  // file for the design trail.
-  //
-  // Launch-readiness placement: this is a P1 (not P0) — the app still
-  // ships without working search because browse-by-filter is primary.
-  // But "search that doesn't search" is a paper-cut the founder
-  // flagged explicitly, so leaving the placeholder visible without
-  // backing content is a small trust tax that ideally gets paid
-  // before launch week.
-  const haystack = normalizeSearchValue(
-    [
-      task.number,
-      task.id,
-      task.title,
-      String(task.source_year),
-      task.source_level,
-      formatMegaTag(task.mega_tag),
-      formatSubTag(task.sub_tag),
-      formatTaskType(task.task_type),
-      ...relatedTagLabels,
-    ].join(" "),
-  );
-
+// ⚠️ CRITICAL PRE-LAUNCH TODO — full-text search on task statements.
+// The haystack (built per-task in `taskHaystacks` useMemo) only indexes
+// METADATA fields. task.statement and task.grading_rubric are NOT indexed
+// — students searching real math vocab ("kwadratowa", "trójkąt") find
+// nothing. P1 — app ships without it since browse-by-filter is primary,
+// but the founder flagged it as a trust tax (2026-04-24).
+function matchesTaskSearch(haystack: string, query: string): boolean {
+  if (!query) return true;
   return haystack.includes(query);
 }
 
@@ -257,6 +230,41 @@ function compareTasks(
   }
 
   return left.id.localeCompare(right.id);
+}
+
+function resolveAttemptScoreMeta(
+  latestAttemptByTaskId: Map<string, StoredAttempt>,
+  taskId: string,
+): {
+  attempt: StoredAttempt;
+  awardedPoints: number | null;
+  maxPoints: number | null;
+  ratio: number | null;
+} | null {
+  const attempt = latestAttemptByTaskId.get(taskId);
+  if (!attempt || typeof attempt.result !== "object" || attempt.result === null) {
+    return attempt ? { attempt, awardedPoints: null, maxPoints: null, ratio: null } : null;
+  }
+  const raw = attempt.result as Record<string, unknown>;
+  const awardedPointsRaw = raw.points_awarded ?? raw.pointsAwarded;
+  const maxPointsRaw = raw.max_points ?? raw.maxPoints;
+  const awardedPoints =
+    typeof awardedPointsRaw === "number" && Number.isFinite(awardedPointsRaw)
+      ? awardedPointsRaw
+      : null;
+  const maxPoints =
+    typeof maxPointsRaw === "number" && Number.isFinite(maxPointsRaw) && maxPointsRaw > 0
+      ? maxPointsRaw
+      : null;
+  return {
+    attempt,
+    awardedPoints,
+    maxPoints,
+    ratio:
+      typeof awardedPoints === "number" && typeof maxPoints === "number"
+        ? awardedPoints / maxPoints
+        : null,
+  };
 }
 
 export function TaskBrowser({
@@ -346,105 +354,122 @@ export function TaskBrowser({
     : defaultDir;
   const taskQuery = searchParams.get("q")?.trim() ?? "";
   const normalizedTaskQuery = normalizeSearchValue(taskQuery);
+
+  const taskHaystacks = useMemo(
+    () =>
+      new Map(
+        tasks.map((task) => {
+          const relatedTagLabels = task.tag_refs.flatMap(([mt, st]) => [
+            formatMegaTag(mt),
+            formatSubTag(st),
+          ]);
+          return [
+            task.id,
+            normalizeSearchValue(
+              [
+                task.number,
+                task.id,
+                task.title,
+                String(task.source_year),
+                task.source_level,
+                formatMegaTag(task.mega_tag),
+                formatSubTag(task.sub_tag),
+                formatTaskType(task.task_type),
+                ...relatedTagLabels,
+              ].join(" "),
+            ),
+          ];
+        }),
+      ),
+    [tasks],
+  );
+
   const requestedPage = parsePage(searchParams.get("page"));
-  const latestAttemptByTaskId = new Map<string, StoredAttempt>();
-
-  for (const attempt of attempts) {
-    const existingAttempt = latestAttemptByTaskId.get(attempt.taskId);
-    if (!existingAttempt || attempt.createdAt > existingAttempt.createdAt) {
-      latestAttemptByTaskId.set(attempt.taskId, attempt);
+  const latestAttemptByTaskId = useMemo(() => {
+    const map = new Map<string, StoredAttempt>();
+    for (const attempt of attempts) {
+      const existing = map.get(attempt.taskId);
+      if (!existing || attempt.createdAt > existing.createdAt) {
+        map.set(attempt.taskId, attempt);
+      }
     }
+    return map;
+  }, [attempts]);
+
+  // Invariant I — score badges extract pointsAwarded / maxPoints and display
+  // the exact ratio; no bucketing, no rounding beyond the percent cast.
+  const getAttemptScoreMeta = useCallback(
+    (taskId: string) => resolveAttemptScoreMeta(latestAttemptByTaskId, taskId),
+    [latestAttemptByTaskId],
+  );
+
+  const gradeSeenVersion = useSyncExternalStore(
+    subscribeAttemptGradeSeen,
+    getGradeSeenVersion,
+    getGradeSeenServerSnapshot,
+  );
+
+  function getShowCheckGradeBadge(taskId: string): boolean {
+    void gradeSeenVersion;
+    const meta = getAttemptScoreMeta(taskId);
+    if (!meta?.attempt) return false;
+    if (!isAiModelGradedAttempt(meta.attempt)) return false;
+    return isAttemptGradeResultUnseen(meta.attempt.id);
   }
 
-  function getAttemptScoreMeta(taskId: string): {
-    attempt: StoredAttempt;
-    awardedPoints: number | null;
-    maxPoints: number | null;
-    ratio: number | null;
-  } | null {
-    const attempt = latestAttemptByTaskId.get(taskId);
+  const filteredTasks = useMemo(
+    () =>
+      tasks
+        .filter((task) => {
+          const attemptScore = getAttemptScoreMeta(task.id);
 
-    if (!attempt || typeof attempt.result !== "object" || attempt.result === null) {
-      return attempt ? { attempt, awardedPoints: null, maxPoints: null, ratio: null } : null;
-    }
+          if (!matchesTagFilters(task, megaTag, subTag)) return false;
+          if (level !== "all" && task.source_level !== level) return false;
+          if (year !== "all" && String(task.source_year) !== year) return false;
+          if (taskType === "closed" && task.task_type === "open") return false;
+          if (taskType === "open" && task.task_type !== "open") return false;
+          if (attemptFilter === "attempted" && !attemptScore) return false;
+          if (attemptFilter === "not_attempted" && attemptScore) return false;
+          if (!matchesTaskSearch(taskHaystacks.get(task.id) ?? "", normalizedTaskQuery)) return false;
+          if (task.difficulty_rating < ratingMin || task.difficulty_rating > ratingMax) return false;
+          return true;
+        })
+        .sort((left, right) => {
+          if (sort === "worst_score") {
+            const leftScore = getAttemptScoreMeta(left.id);
+            const rightScore = getAttemptScoreMeta(right.id);
+            const scoreDirection = dir === "desc" ? 1 : -1;
 
-    const raw = attempt.result as Record<string, unknown>;
-    // Invariant I — score badges extract pointsAwarded / maxPoints and display
-    // the exact ratio; no bucketing, no rounding beyond the percent cast.
-    const awardedPointsRaw = raw.points_awarded ?? raw.pointsAwarded;
-    const maxPointsRaw = raw.max_points ?? raw.maxPoints;
-    const awardedPoints =
-      typeof awardedPointsRaw === "number" && Number.isFinite(awardedPointsRaw)
-        ? awardedPointsRaw
-        : null;
-    const maxPoints =
-      typeof maxPointsRaw === "number" && Number.isFinite(maxPointsRaw) && maxPointsRaw > 0
-        ? maxPointsRaw
-        : null;
-
-    return {
-      attempt,
-      awardedPoints,
-      maxPoints,
-      ratio:
-        typeof awardedPoints === "number" && typeof maxPoints === "number"
-          ? awardedPoints / maxPoints
-          : null,
-    };
-  }
-
-  const filteredTasks = tasks
-    .filter((task) => {
-      const attemptScore = getAttemptScoreMeta(task.id);
-
-      if (!matchesTagFilters(task, megaTag, subTag)) {
-        return false;
-      }
-      if (level !== "all" && task.source_level !== level) {
-        return false;
-      }
-      if (year !== "all" && String(task.source_year) !== year) {
-        return false;
-      }
-      if (taskType === "closed" && task.task_type === "open") {
-        return false;
-      }
-      if (taskType === "open" && task.task_type !== "open") {
-        return false;
-      }
-      if (attemptFilter === "attempted" && !attemptScore) {
-        return false;
-      }
-      if (attemptFilter === "not_attempted" && attemptScore) {
-        return false;
-      }
-      if (!matchesTaskSearch(task, normalizedTaskQuery)) {
-        return false;
-      }
-      if (task.difficulty_rating < ratingMin || task.difficulty_rating > ratingMax) {
-        return false;
-      }
-      return true;
-    })
-    .sort((left, right) => {
-      if (sort === "worst_score") {
-        const leftScore = getAttemptScoreMeta(left.id);
-        const rightScore = getAttemptScoreMeta(right.id);
-        const scoreDirection = dir === "desc" ? 1 : -1;
-
-        if (leftScore && rightScore) {
-          const leftRatio = leftScore.ratio ?? 1;
-          const rightRatio = rightScore.ratio ?? 1;
-          if (leftRatio !== rightRatio) {
-            return (leftRatio - rightRatio) * scoreDirection;
+            if (leftScore && rightScore) {
+              const leftRatio = leftScore.ratio ?? 1;
+              const rightRatio = rightScore.ratio ?? 1;
+              if (leftRatio !== rightRatio) {
+                return (leftRatio - rightRatio) * scoreDirection;
+              }
+            } else if (leftScore || rightScore) {
+              return leftScore ? -scoreDirection : scoreDirection;
+            }
           }
-        } else if (leftScore || rightScore) {
-          return leftScore ? -scoreDirection : scoreDirection;
-        }
-      }
 
-      return compareTasks(left, right, sort, dir);
-    });
+          return compareTasks(left, right, sort, dir);
+        }),
+    [
+      tasks,
+      megaTag,
+      subTag,
+      level,
+      year,
+      taskType,
+      attemptFilter,
+      normalizedTaskQuery,
+      ratingMin,
+      ratingMax,
+      sort,
+      dir,
+      taskHaystacks,
+      getAttemptScoreMeta,
+    ],
+  );
 
   const totalPages = Math.max(1, Math.ceil(filteredTasks.length / TASKS_PER_PAGE));
   const currentPage = Math.min(requestedPage, totalPages);
@@ -505,6 +530,25 @@ export function TaskBrowser({
   // "Więcej filtrów" button — there's no longer a UI affordance that
   // needs the aggregate count, and ActiveFilterPills displays each
   // filter individually anyway.
+
+  // Apply the user's stored matura level preference (PP/PR) on cold visits.
+  // Only runs once on mount; skipped when the URL already has an explicit
+  // `?level=` param (bookmarks, share links, user explicitly changed it).
+  const levelPrefApplied = useRef(false);
+  useEffect(() => {
+    if (levelPrefApplied.current || levelParamPresent) return;
+    levelPrefApplied.current = true;
+    try {
+      const stored = window.localStorage.getItem("matura:target-level");
+      if (stored === "PR") {
+        const nextParams = new URLSearchParams(window.location.search);
+        nextParams.set("level", "PR");
+        router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
+      }
+    } catch {
+      // localStorage not available
+    }
+  }, [levelParamPresent, pathname, router]);
 
   function navigateSearchParams(
     updates: Record<string, string>,
@@ -600,6 +644,19 @@ export function TaskBrowser({
   // row (visible only when `hasActiveFilters`).
 
   const currentQuery = searchParams.toString();
+
+  function getSolveHref(taskId: string): string {
+    const params = new URLSearchParams(currentQuery);
+    if (getShowCheckGradeBadge(taskId)) {
+      const m = getAttemptScoreMeta(taskId);
+      if (m?.attempt) {
+        params.set("attempt", m.attempt.id);
+        params.set("from", "browser");
+      }
+    }
+    const q = params.toString();
+    return q ? `/solve/${taskId}?${q}` : `/solve/${taskId}`;
+  }
 
   // Year-group aggregation: rolled over the FULL filtered set (not just current
   // page) so "8 rozwiązanych z 14" reflects reality, not pagination.
@@ -714,8 +771,9 @@ export function TaskBrowser({
             {groupByYear ? (
               <YearGroupedList
                 tasks={paginatedTasks}
-                currentQuery={currentQuery}
                 getAttemptScoreMeta={getAttemptScoreMeta}
+                getShowCheckGradeBadge={getShowCheckGradeBadge}
+                getSolveHref={getSolveHref}
                 yearGroupStats={yearGroupStats}
                 collapsedGroups={collapsedGroups}
                 onToggleGroup={toggleGroup}
@@ -723,8 +781,9 @@ export function TaskBrowser({
             ) : (
               <FlatTaskList
                 tasks={paginatedTasks}
-                currentQuery={currentQuery}
                 getAttemptScoreMeta={getAttemptScoreMeta}
+                getShowCheckGradeBadge={getShowCheckGradeBadge}
+                getSolveHref={getSolveHref}
               />
             )}
           </div>
@@ -732,8 +791,9 @@ export function TaskBrowser({
           <div className="hidden lg:block">
             <DesktopTaskTable
               tasks={paginatedTasks}
-              currentQuery={currentQuery}
               getAttemptScoreMeta={getAttemptScoreMeta}
+              getShowCheckGradeBadge={getShowCheckGradeBadge}
+              getSolveHref={getSolveHref}
               sort={sort}
               dir={dir}
               onSort={(nextSort) => {
@@ -790,14 +850,16 @@ type AttemptMeta = {
 };
 
 type TaskRowGetters = {
-  currentQuery: string;
   getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+  getShowCheckGradeBadge: (taskId: string) => boolean;
+  getSolveHref: (taskId: string) => string;
 };
 
 function FlatTaskList({
   tasks,
-  currentQuery,
   getAttemptScoreMeta,
+  getShowCheckGradeBadge,
+  getSolveHref,
 }: {
   tasks: TaskListItem[];
 } & TaskRowGetters) {
@@ -807,7 +869,8 @@ function FlatTaskList({
         <TaskRow
           key={task.id}
           task={task}
-          currentQuery={currentQuery}
+          getSolveHref={getSolveHref}
+          showCheckGradeBadge={getShowCheckGradeBadge(task.id)}
           attemptMeta={getAttemptScoreMeta(task.id)}
           divider={i < tasks.length - 1}
         />
@@ -818,8 +881,9 @@ function FlatTaskList({
 
 function YearGroupedList({
   tasks,
-  currentQuery,
   getAttemptScoreMeta,
+  getShowCheckGradeBadge,
+  getSolveHref,
   yearGroupStats,
   collapsedGroups,
   onToggleGroup,
@@ -920,7 +984,8 @@ function YearGroupedList({
                   <TaskRow
                     key={task.id}
                     task={task}
-                    currentQuery={currentQuery}
+                    getSolveHref={getSolveHref}
+                    showCheckGradeBadge={getShowCheckGradeBadge(task.id)}
                     attemptMeta={getAttemptScoreMeta(task.id)}
                     divider={i < group.items.length - 1}
                   />
@@ -936,22 +1001,21 @@ function YearGroupedList({
 
 function TaskRow({
   task,
-  currentQuery,
+  getSolveHref,
+  showCheckGradeBadge,
   attemptMeta,
   divider,
 }: {
   task: TaskListItem;
-  currentQuery: string;
+  getSolveHref: (taskId: string) => string;
+  showCheckGradeBadge: boolean;
   attemptMeta: AttemptMeta | null;
   divider: boolean;
 }) {
   const difficulty100 = difficultyTo100(task.difficulty_rating);
   const diffColor = difficultyColor(task);
   const diffLabel = difficultyLabel(task);
-  const href =
-    currentQuery.length > 0
-      ? `/solve/${task.id}?${currentQuery}`
-      : `/solve/${task.id}`;
+  const href = getSolveHref(task.id);
 
   // Visual status (solved / partial / none) is derived from the ratio but the
   // percentage shown below is the exact % — Invariant I.
@@ -1001,8 +1065,21 @@ function TaskRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-[13px] leading-snug text-ink">
-          {stripTaskPrefix(task.title)}
+        <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+          <div className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-snug text-ink">
+            {stripTaskPrefix(task.title)}
+          </div>
+          {showCheckGradeBadge ? (
+            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info">
+              <SparkleIcon
+                width={12}
+                height={12}
+                className="shrink-0 text-info"
+                aria-hidden
+              />
+              Sprawdź ocenę
+            </span>
+          ) : null}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
           <span>{task.source_year}</span>
@@ -1048,8 +1125,9 @@ function TaskRow({
  */
 function DesktopTaskTable({
   tasks,
-  currentQuery,
   getAttemptScoreMeta,
+  getShowCheckGradeBadge,
+  getSolveHref,
   sort,
   dir,
   onSort,
@@ -1059,8 +1137,9 @@ function DesktopTaskTable({
   onToggleGroup,
 }: {
   tasks: TaskListItem[];
-  currentQuery: string;
   getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+  getShowCheckGradeBadge: (taskId: string) => boolean;
+  getSolveHref: (taskId: string) => string;
   sort: SortKey;
   dir: SortDir;
   onSort: (nextSort: SortKey) => void;
@@ -1249,10 +1328,8 @@ function DesktopTaskTable({
                 return null;
               }
               const meta = getAttemptScoreMeta(task.id);
-              const href =
-                currentQuery.length > 0
-                  ? `/solve/${task.id}?${currentQuery}`
-                  : `/solve/${task.id}`;
+              const href = getSolveHref(task.id);
+              const showCheckGradeBadge = getShowCheckGradeBadge(task.id);
               // Invariant I — compute exact percent, no bucketing.
               const pct =
                 meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
@@ -1317,6 +1394,19 @@ function DesktopTaskTable({
                             : "Ostatnio: próbowane"}
                         </span>
                       ) : null}
+                      {showCheckGradeBadge ? (
+                        <span
+                          className="inline-flex h-6 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info"
+                        >
+                          <SparkleIcon
+                            width={12}
+                            height={12}
+                            className="shrink-0 text-info"
+                            aria-hidden
+                          />
+                          Sprawdź ocenę
+                        </span>
+                      ) : null}
                     </div>
                     <div
                       className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-muted transition-colors group-hover:text-ink"
@@ -1343,7 +1433,7 @@ function DesktopTaskTable({
                   </div>
                   <div className="mt-1 flex justify-end">
                     <span
-                      className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
+                      className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
                     >
                       {diffTierLabel[diffTier]}
                     </span>

@@ -45,6 +45,25 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-27 — Iteration #26: merge `origin/main` (10 commits — KaTeX +
+  `/task` simplification + premium UI + matura-level select + zasady_pdf_page).
+  5 conflicts resolved per founder consult:
+  → `docs/state/current.md` — both entries (self-grade + katex)
+  → `lib/attempts.ts` — kept backfill (mine), no functional conflict z hers
+  → `task-attempts.tsx` — both imports (`AttemptSourceBadge` + `MathText`)
+  → `task/[id]/page.tsx` — DELETE Odpowiedź/Rubryka/Wymagania collapsibles
+    per main's „simplify" commit (2f53e69, deduplicated z PDF deeplink).
+    Sidebar rubric preview używa fallback chain: `rubricForDisplay (KaTeX
+    file) ?? CLEANED[task.id] ?? raw`.
+  → `solve-task-shell.tsx` — 3 blocks: imports formatting (main's),
+    `normalizeGradeResult` extracted to `lib/grade-result-normalize.ts`
+    (main's refactor), task stem render simplified to always-image
+    (mainowe — wywaliło accordion). Plus dorzucony `?? asString(raw.note)`
+    fallback w `lib/grade-result-normalize.ts:85` żeby self-grade history
+    nadal pokazywało notę studenta w summary slot.
+  Source `grading_rubric` content NOT changed by main (tylko `zasady_pdf_page`
+  field added) — cleaned-rubrics-v2.json wciąż valid. KaTeX upgrade
+  (LaTeX markup w cleaned data) jako follow-up po merge — nie blokujemy PR.
 - 2026-04-27 — Iteration #25: parser fix for empty-description tiers.
   Founder caught: pp_2019_32 chips show 0..4 but rubric body shows ZERO
   `N pkt` markers — only "Zdający obliczy k = 27" / "Zdający zapisze...". 

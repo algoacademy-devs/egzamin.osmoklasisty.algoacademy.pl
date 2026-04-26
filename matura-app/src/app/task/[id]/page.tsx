@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import fs from "fs";
+import path from "path";
 import Chip from "@/components/ui/chip";
-import Collapsible from "@/components/ui/collapsible";
 import {
   BackIcon,
   BookIcon,
@@ -11,6 +12,7 @@ import {
   ChevronRightIcon,
   PdfIcon,
 } from "@/components/ui/icons";
+import { MathText } from "@/components/math-text";
 import { TaskDetailActions } from "@/components/task-detail/task-detail-actions";
 import { ZadaniaBackLink } from "@/components/task-detail/zadania-back-link";
 import cleanedRubrics from "@/data/cleaned-rubrics-v2.json";
@@ -68,21 +70,21 @@ export default async function TaskDetailPage({
     notFound();
   }
 
+  const rubricKatexFile = path.join(
+    process.cwd(),
+    "src/data/rubrics-katex",
+    `${id}.txt`,
+  );
+  const rubricForDisplay = fs.existsSync(rubricKatexFile)
+    ? fs.readFileSync(rubricKatexFile, "utf8")
+    : null;
+
   const arkuszHref = `${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`;
   const difficultyScore = difficultyTo100(task.difficulty_rating);
   const difficultyName = difficultyLabel(task);
   const hasSolveRate =
     typeof task.cke_percent === "number" && task.cke_percent > 0;
   const taskLooksTruncated = task.title.trim().endsWith("...");
-
-  const uniqueRequirementCodes = Array.from(
-    new Set(
-      (task.cke_requirement_codes && task.cke_requirement_codes.length > 0
-        ? task.cke_requirement_codes
-        : [task.cke_requirement_code]
-      ).filter((c): c is string => typeof c === "string" && c.length > 0),
-    ),
-  );
 
   const ckeMaterials: Array<{
     href: string;
@@ -97,9 +99,11 @@ export default async function TaskDetailPage({
       icon: <PdfIcon width={18} height={18} />,
     },
     {
-      href: task.pdf_urls.zasady,
+      href: task.zasady_pdf_page
+        ? `${task.pdf_urls.zasady}#page=${task.zasady_pdf_page}`
+        : task.pdf_urls.zasady,
       label: "Zasady oceniania",
-      meta: "rubryka",
+      meta: task.zasady_pdf_page ? `str. ${task.zasady_pdf_page}` : "rubryka",
       icon: <BookIcon width={18} height={18} />,
     },
   ];
@@ -209,8 +213,8 @@ export default async function TaskDetailPage({
               </MetaCard>
 
               <MetaCard label="Trudność">
-                <div className="mt-2 flex items-baseline gap-1">
-                  <span className="font-serif text-2xl leading-none tabular-nums text-ink">
+                <div className="mt-auto flex items-baseline gap-1 pt-2">
+                  <span className="font-serif text-3xl leading-none tabular-nums text-ink">
                     {difficultyScore}
                   </span>
                   <span className="text-xs text-ink-subtle">/ 100</span>
@@ -223,7 +227,7 @@ export default async function TaskDetailPage({
               <MetaCard label="Rozwiązało">
                 {hasSolveRate ? (
                   <>
-                    <div className="mt-2 font-serif text-2xl leading-none tabular-nums text-ink">
+                    <div className="mt-auto pt-2 font-serif text-3xl leading-none tabular-nums text-ink">
                       {Math.round(task.cke_percent)}%
                     </div>
                     <div className="mt-1 text-xs text-ink-subtle">
@@ -232,7 +236,7 @@ export default async function TaskDetailPage({
                   </>
                 ) : (
                   <>
-                    <div className="mt-2 font-serif text-2xl leading-none text-ink-subtle">
+                    <div className="mt-auto pt-2 font-serif text-3xl leading-none text-ink-subtle">
                       —
                     </div>
                     <div className="mt-1 text-xs text-ink-subtle">
@@ -244,7 +248,7 @@ export default async function TaskDetailPage({
 
               <a
                 href="#twoje-proby"
-                className="group rounded-md border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="group flex flex-col rounded-md border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {/* Twoje próby — acts as a link down to the attempts list. T8 of
                 the audit follow-up: click the count, land where the details
@@ -305,100 +309,9 @@ export default async function TaskDetailPage({
               </div>
             </section>
 
-            {/* Collapsibles — all "rozwiń po próbie" content grouped together.
-            Wymagania z podstawy programowej is reference material that
-            shouldn't pre-occupy the page; Odpowiedź + Rubryka explicitly
-            labelled "po próbie" so the user knows why they're folded. T4 +
-            T7 of the audit follow-up. */}
-            <section className="space-y-2 pb-4">
-              <Collapsible
-                variant="card"
-                title={
-                  <span className="text-sm font-medium text-ink">
-                    Odpowiedź{" "}
-                    <span className="ml-1 text-xs font-normal text-ink-subtle">
-                      (rozwiń po własnej próbie)
-                    </span>
-                  </span>
-                }
-              >
-                <div className="space-y-3 pt-1 text-sm leading-relaxed text-ink-muted">
-                  <div>
-                    <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                      Klucz odpowiedzi
-                    </div>
-                    <p className="whitespace-pre-wrap text-ink">
-                      {task.answer_key || "Brak osobnego klucza odpowiedzi."}
-                    </p>
-                  </div>
-                  {task.solution_short ? (
-                    <div>
-                      <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                        Krótki opis rozwiązania
-                      </div>
-                      <p className="whitespace-pre-wrap">
-                        {task.solution_short}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-              </Collapsible>
-
-              <Collapsible
-                variant="card"
-                title={
-                  <span className="text-sm font-medium text-ink">
-                    Rubryka oceniania{" "}
-                    <span className="ml-1 text-xs font-normal text-ink-subtle">
-                      (rozwiń po własnej próbie)
-                    </span>
-                  </span>
-                }
-              >
-                <div className="pt-1 text-sm leading-relaxed text-ink-muted">
-                  <p className="mb-2 text-xs text-ink-subtle">
-                    Pełny tekst CKE użyty do oceny — porównaj metodę i punktację
-                    ze swoim rozwiązaniem.
-                  </p>
-                  <div className="whitespace-pre-wrap">
-                    {CLEANED[task.id] ?? task.grading_rubric}
-                  </div>
-                </div>
-              </Collapsible>
-
-              <Collapsible
-                variant="card"
-                title={
-                  <span className="text-sm font-medium text-ink">
-                    Wymagania z podstawy programowej{" "}
-                    <span className="ml-1 text-xs font-normal text-ink-subtle">
-                      (referencja CKE)
-                    </span>
-                  </span>
-                }
-              >
-                <div className="pt-1">
-                  <div className="flex flex-wrap items-center gap-2 pb-2">
-                    {uniqueRequirementCodes.map((code) => (
-                      <span
-                        key={code}
-                        className="inline-flex items-center rounded-sm bg-ink px-2 py-0.5 font-mono text-xs font-medium text-surface"
-                      >
-                        {code}
-                      </span>
-                    ))}
-                    {task.cke_area ? (
-                      <span className="text-xs text-ink-subtle">
-                        Obszar {task.cke_area}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="text-sm leading-relaxed text-ink-muted">
-                    {task.cke_requirement}
-                  </p>
-                </div>
-              </Collapsible>
-            </section>
+            {/* Odpowiedź / Rubryka / Wymagania collapsibles removed by main
+                per "simplify /task page" commit (2f53e69) — duplicated zasady
+                oceniania, link to PDF + /solve flow is enough. */}
 
             {/* Attempts list — scroll target for the "Twoje próby" meta card
             (T8). scroll-mt-20 offsets the sticky shell header so the heading
@@ -455,14 +368,10 @@ export default async function TaskDetailPage({
                     </dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="pt-1 text-ink-muted">Twoje próby</dt>
+                    <dt className="pt-0.5 text-ink-muted">Twoje próby</dt>
                     <dd>
-                      <Suspense
-                        fallback={
-                          <span className="text-sm text-ink-subtle">…</span>
-                        }
-                      >
-                        <TaskAttemptsCount taskId={task.id} />
+                      <Suspense fallback={<span className="font-serif text-lg text-ink-subtle">…</span>}>
+                        <TaskAttemptsCount taskId={task.id} compact />
                       </Suspense>
                     </dd>
                   </div>
@@ -478,7 +387,7 @@ export default async function TaskDetailPage({
                     Kryteria oceniania CKE
                   </div>
                   <ul className="space-y-1.5 text-xs leading-relaxed text-ink-muted">
-                    {(CLEANED[task.id] ?? task.grading_rubric)
+                    {(rubricForDisplay ?? CLEANED[task.id] ?? task.grading_rubric)
                       .split("\n")
                       .map((line) => line.trim())
                       .filter((line) => line.length > 0)
@@ -488,7 +397,7 @@ export default async function TaskDetailPage({
                           key={i}
                           className="line-clamp-2 before:mr-1.5 before:text-ink-subtle before:content-['·']"
                         >
-                          {line}
+                          <MathText text={line} />
                         </li>
                       ))}
                   </ul>
@@ -514,7 +423,7 @@ function MetaCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-md border border-border bg-surface p-4">
+    <div className="flex flex-col rounded-md border border-border bg-surface p-4">
       <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
         {label}
       </div>

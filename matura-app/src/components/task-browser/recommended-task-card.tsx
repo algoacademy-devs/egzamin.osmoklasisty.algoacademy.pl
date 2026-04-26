@@ -149,14 +149,7 @@ export function RecommendedTaskCard({ tasks }: RecommendedTaskCardProps) {
           Brak rekomendacji — zacznij rozwiązywać zadania, a wrócimy z sugestiami.
         </div>
       )}
-      {/* Level segmented — moved below the cards 2026-04-23. When the
-          student's primary action (rozwiąż karty powyżej) is decided,
-          the "jaki poziom przygotowujesz" toggle is config, not content.
-          Config stays below the cards. */}
-      <div className="flex items-center justify-between gap-3 pt-1">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-          Poziom
-        </span>
+      <div className="flex items-center justify-end gap-3 pt-1">
         <div
           role="radiogroup"
           aria-label="Poziom matury dla rekomendacji"
@@ -264,17 +257,9 @@ function SuggestionCard({
         {stripTaskPrefix(task.title)}
       </div>
       <div className="mt-3 flex items-center justify-end">
-        {variant === "primary" ? (
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink">
-            Zaczynamy <ArrowRightIcon width={16} height={16} />
-          </span>
-        ) : (
-          <ArrowRightIcon
-            width={16}
-            height={16}
-            className="shrink-0 text-ink-muted"
-          />
-        )}
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-ink">
+          Zaczynamy <ArrowRightIcon width={16} height={16} />
+        </span>
       </div>
     </Link>
   );
