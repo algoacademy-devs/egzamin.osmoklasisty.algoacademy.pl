@@ -191,25 +191,25 @@ i nie ma już quoty wypada cicho.
   (fallback path), `normalizeGradeResult` won't find `summary` so the detail panel is empty —
   minor cosmetic gap, score badge still works. Filed as follow-up (see below).
   tsc + lint + 123 tests green, `npm run build` succeeds.
+- 2026-04-26 — Task 12 done: `AttemptSourceBadge` dropped into both list components.
+  `progress-recent-attempts.tsx`: badge placed alongside `<time>` in a flex row at the
+  bottom-right of each row (score above, time+badge below). `task-attempts.tsx`: badge
+  placed inline in the `<summary>` collapsed header, after the relative-time string in
+  the title line. Bonus fix applied: `normalizeGradeResult` in `solve-task-shell.tsx`
+  now falls back to `raw.note` when `raw.summary` is absent — one-line change, covers
+  historical self-grade LS loads showing note in "Szczegóły oceny" panel.
+  tsc + lint + 123 tests green.
 
 ## Next concrete step (if I walked away right now)
 
-Tasks 7, 8, 9, 10, 11 done. Self-grade core flow is fully wired — user can:
-(a) land on a multi-point task, (b) click "✏️ Oceń samodzielnie", (c) fill the
-form, (d) get a result screen with score badge.
+Tasks 7, 8, 9, 10, 11, 12 done. Self-grade core flow is fully wired and badges are
+visible in both list views.
 
 Remaining work before this task closes:
-1. **`AttemptSourceBadge` in lists** (Task 12) — drop the badge component or wire
-   it into `progress-recent-attempts.tsx` + `task-attempts.tsx`.
-2. **Historical fallback summary gap** — `normalizeGradeResult` reads `raw.summary`
-   but `SelfGradeResult` stores the note under `note`. For fresh grades this is
-   fine (NormalizedGradeResult is built with `summary: selfResult.note` in handler).
-   For historical loads from LS, the detail panel is empty. Fix: add `raw.note` as
-   a fallback in `normalizeGradeResult`'s `summary` extraction — one-line change.
-3. **E2E manual checklist** (spec § 9.3) — verify the full flow on mobile viewport.
-4. **`safeLogEvent('attempt.self_graded', ...)` gate** — currently API route logs it;
+1. **E2E manual checklist** (spec § 9.3) — verify the full flow on mobile viewport.
+2. **`safeLogEvent('attempt.self_graded', ...)` gate** — currently API route logs it;
    confirm the shell path doesn't double-log for anon LS-only attempts.
-5. **Docs closure**: update `current.md`, add `changelog-daily.md` entry, mark task done.
+3. **Docs closure**: update `current.md`, add `changelog-daily.md` entry, mark task done.
 
 ## Open questions / needs user input
 

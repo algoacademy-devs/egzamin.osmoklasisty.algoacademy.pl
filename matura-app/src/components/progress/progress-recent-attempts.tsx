@@ -15,6 +15,7 @@ import {
   getServerSnapshot,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
 import { SparkleIcon } from "@/components/ui/icons";
 import { extractScore } from "@/lib/score";
 import { useTargetLevel } from "@/components/progress/progress-tracker";
@@ -269,12 +270,15 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
                       ) : (
                         <span className="text-xs text-ink-muted">Ocenione</span>
                       )}
-                      <time
-                        className="text-xs tabular-nums text-ink-muted"
-                        dateTime={a.createdAt}
-                      >
-                        {formatRelativeOrDate(a.createdAt)}
-                      </time>
+                      <span className="flex items-center gap-2">
+                        <time
+                          className="text-xs tabular-nums text-ink-muted"
+                          dateTime={a.createdAt}
+                        >
+                          {formatRelativeOrDate(a.createdAt)}
+                        </time>
+                        <AttemptSourceBadge source={a.source} />
+                      </span>
                     </div>
                   </Link>
                 </li>
