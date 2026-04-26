@@ -514,6 +514,16 @@ export function SolveTaskShell({
     [searchParams, task.id],
   );
 
+  /** Deep-link to a saved submission on this task (mirrors /progress list). */
+  const buildAttemptHref = useCallback(
+    (attemptId: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      next.set("attempt", attemptId);
+      return withQuery(pathname, next.toString());
+    },
+    [searchParams, pathname],
+  );
+
   /** Neighbors in `getTaskListItems()` order (same as static task list). */
   const { sequentialPrev, sequentialNext } = useMemo(() => {
     const idx = allTasks.findIndex((t) => t.id === task.id);
@@ -1291,11 +1301,23 @@ export function SolveTaskShell({
                       attempt.result,
                     );
                     const pct = scorePercent(normalizedResult);
+                    const isActive = attempt.id === currentAttemptId;
 
                     return (
-                      <div
-                        className="flex items-center justify-between rounded-sm bg-chip px-3 py-2.5"
+                      <Link
                         key={attempt.id}
+                        href={buildAttemptHref(attempt.id)}
+                        scroll={false}
+                        aria-current={isActive ? "true" : undefined}
+                        onClick={() => {
+                          setResult(null);
+                        }}
+                        className={
+                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                          (isActive
+                            ? "bg-surface ring-1 ring-inset ring-border-strong"
+                            : "bg-chip hover:bg-chip/70")
+                        }
                       >
                         <div className="min-w-0">
                           <div className="text-sm tabular-nums text-ink">
@@ -1325,7 +1347,7 @@ export function SolveTaskShell({
                             brak wyniku
                           </span>
                         )}
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>
