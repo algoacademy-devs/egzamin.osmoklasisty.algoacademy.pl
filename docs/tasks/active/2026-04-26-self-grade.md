@@ -45,6 +45,13 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #9: outlier fix (217→218). Added START markers
+  „Schematy punktowania" (plural) + „Ogólne zasady oceniania". Fixed regex
+  bug `Schemat[ay]` (mandatory) → `Schemat[ay]?` (optional). Pozostałe 4
+  outliers (pr_2015 zad 6, pr_2016 zad 6, pr_2017 zad 5, pr_2018 zad 5) mają
+  TRUNCATED rubryki w source JSON — scraper przy ekstrakcji PDF-a 2015-2018
+  nie wyłapał scoring section. Poza scope tu (wymaga re-extraction w
+  matura-scraper). Form fallback + PDF footer link jako escape hatch.
 - 2026-04-26 — Iteration #8: cleaned-rubrics override approach. Founder
   feedback: bloat = Wymagania egzaminacyjne / Uwagi / Kryteria specyficzne /
   multi-sposób. ONLY „Zasady oceniania" section needed. Constraint:
