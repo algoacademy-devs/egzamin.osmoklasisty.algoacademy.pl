@@ -1406,6 +1406,38 @@ function ArkuszTaskStemImage({
   );
 }
 
+/** Collapsible task stem — same shell as „Szczegóły oceny” (`details` + `summary`). */
+function TaskStemAccordion({
+  task,
+  defaultOpen,
+}: {
+  task: Task;
+  /** Instant (non-AI) tasks: show stem expanded by default; photo/AI path starts collapsed. */
+  defaultOpen: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <details
+      className="group rounded-sm border border-border bg-surface"
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink">
+        <span>Treść zadania</span>
+        <span
+          aria-hidden="true"
+          className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
+        >
+          ▶
+        </span>
+      </summary>
+      <div className="space-y-4 border-t border-border px-4 py-3">
+        <ArkuszTaskStemImage task={task} topSpaced={false} />
+      </div>
+    </details>
+  );
+}
+
 /** Prev/next links in corpus order (`getTaskListItems` / `allTasks`). */
 function SequentialTaskNav({
   prevTask,
@@ -1523,7 +1555,7 @@ function SolveIntro({
       {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
           Zadanie {task.number}. (0–{task.max_points})
         </h2> */}
-      <ArkuszTaskStemImage task={task} />
+      <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
       {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
           style={{ transition: "background-color var(--motion-fast) ease-out" }}
@@ -2474,18 +2506,6 @@ function SolveResultView({
         ) : null}
       </div>
 
-      {showArkuszStem ? (
-        <div
-          className="border-t border-border bg-surface px-5 pt-4 pb-1"
-          aria-label="Treść zadania"
-        >
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-subtle">
-            Treść zadania
-          </p>
-          <ArkuszTaskStemImage task={task} topSpaced={false} />
-        </div>
-      ) : null}
-
       {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked
           Kluczowy błąd + Podsumowanie + Uzasadnienie + Kryteria + Błędy +
           Co-było-dobre as five parallel sections, which the founder
@@ -2496,6 +2516,10 @@ function SolveResultView({
           single lightweight line; everything else collapses behind
           "Szczegóły oceny". */}
       <div className="space-y-3 px-5 py-4">
+        {showArkuszStem ? (
+          <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
+        ) : null}
+
         {result.keyMistake ? (
           <p className="border-l-2 border-bad pl-3 text-sm leading-relaxed text-ink">
             <span className="font-semibold text-bad">Kluczowy błąd: </span>
