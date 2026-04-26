@@ -12,6 +12,7 @@ import {
   PdfIcon,
 } from "@/components/ui/icons";
 import { TaskDetailActions } from "@/components/task-detail/task-detail-actions";
+import { ZadaniaBackLink } from "@/components/task-detail/zadania-back-link";
 import {
   TaskAttempts,
   TaskAttemptsCount,
@@ -117,13 +118,22 @@ export default async function TaskDetailPage({
             small so the eye jumps to the task title and CTA instead. T2 of
             docs/tasks/active/2026-04-22-frontend-bug-sweep.md follow-up. */}
         <div className="pb-1">
-          <Link
-            href="/zadania"
-            className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
+          <Suspense
+            fallback={
+              <Link
+                href="/zadania"
+                className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
+              >
+                <BackIcon aria-hidden="true" width={12} height={12} />
+                Lista zadań
+              </Link>
+            }
           >
-            <BackIcon aria-hidden="true" width={12} height={12} />
-            Lista zadań
-          </Link>
+            <ZadaniaBackLink className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted">
+              <BackIcon aria-hidden="true" width={12} height={12} />
+              Lista zadań
+            </ZadaniaBackLink>
+          </Suspense>
         </div>
 
         {/* Two-column layout at lg+: main 1.5fr | sidebar 1fr.

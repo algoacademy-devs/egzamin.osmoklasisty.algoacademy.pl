@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { hrefToZadaniaList } from "@/lib/zadania-href";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -25,6 +28,12 @@ import {
   saveAttempt,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { markAttemptGradeResultSeen } from "@/lib/attempt-grade-seen";
+import {
+  setGradingTaskInFlight,
+  prepareBackgroundGradeToast,
+  clearExpectBackgroundGradeForTask,
+} from "@/lib/grading-in-flight";
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
@@ -93,6 +102,10 @@ const BLOCKING_REJECTIONS = new Set([
   "not_a_solution",
   "wrong_task",
 ]);
+
+function withQuery(pathname: string, query: string): string {
+  return query.length > 0 ? `${pathname}?${query}` : pathname;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -232,6 +245,28 @@ function deriveResultTone(result: NormalizedGradeResult): ResultTone {
 
 const INSTANT_GRADE_LETTERS = ["A", "B", "C", "D"] as const;
 type AnswerLetter = (typeof INSTANT_GRADE_LETTERS)[number];
+
+/**
+ * Prawda/Fałsz instant tasks use `answer_key` like "FF" or "PF / FP"
+ * (Wersja A / B). All versions must be the same length, only P and F.
+ */
+function parseInstantTfAnswerVersions(answerKey: string): string[] | null {
+  const parts = answerKey.split(" / ").map((s) => s.trim().toUpperCase());
+  if (parts.length === 0) return null;
+  const n = parts[0]!.length;
+  if (n === 0) return null;
+  for (const p of parts) {
+    if (p.length !== n) return null;
+    for (const ch of p) {
+      if (ch !== "P" && ch !== "F") return null;
+    }
+  }
+  return parts;
+}
+
+function formatTfKeyForSummary(s: string): string {
+  return [...s].join(" – ");
+}
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Phase state machine
@@ -407,19 +442,33 @@ const GRADING_ERROR_COPY: Record<
 export function SolveTaskShell({
   task,
   allTasks,
+  freeTierAiQuotaExhausted = false,
 }: {
   task: Task;
   allTasks: TaskListItem[];
+  /**
+   * Logged-in free tier (20 lifetime) already at cap — skip capture/grading UI and
+   * show the quota error immediately on upload (server-derived from `checkFreeQuota`).
+   */
+  freeTierAiQuotaExhausted?: boolean;
 }) {
   // --- Instant-grade eligibility (Invariant D) ----------------------------
-  const isInstantGrade =
-    task.task_type === "closed_abcd" && task.max_points === 1;
-  // PP exams: multiple versions share an answer_key string like "A / B / C"
-  const answerVersions = task.answer_key
-    .split(" / ")
-    .map((s) => s.trim().toUpperCase());
+  // ABCD 1-pkt, or P/F 1-pkt (CKE: all statements must match for the point).
+  const maybeTfVersions = useMemo((): string[] | null => {
+    if (task.task_type !== "closed_tf" || task.max_points !== 1) return null;
+    return parseInstantTfAnswerVersions(task.answer_key);
+  }, [task.task_type, task.max_points, task.answer_key]);
+  const isInstantAbc = task.task_type === "closed_abcd" && task.max_points === 1;
+  const isInstantTf = maybeTfVersions !== null;
+  const isInstantGrade = isInstantAbc || isInstantTf;
+  // PP exams: multiple versions share an answer_key string like "A / B / C" or "PF / FP"
+  const answerVersions = useMemo(() => {
+    if (maybeTfVersions) return maybeTfVersions;
+    return task.answer_key
+      .split(" / ")
+      .map((s) => s.trim().toUpperCase());
+  }, [task.answer_key, maybeTfVersions]);
   const isMultiVersion = answerVersions.length > 1;
-  const ROMAN = ["I", "II", "III", "IV"] as const;
 
   // --- Core state ----------------------------------------------------------
   const [phase, setPhase] = useState<Phase>("intro");
@@ -441,8 +490,46 @@ export function SolveTaskShell({
     null,
   );
   const [selectedVersion, setSelectedVersion] = useState(0);
+  /** P/F per row; length matches answer key. Instant TF only. */
+  const [tfChoices, setTfChoices] = useState<("P" | "F" | null)[]>([]);
   const resultRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  /** After "Rozwiąż jeszcze raz", block re-opening the cached result from intro. */
+  const blockAutoResultPhaseRef = useRef(false);
+
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const attemptIdFromUrl = searchParams.get("attempt");
+  /** /progress list uses ?from=progress; after a fresh in-session score we drop it so tab + back match normal /solve. */
+  const backToProgressList =
+    searchParams.get("from") === "progress" && result === null;
+  const buildSolveHref = useCallback(
+    (taskId: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      if (taskId !== task.id) {
+        next.delete("attempt");
+      }
+      return withQuery(`/solve/${taskId}`, next.toString());
+    },
+    [searchParams, task.id],
+  );
+
+  /** Neighbors in `getTaskListItems()` order (same as static task list). */
+  const { sequentialPrev, sequentialNext } = useMemo(() => {
+    const idx = allTasks.findIndex((t) => t.id === task.id);
+    if (idx < 0) {
+      return {
+        sequentialPrev: null as TaskListItem | null,
+        sequentialNext: null as TaskListItem | null,
+      };
+    }
+    return {
+      sequentialPrev: idx > 0 ? (allTasks[idx - 1] ?? null) : null,
+      sequentialNext:
+        idx < allTasks.length - 1 ? (allTasks[idx + 1] ?? null) : null,
+    };
+  }, [allTasks, task.id]);
 
   // All attempts across all tasks — Elo-based next-task selection
   const allAttempts = useSyncExternalStore(
@@ -456,12 +543,35 @@ export function SolveTaskShell({
   }, []);
 
   useEffect(() => {
+    if (phase === "grading") {
+      setGradingTaskInFlight(task.id);
+      return () => setGradingTaskInFlight(null);
+    }
+    setGradingTaskInFlight(null);
+  }, [phase, task.id]);
+
+  useEffect(() => {
     setAttempts(loadAttemptsForTask(task.id));
+  }, [task.id]);
+
+  useEffect(() => {
+    blockAutoResultPhaseRef.current = false;
   }, [task.id]);
 
   useEffect(() => {
     setSelectedVersion(0);
   }, [task.id]);
+
+  useEffect(() => {
+    if (!isInstantTf) {
+      setTfChoices([]);
+      return;
+    }
+    // Index by version only — not `answerVersions` (new [] ref each render
+    // would reset tfChoices and swallow P/F clicks).
+    const key = (maybeTfVersions?.[selectedVersion] ?? "").toUpperCase();
+    setTfChoices(Array(key.length).fill(null));
+  }, [isInstantTf, task.id, selectedVersion, maybeTfVersions]);
 
   useEffect(() => {
     if (!photo) {
@@ -473,27 +583,77 @@ export function SolveTaskShell({
     return () => URL.revokeObjectURL(nextUrl);
   }, [photo]);
 
-  // If the user already has attempts on this task and hasn't started a new
-  // flow, show the most recent result on entry.
-  const latestAttempt = attempts[0] ?? null;
+  useEffect(() => {
+    if (result === null) return;
+    if (searchParams.get("from") !== "progress") return;
+    const next = new URLSearchParams(searchParams.toString());
+    if (!next.has("from")) return;
+    next.delete("from");
+    router.replace(withQuery(pathname, next.toString()));
+  }, [result, searchParams, pathname, router]);
+
+  // Which stored row drives fallback + dispute: ?attempt=id (e.g. from /progress
+  // list) or else newest; a fresh in-session `result` always ties to attempts[0].
+  const primaryStoredAttempt = useMemo((): StoredAttempt | null => {
+    if (attempts.length === 0) {
+      return null;
+    }
+    if (result !== null) {
+      return attempts[0] ?? null;
+    }
+    if (attemptIdFromUrl) {
+      const fromUrl = attempts.find((a) => a.id === attemptIdFromUrl);
+      if (fromUrl) {
+        return fromUrl;
+      }
+    }
+    return attempts[0] ?? null;
+  }, [attempts, result, attemptIdFromUrl]);
+
+  const tfPartial =
+    isInstantTf &&
+    tfChoices.length > 0 &&
+    tfChoices.some((c) => c !== null) &&
+    tfChoices.some((c) => c === null);
+  const tfAllNull =
+    isInstantTf &&
+    tfChoices.length > 0 &&
+    tfChoices.every((c) => c === null);
   const suppressAttemptFallback =
-    isInstantGrade &&
-    result === null &&
-    selectedAnswer === null &&
-    !isMultiVersion;
+    (isInstantAbc &&
+      result === null &&
+      selectedAnswer === null &&
+      !isMultiVersion) ||
+    (isInstantTf &&
+      result === null &&
+      ((tfAllNull && !isMultiVersion) || tfPartial));
   const fallbackResult =
-    !suppressAttemptFallback && latestAttempt
-      ? normalizeGradeResult(latestAttempt.result)
+    !suppressAttemptFallback && primaryStoredAttempt
+      ? normalizeGradeResult(primaryStoredAttempt.result)
       : null;
   const currentResult = result ?? fallbackResult;
   /** ID of the attempt whose result is currently on screen — used by
    *  GradeFeedback to scope thumbs-up/down signals per attempt. */
-  const currentAttemptId = attempts[0]?.id ?? null;
+  const currentAttemptId = primaryStoredAttempt?.id ?? null;
 
-  // On mount: if we have a cached attempt and we're not in a fresh-pick
-  // instant-grade state, jump straight to result so returning users see
-  // their last grade.
+  // /progress "Sprawdź ocenę" — mark this attempt as viewed once the result is on screen.
   useEffect(() => {
+    if (phase !== "result" || !currentAttemptId) {
+      return;
+    }
+    if (currentResult == null) {
+      return;
+    }
+    markAttemptGradeResultSeen(currentAttemptId);
+  }, [phase, currentAttemptId, currentResult]);
+
+  // Cached grade on this task: go straight to the assessment view. Re-runs
+  // when attempts hydrate from localStorage; `blockAutoResultPhaseRef` keeps
+  // "Rozwiąż jeszcze raz" on intro. Per-task: reset the ref in `task.id` effect.
+  useEffect(() => {
+    if (blockAutoResultPhaseRef.current) {
+      return;
+    }
     if (
       phase === "intro" &&
       currentResult &&
@@ -502,8 +662,7 @@ export function SolveTaskShell({
     ) {
       setPhase("result");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [phase, currentResult, result, suppressAttemptFallback]);
 
   // Auto-scroll to result when we enter the result phase.
   useEffect(() => {
@@ -614,6 +773,92 @@ export function SolveTaskShell({
     ],
   );
 
+  const submitTfInstant = useCallback(
+    (chosen: string, effectiveKey: string) => {
+      const correct = chosen === effectiveKey;
+      const summary = correct
+        ? `Prawidłowa odpowiedź: ${formatTfKeyForSummary(effectiveKey)}.`
+        : `Błąd — poprawna kolejność: ${formatTfKeyForSummary(effectiveKey)}. Twoja: ${formatTfKeyForSummary(chosen)}.`;
+
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: correct ? 1 : 0,
+        maxPoints: 1,
+        needHumanReview: false,
+        summary,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: correct ? 1 : 0,
+          max_points: 1,
+          selected_tf: chosen,
+          correct_tf: task.answer_key,
+          instant_kind: "closed_tf",
+        },
+      };
+
+      setResult(normalized);
+      setPhase("result");
+
+      if (confettiEnabled && correct) {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 5000);
+      }
+
+      const attempt: StoredAttempt = {
+        id:
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${task.id}-${Date.now()}`,
+        taskId: task.id,
+        taskNumber: task.number,
+        taskTitle: task.title,
+        sourceYear: task.source_year,
+        sourceLevel: task.source_level,
+        fileName: "",
+        fileSize: 0,
+        createdAt: new Date().toISOString(),
+        result: normalized,
+      };
+
+      const nextAttempts = saveAttempt(attempt);
+      setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+    },
+    [
+      confettiEnabled,
+      task.answer_key,
+      task.id,
+      task.number,
+      task.title,
+      task.source_year,
+      task.source_level,
+    ],
+  );
+
+  const handleTfSelect = useCallback(
+    (row: number, choice: "P" | "F") => {
+      if (!isInstantTf) return;
+      const eff = (answerVersions[selectedVersion] ?? "").toUpperCase();
+      if (row < 0 || row >= eff.length) return;
+      setTfChoices((prev) => {
+        const base: ("P" | "F" | null)[] =
+          prev.length === eff.length
+            ? [...prev]
+            : Array.from({ length: eff.length }, () => null);
+        base[row] = choice;
+        const complete = base.every(
+          (c): c is "P" | "F" => c === "P" || c === "F",
+        );
+        if (complete) {
+          const joined = base.join("");
+          queueMicrotask(() => submitTfInstant(joined, eff));
+        }
+        return base;
+      });
+    },
+    [isInstantTf, answerVersions, selectedVersion, submitTfInstant],
+  );
+
   // ── API-grade path (Invariant A + G) ────────────────────────────────────
   // Called when the user selects a file via the hidden <input type="file">.
   // Validation runs inline; if it passes, we briefly show the capture phase
@@ -642,6 +887,19 @@ export function SolveTaskShell({
       if (validationError) {
         setError(validationError);
         setPhoto(null);
+        return;
+      }
+
+      if (freeTierAiQuotaExhausted) {
+        setPhoto(uploadFile);
+        setLastSubmittedFile(uploadFile);
+        setGradingError({
+          kind: "quota_exceeded_free",
+          status: 402,
+          serverMessage:
+            "Limit 20 darmowych ocen wykorzystany. Premium daje nieograniczone.",
+        });
+        setPhase("intro");
         return;
       }
 
@@ -745,10 +1003,12 @@ export function SolveTaskShell({
             result: normalized,
           };
 
+          prepareBackgroundGradeToast(task.id, attempt.id);
           const nextAttempts = saveAttempt(attempt);
           setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
         }
       } catch (submissionError) {
+        clearExpectBackgroundGradeForTask();
         // A-030: classify into a structured error so SolveIntro can render
         // the branded error card (vs the pre-A-030 behavior of throwing the
         // raw message into the validation `error` banner).
@@ -772,6 +1032,7 @@ export function SolveTaskShell({
       task.source_level,
       studentText,
       confettiEnabled,
+      freeTierAiQuotaExhausted,
     ],
   );
 
@@ -781,6 +1042,7 @@ export function SolveTaskShell({
 
   // "Rozwiąż jeszcze raz" — reset to intro, clear transient state, keep history.
   const handleRetry = useCallback(() => {
+    blockAutoResultPhaseRef.current = true;
     setResult(null);
     setPhoto(null);
     setStudentText("");
@@ -789,6 +1051,7 @@ export function SolveTaskShell({
     setLastSubmittedFile(null);
     setSelectedAnswer(null);
     setSelectedVersion(0);
+    setTfChoices([]);
     setPhase("intro");
   }, []);
 
@@ -845,12 +1108,16 @@ export function SolveTaskShell({
         {phase === "intro" || phase === "result" ? (
           <div className="flex items-center justify-between">
             <Link
-              href="/zadania"
+              href={
+                backToProgressList
+                  ? "/progress?view=ostatnie"
+                  : hrefToZadaniaList(searchParams)
+              }
               className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
               style={{ transition: "color var(--motion-fast) ease-out" }}
             >
               <BackIcon width={14} height={14} aria-hidden="true" />
-              Lista zadań
+              {backToProgressList ? "Lista zgłoszeń" : "Lista zadań"}
             </Link>
             <button
               aria-label={
@@ -892,21 +1159,24 @@ export function SolveTaskShell({
           <SolveIntro
             task={task}
             isInstantGrade={isInstantGrade}
+            isInstantTf={isInstantTf}
             answerVersions={answerVersions}
-            isMultiVersion={isMultiVersion}
-            roman={ROMAN}
             selectedAnswer={selectedAnswer}
             selectedVersion={selectedVersion}
+            tfChoices={tfChoices}
+            onTfSelect={handleTfSelect}
             studentText={studentText}
             onStudentTextChange={setStudentText}
             onAnswerSelect={handleAnswerSelect}
-            onVersionSelect={(idx) => setSelectedVersion(idx)}
             onOpenPicker={handleOpenPicker}
             error={error}
             gradingError={gradingError}
             canRetrySamePhoto={lastSubmittedFile !== null}
             onRetrySamePhoto={handleRetrySamePhoto}
             onChooseNewPhoto={handleChooseNewPhoto}
+            sequentialPrev={sequentialPrev}
+            sequentialNext={sequentialNext}
+            buildSolveHref={buildSolveHref}
           />
         ) : null}
 
@@ -918,12 +1188,20 @@ export function SolveTaskShell({
         ) : null}
 
         {phase === "grading" ? (
-          <SolveGrading task={task} photoPreviewUrl={photoPreviewUrl} />
+          <SolveGrading
+            task={task}
+            photoPreviewUrl={photoPreviewUrl}
+            nextTaskId={nextTask?.taskId}
+            buildSolveHref={buildSolveHref}
+            sequentialPrev={sequentialPrev}
+            sequentialNext={sequentialNext}
+          />
         ) : null}
 
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
+              showArkuszStem={Boolean(attemptIdFromUrl && result === null)}
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
@@ -931,6 +1209,9 @@ export function SolveTaskShell({
               nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
               isInstantGrade={isInstantGrade}
               onRetry={handleRetry}
+              sequentialPrev={sequentialPrev}
+              sequentialNext={sequentialNext}
+              buildSolveHref={buildSolveHref}
               feedbackSlot={
                 /* Grading-dispute button — fresh attempts only +
                    NON-instant-grade only. Closed_abcd 1-pkt tasks are
@@ -1086,20 +1367,32 @@ export function SolveTaskShell({
 // Phase views
 // ═════════════════════════════════════════════════════════════════════════════
 
-function ArkuszTaskStemImage({ task }: { task: Task }) {
+function ArkuszTaskStemImage({
+  task,
+  topSpaced = true,
+}: {
+  task: Task;
+  /** When false, no top margin (parent handles spacing, e.g. in result card). */
+  topSpaced?: boolean;
+}) {
   const src = getSolveArkuszImagePublicUrl(task);
   const [showImage, setShowImage] = useState(true);
   if (!showImage) {
     const excerpt = stripTaskPrefix(task.title);
     if (!excerpt.trim()) return null;
     return (
-      <p className="mt-2 text-sm leading-snug text-ink-muted line-clamp-4 text-pretty">
+      <p
+        className={
+          (topSpaced ? "mt-2 " : "") +
+          "text-sm leading-snug text-ink-muted line-clamp-4 text-pretty"
+        }
+      >
         {excerpt}
       </p>
     );
   }
   return (
-    <div className="mt-2 w-full overflow-hidden ">
+    <div className={(topSpaced ? "mt-2 " : "") + "w-full overflow-hidden"}>
       {/* next/image + fill needs a fixed box; here height must follow PNG dimensions. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- intrinsic height from file at w-full */}
       <img
@@ -1114,42 +1407,101 @@ function ArkuszTaskStemImage({ task }: { task: Task }) {
   );
 }
 
+/** Prev/next links in corpus order (`getTaskListItems` / `allTasks`). */
+function SequentialTaskNav({
+  prevTask,
+  nextTask,
+  buildSolveHref,
+}: {
+  prevTask: TaskListItem | null;
+  nextTask: TaskListItem | null;
+  buildSolveHref: (taskId: string) => string;
+}) {
+  if (!prevTask && !nextTask) return null;
+
+  return (
+    <nav
+      aria-label="Sąsiednie zadania w bazie"
+      className="grid grid-cols-2 gap-2"
+    >
+      <div className="min-w-0">
+        {prevTask ? (
+          <Link
+            href={buildSolveHref(prevTask.id)}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
+            style={{
+              transition: "background-color var(--motion-fast) ease-out",
+            }}
+          >
+            <BackIcon width={16} height={16} aria-hidden="true" />
+            <span className="text-center leading-snug">Poprzednie zadanie</span>
+          </Link>
+        ) : (
+          <span className="block min-h-11" aria-hidden="true" />
+        )}
+      </div>
+      <div className="min-w-0">
+        {nextTask ? (
+          <Link
+            href={buildSolveHref(nextTask.id)}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
+            style={{
+              transition: "background-color var(--motion-fast) ease-out",
+            }}
+          >
+            <span className="text-center leading-snug">Następne zadanie</span>
+            <ArrowRightIcon width={16} height={16} aria-hidden="true" />
+          </Link>
+        ) : (
+          <span className="block min-h-11" aria-hidden="true" />
+        )}
+      </div>
+    </nav>
+  );
+}
+
 function SolveIntro({
   task,
   isInstantGrade,
+  isInstantTf,
   answerVersions,
-  isMultiVersion,
-  roman,
   selectedAnswer,
   selectedVersion,
+  tfChoices,
+  onTfSelect,
   studentText,
   onStudentTextChange,
   onAnswerSelect,
-  onVersionSelect,
   onOpenPicker,
   error,
   gradingError,
   canRetrySamePhoto,
   onRetrySamePhoto,
   onChooseNewPhoto,
+  sequentialPrev,
+  sequentialNext,
+  buildSolveHref,
 }: {
   task: Task;
   isInstantGrade: boolean;
+  isInstantTf: boolean;
   answerVersions: string[];
-  isMultiVersion: boolean;
-  roman: readonly string[];
   selectedAnswer: AnswerLetter | null;
   selectedVersion: number;
+  tfChoices: ("P" | "F" | null)[];
+  onTfSelect: (row: number, choice: "P" | "F") => void;
   studentText: string;
   onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
-  onVersionSelect: (idx: number) => void;
   onOpenPicker: () => void;
   error: string | null;
   gradingError: GradingError | null;
   canRetrySamePhoto: boolean;
   onRetrySamePhoto: () => void;
   onChooseNewPhoto: () => void;
+  sequentialPrev: TaskListItem | null;
+  sequentialNext: TaskListItem | null;
+  buildSolveHref: (taskId: string) => string;
 }) {
   return (
     <div className="space-y-3">
@@ -1185,81 +1537,112 @@ function SolveIntro({
         </a> */}
       {/* </section> */}
 
-      {/* Primary interaction zone — ABCD picker OR camera CTAs */}
+      {/* Primary interaction zone — ABCD / P–F picker OR camera CTAs */}
       {isInstantGrade ? (
-        <section className="bg-surface border border-border rounded-md p-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="text-sm font-semibold text-ink">
-              Wybierz odpowiedź
-            </h3>
-            {/* {isMultiVersion ? (
-              <div
-                className="flex flex-wrap gap-1.5"
-                role="group"
-                aria-label="Wersja arkusza (klucz odpowiedzi)"
-              >
-                {answerVersions.map((_, idx) => {
-                  const active = selectedVersion === idx;
+        <>
+          <section className="bg-surface border border-border rounded-md p-4">
+            {!isInstantTf ? (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="text-sm font-semibold text-ink">
+                  Wybierz odpowiedź
+                </h3>
+              </div>
+            ) : null}
+            {isInstantTf ? (
+              <div className="space-y-3">
+                {(() => {
+                  const eff = answerVersions[selectedVersion] ?? "";
+                  const n = eff.length;
+                  return Array.from({ length: n }, (_, row) => {
+                    const picked = tfChoices[row] ?? null;
+                    return (
+                      <div
+                        key={row}
+                        className="grid grid-cols-2 gap-2.5"
+                        role="group"
+                        aria-label={`Wiersz ${row + 1}: P albo F`}
+                      >
+                        {(["P", "F"] as const).map((opt) => {
+                          const isPicked = picked === opt;
+                          const otherChosen =
+                            picked !== null && picked !== opt;
+                          let cls =
+                            "min-h-[60px] rounded-sm text-xl font-semibold tabular-nums transition-[color,background-color,border-color,box-shadow,opacity] duration-150 ";
+                          if (isPicked) {
+                            cls +=
+                              "z-[1] border-2 border-ink/45 bg-ground-2 text-ink font-bold " +
+                              "ring-1 ring-ink/15 ring-inset";
+                          } else if (otherChosen) {
+                            cls +=
+                              "border border-border bg-ground-2 text-ink-subtle opacity-55";
+                          } else {
+                            cls +=
+                              "border border-border bg-chip text-ink hover:border-border-strong hover:bg-ground-2";
+                          }
+                          return (
+                            <button
+                              className={cls}
+                              key={opt}
+                              onClick={() => onTfSelect(row, opt)}
+                              type="button"
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {INSTANT_GRADE_LETTERS.map((letter) => {
+                  const isSelected = selectedAnswer === letter;
+                  const effectiveKey = answerVersions[selectedVersion] ?? "";
+                  const isCorrectLetter = effectiveKey === letter;
+                  const isAnswered = selectedAnswer !== null;
+
+                  let cls =
+                    "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
+                  if (!isAnswered) {
+                    cls +=
+                      "border border-border bg-chip text-ink hover:bg-ground-2";
+                  } else if (isSelected && isCorrectLetter) {
+                    cls += "border border-ok/40 bg-ok-soft text-ok";
+                  } else if (isSelected && !isCorrectLetter) {
+                    cls +=
+                      "border border-bad/40 bg-bad-soft text-bad line-through";
+                  } else if (!isSelected && isCorrectLetter) {
+                    cls += "border border-ok/40 bg-ok-soft text-ok";
+                  } else {
+                    cls +=
+                      "border border-border bg-chip text-ink-subtle opacity-40";
+                  }
+
                   return (
                     <button
-                      className={
-                        active
-                          ? "min-h-[36px] min-w-9 rounded-sm border border-ink/25 bg-ground-2 px-2 text-xs font-semibold text-ink"
-                          : "min-h-[36px] min-w-9 rounded-sm border border-border bg-chip px-2 text-xs font-semibold text-ink-muted hover:bg-ground-2"
-                      }
-                      disabled={selectedAnswer !== null}
-                      key={idx}
-                      onClick={() => onVersionSelect(idx)}
-                      style={{
-                        transition:
-                          "background-color var(--motion-fast) ease-out",
-                      }}
+                      className={cls}
+                      disabled={isAnswered}
+                      key={letter}
+                      onClick={() => onAnswerSelect(letter)}
                       type="button"
                     >
-                      {roman[idx]}
+                      {letter}
                     </button>
                   );
                 })}
               </div>
-            ) : null} */}
+            )}
+          </section>
+          <div className="mt-3">
+            <SequentialTaskNav
+              buildSolveHref={buildSolveHref}
+              nextTask={sequentialNext}
+              prevTask={sequentialPrev}
+            />
           </div>
-          <div className="mt-3 grid grid-cols-4 gap-2">
-            {INSTANT_GRADE_LETTERS.map((letter) => {
-              const isSelected = selectedAnswer === letter;
-              const effectiveKey = answerVersions[selectedVersion] ?? "";
-              const isCorrectLetter = effectiveKey === letter;
-              const isAnswered = selectedAnswer !== null;
-
-              let cls =
-                "min-h-[56px] rounded-sm text-lg font-semibold tabular-nums transition-colors ";
-              if (!isAnswered) {
-                cls +=
-                  "border border-border bg-chip text-ink hover:bg-ground-2";
-              } else if (isSelected && isCorrectLetter) {
-                cls += "border border-ok/40 bg-ok-soft text-ok";
-              } else if (isSelected && !isCorrectLetter) {
-                cls += "border border-bad/40 bg-bad-soft text-bad line-through";
-              } else if (!isSelected && isCorrectLetter) {
-                cls += "border border-ok/40 bg-ok-soft text-ok";
-              } else {
-                cls +=
-                  "border border-border bg-chip text-ink-subtle opacity-40";
-              }
-
-              return (
-                <button
-                  className={cls}
-                  disabled={isAnswered}
-                  key={letter}
-                  onClick={() => onAnswerSelect(letter)}
-                  type="button"
-                >
-                  {letter}
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        </>
       ) : (
         <>
           {/* A-030 — grading-pipeline error card. Renders only when a POST
@@ -1346,6 +1729,12 @@ function SolveIntro({
               </div>
             </div>
           </details>
+
+          <SequentialTaskNav
+            buildSolveHref={buildSolveHref}
+            nextTask={sequentialNext}
+            prevTask={sequentialPrev}
+          />
 
           {error ? (
             <div className="rounded-sm border border-bad/30 bg-bad-soft px-4 py-3 text-sm text-bad">
@@ -1742,6 +2131,10 @@ function SolveCapturing({
  * - Upfront expected-time hint ("Ocenianie zajmie ok. 30–40 sek") so
  *   the user knows what to plan for (Doherty Threshold: when >400ms
  *   wait is unavoidable, make the expected duration visible).
+ * - Optional "Zobacz następne zadanie" primary link (adaptive next task) under
+ *   the progress bar for users who do not want to wait on this screen.
+ * - `SequentialTaskNav` (poprzednie/następne w kolejności bazy) under the bar,
+ *   same as on intro/result, so long waits can bail to an adjacent task.
  *
  * Respects `prefers-reduced-motion` — transitions on the bar are
  * throttled automatically via the browser's setting.
@@ -1765,9 +2158,18 @@ const SPEED_UPGRADE_THRESHOLD_MS = 8_000;
 function SolveGrading({
   task,
   photoPreviewUrl,
+  nextTaskId,
+  buildSolveHref,
+  sequentialPrev,
+  sequentialNext,
 }: {
   task: Task;
   photoPreviewUrl: string | null;
+  /** Adaptive next task from `selectNextTask` — same handoff as on the result screen. */
+  nextTaskId?: string;
+  buildSolveHref: (taskId: string) => string;
+  sequentialPrev: TaskListItem | null;
+  sequentialNext: TaskListItem | null;
 }) {
   const [elapsed, setElapsed] = useState(0);
 
@@ -1808,7 +2210,7 @@ function SolveGrading({
     <section className="bg-surface border border-border rounded-md p-5">
       <div className="mb-4">
         <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-          Ocenianie · zad. {task.number} · {task.source_year}{" "}
+          Ocenianie · Zadanie {task.number} · {task.source_year}{" "}
           {task.source_level}
         </div>
         <h2 className="mt-1 font-serif text-xl leading-tight text-ink">
@@ -1851,6 +2253,31 @@ function SolveGrading({
           />
         </div>
       </div>
+
+      {sequentialPrev || sequentialNext ? (
+        <div className="mt-5">
+          <SequentialTaskNav
+            buildSolveHref={buildSolveHref}
+            nextTask={sequentialNext}
+            prevTask={sequentialPrev}
+          />
+        </div>
+      ) : null}
+
+      {/* Skip wait — same CTA as result view; navigates away while /api/grade may
+          still complete in the background (no abort; user explicitly bails). */}
+      {nextTaskId ? (
+        <div className="mt-5">
+          <Link
+            href={buildSolveHref(nextTaskId)}
+            className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-sm bg-accent px-5 py-3.5 text-sm font-medium text-white hover:brightness-105"
+            style={{ transition: "filter var(--motion-fast) ease-out" }}
+          >
+            Zobacz następne zadanie
+            <ArrowRightIcon width={16} height={16} aria-hidden="true" />
+          </Link>
+        </div>
+      ) : null}
 
       {/* Speed-upgrade CTA — appears after SPEED_UPGRADE_THRESHOLD_MS, hidden
           for premium users (handled inside the card). Inline + non-modal so
@@ -1937,20 +2364,29 @@ function useCountUp(
 function SolveResultView({
   task,
   result,
+  showArkuszStem = false,
   nextTaskId,
   nextTaskItem,
   nextTaskIsWeakSpot,
   isInstantGrade,
   onRetry,
+  sequentialPrev,
+  sequentialNext,
+  buildSolveHref,
   feedbackSlot,
 }: {
   task: Task;
   result: NormalizedGradeResult;
+  /** When true, arkusz stem image sits in this card under points, above key mistake. */
+  showArkuszStem?: boolean;
   nextTaskId: string | undefined;
   nextTaskItem: TaskListItem | null;
   nextTaskIsWeakSpot: boolean;
   isInstantGrade: boolean;
   onRetry: () => void;
+  sequentialPrev: TaskListItem | null;
+  sequentialNext: TaskListItem | null;
+  buildSolveHref: (taskId: string) => string;
   /**
    * Rendered right under the criteria accordion — lets the parent insert
    * the thumbs-up/down feedback UI there (per 2026-04-23 feedback round-2:
@@ -2041,6 +2477,18 @@ function SolveResultView({
           </div>
         ) : null}
       </div>
+
+      {showArkuszStem ? (
+        <div
+          className="border-t border-border bg-surface px-5 pt-4 pb-1"
+          aria-label="Treść zadania"
+        >
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-subtle">
+            Treść zadania
+          </p>
+          <ArkuszTaskStemImage task={task} topSpaced={false} />
+        </div>
+      ) : null}
 
       {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked
           Kluczowy błąd + Podsumowanie + Uzasadnienie + Kryteria + Błędy +
@@ -2211,24 +2659,20 @@ function SolveResultView({
             nextTask={nextTaskItem}
             nextTaskId={nextTaskId}
             isWeakSpot={nextTaskIsWeakSpot}
+            buildSolveHref={buildSolveHref}
           />
         ) : null}
 
-        {/* Actions — all CTAs min-h-11 for 44px tap targets. Retry label
-            switches between "Spróbuj jeszcze raz" (ABCD instant-grade,
-            no photo to re-upload) and the handoff "Prześlij inne
-            zdjęcie tego samego zadania" for photo-based grading. */}
+        {/* Actions — all CTAs min-h-11 for 44px tap targets. Adaptive next is
+            the SimilarTaskCard above (no duplicate accent CTA). Retry label
+            switches between "Spróbuj jeszcze raz" (ABCD instant-grade) and
+            "Prześlij inne zdjęcie tego samego zadania" for photo grading. */}
         <div className="flex flex-col gap-2 pt-2">
-          {nextTaskId ? (
-            <Link
-              href={`/solve/${nextTaskId}`}
-              className="inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-sm bg-accent px-5 py-3.5 text-sm font-medium text-white hover:brightness-105"
-              style={{ transition: "filter var(--motion-fast) ease-out" }}
-            >
-              Zobacz następne zadanie
-              <ArrowRightIcon width={16} height={16} />
-            </Link>
-          ) : null}
+          <SequentialTaskNav
+            buildSolveHref={buildSolveHref}
+            nextTask={sequentialNext}
+            prevTask={sequentialPrev}
+          />
           <button
             className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
             style={{
@@ -2271,10 +2715,12 @@ function SimilarTaskCard({
   nextTask,
   nextTaskId,
   isWeakSpot,
+  buildSolveHref,
 }: {
   nextTask: TaskListItem;
   nextTaskId: string;
   isWeakSpot: boolean;
+  buildSolveHref: (taskId: string) => string;
 }) {
   return (
     <div>
@@ -2282,7 +2728,7 @@ function SimilarTaskCard({
         Następne zadanie — wybrane dla Ciebie
       </div>
       <Link
-        href={`/solve/${nextTaskId}`}
+        href={buildSolveHref(nextTaskId)}
         className="mt-2 block rounded-md border border-border bg-surface p-4 hover:bg-chip"
         style={{ transition: "background-color var(--motion-fast) ease-out" }}
       >

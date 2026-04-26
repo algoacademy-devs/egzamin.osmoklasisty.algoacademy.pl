@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getTaskById } from "@/lib/tasks";
+import type { Task } from "@/lib/types";
 import {
   ANON_TIER_GRADE_QUOTA,
   FREE_TIER_GRADE_QUOTA,
@@ -9,6 +10,7 @@ import {
   fileToDataUrl,
   getProviderConfigsWithFallback,
   GradingProviderError,
+  type GradingResult,
   type GradingTier,
   validateSubmissionFile,
 } from "@/lib/grading";
@@ -29,6 +31,54 @@ import {
 import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
 
 export const runtime = "nodejs";
+
+/**
+ * dev-only: `DEV_MOCK_GRADING=1` in `.env.local` — no OpenAI, optional delay, ignores quota.
+ * **Ships off** — re-enable for local notification/loading tests by setting the return
+ * to `process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"`.
+ */
+function isDevMockGradingEnabled(): boolean {
+  return false;
+  // return (
+  //   process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"
+  // );
+}
+
+function getDevMockGradingDelayMs(): number {
+  const raw = process.env.DEV_MOCK_GRADING_DELAY_MS;
+  const n = parseInt(String(raw ?? "25000"), 10);
+  if (!Number.isFinite(n) || n < 0) return 25_000;
+  return Math.min(120_000, n);
+}
+
+function buildDevMockGradingResult(task: Task): GradingResult {
+  const max = task.max_points;
+  const half = max > 0 ? Math.max(0, Math.floor(max / 2)) : 0;
+  return {
+    provider: "openai",
+    model: "dev-mock",
+    task_id: task.id,
+    task_number: task.number,
+    points_awarded: half,
+    max_points: max,
+    criteria: [
+      {
+        criterion: "Tryb testowy (DEV_MOCK_GRADING)",
+        points: half,
+        explanation: "Odpowiedź zmockowana — brak wywołania modelu.",
+      },
+    ],
+    errors: [],
+    strengths: ["Symulacja: możesz opuścić stronę i wrócić po snackbarze."],
+    key_mistake: "",
+    summary: `[dev] Sztuczna ocena ładowania — zadanie ${task.number} (${task.source_year} ${task.source_level}).`,
+    confidence: 0.5,
+    need_human_review: false,
+    rejection_reason: "none",
+    usage: { input_tokens: 0, output_tokens: 0 },
+    raw_response_text: "{}",
+  };
+}
 
 type JsonSubmissionBody = {
   taskId?: unknown;
@@ -260,8 +310,57 @@ export async function POST(request: Request) {
   let ipHash: string | null = null;
 
   const sessionUser = await getUser();
+  const isDevMockGrading = isDevMockGradingEnabled();
 
-  if (!sessionUser) {
+  if (isDevMockGrading) {
+    // Local UX testing: same loading UI + persistence path, no quota, no OpenAI.
+    if (sessionUser) {
+      user = sessionUser;
+      userId = user.id;
+      try {
+        await upsertUser(user);
+      } catch (e) {
+        safeLogEvent("grading.upsert_user_failed", user.id, {
+          ...buildCtx({ request, requestId, userId: user.id }),
+          ...errorPayload(e),
+          tier: "resolving",
+        });
+      }
+      try {
+        isPremium = await isUserPremium(user.id);
+      } catch (e) {
+        safeLogEvent("grading.is_premium_check_failed", user.id, {
+          ...buildCtx({ request, requestId, userId: user.id }),
+          ...errorPayload(e),
+          tier: "resolving",
+        });
+        return errorResponse(
+          503,
+          "premium_check_unavailable",
+          "Sprawdzenie konta premium chwilowo niedostępne. Spróbuj ponownie za chwilę.",
+          null,
+          [],
+        );
+      }
+      tier = isPremium ? "premium" : "free";
+    } else {
+      const ip = getClientIp(request);
+      if (!ip) {
+        safeLogEvent("grading.rejected_no_ip", null, {
+          ...buildCtx({ request, requestId }),
+          tier: "anon",
+        });
+        return errorResponse(
+          400,
+          "anon_grading_requires_ip",
+          "Nie można sprawdzić limitu anonimowego — zaloguj się, żeby kontynuować.",
+          undefined,
+          ["X-Forwarded-For"],
+        );
+      }
+      tier = "anon";
+    }
+  } else if (!sessionUser) {
     // ── ANON branch ───────────────────────────────────────────────────────
     const ip = getClientIp(request);
     if (!ip) {
@@ -510,7 +609,17 @@ export async function POST(request: Request) {
   }
 
   // ── STAGE 2: Provider config (tier-aware model selection) ────────────────
-  const providerConfigs = getProviderConfigsWithFallback({ tier });
+  const providerConfigs = isDevMockGrading
+    ? [
+        {
+          provider: "openai" as const,
+          apiKey: "dev-mock",
+          model: "dev-mock",
+          baseUrl: "",
+          timeoutMs: 120_000,
+        },
+      ]
+    : getProviderConfigsWithFallback({ tier });
   if (providerConfigs.length === 0) {
     safeLogEvent(
       "grading.rejected_no_provider",
@@ -602,7 +711,20 @@ export async function POST(request: Request) {
 
   for (const providerConfig of providerConfigs) {
     try {
-      const result = await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
+      const result: GradingResult = isDevMockGrading
+        ? await (async () => {
+            const delayMs = getDevMockGradingDelayMs();
+            if (process.env.NODE_ENV !== "production") {
+              console.info(
+                `[grade] DEV_MOCK_GRADING: waiting ${delayMs}ms (no OpenAI call)`,
+              );
+            }
+            await new Promise<void>((resolve) => {
+              setTimeout(resolve, delayMs);
+            });
+            return buildDevMockGradingResult(task);
+          })()
+        : await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
       const durationMs = Date.now() - startMs;
 
       if (failures.length > 0) {

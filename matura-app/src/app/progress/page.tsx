@@ -15,15 +15,21 @@ import {
 } from "@/components/progress/view-toggle";
 import { LevelFilterToggle } from "@/components/progress/level-toggle";
 import { MasteryLegend } from "@/components/progress/task-tile";
+import { ProgressRecentAttempts } from "@/components/progress/progress-recent-attempts";
 import type { MegaTag, SubTag } from "@/lib/types";
 
 export default async function ProgressPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ view?: string; page?: string }>;
 }) {
   const params = await searchParams;
-  const view: ProgressView = params.view === "tematy" ? "tematy" : "matury";
+  const view: ProgressView =
+    params.view === "tematy"
+      ? "tematy"
+      : params.view === "ostatnie"
+        ? "ostatnie"
+        : "matury";
 
   const tasks = getTaskListItems();
   const years = getYears();
@@ -53,7 +59,7 @@ export default async function ProgressPage({
 
         <MasteryLegend />
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <ProgressViewToggle active={view} />
           <LevelFilterToggle />
         </div>
@@ -62,7 +68,7 @@ export default async function ProgressPage({
           <Suspense>
             <MaturaProgressGrid tasks={tasks} />
           </Suspense>
-        ) : (
+        ) : view === "tematy" ? (
           <Suspense>
             <ProgressTracker
               tasks={tasks}
@@ -70,6 +76,10 @@ export default async function ProgressPage({
               megaTags={megaTags}
               subTagsByMega={subTagsByMega}
             />
+          </Suspense>
+        ) : (
+          <Suspense>
+            <ProgressRecentAttempts tasks={tasks} />
           </Suspense>
         )}
 
