@@ -45,6 +45,17 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-27 — Iteration #23: multi-sposób duplicate tier fix + per-etap
+  (max N pkt) annotation. Founder caught:
+  (1) `pr_2024_07` (4 pkt) pokazywał `4 pkt – ...` 3 razy + `(dla sposobu III/IV)`
+      leak — multi-sposób miał wziąć FIRST block, ale multi-etap re-extraction
+      pominęła intermediate `Zasady oceniania (dla sposobu)` headers. Re-extract
+      14 multi-sposób tasków z STRICT end markers (drop second `Zasady
+      oceniania` block).
+  (2) `pr_2018_12` (6 pkt) miał Etap 1 (1pkt) + Etap 2 (4pkt) + Etap 3 (1pkt) =
+      6 ale chip 0..6 czuł się weird bez per-etap annotation. Inject
+      `(max N pkt)` w etap header gdy prose mówi „zdający otrzymuje N punkt".
+      15 tasków annotated.
 - 2026-04-26 — Iteration #22: full audit pass per founder request „przejrzyj
   jsony jeszcze raz". Comprehensive Python sweep znalazł 4 patterns:
   (1) Old format „Rozwiązanie pełne / Pokonanie zasadniczych trudności
