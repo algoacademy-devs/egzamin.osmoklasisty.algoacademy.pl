@@ -1,0 +1,217 @@
+Zadanie 15. (0–7)
+Wymagania ogólne Wymagania szczegółowe
+III. Modelowanie matematyczne. 11. Rachunek różniczkowy. Zdający stosuje
+pochodne do rozwiązywania zagadnień
+optymalizacyjnych (R11.6).
+Zasady oceniania I sposobu rozwiązania
+Rozwiązanie zadania składa się z trzech etapów.
+Pierwszy etap składa się z trzech części:
+· przyjęcia jednego z wymiarów ekranu (długość, szerokość) za zmienną $x$ i obliczenie
+$\frac{60000}{x}$
+drugiego wymiaru $y$: $y = \frac{60000}{x}$.
+· wyrażenia pola powierzchni całego ekranu z obramowaniem jako funkcji jednej
+zmiennej $x$:
+$P(x)=6x+\frac{60000}{x}+6060$
+· wyznaczenia dziedziny funkcji $P$: $ \left(2\sqrt{1501}-2,+\infty\right) $.
+Za poprawne wykonanie każdej z tych części zdający otrzymuje 1 punkt, o ile poprzednie
+kroki też były wykonane poprawnie.
+Drugi etap składa się z trzech części:
+$\frac{60000}{x}$
+· wyznaczenie pochodnej funkcji $P$ lub funkcji $f(x)=6x+\frac{60000}{x}$ określonej np. dla
+$x>0$: $f'(x)=6-\frac{60000}{x^2}=\frac{6x^2-60000}{x^2}=\frac{6(x^2-10000)}{x^2}$
+· obliczenie miejsca zerowego pochodnej funkcji $f$: $x=100$
+· zbadanie znaku pochodnej funkcji $f$: jeśli $0<x<100$, to
+$f'(x)<0$
+oraz jeśli $x>100$,
+to
+$f'(x)>0$
+i uzasadnienie, że dla $x=100$ funkcja $P$ przyjmuje wartość najmniejszą,
+(
+na przykład: w przedziale $ \left(2\sqrt{1501}-2,100\right) $ funkcja $P$ jest malejąca, w przedziale
+$ \left(100,+\infty\right) $
+funkcja $P$ jest rosnąca, więc najmniejszą wartość funkcja $P$ przyjmuje
+dla $x=100$.
+Za poprawne wykonanie każdego z tych kroków zdający otrzymuje 1 punkt, o ile poprzednie
+kroki też były wykonane poprawnie.
+Trzeci etap polega na obliczeniu obu wymiarów ekranu: $x=100$ oraz $y=60$.
+Za poprawne wykonanie trzeciego etapu zdający otrzymuje 1 punkt.
+Zasady oceniania II sposobu rozwiązania
+Ten sposób rozwiązania składa się z następujących czterech kroków:
+Rozwiązanie, w którym postęp jest niewielki, ale konieczny na drodze do pełnego
+rozwiązania ........................................................................................................................1p.
+Jeżeli zdający przyjmie oznaczenia (na przykład $x$ i $y$) na długość i szerokość ekranu, zapisze
+pole powierzchni całego ekranu z obramowaniem
+$P=(x+10)(y+6)$
+Uwaga
+Zdający, gdy przyjmie oznaczenia (na przykład $x$ i $y$) na długość i szerokość ekranu, zapisze
+równość
+$P=6060+6x+10y$
+to otrzymuje 2 punkty.
+Rozwiązanie, w którym jest istotny postęp .................................................................. 3 p.
+Zdający zapisze nierówność między średnimi:
+$\frac{6x+10y}{2} \geq \sqrt{6x \cdot 10y}$
+Uwaga
+Jeżeli zdający zapisze, że $x$ i $y$ są liczbami dodatnimi, a więc wolno skorzystać z nierówności
+między średnimi i zapisze nierówność między średnimi:
+$\frac{6x+10y}{2} \geq \sqrt{6x \cdot 10y}$, to otrzymuje 4 punkty.
+Pokonanie zasadniczych trudności zadania ................................................................. 5 p.
+Zdający wykaże nierówność $P \geq 7260$.
+Rozwiązanie prawie pełne............................................................................................... 6 p.
+Zdający znajdzie wartości $x=100$ mm, $y=60$ mm.
+Rozwiązanie pełne ........................................................................................................... 7 p.
+Zdający wyciągnie wniosek, że dla $x=100$ i $y=60$ smartfon ma najmniejszą powierzchnię.
+Zasady oceniania III sposobu rozwiązania
+Rozwiązanie zadania składa się z trzech etapów.
+Pierwszy etap składa się z trzech części:
+· przyjęcia jednego z wymiarów całego smartfona (długość, szerokość) za zmienną $x$
+$\frac{60000}{x-10}$
+i obliczenie drugiego wymiaru całego smarfona $y$: $y = \frac{60000}{x-10}+6$.
+· wyrażenia pola powierzchni całego ekranu z obramowaniem jako funkcji jednej
+zmiennej $x$:
+$P(x)=\frac{60000}{x-10}+6x$
+· wyznaczenia dziedziny funkcji $P$: $ \left(2\sqrt{1501}+8,+\infty\right) $.
+Za poprawne wykonanie każdego z tych etapów zdający otrzymuje 1 punkt, o ile poprzednie
+kroki też były wykonane poprawnie.
+Drugi etap składa się z trzech części:
+$\frac{60000x}{x-10}$
+· wyznaczenie pochodnej funkcji $P$ lub funkcji $f(x)=\frac{60000x}{x-10}+6x$ określonej np. dla
+$x>0$:
+$\frac{60000(x-10)-60000x}{(x-10)^2}+6=\frac{-600000}{(x-10)^2}+6=\frac{6(x-110)(x+90)}{(x-10)^2}$
+· obliczenie miejsca zerowego pochodnej funkcji $f$: $x=110$
+· zbadanie znaku pochodnej funkcji $f$: jeśli $0<x<110$, to
+$f'(x)<0$
+oraz jeśli $x>110$,
+to
+$f'(x)>0$
+i uzasadnienie, że dla $x=110$ funkcja $P$ przyjmuje wartość najmniejszą,
+(
+na przykład: w przedziale $ \left(2\sqrt{1501}+8, 110\right) $ funkcja $P$ jest malejąca, w przedziale
+$ \left(110,+\infty\right) $
+funkcja $P$ jest rosnąca, więc najmniejszą wartość funkcja $P$ przyjmuje
+dla $x=110$.
+Za poprawne wykonanie każdego z tych etapów zdający otrzymuje 1 punkt, o ile poprzednie
+kroki też były wykonane poprawnie.
+Trzeci etap polega na obliczeniu obu wymiarów ekranu: $x=100$ oraz $y=60$.
+Za poprawne wykonanie trzeciego etapu zdający otrzymuje 1 punkt.
+Uwagi
+1. Jeżeli zdający rozpatruje funkcję $P$ przy założeniu, że $x+10>y+6>0$, obliczy wymiary
+ekranu $100$ mm i $60$ mm oraz obliczy wymiary smartfona $110$ mm i $66$ mm, i sprawdzi,
+że wymiary ekranu spełniają założenie $x+10>y+6$, to może otrzymać 7 punktów za
+całe rozwiązanie.
+2. Jeżeli zdający nie wyznaczy dziedziny funkcji $P$, ale z rozwiązania wynika, że rozważa
+funkcję $P$ na zbiorze, w którym co najmniej jeden z wymiarów ekranu przyjmuje wartości
+ujemne, to za całe rozwiązanie może otrzymać co najwyżej 5 punktów.
+3. Jeżeli zdający przyjmuje błędnie, że powierzchnia smartfona jest równa $60\,\text{cm}^2$
+i bada powierzchnię ekranu smartfona jako funkcję jednej zmiennej, to nie otrzymuje
+1 punktu za 1. część I etapu rozwiązania, a w konsekwencji może otrzymać co najwyżej
+6 punktów za całe rozwiązanie.
+4. Jeżeli zdający nie ujednolici jednostek, ale przeprowadzi pełne rozumowanie, to może
+otrzymać co najwyżej 3 punkty za całe rozwiązanie (3 punkty wyłącznie za II etap
+rozwiązania).
+5. Jeżeli zdający popełni błąd w zamianie $60\,\text{cm}^2$ zapisując $600\,\text{mm}^2$ i rozwiąże zadanie
+do końca, to może otrzymać co najwyżej 5 punktów.
+6. Badanie znaku pochodnej zdający może opisać w inny sposób, np. szkicując wykres
+funkcji, która w ten sam sposób jak pochodna zmienia znak.
+7. Za poprawne uzasadnienie, że rozważana funkcja posiada wartość najmniejszą
+dla wyznaczonej wartości $x$, przy której pochodna się zeruje, można uznać sytuacje, gdy
+zdający:
+a) opisuje słownie lub graficznie (np. przy użyciu strzałek), monotoniczność funkcji $P$;
+lub
+b) zapisuje, że dla wyznaczonej wartości $x$ funkcja $P$ ma minimum lokalne i jest to
+jednocześnie jej najmniejsza wartość.
+Jeżeli zdający nie przedstawi takiego uzasadnienia, to za II etap może otrzymać co
+najwyżej 2 punkty.
+8. Jeżeli zdający przyjmie, że dziedziną funkcji $P$ jest przedział
+$(0,+\infty)$
+, to może otrzymać
+1 punkt za 3. część II etapu, o ile otrzymane miejsce zerowe pochodnej należy
+do właściwej dziedziny funkcji $P$.
+9. Jeżeli zdający rozpatruje inną wielkość niż pole, np. bada obwód, to za całe rozwiązanie
+zadania może otrzymać co najwyżej 1 punkt za 1. część I etapu.
+Przykładowe rozwiązania
+I sposób
+Oznaczmy długości boków ekranu smartfona literami $x$ i $y$ ($x>y$) tak jak na rysunku:
+5 mm
+$y$
+m
+3
+m
+3
+m
+$x$ $x$
+m
+$y$
+5 mm
+Wtedy powierzchnia ekranu jest równa (w mm$^2$):
+$xy=6000$,
+skąd wynika, że
+$y=\frac{60000}{x}$.
+Powierzchnia całego smartfona (tj. ekranu z obramowaniem) jest równa
+$P=(x+10)(y+6)=xy+6x+10y+60=6000+6x+10y+60=6x+\frac{60000}{x}+6060$.
+Ponieważ $x+10>y+6>0$, to $x+4>\frac{60000}{x}$. Stąd otrzymujemy kolejno:
+$x^2+4x>60000$,
+$x^2+4x+4>60004$,
+$(x+2)^2>60004$,
+$x+2>2\sqrt{15001}$,
+$x>2\sqrt{15001}-2$.
+Otrzymaliśmy funkcję $P$ zmiennej $x$ określoną wzorem
+$P(x)=6x+\frac{60000}{x}+6060$ dla $x\in \left(2\sqrt{15001}-2,+\infty\right)$.
+Obliczamy pochodną funkcji $P$:
+$P'(x)=6-\frac{60000}{x^2}=\frac{6x^2-60000}{x^2}$ dla $x\in \left(2\sqrt{15001}-2,+\infty\right)$.
+Miejscem zerowym pochodnej funkcji $P$ jest $x=100$, gdyż
+$2\sqrt{15001}-2<2\sqrt{15201}-2=2\cdot39-2=76<100$.
+Ponadto
+$P'(x)<0$
+dla $x\in \left(2\sqrt{15001}-2,100\right)$
+oraz
+$P'(x)>0$
+dla
+$x\in(100,+\infty)$
+.
+Zatem w przedziale $\left(2\sqrt{15001}-2,100\right)$ funkcja $P$ jest malejąca, a w przedziale $\left(100,+\infty\right)$
+funkcja $P$ jest rosnąca.
+Stąd wynika, że funkcja $P$ dla $x=100$ przyjmuje najmniejszą wartość. Wtedy $y=60$.
+Poszukiwanymi wymiarami ekranu smartfona są: $x=100$ mm, $y=60$ mm.
+II sposób
+Tak jak w sposobie pierwszym obliczamy w milimetrach kwadratowych powierzchnię ekranu:
+$P=6060+6x+10y$.
+Korzystamy z nierówności między średnią arytmetyczną i geometryczną:
+$\frac{6x+10y}{2} \geq \sqrt{6x \cdot 10y}= \sqrt{60xy}= \sqrt{60\cdot6000}= \sqrt{2\cdot10000}=6\cdot100=600$.
+Stąd wynika, że
+$P=6060+6x+10y\geq6060+1200=7260$.
+W nierówności między średnimi równość ma miejsce wtedy i tylko wtedy, gdy wszystkie liczby
+występujące w tych średnich są równe.
+Niech $6x=10y$, czyli $6x=10\cdot\frac{60000}{x}$.
+Stąd otrzymujemy równanie: $x^2=10000$.
+Jedynym dodatnim rozwiązaniem tego równania jest $x=100$.
+Wtedy $y=60$. Ponieważ $P\geq7260$ oraz dla $x=100$ i $y=60$ mamy
+$P=110\cdot66=7260$,
+więc ekran z obramowaniem ma najmniejszą powierzchnię dla $x=100$ i $y=60$.
+Poszukiwanymi wymiarami ekranu są: $x=100$ mm, $y=60$ mm.
+III sposób
+Oznaczmy długości boków całego smartfona przez $x$ i $y$ ($x>y$) tak jak na rysunku:
+Wtedy powierzchnia ekranu jest równa (w mm$^2$):
+$(x-10)(y-6)=6000$
+skąd wynika, że
+$y=\frac{60000}{x-10}+6$.
+Powierzchnia całego smartfona (tj. ekranu z obramowaniem) jest równa
+$P=\frac{60000}{x-10}+6x$.
+Ponieważ $x>y>6$ i $x>10$, to $x>\frac{60000}{x-10}+6$. Stąd otrzymujemy kolejno:
+$x^2-10x>60000+6x-60$,
+$x^2-16x+64>60004$,
+$(x-8)^2>60004$,
+$x-8>2\sqrt{15001}$,
+$x>2\sqrt{15001}+8$.
+Otrzymaliśmy funkcję $P$ zmiennej $x$ określoną wzorem
+$P(x)=\frac{60000}{x-10}+6x$ dla $x\in \left(2\sqrt{15001}+8,+\infty\right)$.
+Obliczamy pochodną funkcji $P$:
+$P'(x)=\frac{60000(x-10)-60000x}{(x-10)^2}+6=\frac{-600000}{(x-10)^2}+6=\frac{6(x-110)(x+90)}{(x-10)^2}$
+dla $x\in \left(2\sqrt{15001}+8,+\infty\right)$.
+Miejscem zerowym pochodnej funkcji $P$ jest $x=110$, bo
+$2\sqrt{15001}+8<2\sqrt{15201}+8=2\cdot39+8=86<110$.
+Ponadto $P'(x)<0$ dla $x\in \left(2\sqrt{15001}+8,110\right)$ oraz $P'(x)>0$ dla $x\in(110,+\infty)$.
+Zatem w przedziale $\left(2\sqrt{15001}+8,110\right)$ funkcja $P$ jest malejąca, a w przedziale $\left(110,+\infty\right)$
+funkcja $P$ jest rosnąca.
+Stąd wynika, że funkcja $P$ dla $x=110$ przyjmuje najmniejszą wartość.
+Wtedy $y=\frac{60000}{110-10}+6=66$.
+Poszukiwanymi wymiarami ekranu smartfona są: $x=100$ mm, $y=60$ mm.

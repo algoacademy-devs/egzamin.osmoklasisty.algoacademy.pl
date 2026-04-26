@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { MathText } from "@/components/math-text";
 import Collapsible from "@/components/ui/collapsible";
 import { StatusDot } from "@/components/ui/status-dot";
 import {
@@ -76,12 +77,15 @@ function normalizeResult(raw: unknown): NormalizedResult {
   function asStringArray(v: unknown): string[] {
     if (!Array.isArray(v)) return [];
     return v.filter(
-      (item): item is string => typeof item === "string" && item.trim().length > 0,
+      (item): item is string =>
+        typeof item === "string" && item.trim().length > 0,
     );
   }
 
   return {
-    pointsAwarded: asNumber(r.points_awarded ?? r.pointsAwarded ?? r.awarded_points),
+    pointsAwarded: asNumber(
+      r.points_awarded ?? r.pointsAwarded ?? r.awarded_points,
+    ),
     maxPoints: asNumber(r.max_points ?? r.maxPoints),
     summary: asString(r.summary),
     errors: asStringArray(r.mistakes_found ?? r.errors),
@@ -114,8 +118,7 @@ function AttemptCard({
   const ratio = hasScore
     ? result.pointsAwarded! / result.maxPoints!
     : undefined;
-  const percent =
-    ratio !== undefined ? Math.round(ratio * 100) : undefined;
+  const percent = ratio !== undefined ? Math.round(ratio * 100) : undefined;
   const status = statusForRatio(ratio);
 
   const scoreText = hasScore
@@ -155,7 +158,9 @@ function AttemptCard({
             <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
               Podsumowanie
             </div>
-            <p className="mt-1 text-ink">{result.summary}</p>
+            <p className="mt-1 text-ink">
+              <MathText text={result.summary} />
+            </p>
           </div>
         ) : null}
 
@@ -166,7 +171,9 @@ function AttemptCard({
             </div>
             <ul className="mt-1 space-y-1">
               {result.errors.map((item) => (
-                <li key={item}>• {item}</li>
+                <li key={item}>
+                  • <MathText text={item} />
+                </li>
               ))}
             </ul>
           </div>
@@ -179,7 +186,9 @@ function AttemptCard({
             </div>
             <ul className="mt-1 space-y-1">
               {result.strengths.map((item) => (
-                <li key={item}>• {item}</li>
+                <li key={item}>
+                  • <MathText text={item} />
+                </li>
               ))}
             </ul>
           </div>
@@ -258,8 +267,9 @@ export function TaskAttempts({ taskId }: { taskId: string }) {
   );
 }
 
-/** Tiny summary-count component for the 2×2 meta grid on the task detail page. */
-export function TaskAttemptsCount({ taskId }: { taskId: string }) {
+/** Tiny summary-count component for the 2×2 meta grid on the task detail page.
+ *  Pass `compact` for the sidebar dl row (inline, text-lg, no subtitle). */
+export function TaskAttemptsCount({ taskId, compact }: { taskId: string; compact?: boolean }) {
   const allAttempts = useSyncExternalStore<StoredAttempt[]>(
     subscribeToAttempts,
     loadAttempts,
@@ -285,12 +295,27 @@ export function TaskAttemptsCount({ taskId }: { taskId: string }) {
       return cur.awarded / cur.max > acc.awarded / acc.max ? cur : acc;
     }, null);
 
+  if (compact) {
+    return (
+      <span className="text-right">
+        <span className="block font-serif text-lg leading-none tabular-nums text-ink">
+          {attempts.length}
+        </span>
+        {best ? (
+          <span className="mt-0.5 block text-xs text-ink-subtle tabular-nums">
+            najlepiej {best.awarded}/{best.max} pkt
+          </span>
+        ) : null}
+      </span>
+    );
+  }
+
   return (
     <>
-      <div className="mt-2 font-serif text-3xl leading-none tabular-nums text-ink">
+      <div className="mt-auto pt-2 font-serif text-3xl leading-none tabular-nums text-ink">
         {attempts.length}
       </div>
-      <div className="mt-2 text-xs text-ink-subtle tabular-nums">
+      <div className="mt-1 text-xs text-ink-subtle tabular-nums">
         {best
           ? `najlepiej ${best.awarded}/${best.max} pkt`
           : attempts.length === 0

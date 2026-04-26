@@ -141,7 +141,7 @@ export function WorstTopicsWidget({ tasks }: WorstTopicsWidgetProps) {
           id="worst-topics-heading"
           className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle"
         >
-          Słabe tematy · do powtórki
+          Do powtórki
         </div>
         <Link
           href="/progress"

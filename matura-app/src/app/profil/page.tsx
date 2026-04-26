@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 import { isUserPremium } from "@/db/queries";
+import { MaturaGoalToggle } from "@/components/profil/matura-goal-toggle";
+import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
 
 /**
  * Profile page — minimal placeholder per MISMATCH-003.
@@ -49,30 +51,25 @@ export default async function ProfilePage() {
                 </span>
               ) : null}
             </div>
-            <p className="text-sm text-ink-muted">
-              Maturzysta · matura podstawowa
-            </p>
+            <p className="text-sm text-ink-muted">{user?.email ?? ""}</p>
           </div>
         </div>
 
         {isPremium ? (
-          <div className="mt-5 rounded-md border border-accent/25 bg-accent-soft/40 px-4 py-3 text-sm leading-relaxed text-ink">
-            <p className="text-pretty">
-              <span className="font-semibold text-accent-ink">Dziękujemy!</span>{" "}
-              Twoje wsparcie pozwala nam rozwijać matura.algoacademy.pl. Twoje
-              rozwiązania są teraz oceniane silniejszym modelem AI.
+          <div className="mt-5 rounded-md border border-accent/25 bg-accent-soft/40 px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-accent-ink">
+              ✦ Konto premium
             </p>
           </div>
         ) : null}
 
-        <div className="mt-8 rounded-md border border-dashed border-border bg-surface p-5 text-sm text-ink-muted">
-          <p className="text-pretty">
-            Pełny profil (szkoła, cel maturalny, osiągnięcia, ustawienia
-            przypomnień, eksport postępu) pojawi się razem z kontem i
-            synchronizacją między urządzeniami. Na razie wszystkie dane są
-            zapisane lokalnie w tej przeglądarce.
-          </p>
-        </div>
+        <MaturaGoalToggle />
+
+        {!isPremium ? (
+          <div className="mt-4">
+            <BetterModelSupportCard />
+          </div>
+        ) : null}
 
         <div className="mt-6 space-y-2 text-sm">
           <Link

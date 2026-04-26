@@ -522,3 +522,28 @@ override fires.
 - If CKE publishes similar "wpisz cyfrę" tasks in future years, they will also need manual
   override entries. Watch for `answer_key=""` + `max_points in (1, 2)` + `task_type=open`
   + short rubric as the signature.
+
+---
+
+### 2026-04-27 — Helper scripts for zasady PDFs and per-task `zasady_pdf_page`
+
+**What happened / what we're solving:** The consumer app (`/task/[id]`) links „Zasady
+oceniania” to a deep page inside the official zasady PDF when `zasady_pdf_page` is set.
+Some environments were missing local `zasady_*.pdf` files or had stale page indices after
+source updates.
+
+**Why it matters:** A generic link to page 1 of a hundred-page zasady PDF sends students
+to the wrong place; the deep link is part of the CKE materials card UX.
+
+**Solution applied:** Added maintenance scripts under `matura-scraper/scripts/`:
+`download_and_patch_zasady.py` (download missing zasady PDFs from `sources.json`, then run
+`ZasadyExtractor` to patch `zasady_pdf_page` into all processed JSON under
+`data/processed/matura/`) and `patch_zasady_pages.py` (focused page patches). Pipeline
+wires remain unchanged for normal `matura-scraper run`; these are one-off / ops paths.
+
+**Why this solution (and not another):** Keeping PDFs gitignored while providing a
+reproducible SSL-aware download avoids bloating the repo; patching JSON in place matches
+how other audit fixes land without a full pipeline redesign.
+
+**Remaining risk / open questions:** Re-run after CKE replaces PDFs; verify a sample of
+tasks per year that the computed page still matches the visible rubric header in Acrobat.

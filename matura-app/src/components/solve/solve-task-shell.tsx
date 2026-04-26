@@ -37,6 +37,7 @@ import {
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
+import { MathText } from "@/components/math-text";
 import Button from "@/components/ui/button";
 import Chip from "@/components/ui/chip";
 import {
@@ -62,6 +63,14 @@ import {
   getInstantThreeDigitAcceptedAnswers,
   instantThreeDigitSummary,
 } from "@/lib/instant-three-digit-answer";
+import { buildExemplaryStoredAttempt } from "@/lib/exemplary-grade-attempt";
+import {
+  isRecord,
+  asString,
+  normalizeGradeResult,
+  type NormalizedGradeResult,
+  type GradeCriterion,
+} from "@/lib/grade-result-normalize";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -75,29 +84,6 @@ function isConfettiEnabled(): boolean {
   return stored !== "false";
 }
 
-type GradeCriterion = {
-  criterion?: string;
-  points?: number;
-  explanation?: string;
-};
-
-type NormalizedGradeResult = {
-  pointsAwarded?: number;
-  maxPoints?: number;
-  confidence?: number;
-  needHumanReview?: boolean;
-  summary?: string;
-  keyMistake?: string;
-  extractedSolution?: string;
-  scoreRationale?: string;
-  matchedRubricClause?: string;
-  rejectionReason?: string;
-  mistakesFound: string[];
-  strengths: string[];
-  criteria: GradeCriterion[];
-  raw: Record<string, unknown>;
-};
-
 // Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
 // bundle doesn't pull in the server-side Gemini SDK via grading.ts.
 const BLOCKING_REJECTIONS = new Set([
@@ -109,52 +95,6 @@ const BLOCKING_REJECTIONS = new Set([
 
 function withQuery(pathname: string, query: string): string {
   return query.length > 0 ? `${pathname}?${query}` : pathname;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function asNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : undefined;
-}
-
-function asBoolean(value: unknown): boolean | undefined {
-  return typeof value === "boolean" ? value : undefined;
-}
-
-function asString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim().length > 0
-    ? value
-    : undefined;
-}
-
-function asStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter(
-    (item): item is string =>
-      typeof item === "string" && item.trim().length > 0,
-  );
-}
-
-function asCriteria(value: unknown): GradeCriterion[] {
-  if (!Array.isArray(value)) return [];
-
-  return value
-    .filter(isRecord)
-    .map((item) => ({
-      criterion: asString(item.criterion),
-      points: asNumber(item.points),
-      explanation: asString(item.explanation),
-    }))
-    .filter(
-      (item) =>
-        Boolean(item.criterion) ||
-        typeof item.points === "number" ||
-        Boolean(item.explanation),
-    );
 }
 
 function extractErrorMessage(
@@ -175,44 +115,6 @@ function extractErrorMessage(
   }
 
   return fallbackMessage;
-}
-
-function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
-  const raw = isRecord(payload) ? payload : {};
-
-  const pointsAwarded = asNumber(
-    raw.points_awarded ?? raw.pointsAwarded ?? raw.awarded_points,
-  );
-  const maxPoints = asNumber(raw.max_points ?? raw.maxPoints);
-  const confidence = asNumber(raw.confidence);
-  const needHumanReview = asBoolean(
-    raw.need_human_review ?? raw.needHumanReview,
-  );
-  const summary = asString(raw.summary);
-  const scoreRationale = asString(raw.score_rationale);
-  const matchedRubricClause = asString(raw.matched_rubric_clause);
-  const keyMistakeRaw = raw.key_mistake ?? raw.keyMistake;
-  const keyMistake =
-    typeof keyMistakeRaw === "string" && keyMistakeRaw.trim().length > 0
-      ? keyMistakeRaw.trim()
-      : undefined;
-
-  return {
-    pointsAwarded,
-    maxPoints,
-    confidence,
-    needHumanReview,
-    summary,
-    keyMistake,
-    extractedSolution: asString(raw.extracted_solution),
-    scoreRationale,
-    matchedRubricClause,
-    rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
-    mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),
-    strengths: asStringArray(raw.strengths),
-    criteria: asCriteria(raw.criteria),
-    raw,
-  };
 }
 
 function formatTimestamp(timestamp: string): string {
@@ -583,6 +485,30 @@ export function SolveTaskShell({
   useEffect(() => {
     setAttempts(loadAttemptsForTask(task.id));
   }, [task.id]);
+
+  /**
+   * Dev only: visiting `/solve/<open-task>?exemplary=1` inserts a fixed localStorage
+   * attempt with the same math-heavy mock as `DEV_MOCK_GRADING`, then opens the result
+   * view (no API call, no photo). Stripped from the URL after apply.
+   */
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    if (isInstantGrade) return;
+    const ex = searchParams.get("exemplary");
+    if (ex !== "1" && ex !== "true") return;
+
+    const attempt = buildExemplaryStoredAttempt(task);
+    const next = saveAttempt(attempt);
+    setAttempts(next.filter((item) => item.taskId === task.id));
+    setResult(null);
+    setPhase("result");
+
+    const nextSp = new URLSearchParams(searchParams.toString());
+    if (nextSp.has("exemplary")) {
+      nextSp.delete("exemplary");
+      router.replace(withQuery(pathname, nextSp.toString()));
+    }
+  }, [task, isInstantGrade, searchParams, pathname, router]);
 
   useEffect(() => {
     blockAutoResultPhaseRef.current = false;
@@ -1301,7 +1227,6 @@ export function SolveTaskShell({
         {phase === "intro" ? (
           <SolveIntro
             task={task}
-            hasPriorSubmissions={attempts.length > 0}
             isInstantGrade={isInstantGrade}
             isInstantTf={isInstantTf}
             isInstantThreeDigit={isInstantThreeDigit}
@@ -1631,7 +1556,6 @@ function SequentialTaskNav({
 
 function SolveIntro({
   task,
-  hasPriorSubmissions,
   isInstantGrade,
   isInstantTf,
   isInstantThreeDigit,
@@ -1659,8 +1583,6 @@ function SolveIntro({
   buildSolveHref,
 }: {
   task: Task;
-  /** After at least one saved attempt, stem sits in „Treść zadania” accordion; first visit is flat. */
-  hasPriorSubmissions: boolean;
   isInstantGrade: boolean;
   isInstantTf: boolean;
   isInstantThreeDigit: boolean;
@@ -1711,11 +1633,7 @@ function SolveIntro({
       {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
           Zadanie {task.number}. (0–{task.max_points})
         </h2> */}
-      {hasPriorSubmissions ? (
-        <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
-      ) : (
-        <ArkuszTaskStemImage task={task} />
-      )}
+      <ArkuszTaskStemImage task={task} />
       {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
           style={{ transition: "background-color var(--motion-fast) ease-out" }}
@@ -2720,7 +2638,7 @@ function SolveResultView({
         {result.keyMistake ? (
           <p className="border-l-2 border-bad pl-3 text-sm leading-relaxed text-ink">
             <span className="font-semibold text-bad">Kluczowy błąd: </span>
-            {result.keyMistake}
+            <MathText text={result.keyMistake} />
           </p>
         ) : null}
 
@@ -2770,7 +2688,7 @@ function SolveResultView({
                     Podsumowanie
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink">
-                    {result.summary}
+                    <MathText text={result.summary} />
                   </p>
                 </div>
               ) : null}
@@ -2781,7 +2699,7 @@ function SolveResultView({
                     Uzasadnienie
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                    {result.scoreRationale}
+                    <MathText text={result.scoreRationale} />
                   </p>
                 </div>
               ) : null}
@@ -2793,7 +2711,7 @@ function SolveResultView({
                   </div>
                   <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
                     {result.mistakesFound.map((item) => (
-                      <li key={item}>• {item}</li>
+                      <li key={item}>• <MathText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -2806,7 +2724,7 @@ function SolveResultView({
                   </div>
                   <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
                     {result.strengths.map((item) => (
-                      <li key={item}>• {item}</li>
+                      <li key={item}>• <MathText text={item} /></li>
                     ))}
                   </ul>
                 </div>
@@ -2909,7 +2827,7 @@ function SolveResultView({
             className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
-            Szczegóły zadania Szczegóły zadania
+            Szczegóły zadania
           </Link>
         </div>
       </div>
@@ -3085,7 +3003,7 @@ function CriterionRow({
         </span>
       </summary>
       <p className="border-t border-border px-3 py-2.5 text-xs leading-relaxed text-ink-subtle">
-        {criterion.explanation}
+        <MathText text={criterion.explanation ?? ""} />
       </p>
       {animationCss}
     </details>
