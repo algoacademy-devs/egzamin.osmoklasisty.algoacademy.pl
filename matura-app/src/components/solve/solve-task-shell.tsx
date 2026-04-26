@@ -15,7 +15,6 @@ import {
 import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
 import {
-  formatMegaTag,
   formatSubTag,
   stripTaskPrefix,
   difficultyLabel,
@@ -1261,35 +1260,6 @@ export function SolveTaskShell({
               }
             />
 
-            {/* Task details (collapsed, after result) */}
-            <details className="group bg-surface border border-border rounded-md">
-              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-                <span className="text-sm font-semibold text-ink">
-                  Szczegóły zadania
-                </span>
-                <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">
-                  ▶
-                </span>
-              </summary>
-              <div className="space-y-3 border-t border-border px-4 py-3">
-                <div>
-                  <div className="text-xs text-ink-subtle">Dział</div>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <Chip variant="neutral" size="sm">
-                      {formatMegaTag(task.mega_tag)}
-                    </Chip>
-                    <Chip variant="neutral" size="sm">
-                      {formatSubTag(task.sub_tag)}
-                    </Chip>
-                  </div>
-                </div>
-                <div className="text-sm text-ink-muted">
-                  <span className="text-ink-subtle">Wymaganie: </span>
-                  {task.cke_requirement_code}
-                </div>
-              </div>
-            </details>
-
             {/* Attempt history — cross-tab sync preserved via saveAttempt/attempts store */}
             {attempts.length > 0 ? (
               <details className="group bg-surface border border-border rounded-md">
@@ -2529,24 +2499,12 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {/*
-         * After **photo AI grading** (`!isInstantGrade`): show dispute CTA (feedbackSlot) and
-         * voluntary Stripe support (`BetterModelSupportCard`) together under the criteria.
-         * Instant “typing only” path skips the support card. Layout groups both for one intent
-         * (trust in the grade / model quality).
-         */}
-        {feedbackSlot || !isInstantGrade ? (
-          <div className="space-y-3">
-            {feedbackSlot}
-            {!isInstantGrade ? <BetterModelSupportCard /> : null}
-          </div>
-        ) : null}
-
         {/* Szczegóły oceny — collapses Podsumowanie + Uzasadnienie + Błędy +
             Co-było-dobre into one expander. Each of those echoes what's
             already in the criteria accordion but sometimes adds nuance,
             so we keep them available without forcing the student to read
-            a wall of redundant text. */}
+            a wall of redundant text. Placed before feedback / support so
+            the expandable grade narrative sits above the Stripe CTA. */}
         {result.summary ||
         result.scoreRationale ||
         result.mistakesFound.length > 0 ||
@@ -2611,6 +2569,18 @@ function SolveResultView({
               ) : null}
             </div>
           </details>
+        ) : null}
+
+        {/*
+         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (feedbackSlot) and
+         * voluntary Stripe support (`BetterModelSupportCard`) follow grade details.
+         * Instant “typing only” path skips the support card.
+         */}
+        {feedbackSlot || !isInstantGrade ? (
+          <div className="space-y-3">
+            {feedbackSlot}
+            {!isInstantGrade ? <BetterModelSupportCard /> : null}
+          </div>
         ) : null}
 
         {/* Diagnostic fields (AI transcription, matched rubric clause,
@@ -2695,7 +2665,7 @@ function SolveResultView({
             className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
             style={{ transition: "color var(--motion-fast) ease-out" }}
           >
-            Wróć do zadania
+            Szczegóły zadania
           </Link>
         </div>
       </div>
