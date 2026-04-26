@@ -1,20 +1,24 @@
 import katex from "katex";
+import "katex/dist/katex.min.css";
 
 /**
  * Splits `text` on `$...$` delimiters and renders inline math segments
  * via KaTeX. Plain-text segments are rendered as-is. Falls back to the
  * raw `$...$` string if KaTeX throws (e.g. unknown command).
  *
- * Accepts an optional `className` applied to the wrapping `<span>`.
+ * `preserveNewlines` — converts \n to <br /> so pre-wrap rubric text
+ * keeps its line breaks when rendered via dangerouslySetInnerHTML.
  */
 export function MathText({
   text,
   className,
+  preserveNewlines,
 }: {
   text: string;
   className?: string;
+  preserveNewlines?: boolean;
 }) {
-  const html = renderMathText(text);
+  const html = renderMathText(text, preserveNewlines);
   return (
     <span
       className={className}
@@ -23,8 +27,8 @@ export function MathText({
   );
 }
 
-function renderMathText(text: string): string {
-  return text.replace(/\$([^$\n]+)\$/g, (_match, math: string) => {
+function renderMathText(text: string, preserveNewlines = false): string {
+  let result = text.replace(/\$([^$\n]+)\$/g, (_match, math: string) => {
     try {
       return katex.renderToString(math.trim(), {
         throwOnError: false,
@@ -35,4 +39,10 @@ function renderMathText(text: string): string {
       return `$${math}$`;
     }
   });
+
+  if (preserveNewlines) {
+    result = result.replace(/\n/g, "<br />");
+  }
+
+  return result;
 }

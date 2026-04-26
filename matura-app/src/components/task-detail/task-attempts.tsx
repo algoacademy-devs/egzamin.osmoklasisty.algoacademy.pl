@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { MathText } from "@/components/math-text";
 import Collapsible from "@/components/ui/collapsible";
 import { StatusDot } from "@/components/ui/status-dot";
 import {
@@ -155,7 +156,7 @@ function AttemptCard({
             <div className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
               Podsumowanie
             </div>
-            <p className="mt-1 text-ink">{result.summary}</p>
+            <p className="mt-1 text-ink"><MathText text={result.summary} /></p>
           </div>
         ) : null}
 
@@ -166,7 +167,7 @@ function AttemptCard({
             </div>
             <ul className="mt-1 space-y-1">
               {result.errors.map((item) => (
-                <li key={item}>• {item}</li>
+                <li key={item}>• <MathText text={item} /></li>
               ))}
             </ul>
           </div>
@@ -179,7 +180,7 @@ function AttemptCard({
             </div>
             <ul className="mt-1 space-y-1">
               {result.strengths.map((item) => (
-                <li key={item}>• {item}</li>
+                <li key={item}>• <MathText text={item} /></li>
               ))}
             </ul>
           </div>

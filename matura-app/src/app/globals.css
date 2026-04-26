@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "katex/dist/katex.min.css";
 
 @theme inline {
   /* Fonts — Nunito (display/sans) + Fraunces (serif) loaded via next/font in

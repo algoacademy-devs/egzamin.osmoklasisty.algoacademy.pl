@@ -11,6 +11,7 @@ import {
   ChevronRightIcon,
   PdfIcon,
 } from "@/components/ui/icons";
+import { MathText } from "@/components/math-text";
 import { TaskDetailActions } from "@/components/task-detail/task-detail-actions";
 import { ZadaniaBackLink } from "@/components/task-detail/zadania-back-link";
 import {
@@ -357,8 +358,8 @@ export default async function TaskDetailPage({
                     Pełny tekst CKE użyty do oceny — porównaj metodę i punktację
                     ze swoim rozwiązaniem.
                   </p>
-                  <div className="whitespace-pre-wrap">
-                    {task.grading_rubric}
+                  <div>
+                    <MathText text={task.grading_rubric} preserveNewlines />
                   </div>
                 </div>
               </Collapsible>
@@ -485,7 +486,7 @@ export default async function TaskDetailPage({
                           key={i}
                           className="line-clamp-2 before:mr-1.5 before:text-ink-subtle before:content-['·']"
                         >
-                          {line}
+                          <MathText text={line} />
                         </li>
                       ))}
                   </ul>
