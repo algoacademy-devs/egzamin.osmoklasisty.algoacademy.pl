@@ -1227,8 +1227,6 @@ export function SolveTaskShell({
         {phase === "intro" ? (
           <SolveIntro
             task={task}
-            hasPriorSubmissions={attempts.length > 0}
-            fromProgress={backToProgressList}
             isInstantGrade={isInstantGrade}
             isInstantTf={isInstantTf}
             isInstantThreeDigit={isInstantThreeDigit}
@@ -1558,8 +1556,6 @@ function SequentialTaskNav({
 
 function SolveIntro({
   task,
-  hasPriorSubmissions,
-  fromProgress,
   isInstantGrade,
   isInstantTf,
   isInstantThreeDigit,
@@ -1587,10 +1583,6 @@ function SolveIntro({
   buildSolveHref,
 }: {
   task: Task;
-  /** After at least one saved attempt, stem sits in „Treść zadania” accordion; first visit is flat. */
-  hasPriorSubmissions: boolean;
-  /** Coming from /progress — skip the accordion and always show the stem flat. */
-  fromProgress: boolean;
   isInstantGrade: boolean;
   isInstantTf: boolean;
   isInstantThreeDigit: boolean;
@@ -1641,11 +1633,7 @@ function SolveIntro({
       {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
           Zadanie {task.number}. (0–{task.max_points})
         </h2> */}
-      {hasPriorSubmissions && !fromProgress ? (
-        <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
-      ) : (
-        <ArkuszTaskStemImage task={task} />
-      )}
+      <ArkuszTaskStemImage task={task} />
       {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
           style={{ transition: "background-color var(--motion-fast) ease-out" }}
