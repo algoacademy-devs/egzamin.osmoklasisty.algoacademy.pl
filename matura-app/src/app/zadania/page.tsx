@@ -2,7 +2,12 @@ import { Suspense } from "react";
 import { TaskBrowser } from "@/components/task-browser/task-browser";
 import { RecommendedTaskCard } from "@/components/task-browser/recommended-task-card";
 import { WorstTopicsWidget } from "@/components/task-browser/worst-topics-widget";
-import { getSubTagsForMega, getTaskListItems, getUniqueMegaTags, getYears } from "@/lib/tasks";
+import {
+  getSubTagsForMega,
+  getTaskListItems,
+  getUniqueMegaTags,
+  getYears,
+} from "@/lib/tasks";
 import type { MegaTag, SubTag } from "@/lib/types";
 
 /**
@@ -43,11 +48,15 @@ export default async function ZadaniaPage({
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-6xl">
       {view === "trening" ? (
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
+        <Suspense
+          fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}
+        >
           <TreningView tasks={tasks} />
         </Suspense>
       ) : (
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}>
+        <Suspense
+          fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}
+        >
           <TaskBrowser
             megaTags={megaTags}
             subTagsByMega={subTagsByMega}

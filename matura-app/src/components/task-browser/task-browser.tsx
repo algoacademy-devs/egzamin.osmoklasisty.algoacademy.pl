@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import {
   isAttemptGradeResultUnseen,
   getGradeSeenServerSnapshot,
@@ -139,9 +139,18 @@ function parsePage(value: string | null): number {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
+function stripDiacritics(value: string): string {
+  // NFD splits ó→o+U+0301, ą→a+U+0328, ż→z+U+0307 etc.; strip the combining marks.
+  // ł (U+0142) has no NFD form — handle it after lowercasing.
+  return value.normalize("NFD").replace(/̀-ͯ/g, "");
+}
+
 function normalizeSearchValue(value: string): string {
-  // Invariant H — pl-PL locale lowercasing for Polish diacritics.
-  return value.toLocaleLowerCase("pl-PL").replace(/\s+/g, " ").trim();
+  return stripDiacritics(value)
+    .toLocaleLowerCase("pl-PL")
+    .replace(/ł/g, "l")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function matchesTagFilters(
@@ -160,58 +169,14 @@ function matchesTagFilters(
   );
 }
 
-function matchesTaskSearch(task: TaskListItem, query: string): boolean {
-  if (!query) {
-    return true;
-  }
-
-  const relatedTagLabels = task.tag_refs.flatMap(([megaTag, subTag]) => [
-    formatMegaTag(megaTag),
-    formatSubTag(subTag),
-  ]);
-
-  // ⚠️ CRITICAL PRE-LAUNCH TODO — full-text search on task statements.
-  //
-  // The haystack below indexes only METADATA: task.number, task.id,
-  // task.title (usually just "Zadanie 1" — i.e. useless), source_year,
-  // source_level, formatted mega/sub tag names, task type label,
-  // related tag labels. The actual problem text (`task.statement`) and
-  // the grading rubric (`task.grading_rubric`) are NOT indexed.
-  //
-  // User impact: a student searching for "kwadratowa", "trójkąt",
-  // "pochodna", or any real math vocabulary finds nothing, because
-  // the only title value is the arkusz position, not the problem
-  // content. The search bar is, as the founder put it on 2026-04-24,
-  // "basically useless if this doesn't index the tasks yet."
-  //
-  // Paired decision (2026-04-24): the Dział filter UI was removed
-  // because it duplicated this broken search — low-value + high-bloat
-  // without a working text search to pair with. When this TODO ships,
-  // the Dział filter should come back as a companion affordance (pick
-  // Dział → narrow the search corpus by mega_tag). See task-browser
-  // filter-bar.tsx header comment and the public-ia-bloat-cut task
-  // file for the design trail.
-  //
-  // Launch-readiness placement: this is a P1 (not P0) — the app still
-  // ships without working search because browse-by-filter is primary.
-  // But "search that doesn't search" is a paper-cut the founder
-  // flagged explicitly, so leaving the placeholder visible without
-  // backing content is a small trust tax that ideally gets paid
-  // before launch week.
-  const haystack = normalizeSearchValue(
-    [
-      task.number,
-      task.id,
-      task.title,
-      String(task.source_year),
-      task.source_level,
-      formatMegaTag(task.mega_tag),
-      formatSubTag(task.sub_tag),
-      formatTaskType(task.task_type),
-      ...relatedTagLabels,
-    ].join(" "),
-  );
-
+// ⚠️ CRITICAL PRE-LAUNCH TODO — full-text search on task statements.
+// The haystack (built per-task in `taskHaystacks` useMemo) only indexes
+// METADATA fields. task.statement and task.grading_rubric are NOT indexed
+// — students searching real math vocab ("kwadratowa", "trójkąt") find
+// nothing. P1 — app ships without it since browse-by-filter is primary,
+// but the founder flagged it as a trust tax (2026-04-24).
+function matchesTaskSearch(haystack: string, query: string): boolean {
+  if (!query) return true;
   return haystack.includes(query);
 }
 
@@ -265,6 +230,41 @@ function compareTasks(
   }
 
   return left.id.localeCompare(right.id);
+}
+
+function resolveAttemptScoreMeta(
+  latestAttemptByTaskId: Map<string, StoredAttempt>,
+  taskId: string,
+): {
+  attempt: StoredAttempt;
+  awardedPoints: number | null;
+  maxPoints: number | null;
+  ratio: number | null;
+} | null {
+  const attempt = latestAttemptByTaskId.get(taskId);
+  if (!attempt || typeof attempt.result !== "object" || attempt.result === null) {
+    return attempt ? { attempt, awardedPoints: null, maxPoints: null, ratio: null } : null;
+  }
+  const raw = attempt.result as Record<string, unknown>;
+  const awardedPointsRaw = raw.points_awarded ?? raw.pointsAwarded;
+  const maxPointsRaw = raw.max_points ?? raw.maxPoints;
+  const awardedPoints =
+    typeof awardedPointsRaw === "number" && Number.isFinite(awardedPointsRaw)
+      ? awardedPointsRaw
+      : null;
+  const maxPoints =
+    typeof maxPointsRaw === "number" && Number.isFinite(maxPointsRaw) && maxPointsRaw > 0
+      ? maxPointsRaw
+      : null;
+  return {
+    attempt,
+    awardedPoints,
+    maxPoints,
+    ratio:
+      typeof awardedPoints === "number" && typeof maxPoints === "number"
+        ? awardedPoints / maxPoints
+        : null,
+  };
 }
 
 export function TaskBrowser({
@@ -354,52 +354,54 @@ export function TaskBrowser({
     : defaultDir;
   const taskQuery = searchParams.get("q")?.trim() ?? "";
   const normalizedTaskQuery = normalizeSearchValue(taskQuery);
+
+  const taskHaystacks = useMemo(
+    () =>
+      new Map(
+        tasks.map((task) => {
+          const relatedTagLabels = task.tag_refs.flatMap(([mt, st]) => [
+            formatMegaTag(mt),
+            formatSubTag(st),
+          ]);
+          return [
+            task.id,
+            normalizeSearchValue(
+              [
+                task.number,
+                task.id,
+                task.title,
+                String(task.source_year),
+                task.source_level,
+                formatMegaTag(task.mega_tag),
+                formatSubTag(task.sub_tag),
+                formatTaskType(task.task_type),
+                ...relatedTagLabels,
+              ].join(" "),
+            ),
+          ];
+        }),
+      ),
+    [tasks],
+  );
+
   const requestedPage = parsePage(searchParams.get("page"));
-  const latestAttemptByTaskId = new Map<string, StoredAttempt>();
-
-  for (const attempt of attempts) {
-    const existingAttempt = latestAttemptByTaskId.get(attempt.taskId);
-    if (!existingAttempt || attempt.createdAt > existingAttempt.createdAt) {
-      latestAttemptByTaskId.set(attempt.taskId, attempt);
+  const latestAttemptByTaskId = useMemo(() => {
+    const map = new Map<string, StoredAttempt>();
+    for (const attempt of attempts) {
+      const existing = map.get(attempt.taskId);
+      if (!existing || attempt.createdAt > existing.createdAt) {
+        map.set(attempt.taskId, attempt);
+      }
     }
-  }
+    return map;
+  }, [attempts]);
 
-  function getAttemptScoreMeta(taskId: string): {
-    attempt: StoredAttempt;
-    awardedPoints: number | null;
-    maxPoints: number | null;
-    ratio: number | null;
-  } | null {
-    const attempt = latestAttemptByTaskId.get(taskId);
-
-    if (!attempt || typeof attempt.result !== "object" || attempt.result === null) {
-      return attempt ? { attempt, awardedPoints: null, maxPoints: null, ratio: null } : null;
-    }
-
-    const raw = attempt.result as Record<string, unknown>;
-    // Invariant I — score badges extract pointsAwarded / maxPoints and display
-    // the exact ratio; no bucketing, no rounding beyond the percent cast.
-    const awardedPointsRaw = raw.points_awarded ?? raw.pointsAwarded;
-    const maxPointsRaw = raw.max_points ?? raw.maxPoints;
-    const awardedPoints =
-      typeof awardedPointsRaw === "number" && Number.isFinite(awardedPointsRaw)
-        ? awardedPointsRaw
-        : null;
-    const maxPoints =
-      typeof maxPointsRaw === "number" && Number.isFinite(maxPointsRaw) && maxPointsRaw > 0
-        ? maxPointsRaw
-        : null;
-
-    return {
-      attempt,
-      awardedPoints,
-      maxPoints,
-      ratio:
-        typeof awardedPoints === "number" && typeof maxPoints === "number"
-          ? awardedPoints / maxPoints
-          : null,
-    };
-  }
+  // Invariant I — score badges extract pointsAwarded / maxPoints and display
+  // the exact ratio; no bucketing, no rounding beyond the percent cast.
+  const getAttemptScoreMeta = useCallback(
+    (taskId: string) => resolveAttemptScoreMeta(latestAttemptByTaskId, taskId),
+    [latestAttemptByTaskId],
+  );
 
   const gradeSeenVersion = useSyncExternalStore(
     subscribeAttemptGradeSeen,
@@ -415,58 +417,59 @@ export function TaskBrowser({
     return isAttemptGradeResultUnseen(meta.attempt.id);
   }
 
-  const filteredTasks = tasks
-    .filter((task) => {
-      const attemptScore = getAttemptScoreMeta(task.id);
+  const filteredTasks = useMemo(
+    () =>
+      tasks
+        .filter((task) => {
+          const attemptScore = getAttemptScoreMeta(task.id);
 
-      if (!matchesTagFilters(task, megaTag, subTag)) {
-        return false;
-      }
-      if (level !== "all" && task.source_level !== level) {
-        return false;
-      }
-      if (year !== "all" && String(task.source_year) !== year) {
-        return false;
-      }
-      if (taskType === "closed" && task.task_type === "open") {
-        return false;
-      }
-      if (taskType === "open" && task.task_type !== "open") {
-        return false;
-      }
-      if (attemptFilter === "attempted" && !attemptScore) {
-        return false;
-      }
-      if (attemptFilter === "not_attempted" && attemptScore) {
-        return false;
-      }
-      if (!matchesTaskSearch(task, normalizedTaskQuery)) {
-        return false;
-      }
-      if (task.difficulty_rating < ratingMin || task.difficulty_rating > ratingMax) {
-        return false;
-      }
-      return true;
-    })
-    .sort((left, right) => {
-      if (sort === "worst_score") {
-        const leftScore = getAttemptScoreMeta(left.id);
-        const rightScore = getAttemptScoreMeta(right.id);
-        const scoreDirection = dir === "desc" ? 1 : -1;
+          if (!matchesTagFilters(task, megaTag, subTag)) return false;
+          if (level !== "all" && task.source_level !== level) return false;
+          if (year !== "all" && String(task.source_year) !== year) return false;
+          if (taskType === "closed" && task.task_type === "open") return false;
+          if (taskType === "open" && task.task_type !== "open") return false;
+          if (attemptFilter === "attempted" && !attemptScore) return false;
+          if (attemptFilter === "not_attempted" && attemptScore) return false;
+          if (!matchesTaskSearch(taskHaystacks.get(task.id) ?? "", normalizedTaskQuery)) return false;
+          if (task.difficulty_rating < ratingMin || task.difficulty_rating > ratingMax) return false;
+          return true;
+        })
+        .sort((left, right) => {
+          if (sort === "worst_score") {
+            const leftScore = getAttemptScoreMeta(left.id);
+            const rightScore = getAttemptScoreMeta(right.id);
+            const scoreDirection = dir === "desc" ? 1 : -1;
 
-        if (leftScore && rightScore) {
-          const leftRatio = leftScore.ratio ?? 1;
-          const rightRatio = rightScore.ratio ?? 1;
-          if (leftRatio !== rightRatio) {
-            return (leftRatio - rightRatio) * scoreDirection;
+            if (leftScore && rightScore) {
+              const leftRatio = leftScore.ratio ?? 1;
+              const rightRatio = rightScore.ratio ?? 1;
+              if (leftRatio !== rightRatio) {
+                return (leftRatio - rightRatio) * scoreDirection;
+              }
+            } else if (leftScore || rightScore) {
+              return leftScore ? -scoreDirection : scoreDirection;
+            }
           }
-        } else if (leftScore || rightScore) {
-          return leftScore ? -scoreDirection : scoreDirection;
-        }
-      }
 
-      return compareTasks(left, right, sort, dir);
-    });
+          return compareTasks(left, right, sort, dir);
+        }),
+    [
+      tasks,
+      megaTag,
+      subTag,
+      level,
+      year,
+      taskType,
+      attemptFilter,
+      normalizedTaskQuery,
+      ratingMin,
+      ratingMax,
+      sort,
+      dir,
+      taskHaystacks,
+      getAttemptScoreMeta,
+    ],
+  );
 
   const totalPages = Math.max(1, Math.ceil(filteredTasks.length / TASKS_PER_PAGE));
   const currentPage = Math.min(requestedPage, totalPages);
@@ -1411,7 +1414,7 @@ function DesktopTaskTable({
                   </div>
                   <div className="mt-1 flex justify-end">
                     <span
-                      className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
+                      className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
                     >
                       {diffTierLabel[diffTier]}
                     </span>

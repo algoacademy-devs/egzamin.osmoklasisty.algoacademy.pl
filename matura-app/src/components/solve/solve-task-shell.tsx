@@ -62,6 +62,14 @@ import {
   getInstantThreeDigitAcceptedAnswers,
   instantThreeDigitSummary,
 } from "@/lib/instant-three-digit-answer";
+import { buildExemplaryStoredAttempt } from "@/lib/exemplary-grade-attempt";
+import {
+  isRecord,
+  asString,
+  normalizeGradeResult,
+  type NormalizedGradeResult,
+  type GradeCriterion,
+} from "@/lib/grade-result-normalize";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -75,29 +83,6 @@ function isConfettiEnabled(): boolean {
   return stored !== "false";
 }
 
-type GradeCriterion = {
-  criterion?: string;
-  points?: number;
-  explanation?: string;
-};
-
-type NormalizedGradeResult = {
-  pointsAwarded?: number;
-  maxPoints?: number;
-  confidence?: number;
-  needHumanReview?: boolean;
-  summary?: string;
-  keyMistake?: string;
-  extractedSolution?: string;
-  scoreRationale?: string;
-  matchedRubricClause?: string;
-  rejectionReason?: string;
-  mistakesFound: string[];
-  strengths: string[];
-  criteria: GradeCriterion[];
-  raw: Record<string, unknown>;
-};
-
 // Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
 // bundle doesn't pull in the server-side Gemini SDK via grading.ts.
 const BLOCKING_REJECTIONS = new Set([
@@ -109,52 +94,6 @@ const BLOCKING_REJECTIONS = new Set([
 
 function withQuery(pathname: string, query: string): string {
   return query.length > 0 ? `${pathname}?${query}` : pathname;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function asNumber(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : undefined;
-}
-
-function asBoolean(value: unknown): boolean | undefined {
-  return typeof value === "boolean" ? value : undefined;
-}
-
-function asString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim().length > 0
-    ? value
-    : undefined;
-}
-
-function asStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter(
-    (item): item is string =>
-      typeof item === "string" && item.trim().length > 0,
-  );
-}
-
-function asCriteria(value: unknown): GradeCriterion[] {
-  if (!Array.isArray(value)) return [];
-
-  return value
-    .filter(isRecord)
-    .map((item) => ({
-      criterion: asString(item.criterion),
-      points: asNumber(item.points),
-      explanation: asString(item.explanation),
-    }))
-    .filter(
-      (item) =>
-        Boolean(item.criterion) ||
-        typeof item.points === "number" ||
-        Boolean(item.explanation),
-    );
 }
 
 function extractErrorMessage(
@@ -175,44 +114,6 @@ function extractErrorMessage(
   }
 
   return fallbackMessage;
-}
-
-function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
-  const raw = isRecord(payload) ? payload : {};
-
-  const pointsAwarded = asNumber(
-    raw.points_awarded ?? raw.pointsAwarded ?? raw.awarded_points,
-  );
-  const maxPoints = asNumber(raw.max_points ?? raw.maxPoints);
-  const confidence = asNumber(raw.confidence);
-  const needHumanReview = asBoolean(
-    raw.need_human_review ?? raw.needHumanReview,
-  );
-  const summary = asString(raw.summary);
-  const scoreRationale = asString(raw.score_rationale);
-  const matchedRubricClause = asString(raw.matched_rubric_clause);
-  const keyMistakeRaw = raw.key_mistake ?? raw.keyMistake;
-  const keyMistake =
-    typeof keyMistakeRaw === "string" && keyMistakeRaw.trim().length > 0
-      ? keyMistakeRaw.trim()
-      : undefined;
-
-  return {
-    pointsAwarded,
-    maxPoints,
-    confidence,
-    needHumanReview,
-    summary,
-    keyMistake,
-    extractedSolution: asString(raw.extracted_solution),
-    scoreRationale,
-    matchedRubricClause,
-    rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
-    mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),
-    strengths: asStringArray(raw.strengths),
-    criteria: asCriteria(raw.criteria),
-    raw,
-  };
 }
 
 function formatTimestamp(timestamp: string): string {
@@ -583,6 +484,30 @@ export function SolveTaskShell({
   useEffect(() => {
     setAttempts(loadAttemptsForTask(task.id));
   }, [task.id]);
+
+  /**
+   * Dev only: visiting `/solve/<open-task>?exemplary=1` inserts a fixed localStorage
+   * attempt with the same math-heavy mock as `DEV_MOCK_GRADING`, then opens the result
+   * view (no API call, no photo). Stripped from the URL after apply.
+   */
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    if (isInstantGrade) return;
+    const ex = searchParams.get("exemplary");
+    if (ex !== "1" && ex !== "true") return;
+
+    const attempt = buildExemplaryStoredAttempt(task);
+    const next = saveAttempt(attempt);
+    setAttempts(next.filter((item) => item.taskId === task.id));
+    setResult(null);
+    setPhase("result");
+
+    const nextSp = new URLSearchParams(searchParams.toString());
+    if (nextSp.has("exemplary")) {
+      nextSp.delete("exemplary");
+      router.replace(withQuery(pathname, nextSp.toString()));
+    }
+  }, [task, isInstantGrade, searchParams, pathname, router]);
 
   useEffect(() => {
     blockAutoResultPhaseRef.current = false;

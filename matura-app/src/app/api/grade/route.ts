@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { getTaskById } from "@/lib/tasks";
-import type { Task } from "@/lib/types";
 import {
   ANON_TIER_GRADE_QUOTA,
   FREE_TIER_GRADE_QUOTA,
@@ -29,6 +28,7 @@ import {
   upsertUser,
 } from "@/db/queries";
 import { safeLogEvent, requestContext, errorPayload } from "@/lib/events";
+import { buildExemplaryGradingResult } from "@/lib/exemplary-grading-payload";
 
 export const runtime = "nodejs";
 
@@ -38,10 +38,9 @@ export const runtime = "nodejs";
  * to `process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"`.
  */
 function isDevMockGradingEnabled(): boolean {
-  return false;
-  // return (
-  //   process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"
-  // );
+  return (
+    process.env.NODE_ENV !== "production" && process.env.DEV_MOCK_GRADING === "1"
+  );
 }
 
 function getDevMockGradingDelayMs(): number {
@@ -49,35 +48,6 @@ function getDevMockGradingDelayMs(): number {
   const n = parseInt(String(raw ?? "25000"), 10);
   if (!Number.isFinite(n) || n < 0) return 25_000;
   return Math.min(120_000, n);
-}
-
-function buildDevMockGradingResult(task: Task): GradingResult {
-  const max = task.max_points;
-  const half = max > 0 ? Math.max(0, Math.floor(max / 2)) : 0;
-  return {
-    provider: "openai",
-    model: "dev-mock",
-    task_id: task.id,
-    task_number: task.number,
-    points_awarded: half,
-    max_points: max,
-    criteria: [
-      {
-        criterion: "Tryb testowy (DEV_MOCK_GRADING)",
-        points: half,
-        explanation: "Odpowiedź zmockowana — brak wywołania modelu.",
-      },
-    ],
-    errors: [],
-    strengths: ["Symulacja: możesz opuścić stronę i wrócić po snackbarze."],
-    key_mistake: "",
-    summary: `[dev] Sztuczna ocena ładowania — zadanie ${task.number} (${task.source_year} ${task.source_level}).`,
-    confidence: 0.5,
-    need_human_review: false,
-    rejection_reason: "none",
-    usage: { input_tokens: 0, output_tokens: 0 },
-    raw_response_text: "{}",
-  };
 }
 
 type JsonSubmissionBody = {
@@ -722,7 +692,7 @@ export async function POST(request: Request) {
             await new Promise<void>((resolve) => {
               setTimeout(resolve, delayMs);
             });
-            return buildDevMockGradingResult(task);
+            return buildExemplaryGradingResult(task);
           })()
         : await callOpenAIGrader(providerConfig, task, photoDataUrl, studentText);
       const durationMs = Date.now() - startMs;
