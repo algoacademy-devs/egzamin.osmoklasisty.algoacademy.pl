@@ -1228,6 +1228,7 @@ export function SolveTaskShell({
           <SolveIntro
             task={task}
             hasPriorSubmissions={attempts.length > 0}
+            fromProgress={backToProgressList}
             isInstantGrade={isInstantGrade}
             isInstantTf={isInstantTf}
             isInstantThreeDigit={isInstantThreeDigit}
@@ -1558,6 +1559,7 @@ function SequentialTaskNav({
 function SolveIntro({
   task,
   hasPriorSubmissions,
+  fromProgress,
   isInstantGrade,
   isInstantTf,
   isInstantThreeDigit,
@@ -1587,6 +1589,8 @@ function SolveIntro({
   task: Task;
   /** After at least one saved attempt, stem sits in „Treść zadania” accordion; first visit is flat. */
   hasPriorSubmissions: boolean;
+  /** Coming from /progress — skip the accordion and always show the stem flat. */
+  fromProgress: boolean;
   isInstantGrade: boolean;
   isInstantTf: boolean;
   isInstantThreeDigit: boolean;
@@ -1637,7 +1641,7 @@ function SolveIntro({
       {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
           Zadanie {task.number}. (0–{task.max_points})
         </h2> */}
-      {hasPriorSubmissions ? (
+      {hasPriorSubmissions && !fromProgress ? (
         <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
       ) : (
         <ArkuszTaskStemImage task={task} />

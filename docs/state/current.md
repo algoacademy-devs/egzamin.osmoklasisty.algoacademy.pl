@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-25 EOD (three-tier grading quota PR `feat/three-tier-grading-quota` code-complete + post-audit; locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded; founder-requested deep audit complete — 3 small fixes applied + 1 [HUMAN] decision deferred to post-launch)_
+_Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / daily changelog / scraper note). Prior EOD snapshot 2026-04-25: three-tier grading quota PR `feat/three-tier-grading-quota` code-complete + post-audit; locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded; founder-requested deep audit complete — 3 small fixes applied + 1 [HUMAN] decision deferred to post-launch)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -13,6 +13,10 @@ _Updated: 2026-04-25 EOD (three-tier grading quota PR `feat/three-tier-grading-q
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`katex-rubrics-grading-display`](../tasks/active/2026-04-27-katex-rubrics-grading-display.md) —
+  branch `katex`: KaTeX w `/solve` + historii, LaTeX w promptach, opcjonalny
+  `src/data/rubrics-katex/<id>.txt` na `/task`, dev `?exemplary=1` + wspólny mock
+  payload; handoff + `GRADING_FLOW.md` changelog 2026-04-27.
 - [`pr-three-digit-instant`](../tasks/active/2026-04-26-pr-three-digit-instant.md) —
   PR „kratki” (3 cyfry, 2 pkt) — instant lokalna ocena w `/solve`, lista lat
   2015–2022 wg spec użytkownika; PR 2019 = wiele kodowań z zasad CKE.
