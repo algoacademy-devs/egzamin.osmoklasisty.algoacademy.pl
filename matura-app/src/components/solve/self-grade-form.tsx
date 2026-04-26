@@ -34,16 +34,6 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
     [task.grading_rubric, task.max_points],
   );
 
-  // Build tier lookup: points → description (for chip subtitles).
-  const tierByPoints = useMemo(() => {
-    if (!tiers) return null;
-    const map = new Map<number, string>();
-    for (const tier of tiers) {
-      map.set(tier.points, tier.description);
-    }
-    return map;
-  }, [tiers]);
-
   // Answer hint: solution_short → answer_key → top parsed tier (max pkt).
   // Returns null when none of the fallbacks yield a non-empty string.
   const answerHint = useMemo(() => {
@@ -58,7 +48,7 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
     return null;
   }, [task.solution_short, task.answer_key, tiers, task.max_points]);
 
-  // Chip values: 0 .. max_points inclusive.
+  // Chip values for parser-fail fallback: 0 .. max_points inclusive.
   const chipValues = useMemo(
     () => Array.from({ length: task.max_points + 1 }, (_, i) => i),
     [task.max_points],
@@ -110,75 +100,57 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         </div>
       )}
 
-      {/* Chip section label */}
-      <div className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase mt-1">
-        Ile punktów sobie dajesz?
-      </div>
-
-      {/* Point chips */}
-      <div className="flex flex-wrap gap-1.5">
-        {chipValues.map((n) => {
-          const isSelected = selectedPoints === n;
-          const tierDesc = tierByPoints?.get(n);
-          return (
+      {/* Point selection — clickable tier rows (parser hit) or chip strip (parser fail) */}
+      {tiers !== null ? (
+        /* Parser hit: single clickable tier-radio widget, no separate chip strip */
+        <fieldset className="space-y-1.5 border-0 p-0 m-0">
+          <legend className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase mb-1.5">
+            Ile punktów sobie dajesz?
+          </legend>
+          {[...tiers].reverse().map((tier) => (
             <button
-              key={n}
+              key={tier.points}
               type="button"
-              onClick={() => setSelectedPoints(n)}
+              onClick={() => setSelectedPoints(tier.points)}
+              aria-pressed={selectedPoints === tier.points}
               className={[
-                "flex-1 min-w-[56px] rounded-md py-3 flex flex-col items-center justify-center",
-                "text-[14px] font-bold transition-colors",
-                isSelected
-                  ? "bg-[#16a34a] text-white border border-[#16a34a] shadow-[0_1px_3px_rgba(22,163,74,0.3)]"
-                  : "bg-white border border-[#d1d1d6] text-ink dark:bg-surface dark:border-border dark:text-ink",
+                "w-full text-left rounded-md border px-3 py-2.5 transition-colors flex items-baseline gap-3",
+                selectedPoints === tier.points
+                  ? "border-[#16a34a] bg-emerald-50 dark:bg-[rgba(22,163,74,0.15)]"
+                  : "border-border bg-white hover:bg-chip dark:bg-surface",
               ].join(" ")}
             >
-              <span>{n} pkt</span>
-              {tierDesc && (
-                <span
-                  className={[
-                    "text-[10px] font-medium opacity-85 max-w-full overflow-hidden",
-                    "text-ellipsis whitespace-nowrap px-1 mt-0.5",
-                  ].join(" ")}
-                  title={tierDesc}
-                >
-                  {tierDesc}
-                </span>
-              )}
+              <span className="font-bold tabular-nums w-12 shrink-0 text-[14px]">
+                {tier.points} pkt
+              </span>
+              <span className="text-[12px] leading-snug text-ink">{tier.description}</span>
             </button>
-          );
-        })}
-      </div>
-
-      {/* Rubric section */}
-      {tiers !== null ? (
+          ))}
+        </fieldset>
+      ) : (
+        /* Parser fail: chip strip (numbers only) + collapsed full rubric as reference */
         <>
-          {/* Clean tier list when parser succeeded */}
-          <div className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase">
-            Punktacja CKE
+          <div className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase mt-1">
+            Ile punktów sobie dajesz?
           </div>
-          <div className="flex flex-col gap-1">
-            {[...tiers].reverse().map((tier) => {
-              const isSelected = selectedPoints === tier.points;
-              return (
-                <div
-                  key={tier.points}
-                  className={[
-                    "flex items-baseline gap-2 rounded-sm px-2 py-1 text-[12px] leading-relaxed transition-colors",
-                    isSelected
-                      ? "bg-emerald-50 text-emerald-900 dark:bg-[rgba(52,199,89,0.15)] dark:text-[#6ee08e]"
-                      : "text-ink",
-                  ].join(" ")}
-                >
-                  <span className="w-14 shrink-0 font-bold tabular-nums text-right">
-                    {tier.points} pkt
-                  </span>
-                  <span className="text-ink-muted">{tier.description}</span>
-                </div>
-              );
-            })}
+          <div className="flex flex-wrap gap-1.5">
+            {chipValues.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => setSelectedPoints(n)}
+                className={[
+                  "flex-1 min-w-[56px] rounded-md py-3 flex flex-col items-center justify-center",
+                  "text-[14px] font-bold transition-colors",
+                  selectedPoints === n
+                    ? "bg-[#16a34a] text-white border border-[#16a34a] shadow-[0_1px_3px_rgba(22,163,74,0.3)]"
+                    : "bg-white border border-[#d1d1d6] text-ink dark:bg-surface dark:border-border dark:text-ink",
+                ].join(" ")}
+              >
+                {n} pkt
+              </button>
+            ))}
           </div>
-          {/* Collapsed full rubric for curious users */}
           <details className="group rounded-sm border border-border">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[11px] text-ink-subtle hover:text-ink">
               <span
@@ -187,33 +159,15 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
               >
                 ▶
               </span>
-              Pełna rubryka CKE
+              Pokaż rubrykę CKE (długi tekst)
             </summary>
-            <div className="border-t border-border px-3 py-2">
+            <div className="border-t border-border px-3 py-2 max-h-[200px] overflow-y-auto">
               <pre className="whitespace-pre-wrap font-sans text-[11px] leading-snug text-ink-muted">
                 {task.grading_rubric}
               </pre>
             </div>
           </details>
         </>
-      ) : (
-        /* Parser failed — single collapsed details, no section label */
-        <details className="group rounded-sm border border-border">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[11px] text-ink-subtle hover:text-ink">
-            <span
-              aria-hidden="true"
-              className="text-[10px] transition-transform group-open:rotate-90"
-            >
-              ▶
-            </span>
-            Pokaż rubrykę CKE (długi tekst)
-          </summary>
-          <div className="border-t border-border px-3 py-2 max-h-[200px] overflow-y-auto">
-            <pre className="whitespace-pre-wrap font-sans text-[11px] leading-snug text-ink-muted">
-              {task.grading_rubric}
-            </pre>
-          </div>
-        </details>
       )}
 
       {/* Note section label */}

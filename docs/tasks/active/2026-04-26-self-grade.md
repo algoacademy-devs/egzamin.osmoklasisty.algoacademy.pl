@@ -214,6 +214,14 @@ i nie ma już quoty wypada cicho.
   CTA; divider only rendered when `task.max_points >= 2` so it's never orphaned. Also removed stale
   `mt-2` from the self-grade button (parent spacing handles it). tsc + lint + 123 tests green.
 
+- 2026-04-26 — Iteration #3: parser-hit case dostaje clickable tier-radio (zamiast chip strip +
+  static tier-list = 2 widgety). Każdy tier = wide row "N pkt — full description", cały
+  klikalny, selected = emerald border/bg. `parsedTiers` reversed (highest first). Parser-fail
+  flow bez zmian (chipy + collapsed full rubryka). "Pełna rubryka CKE" `<details>` znika dla
+  parser-hit (Uwagi/Kryteria specyficzne ignored per CEO request). "Punktacja CKE" section
+  label usunięty — fieldset `<legend>` zastępuje. `tierByPoints` memoize usunięty (niepotrzebny).
+  Net ~-30 LOC. tsc + lint green, 123 tests pass.
+
 ## Next concrete step (if I walked away right now)
 
 Tasks 7, 8, 9, 10, 11, 12 done. Self-grade core flow is fully wired and badges are
