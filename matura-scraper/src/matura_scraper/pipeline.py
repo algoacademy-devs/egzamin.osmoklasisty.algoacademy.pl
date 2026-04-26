@@ -285,9 +285,7 @@ class MaturaPipeline:
         grading_rubrics = {number: raw_answer.grading_rubric for number, raw_answer in raw_answers.items()}
         answer_types = {number: raw_answer.task_type for number, raw_answer in raw_answers.items()}
         zasady_pdf_pages = {
-            number: raw_answer.pdf_page
-            for number, raw_answer in raw_answers.items()
-            if raw_answer.pdf_page is not None
+            number: raw_answer.pdf_page for number, raw_answer in raw_answers.items() if raw_answer.pdf_page is not None
         }
         return ExtractionBundle(
             sprawozdanie_tasks=sprawozdanie_tasks,
