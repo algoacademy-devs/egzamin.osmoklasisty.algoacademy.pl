@@ -2544,7 +2544,9 @@ function SolveResultView({
         result.strengths.length > 0 ? (
           <details className="group rounded-sm border border-border bg-surface">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink">
-              <span>Szczegóły oceny</span>
+              <span>
+                {isInstantGrade ? "Prawidłowa odpowiedź" : "Szczegóły oceny"}
+              </span>
               <span
                 aria-hidden="true"
                 className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
@@ -2752,11 +2754,7 @@ function SimilarTaskCard({
         <h3 className="mt-2 font-serif text-base leading-snug text-ink text-pretty line-clamp-2">
           {nextTask.title}
         </h3>
-        <div className="mt-2 flex items-center justify-between text-xs text-ink-subtle">
-          <span>
-            Zadanie {nextTask.number} · {nextTask.source_year}{" "}
-            {nextTask.source_level} · {formatSubTag(nextTask.sub_tag)}
-          </span>
+        <div className="mt-2 flex items-center justify-end text-xs text-ink-subtle">
           <span className="inline-flex items-center gap-1 font-medium text-accent-ink">
             Zaczynamy
             <ArrowRightIcon width={12} height={12} />
