@@ -45,6 +45,11 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #14: actions IMMEDIATELY after chips (founder:
+  sticky-bottom = thumb stretch + iPhone safe-area issue). Order now:
+  Header → Chips → [Anuluj | Zapisz] → Rubric → collapsed extras. Student
+  picks chip → Zapisz right under thumb. Rubric below = reference for
+  pre-decision validation. Removed duplicate sticky-bottom action bar.
 - 2026-04-26 — Iteration #13: mobile-first declutter. Founder: „user na
   telefonie chce jak najmniej klikać/scrollować".
   → Notatka collapsed default („▶ Dodaj notatkę (opcjonalnie)") — większość

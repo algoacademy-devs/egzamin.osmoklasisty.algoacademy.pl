@@ -44,7 +44,7 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
 
   return (
     <div className="flex flex-col gap-3 px-1">
-      {/* Chips — neutral idle, single green when selected (no per-value coloring per founder). */}
+      {/* Chips — primary input. */}
       <div className="flex flex-wrap gap-1.5">
         {chipValues.map((n) => (
           <button
@@ -61,6 +61,26 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
             {n} pkt
           </button>
         ))}
+      </div>
+
+      {/* Action row IMMEDIATELY after chips — no scroll-to-find on mobile.
+          Once student picks chip, Zapisz is right under their thumb. */}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="flex-1 py-2.5 rounded-md text-[12.5px] text-ink-subtle bg-transparent border border-[#d1d1d6] hover:bg-[#f7f7f4] dark:hover:bg-surface dark:border-border"
+        >
+          Anuluj
+        </button>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={selectedPoints === null}
+          className="flex-[1.5] py-2.5 rounded-md text-[12.5px] font-semibold text-white bg-[#16a34a] disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Zapisz ocenę {selectedPoints ?? "—"}/{task.max_points}
+        </button>
       </div>
 
       {/* Rubric — group continuation lines into paragraph blocks per tier/alternative.
@@ -188,29 +208,6 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         />
       </details>
 
-      {/* Actions — sticky at viewport bottom on mobile (no scroll-to-find).
-          Padding-bottom on parent (sm:pb-0) keeps content above fixed bar.
-          Desktop: inline below content. */}
-      <div className="h-16 sm:h-0" aria-hidden="true" />
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-ground/95 backdrop-blur px-4 py-3 sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-        <div className="mx-auto flex max-w-xl gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 py-2.5 rounded-md text-[12.5px] text-ink-subtle bg-transparent border border-[#d1d1d6] hover:bg-[#f7f7f4] dark:hover:bg-surface"
-          >
-            Anuluj
-          </button>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={selectedPoints === null}
-            className="flex-[1.5] py-2.5 rounded-md text-[12.5px] font-semibold text-white bg-[#16a34a] disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Zapisz ocenę {selectedPoints ?? "—"}/{task.max_points}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
