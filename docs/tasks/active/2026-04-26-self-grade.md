@@ -45,6 +45,16 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #10: LLM cleanup of all 222 rubrics via 8 paralelnych
+  Sonnet subagentów. Każdy bierze batch arkuszy, czyta raw broken-PDF-extraction
+  text z `data/tasks/*.json`, reconstruktuje math z context (broken superscripts,
+  parallel fractions, binomial coefs, lim/Σ subscripts), output do
+  `/tmp/cleanup-batch-N-output.json`. Merge → `data/cleaned-rubrics-v2.json`.
+  SelfGradeForm switched z v1 (Python regex) → v2 (LLM-cleaned). Wynik:
+  `x₁ = -2 oraz x₂ = 7`, `8/3` zamiast `8\n3`, etc. Original `data/tasks/*.json`
+  untouched (AI grading prompt source-of-truth).
+  Plus chip color iteration: tried per-value (red/yellow/green) — founder said
+  too noisy, reverted do single green-when-selected.
 - 2026-04-26 — Iteration #9: outlier fix (217→218). Added START markers
   „Schematy punktowania" (plural) + „Ogólne zasady oceniania". Fixed regex
   bug `Schemat[ay]` (mandatory) → `Schemat[ay]?` (optional). Pozostałe 4
