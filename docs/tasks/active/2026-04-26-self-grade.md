@@ -45,6 +45,11 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #7: bugfix po merge main (PR #14 check-task-images
+  zmienił TaskStemAccordion `defaultOpen={isInstantGrade}` → po retry student
+  miał prior submission → accordion default-collapsed → treść zadania znikała).
+  Fix: `defaultOpen` na `true` zawsze. Plus rename retry button: „Rozwiąż
+  ponownie" → „Spróbuj ponownie" (krócej, founder request).
 - 2026-04-26 — Iteration #5 (clarified founder intent): revert merge z `bcf94a8`.
   Wracamy do Variant D oryginalnego: chip strip jako primary input (zawsze),
   pod spodem READ-ONLY tier list jako "Zasady oceniania CKE" (parser hit) lub

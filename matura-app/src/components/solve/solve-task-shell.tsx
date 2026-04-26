@@ -1799,7 +1799,7 @@ function SolveIntro({
           Zadanie {task.number}. (0–{task.max_points})
         </h2> */}
       {hasPriorSubmissions ? (
-        <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
+        <TaskStemAccordion task={task} defaultOpen />
       ) : (
         <ArkuszTaskStemImage task={task} />
       )}
@@ -3022,11 +3022,7 @@ function SolveResultView({
             onClick={onRetry}
             type="button"
           >
-            {isInstantGrade
-              ? "Spróbuj jeszcze raz"
-              : hasPhotoContext
-                ? "Rozwiąż jeszcze raz — nowe zdjęcie"
-                : "Rozwiąż ponownie"}
+            {hasPhotoContext ? "Rozwiąż jeszcze raz — nowe zdjęcie" : "Spróbuj ponownie"}
           </button>
           <Link
             href={`/task/${task.id}`}
