@@ -45,6 +45,13 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #4 (po live test): notatka **opcjonalna** zamiast
+  required ≥20 znaków. Founder feedback: „absolutnie ridiculous jako
+  wymagane". Fix: `noteValid` usunięte (canSubmit zależy tylko od
+  selectedPoints), counter X/20 zniknął, label „Notatka (opcjonalnie)",
+  placeholder skrócony. Server: `NOTE_TOO_SHORT` validation usunięte z
+  `validation.ts`, tylko `NOTE_TOO_LONG` (>2000) jako sanity guard. Tests w
+  `route.test.ts` zaktualizowane (3 NOTE_TOO_SHORT cases removed).
 - 2026-04-26 — `AttemptSourceBadge` komponent zaimplementowany w
   `matura-app/src/components/ui/attempt-source-badge.tsx`: 3 warianty
   (ai/self/instant), dark mode, Tailwind arbitrary-value hex colors, tsc + lint

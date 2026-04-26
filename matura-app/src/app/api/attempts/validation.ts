@@ -4,7 +4,6 @@
 // (Next.js App Router only allows specific export names from route.ts files).
 
 export type SelfGradeValidationError =
-  | { ok: false; code: "NOTE_TOO_SHORT" }
   | { ok: false; code: "NOTE_TOO_LONG" }
   | { ok: false; code: "POINTS_OUT_OF_RANGE" };
 
@@ -13,11 +12,10 @@ export type SelfGradeValidationResult = { ok: true } | SelfGradeValidationError;
 /**
  * Validates self-grade payload fields on the server side.
  *
- * Rules (per spec § 7 + § 8):
- * - note must be 20–2000 characters (proof-of-work gate, not AI-graded)
- * - pointsAwarded must be an integer in [0, maxPoints]
- *
- * Returns { ok: true } or { ok: false, code } — never throws.
+ * Rules:
+ * - note is OPTIONAL — empty / missing accepted. Only upper bound enforced (2000)
+ *   as a sanity guard against accidental large payloads.
+ * - pointsAwarded must be an integer in [0, maxPoints].
  */
 export function validateSelfGradePayload({
   note,
@@ -28,7 +26,6 @@ export function validateSelfGradePayload({
   pointsAwarded: number;
   maxPoints: number;
 }): SelfGradeValidationResult {
-  if (note.length < 20) return { ok: false, code: "NOTE_TOO_SHORT" };
   if (note.length > 2000) return { ok: false, code: "NOTE_TOO_LONG" };
   if (
     !Number.isInteger(pointsAwarded) ||

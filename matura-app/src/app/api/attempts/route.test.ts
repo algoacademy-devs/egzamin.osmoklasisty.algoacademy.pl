@@ -12,29 +12,20 @@ import {
 // ---------------------------------------------------------------------------
 
 describe("validateSelfGradePayload", () => {
-  // --- note length ---
+  // --- note length (note is OPTIONAL — only upper bound enforced) ---
 
-  it("rejects missing note (empty string)", () => {
+  it("accepts empty note (note is optional)", () => {
     const result: SelfGradeValidationResult = validateSelfGradePayload({
       note: "",
       pointsAwarded: 2,
       maxPoints: 4,
     });
-    expect(result).toEqual({ ok: false, code: "NOTE_TOO_SHORT" });
+    expect(result).toEqual({ ok: true });
   });
 
-  it("rejects note with length 19 (one below minimum)", () => {
+  it("accepts short note (single char) — no minimum length", () => {
     const result = validateSelfGradePayload({
-      note: "a".repeat(19),
-      pointsAwarded: 2,
-      maxPoints: 4,
-    });
-    expect(result).toEqual({ ok: false, code: "NOTE_TOO_SHORT" });
-  });
-
-  it("accepts note with length exactly 20 (minimum boundary)", () => {
-    const result = validateSelfGradePayload({
-      note: "a".repeat(20),
+      note: "a",
       pointsAwarded: 2,
       maxPoints: 4,
     });
@@ -63,7 +54,7 @@ describe("validateSelfGradePayload", () => {
 
   it("rejects points_awarded > max_points", () => {
     const result = validateSelfGradePayload({
-      note: "a".repeat(20),
+      note: "",
       pointsAwarded: 5,
       maxPoints: 4,
     });
@@ -72,7 +63,7 @@ describe("validateSelfGradePayload", () => {
 
   it("rejects points_awarded < 0", () => {
     const result = validateSelfGradePayload({
-      note: "a".repeat(20),
+      note: "",
       pointsAwarded: -1,
       maxPoints: 4,
     });
@@ -81,7 +72,7 @@ describe("validateSelfGradePayload", () => {
 
   it("rejects non-integer points_awarded (float)", () => {
     const result = validateSelfGradePayload({
-      note: "a".repeat(20),
+      note: "",
       pointsAwarded: 1.5,
       maxPoints: 4,
     });
@@ -90,7 +81,7 @@ describe("validateSelfGradePayload", () => {
 
   it("accepts points_awarded = 0 (boundary — full zero score is valid)", () => {
     const result = validateSelfGradePayload({
-      note: "a".repeat(20),
+      note: "",
       pointsAwarded: 0,
       maxPoints: 4,
     });
@@ -99,23 +90,11 @@ describe("validateSelfGradePayload", () => {
 
   it("accepts points_awarded = max_points (full score)", () => {
     const result = validateSelfGradePayload({
-      note: "a".repeat(20),
+      note: "",
       pointsAwarded: 4,
       maxPoints: 4,
     });
     expect(result).toEqual({ ok: true });
-  });
-
-  // --- note validation takes priority over points ---
-
-  it("reports NOTE_TOO_SHORT before checking points range", () => {
-    const result = validateSelfGradePayload({
-      note: "short",
-      pointsAwarded: 999,
-      maxPoints: 4,
-    });
-    // Should fail on note, not on points
-    expect(result).toEqual({ ok: false, code: "NOTE_TOO_SHORT" });
   });
 
   // --- server-authoritative override contract (documented expectation) ---

@@ -54,13 +54,10 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
     [task.max_points],
   );
 
-  const noteLength = note.length;
-  const noteValid = noteLength >= 20;
-  const canSubmit = selectedPoints !== null && noteValid;
+  const canSubmit = selectedPoints !== null;
 
   function handleSubmit() {
     if (selectedPoints === null) return;
-    if (!noteValid) return;
 
     const tierIdx = tiers ? tiers.findIndex((t) => t.points === selectedPoints) : -1;
 
@@ -170,19 +167,19 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         </>
       )}
 
-      {/* Note section label */}
+      {/* Note section label — fully optional */}
       <div className="flex items-baseline gap-1.5">
         <span className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase">
-          Krótka notatka
+          Notatka
         </span>
-        <span className="text-[10px] text-ink-subtle opacity-70">(min 20 znaków)</span>
+        <span className="text-[10px] text-ink-subtle opacity-70">(opcjonalnie)</span>
       </div>
 
       {/* Textarea */}
       <textarea
         rows={3}
         maxLength={2000}
-        placeholder="Co poszło dobrze / co zapamiętać?"
+        placeholder="Cokolwiek warto zapamiętać"
         value={note}
         onChange={handleNoteChange}
         className={[
@@ -193,19 +190,6 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
           "focus:outline-none focus:ring-1 focus:ring-[#16a34a] focus:border-[#16a34a]",
         ].join(" ")}
       />
-
-      {/* Character counter */}
-      <div className="flex justify-end">
-        {noteValid ? (
-          <span className="text-[10.5px] tabular-nums text-emerald-600">
-            {noteLength}/20 ✓
-          </span>
-        ) : (
-          <span className="text-[10.5px] tabular-nums text-amber-500">
-            {noteLength}/20
-          </span>
-        )}
-      </div>
 
       {/* Action row */}
       <div className="flex gap-2">
