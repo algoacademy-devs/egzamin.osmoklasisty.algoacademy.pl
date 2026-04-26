@@ -27,8 +27,8 @@ export function MathText({
   );
 }
 
-function renderMathText(text: string, preserveNewlines = false): string {
-  let result = text.replace(/\$([^$\n]+)\$/g, (_match, math: string) => {
+function renderMathLine(line: string): string {
+  return line.replace(/\$([^$\n]+)\$/g, (_match, math: string) => {
     try {
       return katex.renderToString(math.trim(), {
         throwOnError: false,
@@ -39,10 +39,14 @@ function renderMathText(text: string, preserveNewlines = false): string {
       return `$${math}$`;
     }
   });
+}
 
+function renderMathText(text: string, preserveNewlines = false): string {
   if (preserveNewlines) {
-    result = result.replace(/\n/g, "<br />");
+    // Collapse PDF soft-wraps: a newline followed by a lowercase Polish letter
+    // is a word-wrap artifact, not a structural break — join with a space.
+    const joined = text.replace(/([^\n])\n([a-ząćęłńóśźż])/g, "$1 $2");
+    return joined.split("\n").map(renderMathLine).join("<br />");
   }
-
-  return result;
+  return renderMathLine(text);
 }

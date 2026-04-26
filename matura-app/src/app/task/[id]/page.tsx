@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import fs from "fs";
+import path from "path";
 import Chip from "@/components/ui/chip";
-import Collapsible from "@/components/ui/collapsible";
 import {
   BackIcon,
   BookIcon,
@@ -66,21 +67,21 @@ export default async function TaskDetailPage({
     notFound();
   }
 
+  const rubricKatexFile = path.join(
+    process.cwd(),
+    "src/data/rubrics-katex",
+    `${id}.txt`,
+  );
+  const rubricForDisplay = fs.existsSync(rubricKatexFile)
+    ? fs.readFileSync(rubricKatexFile, "utf8")
+    : null;
+
   const arkuszHref = `${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`;
   const difficultyScore = difficultyTo100(task.difficulty_rating);
   const difficultyName = difficultyLabel(task);
   const hasSolveRate =
     typeof task.cke_percent === "number" && task.cke_percent > 0;
   const taskLooksTruncated = task.title.trim().endsWith("...");
-
-  const uniqueRequirementCodes = Array.from(
-    new Set(
-      (task.cke_requirement_codes && task.cke_requirement_codes.length > 0
-        ? task.cke_requirement_codes
-        : [task.cke_requirement_code]
-      ).filter((c): c is string => typeof c === "string" && c.length > 0),
-    ),
-  );
 
   const ckeMaterials: Array<{
     href: string;
@@ -95,7 +96,9 @@ export default async function TaskDetailPage({
       icon: <PdfIcon width={18} height={18} />,
     },
     {
-      href: task.pdf_urls.zasady,
+      href: task.zasady_pdf_page
+        ? `${task.pdf_urls.zasady}#page=${task.zasady_pdf_page}`
+        : task.pdf_urls.zasady,
       label: "Zasady oceniania",
       meta: "rubryka",
       icon: <BookIcon width={18} height={18} />,
@@ -303,101 +306,6 @@ export default async function TaskDetailPage({
               </div>
             </section>
 
-            {/* Collapsibles — all "rozwiń po próbie" content grouped together.
-            Wymagania z podstawy programowej is reference material that
-            shouldn't pre-occupy the page; Odpowiedź + Rubryka explicitly
-            labelled "po próbie" so the user knows why they're folded. T4 +
-            T7 of the audit follow-up. */}
-            <section className="space-y-2 pb-4">
-              <Collapsible
-                variant="card"
-                title={
-                  <span className="text-sm font-medium text-ink">
-                    Odpowiedź{" "}
-                    <span className="ml-1 text-xs font-normal text-ink-subtle">
-                      (rozwiń po własnej próbie)
-                    </span>
-                  </span>
-                }
-              >
-                <div className="space-y-3 pt-1 text-sm leading-relaxed text-ink-muted">
-                  <div>
-                    <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                      Klucz odpowiedzi
-                    </div>
-                    <p className="whitespace-pre-wrap text-ink">
-                      {task.answer_key || "Brak osobnego klucza odpowiedzi."}
-                    </p>
-                  </div>
-                  {task.solution_short ? (
-                    <div>
-                      <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-                        Krótki opis rozwiązania
-                      </div>
-                      <p className="whitespace-pre-wrap">
-                        {task.solution_short}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-              </Collapsible>
-
-              <Collapsible
-                variant="card"
-                title={
-                  <span className="text-sm font-medium text-ink">
-                    Rubryka oceniania{" "}
-                    <span className="ml-1 text-xs font-normal text-ink-subtle">
-                      (rozwiń po własnej próbie)
-                    </span>
-                  </span>
-                }
-              >
-                <div className="pt-1 text-sm leading-relaxed text-ink-muted">
-                  <p className="mb-2 text-xs text-ink-subtle">
-                    Pełny tekst CKE użyty do oceny — porównaj metodę i punktację
-                    ze swoim rozwiązaniem.
-                  </p>
-                  <div>
-                    <MathText text={task.grading_rubric} preserveNewlines />
-                  </div>
-                </div>
-              </Collapsible>
-
-              <Collapsible
-                variant="card"
-                title={
-                  <span className="text-sm font-medium text-ink">
-                    Wymagania z podstawy programowej{" "}
-                    <span className="ml-1 text-xs font-normal text-ink-subtle">
-                      (referencja CKE)
-                    </span>
-                  </span>
-                }
-              >
-                <div className="pt-1">
-                  <div className="flex flex-wrap items-center gap-2 pb-2">
-                    {uniqueRequirementCodes.map((code) => (
-                      <span
-                        key={code}
-                        className="inline-flex items-center rounded-sm bg-ink px-2 py-0.5 font-mono text-xs font-medium text-surface"
-                      >
-                        {code}
-                      </span>
-                    ))}
-                    {task.cke_area ? (
-                      <span className="text-xs text-ink-subtle">
-                        Obszar {task.cke_area}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="text-sm leading-relaxed text-ink-muted">
-                    {task.cke_requirement}
-                  </p>
-                </div>
-              </Collapsible>
-            </section>
-
             {/* Attempts list — scroll target for the "Twoje próby" meta card
             (T8). scroll-mt-20 offsets the sticky shell header so the heading
             isn't hidden under it after the anchor jump. */}
@@ -476,7 +384,7 @@ export default async function TaskDetailPage({
                     Kryteria oceniania CKE
                   </div>
                   <ul className="space-y-1.5 text-xs leading-relaxed text-ink-muted">
-                    {task.grading_rubric
+                    {(rubricForDisplay ?? task.grading_rubric)
                       .split("\n")
                       .map((line) => line.trim())
                       .filter((line) => line.length > 0)

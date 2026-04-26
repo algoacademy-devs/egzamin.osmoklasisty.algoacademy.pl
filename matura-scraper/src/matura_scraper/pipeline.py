@@ -36,6 +36,8 @@ class ExtractionBundle:
     answers: dict[str, str]
     grading_rubrics: dict[str, str]
     answer_types: dict[str, TaskType]
+    # Page in the zasady PDF where each task's section header was found (1-indexed).
+    zasady_pdf_pages: dict[str, int]
     # Parent-task shared stems for multi-part tasks (number -> stem text).
     # See extractors/arkusz.py::_extract_parent_stems_per_page and
     # DEEP_AUDIT_PHASE3_2026-04-21.md §Finding 2.
@@ -282,12 +284,18 @@ class MaturaPipeline:
         answers = {number: raw_answer.answer for number, raw_answer in raw_answers.items()}
         grading_rubrics = {number: raw_answer.grading_rubric for number, raw_answer in raw_answers.items()}
         answer_types = {number: raw_answer.task_type for number, raw_answer in raw_answers.items()}
+        zasady_pdf_pages = {
+            number: raw_answer.pdf_page
+            for number, raw_answer in raw_answers.items()
+            if raw_answer.pdf_page is not None
+        }
         return ExtractionBundle(
             sprawozdanie_tasks=sprawozdanie_tasks,
             arkusz_tasks=arkusz_tasks,
             answers=answers,
             grading_rubrics=grading_rubrics,
             answer_types=answer_types,
+            zasady_pdf_pages=zasady_pdf_pages,
             arkusz_parent_stems=arkusz_parent_stems,
             arkusz_shared_info=arkusz_shared_info,
         )
@@ -411,6 +419,7 @@ class MaturaPipeline:
                     solution_short=solution_short,
                     grading_rubric=grading_rubric,
                     arkusz_pdf_page=arkusz_pdf_page,
+                    zasady_pdf_page=bundle.zasady_pdf_pages.get(raw_task.number),
                     task_asset=task_asset,
                     pdf_page=page_number,
                     source_year=source.year,

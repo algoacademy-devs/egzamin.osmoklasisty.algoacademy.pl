@@ -91,6 +91,7 @@ export interface Task {
   grading_rubric: string;
 
   arkusz_pdf_page: number;
+  zasady_pdf_page: number | null;
   pdf_urls: PdfUrls;
   task_asset: TaskAsset;
 
