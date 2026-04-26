@@ -1,4 +1,5 @@
 import type { Level } from "./types";
+import { clearGradeSeenForUserSwitch } from "./attempt-grade-seen";
 
 export const ATTEMPTS_STORAGE_KEY = "matura:grading-attempts:v1";
 export const ATTEMPTS_UPDATED_EVENT = "matura:grading-attempts-updated";
@@ -141,6 +142,7 @@ export async function hydrateAttemptsFromDb(userId: string): Promise<void> {
   const previousOwner = window.localStorage.getItem(ATTEMPTS_OWNER_KEY);
   const ownerChanged = previousOwner !== userId;
   if (ownerChanged) {
+    clearGradeSeenForUserSwitch();
     writeRawAttempts([]);
     window.localStorage.setItem(ATTEMPTS_OWNER_KEY, userId);
   }

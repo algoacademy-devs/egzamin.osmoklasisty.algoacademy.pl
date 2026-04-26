@@ -4,11 +4,18 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  isAttemptGradeResultUnseen,
+  getGradeSeenServerSnapshot,
+  getGradeSeenVersion,
+  subscribeAttemptGradeSeen,
+} from "@/lib/attempt-grade-seen";
+import {
   loadAttempts,
   subscribeToAttempts,
   getServerSnapshot,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { SparkleIcon } from "@/components/ui/icons";
 import { extractScore } from "@/lib/score";
 import { useTargetLevel } from "@/components/progress/progress-tracker";
 import type { Level, TaskListItem } from "@/lib/types";
@@ -144,6 +151,12 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
     getServerSnapshot,
   );
 
+  const gradeSeenVersion = useSyncExternalStore(
+    subscribeAttemptGradeSeen,
+    getGradeSeenVersion,
+    getGradeSeenServerSnapshot,
+  );
+
   const rows = useMemo(() => {
     let list = attempts;
 
@@ -204,6 +217,8 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
           <ul className="divide-y divide-border rounded-sm border border-border bg-surface">
             {pageRows.map((a) => {
               const score = extractScore(a);
+              const showCheckGradeBadge = isAttemptGradeResultUnseen(a.id);
+              void gradeSeenVersion;
 
               return (
                 <li key={a.id} className={leftStripeClass(a)}>
@@ -218,7 +233,7 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
                     }
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className="font-medium tabular-nums text-ink">
                           {a.taskNumber ? `Zad. ${a.taskNumber}` : a.taskId}
                           <span className="font-normal text-ink-muted">
@@ -226,6 +241,19 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
                             · {levelShort(a.sourceLevel)} {a.sourceYear}
                           </span>
                         </span>
+                        {showCheckGradeBadge ? (
+                          <span
+                            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info max-sm:mt-0.5"
+                          >
+                            <SparkleIcon
+                              width={12}
+                              height={12}
+                              className="shrink-0 text-info"
+                              aria-hidden
+                            />
+                            Sprawdź ocenę
+                          </span>
+                        ) : null}
                       </div>
                       {a.taskTitle ? (
                         <p className="line-clamp-2 text-xs text-ink-muted">

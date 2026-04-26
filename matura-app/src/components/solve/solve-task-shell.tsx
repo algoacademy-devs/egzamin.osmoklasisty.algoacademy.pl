@@ -28,6 +28,7 @@ import {
   saveAttempt,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { markAttemptGradeResultSeen } from "@/lib/attempt-grade-seen";
 import {
   setGradingTaskInFlight,
   prepareBackgroundGradeToast,
@@ -634,6 +635,17 @@ export function SolveTaskShell({
   /** ID of the attempt whose result is currently on screen — used by
    *  GradeFeedback to scope thumbs-up/down signals per attempt. */
   const currentAttemptId = primaryStoredAttempt?.id ?? null;
+
+  // /progress "Sprawdź ocenę" — mark this attempt as viewed once the result is on screen.
+  useEffect(() => {
+    if (phase !== "result" || !currentAttemptId) {
+      return;
+    }
+    if (currentResult == null) {
+      return;
+    }
+    markAttemptGradeResultSeen(currentAttemptId);
+  }, [phase, currentAttemptId, currentResult]);
 
   // Cached grade on this task: go straight to the assessment view. Re-runs
   // when attempts hydrate from localStorage; `blockAutoResultPhaseRef` keeps
