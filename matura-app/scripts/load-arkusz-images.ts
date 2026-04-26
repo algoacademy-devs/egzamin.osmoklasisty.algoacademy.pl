@@ -15,8 +15,13 @@
  *
  *   npx tsx --env-file=.env scripts/load-arkusz-images.ts 2024 pp
  *     → that year + level only
+ *
+ *   npx tsx --env-file=.env scripts/load-arkusz-images.ts grouped <dir> [pp|pr]
+ *     → only PNGs in <dir> (flat folder), each stem `YYYY_task{n}_page*.png`.
+ *     Default level: pr (e.g. `pr/grouped/`). Pass `pp` for `pp/fixes/`.
  */
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
@@ -24,30 +29,73 @@ import { Pool } from "pg";
 import { upsertArkuszImageRows } from "../src/db/image-arkusz-writes";
 import * as fullSchema from "../src/db/schema";
 import {
+  parseArkuszStemFileName,
   scanArkuszImageFilesForDb,
+  type ArkuszImageFileForDb,
   type ScanArkuszImageRegistryFilter,
 } from "../src/lib/images/arkusz-image-registry";
 
 function usage() {
   console.error(`Usage:
   npx tsx --env-file=.env scripts/load-arkusz-images.ts all [pp|pr]
-  npx tsx --env-file=.env scripts/load-arkusz-images.ts <year> [pp|pr]`);
+  npx tsx --env-file=.env scripts/load-arkusz-images.ts <year> [pp|pr]
+  npx tsx --env-file=.env scripts/load-arkusz-images.ts grouped <dir> [pp|pr]
+  (default: pr; use pp for e.g. data/assets/matura/pp/fixes/)`);
+}
+
+async function scanFlatArkuszDir(
+  dirPath: string,
+  level: "pp" | "pr",
+): Promise<ArkuszImageFileForDb[]> {
+  const abs = resolve(dirPath);
+  const names = await readdir(abs);
+  const out: ArkuszImageFileForDb[] = [];
+  for (const file of names) {
+    if (!file.endsWith(".png")) continue;
+    const parsed = parseArkuszStemFileName(file);
+    if (!parsed) {
+      console.warn(`skip (bad stem): ${file}`);
+      continue;
+    }
+    out.push({
+      filePath: join(abs, file),
+      year: parsed.year,
+      level,
+      problemNr: parsed.problemNr,
+    });
+  }
+  return out;
 }
 
 async function main() {
   const first = process.argv[2];
-  const levelArg = (process.argv[3] ?? "").toLowerCase();
+  const second = process.argv[3] ?? "";
+  const third = (process.argv[4] ?? "").toLowerCase();
+  const isGrouped = first?.toLowerCase() === "grouped";
+  /** Year/all modes: optional level in argv[3]. Grouped: argv[3]=dir, optional argv[4]=pp|pr. */
+  const levelArg = (isGrouped ? "" : second).toLowerCase();
+  const groupedFlatLevel: "pp" | "pr" =
+    third === "pp" ? "pp" : third === "pr" ? "pr" : "pr";
   if (!first) {
     usage();
     process.exit(1);
   }
-  if (levelArg !== "" && levelArg !== "pp" && levelArg !== "pr") {
+  if (isGrouped && !second) {
+    console.error("grouped mode requires a directory path");
+    usage();
+    process.exit(1);
+  }
+  if (isGrouped && third !== "" && third !== "pp" && third !== "pr") {
+    console.error("grouped optional level (arg 3) must be pp or pr");
+    process.exit(1);
+  }
+  if (!isGrouped && levelArg !== "" && levelArg !== "pp" && levelArg !== "pr") {
     console.error("optional level must be pp or pr");
     process.exit(1);
   }
 
   const isAll = first.toLowerCase() === "all";
-  if (!isAll && !/^(19|20)\d{2}$/.test(first)) {
+  if (!isAll && !isGrouped && !/^(19|20)\d{2}$/.test(first)) {
     usage();
     process.exit(1);
   }
@@ -80,19 +128,22 @@ async function main() {
 
   const db = drizzle(pool, { schema: fullSchema });
 
-  let scanFilter: ScanArkuszImageRegistryFilter | undefined;
-  if (isAll) {
-    if (levelArg === "pp") scanFilter = { level: "PP" };
-    else if (levelArg === "pr") scanFilter = { level: "PR" };
-    else scanFilter = undefined;
-  } else {
-    const yearNum = Number(first);
-    scanFilter = { year: yearNum };
-    if (levelArg === "pp") scanFilter.level = "PP";
-    if (levelArg === "pr") scanFilter.level = "PR";
-  }
-
-  const files = await scanArkuszImageFilesForDb(scanFilter);
+  const files: Awaited<ReturnType<typeof scanArkuszImageFilesForDb>> = isGrouped
+    ? await scanFlatArkuszDir(second, groupedFlatLevel)
+    : await (async () => {
+        let scanFilter: ScanArkuszImageRegistryFilter | undefined;
+        if (isAll) {
+          if (levelArg === "pp") scanFilter = { level: "PP" };
+          else if (levelArg === "pr") scanFilter = { level: "PR" };
+          else scanFilter = undefined;
+        } else {
+          const yearNum = Number(first);
+          scanFilter = { year: yearNum };
+          if (levelArg === "pp") scanFilter.level = "PP";
+          if (levelArg === "pr") scanFilter.level = "PR";
+        }
+        return scanArkuszImageFilesForDb(scanFilter);
+      })();
 
   const uniqueKey = new Set<string>();
   const deduped: typeof files = [];
@@ -120,7 +171,11 @@ async function main() {
     JSON.stringify(
       {
         upserted,
-        mode: isAll ? `all${levelArg ? `_${levelArg}` : ""}` : first,
+        mode: isGrouped
+          ? `grouped:${groupedFlatLevel}:${resolve(second)}`
+          : isAll
+            ? `all${levelArg ? `_${levelArg}` : ""}`
+            : first,
       },
       null,
       2,

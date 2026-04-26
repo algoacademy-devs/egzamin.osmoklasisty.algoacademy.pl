@@ -4,11 +4,19 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import {
+  isAttemptGradeResultUnseen,
+  getGradeSeenServerSnapshot,
+  getGradeSeenVersion,
+  subscribeAttemptGradeSeen,
+} from "@/lib/attempt-grade-seen";
+import {
+  isAiModelGradedAttempt,
   loadAttempts,
   subscribeToAttempts,
   getServerSnapshot,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { SparkleIcon } from "@/components/ui/icons";
 import type { TaskListItem } from "@/lib/types";
 import {
   difficultyClass,
@@ -393,6 +401,20 @@ export function TaskBrowser({
     };
   }
 
+  const gradeSeenVersion = useSyncExternalStore(
+    subscribeAttemptGradeSeen,
+    getGradeSeenVersion,
+    getGradeSeenServerSnapshot,
+  );
+
+  function getShowCheckGradeBadge(taskId: string): boolean {
+    void gradeSeenVersion;
+    const meta = getAttemptScoreMeta(taskId);
+    if (!meta?.attempt) return false;
+    if (!isAiModelGradedAttempt(meta.attempt)) return false;
+    return isAttemptGradeResultUnseen(meta.attempt.id);
+  }
+
   const filteredTasks = tasks
     .filter((task) => {
       const attemptScore = getAttemptScoreMeta(task.id);
@@ -601,6 +623,19 @@ export function TaskBrowser({
 
   const currentQuery = searchParams.toString();
 
+  function getSolveHref(taskId: string): string {
+    const params = new URLSearchParams(currentQuery);
+    if (getShowCheckGradeBadge(taskId)) {
+      const m = getAttemptScoreMeta(taskId);
+      if (m?.attempt) {
+        params.set("attempt", m.attempt.id);
+        params.set("from", "browser");
+      }
+    }
+    const q = params.toString();
+    return q ? `/solve/${taskId}?${q}` : `/solve/${taskId}`;
+  }
+
   // Year-group aggregation: rolled over the FULL filtered set (not just current
   // page) so "8 rozwiązanych z 14" reflects reality, not pagination.
   type YearGroupStats = {
@@ -714,8 +749,9 @@ export function TaskBrowser({
             {groupByYear ? (
               <YearGroupedList
                 tasks={paginatedTasks}
-                currentQuery={currentQuery}
                 getAttemptScoreMeta={getAttemptScoreMeta}
+                getShowCheckGradeBadge={getShowCheckGradeBadge}
+                getSolveHref={getSolveHref}
                 yearGroupStats={yearGroupStats}
                 collapsedGroups={collapsedGroups}
                 onToggleGroup={toggleGroup}
@@ -723,8 +759,9 @@ export function TaskBrowser({
             ) : (
               <FlatTaskList
                 tasks={paginatedTasks}
-                currentQuery={currentQuery}
                 getAttemptScoreMeta={getAttemptScoreMeta}
+                getShowCheckGradeBadge={getShowCheckGradeBadge}
+                getSolveHref={getSolveHref}
               />
             )}
           </div>
@@ -732,8 +769,9 @@ export function TaskBrowser({
           <div className="hidden lg:block">
             <DesktopTaskTable
               tasks={paginatedTasks}
-              currentQuery={currentQuery}
               getAttemptScoreMeta={getAttemptScoreMeta}
+              getShowCheckGradeBadge={getShowCheckGradeBadge}
+              getSolveHref={getSolveHref}
               sort={sort}
               dir={dir}
               onSort={(nextSort) => {
@@ -790,14 +828,16 @@ type AttemptMeta = {
 };
 
 type TaskRowGetters = {
-  currentQuery: string;
   getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+  getShowCheckGradeBadge: (taskId: string) => boolean;
+  getSolveHref: (taskId: string) => string;
 };
 
 function FlatTaskList({
   tasks,
-  currentQuery,
   getAttemptScoreMeta,
+  getShowCheckGradeBadge,
+  getSolveHref,
 }: {
   tasks: TaskListItem[];
 } & TaskRowGetters) {
@@ -807,7 +847,8 @@ function FlatTaskList({
         <TaskRow
           key={task.id}
           task={task}
-          currentQuery={currentQuery}
+          getSolveHref={getSolveHref}
+          showCheckGradeBadge={getShowCheckGradeBadge(task.id)}
           attemptMeta={getAttemptScoreMeta(task.id)}
           divider={i < tasks.length - 1}
         />
@@ -818,8 +859,9 @@ function FlatTaskList({
 
 function YearGroupedList({
   tasks,
-  currentQuery,
   getAttemptScoreMeta,
+  getShowCheckGradeBadge,
+  getSolveHref,
   yearGroupStats,
   collapsedGroups,
   onToggleGroup,
@@ -920,7 +962,8 @@ function YearGroupedList({
                   <TaskRow
                     key={task.id}
                     task={task}
-                    currentQuery={currentQuery}
+                    getSolveHref={getSolveHref}
+                    showCheckGradeBadge={getShowCheckGradeBadge(task.id)}
                     attemptMeta={getAttemptScoreMeta(task.id)}
                     divider={i < group.items.length - 1}
                   />
@@ -936,22 +979,21 @@ function YearGroupedList({
 
 function TaskRow({
   task,
-  currentQuery,
+  getSolveHref,
+  showCheckGradeBadge,
   attemptMeta,
   divider,
 }: {
   task: TaskListItem;
-  currentQuery: string;
+  getSolveHref: (taskId: string) => string;
+  showCheckGradeBadge: boolean;
   attemptMeta: AttemptMeta | null;
   divider: boolean;
 }) {
   const difficulty100 = difficultyTo100(task.difficulty_rating);
   const diffColor = difficultyColor(task);
   const diffLabel = difficultyLabel(task);
-  const href =
-    currentQuery.length > 0
-      ? `/solve/${task.id}?${currentQuery}`
-      : `/solve/${task.id}`;
+  const href = getSolveHref(task.id);
 
   // Visual status (solved / partial / none) is derived from the ratio but the
   // percentage shown below is the exact % — Invariant I.
@@ -1001,8 +1043,21 @@ function TaskRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="line-clamp-2 text-[13px] leading-snug text-ink">
-          {stripTaskPrefix(task.title)}
+        <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
+          <div className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-snug text-ink">
+            {stripTaskPrefix(task.title)}
+          </div>
+          {showCheckGradeBadge ? (
+            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info">
+              <SparkleIcon
+                width={12}
+                height={12}
+                className="shrink-0 text-info"
+                aria-hidden
+              />
+              Sprawdź ocenę
+            </span>
+          ) : null}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
           <span>{task.source_year}</span>
@@ -1048,8 +1103,9 @@ function TaskRow({
  */
 function DesktopTaskTable({
   tasks,
-  currentQuery,
   getAttemptScoreMeta,
+  getShowCheckGradeBadge,
+  getSolveHref,
   sort,
   dir,
   onSort,
@@ -1059,8 +1115,9 @@ function DesktopTaskTable({
   onToggleGroup,
 }: {
   tasks: TaskListItem[];
-  currentQuery: string;
   getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
+  getShowCheckGradeBadge: (taskId: string) => boolean;
+  getSolveHref: (taskId: string) => string;
   sort: SortKey;
   dir: SortDir;
   onSort: (nextSort: SortKey) => void;
@@ -1249,10 +1306,8 @@ function DesktopTaskTable({
                 return null;
               }
               const meta = getAttemptScoreMeta(task.id);
-              const href =
-                currentQuery.length > 0
-                  ? `/solve/${task.id}?${currentQuery}`
-                  : `/solve/${task.id}`;
+              const href = getSolveHref(task.id);
+              const showCheckGradeBadge = getShowCheckGradeBadge(task.id);
               // Invariant I — compute exact percent, no bucketing.
               const pct =
                 meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
@@ -1315,6 +1370,19 @@ function DesktopTaskTable({
                           {pct != null
                             ? `Ostatnio: ${meta.awardedPoints}/${meta.maxPoints}`
                             : "Ostatnio: próbowane"}
+                        </span>
+                      ) : null}
+                      {showCheckGradeBadge ? (
+                        <span
+                          className="inline-flex h-6 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info"
+                        >
+                          <SparkleIcon
+                            width={12}
+                            height={12}
+                            className="shrink-0 text-info"
+                            aria-hidden
+                          />
+                          Sprawdź ocenę
                         </span>
                       ) : null}
                     </div>

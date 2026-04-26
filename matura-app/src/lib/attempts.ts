@@ -100,6 +100,38 @@ export function loadAttemptsForTask(taskId: string): StoredAttempt[] {
     .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
 }
 
+/**
+ * True when the attempt was produced by the AI grader (photo path), not
+ * instant/local (ABCD, TF, digits, self-grade). Used for "Sprawdź ocenę" and
+ * dispute affordances that only apply to model-graded work.
+ *
+ * AI responses include `provider` on the raw API payload (nested under
+ * `result.raw` in NormalizedGradeResult). Instant paths omit it.
+ */
+export function isAiModelGradedAttempt(attempt: StoredAttempt): boolean {
+  if (typeof attempt.result !== "object" || attempt.result === null) {
+    return false;
+  }
+  const top = attempt.result as Record<string, unknown>;
+  if (top.provider === "self") {
+    return false;
+  }
+  if (typeof top.provider === "string" && top.provider.length > 0) {
+    return true;
+  }
+  const raw = top.raw;
+  if (typeof raw === "object" && raw !== null) {
+    const r = raw as Record<string, unknown>;
+    if (r.provider === "self") {
+      return false;
+    }
+    if (typeof r.provider === "string" && r.provider.length > 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function saveAttempt(attempt: StoredAttempt): StoredAttempt[] {
   const attempts = readRawAttempts();
   const nextAttempts = [attempt, ...attempts.filter((item) => item.id !== attempt.id)];

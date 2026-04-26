@@ -585,7 +585,8 @@ export function SolveTaskShell({
 
   useEffect(() => {
     if (result === null) return;
-    if (searchParams.get("from") !== "progress") return;
+    const from = searchParams.get("from");
+    if (from !== "progress" && from !== "browser") return;
     const next = new URLSearchParams(searchParams.toString());
     if (!next.has("from")) return;
     next.delete("from");
@@ -1201,7 +1202,11 @@ export function SolveTaskShell({
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
-              showArkuszStem={Boolean(attemptIdFromUrl && result === null)}
+              // Treść (obrazek z arkusza) gdy wynik jest tylko z pamięci/LS, nie ze
+              // świeżej sesji — m.in. wejście z Bazy z /solve bez ?attempt= albo
+              // z /progress?attempt=; po właśnie wykonanej ocenie `result` jest
+              // ustawione, więc duplikatu treści u góry nie ma.
+              showArkuszStem={result === null}
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
