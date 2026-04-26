@@ -51,6 +51,17 @@ i nie ma już quoty wypada cicho.
   zielone. Gotowy do importu przez `progress-recent-attempts.tsx` i
   `task-attempts.tsx`.
 - 2026-04-26 EOD — brainstorming complete, decyzje Q1-Q4 + Variant D z user'a:
+- 2026-04-26 — Task 7 done: `source: AttemptSource` field added to `StoredAttempt`
+  interface; `AttemptSource` type + `SelfGradeResult` interface exported from
+  `attempts.ts`; `backfillSource()` helper exported (pure, no mutation when
+  nothing changed); `readRawAttempts()` extended with one-shot LS migration
+  (backfill on first read → persist → subsequent reads hit cache, no re-write).
+  Collateral fixes: `source` field added to all `StoredAttempt` literals in
+  `solve-task-shell.tsx` (instant paths → `"instant"`, API path → `"ai"`),
+  `score.test.ts`, `task-selection.test.ts`, `ratings.test.ts`.
+  New test file `attempts.test.ts`: 11 tests covering `backfillSource` unit cases
+  + `loadAttempts()` integration (migration runs once, cache prevents re-write).
+  All 111 tests pass, tsc + lint green.
   - Q1=B (secondary CTA pod camerą), Q2=Variant D (chipy + rubryka tekst),
     Q3=B (required note ≥20 znaków), Q4 wszystko TAK
   - AI primary CTA zielony `#16a34a` (user request)
@@ -136,17 +147,11 @@ i nie ma już quoty wypada cicho.
 
 ## Next concrete step (if I walked away right now)
 
-User reviews spec at `docs/superpowers/specs/2026-04-26-self-grade-design.md` —
-zwłaszcza sekcja 10 (Open questions), żeby potwierdzić:
-
-1. Solution box hides gdy `solution_short` brak (vs pokazuje „CKE nie podaje"
-   message)
-2. `result` JSONB shape różny per source w tej samej kolumnie (vs osobnej
-   `self_grade_result` kolumny)
-
-Po user OK → invoke `writing-plans` skill żeby przerobić sekcję 11
-(Implementation order) speca w pełen plan z TodoWrite. Pierwszy concrete
-ticket: `parser + test` (1-2h, standalone, zero dependencies).
+Task 7 complete. Next: Task 8 — `SelfGradeForm` component.
+Prereqs done: `source` field in `StoredAttempt`, `SelfGradeResult` type,
+`AttemptSourceBadge` component. Form needs: chips 0..max_points, rubric text,
+optional solution_short box, textarea note ≥20 chars, submit saves
+`StoredAttempt` with `source: "self"`.
 
 ## Open questions / needs user input
 

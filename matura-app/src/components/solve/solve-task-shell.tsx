@@ -753,6 +753,7 @@ export function SolveTaskShell({
         fileName: "",
         fileSize: 0,
         createdAt: new Date().toISOString(),
+        source: "instant",
         result: normalized,
       };
 
@@ -818,6 +819,7 @@ export function SolveTaskShell({
         fileName: "",
         fileSize: 0,
         createdAt: new Date().toISOString(),
+        source: "instant",
         result: normalized,
       };
 
@@ -1000,6 +1002,7 @@ export function SolveTaskShell({
             fileName: uploadFile.name,
             fileSize: uploadFile.size,
             createdAt: new Date().toISOString(),
+            source: "ai",
             result: normalized,
           };
 
