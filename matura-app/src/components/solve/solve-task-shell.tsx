@@ -1432,6 +1432,7 @@ export function SolveTaskShell({
               nextTaskItem={nextTaskItem}
               nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
               isInstantGrade={isInstantGrade}
+              hasPhotoContext={lastSubmittedFile !== null}
               onRetry={handleRetry}
               sequentialPrev={sequentialPrev}
               sequentialNext={sequentialNext}
@@ -2711,6 +2712,7 @@ function SolveResultView({
   nextTaskItem,
   nextTaskIsWeakSpot,
   isInstantGrade,
+  hasPhotoContext = false,
   onRetry,
   sequentialPrev,
   sequentialNext,
@@ -2725,6 +2727,11 @@ function SolveResultView({
   nextTaskItem: TaskListItem | null;
   nextTaskIsWeakSpot: boolean;
   isInstantGrade: boolean;
+  /**
+   * True only when a photo File is available in memory (just-graded session).
+   * False for historic/hydrated attempts — hides photo-specific CTA labels.
+   */
+  hasPhotoContext?: boolean;
   onRetry: () => void;
   sequentialPrev: TaskListItem | null;
   sequentialNext: TaskListItem | null;
@@ -3017,7 +3024,9 @@ function SolveResultView({
           >
             {isInstantGrade
               ? "Spróbuj jeszcze raz"
-              : "Rozwiąż jeszcze raz — nowe zdjęcie"}
+              : hasPhotoContext
+                ? "Rozwiąż jeszcze raz — nowe zdjęcie"
+                : "Rozwiąż ponownie"}
           </button>
           <Link
             href={`/task/${task.id}`}

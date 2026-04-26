@@ -234,6 +234,14 @@ i nie ma już quoty wypada cicho.
   parser-hit (Uwagi/Kryteria specyficzne ignored per CEO request). "Punktacja CKE" section
   label usunięty — fieldset `<legend>` zastępuje. `tierByPoints` memoize usunięty (niepotrzebny).
   Net ~-30 LOC. tsc + lint green, 123 tests pass.
+- 2026-04-26 — Iteration #6: result phase historic view — `Rozwiąż ponownie` primary CTA dla
+  all-source historic view, photo-specific CTAs gated na `lastSubmittedFile !== null`. Detection
+  condition: new `hasPhotoContext: boolean` prop on `SolveResultView` (defaults false), passed
+  as `lastSubmittedFile !== null` from parent. Retry label now three-way: instant-grade →
+  "Spróbuj jeszcze raz", photo session → "Rozwiąż jeszcze raz — nowe zdjęcie", historic/no-photo
+  → "Rozwiąż ponownie". The photo-specific CTAs (handleRetrySamePhoto + handleChooseNewPhoto) live
+  in SolveIntro error card, already gated via `canRetrySamePhoto` prop — those were already correct.
+  The only broken copy was the retry button label in SolveResultView. Minimal 3-line change.
 
 ## Next concrete step (if I walked away right now)
 
