@@ -13,6 +13,14 @@ _Updated: 2026-04-25 EOD (three-tier grading quota PR `feat/three-tier-grading-q
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`self-grade`](../tasks/active/2026-04-26-self-grade.md) —
+  **P1 pre-launch**, 2026-04-26 CEO request. Self-grade dla zadań
+  wielopunktowych jako secondary CTA pod „Sprawdź AI" (zielony, primary).
+  Variant D: chipy `0..max` + pełna rubryka CKE jako tekst + opcjonalny
+  solution box gdy `solution_short` istnieje + required note ≥20 znaków.
+  Spec: [`2026-04-26-self-grade-design.md`](../superpowers/specs/2026-04-26-self-grade-design.md).
+  User pominął formal review gate, zaczyna implementacja kolejnością
+  z sekcji 11 (parser → DB migration → types → form → API → integration).
 - [`three-tier-grading-quota`](../tasks/active/2026-04-25-three-tier-grading-quota.md) —
   **P0 pre-launch, code-complete + audited 2026-04-25 EOD**. PR branch
   `feat/three-tier-grading-quota`, HEAD `90462a7`+ post-audit fixes,
