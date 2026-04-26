@@ -200,6 +200,10 @@ i nie ma już quoty wypada cicho.
   historical self-grade LS loads showing note in "Szczegóły oceny" panel.
   tsc + lint + 123 tests green.
 
+- 2026-04-26 — Iteration after live test #2: parser cap 80→250 chars (no more mid-word cuts), solution
+  box gets multi-tier fallback (solution_short → answer_key → top-tier description), label switches
+  to "PEŁNE ROZWIĄZANIE (MAX PKT)" when falling back to parsed tier. Test updated: "caps at 80" →
+  "caps at 250", longer fixture string to exceed 250. tsc + lint + 123 tests green.
 - 2026-04-26 — UX fixes after live testing: (1) Rubric section in `SelfGradeForm` replaced wall-of-text
   `<pre>` with clean tier list when parser hits (highest-first, selected tier highlighted in emerald),
   collapsed `<details>` "Pełna rubryka CKE" below it; parser-fail path gets single collapsed `<details>`

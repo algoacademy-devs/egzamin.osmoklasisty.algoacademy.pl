@@ -17,11 +17,11 @@
 export interface RubricTier {
   /** Points for this tier (0..maxPoints). */
   points: number;
-  /** First line of the tier description, trimmed; cap at 80 chars. */
+  /** First line of the tier description, trimmed; cap at 250 chars. */
   description: string;
 }
 
-const MAX_DESC_LEN = 80;
+const MAX_DESC_LEN = 250;
 
 /**
  * Parse a CKE grading rubric into ordered tiers.

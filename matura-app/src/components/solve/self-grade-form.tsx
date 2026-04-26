@@ -44,6 +44,20 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
     return map;
   }, [tiers]);
 
+  // Answer hint: solution_short → answer_key → top parsed tier (max pkt).
+  // Returns null when none of the fallbacks yield a non-empty string.
+  const answerHint = useMemo(() => {
+    const sol = task.solution_short?.trim();
+    if (sol) return { label: "POPRAWNA ODPOWIEDŹ", body: sol };
+    const ans = task.answer_key?.trim();
+    if (ans) return { label: "POPRAWNA ODPOWIEDŹ", body: ans };
+    const topTier = tiers?.[0];
+    if (topTier && topTier.points === task.max_points) {
+      return { label: "PEŁNE ROZWIĄZANIE (MAX PKT)", body: topTier.description };
+    }
+    return null;
+  }, [task.solution_short, task.answer_key, tiers, task.max_points]);
+
   // Chip values: 0 .. max_points inclusive.
   const chipValues = useMemo(
     () => Array.from({ length: task.max_points + 1 }, (_, i) => i),
@@ -80,8 +94,8 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         Ocena samodzielna
       </div>
 
-      {/* Optional answer box */}
-      {task.solution_short && task.solution_short.trim().length > 0 && (
+      {/* Answer hint box: solution_short → answer_key → top parsed tier */}
+      {answerHint !== null && (
         <div
           className={[
             "rounded-md border px-3 py-2",
@@ -90,9 +104,9 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
           ].join(" ")}
         >
           <div className="text-[9.5px] font-semibold uppercase tracking-wide opacity-60 mb-0.5">
-            Poprawna odpowiedź
+            {answerHint.label}
           </div>
-          <div className="text-[13px]">{task.solution_short}</div>
+          <div className="text-[13px]">{answerHint.body}</div>
         </div>
       )}
 

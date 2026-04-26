@@ -66,8 +66,8 @@ describe("parseTieredRubric — modern format (2021+)", () => {
     expect(out![0]!.description).toBe("pełne i poprawne rozwiązanie");
   });
 
-  it("caps description at 80 chars", () => {
-    const longDesc = "lorem ipsum dolor sit amet ".repeat(10);
+  it("caps description at 250 chars", () => {
+    const longDesc = "lorem ipsum dolor sit amet ".repeat(20); // ~540 chars
     const rubric = `
       2 pkt – ${longDesc}
       1 pkt – krótki opis
@@ -75,7 +75,7 @@ describe("parseTieredRubric — modern format (2021+)", () => {
     `;
     const out = parseTieredRubric(rubric, 2);
     expect(out).not.toBeNull();
-    expect(out![0]!.description.length).toBeLessThanOrEqual(80);
+    expect(out![0]!.description.length).toBeLessThanOrEqual(250);
   });
 
   it("filters out tier with points > maxPoints", () => {
