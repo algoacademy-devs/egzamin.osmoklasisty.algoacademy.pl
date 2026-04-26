@@ -27,9 +27,14 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
     [task.max_points],
   );
 
-  // Cleaned rubric (only "Zasady oceniania" section, math unicode → ASCII,
-  // dehyphenated). Falls back to raw `task.grading_rubric` when no override.
   const rubricText = CLEANED[task.id] ?? task.grading_rubric;
+
+  // Multi-etap tasks (29 z 222) — punkty sumują się niezależnie per etap.
+  // Rubryka 20+ linii w UI = overwhelm. Default collapsed + amber notice.
+  const isMultiEtap = useMemo(
+    () => /(Pierwszy|Drugi|Trzeci|Czwarty|Piąty|Szósty)\s+etap/i.test(rubricText),
+    [rubricText],
+  );
 
   function handleSubmit() {
     if (selectedPoints === null) return;
@@ -63,8 +68,7 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         ))}
       </div>
 
-      {/* Action row IMMEDIATELY after chips — no scroll-to-find on mobile.
-          Once student picks chip, Zapisz is right under their thumb. */}
+      {/* Action row immediately after chips — no scroll-to-find on mobile. */}
       <div className="flex gap-2">
         <button
           type="button"
@@ -83,104 +87,35 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         </button>
       </div>
 
-      {/* Rubric — group continuation lines into paragraph blocks per tier/alternative.
-          Each block ends at a tier marker (`N pkt`), ALBO, or alternative bullet (`– `). */}
-      <div className="text-[12.5px] leading-relaxed font-sans">
-        <div className="font-bold text-ink mb-2">Zasady oceniania</div>
-        {(() => {
-          type Block =
-            | { kind: "tier"; pts: number; text: string }
-            | { kind: "albo" }
-            | { kind: "alt"; text: string }
-            | { kind: "para"; text: string };
-          const blocks: Block[] = [];
-          let buf: string[] = [];
-          let bufKind: Block["kind"] | null = null;
-          const flushBuf = () => {
-            if (!buf.length || !bufKind) return;
-            const text = buf.join(" ").trim();
-            if (bufKind === "tier") {
-              const m = text.match(/^(\d+)\s*pkt\s*[–\-]\s*(.+)$/);
-              if (m?.[1] && m?.[2]) {
-                blocks.push({ kind: "tier", pts: parseInt(m[1], 10), text: m[2] });
-              }
-            } else if (bufKind === "alt") {
-              blocks.push({ kind: "alt", text: text.replace(/^[–\-]\s*/, "") });
-            } else if (bufKind === "para") {
-              blocks.push({ kind: "para", text });
-            }
-            buf = [];
-            bufKind = null;
-          };
-          rubricText.split("\n").forEach((rawLine) => {
-            const line = rawLine.trim();
-            if (!line) {
-              flushBuf();
-              return;
-            }
-            if (/^ALBO$/i.test(line)) {
-              flushBuf();
-              blocks.push({ kind: "albo" });
-              return;
-            }
-            const isTier = /^\d+\s*pkt\s*[–\-]/.test(line);
-            const isAlt = /^[–\-]\s/.test(line);
-            if (isTier) {
-              flushBuf();
-              bufKind = "tier";
-              buf.push(line);
-            } else if (isAlt) {
-              flushBuf();
-              bufKind = "alt";
-              buf.push(line);
-            } else {
-              if (!bufKind) bufKind = "para";
-              buf.push(line);
-            }
-          });
-          flushBuf();
+      {/* Multi-etap notice — chip 0..max sums across all etaps. */}
+      {isMultiEtap && (
+        <div className="rounded-md border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 px-3 py-2 text-[11.5px] text-amber-900 dark:text-amber-200">
+          <strong>Zadanie wieloetapowe</strong> — punkty sumują się z kilku etapów.
+          Zaznacz <em>łączną</em> liczbę punktów. Pełny podział w PDF lub rozwiń rubrykę poniżej.
+        </div>
+      )}
 
-          return blocks.map((b, i) => {
-            if (b.kind === "tier") {
-              const isSelected = selectedPoints === b.pts;
-              return (
-                <div
-                  key={i}
-                  className={
-                    "mt-3 " +
-                    (isSelected ? "bg-emerald-50 dark:bg-[rgba(22,163,74,0.15)] -mx-2 px-2 py-1 rounded-sm" : "")
-                  }
-                >
-                  <span className="font-bold text-ink">{b.pts} pkt</span>
-                  <span className="text-ink-muted"> – {b.text}</span>
-                </div>
-              );
-            }
-            if (b.kind === "albo") {
-              return (
-                <div key={i} className="italic text-ink-subtle text-[11px] tracking-wide pl-3 mt-1">
-                  ALBO
-                </div>
-              );
-            }
-            if (b.kind === "alt") {
-              return (
-                <div key={i} className="text-ink-muted pl-3">
-                  – {b.text}
-                </div>
-              );
-            }
-            return (
-              <div key={i} className="text-ink-muted pl-3">
-                {b.text}
-              </div>
-            );
-          });
-        })()}
+      {/* Rubric — for single-tier shows by default, multi-etap collapsed (long). */}
+      <div className="text-[12.5px] leading-relaxed font-sans">
+        {isMultiEtap ? (
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 font-bold text-ink">
+              <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
+              Zasady oceniania (wieloetapowe — rozwiń)
+            </summary>
+            <div className="mt-2">
+              <RubricBody rubricText={rubricText} selectedPoints={selectedPoints} />
+            </div>
+          </details>
+        ) : (
+          <>
+            <div className="font-bold text-ink mb-2">Zasady oceniania</div>
+            <RubricBody rubricText={rubricText} selectedPoints={selectedPoints} />
+          </>
+        )}
       </div>
 
-      {/* Fallback link to original PDF — for math-heavy tasks where text extraction
-          mangles fractions / column layout (no KaTeX yet). */}
+      {/* PDF link — escape hatch for math-heavy or multi-etap tasks. */}
       {task.pdf_urls.zasady && (
         <a
           href={task.pdf_urls.zasady}
@@ -192,7 +127,7 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         </a>
       )}
 
-      {/* Note (optional) — collapsed by default to reduce mobile friction. */}
+      {/* Note (optional) — collapsed default. */}
       <details className="group">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] text-ink-subtle hover:text-ink-muted">
           <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
@@ -207,7 +142,117 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
           className="mt-2 w-full rounded-md border border-[#d1d1d6] dark:border-border bg-white dark:bg-surface dark:text-ink p-2 text-[12px] resize-vertical placeholder:text-ink-subtle focus:outline-none focus:ring-1 focus:ring-[#16a34a] focus:border-[#16a34a]"
         />
       </details>
-
     </div>
+  );
+}
+
+// Rubric body — groups continuation lines into paragraph blocks per
+// tier/ALBO/alternative. Selected chip's matching tier highlighted emerald.
+function RubricBody({
+  rubricText,
+  selectedPoints,
+}: {
+  rubricText: string;
+  selectedPoints: number | null;
+}) {
+  type Block =
+    | { kind: "tier"; pts: number; text: string }
+    | { kind: "albo" }
+    | { kind: "alt"; text: string }
+    | { kind: "para"; text: string };
+
+  const blocks: Block[] = [];
+  let buf: string[] = [];
+  let bufKind: Block["kind"] | null = null;
+
+  const flushBuf = () => {
+    if (!buf.length || !bufKind) return;
+    const text = buf.join(" ").trim();
+    if (bufKind === "tier") {
+      const m = text.match(/^(\d+)\s*pkt\s*[–\-]\s*(.+)$/);
+      if (m?.[1] && m?.[2]) {
+        blocks.push({ kind: "tier", pts: parseInt(m[1], 10), text: m[2] });
+      }
+    } else if (bufKind === "alt") {
+      blocks.push({ kind: "alt", text: text.replace(/^[–\-]\s*/, "") });
+    } else if (bufKind === "para") {
+      blocks.push({ kind: "para", text });
+    }
+    buf = [];
+    bufKind = null;
+  };
+
+  rubricText.split("\n").forEach((rawLine) => {
+    const line = rawLine.trim();
+    if (!line) {
+      flushBuf();
+      return;
+    }
+    if (/^ALBO$/i.test(line)) {
+      flushBuf();
+      blocks.push({ kind: "albo" });
+      return;
+    }
+    const isTier = /^\d+\s*pkt\s*[–\-]/.test(line);
+    const isAlt = /^[–\-]\s/.test(line);
+    if (isTier) {
+      flushBuf();
+      bufKind = "tier";
+      buf.push(line);
+    } else if (isAlt) {
+      flushBuf();
+      bufKind = "alt";
+      buf.push(line);
+    } else {
+      if (!bufKind) bufKind = "para";
+      buf.push(line);
+    }
+  });
+  flushBuf();
+
+  return (
+    <>
+      {blocks.map((b, i) => {
+        if (b.kind === "tier") {
+          const isSelected = selectedPoints === b.pts;
+          return (
+            <div
+              key={i}
+              className={
+                "mt-3 " +
+                (isSelected
+                  ? "bg-emerald-50 dark:bg-[rgba(22,163,74,0.15)] -mx-2 px-2 py-1 rounded-sm"
+                  : "")
+              }
+            >
+              <span className="font-bold text-ink">{b.pts} pkt</span>
+              <span className="text-ink-muted"> – {b.text}</span>
+            </div>
+          );
+        }
+        if (b.kind === "albo") {
+          return (
+            <div
+              key={i}
+              className="italic text-ink-subtle text-[11px] tracking-wide pl-3 mt-1"
+            >
+              ALBO
+            </div>
+          );
+        }
+        if (b.kind === "alt") {
+          return (
+            <div key={i} className="text-ink-muted pl-3">
+              – {b.text}
+            </div>
+          );
+        }
+        return (
+          <div key={i} className="text-ink-muted pl-3">
+            {b.text}
+          </div>
+        );
+      })}
+    </>
   );
 }

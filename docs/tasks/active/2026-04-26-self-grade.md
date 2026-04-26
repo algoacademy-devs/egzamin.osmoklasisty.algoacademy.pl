@@ -45,6 +45,13 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #16: multi-etap UI fix. Founder: „uczeń przychodzi
+  ma kliknąć od 0 do 4 i nagle ściana tekstu na 20 linii to dziwnie".
+  Multi-etap rubryki (29/222 tasków) chowamy w `<details>` collapsed default,
+  plus amber-color notice „Zadanie wieloetapowe — punkty sumują się
+  z kilku etapów. Zaznacz łączną liczbę. Pełny podział w PDF".
+  Single-tier (~189 tasks) bez zmian. RubricBody helper extracted
+  z inline IIFE dla cleanliness.
 - 2026-04-26 — Iteration #15: multi-etap rubric reconstruction + max-first
   reorder skip. Founder caught: pr_2025_11 (6 pkt task) showed only „1 pkt"
   + „0 pkt" — agent stopped at first „Uwaga." between Etap I and Etap II.
