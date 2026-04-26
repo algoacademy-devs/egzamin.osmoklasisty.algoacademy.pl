@@ -45,6 +45,12 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-26 — Iteration #5 (clarified founder intent): revert merge z `bcf94a8`.
+  Wracamy do Variant D oryginalnego: chip strip jako primary input (zawsze),
+  pod spodem READ-ONLY tier list jako "Zasady oceniania CKE" (parser hit) lub
+  collapsed `<details>` (parser fail). Selected chip podświetla matching tier dla
+  visual link. Future option: swap PNG zasad CKE gdy parser fail. Founder feedback:
+  „kafelki ile pkt + zasady oceniania pod spodem".
 - 2026-04-26 — Iteration #4 (po live test): notatka **opcjonalna** zamiast
   required ≥20 znaków. Founder feedback: „absolutnie ridiculous jako
   wymagane". Fix: `noteValid` usunięte (canSubmit zależy tylko od

@@ -97,74 +97,75 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         </div>
       )}
 
-      {/* Point selection — clickable tier rows (parser hit) or chip strip (parser fail) */}
+      {/* PRIMARY INPUT — chip strip (numbers only). Always visible regardless of parser. */}
+      <div className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase mt-1">
+        Ile punktów sobie dajesz?
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {chipValues.map((n) => (
+          <button
+            key={n}
+            type="button"
+            onClick={() => setSelectedPoints(n)}
+            className={[
+              "flex-1 min-w-[56px] rounded-md py-3 flex flex-col items-center justify-center",
+              "text-[14px] font-bold transition-colors",
+              selectedPoints === n
+                ? "bg-[#16a34a] text-white border border-[#16a34a] shadow-[0_1px_3px_rgba(22,163,74,0.3)]"
+                : "bg-white border border-[#d1d1d6] text-ink dark:bg-surface dark:border-border dark:text-ink",
+            ].join(" ")}
+          >
+            {n} pkt
+          </button>
+        ))}
+      </div>
+
+      {/* RUBRIC REFERENCE — read-only.
+          Parser hit: clean tier list (4 lines, full descriptions).
+          Parser fail: collapsed details with raw rubric text (eventual swap to PNG of CKE zasady page). */}
       {tiers !== null ? (
-        /* Parser hit: single clickable tier-radio widget, no separate chip strip */
-        <fieldset className="space-y-1.5 border-0 p-0 m-0">
-          <legend className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase mb-1.5">
-            Ile punktów sobie dajesz?
-          </legend>
-          {[...tiers].reverse().map((tier) => (
-            <button
-              key={tier.points}
-              type="button"
-              onClick={() => setSelectedPoints(tier.points)}
-              aria-pressed={selectedPoints === tier.points}
-              className={[
-                "w-full text-left rounded-md border px-3 py-2.5 transition-colors flex items-baseline gap-3",
-                selectedPoints === tier.points
-                  ? "border-[#16a34a] bg-emerald-50 dark:bg-[rgba(22,163,74,0.15)]"
-                  : "border-border bg-white hover:bg-chip dark:bg-surface",
-              ].join(" ")}
-            >
-              <span className="font-bold tabular-nums w-12 shrink-0 text-[14px]">
-                {tier.points} pkt
-              </span>
-              <span className="text-[12px] leading-snug text-ink">{tier.description}</span>
-            </button>
-          ))}
-        </fieldset>
-      ) : (
-        /* Parser fail: chip strip (numbers only) + collapsed full rubric as reference */
         <>
           <div className="text-[11px] font-semibold tracking-[0.04em] text-ink-subtle uppercase mt-1">
-            Ile punktów sobie dajesz?
+            Zasady oceniania CKE
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            {chipValues.map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setSelectedPoints(n)}
+          <div className="space-y-1">
+            {[...tiers].reverse().map((tier) => (
+              <div
+                key={tier.points}
                 className={[
-                  "flex-1 min-w-[56px] rounded-md py-3 flex flex-col items-center justify-center",
-                  "text-[14px] font-bold transition-colors",
-                  selectedPoints === n
-                    ? "bg-[#16a34a] text-white border border-[#16a34a] shadow-[0_1px_3px_rgba(22,163,74,0.3)]"
-                    : "bg-white border border-[#d1d1d6] text-ink dark:bg-surface dark:border-border dark:text-ink",
+                  "flex items-baseline gap-3 rounded-sm px-2 py-1.5 transition-colors",
+                  selectedPoints === tier.points
+                    ? "bg-emerald-50 dark:bg-[rgba(22,163,74,0.15)]"
+                    : "",
                 ].join(" ")}
               >
-                {n} pkt
-              </button>
+                <span className="font-bold tabular-nums w-12 shrink-0 text-[12px]">
+                  {tier.points} pkt
+                </span>
+                <span className="text-[12px] leading-snug text-ink-muted">
+                  {tier.description}
+                </span>
+              </div>
             ))}
           </div>
-          <details className="group rounded-sm border border-border">
-            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[11px] text-ink-subtle hover:text-ink">
-              <span
-                aria-hidden="true"
-                className="text-[10px] transition-transform group-open:rotate-90"
-              >
-                ▶
-              </span>
-              Pokaż rubrykę CKE (długi tekst)
-            </summary>
-            <div className="border-t border-border px-3 py-2 max-h-[200px] overflow-y-auto">
-              <pre className="whitespace-pre-wrap font-sans text-[11px] leading-snug text-ink-muted">
-                {task.grading_rubric}
-              </pre>
-            </div>
-          </details>
         </>
+      ) : (
+        <details className="group rounded-sm border border-border">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[11px] text-ink-subtle hover:text-ink">
+            <span
+              aria-hidden="true"
+              className="text-[10px] transition-transform group-open:rotate-90"
+            >
+              ▶
+            </span>
+            Pokaż rubrykę CKE (długi tekst)
+          </summary>
+          <div className="border-t border-border px-3 py-2 max-h-[200px] overflow-y-auto">
+            <pre className="whitespace-pre-wrap font-sans text-[11px] leading-snug text-ink-muted">
+              {task.grading_rubric}
+            </pre>
+          </div>
+        </details>
       )}
 
       {/* Note section label — fully optional */}
