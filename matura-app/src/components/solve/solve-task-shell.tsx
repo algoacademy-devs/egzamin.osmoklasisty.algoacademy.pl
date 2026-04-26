@@ -458,15 +458,14 @@ export function SolveTaskShell({
     if (task.task_type !== "closed_tf" || task.max_points !== 1) return null;
     return parseInstantTfAnswerVersions(task.answer_key);
   }, [task.task_type, task.max_points, task.answer_key]);
-  const isInstantAbc = task.task_type === "closed_abcd" && task.max_points === 1;
+  const isInstantAbc =
+    task.task_type === "closed_abcd" && task.max_points === 1;
   const isInstantTf = maybeTfVersions !== null;
   const isInstantGrade = isInstantAbc || isInstantTf;
   // PP exams: multiple versions share an answer_key string like "A / B / C" or "PF / FP"
   const answerVersions = useMemo(() => {
     if (maybeTfVersions) return maybeTfVersions;
-    return task.answer_key
-      .split(" / ")
-      .map((s) => s.trim().toUpperCase());
+    return task.answer_key.split(" / ").map((s) => s.trim().toUpperCase());
   }, [task.answer_key, maybeTfVersions]);
   const isMultiVersion = answerVersions.length > 1;
 
@@ -616,9 +615,7 @@ export function SolveTaskShell({
     tfChoices.some((c) => c !== null) &&
     tfChoices.some((c) => c === null);
   const tfAllNull =
-    isInstantTf &&
-    tfChoices.length > 0 &&
-    tfChoices.every((c) => c === null);
+    isInstantTf && tfChoices.length > 0 && tfChoices.every((c) => c === null);
   const suppressAttemptFallback =
     (isInstantAbc &&
       result === null &&
@@ -1257,7 +1254,7 @@ export function SolveTaskShell({
             />
 
             {/* Task details (collapsed, after result) */}
-            <details className="group bg-surface border border-border rounded-md">
+            {/* <details className="group bg-surface border border-border rounded-md">
               <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
                 <span className="text-sm font-semibold text-ink">
                   Szczegóły zadania
@@ -1283,7 +1280,7 @@ export function SolveTaskShell({
                   {task.cke_requirement_code}
                 </div>
               </div>
-            </details>
+            </details> */}
 
             {/* Attempt history — cross-tab sync preserved via saveAttempt/attempts store */}
             {attempts.length > 0 ? (
@@ -1564,8 +1561,7 @@ function SolveIntro({
                       >
                         {(["P", "F"] as const).map((opt) => {
                           const isPicked = picked === opt;
-                          const otherChosen =
-                            picked !== null && picked !== opt;
+                          const otherChosen = picked !== null && picked !== opt;
                           let cls =
                             "min-h-[60px] rounded-sm text-xl font-semibold tabular-nums transition-[color,background-color,border-color,box-shadow,opacity] duration-150 ";
                           if (isPicked) {
