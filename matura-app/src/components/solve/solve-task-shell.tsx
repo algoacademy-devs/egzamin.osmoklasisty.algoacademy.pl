@@ -2386,10 +2386,8 @@ function SolveResultView({
   sequentialNext: TaskListItem | null;
   buildSolveHref: (taskId: string) => string;
   /**
-   * Rendered right under the criteria accordion — lets the parent insert
-   * the thumbs-up/down feedback UI there (per 2026-04-23 feedback round-2:
-   * "feedback powinien być od razu pod tymi punktami"). Typed as ReactNode
-   * so parent stays in charge of lifecycle / attempt context.
+   * Rendered under the criteria accordion (and under "Szczegóły oceny" when
+   * present) — dispute CTA etc. Typed as ReactNode so parent owns lifecycle.
    */
   feedbackSlot?: ReactNode;
 }) {
@@ -2522,24 +2520,12 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {/*
-         * After **photo AI grading** (`!isInstantGrade`): show dispute CTA (feedbackSlot) and
-         * voluntary Stripe support (`BetterModelSupportCard`) together under the criteria.
-         * Instant “typing only” path skips the support card. Layout groups both for one intent
-         * (trust in the grade / model quality).
-         */}
-        {feedbackSlot || !isInstantGrade ? (
-          <div className="space-y-3">
-            {feedbackSlot}
-            {!isInstantGrade ? <BetterModelSupportCard /> : null}
-          </div>
-        ) : null}
-
         {/* Szczegóły oceny — collapses Podsumowanie + Uzasadnienie + Błędy +
             Co-było-dobre into one expander. Each of those echoes what's
             already in the criteria accordion but sometimes adds nuance,
             so we keep them available without forcing the student to read
-            a wall of redundant text. */}
+            a wall of redundant text. Placed above premium / support so
+            grading detail stays primary. */}
         {result.summary ||
         result.scoreRationale ||
         result.mistakesFound.length > 0 ||
@@ -2606,6 +2592,18 @@ function SolveResultView({
               ) : null}
             </div>
           </details>
+        ) : null}
+
+        {/*
+         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (`feedbackSlot`) and
+         * voluntary Stripe support (`BetterModelSupportCard`) sit under criteria + detail
+         * accordion. Instant “typing only” path skips the support card.
+         */}
+        {feedbackSlot || !isInstantGrade ? (
+          <div className="space-y-3">
+            {feedbackSlot}
+            {!isInstantGrade ? <BetterModelSupportCard /> : null}
+          </div>
         ) : null}
 
         {/* Diagnostic fields (AI transcription, matched rubric clause,
