@@ -142,7 +142,7 @@ export function ProgressHero({ tasks }: ProgressHeroProps) {
   const pill = PILL_BY_BAND[percentBand(stats.solvedPercent)];
 
   return (
-    <div className="space-y-4">
+    <div className="hidden sm:block sm:space-y-4">
       <section
         aria-label="Podsumowanie postępu"
         className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface p-5 sm:p-6"
