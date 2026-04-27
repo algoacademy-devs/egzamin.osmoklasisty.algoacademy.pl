@@ -139,7 +139,7 @@ export function ProgressTracker({
             <h2 className="font-serif text-xl leading-tight tracking-tight text-ink">
               {formatMegaTag(mega)}
             </h2>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
+            <div className="space-y-3">
               {activeSubs.map((sub) => {
                 const subTasks = tasksBySubTag.get(sub) ?? [];
                 let awardedPoints = 0;
