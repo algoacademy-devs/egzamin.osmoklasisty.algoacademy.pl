@@ -104,9 +104,6 @@ export function TaskTile({
   const title = cleanTitle
     ? `${tile.level} ${tile.year} · zad. ${tile.number} · ${scoreLabel} — ${cleanTitle}`
     : `${tile.level} ${tile.year} · zad. ${tile.number} · ${scoreLabel}`;
-  // In showContext mode the tile lives inside a CSS grid (auto-fill columns),
-  // so w-full lets the grid control the width. In compact mode it's a fixed
-  // w-10 square inside a flex-wrap strip.
   const sizeClass = showContext ? "w-full" : "w-10";
   return (
     <Link
@@ -138,12 +135,8 @@ export function TaskTileStrip({
   showContext?: boolean;
 }) {
   if (tiles.length === 0) return null;
-  // showContext tiles fill the full container width via CSS grid auto-fill.
-  // Each column is min 6.5rem (≈104px) — slightly narrower than the old
-  // fixed w-30 (120px), and the grid stretches columns to fill every row.
-  // Compact (non-context) tiles stay as a free-wrapping flex strip.
   const containerClass = showContext
-    ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1.5"
+    ? "grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-1.5"
     : "flex flex-wrap gap-1.5";
   return (
     <div className={containerClass}>
