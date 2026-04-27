@@ -16,6 +16,7 @@ import {
   buildTaskTileData,
   type TaskTileData,
 } from "@/components/progress/task-tile";
+import { levelLabel } from "@/lib/task-presentation";
 import type { Level, TaskListItem } from "@/lib/types";
 
 /**
@@ -143,11 +144,11 @@ export function MaturaProgressGrid({ tasks }: MaturaProgressGridProps) {
           >
             <Link
               href={maturaHref}
-              aria-label={`Otwórz bazę zadań z arkusza ${row.level} ${row.year}`}
+              aria-label={`Otwórz bazę zadań z arkusza ${levelLabel(row.level)} ${row.year}`}
               className="mb-2 flex items-center justify-between gap-3 rounded-sm hover:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <h3 className="text-sm font-semibold text-ink hover:text-accent-ink">
-                {row.level} {row.year}
+                {levelLabel(row.level)} {row.year}
               </h3>
               <span className="text-xs text-ink-muted tabular-nums">
                 {row.solved}/{row.total}

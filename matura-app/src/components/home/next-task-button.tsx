@@ -12,7 +12,7 @@ import {
   buildTaskLookup,
 } from "@/lib/ratings";
 import { selectNextTasks, type SelectableTask } from "@/lib/task-selection";
-import { formatSubTag, difficultyColor, difficultyLabel } from "@/lib/task-presentation";
+import { formatSubTag, difficultyColor, difficultyLabel, levelLabel } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
 type LevelFilter = "PP" | "PR" | "all";
@@ -115,7 +115,7 @@ export function NextTaskButton({ tasks }: NextTaskButtonProps) {
                   </span>
                   {task ? (
                     <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200">
-                      {task.source_year} {task.source_level}
+                      {task.source_year} {levelLabel(task.source_level)}
                     </span>
                   ) : null}
                 </div>
