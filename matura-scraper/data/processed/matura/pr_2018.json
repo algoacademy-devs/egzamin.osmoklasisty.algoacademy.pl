@@ -702,10 +702,6 @@
         [
           "Geometria",
           "geometria_analityczna"
-        ],
-        [
-          "Geometria",
-          "geometria_wektorowa_okręgi"
         ]
       ],
       "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający posługuje się równaniem okręgu (x – a)2 + (y – b)2 = r2 oraz opisuje koła za pomocą nierówności, wyznacza współrzędne środka odcinka, wyznacza równanie prostej, która jest równoległa lub prostopadła do prostej danej w postaci kierunkowej i przechodzi przez dany punkt, oblicza współrzędne punktu przecięcia dwóch prostych, wyznacza punkty wspólne prostej i okręgu oraz oblicza odległość punktu od prostej (R8.5, 8.5, 8.3, 8.4, R8.6, R8.4).",

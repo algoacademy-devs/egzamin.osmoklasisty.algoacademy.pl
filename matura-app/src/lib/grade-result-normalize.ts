@@ -82,7 +82,7 @@ export function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
   const needHumanReview = asBoolean(
     raw.need_human_review ?? raw.needHumanReview,
   );
-  const summary = asString(raw.summary);
+  const summary = asString(raw.summary) ?? asString(raw.note);  // self-grade attempts store student note in `note`, not `summary`
   const scoreRationale = asString(raw.score_rationale);
   const matchedRubricClause = asString(raw.matched_rubric_clause);
   const keyMistakeRaw = raw.key_mistake ?? raw.keyMistake;

@@ -921,11 +921,11 @@
       "cke_percent": 47.0,
       "difficulty_rating": 1521,
       "mega_tag": "Geometria",
-      "sub_tag": "geometria_wektorowa_okręgi",
+      "sub_tag": "geometria_analityczna",
       "tag_refs": [
         [
           "Geometria",
-          "geometria_wektorowa_okręgi"
+          "geometria_analityczna"
         ]
       ],
       "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. Zdający znajduje obrazy niektórych figur geometrycznych (punktu, prostej, odcinka, okręgu, trójkąta itp.) w symetrii osiowej względem osi układu współrzędnych i symetrii środkowej względem początku układu (8.7).",

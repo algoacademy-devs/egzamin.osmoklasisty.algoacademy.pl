@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { stripTaskPrefix } from "@/lib/task-presentation";
 
 export type MasteryBand = "none" | "bad" | "warn" | "high" | "ok";
 
@@ -45,16 +46,33 @@ export interface TaskTileData {
   percent: number | null;
   awarded: number | null;
   max: number | null;
+  /** Override the default /solve/{id} href — used to embed navigation context (e.g. ?sub_tag=). */
+  href?: string;
+  year: number;
+  level: "PP" | "PR";
+  title: string;
 }
 
 export function buildTaskTileData(
-  task: { id: string; number: string },
+  task: {
+    id: string;
+    number: string;
+    source_year: number;
+    source_level: "PP" | "PR";
+    title: string;
+  },
   score: { awarded: number; max: number } | null,
 ): TaskTileData {
+  const base = {
+    id: task.id,
+    number: task.number,
+    year: task.source_year,
+    level: task.source_level,
+    title: task.title,
+  };
   if (!score) {
     return {
-      id: task.id,
-      number: task.number,
+      ...base,
       percent: null,
       awarded: null,
       max: null,
@@ -63,38 +81,64 @@ export function buildTaskTileData(
   const percent =
     score.max > 0 ? Math.round((score.awarded / score.max) * 100) : null;
   return {
-    id: task.id,
-    number: task.number,
+    ...base,
     percent,
     awarded: score.awarded,
     max: score.max,
   };
 }
 
-export function TaskTile({ tile }: { tile: TaskTileData }) {
+export function TaskTile({
+  tile,
+  showContext = false,
+}: {
+  tile: TaskTileData;
+  showContext?: boolean;
+}) {
   const band = percentBand(tile.percent);
-  const title =
+  const scoreLabel =
     tile.awarded !== null && tile.max !== null
-      ? `Zadanie ${tile.number} · ${tile.awarded}/${tile.max} pkt`
-      : `Zadanie ${tile.number} · nie próbowane`;
+      ? `${tile.awarded}/${tile.max} pkt`
+      : "nie próbowane";
+  const cleanTitle = stripTaskPrefix(tile.title);
+  const title = cleanTitle
+    ? `${tile.level} ${tile.year} · zad. ${tile.number} · ${scoreLabel} — ${cleanTitle}`
+    : `${tile.level} ${tile.year} · zad. ${tile.number} · ${scoreLabel}`;
+  const sizeClass = showContext ? "w-30" : "w-10";
   return (
     <Link
-      href={`/solve/${tile.id}`}
+      href={tile.href ?? `/solve/${tile.id}`}
       title={title}
       aria-label={title}
-      className={`inline-flex h-8 min-w-8 items-center justify-center rounded-sm px-1.5 text-[11px] font-medium tabular-nums transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${BAND_TILE_BG[band]} ${BAND_TILE_TEXT[band]}`}
+      className={`inline-flex min-h-10 ${sizeClass} items-center justify-center gap-1 rounded-sm px-1 text-[12px] font-medium tabular-nums transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${BAND_TILE_BG[band]} ${BAND_TILE_TEXT[band]}`}
     >
-      {tile.number}
+      {showContext ? (
+        <>
+          <span className="text-[9px] font-semibold uppercase opacity-80">
+            {tile.level}
+          </span>
+          <span className="tabular-nums">{tile.year} ·</span>
+          <span className="tabular-nums">{tile.number}</span>
+        </>
+      ) : (
+        <span className="tabular-nums">{tile.number}</span>
+      )}
     </Link>
   );
 }
 
-export function TaskTileStrip({ tiles }: { tiles: TaskTileData[] }) {
+export function TaskTileStrip({
+  tiles,
+  showContext = false,
+}: {
+  tiles: TaskTileData[];
+  showContext?: boolean;
+}) {
   if (tiles.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-1.5">
       {tiles.map((tile) => (
-        <TaskTile key={tile.id} tile={tile} />
+        <TaskTile key={tile.id} tile={tile} showContext={showContext} />
       ))}
     </div>
   );

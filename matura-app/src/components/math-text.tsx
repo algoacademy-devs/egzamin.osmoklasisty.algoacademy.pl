@@ -27,18 +27,43 @@ export function MathText({
   );
 }
 
+// Plain-text segments are injected as raw HTML by the wrapping span, so any
+// `<`/`>`/`&` in the source (e.g. cleaned rubrics with `0<x<100`) would break
+// HTML parsing. Escape plain text; KaTeX output is already valid HTML and
+// safe under `trust: false` (no \href, no \htmlClass, etc).
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 function renderMathLine(line: string): string {
-  return line.replace(/\$([^$\n]+)\$/g, (_match, math: string) => {
-    try {
-      return katex.renderToString(math.trim(), {
-        throwOnError: false,
-        output: "html",
-        trust: false,
-      });
-    } catch {
-      return `$${math}$`;
+  const parts: string[] = [];
+  let cursor = 0;
+  for (const match of line.matchAll(/\$([^$\n]+)\$/g)) {
+    const start = match.index ?? 0;
+    if (start > cursor) {
+      parts.push(escapeHtml(line.slice(cursor, start)));
     }
-  });
+    const math = match[1] ?? "";
+    try {
+      parts.push(
+        katex.renderToString(math.trim(), {
+          throwOnError: false,
+          output: "html",
+          trust: false,
+        }),
+      );
+    } catch {
+      parts.push(escapeHtml(`$${math}$`));
+    }
+    cursor = start + match[0].length;
+  }
+  if (cursor < line.length) {
+    parts.push(escapeHtml(line.slice(cursor)));
+  }
+  return parts.join("");
 }
 
 function renderMathText(text: string, preserveNewlines = false): string {

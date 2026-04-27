@@ -12,12 +12,13 @@ import type { ComponentType, SVGProps } from "react";
 import {
   BrowseIcon,
   HomeIcon,
+  ListIcon,
   ProfileIcon,
   ProgressIcon,
 } from "@/components/ui/icons";
 
 export type NavItem = {
-  id: "base" | "trening" | "progress" | "profile";
+  id: "base" | "trening" | "progress" | "rozwiazania" | "profile";
   label: string;
   href: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -67,6 +68,13 @@ export const NAV_ITEMS: NavItem[] = [
       }
       return false;
     },
+  },
+  {
+    id: "rozwiazania",
+    label: "Rozwiązania",
+    href: "/rozwiazania",
+    icon: ListIcon,
+    matcher: (pathname) => pathname === "/rozwiazania",
   },
   {
     id: "profile",

@@ -29,7 +29,9 @@ import {
   getServerSnapshot,
   saveAttempt,
   type StoredAttempt,
+  type SelfGradeResult,
 } from "@/lib/attempts";
+import { SelfGradeForm } from "@/components/solve/self-grade-form";
 import { markAttemptGradeResultSeen } from "@/lib/attempt-grade-seen";
 import {
   setGradingTaskInFlight,
@@ -197,7 +199,7 @@ function formatTfKeyForSummary(s: string): string {
 //   result  --(Rozwiąż jeszcze raz)----------------->  intro
 // ═════════════════════════════════════════════════════════════════════════════
 
-type Phase = "intro" | "capture" | "grading" | "result";
+type Phase = "intro" | "capture" | "grading" | "self-grade" | "result";
 
 // A-030 — structured grading-error state. Distinct from the existing string
 // `error` (used for pre-upload validation messages from validateSubmissionFile)
@@ -442,9 +444,7 @@ export function SolveTaskShell({
   const pathname = usePathname();
   const router = useRouter();
   const attemptIdFromUrl = searchParams.get("attempt");
-  /** /progress list uses ?from=progress; after a fresh in-session score we drop it so tab + back match normal /solve. */
-  const backToProgressList =
-    searchParams.get("from") === "progress" && result === null;
+  const backToProgressList = searchParams.get("from") === "progress";
   const buildSolveHref = useCallback(
     (taskId: string) => {
       const next = new URLSearchParams(searchParams.toString());
@@ -466,9 +466,18 @@ export function SolveTaskShell({
     [searchParams, pathname],
   );
 
-  /** Neighbors in `getTaskListItems()` order (same as static task list). */
+  const subTagParam = searchParams.get("sub_tag");
+
+  /** Neighbors in corpus order; scoped to sub_tag when that param is present (wg tematu navigation). */
   const { sequentialPrev, sequentialNext } = useMemo(() => {
-    const idx = allTasks.findIndex((t) => t.id === task.id);
+    const taskList = subTagParam
+      ? [...allTasks.filter((t) => t.sub_tag === subTagParam)].sort((a, b) => {
+          if (a.source_year !== b.source_year) return b.source_year - a.source_year;
+          if (a.source_level !== b.source_level) return a.source_level === "PP" ? -1 : 1;
+          return Number.parseFloat(a.number) - Number.parseFloat(b.number);
+        })
+      : allTasks;
+    const idx = taskList.findIndex((t) => t.id === task.id);
     if (idx < 0) {
       return {
         sequentialPrev: null as TaskListItem | null,
@@ -476,11 +485,11 @@ export function SolveTaskShell({
       };
     }
     return {
-      sequentialPrev: idx > 0 ? (allTasks[idx - 1] ?? null) : null,
+      sequentialPrev: idx > 0 ? (taskList[idx - 1] ?? null) : null,
       sequentialNext:
-        idx < allTasks.length - 1 ? (allTasks[idx + 1] ?? null) : null,
+        idx < taskList.length - 1 ? (taskList[idx + 1] ?? null) : null,
     };
-  }, [allTasks, task.id]);
+  }, [allTasks, task.id, subTagParam]);
 
   // All attempts across all tasks — Elo-based next-task selection
   const allAttempts = useSyncExternalStore(
@@ -629,9 +638,11 @@ export function SolveTaskShell({
     markAttemptGradeResultSeen(currentAttemptId);
   }, [phase, currentAttemptId, currentResult]);
 
-  // Cached grade on this task: go straight to the assessment view. Re-runs
-  // when attempts hydrate from localStorage; `blockAutoResultPhaseRef` keeps
-  // "Rozwiąż jeszcze raz" on intro. Per-task: reset the ref in `task.id` effect.
+  // Cached grade on this task: go straight to the assessment view ONLY when
+  // student already maxed it (otherwise let them try again from intro — no
+  // spoiler-by-default). `?attempt=<id>` URL param overrides (explicit nav
+  // from /progress to view a specific attempt). `blockAutoResultPhaseRef`
+  // also overrides ("Rozwiąż jeszcze raz" → stay intro).
   useEffect(() => {
     if (blockAutoResultPhaseRef.current) {
       return;
@@ -642,9 +653,15 @@ export function SolveTaskShell({
       result === null &&
       !suppressAttemptFallback
     ) {
-      setPhase("result");
+      const maxPts = currentResult.maxPoints ?? 0;
+      const ptsAwarded = currentResult.pointsAwarded ?? 0;
+      const hasMaxScore = maxPts > 0 && ptsAwarded === maxPts;
+      const explicitAttemptNav = attemptIdFromUrl !== null;
+      if (hasMaxScore || explicitAttemptNav) {
+        setPhase("result");
+      }
     }
-  }, [phase, currentResult, result, suppressAttemptFallback]);
+  }, [phase, currentResult, result, suppressAttemptFallback, attemptIdFromUrl]);
 
   // Auto-scroll to result when we enter the result phase.
   useEffect(() => {
@@ -735,6 +752,7 @@ export function SolveTaskShell({
         fileName: "",
         fileSize: 0,
         createdAt: new Date().toISOString(),
+        source: "instant",
         result: normalized,
       };
 
@@ -800,6 +818,7 @@ export function SolveTaskShell({
         fileName: "",
         fileSize: 0,
         createdAt: new Date().toISOString(),
+        source: "instant",
         result: normalized,
       };
 
@@ -887,6 +906,7 @@ export function SolveTaskShell({
         fileName: "",
         fileSize: 0,
         createdAt: new Date().toISOString(),
+        source: "instant",
         result: normalized,
       };
 
@@ -1086,6 +1106,7 @@ export function SolveTaskShell({
             fileName: uploadFile.name,
             fileSize: uploadFile.size,
             createdAt: new Date().toISOString(),
+            source: "ai",
             result: normalized,
           };
 
@@ -1126,6 +1147,72 @@ export function SolveTaskShell({
     if (!requireAuthOrPrompt()) return;
     fileInputRef.current?.click();
   }, [requireAuthOrPrompt]);
+
+  // Self-grade submit — build a NormalizedGradeResult from the SelfGradeResult,
+  // save the attempt to localStorage (and fire-and-forget to DB), then transition
+  // to the result phase. Pattern mirrors handleAnswerSelect (instant-ABCD path).
+  const handleSelfGradeSubmit = useCallback(
+    (selfResult: SelfGradeResult) => {
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: selfResult.points_awarded,
+        maxPoints: selfResult.max_points,
+        summary: selfResult.note,
+        needHumanReview: false,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: selfResult.points_awarded,
+          max_points: selfResult.max_points,
+          note: selfResult.note,
+          rubric_tier_index: selfResult.rubric_tier_index,
+          graded_at: selfResult.graded_at,
+          source: "self",
+        },
+      };
+
+      setResult(normalized);
+
+      const attempt: StoredAttempt = {
+        id:
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${task.id}-${Date.now()}`,
+        taskId: task.id,
+        taskNumber: task.number,
+        taskTitle: task.title,
+        sourceYear: task.source_year,
+        sourceLevel: task.source_level,
+        fileName: "",
+        fileSize: 0,
+        createdAt: selfResult.graded_at,
+        source: "self",
+        result: selfResult,
+      };
+
+      const nextAttempts = saveAttempt(attempt);
+      setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+
+      if (
+        confettiEnabled &&
+        selfResult.max_points > 0 &&
+        selfResult.points_awarded / selfResult.max_points >= 0.8
+      ) {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 5000);
+      }
+
+      setPhase("result");
+    },
+    [
+      task.id,
+      task.number,
+      task.title,
+      task.source_year,
+      task.source_level,
+      confettiEnabled,
+    ],
+  );
 
   // "Rozwiąż jeszcze raz" — reset to intro, clear transient state, keep history.
   const handleRetry = useCallback(() => {
@@ -1193,27 +1280,28 @@ export function SolveTaskShell({
 
       <div className="mx-auto max-w-xl space-y-3">
         {/* Nav row — stays visible across phases except capture/grading
-            (those take the full viewport for focus). */}
-        {phase === "intro" || phase === "result" ? (
+            (those take the full viewport for focus). self-grade also shows
+            the nav so the user always has a route back to the task list. */}
+        {phase === "intro" || phase === "result" || phase === "self-grade" ? (
           <div className="flex items-center justify-between">
             <Link
               href={
                 backToProgressList
-                  ? "/progress?view=ostatnie"
+                  ? "/progress"
                   : hrefToZadaniaList(searchParams)
               }
               className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
               style={{ transition: "color var(--motion-fast) ease-out" }}
             >
               <BackIcon width={14} height={14} aria-hidden="true" />
-              {backToProgressList ? "Lista zgłoszeń" : "Lista zadań"}
+              {backToProgressList ? "Postępy" : "Lista zadań"}
             </Link>
             <button
               aria-label={
                 confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"
               }
               aria-pressed={confettiEnabled}
-              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               style={{ transition: "color var(--motion-fast) ease-out" }}
               onClick={toggleConfetti}
               title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
@@ -1264,6 +1352,7 @@ export function SolveTaskShell({
             onStudentTextChange={setStudentText}
             onAnswerSelect={handleAnswerSelect}
             onOpenPicker={handleOpenPicker}
+            onSelfGrade={() => setPhase("self-grade")}
             error={error}
             gradingError={gradingError}
             canRetrySamePhoto={lastSubmittedFile !== null}
@@ -1293,6 +1382,27 @@ export function SolveTaskShell({
           />
         ) : null}
 
+        {phase === "self-grade" ? (
+          <>
+            {/* Task content collapsible — student saw it on intro, defaults closed
+                during self-grade to minimize mobile scroll. Click to peek if needed. */}
+            <details className="group rounded-md border border-border bg-surface">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] text-ink-subtle hover:text-ink">
+                <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
+                Pokaż treść zadania
+              </summary>
+              <div className="border-t border-border p-2">
+                <ArkuszTaskStemImage task={task} topSpaced={false} />
+              </div>
+            </details>
+            <SelfGradeForm
+              task={task}
+              onSubmit={handleSelfGradeSubmit}
+              onCancel={() => setPhase("intro")}
+            />
+          </>
+        ) : null}
+
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
@@ -1307,6 +1417,7 @@ export function SolveTaskShell({
               nextTaskItem={nextTaskItem}
               nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
               isInstantGrade={isInstantGrade}
+              hasPhotoContext={lastSubmittedFile !== null}
               onRetry={handleRetry}
               sequentialPrev={sequentialPrev}
               sequentialNext={sequentialNext}
@@ -1398,7 +1509,7 @@ export function SolveTaskShell({
                           setResult(null);
                         }}
                         className={
-                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                           (isActive
                             ? "bg-surface ring-1 ring-inset ring-border-strong"
                             : "bg-chip hover:bg-chip/70")
@@ -1597,6 +1708,7 @@ function SolveIntro({
   onStudentTextChange,
   onAnswerSelect,
   onOpenPicker,
+  onSelfGrade,
   error,
   gradingError,
   canRetrySamePhoto,
@@ -1627,6 +1739,7 @@ function SolveIntro({
   onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
   onOpenPicker: () => void;
+  onSelfGrade: () => void;
   error: string | null;
   gradingError: GradingError | null;
   canRetrySamePhoto: boolean;
@@ -1844,18 +1957,22 @@ function SolveIntro({
               sheet offers "Take Photo" / "Photo Library" natively, so one
               button suffices across platforms. Label shortened
               2026-04-23 to "Prześlij rozwiązanie" — less wordy, still
-              clear about what the click does. */}
+              clear about what the click does.
+              Recolored to #16a34a (forest green) 2026-04-26 per Q1 visual
+              decision — harmonises with SelfGradeForm selected-chip color. */}
           <Button
             variant="primary"
             size="lg"
             fullWidth
             leadingIcon={<CameraIcon width={18} height={18} />}
             onClick={onOpenPicker}
+            className="!bg-[#16a34a] ![box-shadow:0_4px_0_0_#15803d] hover:![filter:brightness(0.95)] lg:![border-color:#15803d]"
           >
             Prześlij rozwiązanie
           </Button>
 
-          {/* Optional student notes — default-closed <details>.
+          {/* Optional student notes — default-closed <details>, grouped with the
+              AI button to signal it's an AI-path helper.
               Label rewritten per audit #22: previously "Dodaj notatkę dla
               AI (opcjonalnie)" hid motivation behind the ▶ expander, so
               students didn't know *when* a note helps. The new label
@@ -1887,7 +2004,7 @@ function SolveIntro({
               </label>
               <textarea
                 id="student-text"
-                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent"
+                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline-2 focus:-outline-offset-2 focus:outline-accent"
                 maxLength={2000}
                 onChange={(e) => onStudentTextChange(e.target.value)}
                 placeholder="Tok rozumowania, wynik, uwagi…"
@@ -1898,6 +2015,31 @@ function SolveIntro({
               </div>
             </div>
           </details>
+
+          {/* "albo" divider — separates the AI path above from the manual
+              self-grade path below. Only shown when self-grade is available
+              (max_points >= 2) so the divider is never orphaned. */}
+          {task.max_points >= 2 ? (
+            <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
+              <hr className="flex-1 border-border" />
+              <span>albo</span>
+              <hr className="flex-1 border-border" />
+            </div>
+          ) : null}
+
+          {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
+              ABCD/TF tasks don't need rubric-based self-assessment; they have exact
+              letter/key matching). Only multi-point open tasks qualify. */}
+          {task.max_points >= 2 ? (
+            <button
+              type="button"
+              onClick={onSelfGrade}
+              className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-border bg-transparent px-4 py-2.5 text-sm font-medium text-ink hover:bg-chip transition"
+            >
+              <span aria-hidden="true">✏️</span>
+              <span>Oceń samodzielnie</span>
+            </button>
+          ) : null}
 
           <SequentialTaskNav
             buildSolveHref={buildSolveHref}
@@ -2059,7 +2201,7 @@ function GradingErrorActions({
           className={
             "btn-chunky btn-primary inline-flex h-10 w-full items-center " +
             "justify-center gap-2 rounded-sm px-4 text-sm font-bold " +
-            "whitespace-nowrap focus-visible:outline focus-visible:outline-2 " +
+            "whitespace-nowrap focus-visible:outline-2 " +
             "focus-visible:outline-offset-2 focus-visible:outline-accent"
           }
         >
@@ -2538,6 +2680,7 @@ function SolveResultView({
   nextTaskItem,
   nextTaskIsWeakSpot,
   isInstantGrade,
+  hasPhotoContext = false,
   onRetry,
   sequentialPrev,
   sequentialNext,
@@ -2552,6 +2695,11 @@ function SolveResultView({
   nextTaskItem: TaskListItem | null;
   nextTaskIsWeakSpot: boolean;
   isInstantGrade: boolean;
+  /**
+   * True only when a photo File is available in memory (just-graded session).
+   * False for historic/hydrated attempts — hides photo-specific CTA labels.
+   */
+  hasPhotoContext?: boolean;
   onRetry: () => void;
   sequentialPrev: TaskListItem | null;
   sequentialNext: TaskListItem | null;
@@ -2587,6 +2735,13 @@ function SolveResultView({
     neutral: "bg-chip",
   };
 
+  const textColor: Record<ResultTone, string> = {
+    ok: "text-green-600",
+    warn: "text-amber-600",
+    bad: "text-red-600",
+    neutral: "bg-chip",
+  };
+
   const headline: Record<ResultTone, string> = {
     ok: "Świetnie!",
     warn: "Dobry kierunek.",
@@ -2610,20 +2765,20 @@ function SolveResultView({
         className={`px-5 pt-5 pb-6 ${heroBg[tone]}`}
         style={{ animation: "score-in 300ms ease-out both" }}
       >
-        <div className="text-xs text-ink-muted">
+        <div className={`text-xs text-black`}>
           Zadanie {task.number} · {task.source_year} {levelLabel(task.source_level)}
         </div>
-        <h2 className="mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink text-pretty sm:text-[26px]">
+        <h2 className={`mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-pretty sm:text-[26px] ${textColor[tone]}`}>
           {headline[tone]}
         </h2>
 
         {typeof result.pointsAwarded === "number" &&
         typeof result.maxPoints === "number" ? (
           <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-serif tabular-nums text-4xl leading-none text-ink sm:text-5xl">
+            <span className={`font-serif tabular-nums text-4xl leading-none sm:text-5xl ${textColor[tone]}`}>
               {animatedPoints}
             </span>
-            <span className="font-serif tabular-nums text-lg text-ink-subtle sm:text-xl">
+            <span className="font-serif tabular-nums text-lg sm:text-xl">
               / {result.maxPoints} pkt
             </span>
             {pct !== null ? (
@@ -2835,9 +2990,7 @@ function SolveResultView({
             onClick={onRetry}
             type="button"
           >
-            {isInstantGrade
-              ? "Spróbuj jeszcze raz"
-              : "Rozwiąż jeszcze raz — nowe zdjęcie"}
+            {hasPhotoContext ? "Rozwiąż jeszcze raz — nowe zdjęcie" : "Spróbuj ponownie"}
           </button>
           <Link
             href={`/task/${task.id}`}

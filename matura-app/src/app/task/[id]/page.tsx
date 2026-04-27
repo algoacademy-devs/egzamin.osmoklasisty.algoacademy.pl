@@ -15,6 +15,9 @@ import {
 import { MathText } from "@/components/math-text";
 import { TaskDetailActions } from "@/components/task-detail/task-detail-actions";
 import { ZadaniaBackLink } from "@/components/task-detail/zadania-back-link";
+import cleanedRubrics from "@/data/cleaned-rubrics-v2.json";
+
+const CLEANED: Record<string, string> = cleanedRubrics as Record<string, string>;
 import {
   TaskAttempts,
   TaskAttemptsCount,
@@ -307,6 +310,10 @@ export default async function TaskDetailPage({
               </div>
             </section>
 
+            {/* Odpowiedź / Rubryka / Wymagania collapsibles removed by main
+                per "simplify /task page" commit (2f53e69) — duplicated zasady
+                oceniania, link to PDF + /solve flow is enough. */}
+
             {/* Attempts list — scroll target for the "Twoje próby" meta card
             (T8). scroll-mt-20 offsets the sticky shell header so the heading
             isn't hidden under it after the anchor jump. */}
@@ -375,13 +382,13 @@ export default async function TaskDetailPage({
               {/* Rubric preview — first 3 criteria lines of the full
                   grading_rubric. The full rubric stays in the collapsible
                   on the left column. */}
-              {task.grading_rubric ? (
+              {(CLEANED[task.id] ?? task.grading_rubric) ? (
                 <div className="rounded-md border border-border bg-surface p-4">
                   <div className="pb-2 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
                     Kryteria oceniania CKE
                   </div>
                   <ul className="space-y-1.5 text-xs leading-relaxed text-ink-muted">
-                    {(rubricForDisplay ?? task.grading_rubric)
+                    {(rubricForDisplay ?? CLEANED[task.id] ?? task.grading_rubric)
                       .split("\n")
                       .map((line) => line.trim())
                       .filter((line) => line.length > 0)

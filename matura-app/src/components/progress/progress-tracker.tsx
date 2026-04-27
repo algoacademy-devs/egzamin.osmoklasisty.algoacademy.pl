@@ -142,16 +142,17 @@ export function ProgressTracker({
             <div className="space-y-3">
               {activeSubs.map((sub) => {
                 const subTasks = tasksBySubTag.get(sub) ?? [];
-                let solved = 0;
+                let awardedPoints = 0;
+                const maxPoints = subTasks.reduce((sum, t) => sum + t.max_points, 0);
                 const tiles = subTasks.map((task) => {
                   const attempt = latest.get(task.id);
                   const score = attempt ? extractScore(attempt) : null;
-                  if (score && score.max > 0 && score.awarded === score.max) {
-                    solved += 1;
-                  }
-                  return buildTaskTileData(task, score);
+                  if (score) awardedPoints += score.awarded;
+                  return {
+                    ...buildTaskTileData(task, score),
+                    href: `/solve/${task.id}?sub_tag=${encodeURIComponent(sub)}&from=progress`,
+                  };
                 });
-                const total = subTasks.length;
                 const subHref = `/zadania?mega_tag=${encodeURIComponent(mega)}&sub_tag=${encodeURIComponent(sub)}`;
                 return (
                   <article
@@ -161,23 +162,25 @@ export function ProgressTracker({
                     <Link
                       href={subHref}
                       aria-label={`Otwórz bazę zadań z tematem ${formatSubTag(sub)}`}
-                      className="mb-2 flex items-center justify-between gap-3 rounded-sm hover:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="mb-2 flex items-center justify-between gap-3 rounded-sm hover:bg-chip/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <h3 className="text-sm font-medium text-ink hover:text-accent-ink">
                         {formatSubTag(sub)}
                       </h3>
-                      <span className="text-xs text-ink-muted tabular-nums">
-                        {solved}/{total}
+                      <span className="text-sm font-semibold tabular-nums text-ink">
+                        {maxPoints > 0
+                          ? `${Math.round((awardedPoints / maxPoints) * 100)}% pkt.`
+                          : "—"}
                       </span>
                     </Link>
                     <ProgressBar
-                      value={total > 0 ? (solved / total) * 100 : 0}
+                      value={maxPoints > 0 ? (awardedPoints / maxPoints) * 100 : 0}
                       variant="accent"
                       height="sm"
-                      aria-label={`Postęp w temacie ${formatSubTag(sub)}`}
+                      aria-label={`Postęp punktowy w temacie ${formatSubTag(sub)}`}
                       className="mb-3"
                     />
-                    <TaskTileStrip tiles={tiles} />
+                    <TaskTileStrip tiles={tiles} showContext />
                   </article>
                 );
               })}

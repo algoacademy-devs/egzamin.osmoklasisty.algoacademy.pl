@@ -49,7 +49,7 @@ export function LevelFilterToggle() {
             aria-selected={active}
             onClick={() => setLevel(opt.id)}
             className={
-              "min-h-9 rounded-pill px-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+              "min-h-9 rounded-pill px-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
               (active ? "bg-ink text-surface" : "text-ink-muted hover:text-ink")
             }
           >

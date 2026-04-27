@@ -23,6 +23,7 @@ function makeAttempt(
     fileName: "photo.jpg",
     fileSize: 1000,
     createdAt,
+    source: "ai",
     result: { points_awarded: awarded, max_points: max },
   };
 }

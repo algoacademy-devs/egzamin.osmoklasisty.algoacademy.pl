@@ -112,10 +112,9 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
           </button>
         ) : null}
       </div>
+      <LevelSegmented value={targetLevel} onChange={writeTargetLevel} />
 
       {pick ? <SingleTaskCard task={pick} onSkip={onSkip} /> : null}
-
-      <LevelSegmented value={targetLevel} onChange={writeTargetLevel} />
     </section>
   );
 }
@@ -150,7 +149,7 @@ function SingleTaskCard({
   };
 
   return (
-    <div className="rounded-md border border-[var(--color-accent-soft)] bg-surface p-5">
+    <div className="rounded-md border border-(--color-accent-soft) bg-surface p-5">
       <div className="flex flex-wrap items-center gap-1.5">
         <span
           className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
@@ -176,7 +175,7 @@ function SingleTaskCard({
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Link
           href={`/solve/${task.id}`}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-5 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-5 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Prześlij rozwiązanie
           <ArrowRightIcon width={16} height={16} />
@@ -184,7 +183,7 @@ function SingleTaskCard({
         <button
           type="button"
           onClick={onSkip}
-          className="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface px-5 text-sm font-medium text-ink-muted transition hover:bg-chip focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-6"
+          className="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface px-5 text-sm font-medium text-ink-muted transition hover:bg-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-6"
         >
           Pomiń
         </button>
@@ -209,7 +208,7 @@ function LevelSegmented({
     <div
       role="radiogroup"
       aria-label="Poziom matury dla rekomendacji"
-      className="inline-flex w-full justify-center sm:justify-end"
+      className="inline-flex w-full justify-center sm:justify-start"
     >
       <div className="inline-flex rounded-pill border border-border bg-surface p-0.5">
         {options.map((opt) => {
@@ -221,7 +220,7 @@ function LevelSegmented({
               role="radio"
               aria-checked={active}
               onClick={() => onChange(opt.id)}
-              className={`inline-flex min-h-9 items-center rounded-pill px-3 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`inline-flex min-h-9 items-center rounded-pill px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 active
                   ? "bg-ink text-surface"
                   : "text-ink-muted hover:text-ink"
