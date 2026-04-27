@@ -149,7 +149,10 @@ export function ProgressTracker({
                   if (score && score.max > 0 && score.awarded === score.max) {
                     solved += 1;
                   }
-                  return buildTaskTileData(task, score);
+                  return {
+                    ...buildTaskTileData(task, score),
+                    href: `/solve/${task.id}?sub_tag=${encodeURIComponent(sub)}`,
+                  };
                 });
                 const total = subTasks.length;
                 const subHref = `/zadania?mega_tag=${encodeURIComponent(mega)}&sub_tag=${encodeURIComponent(sub)}`;

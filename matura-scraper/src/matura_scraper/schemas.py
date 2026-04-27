@@ -38,7 +38,6 @@ class SubTag(StrEnum):
     STEREOMETRIA = "stereometria"
     KOMBINATORYKA = "kombinatoryka"
     PRAWDOPODOBIENSTWO = "prawdopodobieństwo"
-    PRAWDOPODOBIENSTWO_ZAAWANSOWANE = "prawdopodobieństwo_zaawansowane"
     STATYSTYKA = "statystyka"
 
 
@@ -91,7 +90,6 @@ VALID_TAG_PAIRS: dict[MegaTag, frozenset[SubTag]] = {
         {
             SubTag.KOMBINATORYKA,
             SubTag.PRAWDOPODOBIENSTWO,
-            SubTag.PRAWDOPODOBIENSTWO_ZAAWANSOWANE,
             SubTag.STATYSTYKA,
         }
     ),

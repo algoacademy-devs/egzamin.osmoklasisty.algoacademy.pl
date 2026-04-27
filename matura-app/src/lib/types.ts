@@ -29,7 +29,6 @@ export type SubTag =
   | "stereometria"
   | "kombinatoryka"
   | "prawdopodobieństwo"
-  | "prawdopodobieństwo_zaawansowane"
   | "statystyka";
 
 export type TaskType = "closed_abcd" | "closed_tf" | "open";

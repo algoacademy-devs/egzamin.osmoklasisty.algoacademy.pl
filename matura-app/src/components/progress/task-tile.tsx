@@ -45,6 +45,8 @@ export interface TaskTileData {
   percent: number | null;
   awarded: number | null;
   max: number | null;
+  /** Override the default /solve/{id} href — used to embed navigation context (e.g. ?sub_tag=). */
+  href?: string;
 }
 
 export function buildTaskTileData(
@@ -79,7 +81,7 @@ export function TaskTile({ tile }: { tile: TaskTileData }) {
       : `Zadanie ${tile.number} · nie próbowane`;
   return (
     <Link
-      href={`/solve/${tile.id}`}
+      href={tile.href ?? `/solve/${tile.id}`}
       title={title}
       aria-label={title}
       className={`inline-flex h-8 min-w-8 items-center justify-center rounded-sm px-1.5 text-[11px] font-medium tabular-nums transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${BAND_TILE_BG[band]} ${BAND_TILE_TEXT[band]}`}

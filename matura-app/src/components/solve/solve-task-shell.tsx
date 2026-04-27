@@ -448,9 +448,18 @@ export function SolveTaskShell({
     [searchParams, pathname],
   );
 
-  /** Neighbors in `getTaskListItems()` order (same as static task list). */
+  const subTagParam = searchParams.get("sub_tag");
+
+  /** Neighbors in corpus order; scoped to sub_tag when that param is present (wg tematu navigation). */
   const { sequentialPrev, sequentialNext } = useMemo(() => {
-    const idx = allTasks.findIndex((t) => t.id === task.id);
+    const taskList = subTagParam
+      ? [...allTasks.filter((t) => t.sub_tag === subTagParam)].sort((a, b) => {
+          if (a.source_year !== b.source_year) return b.source_year - a.source_year;
+          if (a.source_level !== b.source_level) return a.source_level === "PP" ? -1 : 1;
+          return Number.parseFloat(a.number) - Number.parseFloat(b.number);
+        })
+      : allTasks;
+    const idx = taskList.findIndex((t) => t.id === task.id);
     if (idx < 0) {
       return {
         sequentialPrev: null as TaskListItem | null,
@@ -458,11 +467,11 @@ export function SolveTaskShell({
       };
     }
     return {
-      sequentialPrev: idx > 0 ? (allTasks[idx - 1] ?? null) : null,
+      sequentialPrev: idx > 0 ? (taskList[idx - 1] ?? null) : null,
       sequentialNext:
-        idx < allTasks.length - 1 ? (allTasks[idx + 1] ?? null) : null,
+        idx < taskList.length - 1 ? (taskList[idx + 1] ?? null) : null,
     };
-  }, [allTasks, task.id]);
+  }, [allTasks, task.id, subTagParam]);
 
   // All attempts across all tasks — Elo-based next-task selection
   const allAttempts = useSyncExternalStore(
@@ -1180,7 +1189,7 @@ export function SolveTaskShell({
             <Link
               href={
                 backToProgressList
-                  ? "/progress?view=ostatnie"
+                  ? "/rozwiazania"
                   : hrefToZadaniaList(searchParams)
               }
               className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
