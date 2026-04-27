@@ -28,6 +28,8 @@ Founder zdecydował że tabela jest zbyt gęsta i nieczytelna na desktop — kar
 - 2026-04-27 23:46 — usunięte stare funkcje: `FlatTaskList`, `YearGroupedList`, `TaskRow`, `DesktopTaskTable` (~600 linii).
 - 2026-04-27 23:47 — dodane nowe funkcje: `TaskCardGrid`, `TaskCard` z 5-kółkowym wskaźnikiem trudności i stopką z punktami.
 - 2026-04-27 23:48 — `tsc --noEmit` czysty, `npm run lint` czysty.
+- 2026-04-28 — konflikty z origin/main rozwiązane (Python re.sub HEAD-wins): 5 konfliktów w task-browser.tsx (YearGroupedList/TaskRow/DesktopTaskTable vs TaskCard), 1 w changelog (merged oba wpisy 2026-04-27). Push OK.
+- 2026-04-28 — user: usunąć treść zadania (2-line clamp), zastąpić AttemptBadge ("Ostatnio: X/Y") wizualnym paskiem postępu (mini bar + fraction "X/Y pkt", kolor ok/warn/bad po progu). Usunięto: `stripTaskPrefix` z importu, `Chip` z importu, `AttemptBadge` funkcję. Dodano inline score bar w footerze karty.
 
 ## Edge cases / gotchas odkryte podczas pracy
 
@@ -45,7 +47,7 @@ Founder zdecydował że tabela jest zbyt gęsta i nieczytelna na desktop — kar
 ## Acceptance criteria
 
 - [x] Jedna kolumna kart na wszystkich breakpointach (brak `lg:hidden` / `hidden lg:block`).
-- [x] Karta zawiera: nagłówek (poziom · rok), "Zadanie N" w serif, treść 2-line clamp, AttemptBadge, footer (5 kółek trudności + pkt).
+- [x] Karta zawiera: nagłówek (poziom · rok), "Zadanie N" w serif, footer (5 kółek trudności + score bar/pkt).
 - [x] Kliknięcie całej karty → `getSolveHref(task.id)`.
 - [x] Brak tagów (`mega_tag`, `sub_tag`, `task_type`) na karcie.
 - [x] `tsc --noEmit` czysty.

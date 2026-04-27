@@ -32,11 +32,9 @@ import {
   formatMegaTag,
   formatSubTag,
   levelLabel,
-  stripTaskPrefix,
   formatTaskType,
   type DifficultyClass,
 } from "@/lib/task-presentation";
-import Chip from "@/components/ui/chip";
 import { FilterBar } from "@/components/task-browser/filter-bar";
 // FilterPanel + FilterSheet dropped from active imports 2026-04-23 with
 // the "Więcej filtrów" button deletion. Files retained as dead code
@@ -951,12 +949,6 @@ function TaskCard({
         Zadanie {task.number}
       </div>
 
-      <div className="mt-2 line-clamp-2 text-sm leading-snug text-ink-muted text-pretty">
-        {stripTaskPrefix(task.title)}
-      </div>
-
-      {attemptMeta ? <AttemptBadge meta={attemptMeta} /> : null}
-
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
         <div
           className="flex items-center gap-1.5"
@@ -980,40 +972,44 @@ function TaskCard({
             ),
           )}
         </div>
-        <span className="text-xs font-medium tabular-nums text-ink-muted">
-          {task.max_points} pkt
-        </span>
+        {attemptMeta &&
+        typeof attemptMeta.awardedPoints === "number" &&
+        typeof attemptMeta.maxPoints === "number" ? (
+          <div className="flex items-center gap-2">
+            <div
+              className="h-1.5 w-14 overflow-hidden rounded-full bg-border"
+              aria-hidden="true"
+            >
+              <div
+                className={`h-full rounded-full ${
+                  attemptMeta.awardedPoints / attemptMeta.maxPoints >= 0.8
+                    ? "bg-ok"
+                    : attemptMeta.awardedPoints / attemptMeta.maxPoints >= 0.4
+                      ? "bg-warn"
+                      : "bg-bad"
+                }`}
+                style={{
+                  width: `${Math.round((attemptMeta.awardedPoints / attemptMeta.maxPoints) * 100)}%`,
+                }}
+              />
+            </div>
+            <span
+              className="text-xs font-medium tabular-nums text-ink-muted"
+              aria-label={`Wynik: ${attemptMeta.awardedPoints} z ${attemptMeta.maxPoints} punktów`}
+            >
+              {attemptMeta.awardedPoints}/{attemptMeta.maxPoints} pkt
+            </span>
+          </div>
+        ) : (
+          <span className="text-xs font-medium tabular-nums text-ink-muted">
+            {task.max_points} pkt
+          </span>
+        )}
       </div>
     </Link>
   );
 }
 
-function AttemptBadge({ meta }: { meta: AttemptMeta }) {
-  const { awardedPoints, maxPoints } = meta;
-
-  if (typeof awardedPoints !== "number" || typeof maxPoints !== "number") {
-    return (
-      <div className="mt-1.5">
-        <Chip variant="neutral" size="sm">
-          Próbowane
-        </Chip>
-      </div>
-    );
-  }
-
-  // Invariant I — exact percentage, no bucketing.
-  const pct = Math.round((awardedPoints / maxPoints) * 100);
-  const variant: "ok" | "warn" | "bad" =
-    pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad";
-
-  return (
-    <div className="mt-1.5">
-      <Chip variant={variant} size="sm">
-        Ostatnio: {awardedPoints}/{maxPoints} · {pct}%
-      </Chip>
-    </div>
-  );
-}
 
 type PaginationControlsProps = {
   currentPage: number;
