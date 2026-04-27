@@ -31,7 +31,6 @@ import {
   difficultyLabel,
   formatMegaTag,
   formatSubTag,
-  levelLabel,
   formatTaskType,
   type DifficultyClass,
 } from "@/lib/task-presentation";
@@ -914,97 +913,106 @@ function TaskCard({
   const diffColor = difficultyColor(task);
   const diffAria = difficultyLabel(task);
 
-  const status: "ok" | "warn" | "none" =
-    attemptMeta?.ratio == null
-      ? "none"
-      : attemptMeta.ratio >= 0.8
-        ? "ok"
-        : attemptMeta.ratio >= 0.4
-          ? "warn"
-          : "none";
+  const awarded =
+    attemptMeta &&
+    typeof attemptMeta.awardedPoints === "number" &&
+    typeof attemptMeta.maxPoints === "number"
+      ? attemptMeta.awardedPoints
+      : 0;
+  const scoreMax = task.max_points;
+  const scoreRatio = scoreMax > 0 ? awarded / scoreMax : 0;
+  const hasAttempt =
+    attemptMeta != null &&
+    typeof attemptMeta.awardedPoints === "number";
+
+  const scoreFillColor =
+    !hasAttempt
+      ? "bg-border"
+      : scoreRatio >= 0.8
+        ? "bg-ok"
+        : scoreRatio >= 0.4
+          ? "bg-warn"
+          : "bg-bad";
+
+  const cardBg = !hasAttempt
+    ? "bg-surface"
+    : scoreRatio >= 0.8
+      ? "bg-ok-soft"
+      : scoreRatio >= 0.4
+        ? "bg-warn-soft"
+        : "bg-bad-soft";
 
   return (
     <Link
       href={href}
-      className="group block rounded-md border border-border bg-surface p-5 transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className={`group block rounded-md border border-border p-5 transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${cardBg}`}
     >
+      {/* Header row: eyebrow left, difficulty stars + status right */}
       <div className="mb-1 flex items-start justify-between gap-3">
         <span className="text-xs font-medium text-ink-muted">
           Matura {levelFull} · {task.source_year}
         </span>
-        {showCheckGradeBadge ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-info">
-            <SparkleIcon width={10} height={10} className="shrink-0" aria-hidden />
-            Sprawdź ocenę
-          </span>
-        ) : status !== "none" ? (
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Difficulty stars */}
           <span
-            className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${status === "ok" ? "bg-ok" : "bg-warn"}`}
-            aria-label={status === "ok" ? "Rozwiązane" : "Próbowane"}
-          />
-        ) : null}
+            className="flex items-center gap-0.5"
+            aria-label={`Trudność: ${diffAria}`}
+            role="img"
+          >
+            {Array.from({ length: 5 }, (_, i) => (
+              <span
+                key={i}
+                className="text-[13px] leading-none"
+                style={{ color: i < filledCount ? diffColor : "var(--color-border-strong, #ccc)" }}
+                aria-hidden="true"
+              >
+                ★
+              </span>
+            ))}
+          </span>
+          {/* Attempt indicator */}
+          {showCheckGradeBadge ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-info">
+              <SparkleIcon width={10} height={10} className="shrink-0" aria-hidden />
+              Sprawdź ocenę
+            </span>
+          ) : hasAttempt ? (
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${scoreRatio >= 0.8 ? "bg-ok" : "bg-warn"}`}
+              aria-label={scoreRatio >= 0.8 ? "Rozwiązane" : "Próbowane"}
+            />
+          ) : null}
+        </div>
       </div>
 
       <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
         Zadanie {task.number}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
-        <div
-          className="flex items-center gap-1.5"
-          aria-label={`Trudność: ${diffAria}`}
-          role="img"
-        >
-          {Array.from({ length: 5 }, (_, i) =>
-            i < filledCount ? (
-              <span
-                key={i}
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: diffColor }}
-                aria-hidden="true"
-              />
-            ) : (
-              <span
-                key={i}
-                className="h-2 w-2 rounded-full bg-border"
-                aria-hidden="true"
-              />
-            ),
-          )}
-        </div>
-        {attemptMeta &&
-        typeof attemptMeta.awardedPoints === "number" &&
-        typeof attemptMeta.maxPoints === "number" ? (
-          <div className="flex items-center gap-2">
+      {/* Footer: topic tag left, score bar + fraction right */}
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <span className="text-xs text-ink-subtle">
+          {formatSubTag(task.sub_tag)}
+        </span>
+        <div className="flex items-center gap-2">
+          <div
+            className="h-1.5 w-14 overflow-hidden rounded-full bg-border"
+            aria-hidden="true"
+          >
             <div
-              className="h-1.5 w-14 overflow-hidden rounded-full bg-border"
-              aria-hidden="true"
-            >
-              <div
-                className={`h-full rounded-full ${
-                  attemptMeta.awardedPoints / attemptMeta.maxPoints >= 0.8
-                    ? "bg-ok"
-                    : attemptMeta.awardedPoints / attemptMeta.maxPoints >= 0.4
-                      ? "bg-warn"
-                      : "bg-bad"
-                }`}
-                style={{
-                  width: `${Math.round((attemptMeta.awardedPoints / attemptMeta.maxPoints) * 100)}%`,
-                }}
-              />
-            </div>
-            <span
-              className="text-xs font-medium tabular-nums text-ink-muted"
-              aria-label={`Wynik: ${attemptMeta.awardedPoints} z ${attemptMeta.maxPoints} punktów`}
-            >
-              {attemptMeta.awardedPoints}/{attemptMeta.maxPoints} pkt
-            </span>
+              className={`h-full rounded-full ${scoreFillColor}`}
+              style={{
+                width: `${Math.round(scoreRatio * 100)}%`,
+              }}
+            />
           </div>
-        ) : (
-          <span className="text-xs font-medium tabular-nums text-ink-muted">
-            {task.max_points} pkt
+          <span
+            className="text-xs font-medium tabular-nums text-ink-muted"
+            aria-label={`Wynik: ${awarded} z ${scoreMax} punktów`}
+          >
+            {awarded}/{scoreMax} pkt
           </span>
-        )}
+        </div>
       </div>
     </Link>
   );
