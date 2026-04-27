@@ -113,6 +113,7 @@ export type TaskListItem = Pick<
   | "tag_refs"
   | "source_year"
   | "source_level"
+  | "arkusz_pdf_page"
 >;
 
 export interface TaskSet {

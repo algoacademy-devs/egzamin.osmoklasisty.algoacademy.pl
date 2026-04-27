@@ -44,6 +44,7 @@ export function getTaskListItems(): TaskListItem[] {
       tag_refs,
       source_year,
       source_level,
+      arkusz_pdf_page,
     }) => ({
       id,
       number,
@@ -57,6 +58,7 @@ export function getTaskListItems(): TaskListItem[] {
       tag_refs,
       source_year,
       source_level,
+      arkusz_pdf_page,
     }),
   );
 }

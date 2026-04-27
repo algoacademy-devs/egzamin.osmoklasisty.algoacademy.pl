@@ -13,6 +13,12 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`trening-task-visible-immediately`](../tasks/active/2026-04-27-trening-task-visible-immediately.md) —
+  **P1**, 2026-04-27 founder request. Obraz arkusza widoczny od razu w `SingleTaskCard`
+  na stronie trening — bez konieczności klikania "Prześlij rozwiązanie". Zaimplementowane:
+  `arkusz_pdf_page` dodane do `TaskListItem`, `<img>` z `getSolveArkuszImagePublicUrl`
+  w `SingleTaskCard`, fallback do pełnego tytułu. TS/lint clean. Gotowe do commitu.
+
 - [`self-grade`](../tasks/active/2026-04-26-self-grade.md) —
   **P1 pre-launch**, 2026-04-26 CEO request. Self-grade dla zadań
   wielopunktowych jako secondary CTA pod „Sprawdź AI" (zielony, primary).

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -127,6 +128,8 @@ function SingleTaskCard({
   task: TaskListItem;
   onSkip: () => void;
 }) {
+  const [imageLoaded, setImageLoaded] = useState(true);
+
   const diff100 = difficultyTo100(task.difficulty_rating);
   const diffTier: "easy" | "medium" | "hard" | "extreme" =
     diff100 < 30
@@ -149,6 +152,8 @@ function SingleTaskCard({
     extreme: "bg-[#8b1538] text-surface",
   };
 
+  const imageSrc = getSolveArkuszImagePublicUrl(task);
+
   return (
     <div className="rounded-md border border-[var(--color-accent-soft)] bg-surface p-5">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -169,9 +174,21 @@ function SingleTaskCard({
         {formatTaskIdentity(task)}
       </h3>
 
-      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted text-pretty">
-        {stripTaskPrefix(task.title)}
-      </p>
+      {imageLoaded ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageSrc}
+          alt={`Treść zadania ${task.number} z arkusza`}
+          className="mt-3 block h-auto w-full max-w-full object-contain object-top"
+          onError={() => setImageLoaded(false)}
+          loading="eager"
+          decoding="async"
+        />
+      ) : (
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted text-pretty">
+          {stripTaskPrefix(task.title)}
+        </p>
+      )}
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Link
