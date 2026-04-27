@@ -2639,13 +2639,6 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {result.needHumanReview ? (
-          <div className="mt-3">
-            <Chip variant="warn" size="sm">
-              do weryfikacji
-            </Chip>
-          </div>
-        ) : null}
       </div>
 
       {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked

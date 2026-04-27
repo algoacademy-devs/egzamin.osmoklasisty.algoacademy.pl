@@ -104,6 +104,32 @@ exclude half the audience and read AI-slopy.
   (remaining `łeś`/`łaś` matches are passive participles agreeing with
   nouns, not user gender). `gotowy/gotowa` references all agree with their
   subject noun (Wynik = m, Ocena = f), not the user — left.
+- 2026-04-27 — **post-commit merge'owanie origin/main (PR #19 round-2 polish)**:
+  branch był 1 ahead / 3 behind po PR #19 merge na main. `git merge origin/main`
+  → 4 unmerged pliki: `docs/changelog-daily.md`, `recommended-task-card.tsx`,
+  `task-browser.tsx`, `solve-task-shell.tsx`. `task-presentation.ts` auto-merged
+  (oba helpery `formatTaskIdentity` + `levelLabel` koegzystują).
+  Decyzje user 2026-04-27:
+  (a) changelog → folded oba intencje w 1 wpis per "jeden wpis per dzień" rule.
+  (b) recommended-task-card → keep both imports + chip switch'uje na main version
+      `{year} {levelLabel(level)}` ("2024 Rozszerzenie"); tytuł serif zostaje
+      `formatTaskIdentity(task)` ("PP 2024 Zadanie 5 (4 pkt)").
+  (c) task-browser mobile meta-row → bierze main (fix branch'owego mini-buga
+      braku separatora między level a year).
+  (d) solve-task-shell import → keep both helpers.
+  (e) solve-task-shell grading header (linia 2390) + result hero (linia 2626)
+      → **provisional HEAD `formatTaskIdentity(task)`**, founder obejrzy live
+      i decyduje compact vs verbose post-merge.
+  Genuine `[HUMAN]` × `[HUMAN]` clash captured: title format
+  ("PP 2024 Zadanie 5 (4 pkt)") z tego brancha kontra round-2 universal
+  Podstawa/Rozszerzenie display rule. Resolution scope w solve-task-shell tylko
+  — nie ruszam helpera globalnie. Plik `mozemy-na-onboardingu-zostawic-clever-lighthouse.md`
+  trzyma execution plan.
+- 2026-04-27 — wszystkie 6 conflict regionów resolved fizycznie na dysku
+  (rec-card import + chip, task-browser meta-row, solve-shell import +
+  grading header + result hero). Następny krok: `git diff --check` żeby
+  potwierdzić zero leftover markers, gates (tsc/lint/build), commit merge,
+  potem live review solve-shell przez foundera przed ff do main.
 
 ## Edge cases / gotchas odkryte podczas pracy
 

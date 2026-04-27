@@ -137,6 +137,15 @@ body {
   [role="tab"]:not(:disabled) {
     cursor: pointer;
   }
+
+  /* WebKit/Chromium render a built-in × on `<input type="search">` when it
+     has a value. We render our own custom-styled clear button (FilterBar) so
+     the native one is a duplicate. Hide it across engines that expose it. */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 }
 
 /* Playful button layer — Duolingo-style chunky shadow primitives.
