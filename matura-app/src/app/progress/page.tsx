@@ -43,7 +43,7 @@ export default async function ProgressPage({
         <header className="space-y-2">
           <Link
             href="/zadania"
-            className="text-xs font-medium text-ink-muted hover:text-ink"
+            className="hidden sm:block text-xs font-medium text-ink-muted hover:text-ink"
           >
             ← Wróć do bazy zadań
           </Link>
@@ -52,7 +52,9 @@ export default async function ProgressPage({
           </h1>
         </header>
 
-        <MasteryLegend />
+        <div className="hidden sm:block">
+          <MasteryLegend />
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <ProgressViewToggle active={view} />
