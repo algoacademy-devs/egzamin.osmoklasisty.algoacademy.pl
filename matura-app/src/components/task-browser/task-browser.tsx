@@ -8,7 +8,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
 import {
@@ -25,22 +24,19 @@ import {
   type StoredAttempt,
 } from "@/lib/attempts";
 import { SparkleIcon } from "@/components/ui/icons";
-import type { Level, TaskListItem } from "@/lib/types";
+import type { TaskListItem } from "@/lib/types";
 import {
   difficultyClass,
+  difficultyColor,
   difficultyLabel,
-  difficultyTo100,
   formatMegaTag,
   formatSubTag,
-  formatTaskTypeGroup,
   levelLabel,
   stripTaskPrefix,
   formatTaskType,
   type DifficultyClass,
 } from "@/lib/task-presentation";
 import Chip from "@/components/ui/chip";
-import ProgressBar from "@/components/ui/progress-bar";
-import { ChevronDownIcon } from "@/components/ui/icons";
 import { FilterBar } from "@/components/task-browser/filter-bar";
 // FilterPanel + FilterSheet dropped from active imports 2026-04-23 with
 // the "Więcej filtrów" button deletion. Files retained as dead code
@@ -505,30 +501,6 @@ export function TaskBrowser({
   const visibleRangeEnd = Math.min(pageEndIndex, filteredTasks.length);
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
-  // Year grouping disabled 2026-04-23 — founder: "nie podoba mi sie jak
-  // sie kliknie rok ze nagle sa jakby podzielowane zgrupowane w arkusz
-  // z danego roku. Dziwne, nieintuicyjne, overcomplicated". Clicking
-  // the Arkusz column header now just sorts flat by year, no per-matura
-  // collapsible blocks. Collapse-state machinery left in place in case
-  // we re-enable for a future "Grupuj" toggle, but defaulted off.
-  const groupByYear = false;
-
-  // A-006 — per-year-group collapse state. Key shape: `${year}-${level}`.
-  // Default: undefined (treated as open). Local `useState` per handoff spec —
-  // no URL persistence; the state is ephemeral across filter changes. We
-  // don't reset it on filter change either, so if the same year-level key
-  // reappears after the user toggled it, their last choice is respected.
-  const [collapsedGroups, setCollapsedGroups] = useState<Map<string, boolean>>(
-    () => new Map(),
-  );
-  const toggleGroup = (key: string) => {
-    setCollapsedGroups((previous) => {
-      const next = new Map(previous);
-      next.set(key, !(previous.get(key) ?? false));
-      return next;
-    });
-  };
-
   // "Has the user modified anything from the cold-visit default state?"
   // This drives whether the inline "Wyczyść filtry" button renders. Cold
   // defaults (level=PP, year=latest) are EXPECTED state on arrival — we
@@ -683,37 +655,6 @@ export function TaskBrowser({
     return q ? `/solve/${taskId}?${q}` : `/solve/${taskId}`;
   }
 
-  // Year-group aggregation: rolled over the FULL filtered set (not just current
-  // page) so "8 rozwiązanych z 14" reflects reality, not pagination.
-  type YearGroupStats = {
-    total: number;
-    solved: number;
-    partial: number;
-    percentSolved: number;
-  };
-  const yearGroupStats = new Map<number, YearGroupStats>();
-  if (groupByYear) {
-    for (const t of filteredTasks) {
-      const prev = yearGroupStats.get(t.source_year) ?? {
-        total: 0,
-        solved: 0,
-        partial: 0,
-        percentSolved: 0,
-      };
-      prev.total += 1;
-      const meta = getAttemptScoreMeta(t.id);
-      if (meta?.ratio != null) {
-        if (meta.ratio >= 0.8) prev.solved += 1;
-        else if (meta.ratio >= 0.4) prev.partial += 1;
-      }
-      yearGroupStats.set(t.source_year, prev);
-    }
-    for (const [k, v] of yearGroupStats) {
-      v.percentSolved = v.total > 0 ? Math.round((v.solved / v.total) * 100) : 0;
-      yearGroupStats.set(k, v);
-    }
-  }
-
   return (
     <div className="space-y-5">
       {/* Header — title only. Per audit #15, the filter/result counter was
@@ -790,54 +731,12 @@ export function TaskBrowser({
           ) : null}
         </div>
       ) : (
-        <>
-          {/* Mobile / tablet — card stack (< lg). Preserves year grouping. */}
-          <div className="lg:hidden">
-            {groupByYear ? (
-              <YearGroupedList
-                tasks={paginatedTasks}
-                getAttemptScoreMeta={getAttemptScoreMeta}
-                getShowCheckGradeBadge={getShowCheckGradeBadge}
-                getSolveHref={getSolveHref}
-                yearGroupStats={yearGroupStats}
-                collapsedGroups={collapsedGroups}
-                onToggleGroup={toggleGroup}
-              />
-            ) : (
-              <FlatTaskList
-                tasks={paginatedTasks}
-                getAttemptScoreMeta={getAttemptScoreMeta}
-                getShowCheckGradeBadge={getShowCheckGradeBadge}
-                getSolveHref={getSolveHref}
-              />
-            )}
-          </div>
-          {/* Desktop ≥1024px — dense table. Sticky header, sortable columns. */}
-          <div className="hidden lg:block">
-            <DesktopTaskTable
-              tasks={paginatedTasks}
-              getAttemptScoreMeta={getAttemptScoreMeta}
-              getShowCheckGradeBadge={getShowCheckGradeBadge}
-              getSolveHref={getSolveHref}
-              sort={sort}
-              dir={dir}
-              onSort={(nextSort) => {
-                if (sort === nextSort) {
-                  updateSearchParam("dir", dir === "desc" ? "asc" : "desc");
-                } else {
-                  navigateSearchParams({
-                    sort: nextSort,
-                    dir: nextSort === "number" || nextSort === "year" ? "asc" : "desc",
-                  });
-                }
-              }}
-              groupByYear={groupByYear}
-              yearGroupStats={yearGroupStats}
-              collapsedGroups={collapsedGroups}
-              onToggleGroup={toggleGroup}
-            />
-          </div>
-        </>
+        <TaskCardGrid
+          tasks={paginatedTasks}
+          getAttemptScoreMeta={getAttemptScoreMeta}
+          getShowCheckGradeBadge={getShowCheckGradeBadge}
+          getSolveHref={getSolveHref}
+        />
       )}
 
       {filteredTasks.length > 0 ? (
@@ -880,7 +779,7 @@ type TaskRowGetters = {
   getSolveHref: (taskId: string) => string;
 };
 
-function FlatTaskList({
+function TaskCardGrid({
   tasks,
   getAttemptScoreMeta,
   getShowCheckGradeBadge,
@@ -889,169 +788,46 @@ function FlatTaskList({
   tasks: TaskListItem[];
 } & TaskRowGetters) {
   return (
-    <div className="overflow-hidden rounded-md border border-border bg-surface">
-      {tasks.map((task, i) => (
-        <TaskRow
+    <div className="flex flex-col gap-3">
+      {tasks.map((task) => (
+        <TaskCard
           key={task.id}
           task={task}
           getSolveHref={getSolveHref}
           showCheckGradeBadge={getShowCheckGradeBadge(task.id)}
           attemptMeta={getAttemptScoreMeta(task.id)}
-          divider={i < tasks.length - 1}
         />
       ))}
     </div>
   );
 }
 
-function YearGroupedList({
-  tasks,
-  getAttemptScoreMeta,
-  getShowCheckGradeBadge,
-  getSolveHref,
-  yearGroupStats,
-  collapsedGroups,
-  onToggleGroup,
-}: {
-  tasks: TaskListItem[];
-  yearGroupStats: Map<
-    number,
-    { total: number; solved: number; partial: number; percentSolved: number }
-  >;
-  collapsedGroups: Map<string, boolean>;
-  onToggleGroup: (key: string) => void;
-} & TaskRowGetters) {
-  // Group tasks by (year, level). We dedupe by key via a Map so that sorts
-  // which interleave the same year/level (e.g. by difficulty, by points)
-  // don't produce multiple groups with identical keys — that previously
-  // crashed React with "Encountered two children with the same key,
-  // `2020-PP`". Insertion order is preserved (first encounter wins), so
-  // the overall feel still tracks the active sort direction.
-  const groupMap = new Map<
-    string,
-    { year: number; level: Level; items: TaskListItem[] }
-  >();
-  for (const t of tasks) {
-    const key = `${t.source_year}-${t.source_level}`;
-    const existing = groupMap.get(key);
-    if (existing) {
-      existing.items.push(t);
-    } else {
-      groupMap.set(key, {
-        year: t.source_year,
-        level: t.source_level,
-        items: [t],
-      });
-    }
-  }
-  const groups = Array.from(groupMap.values());
-
-  return (
-    <div className="space-y-3">
-      {groups.map((group) => {
-        const stats = yearGroupStats.get(group.year);
-        const groupKey = `${group.year}-${group.level}`;
-        const isCollapsed = collapsedGroups.get(groupKey) ?? false;
-        const headerLabel = `${group.year} ${levelLabel(group.level)}${
-          stats ? ` — ${stats.total} zadań, ${stats.solved} rozwiązanych ${stats.percentSolved}%` : ""
-        }`;
-        return (
-          <div
-            key={groupKey}
-            className="overflow-hidden rounded-md border border-border bg-surface"
-          >
-            <button
-              type="button"
-              onClick={() => onToggleGroup(groupKey)}
-              aria-expanded={!isCollapsed}
-              aria-label={`${isCollapsed ? "Rozwiń" : "Zwiń"}: ${headerLabel}`}
-              className={`flex w-full flex-col gap-2 px-4 py-3 text-left transition hover:bg-chip/40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-                isCollapsed ? "" : "border-b border-border"
-              }`}
-            >
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="font-serif text-[20px] leading-none tabular-nums text-ink">
-                  {group.year}
-                </span>
-                <span className="text-[11px] font-medium text-ink-subtle">
-                  {levelLabel(group.level)}
-                </span>
-                {stats ? (
-                  <span className="text-[11px] text-ink-subtle tabular-nums">
-                    · {stats.total} zadań ·{" "}
-                    <span className="text-ink-muted">
-                      {stats.solved} rozwiązanych {stats.percentSolved}%
-                    </span>
-                  </span>
-                ) : null}
-                <ChevronDownIcon
-                  width={14}
-                  height={14}
-                  aria-hidden="true"
-                  className={`ml-auto shrink-0 text-ink-subtle transition-transform ${
-                    isCollapsed ? "-rotate-90" : ""
-                  }`}
-                />
-              </div>
-              {stats ? (
-                <ProgressBar
-                  value={stats.solved}
-                  max={Math.max(stats.total, 1)}
-                  variant="ok"
-                  height="sm"
-                  aria-label={`Postęp dla ${group.year} ${levelLabel(group.level)}`}
-                />
-              ) : null}
-            </button>
-            {!isCollapsed ? (
-              <div>
-                {group.items.map((task, i) => (
-                  <TaskRow
-                    key={task.id}
-                    task={task}
-                    getSolveHref={getSolveHref}
-                    showCheckGradeBadge={getShowCheckGradeBadge(task.id)}
-                    attemptMeta={getAttemptScoreMeta(task.id)}
-                    divider={i < group.items.length - 1}
-                  />
-                ))}
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function TaskRow({
+function TaskCard({
   task,
   getSolveHref,
   showCheckGradeBadge,
   attemptMeta,
-  divider,
 }: {
   task: TaskListItem;
   getSolveHref: (taskId: string) => string;
   showCheckGradeBadge: boolean;
   attemptMeta: AttemptMeta | null;
-  divider: boolean;
 }) {
-  const difficulty100 = difficultyTo100(task.difficulty_rating);
-  const diffLabel = difficultyLabel(task);
-  const diffTier = difficultyClass(task);
-  // Match desktop tier-pill colors so mobile + desktop agree on the same task.
-  const diffTierClass: Record<DifficultyClass, string> = {
-    very_easy: "bg-[#16a34a] text-surface",
-    easy: "bg-[#65a30d] text-surface",
-    medium: "bg-[#ca8a04] text-surface",
-    hard: "bg-[#c2410c] text-surface",
-    very_hard: "bg-[#b91c1c] text-surface",
-  };
   const href = getSolveHref(task.id);
+  const levelFull = task.source_level === "PP" ? "Podstawa" : "Rozszerzenie";
 
-  // Visual status (solved / partial / none) is derived from the ratio but the
-  // percentage shown below is the exact % — Invariant I.
+  const diffTier = difficultyClass(task);
+  const diffFilledCount: Record<DifficultyClass, number> = {
+    very_easy: 1,
+    easy: 2,
+    medium: 3,
+    hard: 4,
+    very_hard: 5,
+  };
+  const filledCount = diffFilledCount[diffTier];
+  const diffColor = difficultyColor(task);
+  const diffAria = difficultyLabel(task);
+
   const status: "ok" | "warn" | "none" =
     attemptMeta?.ratio == null
       ? "none"
@@ -1061,429 +837,66 @@ function TaskRow({
           ? "warn"
           : "none";
 
-  const badgeBg =
-    status === "ok"
-      ? "bg-ok-soft"
-      : status === "warn"
-        ? "bg-warn-soft"
-        : "bg-transparent";
-  const badgeDotColor =
-    status === "ok"
-      ? "bg-ok"
-      : status === "warn"
-        ? "bg-warn"
-        : "bg-border-strong";
-  const badgeBorder =
-    status === "none"
-      ? "border border-dashed border-border-strong"
-      : "border border-transparent";
-
   return (
     <Link
       href={href}
-      className={`flex items-start gap-3 px-4 py-3 transition hover:bg-ground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-        divider ? "border-b border-border" : ""
-      }`}
+      className="group block rounded-md border border-border bg-surface p-5 transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div
-        className={`flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-sm ${badgeBg} ${badgeBorder}`}
-      >
-        <span className="text-[12px] font-semibold tabular-nums leading-none text-ink">
-          {task.number}
+      <div className="mb-1 flex items-start justify-between gap-3">
+        <span className="text-xs font-medium text-ink-muted">
+          Matura {levelFull} · {task.source_year}
         </span>
-        <span
-          aria-hidden="true"
-          className={`mt-1 inline-block h-1 w-1 rounded-full ${badgeDotColor}`}
-        />
+        {showCheckGradeBadge ? (
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-info">
+            <SparkleIcon width={10} height={10} className="shrink-0" aria-hidden />
+            Sprawdź ocenę
+          </span>
+        ) : status !== "none" ? (
+          <span
+            className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${status === "ok" ? "bg-ok" : "bg-warn"}`}
+            aria-label={status === "ok" ? "Rozwiązane" : "Próbowane"}
+          />
+        ) : null}
       </div>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
-          <div className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-snug text-ink">
-            {stripTaskPrefix(task.title)}
-          </div>
-          {showCheckGradeBadge ? (
-            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info">
-              <SparkleIcon
-                width={12}
-                height={12}
-                className="shrink-0 text-info"
-                aria-hidden
-              />
-              Sprawdź ocenę
-            </span>
-          ) : null}
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
-          <span className="tabular-nums">{task.source_year}</span>
-          <span aria-hidden="true">·</span>
-          <span>{levelLabel(task.source_level)}</span>
-          <span aria-hidden="true">·</span>
-          <span>{formatTaskTypeGroup(task.task_type)}</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">{task.max_points} pkt</span>
-          <span aria-hidden="true">·</span>
-          <span>{formatSubTag(task.sub_tag)}</span>
-        </div>
-        {attemptMeta ? <AttemptBadge meta={attemptMeta} /> : null}
+      <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
+        Zadanie {task.number}
       </div>
 
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <span
-          className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
-          title={`${diffLabel} · ${difficulty100}/100`}
+      <div className="mt-2 line-clamp-2 text-sm leading-snug text-ink-muted text-pretty">
+        {stripTaskPrefix(task.title)}
+      </div>
+
+      {attemptMeta ? <AttemptBadge meta={attemptMeta} /> : null}
+
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
+        <div
+          className="flex items-center gap-1.5"
+          aria-label={`Trudność: ${diffAria}`}
+          role="img"
         >
-          {diffLabel}
+          {Array.from({ length: 5 }, (_, i) =>
+            i < filledCount ? (
+              <span
+                key={i}
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: diffColor }}
+                aria-hidden="true"
+              />
+            ) : (
+              <span
+                key={i}
+                className="h-2 w-2 rounded-full bg-border"
+                aria-hidden="true"
+              />
+            ),
+          )}
+        </div>
+        <span className="text-xs font-medium tabular-nums text-ink-muted">
+          {task.max_points} pkt
         </span>
       </div>
     </Link>
-  );
-}
-
-/**
- * DesktopTaskTable — DESKTOP_STRUCTURAL_AUDIT gap 2 fix.
- *
- * At ≥1024px the card stack wasted horizontal space (parity 5/10). Design
- * calls for a dense sortable table. Columns: #, Temat, Poziom, Rok, Typ, Pkt,
- * Rozwiązało %, Twój wynik (renamed from %CKE / Twój % per audit #12, #13 —
- * the abbreviated labels saved 6 characters at the cost of comprehension;
- * "Rozwiązało %" makes it obvious the number is "X% of students got this").
- *
- * - Sort-aware header: clicking a column swaps `?sort=` and toggles `?dir=`.
- * - Sticky header stays visible as the body scrolls in-page.
- * - Row click navigates to /task/[id], preserving the current query string
- *   so back-navigation returns to the same filtered browser view.
- * - Preserves Invariant I (exact-% score badges) and Invariant E (URL params).
- */
-function DesktopTaskTable({
-  tasks,
-  getAttemptScoreMeta,
-  getShowCheckGradeBadge,
-  getSolveHref,
-  sort,
-  dir,
-  onSort,
-  groupByYear,
-  yearGroupStats,
-  collapsedGroups,
-  onToggleGroup,
-}: {
-  tasks: TaskListItem[];
-  getAttemptScoreMeta: (taskId: string) => AttemptMeta | null;
-  getShowCheckGradeBadge: (taskId: string) => boolean;
-  getSolveHref: (taskId: string) => string;
-  sort: SortKey;
-  dir: SortDir;
-  onSort: (nextSort: SortKey) => void;
-  groupByYear: boolean;
-  yearGroupStats: Map<
-    number,
-    { total: number; solved: number; partial: number; percentSolved: number }
-  >;
-  collapsedGroups: Map<string, boolean>;
-  onToggleGroup: (key: string) => void;
-}) {
-  // Columns rebuilt 2026-04-23 per browser-table redesign gaps 3-6 +
-  // founder decision to drop "Twój wynik". Target matches the screenshot:
-  // (1) Zadanie merges # + title as a single bold-first/muted-second
-  //     cell with the "Ostatnio" chip inline, (2) Poziom + Typ are plain
-  //     centered text instead of chips, (3) Temat becomes a two-line
-  //     cell (sub-tag bold + mega muted below), (4) "Twój wynik" column
-  //     removed — the Ostatnio chip covers the same signal at the left
-  //     edge where users anchor their scan.
-  //
-  // `worst_score` sort is still valid as a URL param (linked from the
-  // home "Słabe tematy" widget) even though there's no dedicated column
-  // header anymore. Sort by `number` is exposed on the Zadanie header.
-  const columns: Array<{
-    key: SortKey | null;
-    label: string;
-    align?: "left" | "right" | "center";
-    width?: string;
-  }> = [
-    { key: "number", label: "Zadanie", align: "left", width: "w-96" },
-    { key: "year", label: "Arkusz", align: "center", width: "w-24" },
-    { key: "topic", label: "Temat", align: "left", width: "w-56" },
-    { key: "task_type", label: "Typ", align: "center", width: "w-28" },
-    { key: "difficulty", label: "Trudność", align: "right", width: "w-24" },
-    { key: "solve_rate", label: "Rozwiązało", align: "right", width: "w-24" },
-  ];
-
-  return (
-    <div className="overflow-hidden rounded-md border border-border bg-surface">
-      <table className="w-full border-collapse text-left text-sm">
-        <thead className="sticky top-0 z-10 bg-surface">
-          <tr className="border-b border-border">
-            {columns.map((col, i) => {
-              const sortable = col.key !== null;
-              const isActive = sortable && sort === col.key;
-              const alignClass =
-                col.align === "right"
-                  ? "text-right"
-                  : col.align === "center"
-                    ? "text-center"
-                    : "text-left";
-              return (
-                <th
-                  key={`${col.label}-${i}`}
-                  scope="col"
-                  aria-sort={
-                    sortable && isActive
-                      ? dir === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : undefined
-                  }
-                  className={`${col.width ?? ""} ${alignClass} px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle`}
-                >
-                  {sortable ? (
-                    <button
-                      type="button"
-                      onClick={() => col.key && onSort(col.key)}
-                      className={`inline-flex min-h-11 items-center gap-1 rounded-sm transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        isActive ? "text-ink" : ""
-                      }`}
-                    >
-                      {col.label}
-                      {isActive ? (
-                        <span
-                          aria-hidden="true"
-                          className="text-[10px] leading-none text-accent"
-                        >
-                          {dir === "asc" ? "▲" : "▼"}
-                        </span>
-                      ) : null}
-                    </button>
-                  ) : (
-                    <span>{col.label}</span>
-                  )}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {(() => {
-            // Build row list. When grouping by year, interleave collapsible
-            // year-header rows before each year-level block and hide the body
-            // rows of a collapsed group. colSpan spans all 8 table columns.
-            const rows: Array<
-              | { kind: "header"; year: number; level: Level; key: string }
-              | { kind: "task"; task: TaskListItem; groupKey: string | null }
-            > = [];
-            if (groupByYear) {
-              let lastKey: string | null = null;
-              for (const task of tasks) {
-                const key = `${task.source_year}-${task.source_level}`;
-                if (key !== lastKey) {
-                  rows.push({
-                    kind: "header",
-                    year: task.source_year,
-                    level: task.source_level,
-                    key,
-                  });
-                  lastKey = key;
-                }
-                rows.push({ kind: "task", task, groupKey: key });
-              }
-            } else {
-              for (const task of tasks) {
-                rows.push({ kind: "task", task, groupKey: null });
-              }
-            }
-            return rows.map((row) => {
-              if (row.kind === "header") {
-                const stats = yearGroupStats.get(row.year);
-                const isCollapsed = collapsedGroups.get(row.key) ?? false;
-                return (
-                  <tr
-                    key={`hdr-${row.key}`}
-                    className="border-b border-border bg-ground-2/60"
-                  >
-                    <td colSpan={8} className="px-3 py-2.5">
-                      <button
-                        type="button"
-                        onClick={() => onToggleGroup(row.key)}
-                        aria-expanded={!isCollapsed}
-                        className="flex w-full items-center gap-3 text-left transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                      >
-                        <ChevronDownIcon
-                          width={14}
-                          height={14}
-                          aria-hidden="true"
-                          className={`shrink-0 text-ink-muted transition-transform ${
-                            isCollapsed ? "-rotate-90" : ""
-                          }`}
-                        />
-                        <span className="font-serif text-[17px] leading-none tabular-nums text-ink">
-                          {row.year}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] font-semibold ${
-                            row.level === "PR"
-                              ? "bg-accent-soft text-accent-ink"
-                              : "bg-chip text-ink-muted"
-                          }`}
-                        >
-                          {levelLabel(row.level)}
-                        </span>
-                        {stats ? (
-                          <>
-                            <span className="text-[11px] text-ink-muted tabular-nums">
-                              {stats.total} zadań ·{" "}
-                              <span className="font-semibold text-ink">
-                                {stats.solved}
-                              </span>{" "}
-                              rozwiązanych ·{" "}
-                              <span className="font-semibold text-ink">
-                                {stats.percentSolved}%
-                              </span>
-                            </span>
-                            <div className="ml-auto w-56 shrink-0">
-                              <ProgressBar
-                                value={stats.solved}
-                                max={Math.max(stats.total, 1)}
-                                variant="ok"
-                                height="sm"
-                                aria-label={`Postęp dla ${row.year} ${levelLabel(row.level)}`}
-                              />
-                            </div>
-                          </>
-                        ) : null}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              }
-              const task = row.task;
-              if (row.groupKey && collapsedGroups.get(row.groupKey)) {
-                return null;
-              }
-              const meta = getAttemptScoreMeta(task.id);
-              const href = getSolveHref(task.id);
-              const showCheckGradeBadge = getShowCheckGradeBadge(task.id);
-              // Invariant I — compute exact percent, no bucketing.
-              const pct =
-                meta && typeof meta.awardedPoints === "number" && typeof meta.maxPoints === "number"
-                  ? Math.round((meta.awardedPoints / meta.maxPoints) * 100)
-                  : null;
-              // Status left-edge bar removed 2026-04-23 per browser redesign
-              // Gap 2 — the "Ostatnio" chip inside the first column already
-              // carries this signal on attempted tasks, and the screenshot
-              // target didn't have a bar. Less visual noise per audit #7.
-              // "Ostatnio" chip tint — reuses the same pctVariant thresholds
-              // so a row scan picks up attempt quality at a glance without
-              // adding a separate column (Gap 6 + founder decision to drop
-              // the "Twój wynik" column).
-              const ostatnioChipClass =
-                pct == null
-                  ? "bg-chip text-ink-muted"
-                  : pct >= 80
-                    ? "bg-ok-soft text-ok"
-                    : pct >= 50
-                      ? "bg-warn-soft text-warn"
-                      : "bg-bad-soft text-bad";
-              // 5-band difficulty pill — PR uses cke_percent thresholds
-              // (founder 2026-04-24: <15/30/50/70). PP falls back to the
-              // logit rating-based bins. Unified with mobile card view so
-              // a given task shows the same label on both surfaces.
-              const diffTier = difficultyClass(task);
-              const diffTierLabel: Record<DifficultyClass, string> = {
-                very_easy: "bardzo łatwe",
-                easy: "łatwe",
-                medium: "średnie",
-                hard: "trudne",
-                very_hard: "bardzo trudne",
-              };
-              // Colors match DIFFICULTY_CLASS_COLORS so card + table agree.
-              const diffTierClass: Record<DifficultyClass, string> = {
-                very_easy: "bg-[#16a34a] text-surface",
-                easy: "bg-[#65a30d] text-surface",
-                medium: "bg-[#ca8a04] text-surface",
-                hard: "bg-[#c2410c] text-surface",
-                very_hard: "bg-[#b91c1c] text-surface",
-              };
-              return (
-              <tr
-                key={task.id}
-                className="group relative border-b border-border last:border-b-0 transition-colors hover:bg-chip/40"
-              >
-                <td className="px-3 py-4">
-                  <Link
-                    href={href}
-                    className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-ink">
-                        Zadanie {task.number} ({task.max_points} pkt)
-                      </span>
-                      {meta ? (
-                        <span
-                          className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium tabular-nums ${ostatnioChipClass}`}
-                        >
-                          {pct != null
-                            ? `Ostatnio: ${meta.awardedPoints}/${meta.maxPoints}`
-                            : "Ostatnio: próbowane"}
-                        </span>
-                      ) : null}
-                      {showCheckGradeBadge ? (
-                        <span
-                          className="inline-flex h-6 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 text-[10px] font-semibold tracking-wide text-info"
-                        >
-                          <SparkleIcon
-                            width={12}
-                            height={12}
-                            className="shrink-0 text-info"
-                            aria-hidden
-                          />
-                          Sprawdź ocenę
-                        </span>
-                      ) : null}
-                    </div>
-                    <div
-                      className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-muted transition-colors group-hover:text-ink"
-                      title={stripTaskPrefix(task.title)}
-                    >
-                      {stripTaskPrefix(task.title)}
-                    </div>
-                  </Link>
-                </td>
-                <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
-                  <span className="tabular-nums">{task.source_year}</span> {levelLabel(task.source_level)}
-                </td>
-                <td className="px-3 py-4 text-left">
-                  <div className="text-[13px] text-ink-muted">
-                    {formatSubTag(task.sub_tag)}
-                  </div>
-                </td>
-                <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
-                  {formatTaskTypeGroup(task.task_type)}
-                </td>
-                <td className="px-3 py-4 text-right">
-                  <div className="text-[13px] tabular-nums text-ink-subtle">
-                    {difficultyTo100(task.difficulty_rating)} / 100
-                  </div>
-                  <div className="mt-1 flex justify-end">
-                    <span
-                      className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
-                    >
-                      {diffTierLabel[diffTier]}
-                    </span>
-                  </div>
-                </td>
-                <td
-                  className="px-3 py-4 text-right tabular-nums text-ink-muted"
-                  title={`% maturzystów którzy zdobyli 100% punktów wg CKE (${task.source_year})`}
-                >
-                  {task.cke_percent.toFixed(0)}%
-                </td>
-              </tr>
-              );
-            });
-          })()}
-        </tbody>
-      </table>
-    </div>
   );
 }
 
