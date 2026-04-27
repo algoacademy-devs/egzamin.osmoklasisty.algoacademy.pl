@@ -19,6 +19,7 @@ import type { Task, TaskListItem } from "@/lib/types";
 import {
   stripTaskPrefix,
   difficultyLabel,
+  formatTaskIdentity,
   levelLabel,
 } from "@/lib/task-presentation";
 import {
@@ -57,6 +58,7 @@ import {
 import { GradingDisputeButton } from "@/components/solve/grading-dispute-button";
 import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
 import { SpeedUpgradeCard } from "@/components/solve/speed-upgrade-card";
+import { RegistrationPromptModal } from "@/components/auth/registration-prompt-modal";
 import { prepareUploadImage } from "@/lib/image-processing";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
 import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
@@ -330,7 +332,7 @@ const GRADING_ERROR_COPY: Record<
     body: "Coś poszło nie tak. Sprawdź połączenie internetowe i spróbuj ponownie.",
   },
   quota_exceeded_anon: {
-    headline: "Wykorzystałeś darmową ocenę",
+    headline: "Darmowa ocena wykorzystana",
     body: "Zaloguj się przez algoacademy.pl, żeby dostać 20 darmowych ocen.",
   },
   quota_exceeded_free: {
@@ -351,6 +353,7 @@ export function SolveTaskShell({
   task,
   allTasks,
   freeTierAiQuotaExhausted = false,
+  isAuthed = true,
 }: {
   task: Task;
   allTasks: TaskListItem[];
@@ -359,6 +362,13 @@ export function SolveTaskShell({
    * show the quota error immediately on upload (server-derived from `checkFreeQuota`).
    */
   freeTierAiQuotaExhausted?: boolean;
+  /**
+   * Whether the visitor is logged in. When `false`, every submission entry
+   * point (photo upload, ABCD/PF/3-digit click) opens RegistrationPromptModal
+   * instead of acting. Per [HUMAN] 2026-04-27: anon = zero grades.
+   * Default `true` to preserve existing call sites unchanged.
+   */
+  isAuthed?: boolean;
 }) {
   // --- Instant-grade eligibility (Invariant D) ----------------------------
   // ABCD 1-pkt, or P/F 1-pkt (CKE: all statements must match for the point).
@@ -398,6 +408,14 @@ export function SolveTaskShell({
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiEnabled, setConfettiEnabled] = useState(true);
+  // Anon submission gate — opens whenever an unauthed visitor tries to grade
+  // (photo upload, ABCD/PF/3-digit click). Per [HUMAN] 2026-04-27.
+  const [showRegPrompt, setShowRegPrompt] = useState(false);
+  const requireAuthOrPrompt = useCallback((): boolean => {
+    if (isAuthed) return true;
+    setShowRegPrompt(true);
+    return false;
+  }, [isAuthed]);
   const [selectedAnswer, setSelectedAnswer] = useState<AnswerLetter | null>(
     null,
   );
@@ -742,7 +760,7 @@ export function SolveTaskShell({
       const correct = chosen === effectiveKey;
       const summary = correct
         ? `Prawidłowa odpowiedź: ${formatTfKeyForSummary(effectiveKey)}.`
-        : `Błąd — poprawna kolejność: ${formatTfKeyForSummary(effectiveKey)}. Twoja: ${formatTfKeyForSummary(chosen)}.`;
+        : `Błąd — poprawna kolejność: ${formatTfKeyForSummary(effectiveKey)}. Twoja odpowiedź: ${formatTfKeyForSummary(chosen)}.`;
 
       const normalized: NormalizedGradeResult = {
         pointsAwarded: correct ? 1 : 0,
@@ -1105,8 +1123,9 @@ export function SolveTaskShell({
   );
 
   const handleOpenPicker = useCallback(() => {
+    if (!requireAuthOrPrompt()) return;
     fileInputRef.current?.click();
-  }, []);
+  }, [requireAuthOrPrompt]);
 
   // "Rozwiąż jeszcze raz" — reset to intro, clear transient state, keep history.
   const handleRetry = useCallback(() => {
@@ -1422,6 +1441,10 @@ export function SolveTaskShell({
           </div>
         ) : null}
       </div>
+      <RegistrationPromptModal
+        open={showRegPrompt}
+        onClose={() => setShowRegPrompt(false)}
+      />
     </main>
   );
 }
@@ -1620,7 +1643,7 @@ function SolveIntro({
           odpowiedź" hero + USP paragraph; audit pains #16, #17 flagged
           both as redundant noise for returning users. */}
       <h1 className="sr-only">
-        Zadanie {task.number}
+        {formatTaskIdentity(task)}
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
 
@@ -1844,7 +1867,7 @@ function SolveIntro({
           <details className="group rounded-sm border border-border bg-surface">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
               <span className="flex-1 leading-snug">
-                Masz nieczytelne pismo lub użyłeś nietypowej metody?{" "}
+                Masz nieczytelne pismo lub używasz nietypowej metody?{" "}
                 <span className="text-ink">Dodaj notatkę →</span>
               </span>
               <span
@@ -1859,8 +1882,8 @@ function SolveIntro({
                 className="mb-1.5 block text-xs text-ink-subtle"
                 htmlFor="student-text"
               >
-                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć co
-                zapisałeś na kartce.
+                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć,
+                co masz na kartce.
               </label>
               <textarea
                 id="student-text"

@@ -13,6 +13,18 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`public-onboarding-trening-redo`](../tasks/active/2026-04-27-public-onboarding-trening-redo.md) —
+  branch `feat/public-onboarding-trening-redo`: landing redo (CTA "Zobacz jak
+  to działa" → `/zadania?view=trening&onboarding=1`, no login affordance,
+  no "startujemy" framing); middleware opens `/zadania` `/solve/*` `/task/*`
+  to anon; new `RegistrationPromptModal` (anon = 0 grades, supersedes
+  client-side ADR 0010 anon=1 — server stays as defense-in-depth);
+  4-step `OnboardingOverlay` with static mock result; `TreningSingleTask`
+  replaces 3-card recommendation surface (one task + Pomiń + level
+  segmented); `formatTaskIdentity()` ("PP 2024 Zadanie 5 (4 pkt)") swept
+  across solve/task/recommended/attempt-toast; gendered-string sweep
+  ("wykorzystałeś"/"użyłeś"/"zapisałeś"/"Twoja:") → 2nd-person neutral.
+  tsc/lint/build clean. User-approved landing diff in chat.
 - [`katex-rubrics-grading-display`](../tasks/active/2026-04-27-katex-rubrics-grading-display.md) —
   branch `katex`: KaTeX w `/solve` + historii, LaTeX w promptach, opcjonalny
   `src/data/rubrics-katex/<id>.txt` na `/task`, dev `?exemplary=1` + wspólny mock

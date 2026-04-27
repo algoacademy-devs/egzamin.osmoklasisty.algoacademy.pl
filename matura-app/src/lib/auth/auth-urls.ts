@@ -18,6 +18,12 @@ export function buildLoginUrl(redirectTo?: string): string {
   return url.toString();
 }
 
+export function buildRegisterUrl(redirectTo?: string): string {
+  const url = new URL("/auth/register", AUTH_URL);
+  url.searchParams.set("redirectTo", redirectTo ?? MATURA_ORIGIN);
+  return url.toString();
+}
+
 export function buildLogoutUrl(): string {
   const url = new URL("/auth/logout", AUTH_URL);
   url.searchParams.set("redirectTo", MATURA_ORIGIN);

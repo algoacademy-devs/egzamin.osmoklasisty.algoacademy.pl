@@ -1101,7 +1101,7 @@ function TaskRow({
           ) : null}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
-          <span>{task.source_year}</span>
+          <span className="tabular-nums">{task.source_year}</span>
           <span aria-hidden="true">·</span>
           <span>{levelLabel(task.source_level)}</span>
           <span aria-hidden="true">·</span>
@@ -1401,7 +1401,7 @@ function DesktopTaskTable({
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink">
-                        Zadanie {task.number}. (0–{task.max_points})
+                        Zadanie {task.number} ({task.max_points} pkt)
                       </span>
                       {meta ? (
                         <span

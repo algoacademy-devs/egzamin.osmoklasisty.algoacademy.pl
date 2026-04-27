@@ -84,7 +84,7 @@ function buildToastStateForAttempt(attempt: StoredAttempt): ToastState {
     return {
       key: Date.now(),
       attemptId: attempt.id,
-      label: `Ocena modelu gotowa — Zadanie ${attempt.taskNumber} · ${attempt.sourceYear} ${attempt.sourceLevel}`,
+      label: `Ocena modelu gotowa — ${attempt.sourceLevel} ${attempt.sourceYear} Zadanie ${attempt.taskNumber}`,
       badge,
       resultHref: `/solve/${attempt.taskId}`,
       ttlMs: TOAST_TTL_MS,

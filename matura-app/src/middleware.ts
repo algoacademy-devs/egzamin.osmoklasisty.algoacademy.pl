@@ -17,9 +17,20 @@ const MATURA_ORIGIN =
     ? "https://matura.algoacademy.pl"
     : "http://localhost:3001");
 
-// `/` is the public landing — anonymous visitors should see it, authenticated
-// ones bounce into the app.
+// Public surfaces — anonymous visitors can browse without login. Submission
+// (photo upload, ABCD/PF/3-digit click on /solve/[id]) is gated client-side
+// by RegistrationPromptModal, not by middleware (per [HUMAN] 2026-04-27).
+// `/api/grade` is in PUBLIC_API_PREFIXES below; the route handler itself
+// can still enforce three-tier quotas (defense-in-depth, ADR 0010).
 const PUBLIC_PATHS = new Set(["/"]);
+const PUBLIC_PATH_PREFIXES = ["/zadania", "/solve/", "/task/"];
+
+function isPublicPath(pathname: string): boolean {
+  if (PUBLIC_PATHS.has(pathname)) return true;
+  return PUBLIC_PATH_PREFIXES.some(
+    (prefix) => pathname === prefix.replace(/\/$/, "") || pathname.startsWith(prefix),
+  );
+}
 
 // Public API prefixes — the feedback widget on the landing page needs to work
 // without a session. `/api/grade` is also public per ADR 0010 three-tier
@@ -34,6 +45,10 @@ const PUBLIC_API_PREFIXES = [
   "/api/auth/session", // client-side auth check — returns 401 if not logged in
   // Guarded by ARKUSZ_IMAGES_SYNC_SECRET inside the route (no session cookie).
   "/api/admin/sync-arkusz-images",
+  // Arkusz image renderer — /solve/[id] page is public per the [HUMAN]
+  // 2026-04-27 anon-can-browse decision, so its image fetch must be public
+  // too. Otherwise anon sees text-only solve view (image 307→SSO→fail).
+  "/api/solve/arkusz-image",
 ];
 
 // Dev-only escape hatch — skips the HTTP session check entirely when
@@ -165,7 +180,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (!isLoggedIn && !PUBLIC_PATHS.has(pathname)) {
+  if (!isLoggedIn && !isPublicPath(pathname)) {
     const loginUrl = new URL("/auth/login", AUTH_URL);
     // Use MATURA_ORIGIN, not request.nextUrl.href: in Dokploy / Next.js
     // standalone the request URL leaks the container's internal bind
