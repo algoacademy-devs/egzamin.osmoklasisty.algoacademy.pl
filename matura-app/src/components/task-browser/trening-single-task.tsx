@@ -97,7 +97,7 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
         </h2>
         <p className="text-sm text-ink-muted">
           {pick
-            ? "Wybrane dla Ciebie"
+            ? null
             : skipped.size > 0
               ? "Pomijasz wszystkie pasujące zadania."
               : "Brak zadań w tym poziomie."}
