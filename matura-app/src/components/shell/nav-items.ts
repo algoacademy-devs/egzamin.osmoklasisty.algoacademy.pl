@@ -28,6 +28,17 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   {
+    id: "trening",
+    label: "Ćwicz",
+    href: "/zadania?view=trening",
+    icon: HomeIcon,
+    matcher: (pathname, search) => {
+      if (pathname !== "/zadania") return false;
+      const params = new URLSearchParams(search);
+      return params.get("view") === "trening";
+    },
+  },
+  {
     id: "base",
     label: "Baza zadań",
     href: "/zadania",
@@ -43,17 +54,6 @@ export const NAV_ITEMS: NavItem[] = [
         return true;
       }
       return false;
-    },
-  },
-  {
-    id: "trening",
-    label: "Ćwicz",
-    href: "/zadania?view=trening",
-    icon: HomeIcon,
-    matcher: (pathname, search) => {
-      if (pathname !== "/zadania") return false;
-      const params = new URLSearchParams(search);
-      return params.get("view") === "trening";
     },
   },
   {
