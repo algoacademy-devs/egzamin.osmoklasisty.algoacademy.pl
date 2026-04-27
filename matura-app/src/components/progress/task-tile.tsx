@@ -7,9 +7,9 @@ export type MasteryBand = "none" | "bad" | "warn" | "high" | "ok";
 
 export function percentBand(percent: number | null): MasteryBand {
   if (percent === null) return "none";
-  if (percent < 40) return "bad";
-  if (percent < 60) return "warn";
-  if (percent < 80) return "high";
+  if (percent === 0) return "bad";
+  if (percent < 50) return "warn";
+  if (percent < 100) return "high";
   return "ok";
 }
 
@@ -146,16 +146,15 @@ export function TaskTileStrip({
 
 const LEGEND_ITEMS: Array<{ band: MasteryBand; label: string }> = [
   { band: "none", label: "Nierozwiązane" },
-  { band: "bad", label: "<40%" },
-  { band: "warn", label: "40-60%" },
-  { band: "high", label: "60-80%" },
-  { band: "ok", label: "80%+" },
+  { band: "bad", label: "0%" },
+  { band: "warn", label: "1–49%" },
+  { band: "high", label: "50–99%" },
+  { band: "ok", label: "100%" },
 ];
 
-export function MasteryLegend() {
+function LegendItems() {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
-      <span className="font-medium">Legenda:</span>
+    <>
       {LEGEND_ITEMS.map(({ band, label }) => (
         <span key={band} className="inline-flex items-center gap-1.5">
           <span
@@ -165,6 +164,28 @@ export function MasteryLegend() {
           <span className="tabular-nums">{label}</span>
         </span>
       ))}
-    </div>
+    </>
+  );
+}
+
+export function MasteryLegend() {
+  return (
+    <>
+      {/* Mobile: collapsed until tapped */}
+      <details className="sm:hidden text-xs text-ink-muted">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium">
+          Legenda
+          <span aria-hidden="true" className="text-ink-subtle">▸</span>
+        </summary>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+          <LegendItems />
+        </div>
+      </details>
+      {/* Desktop: always visible */}
+      <div className="hidden sm:flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
+        <span className="font-medium">Legenda:</span>
+        <LegendItems />
+      </div>
+    </>
   );
 }
