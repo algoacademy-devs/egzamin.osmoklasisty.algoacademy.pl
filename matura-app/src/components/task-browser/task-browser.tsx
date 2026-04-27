@@ -183,9 +183,19 @@ function matchesTagFilters(
 // — students searching real math vocab ("kwadratowa", "trójkąt") find
 // nothing. P1 — app ships without it since browse-by-filter is primary,
 // but the founder flagged it as a trust tax (2026-04-24).
+// Split the user query on whitespace and require EACH token to appear in the
+// haystack (order-independent AND match). Without this, "1 2025 PR" would
+// look for the literal substring "1 2025 pr" — but in the haystack join
+// `task.number` ("1") is far from `task.source_year` ("2025"), with `task.id`
+// + `task.title` between them, so the substring never matches. AND-of-tokens
+// matches what users actually type ("zadanie 25 z 2015 PR", "geometria 2024",
+// "Podstawa logarytmy"). Single-token queries are a 1-element array → behave
+// identically to the previous `.includes(query)` call.
 function matchesTaskSearch(haystack: string, query: string): boolean {
   if (!query) return true;
-  return haystack.includes(query);
+  const tokens = query.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+  return tokens.every((token) => haystack.includes(token));
 }
 
 // Closed tasks are categorically simpler for a student than open ones:
@@ -383,6 +393,7 @@ export function TaskBrowser({
                 task.title,
                 String(task.source_year),
                 task.source_level,
+                levelLabel(task.source_level),
                 formatMegaTag(task.mega_tag),
                 formatSubTag(task.sub_tag),
                 formatTaskType(task.task_type),
