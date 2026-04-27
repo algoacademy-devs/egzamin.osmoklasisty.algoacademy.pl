@@ -2018,8 +2018,8 @@ function SolveIntro({
 
           {/* "albo" divider — separates the AI path above from the manual
               self-grade path below. Only shown when self-grade is available
-              (max_points >= 2) so the divider is never orphaned. */}
-          {task.max_points >= 2 ? (
+              (max_points >= 1) so the divider is never orphaned. */}
+          {task.max_points >= 1 ? (
             <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
               <hr className="flex-1 border-border" />
               <span>albo</span>
@@ -2029,8 +2029,9 @@ function SolveIntro({
 
           {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
               ABCD/TF tasks don't need rubric-based self-assessment; they have exact
-              letter/key matching). Only multi-point open tasks qualify. */}
-          {task.max_points >= 2 ? (
+              letter/key matching). 1+ pkt open tasks qualify (lowered from >= 2 per
+              [HUMAN] 2026-04-28 — pp 1-pkt open tasks were stuck without grading path). */}
+          {task.max_points >= 1 ? (
             <button
               type="button"
               onClick={onSelfGrade}

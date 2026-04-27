@@ -45,6 +45,16 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-28 — Iteration #30: lowered self-grade gating from `max_points >= 2`
+  to `>= 1` per founder bug report on `/solve/matura_pp_2024_26?from=progress`.
+  1-pkt open tasks (no instant grade, no closed answer) had no grading path —
+  AI gated by login + photo, instant grade requires closed_abcd/tf or 3-digit,
+  self-grade required >= 2 chips. Result: stuck. Three sites changed:
+  `self-grade-form.tsx:18`, `solve-task-shell.tsx:2022,2033`. For 1-pkt task
+  chip strip shows just `0 / 1` which is still useful as binary self-judgement.
+  No instant-grade task path is affected (closed_abcd/tf render differently,
+  3-digit instant fires before self-grade UI). Followup: verify on /solve/pp_2024_26.
+
 - 2026-04-27 — Iteration #28: revert emoji removal per founder. design-ux
   agent argued Pass D „emoji only celebration" rule, but ✏️ on secondary
   CTA + 📄 on PDF link were intentional UX (path differentiation z AI

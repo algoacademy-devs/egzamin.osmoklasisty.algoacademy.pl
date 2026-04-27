@@ -15,7 +15,7 @@ export interface SelfGradeFormProps {
 }
 
 export function SelfGradeForm({ task, onSubmit, onCancel }: SelfGradeFormProps) {
-  if (task.max_points < 2) return null;
+  if (task.max_points < 1) return null;
   return <SelfGradeFormInner task={task} onSubmit={onSubmit} onCancel={onCancel} />;
 }
 
