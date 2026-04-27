@@ -601,9 +601,9 @@ export function TaskBrowser({
     levelPrefApplied.current = true;
     try {
       const stored = window.localStorage.getItem("matura:target-level");
-      if (stored === "PR") {
+      if (stored === "PP" || stored === "PR") {
         const nextParams = new URLSearchParams(window.location.search);
-        nextParams.set("level", "PR");
+        nextParams.set("level", stored);
         router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
       }
     } catch {
@@ -728,7 +728,6 @@ export function TaskBrowser({
           no longer needs to wire `onOpenSheet` or `desktopPopoverContent`. */}
       <FilterBar
         query={taskQuery}
-        level={level}
         subTag={subTag}
         year={year}
         ratingMin={ratingMin}
@@ -757,7 +756,6 @@ export function TaskBrowser({
         ratingPresets={RATING_PRESETS}
         hasActiveFilters={hasActiveFilters}
         onQueryChange={(value) => updateSearchParam("q", value)}
-        onLevelChange={(value) => updateSearchParam("level", value)}
         onSubTagChange={(value) => {
           navigateSearchParams({ sub_tag: value, page: "1" });
         }}

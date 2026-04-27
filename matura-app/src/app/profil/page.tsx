@@ -76,16 +76,7 @@ export default async function ProfilePage() {
             href="/progress"
             className="hidden items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong sm:flex"
           >
-            <span className="font-medium text-ink">Postęp i tematy</span>
-            <span aria-hidden="true" className="text-ink-subtle">
-              →
-            </span>
-          </Link>
-          <Link
-            href="/stats"
-            className="hidden items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong sm:flex"
-          >
-            <span className="font-medium text-ink">Statystyki bazy CKE</span>
+            <span className="font-medium text-ink">Twoje postępy</span>
             <span aria-hidden="true" className="text-ink-subtle">
               →
             </span>

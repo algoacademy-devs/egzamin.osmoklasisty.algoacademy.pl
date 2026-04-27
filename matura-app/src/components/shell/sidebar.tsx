@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { ChartIcon } from "@/components/ui/icons";
 import { NAV_ITEMS } from "./nav-items";
 import { SidebarCountdown } from "./sidebar-countdown";
 
@@ -22,6 +23,7 @@ export function Sidebar({
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const initial = (displayName?.trim()?.[0] ?? "M").toUpperCase();
+  const statsActive = pathname === "/stats";
 
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] flex-col gap-5 border-r border-border bg-ground px-4 py-5">
@@ -58,6 +60,19 @@ export function Sidebar({
             </Link>
           );
         })}
+        <Link
+          href="/stats"
+          aria-current={statsActive ? "page" : undefined}
+          className={[
+            "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition",
+            statsActive
+              ? "bg-chip font-medium text-ink"
+              : "text-ink-muted hover:bg-chip hover:text-ink",
+          ].join(" ")}
+        >
+          <ChartIcon className={statsActive ? "text-accent" : "text-ink-subtle"} />
+          <span>Statystyki</span>
+        </Link>
       </nav>
 
       {/* Countdown card */}
