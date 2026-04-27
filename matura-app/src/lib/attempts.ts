@@ -14,7 +14,7 @@ export type AttemptSource = "ai" | "self" | "instant";
 export interface SelfGradeResult {
   points_awarded: number; // user-input, [0..max_points]
   max_points: number;
-  note: string; // ≥20 chars, ≤2000
+  note: string; // ≤2000 chars (optional, may be empty per founder 2026-04-26)
   rubric_tier_index?: number | null; // null when parser failed / user picked freely
   graded_at: string; // ISO timestamp
 }

@@ -45,6 +45,21 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-27 — Iteration #27: thorough review pass via 3 specialized agents
+  (code-reviewer, silent-failure-hunter, design-ux). Top fixes shipped:
+  → 🔴 SHIP-BLOCKING: `/api/attempts` GET DTO was missing `source` field —
+    after device-switch/reload, self-grades came back without source tag,
+    LS backfill mis-classified them as 'instant' → badge showed ⚡ Auto
+    instead of ✏️ Własna. Fix: derive `source` from `provider` in DTO mapper.
+  → 🟠 attempts.ts:17 outdated comment „note ≥20 chars" — note now optional
+    per founder 2026-04-26. Comment corrected.
+  → 🟠 Disabled „Zapisz ocenę —/4" button copy ambiguous (looks like typo).
+    Copy now: „Wybierz liczbę punktów" when no chip selected, swaps to
+    „Zapisz ocenę N/max" after selection. Self-explaining state.
+  → 🟠 Pass D rule: emoji only for celebration. Dropped `✏️` z secondary CTA
+    + `📄` z PDF link footer. Cleaner, no generic-form aesthetic.
+  Pre-existing concerns (LS↔DB drift observability, Pass D inline-hex
+  erosion) → post-launch follow-up tasks; non-blocking.
 - 2026-04-27 — Iteration #26: merge `origin/main` (10 commits — KaTeX +
   `/task` simplification + premium UI + matura-level select + zasady_pdf_page).
   5 conflicts resolved per founder consult:

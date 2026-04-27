@@ -85,7 +85,9 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
           disabled={selectedPoints === null}
           className="flex-[1.5] py-2.5 rounded-md text-[12.5px] font-semibold text-white bg-[#16a34a] disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Zapisz ocenę {selectedPoints ?? "—"}/{task.max_points}
+          {selectedPoints === null
+            ? "Wybierz liczbę punktów"
+            : `Zapisz ocenę ${selectedPoints}/${task.max_points}`}
         </button>
       </div>
 
@@ -125,7 +127,7 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
           rel="noopener noreferrer"
           className="text-[11px] text-ink-subtle hover:text-ink-muted underline decoration-dotted self-start"
         >
-          📄 Otwórz oryginalne zasady oceniania (PDF CKE)
+          Otwórz oryginalne zasady oceniania (PDF CKE)
         </a>
       )}
 

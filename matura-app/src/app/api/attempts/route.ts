@@ -24,6 +24,10 @@ type StoredAttemptDto = {
   fileName: string;
   fileSize: number;
   createdAt: string;
+  // Self-grade attempts persist with provider='self'; instant ABCD/TF never
+  // hit DB (LS-only). So inferring source from provider on read is safe:
+  // 'self' → "self", anything else (typically 'openai') → "ai".
+  source: "ai" | "self" | "instant";
   result: unknown;
 };
 
@@ -63,6 +67,11 @@ export async function GET(request: Request) {
       fileName: r.imageFilename ?? "",
       fileSize: r.imageSizeBytes ?? 0,
       createdAt: r.createdAt.toISOString(),
+      // Self-grade rows have provider='self'; AI rows have provider='openai'.
+      // Without this explicit tag, LS backfill on the client mis-classifies
+      // self-grades as 'instant' (because fileName=""+fileSize=0), and the
+      // AttemptSourceBadge then renders ⚡ Auto instead of ✏️ Własna.
+      source: r.provider === "self" ? "self" : "ai",
       result: r.result,
     }));
 
