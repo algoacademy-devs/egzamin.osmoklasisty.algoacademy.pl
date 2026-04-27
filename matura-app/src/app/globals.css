@@ -125,6 +125,20 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Tailwind v4 preflight follows the WHATWG spec, where <button> and <summary>
+   default to cursor: default. Restore the pointer affordance globally for
+   interactive elements — disabled buttons keep the default cursor. Drops the
+   need for ad-hoc `cursor-pointer` classes on every clickable site (ABCD
+   answers, PillButton tags, dispute button, etc). */
+@layer base {
+  button:not(:disabled),
+  summary,
+  [role="button"]:not(:disabled),
+  [role="tab"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 /* Playful button layer — Duolingo-style chunky shadow primitives.
    Consumed by src/components/ui/button.tsx via .btn-primary / .btn-secondary
    class names applied alongside the existing Tailwind utility classes. The
