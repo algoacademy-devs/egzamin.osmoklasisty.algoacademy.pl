@@ -162,7 +162,7 @@ export function ProgressTracker({
                     <Link
                       href={subHref}
                       aria-label={`Otwórz bazę zadań z tematem ${formatSubTag(sub)}`}
-                      className="mb-2 flex items-center justify-between gap-3 rounded-sm hover:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="mb-2 flex items-center justify-between gap-3 rounded-sm hover:bg-chip/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <h3 className="text-sm font-medium text-ink hover:text-accent-ink">
                         {formatSubTag(sub)}
@@ -180,7 +180,7 @@ export function ProgressTracker({
                       aria-label={`Postęp punktowy w temacie ${formatSubTag(sub)}`}
                       className="mb-3"
                     />
-                    <TaskTileStrip tiles={tiles} />
+                    <TaskTileStrip tiles={tiles} showContext />
                   </article>
                 );
               })}

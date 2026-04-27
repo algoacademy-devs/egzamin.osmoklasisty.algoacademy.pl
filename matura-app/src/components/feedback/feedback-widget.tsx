@@ -154,16 +154,22 @@ export function FeedbackWidget() {
       </button>
 
       {open && (
-        <div
-          ref={popoverRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Daj znać co myślisz"
-          className="fixed right-4 left-4 z-50 rounded-md border border-border bg-surface shadow-modal sm:left-auto sm:w-[380px]"
-          style={{
-            bottom: "calc(4.5rem + env(safe-area-inset-bottom) + 52px + 8px)",
-          }}
-        >
+        <>
+          <div
+            aria-hidden="true"
+            onMouseDown={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-[2px] motion-safe:animate-[fadeIn_120ms_ease-out]"
+          />
+          <div
+            ref={popoverRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Daj znać co myślisz"
+            className="fixed right-4 left-4 z-50 rounded-md border-2 border-border-strong bg-surface shadow-2xl ring-1 ring-ink/5 motion-safe:animate-[fadeIn_140ms_ease-out] sm:left-auto sm:w-[380px]"
+            style={{
+              bottom: "calc(4.5rem + env(safe-area-inset-bottom) + 52px + 8px)",
+            }}
+          >
           <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-base text-ink">
@@ -222,7 +228,8 @@ export function FeedbackWidget() {
               {loading ? "Wysyłanie…" : "Wyślij"}
             </button>
           </form>
-        </div>
+          </div>
+        </>
       )}
 
       {toast ? (

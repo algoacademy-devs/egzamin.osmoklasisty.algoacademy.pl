@@ -39,7 +39,7 @@ export function BottomTabBar() {
                   />
                 )}
                 <Icon />
-                <span>{item.label}</span>
+                <span className="text-center">{item.label}</span>
               </Link>
             </li>
           );

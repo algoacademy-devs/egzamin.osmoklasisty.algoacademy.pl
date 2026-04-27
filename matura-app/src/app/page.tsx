@@ -18,7 +18,7 @@ export default function LandingPage() {
   return (
     <main className="min-h-screen bg-ground px-6 pb-16 pt-10 sm:pt-16">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl flex-col items-center justify-center text-center">
-        <p className="text-[11px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
+        <p className="text-[11px] uppercase tracking-[0.3em] text-ink sm:text-xs">
           Matura Matematyka · 2026
         </p>
 
@@ -48,8 +48,8 @@ export default function LandingPage() {
 
       <div className="mx-auto max-w-2xl space-y-12 pt-16 sm:space-y-16 sm:pt-24">
         <section className="space-y-10 text-center sm:space-y-12">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
-            Do matury zostało
+          <p className="text-[10px] text-ink font-serif tracking-tight sm:text-2xl">
+            Do matury zostało:
           </p>
           <div className="space-y-10 sm:space-y-12">
             <div className="space-y-3">

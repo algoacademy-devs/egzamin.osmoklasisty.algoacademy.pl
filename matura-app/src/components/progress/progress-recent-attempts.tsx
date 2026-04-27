@@ -217,7 +217,7 @@ export function ProgressRecentAttempts() {
                     }).toString()}`}
                     className={
                       "flex flex-col gap-1 px-4 py-3 transition-colors sm:flex-row sm:items-baseline sm:justify-between " +
-                      "hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      "hover:bg-chip/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     }
                   >
                     <div className="min-w-0 space-y-0.5">
@@ -283,7 +283,7 @@ export function ProgressRecentAttempts() {
                       new URLSearchParams(queryString),
                       currentPage - 1,
                     )}
-                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
                     scroll={false}
                     aria-label="Poprzednia strona"
                   >
@@ -329,7 +329,7 @@ export function ProgressRecentAttempts() {
                           ) : (
                             <Link
                               href={buildProgressListHref(qs, item)}
-                              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-border bg-surface text-sm font-semibold tabular-nums text-ink-muted transition-colors hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-border bg-surface text-sm font-semibold tabular-nums text-ink-muted transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                               scroll={false}
                               aria-label={`Strona ${item}`}
                             >
@@ -350,7 +350,7 @@ export function ProgressRecentAttempts() {
                       new URLSearchParams(queryString),
                       currentPage + 1,
                     )}
-                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
                     scroll={false}
                     aria-label="Następna strona"
                   >

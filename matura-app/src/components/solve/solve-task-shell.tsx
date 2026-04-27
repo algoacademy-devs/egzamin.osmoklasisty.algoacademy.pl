@@ -1301,7 +1301,7 @@ export function SolveTaskShell({
                 confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"
               }
               aria-pressed={confettiEnabled}
-              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               style={{ transition: "color var(--motion-fast) ease-out" }}
               onClick={toggleConfetti}
               title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
@@ -1509,7 +1509,7 @@ export function SolveTaskShell({
                           setResult(null);
                         }}
                         className={
-                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                           (isActive
                             ? "bg-surface ring-1 ring-inset ring-border-strong"
                             : "bg-chip hover:bg-chip/70")
@@ -2004,7 +2004,7 @@ function SolveIntro({
               </label>
               <textarea
                 id="student-text"
-                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent"
+                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline-2 focus:-outline-offset-2 focus:outline-accent"
                 maxLength={2000}
                 onChange={(e) => onStudentTextChange(e.target.value)}
                 placeholder="Tok rozumowania, wynik, uwagi…"
@@ -2201,7 +2201,7 @@ function GradingErrorActions({
           className={
             "btn-chunky btn-primary inline-flex h-10 w-full items-center " +
             "justify-center gap-2 rounded-sm px-4 text-sm font-bold " +
-            "whitespace-nowrap focus-visible:outline focus-visible:outline-2 " +
+            "whitespace-nowrap focus-visible:outline-2 " +
             "focus-visible:outline-offset-2 focus-visible:outline-accent"
           }
         >
@@ -2735,6 +2735,13 @@ function SolveResultView({
     neutral: "bg-chip",
   };
 
+  const textColor: Record<ResultTone, string> = {
+    ok: "text-green-600",
+    warn: "text-amber-600",
+    bad: "text-red-600",
+    neutral: "bg-chip",
+  };
+
   const headline: Record<ResultTone, string> = {
     ok: "Świetnie!",
     warn: "Dobry kierunek.",
@@ -2758,20 +2765,20 @@ function SolveResultView({
         className={`px-5 pt-5 pb-6 ${heroBg[tone]}`}
         style={{ animation: "score-in 300ms ease-out both" }}
       >
-        <div className="text-xs text-ink-muted">
+        <div className={`text-xs text-black`}>
           Zadanie {task.number} · {task.source_year} {levelLabel(task.source_level)}
         </div>
-        <h2 className="mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink text-pretty sm:text-[26px]">
+        <h2 className={`mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-pretty sm:text-[26px] ${textColor[tone]}`}>
           {headline[tone]}
         </h2>
 
         {typeof result.pointsAwarded === "number" &&
         typeof result.maxPoints === "number" ? (
           <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-serif tabular-nums text-4xl leading-none text-ink sm:text-5xl">
+            <span className={`font-serif tabular-nums text-4xl leading-none sm:text-5xl ${textColor[tone]}`}>
               {animatedPoints}
             </span>
-            <span className="font-serif tabular-nums text-lg text-ink-subtle sm:text-xl">
+            <span className="font-serif tabular-nums text-lg sm:text-xl">
               / {result.maxPoints} pkt
             </span>
             {pct !== null ? (
