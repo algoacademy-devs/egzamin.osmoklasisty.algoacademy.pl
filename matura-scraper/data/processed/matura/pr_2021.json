@@ -422,11 +422,11 @@
       "cke_percent": 30.0,
       "difficulty_rating": 1647,
       "mega_tag": "Dyskretna",
-      "sub_tag": "prawdopodobieństwo_zaawansowane",
+      "sub_tag": "prawdopodobieństwo",
       "tag_refs": [
         [
           "Dyskretna",
-          "prawdopodobieństwo_zaawansowane"
+          "prawdopodobieństwo"
         ]
       ],
       "cke_requirement": "Zdający: R10.2) oblicza prawdopodobieństwo warunkowe.",

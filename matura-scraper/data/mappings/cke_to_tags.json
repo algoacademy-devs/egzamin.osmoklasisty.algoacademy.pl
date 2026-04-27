@@ -201,7 +201,7 @@
   ],
   "8.7": [
     "Geometria",
-    "geometria_wektorowa_okręgi"
+    "geometria_analityczna"
   ],
   "9.1": [
     "Geometria",
@@ -373,11 +373,11 @@
   ],
   "IX.3": [
     "Geometria",
-    "geometria_wektorowa_okręgi"
+    "geometria_analityczna"
   ],
   "IX.4": [
     "Geometria",
-    "geometria_wektorowa_okręgi"
+    "geometria_analityczna"
   ],
   "IX.5": [
     "Geometria",
@@ -421,11 +421,11 @@
   ],
   "R10.2": [
     "Dyskretna",
-    "prawdopodobieństwo_zaawansowane"
+    "prawdopodobieństwo"
   ],
   "R10.3": [
     "Dyskretna",
-    "prawdopodobieństwo_zaawansowane"
+    "prawdopodobieństwo"
   ],
   "R11.1": [
     "Funkcje_i_Ciągi",
@@ -553,11 +553,11 @@
   ],
   "R8.6": [
     "Geometria",
-    "geometria_wektorowa_okręgi"
+    "geometria_analityczna"
   ],
   "R8.7": [
     "Geometria",
-    "geometria_wektorowa_okręgi"
+    "geometria_analityczna"
   ],
   "R9.1": [
     "Geometria",

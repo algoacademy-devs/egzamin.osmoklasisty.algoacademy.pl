@@ -976,10 +976,6 @@
         [
           "Geometria",
           "geometria_analityczna"
-        ],
-        [
-          "Geometria",
-          "geometria_wektorowa_okręgi"
         ]
       ],
       "cke_requirement": "8. Geometria na płaszczyźnie kartezjańskiej. 8.5) Zdający wyznacza współrzędne środka odcinka. 8.7) Zdający znajduje obrazy niektórych figur geometrycznych w symetrii środkowej względem początku układu.",

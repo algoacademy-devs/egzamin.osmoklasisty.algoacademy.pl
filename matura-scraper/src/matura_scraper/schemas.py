@@ -34,11 +34,9 @@ class SubTag(StrEnum):
     ROWNANIA_TRYGONOMETRYCZNE = "równania_trygonometryczne"
     PLANIMETRIA = "planimetria"
     GEOMETRIA_ANALITYCZNA = "geometria_analityczna"
-    GEOMETRIA_WEKTOROWA_OKREGI = "geometria_wektorowa_okręgi"
     STEREOMETRIA = "stereometria"
     KOMBINATORYKA = "kombinatoryka"
     PRAWDOPODOBIENSTWO = "prawdopodobieństwo"
-    PRAWDOPODOBIENSTWO_ZAAWANSOWANE = "prawdopodobieństwo_zaawansowane"
     STATYSTYKA = "statystyka"
 
 
@@ -83,7 +81,6 @@ VALID_TAG_PAIRS: dict[MegaTag, frozenset[SubTag]] = {
         {
             SubTag.PLANIMETRIA,
             SubTag.GEOMETRIA_ANALITYCZNA,
-            SubTag.GEOMETRIA_WEKTOROWA_OKREGI,
             SubTag.STEREOMETRIA,
         }
     ),
@@ -91,7 +88,6 @@ VALID_TAG_PAIRS: dict[MegaTag, frozenset[SubTag]] = {
         {
             SubTag.KOMBINATORYKA,
             SubTag.PRAWDOPODOBIENSTWO,
-            SubTag.PRAWDOPODOBIENSTWO_ZAAWANSOWANE,
             SubTag.STATYSTYKA,
         }
     ),

@@ -85,6 +85,8 @@ interface MaturaRow {
   level: Level;
   total: number;
   solved: number;
+  awardedPoints: number;
+  maxPoints: number;
   tiles: TaskTileData[];
 }
 
@@ -94,17 +96,22 @@ function buildRows(
 ): MaturaRow[] {
   return groups.map((group) => {
     let solved = 0;
+    let awardedPoints = 0;
+    const maxPoints = group.tasks.reduce((sum, t) => sum + t.max_points, 0);
     const tiles: TaskTileData[] = group.tasks.map((task) => {
       const attempt = latest.get(task.id);
       const score = attempt ? extractScore(attempt) : null;
       if (score && score.max > 0 && score.awarded === score.max) solved += 1;
-      return buildTaskTileData(task, score);
+      if (score) awardedPoints += score.awarded;
+      return { ...buildTaskTileData(task, score), href: `/solve/${task.id}?from=progress` };
     });
     return {
       year: group.year,
       level: group.level,
       total: group.tasks.length,
       solved,
+      awardedPoints,
+      maxPoints,
       tiles,
     };
   });
@@ -150,15 +157,17 @@ export function MaturaProgressGrid({ tasks }: MaturaProgressGridProps) {
               <h3 className="text-sm font-semibold text-ink hover:text-accent-ink">
                 {levelLabel(row.level)} {row.year}
               </h3>
-              <span className="text-xs text-ink-muted tabular-nums">
-                {row.solved}/{row.total}
+              <span className="text-sm font-semibold tabular-nums text-ink">
+                {row.maxPoints > 0
+                  ? `${Math.round((row.awardedPoints / row.maxPoints) * 100)}% pkt.`
+                  : "—"}
               </span>
             </Link>
             <ProgressBar
-              value={row.total > 0 ? (row.solved / row.total) * 100 : 0}
+              value={row.maxPoints > 0 ? (row.awardedPoints / row.maxPoints) * 100 : 0}
               variant="accent"
               height="sm"
-              aria-label={`Postęp w matura ${row.level} ${row.year}`}
+              aria-label={`Postęp punktowy w matura ${row.level} ${row.year}`}
               className="mb-3"
             />
             <TaskTileStrip tiles={row.tiles} />

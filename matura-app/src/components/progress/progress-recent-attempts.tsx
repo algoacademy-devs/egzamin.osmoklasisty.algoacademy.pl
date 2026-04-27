@@ -41,7 +41,7 @@ function buildProgressListHref(
     next.set("page", String(page));
   }
   const q = next.toString();
-  return q ? `/progress?${q}` : "/progress";
+  return q ? `/rozwiazania?${q}` : "/rozwiazania";
 }
 
 /** Mirrors task-browser `getPaginationItems` — ellipsis when many pages. */
@@ -175,14 +175,14 @@ export function ProgressRecentAttempts() {
         next.set("page", String(totalPages));
       }
       const q = next.toString();
-      router.replace(q ? `/progress?${q}` : "/progress", { scroll: false });
+      router.replace(q ? `/rozwiazania?${q}` : "/rozwiazania", { scroll: false });
       return;
     }
     if (searchParams.get("page") === "1") {
       const next = new URLSearchParams(queryString);
       next.delete("page");
       const q = next.toString();
-      router.replace(q ? `/progress?${q}` : "/progress", { scroll: false });
+      router.replace(q ? `/rozwiazania?${q}` : "/rozwiazania", { scroll: false });
     }
   }, [rows.length, pageFromUrl, totalPages, queryString, router, searchParams]);
 

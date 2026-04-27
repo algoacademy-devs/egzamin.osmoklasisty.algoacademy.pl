@@ -30,7 +30,7 @@ const MIN_LEN = 3;
 const MAX_LEN = 2000;
 const TOAST_TTL_MS = 3000;
 const PLACEHOLDER =
-  "Błędy, coś nieintuicyjnego, coś byś zmienił? Przeczytamy i przemyślimy! :)";
+  "Coś nie działa, denerwuje Cię, jest nieituicyjne? Daj nam znać, zależy nam na Towjej opinii :). A Błędy naprawimy tak szybko jak to mozliwe!";
 
 export function FeedbackWidget() {
   const [open, setOpen] = useState(false);
@@ -114,9 +114,9 @@ export function FeedbackWidget() {
       });
 
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as
-          | { error?: { message?: string } }
-          | null;
+        const data = (await response.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
         setError(
           data?.error?.message ?? "Coś nie zadziałało — spróbuj jeszcze raz.",
         );
@@ -183,7 +183,9 @@ export function FeedbackWidget() {
               <textarea
                 ref={textareaRef}
                 value={message}
-                onChange={(event) => setMessage(event.target.value.slice(0, MAX_LEN))}
+                onChange={(event) =>
+                  setMessage(event.target.value.slice(0, MAX_LEN))
+                }
                 placeholder={PLACEHOLDER}
                 rows={4}
                 maxLength={MAX_LEN}
