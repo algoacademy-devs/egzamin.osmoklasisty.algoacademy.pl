@@ -52,6 +52,7 @@ export default async function SolvePage({
       task={task}
       allTasks={getTaskListItems()}
       freeTierAiQuotaExhausted={freeTierAiQuotaExhausted}
+      isAuthed={Boolean(user)}
     />
   );
 }

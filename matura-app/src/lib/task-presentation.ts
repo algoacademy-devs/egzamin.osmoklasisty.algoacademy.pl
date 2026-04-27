@@ -8,9 +8,13 @@ export const MEGA_TAG_LABELS: Record<MegaTag, string> = {
 };
 
 export const LEVEL_LABELS: Record<Level, string> = {
-  PP: "PP",
-  PR: "PR",
+  PP: "Podstawa",
+  PR: "Rozszerzenie",
 };
+
+export function levelLabel(level: Level): string {
+  return LEVEL_LABELS[level];
+}
 
 export const TASK_TYPE_LABELS: Record<TaskType, string> = {
   closed_abcd: "Zamknięte ABCD",
@@ -47,6 +51,24 @@ const TASK_PREFIX_RE = /^Zadanie\s+\d+(?:\.\d+)?\.?\s*(?:\(0[–-]\d+\))?\s*/;
 
 export function stripTaskPrefix(title: string): string {
   return title.replace(TASK_PREFIX_RE, "").trim();
+}
+
+/**
+ * Canonical task identity for headings, sr-only labels, and metadata.
+ * Format locked [HUMAN] 2026-04-27: `PP 2024 Zadanie 5 (4 pkt)`.
+ *
+ * `pkt` reads as the Polish abbreviation for "punkty"; declension stays the
+ * same regardless of count (1 pkt, 2 pkt, 5 pkt) so we don't need to
+ * pluralise. `max_points` of 0 should not happen on real tasks but is
+ * defensively rendered as `(0 pkt)` rather than blanking.
+ */
+export function formatTaskIdentity(task: {
+  source_level: Level;
+  source_year: number;
+  number: string;
+  max_points: number;
+}): string {
+  return `${task.source_level} ${task.source_year} Zadanie ${task.number} (${task.max_points} pkt)`;
 }
 
 const RATING_FLOOR = 800;

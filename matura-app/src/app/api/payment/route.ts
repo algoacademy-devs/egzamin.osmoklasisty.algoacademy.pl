@@ -254,7 +254,7 @@ export async function POST(request: Request) {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       // card always works; enable blik/p24/revolut_pay in Stripe Dashboard → Payment methods.
-      payment_method_types: ["card"],
+      payment_method_types: ["card", "blik", "revolut_pay"],
       line_items: [
         {
           quantity: 1,
