@@ -196,7 +196,7 @@ export function BetterModelSupportCard() {
           </div>
         </div>
 
-        <p className="text-xs leading-relaxed text-ink-subtle">
+        <p className="text-xs leading-relaxed text-ink">
           Jesteśmy małą grupą pasjonatów edukacji — każda analiza działa dzięki
           modelom AI, które finansujemy z własnej kieszeni. Jeśli podoba Ci się
           nasz pomysł i chcesz nas wesprzeć, będziemy niezmiernie wdzięczni — to
@@ -213,7 +213,7 @@ export function BetterModelSupportCard() {
         >
           {busy ? "Przekierowanie…" : "Wesprzyj rozwój"}
         </Button>
-        <p className="text-center text-[11px] text-ink-subtle">
+        <p className="text-center text-[11px] text-ink">
           Bezpieczna płatność Stripe
         </p>
         {error ? (

@@ -35,16 +35,16 @@ export function SidebarCountdown() {
 
   return (
     <div className="rounded-md bg-accent-soft px-3.5 py-3 text-accent-ink">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent-ink">
         Do matury zostało
       </div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span className="font-serif text-2xl leading-none tabular-nums">
           {days === null ? "—" : days}
         </span>
-        <span className="text-xs text-ink-muted">dni</span>
+        <span className="text-xs text-accent-ink">dni</span>
       </div>
-      <div className="mt-1 text-[11px] text-ink-muted">Matura podstawowa · 5 V</div>
+      <div className="mt-1 text-[11px] text-accent-ink">Matura podstawowa · 5 V</div>
     </div>
   );
 }

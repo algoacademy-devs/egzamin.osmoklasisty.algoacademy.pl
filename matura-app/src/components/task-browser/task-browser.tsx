@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
-  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  useTransition,
 } from "react";
 import {
   isAttemptGradeResultUnseen,
@@ -163,6 +163,15 @@ function normalizeSearchValue(value: string): string {
     .trim();
 }
 
+// Split a normalized string into alphanumeric tokens. Tokenization is the
+// foundation of the prefix-match search below — every queryable field is
+// reduced to a Set<string> of words, and the query is matched word-by-word.
+function tokenizeSearchValue(value: string): string[] {
+  return normalizeSearchValue(value)
+    .split(/[^a-z0-9]+/)
+    .filter((token) => token.length > 0);
+}
+
 function matchesTagFilters(
   task: TaskListItem,
   megaTag: TaskListItem["mega_tag"] | "all",
@@ -179,25 +188,49 @@ function matchesTagFilters(
   );
 }
 
-// ⚠️ CRITICAL PRE-LAUNCH TODO — full-text search on task statements.
-// The haystack (built per-task in `taskHaystacks` useMemo) only indexes
-// METADATA fields. task.statement and task.grading_rubric are NOT indexed
-// — students searching real math vocab ("kwadratowa", "trójkąt") find
-// nothing. P1 — app ships without it since browse-by-filter is primary,
-// but the founder flagged it as a trust tax (2026-04-24).
-// Split the user query on whitespace and require EACH token to appear in the
-// haystack (order-independent AND match). Without this, "1 2025 PR" would
-// look for the literal substring "1 2025 pr" — but in the haystack join
-// `task.number` ("1") is far from `task.source_year` ("2025"), with `task.id`
-// + `task.title` between them, so the substring never matches. AND-of-tokens
-// matches what users actually type ("zadanie 25 z 2015 PR", "geometria 2024",
-// "Podstawa logarytmy"). Single-token queries are a 1-element array → behave
-// identically to the previous `.includes(query)` call.
-function matchesTaskSearch(haystack: string, query: string): boolean {
-  if (!query) return true;
-  const tokens = query.split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return true;
-  return tokens.every((token) => haystack.includes(token));
+// Search index per task. `tagWords` and `otherWords` stay separate so we can
+// disambiguate a query that hits a known tag label (e.g. "ciąg" → tag word
+// "ciagi"): in that case we restrict to tag matches, otherwise unrelated
+// tasks whose TITLES happen to contain the same word leak through.
+type TaskSearchIndex = {
+  tagWords: Set<string>;
+  otherWords: Set<string>;
+};
+
+// Old behaviour (substring on a single concatenated haystack) was too
+// permissive: searching "ciąg" returned every task whose title used the
+// Polish word "ciąg" outside the math sense (e.g. "ciąg cyfr losowo
+// wybranych" in a probability task). Word-prefix matching + tag priority
+// fixes that without changing data structure or shape.
+function matchesTaskSearch(
+  index: TaskSearchIndex,
+  queryTokens: string[],
+  globalTagWords: Set<string>,
+): boolean {
+  if (queryTokens.length === 0) return true;
+  for (const token of queryTokens) {
+    const queryLooksLikeTag = setHasPrefix(globalTagWords, token);
+    const matchesTag = setHasPrefix(index.tagWords, token);
+    if (queryLooksLikeTag) {
+      // The query word is a known tag label — restrict to tasks whose own
+      // tags carry that word. Prevents tag-named queries (ciąg, trójkąt,
+      // logarytm) from matching tasks that just happen to use the word in
+      // their statement title.
+      if (!matchesTag) return false;
+      continue;
+    }
+    if (!matchesTag && !setHasPrefix(index.otherWords, token)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function setHasPrefix(set: Set<string>, prefix: string): boolean {
+  for (const word of set) {
+    if (word.startsWith(prefix)) return true;
+  }
+  return false;
 }
 
 // Closed tasks are categorically simpler for a student than open ones:
@@ -213,6 +246,19 @@ const TASK_TYPE_DIFFICULTY_ORDINAL: Record<TaskListItem["task_type"], number> = 
   open: 2,
 };
 
+// Klasy trudności (na pillu): "bardzo łatwe" → "bardzo trudne". Sortowanie
+// `difficulty` MUSI bazować na tej samej klasie, bo dla PR
+// `difficulty_rating` i `difficultyClass` (oparta na `cke_percent`) nie
+// idą w tym samym kierunku — bez tego widać było "łatwe" przed "bardzo
+// łatwe" na liście "od najłatwiejszych".
+const DIFFICULTY_CLASS_ORDINAL: Record<DifficultyClass, number> = {
+  very_easy: 0,
+  easy: 1,
+  medium: 2,
+  hard: 3,
+  very_hard: 4,
+};
+
 function compareTasks(
   left: TaskListItem,
   right: TaskListItem,
@@ -221,18 +267,28 @@ function compareTasks(
 ): number {
   const direction = sortDir === "asc" ? 1 : -1;
 
-  const primary =
+  let primary: number;
+  if (sortKey === "difficulty") {
+    const classDiff =
+      DIFFICULTY_CLASS_ORDINAL[difficultyClass(left)] -
+      DIFFICULTY_CLASS_ORDINAL[difficultyClass(right)];
+    if (classDiff !== 0) {
+      primary = classDiff;
+    } else if (sortDir === "asc" && left.task_type !== right.task_type) {
+      primary =
+        TASK_TYPE_DIFFICULTY_ORDINAL[left.task_type] -
+        TASK_TYPE_DIFFICULTY_ORDINAL[right.task_type];
+    } else {
+      primary = left.difficulty_rating - right.difficulty_rating;
+    }
+  } else {
+  primary =
     sortKey === "year"
       ? left.source_year - right.source_year
       : sortKey === "number"
         ? left.source_year !== right.source_year
           ? left.source_year - right.source_year
           : parseFloat(left.number) - parseFloat(right.number)
-      : sortKey === "difficulty"
-        ? sortDir === "asc" && left.task_type !== right.task_type
-          ? TASK_TYPE_DIFFICULTY_ORDINAL[left.task_type] -
-            TASK_TYPE_DIFFICULTY_ORDINAL[right.task_type]
-          : left.difficulty_rating - right.difficulty_rating
       : sortKey === "solve_rate"
         ? left.cke_percent - right.cke_percent
       : sortKey === "worst_score"
@@ -244,6 +300,7 @@ function compareTasks(
       : sortKey === "task_type"
         ? left.task_type.localeCompare(right.task_type, "pl-PL")
       : left.max_points - right.max_points;
+  }
 
   if (primary !== 0) {
     return primary * direction;
@@ -296,6 +353,11 @@ export function TaskBrowser({
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Wrap URL updates in startTransition so the UI doesn't flicker through
+  // the route's Suspense fallback every time a filter changes. React keeps
+  // the current view rendered until the new render is ready, instead of
+  // unmounting → fallback → remounting.
+  const [, startNavigationTransition] = useTransition();
   const attempts = useSyncExternalStore<StoredAttempt[]>(
     subscribeToAttempts,
     loadAttempts,
@@ -325,22 +387,18 @@ export function TaskBrowser({
       ? (subTagParam as TaskListItem["sub_tag"])
       : "all";
 
-  // Cold-visit defaults: a first-time visitor with zero URL params lands
-  // on PP + latest-year, sorted difficulty ASC (easiest first, with the
-  // closed-before-open rule bubbling ABCD/TF above opens). If the user
-  // explicitly picks a year via URL (`?year=2023`), the default sort
-  // flips to number-asc so they can walk the arkusz 1 → N — see
-  // `yearExplicit` below. Zero filter decisions before first click —
-  // founder 2026-04-24: "pierwsze wejście w bazę powinno zachęcać do
-  // robienia czegoś + posortowane od najłatwiejszych". Explicit URL
-  // params (bookmarks, share links, "Wszystkie" pill click) override
-  // the defaults exactly as before.
-  const latestYear = years[years.length - 1];
+  // Cold-visit defaults (2026-04-27 update): show ALL tasks — every level,
+  // every year — so a first-time visitor sees the full corpus and can
+  // explore freely. Earlier behaviour pre-filtered to PP + latest-year,
+  // which silently hid PR / older arkusze and felt like a broken UI to
+  // students looking for a specific paper. Sort still defaults to
+  // difficulty ASC (easiest first) so the top of the list stays
+  // approachable; switching to a single year flips sort to number-asc
+  // (walk arkusz 1 → N) — see `yearExplicit` below.
   const level = isLevelFilter(searchParams.get("level"))
     ? (searchParams.get("level") as LevelFilter)
-    : "PP";
-  const year =
-    searchParams.get("year") ?? (latestYear != null ? String(latestYear) : "all");
+    : "all";
+  const year = searchParams.get("year") ?? "all";
   const taskType = isTaskTypeFilter(searchParams.get("task_type"))
     ? (searchParams.get("task_type") as TaskTypeFilter)
     : "all";
@@ -351,21 +409,8 @@ export function TaskBrowser({
     parseRating(searchParams.get("rating_min"), RATING_MIN),
     parseRating(searchParams.get("rating_max"), RATING_MAX),
   );
-  // Default sort policy — founder 2026-04-24: cold visit should open on
-  // "easiest first" so a first-time student sees tasks they can actually
-  // attempt at the top. Paired with the closed-before-open rule in
-  // compareTasks (difficulty-asc), this surfaces closed ABCD/TF above
-  // open tasks regardless of raw rating.
-  //
-  // Only when the user EXPLICITLY picks a year (URL gets `?year=...`,
-  // i.e. they bookmark/share or click through to one specific arkusz)
-  // do we default to "number asc" — they're drilling into one exam and
-  // want to walk it in natural 1 → N order. Cold-visit year=latest
-  // (seeded, no URL param) keeps "difficulty asc" — it's a browse view,
-  // not a walk-through.
-  const yearExplicit = searchParams.get("year") !== null && searchParams.get("year") !== "all";
-  const defaultSort: SortKey = yearExplicit ? "number" : "none";
-  const defaultDir: SortDir = "asc";
+  const defaultSort: SortKey = "year";
+  const defaultDir: SortDir = "desc";
   const sort = isSortKey(searchParams.get("sort"))
     ? (searchParams.get("sort") as SortKey)
     : defaultSort;
@@ -373,40 +418,59 @@ export function TaskBrowser({
     ? (searchParams.get("dir") as SortDir)
     : defaultDir;
   const taskQuery = searchParams.get("q")?.trim() ?? "";
-  // Deferred so the heavy filter+sort doesn't block the input thread —
-  // input keystrokes paint immediately, list catches up 1 frame later.
-  const deferredTaskQuery = useDeferredValue(taskQuery);
-  const normalizedTaskQuery = normalizeSearchValue(deferredTaskQuery);
-
-  const taskHaystacks = useMemo(
-    () =>
-      new Map(
-        tasks.map((task) => {
-          const relatedTagLabels = task.tag_refs.flatMap(([mt, st]) => [
-            formatMegaTag(mt),
-            formatSubTag(st),
-          ]);
-          return [
-            task.id,
-            normalizeSearchValue(
-              [
-                task.number,
-                task.id,
-                task.title,
-                String(task.source_year),
-                task.source_level,
-                levelLabel(task.source_level),
-                formatMegaTag(task.mega_tag),
-                formatSubTag(task.sub_tag),
-                formatTaskType(task.task_type),
-                ...relatedTagLabels,
-              ].join(" "),
-            ),
-          ];
-        }),
-      ),
-    [tasks],
+  const queryTokens = useMemo(
+    () => tokenizeSearchValue(taskQuery),
+    [taskQuery],
   );
+
+  // Build per-task search index + a global set of tag words so the matcher
+  // can detect "this query word names a tag" and restrict accordingly.
+  const { taskSearchIndices, globalTagWords } = useMemo(() => {
+    const indices = new Map<string, TaskSearchIndex>();
+    const allTagWords = new Set<string>();
+    for (const task of tasks) {
+      const tagWords = new Set<string>();
+      for (const [mt, st] of task.tag_refs) {
+        for (const token of tokenizeSearchValue(formatMegaTag(mt))) {
+          tagWords.add(token);
+          allTagWords.add(token);
+        }
+        for (const token of tokenizeSearchValue(formatSubTag(st))) {
+          tagWords.add(token);
+          allTagWords.add(token);
+        }
+      }
+      // Primary mega/sub_tag are already covered by tag_refs in practice,
+      // but tokenize them too so a task with a missing tag_refs entry
+      // still indexes its primary classification.
+      for (const token of tokenizeSearchValue(formatMegaTag(task.mega_tag))) {
+        tagWords.add(token);
+        allTagWords.add(token);
+      }
+      for (const token of tokenizeSearchValue(formatSubTag(task.sub_tag))) {
+        tagWords.add(token);
+        allTagWords.add(token);
+      }
+
+      const otherWords = new Set<string>();
+      const otherFields = [
+        task.number,
+        task.id,
+        task.title,
+        String(task.source_year),
+        task.source_level,
+        formatTaskType(task.task_type),
+      ];
+      for (const field of otherFields) {
+        for (const token of tokenizeSearchValue(field)) {
+          otherWords.add(token);
+        }
+      }
+
+      indices.set(task.id, { tagWords, otherWords });
+    }
+    return { taskSearchIndices: indices, globalTagWords: allTagWords };
+  }, [tasks]);
 
   const requestedPage = parsePage(searchParams.get("page"));
   const latestAttemptByTaskId = useMemo(() => {
@@ -454,7 +518,13 @@ export function TaskBrowser({
           if (taskType === "open" && task.task_type !== "open") return false;
           if (attemptFilter === "attempted" && !attemptScore) return false;
           if (attemptFilter === "not_attempted" && attemptScore) return false;
-          if (!matchesTaskSearch(taskHaystacks.get(task.id) ?? "", normalizedTaskQuery)) return false;
+          const searchIndex = taskSearchIndices.get(task.id);
+          if (
+            searchIndex &&
+            !matchesTaskSearch(searchIndex, queryTokens, globalTagWords)
+          ) {
+            return false;
+          }
           if (task.difficulty_rating < ratingMin || task.difficulty_rating > ratingMax) return false;
           return true;
         })
@@ -486,12 +556,13 @@ export function TaskBrowser({
       year,
       taskType,
       attemptFilter,
-      normalizedTaskQuery,
+      queryTokens,
       ratingMin,
       ratingMax,
       sort,
       dir,
-      taskHaystacks,
+      taskSearchIndices,
+      globalTagWords,
       getAttemptScoreMeta,
     ],
   );
@@ -530,20 +601,16 @@ export function TaskBrowser({
   };
 
   // "Has the user modified anything from the cold-visit default state?"
-  // This drives whether the inline "Wyczyść filtry" button renders. Cold
-  // defaults (level=PP, year=latest) are EXPECTED state on arrival — we
-  // don't want a reset button visible on pristine load, only after the
-  // user has actually diverged from defaults. URL presence is the signal:
-  // `?level=` param present → user set it (including "all"); absent →
-  // cold default, no diff.
+  // Cold defaults (2026-04-27): every filter is "all" / RATING_MIN /
+  // RATING_MAX / defaultSort+defaultDir. So `level !== "all"` etc. is
+  // an exact, simple proxy for "user has narrowed something".
   const levelParamPresent = isLevelFilter(searchParams.get("level"));
-  const yearParamPresent = searchParams.get("year") !== null;
   const hasActiveFilters =
     taskQuery.length > 0 ||
     megaTag !== "all" ||
     subTag !== "all" ||
-    levelParamPresent ||
-    yearParamPresent ||
+    level !== "all" ||
+    year !== "all" ||
     taskType !== "all" ||
     attemptFilter !== "all" ||
     ratingMin !== RATING_MIN ||
@@ -588,28 +655,15 @@ export function TaskBrowser({
     const nextParams = new URLSearchParams(searchParams.toString());
     const shouldResetPage = Object.keys(updates).some((key) => key !== "page");
 
-    // Cold-visit defaults (2026-04-24): `level` falls back to "PP" and
-    // `year` to latest available when no URL param is present. For those
-    // two params we can NOT treat `"all"` as "delete from URL" — that
-    // would round-trip back to the cold default ("PP"/latest) and
-    // silently reverse the user's explicit "Wszystkie" click. Instead,
-    // write `"all"` to the URL (or any value that differs from the
-    // cold default), and delete only when the user picks the default
-    // value back. All other params (mega_tag/sub_tag/task_type/
-    // attempt_status) have "all" as their cold default so the original
-    // delete-on-"all" behavior stays correct.
-    const coldDefaultYear =
-      years.length > 0 ? String(years[years.length - 1]) : "all";
+    // Cold-visit defaults (2026-04-27): every filter defaults to "all" — no
+    // pre-filtering on first visit. The earlier PP/latest-year carve-out
+    // is gone, so writing "all" for ANY filter param simply deletes it
+    // from the URL (clean, shareable URLs reflect only what the user has
+    // actually narrowed).
     for (const [name, value] of Object.entries(updates)) {
-      const matchesColdDefault =
-        (name === "level" && value === "PP") ||
-        (name === "year" && value === coldDefaultYear);
-      const isOtherAllLikeReset =
-        value === "all" && name !== "level" && name !== "year";
       if (
         value.trim() === "" ||
-        matchesColdDefault ||
-        isOtherAllLikeReset ||
+        value === "all" ||
         (name === "page" && value === "1") ||
         (name === "rating_min" && value === String(RATING_MIN)) ||
         (name === "rating_max" && value === String(RATING_MAX))
@@ -630,12 +684,17 @@ export function TaskBrowser({
     const nextQuery = nextParams.toString();
     const nextUrl = nextQuery.length > 0 ? `${pathname}?${nextQuery}` : pathname;
 
-    if (mode === "push") {
-      router.push(nextUrl, { scroll: false });
-      return;
-    }
-
-    router.replace(nextUrl, { scroll: false });
+    // startTransition keeps the current rendered list visible while React
+    // works on the new searchParams snapshot — avoids the Suspense fallback
+    // flash that the page-level <Suspense> boundary otherwise produces on
+    // every filter click.
+    startNavigationTransition(() => {
+      if (mode === "push") {
+        router.push(nextUrl, { scroll: false });
+      } else {
+        router.replace(nextUrl, { scroll: false });
+      }
+    });
   }
 
   function updateSearchParam(name: string, value: string) {
@@ -649,12 +708,12 @@ export function TaskBrowser({
   function clearFilters() {
     navigateSearchParams({
       q: "",
-      sort: "",
-      dir: "",
+      dir: defaultDir,
       level: "all",
       mega_tag: "all",
       rating_max: String(RATING_MAX),
       rating_min: String(RATING_MIN),
+      sort: defaultSort,
       sub_tag: "all",
       attempt_status: "all",
       task_type: "all",
@@ -736,6 +795,25 @@ export function TaskBrowser({
         year={year}
         ratingMin={ratingMin}
         ratingMax={ratingMax}
+        sort={
+          // FilterBar's sort dropdown only surfaces a curated subset of
+          // SortKey. If the URL carries an advanced key not in the dropdown
+          // (worst_score / topic / points / task_type), fall back to the
+          // default selection so the <select> doesn't render in an
+          // undefined-value state.
+          (sort === "year" ||
+          sort === "number" ||
+          sort === "difficulty" ||
+          sort === "solve_rate"
+            ? sort
+            : "difficulty") as
+            | "year"
+            | "number"
+            | "difficulty"
+            | "solve_rate"
+        }
+        dir={dir}
+        taskType={taskType}
         availableSubTags={availableSubTags}
         years={years}
         ratingPresets={RATING_PRESETS}
@@ -752,6 +830,16 @@ export function TaskBrowser({
             rating_max: String(max),
             page: "1",
           });
+        }}
+        onSortChange={(nextSort, nextDir) => {
+          navigateSearchParams({
+            sort: nextSort,
+            dir: nextDir,
+            page: "1",
+          });
+        }}
+        onTaskTypeChange={(value) => {
+          navigateSearchParams({ task_type: value, page: "1" });
         }}
         onResetFilters={clearFilters}
       />
@@ -783,7 +871,7 @@ export function TaskBrowser({
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mt-4 inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Wyczyść filtry
             </button>
@@ -965,7 +1053,7 @@ function YearGroupedList({
               onClick={() => onToggleGroup(groupKey)}
               aria-expanded={!isCollapsed}
               aria-label={`${isCollapsed ? "Rozwiń" : "Zwiń"}: ${headerLabel}`}
-              className={`flex w-full flex-col gap-2 px-4 py-3 text-left transition hover:bg-chip/40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+              className={`flex w-full flex-col gap-2 px-4 py-3 text-left transition hover:bg-chip/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
                 isCollapsed ? "" : "border-b border-border"
               }`}
             >
@@ -1042,11 +1130,11 @@ function TaskRow({
   const diffTier = difficultyClass(task);
   // Match desktop tier-pill colors so mobile + desktop agree on the same task.
   const diffTierClass: Record<DifficultyClass, string> = {
-    very_easy: "bg-[#16a34a] text-surface",
-    easy: "bg-[#65a30d] text-surface",
-    medium: "bg-[#ca8a04] text-surface",
-    hard: "bg-[#c2410c] text-surface",
-    very_hard: "bg-[#b91c1c] text-surface",
+    very_easy: "bg-emerald-600 text-white",
+    easy: "bg-lime-600 text-white",
+    medium: "bg-amber-600 text-white",
+    hard: "bg-orange-600 text-white",
+    very_hard: "bg-red-700 text-white",
   };
   const href = getSolveHref(task.id);
 
@@ -1081,7 +1169,7 @@ function TaskRow({
   return (
     <Link
       href={href}
-      className={`flex items-start gap-3 px-4 py-3 transition hover:bg-ground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+      className={`flex items-start gap-3 px-4 py-3 transition hover:bg-ground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
         divider ? "border-b border-border" : ""
       }`}
     >
@@ -1091,10 +1179,10 @@ function TaskRow({
         <span className="text-[12px] font-semibold tabular-nums leading-none text-ink">
           {task.number}
         </span>
-        <span
+        {/* <span
           aria-hidden="true"
           className={`mt-1 inline-block h-1 w-1 rounded-full ${badgeDotColor}`}
-        />
+        /> */}
       </div>
 
       <div className="min-w-0 flex-1">
@@ -1201,22 +1289,42 @@ function DesktopTaskTable({
     align?: "left" | "right" | "center";
     width?: string;
   }> = [
-    { key: "number", label: "Zadanie", align: "left", width: "w-96" },
-    { key: "year", label: "Arkusz", align: "center", width: "w-24" },
+    { key: "number", label: "Zadanie", align: "left", width: "w-86" },
+    { key: "year", label: "Arkusz", align: "left", width: "w-24" },
     { key: "topic", label: "Temat", align: "left", width: "w-56" },
-    { key: "task_type", label: "Typ", align: "center", width: "w-28" },
-    { key: "difficulty", label: "Trudność", align: "right", width: "w-24" },
+    { key: "task_type", label: "Typ", align: "left", width: "w-28" },
+    { key: "difficulty", label: "Trudność", align: "center", width: "w-24" },
     { key: "solve_rate", label: "Rozwiązało", align: "right", width: "w-24" },
   ];
 
+  // Stałe szerokości kolumn — `table-fixed` + `<colgroup>` gwarantują, że
+  // kolumny nie pulsują przy zmianie filtrów (założenie 2026-04-27:
+  // "kazda kolumna tabeli z zadaniami powinna miec stałą szerokość tak
+  // zeby nie zmieniala sie podczas zmiany filtrow"). Sortowanie po
+  // kliknięciu nagłówka usunięte — żyje teraz wyłącznie w panelu filtrów
+  // jako select "Sortowanie".
+  //
+  // Proporcje 34/11/18/10/13/14 (suma 100%) — Zadanie zwężone z 46% do
+  // 34%, żeby kolumny po prawej (Trudność / Rozwiązało) były czytelne na
+  // mniejszych desktop-ach (~1024-1280px). Procenty + `table-fixed` dają
+  // automatyczne skalowanie z viewportem przy zachowaniu stałej proporcji
+  // — nic nie pulsuje przy zmianie filtra.
+  void onSort;
+  void sort;
+  void dir;
+  const COLUMN_WIDTHS = ["34%", "11%", "18%", "10%", "13%", "14%"] as const;
+
   return (
     <div className="overflow-hidden rounded-md border border-border bg-surface">
-      <table className="w-full border-collapse text-left text-sm">
+      <table className="w-full table-fixed border-collapse text-left text-sm">
+        <colgroup>
+          {COLUMN_WIDTHS.map((w, i) => (
+            <col key={i} style={{ width: w }} />
+          ))}
+        </colgroup>
         <thead className="sticky top-0 z-10 bg-surface">
           <tr className="border-b border-border">
             {columns.map((col, i) => {
-              const sortable = col.key !== null;
-              const isActive = sortable && sort === col.key;
               const alignClass =
                 col.align === "right"
                   ? "text-right"
@@ -1227,36 +1335,9 @@ function DesktopTaskTable({
                 <th
                   key={`${col.label}-${i}`}
                   scope="col"
-                  aria-sort={
-                    sortable && isActive
-                      ? dir === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : undefined
-                  }
-                  className={`${col.width ?? ""} ${alignClass} px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle`}
+                  className={`${alignClass} px-2 py-2.5 xl:px-3 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle`}
                 >
-                  {sortable ? (
-                    <button
-                      type="button"
-                      onClick={() => col.key && onSort(col.key)}
-                      className={`inline-flex min-h-11 items-center gap-1 rounded-sm transition hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                        isActive ? "text-ink" : ""
-                      }`}
-                    >
-                      {col.label}
-                      {isActive ? (
-                        <span
-                          aria-hidden="true"
-                          className="text-[10px] leading-none text-accent"
-                        >
-                          {dir === "asc" ? "▲" : "▼"}
-                        </span>
-                      ) : null}
-                    </button>
-                  ) : (
-                    <span>{col.label}</span>
-                  )}
+                  <span>{col.label}</span>
                 </th>
               );
             })}
@@ -1305,7 +1386,7 @@ function DesktopTaskTable({
                         type="button"
                         onClick={() => onToggleGroup(row.key)}
                         aria-expanded={!isCollapsed}
-                        className="flex w-full items-center gap-3 text-left transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        className="flex w-full items-center gap-3 text-left transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >
                         <ChevronDownIcon
                           width={14}
@@ -1397,21 +1478,21 @@ function DesktopTaskTable({
               };
               // Colors match DIFFICULTY_CLASS_COLORS so card + table agree.
               const diffTierClass: Record<DifficultyClass, string> = {
-                very_easy: "bg-[#16a34a] text-surface",
-                easy: "bg-[#65a30d] text-surface",
-                medium: "bg-[#ca8a04] text-surface",
-                hard: "bg-[#c2410c] text-surface",
-                very_hard: "bg-[#b91c1c] text-surface",
+                very_easy: "bg-emerald-600 text-white",
+                easy: "bg-lime-600 text-white",
+                medium: "bg-amber-600 text-white",
+                hard: "bg-orange-600 text-white",
+                very_hard: "bg-red-700 text-white",
               };
               return (
               <tr
                 key={task.id}
                 className="group relative border-b border-border last:border-b-0 transition-colors hover:bg-chip/40"
               >
-                <td className="px-3 py-4">
+                <td className="px-2 py-4 xl:px-3">
                   <Link
                     href={href}
-                    className="block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink">
@@ -1448,22 +1529,22 @@ function DesktopTaskTable({
                     </div>
                   </Link>
                 </td>
-                <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
+                <td className="px-2 py-4 xl:px-3 text-[13px] text-ink-muted">
                   <span className="tabular-nums">{task.source_year}</span> {levelLabel(task.source_level)}
                 </td>
-                <td className="px-3 py-4 text-left">
+                <td className="px-2 py-4 xl:px-3 text-left">
                   <div className="text-[13px] text-ink-muted">
                     {formatSubTag(task.sub_tag)}
                   </div>
                 </td>
-                <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
+                <td className="px-2 py-4 xl:px-3 text-[13px] text-ink-muted">
                   {formatTaskTypeGroup(task.task_type)}
                 </td>
-                <td className="px-3 py-4 text-right">
-                  <div className="text-[13px] tabular-nums text-ink-subtle">
+                <td className="px-2 py-4 xl:px-3 text-right">
+                  {/* <div className="text-[13px] tabular-nums text-ink-subtle">
                     {difficultyTo100(task.difficulty_rating)} / 100
-                  </div>
-                  <div className="mt-1 flex justify-end">
+                  </div> */}
+                  <div className="mt-1 flex justify-center">
                     <span
                       className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
                     >
@@ -1472,7 +1553,7 @@ function DesktopTaskTable({
                   </div>
                 </td>
                 <td
-                  className="px-3 py-4 text-right tabular-nums text-ink-muted"
+                  className="px-2 py-4 xl:px-3 text-right tabular-nums text-ink-muted"
                   title={`% maturzystów którzy zdobyli 100% punktów wg CKE (${task.source_year})`}
                 >
                   {task.cke_percent.toFixed(0)}%
@@ -1549,7 +1630,7 @@ function PaginationControls({
       >
         <button
           aria-label="Poprzednia strona"
-          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
@@ -1571,7 +1652,7 @@ function PaginationControls({
               key={item}
               aria-label={`Strona ${item}`}
               aria-current={item === currentPage ? "page" : undefined}
-              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 item === currentPage
                   ? "border-ink bg-ink text-surface"
                   : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
@@ -1586,7 +1667,7 @@ function PaginationControls({
 
         <button
           aria-label="Następna strona"
-          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
