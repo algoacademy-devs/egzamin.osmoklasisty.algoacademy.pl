@@ -19,6 +19,7 @@ import type { Task, TaskListItem } from "@/lib/types";
 import {
   stripTaskPrefix,
   difficultyLabel,
+  levelLabel,
 } from "@/lib/task-presentation";
 import {
   loadAttemptsForTask,
@@ -2356,7 +2357,7 @@ function SolveGrading({
       <div className="mb-4">
         <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
           Ocenianie · Zadanie {task.number} · {task.source_year}{" "}
-          {task.source_level}
+          {levelLabel(task.source_level)}
         </div>
         <h2 className="mt-1 font-serif text-xl leading-tight text-ink">
           {GRADING_REASSURANCES[textIndex]}
@@ -2587,7 +2588,7 @@ function SolveResultView({
         style={{ animation: "score-in 300ms ease-out both" }}
       >
         <div className="text-xs text-ink-muted">
-          Zadanie {task.number} · {task.source_year} {task.source_level}
+          Zadanie {task.number} · {task.source_year} {levelLabel(task.source_level)}
         </div>
         <h2 className="mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink text-pretty sm:text-[26px]">
           {headline[tone]}
@@ -2612,13 +2613,6 @@ function SolveResultView({
           </div>
         ) : null}
 
-        {result.needHumanReview ? (
-          <div className="mt-3">
-            <Chip variant="warn" size="sm">
-              do weryfikacji
-            </Chip>
-          </div>
-        ) : null}
       </div>
 
       {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked

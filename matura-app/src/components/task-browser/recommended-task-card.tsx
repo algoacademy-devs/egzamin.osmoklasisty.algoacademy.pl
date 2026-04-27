@@ -15,6 +15,7 @@ import { selectNextTasks, type SelectableTask } from "@/lib/task-selection";
 import {
   difficultyTo100,
   formatSubTag,
+  levelLabel,
   stripTaskPrefix,
 } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
@@ -241,7 +242,7 @@ function SuggestionCard({
           {diffTierLabel[diffTier]}
         </span>
         <span className="inline-flex h-6 shrink-0 items-center rounded-pill bg-chip px-2.5 text-xs font-medium text-ink-muted whitespace-nowrap">
-          {task.source_year} {task.source_level}
+          {task.source_year} {levelLabel(task.source_level)}
         </span>
         <span
           className="inline-flex h-6 min-w-0 items-center rounded-pill bg-chip px-2.5 text-xs font-medium text-ink-muted"

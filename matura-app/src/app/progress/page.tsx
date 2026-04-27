@@ -79,7 +79,7 @@ export default async function ProgressPage({
           </Suspense>
         ) : (
           <Suspense>
-            <ProgressRecentAttempts tasks={tasks} />
+            <ProgressRecentAttempts />
           </Suspense>
         )}
 

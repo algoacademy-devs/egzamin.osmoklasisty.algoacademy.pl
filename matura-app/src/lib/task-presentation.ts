@@ -8,9 +8,13 @@ export const MEGA_TAG_LABELS: Record<MegaTag, string> = {
 };
 
 export const LEVEL_LABELS: Record<Level, string> = {
-  PP: "PP",
-  PR: "PR",
+  PP: "Podstawa",
+  PR: "Rozszerzenie",
 };
+
+export function levelLabel(level: Level): string {
+  return LEVEL_LABELS[level];
+}
 
 export const TASK_TYPE_LABELS: Record<TaskType, string> = {
   closed_abcd: "Zamknięte ABCD",
