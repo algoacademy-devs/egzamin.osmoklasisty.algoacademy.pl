@@ -249,7 +249,7 @@ export function FilterBar(props: FilterBarProps) {
                   onChange={(e) => onYearChange(e.target.value)}
                 >
                   <option value="all">Wszystkie lata</option>
-                  {years.map((y) => (
+                  {[...years].reverse().map((y) => (
                     <option key={y} value={String(y)}>
                       {y}
                     </option>
