@@ -55,6 +55,7 @@ type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
 type AttemptFilter = "all" | "attempted" | "not_attempted";
 type SortKey =
+  | "none"
   | "year"
   | "difficulty"
   | "solve_rate"
@@ -125,6 +126,7 @@ function normalizeRatingRange(min: number, max: number): [number, number] {
 
 function isSortKey(value: string | null): value is SortKey {
   return (
+    value === "none" ||
     value === "year" ||
     value === "difficulty" ||
     value === "solve_rate" ||
@@ -351,8 +353,8 @@ export function TaskBrowser({
   // want to walk it in natural 1 → N order. Cold-visit year=latest
   // (seeded, no URL param) keeps "difficulty asc" — it's a browse view,
   // not a walk-through.
-  const yearExplicit = searchParams.get("year") !== null;
-  const defaultSort: SortKey = yearExplicit ? "number" : "difficulty";
+  const yearExplicit = searchParams.get("year") !== null && searchParams.get("year") !== "all";
+  const defaultSort: SortKey = yearExplicit ? "number" : "none";
   const defaultDir: SortDir = "asc";
   const sort = isSortKey(searchParams.get("sort"))
     ? (searchParams.get("sort") as SortKey)
@@ -446,6 +448,7 @@ export function TaskBrowser({
           return true;
         })
         .sort((left, right) => {
+          if (sort === "none") return 0;
           if (sort === "worst_score") {
             const leftScore = getAttemptScoreMeta(left.id);
             const rightScore = getAttemptScoreMeta(right.id);
@@ -635,7 +638,8 @@ export function TaskBrowser({
   function clearFilters() {
     navigateSearchParams({
       q: "",
-      dir: "asc",
+      sort: "",
+      dir: "",
       level: "all",
       mega_tag: "all",
       rating_max: String(RATING_MAX),
