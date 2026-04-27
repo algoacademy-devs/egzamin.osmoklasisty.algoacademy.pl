@@ -20,6 +20,7 @@ import {
   stripTaskPrefix,
   difficultyLabel,
   formatTaskIdentity,
+  levelLabel,
 } from "@/lib/task-presentation";
 import {
   loadAttemptsForTask,
@@ -2383,7 +2384,8 @@ function SolveGrading({
     <section className="bg-surface border border-border rounded-md p-5">
       <div className="mb-4">
         <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-          Ocenianie · {formatTaskIdentity(task)}
+          Ocenianie · Zadanie {task.number} · {task.source_year}{" "}
+          {levelLabel(task.source_level)}
         </div>
         <h2 className="mt-1 font-serif text-xl leading-tight text-ink">
           {GRADING_REASSURANCES[textIndex]}
@@ -2614,7 +2616,7 @@ function SolveResultView({
         style={{ animation: "score-in 300ms ease-out both" }}
       >
         <div className="text-xs text-ink-muted">
-          {formatTaskIdentity(task)}
+          Zadanie {task.number} · {task.source_year} {levelLabel(task.source_level)}
         </div>
         <h2 className="mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink text-pretty sm:text-[26px]">
           {headline[tone]}

@@ -130,6 +130,25 @@ exclude half the audience and read AI-slopy.
   grading header + result hero). Następny krok: `git diff --check` żeby
   potwierdzić zero leftover markers, gates (tsc/lint/build), commit merge,
   potem live review solve-shell przez foundera przed ff do main.
+- 2026-04-27 — merge commit `1d3eabb` shipped (gates green, pre-commit
+  hooks pass). Pre-commit eslint zaflagował unused `levelLabel` import
+  w solve-task-shell pod prowizoryczną HEAD compact path (npm run lint
+  z cli przepuszczał warning, pre-commit ma `--max-warnings=0`) — droppped
+  import inline.
+- 2026-04-27 — **founder live review** przez `/dev-compare` mockup
+  (4 zadania × 2 warianty × 2 surface'y, prawdziwe Tailwind tokens,
+  `bg-surface` + `font-serif` + `text-ink-subtle`). Decyzja: **B verbose**
+  dla 2 widocznych miejsc w solve-task-shell — grading status header
+  (linia 2390) i result hero overlabel (linia 2616). Form: `Ocenianie ·
+  Zadanie {N} · {year} {levelLabel(level)}` dla statusu, `Zadanie {N} ·
+  {year} {levelLabel(level)}` dla hero. Rationale: spójność z round-2
+  universal "Podstawa/Rozszerzenie wszędzie" rule, brak duplikatu (N pkt)
+  w eyebrow'e (i tak są w 5xl liczbie pod spodem).
+- 2026-04-27 — sr-only `<h1>` na linii 1650 zostaje z `formatTaskIdentity`
+  (compact). Sr-only = niewidoczne wzrokowo, tylko screen readery; B
+  decision dotyczyła widocznych miejsc, kompaktowy ID lepszy dla SR
+  announce. Import w solve-task-shell trzyma OBA helpery (formatTaskIdentity
+  + levelLabel) — orthogonal use sites.
 
 ## Edge cases / gotchas odkryte podczas pracy
 
