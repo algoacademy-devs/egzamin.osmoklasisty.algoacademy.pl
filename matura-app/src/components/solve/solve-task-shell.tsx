@@ -686,7 +686,6 @@ export function SolveTaskShell({
   const handleAnswerSelect = useCallback(
     (letter: AnswerLetter) => {
       if (selectedAnswer !== null) return;
-      if (!requireAuthOrPrompt()) return;
 
       const effectiveKey =
         answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
@@ -753,7 +752,6 @@ export function SolveTaskShell({
       task.source_year,
       task.source_level,
       confettiEnabled,
-      requireAuthOrPrompt,
     ],
   );
 
@@ -822,7 +820,6 @@ export function SolveTaskShell({
   const handleTfSelect = useCallback(
     (row: number, choice: "P" | "F") => {
       if (!isInstantTf) return;
-      if (!requireAuthOrPrompt()) return;
       const eff = (answerVersions[selectedVersion] ?? "").toUpperCase();
       if (row < 0 || row >= eff.length) return;
       setTfChoices((prev) => {
@@ -841,7 +838,7 @@ export function SolveTaskShell({
         return base;
       });
     },
-    [isInstantTf, answerVersions, selectedVersion, submitTfInstant, requireAuthOrPrompt],
+    [isInstantTf, answerVersions, selectedVersion, submitTfInstant],
   );
 
   const submitThreeDigits = useCallback(
@@ -901,7 +898,6 @@ export function SolveTaskShell({
 
   const handleThreeDigitInput = useCallback(
     (index: number, value: string) => {
-      if (!requireAuthOrPrompt()) return;
       const digit = value.replace(/\D/g, "").slice(-1);
       setThreeDigits((prev) => {
         const next: [string, string, string] = [...prev];
@@ -915,7 +911,7 @@ export function SolveTaskShell({
         return next;
       });
     },
-    [submitThreeDigits, requireAuthOrPrompt],
+    [submitThreeDigits],
   );
 
   const handleThreeDigitKeyDown = useCallback(
@@ -936,7 +932,6 @@ export function SolveTaskShell({
 
   const handleThreeDigitPaste = useCallback(
     (text: string) => {
-      if (!requireAuthOrPrompt()) return;
       const digitsOnly = text.replace(/\D/g, "").slice(0, 3);
       if (digitsOnly.length !== 3) return;
       const trip: [string, string, string] = [
@@ -947,7 +942,7 @@ export function SolveTaskShell({
       setThreeDigits(trip);
       queueMicrotask(() => submitThreeDigits(trip));
     },
-    [submitThreeDigits, requireAuthOrPrompt],
+    [submitThreeDigits],
   );
 
   // ── API-grade path (Invariant A + G) ────────────────────────────────────

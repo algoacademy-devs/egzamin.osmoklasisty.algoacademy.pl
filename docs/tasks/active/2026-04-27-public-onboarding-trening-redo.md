@@ -149,6 +149,45 @@ exclude half the audience and read AI-slopy.
   decision dotyczyła widocznych miejsc, kompaktowy ID lepszy dla SR
   announce. Import w solve-task-shell trzyma OBA helpery (formatTaskIdentity
   + levelLabel) — orthogonal use sites.
+- 2026-04-27 — **`[HUMAN]` reversal: anon ungate dla closed-form instant
+  grade.** Founder zwrócił uwagę że branch'owy `requireAuthOrPrompt()` na
+  ABCD/P-F/3-digit blokuje demo z pierwszego kliku — closed forms nie
+  ruszają backendu (zero AI, zero OPENAI, save do localStorage przez
+  istniejący path w `attempts.ts:137-162`, anon dostaje 401 z
+  `/api/attempts` i silent drop). Drop 4 z 5 guards w solve-task-shell
+  (linie 689, 825, 904, 939) + cleanup ich dep arrays (756, 842, 915,
+  946) — `useCallback` `react-hooks/exhaustive-deps` by zaflagował
+  stale dep, pre-commit `--max-warnings=0` ujebłby commit. **Photo upload
+  gate ZOSTAJE** na linii 1131 (`handleOpenPicker`) — per founder
+  2026-04-27 wieczorem: "na razie AI grade wymaga konta, ADR-0010
+  anon=1 IP-hash quota path zostaje server-side jako defense-in-depth ale
+  UI go nie używa, MVP launch'ujemy z prostszym gate'm". `requireAuthOrPrompt`
+  callback + `isAuthed` prop + `RegistrationPromptModal` zostają nietknięte
+  — używane wyłącznie przez photo path.
+
+## Edge cases / gotchas — anon closed-form ungate
+
+- **`saveAttempt()` w `attempts.ts` JUŻ obsługuje anon:** zapisuje do
+  localStorage zawsze + fire-and-forget POST `/api/attempts`; anon
+  dostaje 401 i silent drop. Komentarz w kodzie jest explicit ("LS stays
+  the only source of truth for them"). Zero zmian w attempts.ts potrzebne.
+- **Server-side `/api/grade` anon-tier path** (per ADR 0010 anon=1
+  IP-hash quota) zostaje aktywny jako defense-in-depth, ale UI nigdy do
+  niego nie wywołuje (modal blokuje przed photo upload). Jeśli kiedyś
+  zdejmiemy gate na photo, anon=1 quota path automatycznie zacznie
+  działać, bez code change'a.
+- **`requireAuthOrPrompt` zostaje** zdefiniowany w solve-task-shell —
+  używany wyłącznie przez `handleOpenPicker` na linii 1131. Nie usuwamy
+  callbacka/proba/komponentu RegistrationPromptModal bo działa dla
+  photo path.
+
+## Next concrete step (zaktualizowane)
+
+Anon closed-form ungate shipped → gates (tsc/lint/build) → commit (5.
+commit na branchu) → ff-merge feat → main → push. Po push smoke-test
+prod-like: anon na `/zadania?onboarding=1` → onboarding → trening →
+klik ABCD → instant grade widoczny → klik photo upload → modal
+otwarty (expected). Self-grade UI = osobny task po launchu.
 
 ## Edge cases / gotchas odkryte podczas pracy
 
