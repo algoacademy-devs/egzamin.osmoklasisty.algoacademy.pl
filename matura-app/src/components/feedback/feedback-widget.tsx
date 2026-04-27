@@ -195,7 +195,7 @@ export function FeedbackWidget() {
                 placeholder={PLACEHOLDER}
                 rows={4}
                 maxLength={MAX_LEN}
-                className="w-full resize-none rounded-sm border border-border bg-surface p-2.5 pr-14 text-sm text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none"
+                className="w-full resize-none rounded-sm border border-border bg-surface p-2.5 pr-14 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
               />
               <span
                 className="pointer-events-none absolute right-2 bottom-2 text-[11px] tabular-nums text-ink-subtle"
@@ -211,7 +211,7 @@ export function FeedbackWidget() {
               onChange={(event) => setEmail(event.target.value)}
               placeholder="Email (opcjonalnie, żebyśmy mogli odpisać)"
               autoComplete="email"
-              className="w-full rounded-sm border border-border bg-surface px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none"
+              className="w-full rounded-sm border border-border bg-surface px-2.5 py-1.5 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
             />
 
             {error ? (

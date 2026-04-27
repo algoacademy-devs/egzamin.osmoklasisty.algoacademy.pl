@@ -104,7 +104,7 @@ export function TaskTile({
   const title = cleanTitle
     ? `${tile.level} ${tile.year} · zad. ${tile.number} · ${scoreLabel} — ${cleanTitle}`
     : `${tile.level} ${tile.year} · zad. ${tile.number} · ${scoreLabel}`;
-  const sizeClass = showContext ? "w-30" : "w-10";
+  const sizeClass = showContext ? "w-full" : "w-10";
   return (
     <Link
       href={tile.href ?? `/solve/${tile.id}`}
@@ -135,8 +135,11 @@ export function TaskTileStrip({
   showContext?: boolean;
 }) {
   if (tiles.length === 0) return null;
+  const containerClass = showContext
+    ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1.5"
+    : "flex flex-wrap gap-1.5";
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className={containerClass}>
       {tiles.map((tile) => (
         <TaskTile key={tile.id} tile={tile} showContext={showContext} />
       ))}

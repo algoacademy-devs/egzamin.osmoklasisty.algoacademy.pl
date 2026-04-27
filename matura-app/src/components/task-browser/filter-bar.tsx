@@ -7,11 +7,7 @@ import type { TaskListItem } from "@/lib/types";
 
 type SubFilter = TaskListItem["sub_tag"] | "all";
 
-export type FilterBarSortKey =
-  | "year"
-  | "number"
-  | "difficulty"
-  | "solve_rate";
+export type FilterBarSortKey = "year" | "number" | "difficulty" | "solve_rate";
 export type FilterBarSortDir = "asc" | "desc";
 
 export type TaskTypeFilter = "all" | "closed" | "open";
@@ -45,14 +41,54 @@ export interface FilterBarProps {
 }
 
 const SORT_OPTIONS = [
-  { value: "year:desc", sort: "year", dir: "desc", label: "Rok: od najnowszych" },
-  { value: "year:asc", sort: "year", dir: "asc", label: "Rok: od najstarszych" },
-  { value: "number:asc", sort: "number", dir: "asc", label: "Numer zadania: rosnąco" },
-  { value: "number:desc", sort: "number", dir: "desc", label: "Numer zadania: malejąco" },
-  { value: "difficulty:asc", sort: "difficulty", dir: "asc", label: "Trudność: od najłatwiejszych" },
-  { value: "difficulty:desc", sort: "difficulty", dir: "desc", label: "Trudność: od najtrudniejszych" },
-  { value: "solve_rate:desc", sort: "solve_rate", dir: "desc", label: "% rozwiązań: najwięcej" },
-  { value: "solve_rate:asc", sort: "solve_rate", dir: "asc", label: "% rozwiązań: najmniej" },
+  {
+    value: "year:desc",
+    sort: "year",
+    dir: "desc",
+    label: "Rok: od najnowszych",
+  },
+  {
+    value: "year:asc",
+    sort: "year",
+    dir: "asc",
+    label: "Rok: od najstarszych",
+  },
+  {
+    value: "number:asc",
+    sort: "number",
+    dir: "asc",
+    label: "Numer zadania: rosnąco",
+  },
+  {
+    value: "number:desc",
+    sort: "number",
+    dir: "desc",
+    label: "Numer zadania: malejąco",
+  },
+  {
+    value: "difficulty:asc",
+    sort: "difficulty",
+    dir: "asc",
+    label: "Trudność: od najłatwiejszych",
+  },
+  {
+    value: "difficulty:desc",
+    sort: "difficulty",
+    dir: "desc",
+    label: "Trudność: od najtrudniejszych",
+  },
+  {
+    value: "solve_rate:desc",
+    sort: "solve_rate",
+    dir: "desc",
+    label: "% rozwiązań: najwięcej",
+  },
+  {
+    value: "solve_rate:asc",
+    sort: "solve_rate",
+    dir: "asc",
+    label: "% rozwiązań: najmniej",
+  },
 ] as const;
 
 /* -------------------- helpers (DRY) -------------------- */
@@ -201,7 +237,7 @@ export function FilterBar(props: FilterBarProps) {
               onChange={(e) => onYearChange(e.target.value)}
             >
               <option value="all">Wszystkie lata</option>
-              {years.map((y) => (
+              {[...years].reverse().map((y) => (
                 <option key={y} value={String(y)}>
                   {y}
                 </option>
@@ -211,9 +247,7 @@ export function FilterBar(props: FilterBarProps) {
 
           {/* SUBTAG */}
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase text-ink-subtle">
-              Temat
-            </span>
+            <span className="text-[11px] uppercase text-ink-subtle">Temat</span>
             <SelectField
               id="filter-subtag"
               value={subTag}
@@ -262,7 +296,9 @@ export function FilterBar(props: FilterBarProps) {
               id="filter-sort"
               value={`${sort}:${dir}`}
               onChange={(e) => {
-                const opt = SORT_OPTIONS.find((o) => o.value === e.target.value);
+                const opt = SORT_OPTIONS.find(
+                  (o) => o.value === e.target.value,
+                );
                 if (opt) onSortChange(opt.sort, opt.dir);
               }}
             >
@@ -287,4 +323,3 @@ export function FilterBar(props: FilterBarProps) {
     </div>
   );
 }
-
