@@ -63,65 +63,40 @@ export function EverPresentCards({ stats }: { stats: GlobalStats }) {
         </h2>
         <span className="text-xs text-ink-subtle">w każdym arkuszu</span>
       </div>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-2 lg:grid-cols-2">
         {items.map((item) => (
-          <EverPresentCard key={item.subTag} item={item} totalYears={stats.totalYears} />
+          <EverPresentCard key={item.subTag} item={item} />
         ))}
       </div>
     </section>
   );
 }
 
-function EverPresentCard({
-  item,
-  totalYears,
-}: {
-  item: TagStats;
-  totalYears: number;
-}) {
+function EverPresentCard({ item }: { item: TagStats }) {
   const solve = presentSolveRate(item.avgSolveRate);
   return (
     <Link
       href={`/zadania?sub_tag=${encodeURIComponent(item.subTag)}`}
-      className="group block h-full rounded-md border border-border bg-surface p-5 transition hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group flex items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 transition hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="font-serif text-lg leading-tight text-ink">
-            {formatSubTag(item.subTag)}
-          </div>
-          <div className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
-            {formatMegaTag(item.megaTag)}
-          </div>
+      <div className="min-w-0 flex-1">
+        <div className="font-serif text-base leading-tight text-ink">
+          {formatSubTag(item.subTag)}
         </div>
-        <span
-          className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium tabular-nums ${difficultyChipClass(item.avgSolveRate)}`}
-          title={`${solve.pct}% maturzystów rozwiązuje średnio`}
-        >
-          {solve.pct}% rozw.
-        </span>
+        <div className="text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
+          {formatMegaTag(item.megaTag)}
+        </div>
       </div>
-      <div className="mt-4 flex items-baseline gap-3 text-sm tabular-nums text-ink-muted">
-        <span>
-          <span className="font-medium text-ink">{item.count}</span> zadań
-        </span>
-        <span aria-hidden>·</span>
-        <span>
-          <span className="font-medium text-ink">{item.totalPoints}</span> pkt
-        </span>
-        <span aria-hidden>·</span>
-        <span>
-          {item.yearsAppeared}/{totalYears} lat
-        </span>
-      </div>
-      <div className="mt-4 flex items-center justify-end text-sm font-medium text-accent-ink">
-        Ćwicz ten temat
-        <ArrowRightIcon
-          width={16}
-          height={16}
-          className="ml-1 transition-transform group-hover:translate-x-0.5"
-        />
-      </div>
+      <span
+        className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium tabular-nums ${difficultyChipClass(item.avgSolveRate)}`}
+      >
+        {solve.pct}%
+      </span>
+      <ArrowRightIcon
+        width={16}
+        height={16}
+        className="shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+      />
     </Link>
   );
 }
@@ -143,7 +118,6 @@ export function EasyPointsList({ stats }: { stats: GlobalStats }) {
         >
           Łatwe punkty
         </h2>
-        <span className="text-xs text-ink-subtle">ucz się ich pierwszych</span>
       </div>
       <ul className="overflow-hidden rounded-md border border-border bg-surface">
         {items.map((item, idx) => (
@@ -153,27 +127,22 @@ export function EasyPointsList({ stats }: { stats: GlobalStats }) {
           >
             <Link
               href={`/zadania?sub_tag=${encodeURIComponent(item.subTag)}`}
-              className="group flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-chip/40 focus-visible:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              className="group flex items-center gap-3 px-4 py-3 transition hover:bg-chip/40 focus-visible:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="font-medium text-ink">{formatSubTag(item.subTag)}</div>
                 <div className="text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
                   {formatMegaTag(item.megaTag)}
                 </div>
               </div>
-              <div className="flex shrink-0 items-baseline gap-3 text-right text-sm tabular-nums text-ink-muted">
-                <span className="font-serif text-lg text-ok">
-                  {Math.round(item.avgSolveRate)}%
-                </span>
-                <span className="text-[11px] text-ink-subtle">
-                  {item.count} zadań
-                </span>
-                <ArrowRightIcon
-                  width={16}
-                  height={16}
-                  className="text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
-                />
-              </div>
+              <span className="shrink-0 font-serif text-lg tabular-nums text-ok">
+                {Math.round(item.avgSolveRate)}%
+              </span>
+              <ArrowRightIcon
+                width={16}
+                height={16}
+                className="shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+              />
             </Link>
           </li>
         ))}
@@ -191,53 +160,47 @@ export function PulapkiList({ stats }: { stats: GlobalStats }) {
   if (items.length === 0) return null;
   return (
     <section className="space-y-3" aria-labelledby="pulapki-heading">
-      <div className="flex items-baseline gap-2">
-        <h2
-          id="pulapki-heading"
-          className="font-serif text-xl leading-tight text-ink"
-        >
-          Pułapki
-        </h2>
-        <span className="text-xs text-ink-subtle">mało rozwiązań, dużo punktów</span>
-      </div>
-      <ul className="overflow-hidden rounded-md border border-warn/40 bg-warn-soft">
+      <h2
+        id="pulapki-heading"
+        className="font-serif text-xl leading-tight text-ink"
+      >
+        Pułapki
+      </h2>
+      <ul className="overflow-hidden rounded-md border-l-2 border-warn bg-surface">
         {items.map((item, idx) => {
           const heavy = item.totalPoints >= 50;
           return (
             <li
               key={item.subTag}
-              className={idx === items.length - 1 ? "" : "border-b border-warn/30"}
+              className={idx === items.length - 1 ? "" : "border-b border-border"}
             >
               <Link
                 href={`/zadania?sub_tag=${encodeURIComponent(item.subTag)}`}
-                className="group flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-warn/10 focus-visible:bg-warn/15 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                className="group flex items-center gap-3 px-4 py-3 transition hover:bg-chip/40 focus-visible:bg-chip/60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
-                <div className="min-w-0">
-                  <div className="font-medium text-ink">
-                    {formatSubTag(item.subTag)}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 font-medium text-ink">
                     {heavy ? (
-                      <span className="ml-2 inline-flex items-center rounded-pill bg-bad/10 px-2 py-0.5 align-middle text-[10px] font-medium text-bad">
-                        duża waga punktowa
-                      </span>
+                      <span
+                        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-bad"
+                        aria-label="duża waga punktowa"
+                        title="duża waga punktowa (≥50 pkt)"
+                      />
                     ) : null}
+                    {formatSubTag(item.subTag)}
                   </div>
                   <div className="text-[11px] uppercase tracking-[0.12em] text-ink-subtle">
                     {formatMegaTag(item.megaTag)}
                   </div>
                 </div>
-                <div className="flex shrink-0 items-baseline gap-3 text-right text-sm tabular-nums text-ink-muted">
-                  <span className="font-serif text-lg text-bad">
-                    {Math.round(item.avgSolveRate)}%
-                  </span>
-                  <span className="text-[11px] text-ink-subtle">
-                    {item.totalPoints} pkt
-                  </span>
-                  <ArrowRightIcon
-                    width={16}
-                    height={16}
-                    className="text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-bad"
-                  />
-                </div>
+                <span className="shrink-0 font-serif text-lg tabular-nums text-bad">
+                  {Math.round(item.avgSolveRate)}%
+                </span>
+                <ArrowRightIcon
+                  width={16}
+                  height={16}
+                  className="shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-bad"
+                />
               </Link>
             </li>
           );
@@ -256,28 +219,16 @@ export function PointsPerArkuszChart({ stats }: { stats: GlobalStats }) {
   const maxAvg = Math.max(...items.map((i) => i.avgPointsPerArkusz), 1);
   const totalAvg = items.reduce((sum, i) => sum + i.avgPointsPerArkusz, 0);
 
-  const topTwoShare = Math.round(
-    ((items[0]?.avgPointsPerArkusz ?? 0) +
-      (items[1]?.avgPointsPerArkusz ?? 0)) /
-      Math.max(totalAvg, 1) *
-      100,
-  );
+  void totalAvg;
   return (
     <section className="space-y-3" aria-labelledby="points-per-arkusz-heading">
-      <div className="flex items-baseline gap-2">
-        <h2
-          id="points-per-arkusz-heading"
-          className="font-serif text-xl leading-tight text-ink"
-        >
-          Z czego składa się arkusz
-        </h2>
-        <span className="text-xs text-ink-subtle">
-          {items[0] ? formatMegaTag(items[0].megaTag).split(",")[0] : ""}
-          {items[1] ? ` + ${formatMegaTag(items[1].megaTag)}` : ""} = {topTwoShare}%
-          punktów
-        </span>
-      </div>
-      <div className="grid gap-3 rounded-md border border-border bg-surface p-5">
+      <h2
+        id="points-per-arkusz-heading"
+        className="font-serif text-xl leading-tight text-ink"
+      >
+        Z czego składa się arkusz
+      </h2>
+      <div className="grid gap-3 rounded-md border border-border bg-surface p-4">
         {items.map((item) => (
           <div key={item.megaTag} className="space-y-1">
             <div className="flex items-baseline justify-between text-sm">
@@ -286,12 +237,12 @@ export function PointsPerArkuszChart({ stats }: { stats: GlobalStats }) {
               </span>
               <span className="tabular-nums text-ink-muted">
                 <span className="font-serif text-lg text-ink">
-                  {item.avgPointsPerArkusz}
+                  {Math.round(item.avgPointsPerArkusz)}
                 </span>{" "}
-                pkt/arkusz
+                <span className="text-xs">pkt</span>
               </span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-pill bg-chip">
+            <div className="h-2 w-full overflow-hidden rounded-pill bg-chip">
               <div
                 className="h-full rounded-pill bg-accent transition-all"
                 style={{ width: `${(item.avgPointsPerArkusz / maxAvg) * 100}%` }}
@@ -317,17 +268,23 @@ export function SubTagStatList({ stats }: { stats: GlobalStats }) {
   });
 
   return (
-    <section className="space-y-3" aria-labelledby="all-tags-heading">
-      <div className="flex items-baseline gap-2">
-        <h2
-          id="all-tags-heading"
-          className="font-serif text-xl leading-tight text-ink"
+    <details className="group rounded-md border border-border bg-surface">
+      <summary
+        id="all-tags-heading"
+        className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-ink-muted hover:text-ink"
+      >
+        <span>
+          <span className="font-serif text-base text-ink">Wszystkie tematy</span>{" "}
+          <span className="text-xs text-ink-subtle">({sortedTags.length})</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
         >
-          Wszystkie tematy
-        </h2>
-        <span className="text-xs text-ink-subtle">{sortedTags.length} sub-tagów</span>
-      </div>
-      <div className="overflow-x-auto rounded-md border border-border bg-surface">
+          ▶
+        </span>
+      </summary>
+      <div className="overflow-x-auto border-t border-border">
         <table className="min-w-full text-left text-sm">
           <thead className={`bg-chip ${HEADING_CLASS}`}>
             <tr>
@@ -385,6 +342,6 @@ export function SubTagStatList({ stats }: { stats: GlobalStats }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </details>
   );
 }
