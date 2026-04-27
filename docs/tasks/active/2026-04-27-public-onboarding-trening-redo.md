@@ -197,6 +197,14 @@ prod-like: anon na `/zadania?onboarding=1` → onboarding → trening →
 klik ABCD → instant grade widoczny → klik photo upload → modal
 otwarty (expected). Self-grade UI = osobny task po launchu.
 
+- 2026-04-27 — drugi merge `origin/main` w branch po race condition:
+  podczas live smoke testu założenia ff'a do main, MajaKw push'nęła
+  `b97cf79` (`fix: add blik and revolut_pay to /payment/route.ts`).
+  Czysty auto-merge — payment/route.ts nie był tknięty na branchu,
+  zero konfliktów. Drugi merge commit w historii brancha; akceptowalne
+  (linear history nie jest projektowym wymogiem, czytelność commit
+  messages > squash optimization).
+
 ## Edge cases / gotchas odkryte podczas pracy
 
 - **Anon = 0 grades supersedes ADR 0010 anon=1.** Server-side anon-tier path
