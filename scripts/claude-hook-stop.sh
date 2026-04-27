@@ -28,13 +28,14 @@ if (( docs_dirty > 0 )); then
   exit 0
 fi
 
-# Emit additionalContext so the agent sees it on its next turn.
+# Emit a top-level systemMessage. Claude Code's Stop hook schema does NOT
+# accept hookSpecificOutput.additionalContext (that field is only valid for
+# PreToolUse/UserPromptSubmit/PostToolUse/PostToolBatch). systemMessage is
+# the schema-valid way to surface a non-blocking warning at turn-end —
+# visible to the user, never blocks the stop.
 cat <<'EOF'
 {
-  "hookSpecificOutput": {
-    "hookEventName": "Stop",
-    "additionalContext": "Turn-end reminder: src/ has uncommitted changes but no docs/tasks/, docs/adr/, docs/state/current.md, or docs/changelog-daily.md update is staged or modified. Before ending — or before the user comes back cold — update the relevant docs/tasks/active/<id>.md so the handoff is self-contained: (1) append to 'Stan pracy' what you just did, (2) capture any gotcha worth preserving, (3) refresh 'Next concrete step'. If multiple tasks were touched, update each one."
-  }
+  "systemMessage": "Turn-end reminder: src/ has uncommitted changes but no docs/tasks/, docs/adr/, docs/state/current.md, or docs/changelog-daily.md update is staged or modified. Before the next handoff goes cold, update docs/tasks/active/<id>.md: (1) append to 'Stan pracy' what was just done, (2) capture any gotcha, (3) refresh 'Next concrete step'."
 }
 EOF
 exit 0
