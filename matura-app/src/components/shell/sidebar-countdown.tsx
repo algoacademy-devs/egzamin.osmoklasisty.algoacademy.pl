@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 // this card needs a single-number display. Keeping the source-of-truth here
 // co-located avoids a cross-imports coupling between shell and landing.
 const MATURA_PP_DATE = new Date("2026-05-05T09:00:00+02:00");
+const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 
 function subscribe(listener: () => void) {
   // Re-ticks every hour — day number changes at most once per day, hourly is
@@ -31,7 +32,9 @@ function daysUntil(target: Date, now: number): number | null {
 
 export function SidebarCountdown() {
   const tick = useSyncExternalStore(subscribe, getCurrentTick, getServerTick);
-  const days = tick === 0 ? null : daysUntil(MATURA_PP_DATE, tick * 1000 * 60 * 60);
+  const now = tick * 1000 * 60 * 60;
+  const dayspp = tick === 0 ? null : daysUntil(MATURA_PP_DATE, now);
+  const dayspr = tick === 0 ? null : daysUntil(MATURA_PR_DATE, now);
 
   return (
     <div className="rounded-md bg-accent-soft px-3.5 py-3 text-accent-ink">
@@ -40,11 +43,20 @@ export function SidebarCountdown() {
       </div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span className="font-serif text-2xl leading-none tabular-nums">
-          {days === null ? "—" : days}
+          {dayspp === null ? "—" : dayspp}
         </span>
         <span className="text-xs text-accent-ink">dni</span>
       </div>
       <div className="mt-1 text-[11px] text-accent-ink">Matura podstawowa · 5 V</div>
+      <div className="mt-2 border-t border-accent-ink/20 pt-2">
+        <div className="flex items-baseline gap-1.5">
+          <span className="font-serif text-2xl leading-none tabular-nums">
+            {dayspr === null ? "—" : dayspr}
+          </span>
+          <span className="text-xs text-accent-ink">dni</span>
+        </div>
+        <div className="mt-1 text-[11px] text-accent-ink">Matura rozszerzona · 11 V</div>
+      </div>
     </div>
   );
 }

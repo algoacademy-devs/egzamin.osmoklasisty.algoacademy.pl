@@ -187,7 +187,6 @@ export function FilterBar(props: FilterBarProps) {
         <div className="flex items-center justify-between gap-2">
           <div className="flex gap-2 py-1 px-2">
             {[
-              { id: "all", label: "Wszystkie" },
               { id: "PP", label: "Podstawa" },
               { id: "PR", label: "Rozszerzenie" },
             ].map((opt) => (
