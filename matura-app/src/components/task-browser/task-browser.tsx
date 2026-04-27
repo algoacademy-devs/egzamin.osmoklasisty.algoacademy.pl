@@ -635,12 +635,11 @@ export function TaskBrowser({
   function clearFilters() {
     navigateSearchParams({
       q: "",
-      dir: "desc",
+      dir: "asc",
       level: "all",
       mega_tag: "all",
       rating_max: String(RATING_MAX),
       rating_min: String(RATING_MIN),
-      sort: "difficulty",
       sub_tag: "all",
       attempt_status: "all",
       task_type: "all",
