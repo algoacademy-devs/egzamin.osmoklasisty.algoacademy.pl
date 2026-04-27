@@ -424,9 +424,7 @@ export function SolveTaskShell({
   const pathname = usePathname();
   const router = useRouter();
   const attemptIdFromUrl = searchParams.get("attempt");
-  /** /progress list uses ?from=progress; after a fresh in-session score we drop it so tab + back match normal /solve. */
-  const backToProgressList =
-    searchParams.get("from") === "progress" && result === null;
+  const backToProgressList = searchParams.get("from") === "progress";
   const buildSolveHref = useCallback(
     (taskId: string) => {
       const next = new URLSearchParams(searchParams.toString());
@@ -1189,14 +1187,14 @@ export function SolveTaskShell({
             <Link
               href={
                 backToProgressList
-                  ? "/rozwiazania"
+                  ? "/progress"
                   : hrefToZadaniaList(searchParams)
               }
               className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
               style={{ transition: "color var(--motion-fast) ease-out" }}
             >
               <BackIcon width={14} height={14} aria-hidden="true" />
-              {backToProgressList ? "Lista zgłoszeń" : "Lista zadań"}
+              {backToProgressList ? "Postępy" : "Lista zadań"}
             </Link>
             <button
               aria-label={

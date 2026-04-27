@@ -98,7 +98,7 @@ function buildRows(
       const attempt = latest.get(task.id);
       const score = attempt ? extractScore(attempt) : null;
       if (score && score.max > 0 && score.awarded === score.max) solved += 1;
-      return buildTaskTileData(task, score);
+      return { ...buildTaskTileData(task, score), href: `/solve/${task.id}?from=progress` };
     });
     return {
       year: group.year,

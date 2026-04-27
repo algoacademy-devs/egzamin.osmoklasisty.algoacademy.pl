@@ -151,7 +151,7 @@ export function ProgressTracker({
                   }
                   return {
                     ...buildTaskTileData(task, score),
-                    href: `/solve/${task.id}?sub_tag=${encodeURIComponent(sub)}`,
+                    href: `/solve/${task.id}?sub_tag=${encodeURIComponent(sub)}&from=progress`,
                   };
                 });
                 const total = subTasks.length;

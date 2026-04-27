@@ -74,13 +74,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Twoje rozwiązania",
     href: "/rozwiazania",
     icon: ListIcon,
-    matcher: (pathname, search) => {
-      if (pathname === "/rozwiazania") return true;
-      if (pathname.startsWith("/solve/")) {
-        return new URLSearchParams(search).get("from") === "progress";
-      }
-      return false;
-    },
+    matcher: (pathname) => pathname === "/rozwiazania",
   },
   {
     id: "profile",
