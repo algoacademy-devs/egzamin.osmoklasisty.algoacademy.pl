@@ -15,15 +15,16 @@ import { CheckIcon, CloseIcon } from "@/components/ui/icons";
 /**
  * AttemptToast — cross-tab "Zapisano!" snackbar.
  *
- * Listens to `ATTEMPTS_UPDATED_EVENT` (same-tab) and `storage` (cross-tab)
- * and surfaces each **new** attempt the user has not "finished" seeing (dismiss
- * or auto-dismiss) — not only `attempts[0]`. A FIFO queue: if several grades
- * complete, toasts play one after another instead of the latest replacing
- * the rest. Auto-hides after 10s; user can close earlier.
+ * Listens to `ATTEMPTS_UPDATED_EVENT` (same-tab) and `storage` (cross-tab).
+ * Replace-mode: the newest unseen attempt is shown immediately and replaces
+ * any toast currently on screen. Older unseen attempts arriving in the same
+ * batch are silently marked "seen" (no backfill) — the user only ever sees
+ * one toast at a time, and it's always the latest. The previous FIFO-queue
+ * behaviour drowned users in 50s of stacked confirmations after grading
+ * several tasks back-to-back.
  *
  * On mount, every attempt already in `localStorage` is marked "seen" (no
- * phantom toasts for history). Cross-tab saves still queue if this tab
- * has not yet shown a toast for that `attempt.id`.
+ * phantom toasts for history).
  *
  * **Background grading:** if the user navigates while `/api/grade` is
  * still running, a late save can show a task-numbered snackbar with a
@@ -33,8 +34,9 @@ import { CheckIcon, CloseIcon } from "@/components/ui/icons";
  * `layout.tsx`; anonymous visitors never mount this component).
  */
 
-/** Visible for 10s unless the user dismisses first. */
-const TOAST_TTL_MS = 10_000;
+/** Visible for 3.5s unless the user dismisses first — matches the rest of
+ *  the app's snackbar cadence (feedback-widget uses 3s). */
+const TOAST_TTL_MS = 3500;
 
 interface ToastState {
   key: number;
@@ -100,12 +102,10 @@ function buildToastStateForAttempt(attempt: StoredAttempt): ToastState {
 
 export function AttemptToast() {
   const [toast, setToast] = useState<ToastState | null>(null);
-  const [drainTick, setDrainTick] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastRef = useRef<ToastState | null>(null);
 
   const fullyShownAttemptIdsRef = useRef<Set<string>>(new Set());
-  const queueRef = useRef<string[]>([]);
 
   useLayoutEffect(() => {
     toastRef.current = toast;
@@ -119,21 +119,26 @@ export function AttemptToast() {
 
     const handleUpdate = () => {
       const attempts = loadAttempts();
-      const onScreenId = toastRef.current?.attemptId ?? null;
-      const toEnqueue = attempts
-        .filter(
-          (a) =>
-            !fullyShownAttemptIdsRef.current.has(a.id) &&
-            !queueRef.current.includes(a.id) &&
-            a.id !== onScreenId,
-        )
-        .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-      for (const a of toEnqueue) {
-        queueRef.current.push(a.id);
+      const unseen = attempts
+        .filter((a) => !fullyShownAttemptIdsRef.current.has(a.id))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      if (unseen.length === 0) return;
+
+      const newest = unseen[0]!;
+      // Older unseen attempts in the same batch are dropped — replace mode
+      // means the user only ever sees the latest.
+      for (let i = 1; i < unseen.length; i++) {
+        fullyShownAttemptIdsRef.current.add(unseen[i]!.id);
       }
-      if (toEnqueue.length > 0) {
-        setDrainTick((d) => d + 1);
+
+      const onScreen = toastRef.current;
+      if (onScreen?.attemptId === newest.id) return;
+      // Mark the toast we are about to replace as "seen" so it doesn't
+      // re-surface later via a stray event.
+      if (onScreen) {
+        fullyShownAttemptIdsRef.current.add(onScreen.attemptId);
       }
+      setToast(buildToastStateForAttempt(newest));
     };
 
     const handleStorage = (event: StorageEvent) => {
@@ -150,30 +155,12 @@ export function AttemptToast() {
     };
   }, []);
 
-  // Dequeue the next attempt whenever nothing is on screen and the queue
-  // (or drain) says there is more work.
-  useEffect(() => {
-    if (toast !== null) {
-      return;
-    }
-    while (queueRef.current.length > 0) {
-      const id = queueRef.current.shift()!;
-      const att = loadAttempts().find((a) => a.id === id);
-      if (!att) {
-        continue;
-      }
-      setToast(buildToastStateForAttempt(att));
-      return;
-    }
-  }, [toast, drainTick]);
-
   const finishAndClear = (attemptId: string) => {
     fullyShownAttemptIdsRef.current.add(attemptId);
     setToast(null);
-    setDrainTick((d) => d + 1);
   };
 
-  // Auto-dismiss; then mark shown and show next from queue.
+  // Auto-dismiss after TTL.
   useEffect(() => {
     if (!toast) {
       return;
@@ -191,7 +178,6 @@ export function AttemptToast() {
         }
         return current;
       });
-      setDrainTick((d) => d + 1);
     }, toast.ttlMs);
     return () => {
       if (timerRef.current) {
