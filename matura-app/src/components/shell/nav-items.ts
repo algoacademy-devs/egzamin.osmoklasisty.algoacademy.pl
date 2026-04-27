@@ -71,7 +71,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     id: "rozwiazania",
-    label: "Rozwiązania",
+    label: "Twoje rozwiązania",
     href: "/rozwiazania",
     icon: ListIcon,
     matcher: (pathname, search) => {

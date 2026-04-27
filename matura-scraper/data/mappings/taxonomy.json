@@ -23,7 +23,6 @@
   "Geometria": [
     "planimetria",
     "geometria_analityczna",
-    "geometria_wektorowa_okręgi",
     "stereometria"
   ],
   "Dyskretna": [

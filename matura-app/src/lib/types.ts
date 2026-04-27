@@ -25,7 +25,6 @@ export type SubTag =
   | "równania_trygonometryczne"
   | "planimetria"
   | "geometria_analityczna"
-  | "geometria_wektorowa_okręgi"
   | "stereometria"
   | "kombinatoryka"
   | "prawdopodobieństwo"
