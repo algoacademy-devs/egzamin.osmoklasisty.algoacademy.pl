@@ -62,7 +62,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/progress",
     icon: ProgressIcon,
     matcher: (pathname, search) => {
-      if (pathname === "/progress" || pathname === "/stats") return true;
+      if (pathname === "/progress") return true;
       if (pathname.startsWith("/task/") || pathname.startsWith("/solve/")) {
         return new URLSearchParams(search).get("from") === "progress";
       }

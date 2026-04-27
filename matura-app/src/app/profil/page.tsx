@@ -2,9 +2,7 @@ import Link from "next/link";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 import { isUserPremium } from "@/db/queries";
-import { getUniqueSubTags, getYears } from "@/lib/tasks";
 import { MaturaGoalToggle } from "@/components/profil/matura-goal-toggle";
-import { StudyModeCard } from "@/components/profil/study-mode-card";
 import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
 
 /**
@@ -23,9 +21,6 @@ export default async function ProfilePage() {
   const isPremium = user
     ? await isUserPremium(user.id).catch(() => false)
     : false;
-
-  const availableSubTags = getUniqueSubTags();
-  const years = getYears();
 
   return (
     <main className="min-h-screen bg-ground px-4 py-10 sm:px-6">
@@ -69,7 +64,6 @@ export default async function ProfilePage() {
         ) : null}
 
         <MaturaGoalToggle />
-        <StudyModeCard availableSubTags={availableSubTags} years={years} />
 
         {!isPremium ? (
           <div className="mt-4">

@@ -5,7 +5,6 @@ import { SearchIcon, ChevronDownIcon } from "@/components/ui/icons";
 import { formatSubTag } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
-type LevelFilter = "all" | "PP" | "PR";
 type SubFilter = TaskListItem["sub_tag"] | "all";
 
 export type FilterBarSortKey =
@@ -25,7 +24,6 @@ interface RatingPreset {
 
 export interface FilterBarProps {
   query: string;
-  level: LevelFilter;
   subTag: SubFilter;
   year: string;
   ratingMin: number;
@@ -38,7 +36,6 @@ export interface FilterBarProps {
   ratingPresets: readonly RatingPreset[];
   hasActiveFilters: boolean;
   onQueryChange: (value: string) => void;
-  onLevelChange: (level: LevelFilter) => void;
   onSubTagChange: (sub: SubFilter) => void;
   onYearChange: (year: string) => void;
   onRatingPresetChange: (min: number, max: number) => void;
@@ -118,7 +115,6 @@ function Tab({
 export function FilterBar(props: FilterBarProps) {
   const {
     query,
-    level,
     subTag,
     year,
     ratingMin,
@@ -131,7 +127,6 @@ export function FilterBar(props: FilterBarProps) {
     ratingPresets,
     hasActiveFilters,
     onQueryChange,
-    onLevelChange,
     onSubTagChange,
     onYearChange,
     onRatingPresetChange,
@@ -148,16 +143,6 @@ export function FilterBar(props: FilterBarProps) {
     setPrevQuery(query);
     setInputValue(query);
   }
-
-  const advancedActiveCount =
-    (year !== "all" ? 1 : 0) +
-    (subTag !== "all" ? 1 : 0) +
-    (ratingMin !== ratingPresets[0]?.min ||
-    ratingMax !== ratingPresets[0]?.max
-      ? 1
-      : 0);
-
-  const [showAdvanced, setShowAdvanced] = useState(advancedActiveCount > 0);
 
   function handleQueryChange(value: string) {
     setInputValue(value);
@@ -182,173 +167,124 @@ export function FilterBar(props: FilterBarProps) {
         />
       </label> */}
 
-      {/* HEADER */}
-      <div className="outline outline-border rounded-md bg-surface p-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-2 py-1 px-2">
+      {/* FILTER CARD */}
+      <div className="outline outline-border rounded-md bg-surface p-4 flex flex-col gap-3">
+        {/* TYPE */}
+        <section className="flex flex-col gap-1.5">
+          <label className="text-[11px] uppercase text-ink-subtle">
+            Typ zadania
+          </label>
+          <div className="inline-flex gap-2">
             {[
-              { id: "PP", label: "Podstawa" },
-              { id: "PR", label: "Rozszerzenie" },
+              { id: "all", label: "Wszystkie" },
+              { id: "closed", label: "Zamknięte" },
+              { id: "open", label: "Otwarte" },
             ].map((opt) => (
               <Tab
                 key={opt.id}
-                active={level === opt.id}
-                onClick={() => onLevelChange(opt.id as LevelFilter)}
+                active={taskType === opt.id}
+                onClick={() => onTaskTypeChange(opt.id as TaskTypeFilter)}
               >
                 {opt.label}
               </Tab>
             ))}
           </div>
+        </section>
 
-          <button onClick={() => setShowAdvanced((v) => !v)}>
-            <ChevronDownIcon
-              width={18}
-              height={18}
-              className={`transition-transform ${
-                showAdvanced ? "rotate-180" : "rotate-0"
-              }`}
-            />
-          </button>
-        </div>
+        <div className="flex flex-wrap items-end gap-4">
+          {/* YEAR */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] uppercase text-ink-subtle">Rok</span>
+            <SelectField
+              id="filter-year"
+              value={year}
+              onChange={(e) => onYearChange(e.target.value)}
+            >
+              <option value="all">Wszystkie lata</option>
+              {years.map((y) => (
+                <option key={y} value={String(y)}>
+                  {y}
+                </option>
+              ))}
+            </SelectField>
+          </label>
 
-        {/* ACCORDION */}
-        {showAdvanced && (
-          <div className="flex flex-col gap-3 mx-2 border-t border-border py-3 mt-2">
-            {/* TYPE */}
-            <section className="flex flex-col gap-1.5">
-              <label className="text-[11px] uppercase text-ink-subtle">
-                Typ zadania
-              </label>
-              <div className="inline-flex gap-2">
-                {[
-                  { id: "all", label: "Wszystkie" },
-                  { id: "closed", label: "Zamknięte" },
-                  { id: "open", label: "Otwarte" },
-                ].map((opt) => (
-                  <Tab
-                    key={opt.id}
-                    active={taskType === opt.id}
-                    onClick={() => onTaskTypeChange(opt.id as TaskTypeFilter)}
-                  >
-                    {opt.label}
-                  </Tab>
-                ))}
-              </div>
-            </section>
+          {/* SUBTAG */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] uppercase text-ink-subtle">
+              Temat
+            </span>
+            <SelectField
+              id="filter-subtag"
+              value={subTag}
+              onChange={(e) => onSubTagChange(e.target.value as SubFilter)}
+            >
+              <option value="all">Wszystkie tematy</option>
+              {availableSubTags.map((sub) => (
+                <option key={sub} value={sub}>
+                  {formatSubTag(sub)}
+                </option>
+              ))}
+            </SelectField>
+          </label>
 
-            <div className="flex flex-wrap items-end gap-4">
-              {/* YEAR */}
-              <label className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase text-ink-subtle">
-                  Rok
-                </span>
-                <SelectField
-                  id="filter-year"
-                  value={year}
-                  onChange={(e) => onYearChange(e.target.value)}
-                >
-                  <option value="all">Wszystkie lata</option>
-                  {years.map((y) => (
-                    <option key={y} value={String(y)}>
-                      {y}
-                    </option>
-                  ))}
-                </SelectField>
-              </label>
-
-              {/* SUBTAG */}
-              <label className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase text-ink-subtle">
-                  Temat
-                </span>
-                <SelectField
-                  id="filter-subtag"
-                  value={subTag}
-                  onChange={(e) =>
-                    onSubTagChange(e.target.value as SubFilter)
-                  }
-                >
-                  <option value="all">Wszystkie tematy</option>
-                  {availableSubTags.map((sub) => (
-                    <option key={sub} value={sub}>
-                      {formatSubTag(sub)}
-                    </option>
-                  ))}
-                </SelectField>
-              </label>
-
-              {/* DIFFICULTY */}
-              <label className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase text-ink-subtle">
-                  Trudność
-                </span>
-                <SelectField
-                  id="filter-difficulty"
-                  value={String(
-                    ratingPresets.findIndex(
-                      (p) =>
-                        p.min === ratingMin && p.max === ratingMax
-                    )
-                  )}
-                  onChange={(e) => {
-                    const p = ratingPresets[Number(e.target.value)];
-                    if (p) onRatingPresetChange(p.min, p.max);
-                  }}
-                >
-                  {ratingPresets.map((p, i) => (
-                    <option key={p.label} value={i}>
-                      {p.label}
-                    </option>
-                  ))}
-                </SelectField>
-              </label>
-
-              {/* SORT */}
-              <label className="flex flex-col gap-1">
-                <span className="text-[11px] uppercase text-ink-subtle">
-                  Sortowanie
-                </span>
-                <SelectField
-                  id="filter-sort"
-                  value={`${sort}:${dir}`}
-                  onChange={(e) => {
-                    const opt = SORT_OPTIONS.find(
-                      (o) => o.value === e.target.value
-                    );
-                    if (opt) onSortChange(opt.sort, opt.dir);
-                  }}
-                >
-                  {SORT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </SelectField>
-              </label>
-
-              {hasActiveFilters && (
-                <button
-                  onClick={onResetFilters}
-                  className="ml-auto text-xs underline"
-                >
-                  Wyczyść filtry
-                </button>
+          {/* DIFFICULTY */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] uppercase text-ink-subtle">
+              Trudność
+            </span>
+            <SelectField
+              id="filter-difficulty"
+              value={String(
+                ratingPresets.findIndex(
+                  (p) => p.min === ratingMin && p.max === ratingMax,
+                ),
               )}
-            </div>
-          </div>
-        )}
+              onChange={(e) => {
+                const p = ratingPresets[Number(e.target.value)];
+                if (p) onRatingPresetChange(p.min, p.max);
+              }}
+            >
+              {ratingPresets.map((p, i) => (
+                <option key={p.label} value={i}>
+                  {p.label}
+                </option>
+              ))}
+            </SelectField>
+          </label>
+
+          {/* SORT */}
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] uppercase text-ink-subtle">
+              Sortowanie
+            </span>
+            <SelectField
+              id="filter-sort"
+              value={`${sort}:${dir}`}
+              onChange={(e) => {
+                const opt = SORT_OPTIONS.find((o) => o.value === e.target.value);
+                if (opt) onSortChange(opt.sort, opt.dir);
+              }}
+            >
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </SelectField>
+          </label>
+
+          {hasActiveFilters && (
+            <button
+              onClick={onResetFilters}
+              className="ml-auto text-xs underline"
+            >
+              Wyczyść filtry
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-function activeRatingPresetKey(
-  presets: readonly RatingPreset[],
-  min: number,
-  max: number
-) {
-  const index = presets.findIndex(
-    (p) => p.min === min && p.max === max
-  );
-  return index >= 0 ? String(index) : "0";
-}
