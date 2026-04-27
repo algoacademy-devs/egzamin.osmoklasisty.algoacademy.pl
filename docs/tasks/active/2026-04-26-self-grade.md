@@ -45,6 +45,11 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-27 — Iteration #28: revert emoji removal per founder. design-ux
+  agent argued Pass D „emoji only celebration" rule, but ✏️ on secondary
+  CTA + 📄 on PDF link were intentional UX (path differentiation z AI
+  primary camera button + external-PDF affordance). Founder intent overrides
+  agent design opinion. Restored both.
 - 2026-04-27 — Iteration #27: thorough review pass via 3 specialized agents
   (code-reviewer, silent-failure-hunter, design-ux). Top fixes shipped:
   → 🔴 SHIP-BLOCKING: `/api/attempts` GET DTO was missing `source` field —

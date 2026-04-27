@@ -2005,6 +2005,7 @@ function SolveIntro({
               onClick={onSelfGrade}
               className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-sm border border-border bg-transparent px-4 py-2.5 text-sm font-medium text-ink hover:bg-chip transition"
             >
+              <span aria-hidden="true">✏️</span>
               <span>Oceń samodzielnie</span>
             </button>
           ) : null}

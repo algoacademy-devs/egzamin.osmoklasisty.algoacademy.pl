@@ -127,7 +127,7 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
           rel="noopener noreferrer"
           className="text-[11px] text-ink-subtle hover:text-ink-muted underline decoration-dotted self-start"
         >
-          Otwórz oryginalne zasady oceniania (PDF CKE)
+          📄 Otwórz oryginalne zasady oceniania (PDF CKE)
         </a>
       )}
 
