@@ -435,16 +435,31 @@ i nie ma już quoty wypada cicho.
   in SolveIntro error card, already gated via `canRetrySamePhoto` prop — those were already correct.
   The only broken copy was the retry button label in SolveResultView. Minimal 3-line change.
 
+- 2026-04-26 — Iteration #29: KaTeX surgical wrap in `RubricBody` — wrapped 4 render
+  points (`tier.text`, `etap`, `alt`, `para` blocks) in `<MathText>`. Plain text passes
+  through unchanged so Unicode-only rubrics (the cleaned v2 corpus) render identically;
+  `$...
+
+ segments will get KaTeX-rendered when content evolves to use them. **Latent
+  HTML-injection bug found in `MathText` while auditing**: plain-text segments were
+  injected as raw HTML without escaping, and our cleaned rubrics contain `0<x<100` (no
+  spaces) which would break HTML parsing. Hardened `MathText.renderMathLine` with
+  HTML-escape for plain-text segments only — KaTeX output is safe under `trust: false`.
+  Pre-existing bug across the 8 MathText callsites in main, but my wrap is what exposes
+  the cleaned-rubric content to it. Net diff: +1 import in self-grade-form.tsx + 4
+  render-point wraps; +escape helper +matchAll-based renderMathLine in math-text.tsx.
+
 ## Next concrete step (if I walked away right now)
 
 Tasks 7, 8, 9, 10, 11, 12 done. Self-grade core flow is fully wired and badges are
-visible in both list views.
+visible in both list views. KaTeX wrap landed surgically.
 
 Remaining work before this task closes:
-1. **E2E manual checklist** (spec § 9.3) — verify the full flow on mobile viewport.
-2. **`safeLogEvent('attempt.self_graded', ...)` gate** — currently API route logs it;
+1. **Verify build** — `npx tsc --noEmit && npm run lint && npm run test` after KaTeX wrap.
+2. **E2E manual checklist** (spec § 9.3) — verify the full flow on mobile viewport.
+3. **`safeLogEvent('attempt.self_graded', ...)` gate** — currently API route logs it;
    confirm the shell path doesn't double-log for anon LS-only attempts.
-3. **Docs closure**: update `current.md`, add `changelog-daily.md` entry, mark task done.
+4. **Docs closure**: update `current.md`, add `changelog-daily.md` entry, mark task done.
 
 ## Open questions / needs user input
 

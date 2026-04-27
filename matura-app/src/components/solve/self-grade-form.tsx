@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Task } from "@/lib/types";
 import type { SelfGradeResult } from "@/lib/attempts";
+import { MathText } from "@/components/math-text";
 import cleanedRubrics from "@/data/cleaned-rubrics-v2.json";
 
 const CLEANED: Record<string, string> = cleanedRubrics as Record<string, string>;
@@ -240,7 +241,12 @@ function RubricBody({
               }
             >
               <span className="font-bold text-ink">{b.pts} pkt</span>
-              {b.text && <span className="text-ink-muted"> – {b.text}</span>}
+              {b.text && (
+                <span className="text-ink-muted">
+                  {" – "}
+                  <MathText text={b.text} />
+                </span>
+              )}
             </div>
           );
         }
@@ -250,7 +256,7 @@ function RubricBody({
               key={i}
               className="font-bold text-ink mt-5 first:mt-0 mb-1 text-[13px]"
             >
-              {b.text}
+              <MathText text={b.text} />
             </div>
           );
         }
@@ -267,13 +273,14 @@ function RubricBody({
         if (b.kind === "alt") {
           return (
             <div key={i} className="text-ink-muted pl-3">
-              – {b.text}
+              {"– "}
+              <MathText text={b.text} />
             </div>
           );
         }
         return (
           <div key={i} className="text-ink-muted pl-3">
-            {b.text}
+            <MathText text={b.text} />
           </div>
         );
       })}
