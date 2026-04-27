@@ -45,6 +45,10 @@ const PUBLIC_API_PREFIXES = [
   "/api/auth/session", // client-side auth check — returns 401 if not logged in
   // Guarded by ARKUSZ_IMAGES_SYNC_SECRET inside the route (no session cookie).
   "/api/admin/sync-arkusz-images",
+  // Arkusz image renderer — /solve/[id] page is public per the [HUMAN]
+  // 2026-04-27 anon-can-browse decision, so its image fetch must be public
+  // too. Otherwise anon sees text-only solve view (image 307→SSO→fail).
+  "/api/solve/arkusz-image",
 ];
 
 // Dev-only escape hatch — skips the HTTP session check entirely when

@@ -180,6 +180,14 @@ exclude half the audience and read AI-slopy.
   używany wyłącznie przez `handleOpenPicker` na linii 1131. Nie usuwamy
   callbacka/proba/komponentu RegistrationPromptModal bo działa dla
   photo path.
+- **2026-04-27 — image-fetch middleware oversight (live smoke caught):**
+  branch dodał `/zadania`, `/solve/`, `/task/` do `PUBLIC_PATH_PREFIXES`
+  ale ZAPOMNIAŁ dodać `/api/solve/arkusz-image` do `PUBLIC_API_PREFIXES`.
+  Skutek: anon na `/solve/[id]` widział TYLKO tekst zadania, obrazek
+  arkusza leciał 307→SSO→fail. Founder zgłosił podczas live smoke testu.
+  Fix: jedna linia w `middleware.ts:48` — dodany endpoint do public
+  list z komentarzem provenance. Symetryczna logika: jeśli strona jest
+  public, jej krytyczne API dependencies też muszą być.
 
 ## Next concrete step (zaktualizowane)
 
