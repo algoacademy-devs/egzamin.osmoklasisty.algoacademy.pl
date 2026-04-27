@@ -23,13 +23,11 @@
   "Geometria": [
     "planimetria",
     "geometria_analityczna",
-    "geometria_wektorowa_okręgi",
     "stereometria"
   ],
   "Dyskretna": [
     "kombinatoryka",
     "prawdopodobieństwo",
-    "prawdopodobieństwo_zaawansowane",
     "statystyka"
   ]
 }

@@ -433,7 +433,7 @@ export async function POST(request: Request) {
           error: {
             type: "anon_quota_exceeded",
             message:
-              "Wykorzystałeś darmową ocenę. Zaloguj się, żeby dostać 20 więcej.",
+              "Darmowa ocena wykorzystana. Zaloguj się, żeby dostać 20 więcej.",
             login_url: buildLoginUrl(),
           },
         },

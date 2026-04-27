@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   isAttemptGradeResultUnseen,
   getGradeSeenServerSnapshot,
@@ -17,15 +25,15 @@ import {
   type StoredAttempt,
 } from "@/lib/attempts";
 import { SparkleIcon } from "@/components/ui/icons";
-import type { TaskListItem } from "@/lib/types";
+import type { Level, TaskListItem } from "@/lib/types";
 import {
   difficultyClass,
-  difficultyColor,
   difficultyLabel,
   difficultyTo100,
   formatMegaTag,
   formatSubTag,
   formatTaskTypeGroup,
+  levelLabel,
   stripTaskPrefix,
   formatTaskType,
   type DifficultyClass,
@@ -47,6 +55,7 @@ type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
 type AttemptFilter = "all" | "attempted" | "not_attempted";
 type SortKey =
+  | "none"
   | "year"
   | "difficulty"
   | "solve_rate"
@@ -117,6 +126,7 @@ function normalizeRatingRange(min: number, max: number): [number, number] {
 
 function isSortKey(value: string | null): value is SortKey {
   return (
+    value === "none" ||
     value === "year" ||
     value === "difficulty" ||
     value === "solve_rate" ||
@@ -175,9 +185,19 @@ function matchesTagFilters(
 // — students searching real math vocab ("kwadratowa", "trójkąt") find
 // nothing. P1 — app ships without it since browse-by-filter is primary,
 // but the founder flagged it as a trust tax (2026-04-24).
+// Split the user query on whitespace and require EACH token to appear in the
+// haystack (order-independent AND match). Without this, "1 2025 PR" would
+// look for the literal substring "1 2025 pr" — but in the haystack join
+// `task.number` ("1") is far from `task.source_year` ("2025"), with `task.id`
+// + `task.title` between them, so the substring never matches. AND-of-tokens
+// matches what users actually type ("zadanie 25 z 2015 PR", "geometria 2024",
+// "Podstawa logarytmy"). Single-token queries are a 1-element array → behave
+// identically to the previous `.includes(query)` call.
 function matchesTaskSearch(haystack: string, query: string): boolean {
   if (!query) return true;
-  return haystack.includes(query);
+  const tokens = query.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+  return tokens.every((token) => haystack.includes(token));
 }
 
 // Closed tasks are categorically simpler for a student than open ones:
@@ -343,8 +363,8 @@ export function TaskBrowser({
   // want to walk it in natural 1 → N order. Cold-visit year=latest
   // (seeded, no URL param) keeps "difficulty asc" — it's a browse view,
   // not a walk-through.
-  const yearExplicit = searchParams.get("year") !== null;
-  const defaultSort: SortKey = yearExplicit ? "number" : "difficulty";
+  const yearExplicit = searchParams.get("year") !== null && searchParams.get("year") !== "all";
+  const defaultSort: SortKey = yearExplicit ? "number" : "none";
   const defaultDir: SortDir = "asc";
   const sort = isSortKey(searchParams.get("sort"))
     ? (searchParams.get("sort") as SortKey)
@@ -353,7 +373,10 @@ export function TaskBrowser({
     ? (searchParams.get("dir") as SortDir)
     : defaultDir;
   const taskQuery = searchParams.get("q")?.trim() ?? "";
-  const normalizedTaskQuery = normalizeSearchValue(taskQuery);
+  // Deferred so the heavy filter+sort doesn't block the input thread —
+  // input keystrokes paint immediately, list catches up 1 frame later.
+  const deferredTaskQuery = useDeferredValue(taskQuery);
+  const normalizedTaskQuery = normalizeSearchValue(deferredTaskQuery);
 
   const taskHaystacks = useMemo(
     () =>
@@ -372,6 +395,7 @@ export function TaskBrowser({
                 task.title,
                 String(task.source_year),
                 task.source_level,
+                levelLabel(task.source_level),
                 formatMegaTag(task.mega_tag),
                 formatSubTag(task.sub_tag),
                 formatTaskType(task.task_type),
@@ -435,6 +459,7 @@ export function TaskBrowser({
           return true;
         })
         .sort((left, right) => {
+          if (sort === "none") return 0;
           if (sort === "worst_score") {
             const leftScore = getAttemptScoreMeta(left.id);
             const rightScore = getAttemptScoreMeta(right.id);
@@ -624,12 +649,12 @@ export function TaskBrowser({
   function clearFilters() {
     navigateSearchParams({
       q: "",
-      dir: "desc",
+      sort: "",
+      dir: "",
       level: "all",
       mega_tag: "all",
       rating_max: String(RATING_MAX),
       rating_min: String(RATING_MIN),
-      sort: "difficulty",
       sub_tag: "all",
       attempt_status: "all",
       task_type: "all",
@@ -904,7 +929,7 @@ function YearGroupedList({
   // the overall feel still tracks the active sort direction.
   const groupMap = new Map<
     string,
-    { year: number; level: string; items: TaskListItem[] }
+    { year: number; level: Level; items: TaskListItem[] }
   >();
   for (const t of tasks) {
     const key = `${t.source_year}-${t.source_level}`;
@@ -927,7 +952,7 @@ function YearGroupedList({
         const stats = yearGroupStats.get(group.year);
         const groupKey = `${group.year}-${group.level}`;
         const isCollapsed = collapsedGroups.get(groupKey) ?? false;
-        const headerLabel = `${group.year} ${group.level}${
+        const headerLabel = `${group.year} ${levelLabel(group.level)}${
           stats ? ` — ${stats.total} zadań, ${stats.solved} rozwiązanych ${stats.percentSolved}%` : ""
         }`;
         return (
@@ -948,8 +973,8 @@ function YearGroupedList({
                 <span className="font-serif text-[20px] leading-none tabular-nums text-ink">
                   {group.year}
                 </span>
-                <span className="text-[11px] font-medium uppercase tracking-wide text-ink-subtle">
-                  {group.level}
+                <span className="text-[11px] font-medium text-ink-subtle">
+                  {levelLabel(group.level)}
                 </span>
                 {stats ? (
                   <span className="text-[11px] text-ink-subtle tabular-nums">
@@ -974,7 +999,7 @@ function YearGroupedList({
                   max={Math.max(stats.total, 1)}
                   variant="ok"
                   height="sm"
-                  aria-label={`Postęp dla ${group.year} ${group.level}`}
+                  aria-label={`Postęp dla ${group.year} ${levelLabel(group.level)}`}
                 />
               ) : null}
             </button>
@@ -1013,8 +1038,16 @@ function TaskRow({
   divider: boolean;
 }) {
   const difficulty100 = difficultyTo100(task.difficulty_rating);
-  const diffColor = difficultyColor(task);
   const diffLabel = difficultyLabel(task);
+  const diffTier = difficultyClass(task);
+  // Match desktop tier-pill colors so mobile + desktop agree on the same task.
+  const diffTierClass: Record<DifficultyClass, string> = {
+    very_easy: "bg-[#16a34a] text-surface",
+    easy: "bg-[#65a30d] text-surface",
+    medium: "bg-[#ca8a04] text-surface",
+    hard: "bg-[#c2410c] text-surface",
+    very_hard: "bg-[#b91c1c] text-surface",
+  };
   const href = getSolveHref(task.id);
 
   // Visual status (solved / partial / none) is derived from the ratio but the
@@ -1082,9 +1115,9 @@ function TaskRow({
           ) : null}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-ink-subtle">
-          <span>{task.source_year}</span>
+          <span className="tabular-nums">{task.source_year}</span>
           <span aria-hidden="true">·</span>
-          <span>{task.source_level}</span>
+          <span>{levelLabel(task.source_level)}</span>
           <span aria-hidden="true">·</span>
           <span>{formatTaskTypeGroup(task.task_type)}</span>
           <span aria-hidden="true">·</span>
@@ -1097,11 +1130,10 @@ function TaskRow({
 
       <div className="flex shrink-0 flex-col items-end gap-1">
         <span
-          className="inline-flex rounded-sm px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white"
-          style={{ backgroundColor: diffColor }}
-          title={diffLabel}
+          className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
+          title={`${diffLabel} · ${difficulty100}/100`}
         >
-          {difficulty100}
+          {diffLabel}
         </span>
       </div>
     </Link>
@@ -1236,7 +1268,7 @@ function DesktopTaskTable({
             // year-header rows before each year-level block and hide the body
             // rows of a collapsed group. colSpan spans all 8 table columns.
             const rows: Array<
-              | { kind: "header"; year: number; level: string; key: string }
+              | { kind: "header"; year: number; level: Level; key: string }
               | { kind: "task"; task: TaskListItem; groupKey: string | null }
             > = [];
             if (groupByYear) {
@@ -1287,13 +1319,13 @@ function DesktopTaskTable({
                           {row.year}
                         </span>
                         <span
-                          className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                          className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] font-semibold ${
                             row.level === "PR"
                               ? "bg-accent-soft text-accent-ink"
                               : "bg-chip text-ink-muted"
                           }`}
                         >
-                          {row.level}
+                          {levelLabel(row.level)}
                         </span>
                         {stats ? (
                           <>
@@ -1313,7 +1345,7 @@ function DesktopTaskTable({
                                 max={Math.max(stats.total, 1)}
                                 variant="ok"
                                 height="sm"
-                                aria-label={`Postęp dla ${row.year} ${row.level}`}
+                                aria-label={`Postęp dla ${row.year} ${levelLabel(row.level)}`}
                               />
                             </div>
                           </>
@@ -1383,7 +1415,7 @@ function DesktopTaskTable({
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink">
-                        Zadanie {task.number}. (0–{task.max_points})
+                        Zadanie {task.number} ({task.max_points} pkt)
                       </span>
                       {meta ? (
                         <span
@@ -1416,8 +1448,8 @@ function DesktopTaskTable({
                     </div>
                   </Link>
                 </td>
-                <td className="px-3 py-4 text-center text-[13px] tabular-nums text-ink-muted">
-                  {task.source_year} {task.source_level}
+                <td className="px-3 py-4 text-center text-[13px] text-ink-muted">
+                  <span className="tabular-nums">{task.source_year}</span> {levelLabel(task.source_level)}
                 </td>
                 <td className="px-3 py-4 text-left">
                   <div className="text-[13px] text-ink-muted">

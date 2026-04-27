@@ -79,11 +79,26 @@ export function FilterBar({
   onResetFilters,
 }: FilterBarProps) {
   const [inputValue, setInputValue] = useState(query);
+  const [lastSyncedQuery, setLastSyncedQuery] = useState(query);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    setInputValue(query);
-  }, [query]);
+  // React-canonical "adjust state during render" pattern (see
+  // react.dev/learn/you-might-not-need-an-effect § "Adjusting state when
+  // a prop changes"). Sync URL `query` → `inputValue` ONLY when:
+  //  (a) the URL value differs from what we last synced (avoids loop)
+  //  (b) the user is not actively typing (no pending debounce)
+  // Without the typing guard, fast keystrokes hit a race: URL updates
+  // after a 200ms debounce → parent re-renders with new `query` prop →
+  // unconditional sync would overwrite `inputValue` back to the older
+  // URL value, dropping characters typed in between. Skipping the sync
+  // while a debounce is queued lets the input own its state during
+  // typing; back/forward navigation (no debounce active) still re-syncs.
+  if (lastSyncedQuery !== query) {
+    setLastSyncedQuery(query);
+    if (debounceRef.current === null) {
+      setInputValue(query);
+    }
+  }
 
   useEffect(() => {
     return () => {
@@ -94,11 +109,15 @@ export function FilterBar({
   function handleQueryChange(value: string) {
     setInputValue(value);
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => onQueryChange(value), 200);
+    debounceRef.current = setTimeout(() => {
+      onQueryChange(value);
+      debounceRef.current = null;
+    }, 200);
   }
 
   function clearQuery() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = null;
     setInputValue("");
     onQueryChange("");
   }
@@ -122,7 +141,7 @@ export function FilterBar({
             name="taskSearch"
             value={inputValue}
             onChange={(event) => handleQueryChange(event.target.value)}
-            placeholder="Szukaj zadania (numer, dział, temat)…"
+            placeholder="Szukaj zadania…"
             className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle"
           />
           {inputValue.length > 0 ? (

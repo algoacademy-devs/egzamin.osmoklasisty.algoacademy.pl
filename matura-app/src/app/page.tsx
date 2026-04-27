@@ -1,5 +1,5 @@
+import Link from "next/link";
 import { Countdown } from "@/components/landing/countdown";
-import { buildLoginUrl } from "@/lib/auth/auth-urls";
 
 const CONTACT_EMAIL = "kontakt@algoacademy.pl";
 
@@ -16,57 +16,44 @@ const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 
 export default function LandingPage() {
   return (
-    <main className="relative min-h-screen bg-ground flex items-center justify-center px-6 py-16 sm:py-24">
-      {/* Minimal "Zaloguj się" affordance — the landing itself stays as the
-          countdown page; this link is the only CTA into the app for users
-          who already have access. Full landing redesign deferred. */}
-      <a
-        href={buildLoginUrl()}
-        className="absolute top-4 right-4 text-sm text-ink-muted transition hover:text-ink sm:top-6 sm:right-6"
-      >
-        Zaloguj się
-      </a>
-      <div className="max-w-2xl w-full mx-auto text-center space-y-12 sm:space-y-16">
-        <p className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
+    <main className="min-h-screen bg-ground px-6 pb-16 pt-10 sm:pt-16">
+      <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl flex-col items-center justify-center text-center">
+        <p className="text-[11px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
           Matura Matematyka · 2026
         </p>
 
-        <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl text-ink leading-[1.05] tracking-tight">
+        <h1 className="mt-6 font-serif text-4xl leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl">
           Oceniamy tak,
           <br />
           jak oceni Cię <span className="italic">CKE</span>.
         </h1>
 
-        <div className="space-y-6 sm:space-y-8 text-base sm:text-lg leading-relaxed">
-          <div className="space-y-2 sm:space-y-3">
-            <p className="text-ink-muted">
-              Twój prywatny korepetytor w kieszeni, nawet o{" "}
-              <span className="tabular-nums">3</span> w nocy.
-            </p>
-            <p className="text-ink-muted">
-              Pamięta, w czym już jesteś dobry i dobiera zadania, które Cię
-              rozwiną.
-            </p>
-            <p className="text-ink-muted">
-              Pokazuje, ile punktów na maturze dostałoby Twoje rozwiązanie —
-              zgodnie z oficjalną rubryką CKE, w ok.{" "}
-              <span className="tabular-nums">30–40</span> sekund.
-            </p>
-          </div>
+        <p className="mt-6 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg">
+          Twój prywatny korepetytor w kieszeni. Pokazuje, ile punktów na
+          maturze dostałoby Twoje rozwiązanie — zgodnie z rubryką CKE,
+          w ok. <span className="tabular-nums">30–40</span> sekund.
+        </p>
 
-          <p className="text-ink">
-            Wyższy procent. Mniej stresu. Wymarzone studia.
+        <Link
+          href="/zadania?view=trening&onboarding=1"
+          className="mt-8 inline-flex h-14 items-center justify-center rounded-md bg-accent px-8 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-lg"
+        >
+          Zobacz jak to działa
+        </Link>
+
+        <p className="mt-3 text-xs text-ink-subtle">
+          Bez konta, bez instalacji. Trwa 30 sekund.
+        </p>
+      </div>
+
+      <div className="mx-auto max-w-2xl space-y-12 pt-16 sm:space-y-16 sm:pt-24">
+        <section className="space-y-10 text-center sm:space-y-12">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
+            Do matury zostało
           </p>
-        </div>
-
-        <section className="space-y-8 sm:space-y-10">
-          <p className="text-base sm:text-lg text-ink">
-            Startujemy już wkrótce. Do matury zostało:
-          </p>
-
           <div className="space-y-10 sm:space-y-12">
             <div className="space-y-3">
-              <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
+              <p className="text-[10px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
                 Matura podstawowa
               </p>
               <Countdown target={MATURA_PP_DATE} size="large" />
@@ -75,7 +62,7 @@ export default function LandingPage() {
             <div aria-hidden="true" className="mx-auto h-px w-16 bg-border" />
 
             <div className="space-y-3">
-              <p className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-ink-subtle">
+              <p className="text-[10px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
                 Matura rozszerzona
               </p>
               <Countdown target={MATURA_PR_DATE} size="medium" />
@@ -83,8 +70,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <footer className="pt-16 border-t border-border space-y-2">
-          <p className="pt-6 text-xs text-ink-subtle leading-relaxed">
+        <footer className="space-y-2 border-t border-border pt-16 text-center">
+          <p className="pt-6 text-xs leading-relaxed text-ink-subtle">
             Projekt{" "}
             <a
               href="https://algoacademy.pl"

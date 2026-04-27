@@ -28,6 +28,7 @@ import {
   difficultyTo100,
   formatMegaTag,
   formatSubTag,
+  formatTaskIdentity,
   stripTaskPrefix,
   formatTaskType,
 } from "@/lib/task-presentation";
@@ -53,7 +54,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `Zadanie ${task.number} • Matura ${task.source_level} ${task.source_year}`,
+    title: formatTaskIdentity(task),
     description: task.title,
   };
 }
@@ -154,13 +155,13 @@ export default async function TaskDetailPage({
             scanning the task content itself and dilutes the scanline above
             the title. T3 of the audit follow-up. */}
             <div className="flex flex-wrap items-center gap-1.5 pb-3">
+              <Chip variant="neutral" size="sm">
+                <span>{task.source_level}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{task.source_year}</span>
+              </Chip>
               <Chip variant="solid" mono size="sm">
                 Zadanie {task.number}
-              </Chip>
-              <Chip variant="neutral" size="sm">
-                <span className="tabular-nums">{task.source_year}</span>
-                <span aria-hidden="true">·</span>
-                <span>{task.source_level}</span>
               </Chip>
               <Chip variant="neutral" size="sm">
                 <span className="tabular-nums">{task.max_points}</span> pkt

@@ -20,6 +20,27 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
   cleaned rubryk = 98%, 127/127 testów zielone). Spec:
   [`2026-04-26-self-grade-design.md`](../superpowers/specs/2026-04-26-self-grade-design.md).
   PR pushed, ready to merge — pending real-mobile + anon flow validation.
+  **2026-04-27**: merged origin/main (public-onboarding-trening-redo +
+  round-2 polish + Maja's payment fix + postepy update) — auto-resolved
+  3 src files (solve-task-shell, task page, progress-recent-attempts),
+  manual fold for current.md state. Pending: anon-flow check that
+  self-grade button is anon-friendly (manual rating = like ABCD/P-F,
+  no AI, no backend); founder confirmed earlier in onboarding work
+  that closed-form + manual-rating paths should NOT trigger the
+  RegistrationPromptModal — only photo upload does.
+- [`public-onboarding-trening-redo`](../tasks/active/2026-04-27-public-onboarding-trening-redo.md) —
+  **DONE 2026-04-27**: shipped via PR to main. landing redo (CTA "Zobacz jak
+  to działa" → `/zadania?view=trening&onboarding=1`, no login affordance,
+  no "startujemy" framing); middleware opens `/zadania` `/solve/*` `/task/*`
+  + `/api/solve/arkusz-image` to anon; new `RegistrationPromptModal`
+  (anon-gate ONLY on photo upload per founder reversal — closed forms
+  ABCD/P-F/3-digit ungated, save to localStorage); 4-step `OnboardingOverlay`
+  with static mock result; `TreningSingleTask` replaces 3-card recommendation
+  surface; `formatTaskIdentity()` swept across solve/task/recommended/attempt-toast;
+  solve-shell grading-status + result-hero use round-2 verbose form
+  ('Zadanie N · year levelLabel'); gendered-string sweep
+  → 2nd-person neutral. tsc/lint/build clean. Branch retained for
+  reference; archive after self-grade integration completes.
 - [`katex-rubrics-grading-display`](../tasks/active/2026-04-27-katex-rubrics-grading-display.md) —
   branch `katex`: KaTeX w `/solve` + historii, LaTeX w promptach, opcjonalny
   `src/data/rubrics-katex/<id>.txt` na `/task`, dev `?exemplary=1` + wspólny mock

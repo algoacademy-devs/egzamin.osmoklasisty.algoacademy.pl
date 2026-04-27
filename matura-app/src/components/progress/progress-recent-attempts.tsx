@@ -20,7 +20,7 @@ import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
 import { SparkleIcon } from "@/components/ui/icons";
 import { extractScore } from "@/lib/score";
 import { useTargetLevel } from "@/components/progress/progress-tracker";
-import type { Level, TaskListItem } from "@/lib/types";
+import { levelLabel } from "@/lib/task-presentation";
 
 const PAGE_SIZE = 20;
 
@@ -42,7 +42,7 @@ function buildProgressListHref(
     next.set("page", String(page));
   }
   const q = next.toString();
-  return q ? `/progress?${q}` : "/progress";
+  return q ? `/rozwiazania?${q}` : "/rozwiazania";
 }
 
 /** Mirrors task-browser `getPaginationItems` — ellipsis when many pages. */
@@ -115,10 +115,6 @@ function formatRelativeOrDate(timestamp: string): string {
   }
 }
 
-function levelShort(level: Level): string {
-  return level === "PP" ? "PP" : "PR";
-}
-
 /** Left stripe on each row: green = max points, yellow = ≥50%, red = <50%. */
 function leftStripeClass(attempt: StoredAttempt): string {
   const score = extractScore(attempt);
@@ -135,17 +131,11 @@ function leftStripeClass(attempt: StoredAttempt): string {
   return "border-l-2 border-l-bad";
 }
 
-export interface ProgressRecentAttemptsProps {
-  tasks: TaskListItem[];
-}
-
-export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
+export function ProgressRecentAttempts() {
   const level = useTargetLevel();
   const router = useRouter();
   const searchParams = useSearchParams();
   const pageFromUrl = parsePageParam(searchParams.get("page"));
-
-  const taskById = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
 
   const attempts = useSyncExternalStore(
     subscribeToAttempts,
@@ -166,15 +156,10 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
       list = list.filter((a) => a.sourceLevel === level);
     }
 
-    const openRank = (a: StoredAttempt) =>
-      taskById.get(a.taskId)?.task_type === "open" ? 0 : 1;
-
-    return [...list].sort((a, b) => {
-      const ro = openRank(a) - openRank(b);
-      if (ro !== 0) return ro;
-      return b.createdAt.localeCompare(a.createdAt);
-    });
-  }, [attempts, level, taskById]);
+    return [...list].sort((a, b) =>
+      b.createdAt.localeCompare(a.createdAt),
+    );
+  }, [attempts, level]);
 
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const currentPage = Math.min(pageFromUrl, totalPages);
@@ -191,14 +176,14 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
         next.set("page", String(totalPages));
       }
       const q = next.toString();
-      router.replace(q ? `/progress?${q}` : "/progress", { scroll: false });
+      router.replace(q ? `/rozwiazania?${q}` : "/rozwiazania", { scroll: false });
       return;
     }
     if (searchParams.get("page") === "1") {
       const next = new URLSearchParams(queryString);
       next.delete("page");
       const q = next.toString();
-      router.replace(q ? `/progress?${q}` : "/progress", { scroll: false });
+      router.replace(q ? `/rozwiazania?${q}` : "/rozwiazania", { scroll: false });
     }
   }, [rows.length, pageFromUrl, totalPages, queryString, router, searchParams]);
 
@@ -241,7 +226,7 @@ export function ProgressRecentAttempts({ tasks }: ProgressRecentAttemptsProps) {
                           {a.taskNumber ? `Zad. ${a.taskNumber}` : a.taskId}
                           <span className="font-normal text-ink-muted">
                             {" "}
-                            · {levelShort(a.sourceLevel)} {a.sourceYear}
+                            · {levelLabel(a.sourceLevel)} {a.sourceYear}
                           </span>
                         </span>
                         {showCheckGradeBadge ? (

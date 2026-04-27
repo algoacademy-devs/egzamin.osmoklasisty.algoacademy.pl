@@ -25,11 +25,9 @@ export type SubTag =
   | "równania_trygonometryczne"
   | "planimetria"
   | "geometria_analityczna"
-  | "geometria_wektorowa_okręgi"
   | "stereometria"
   | "kombinatoryka"
   | "prawdopodobieństwo"
-  | "prawdopodobieństwo_zaawansowane"
   | "statystyka";
 
 export type TaskType = "closed_abcd" | "closed_tf" | "open";
