@@ -99,11 +99,11 @@ class TaskAssetRef:
             task_number=self.task_number,
             task_slug=self.task_slug,
             page_number=page_number,
-            asset_root=str(ASSET_ROOT),
-            task_dir=str(self.task_dir),
-            page_image_path=str(self.page_image_path()),
-            crop_path=str(self.crop_path()),
-            manifest_path=str(self.manifest_path()),
+            asset_root=ASSET_ROOT.as_posix(),
+            task_dir=self.task_dir.as_posix(),
+            page_image_path=self.page_image_path().as_posix(),
+            crop_path=self.crop_path().as_posix(),
+            manifest_path=self.manifest_path().as_posix(),
         )
 
     def to_metadata(self) -> dict[str, str | int]:
@@ -115,11 +115,11 @@ class TaskAssetRef:
             "task_number": self.task_number,
             "task_slug": self.task_slug,
             "page_number": page_number,
-            "asset_root": str(ASSET_ROOT),
-            "task_dir": str(self.task_dir),
-            "page_image_path": str(self.page_image_path()),
-            "crop_path": str(self.crop_path()),
-            "manifest_path": str(self.manifest_path()),
+            "asset_root": ASSET_ROOT.as_posix(),
+            "task_dir": self.task_dir.as_posix(),
+            "page_image_path": self.page_image_path().as_posix(),
+            "crop_path": self.crop_path().as_posix(),
+            "manifest_path": self.manifest_path().as_posix(),
         }
 
 

@@ -39,8 +39,10 @@ def test_build_task_asset_metadata_is_serializable() -> None:
     assert metadata["source_key"] == "pr_2024"
     assert metadata["task_slug"] == "10_R_3"
     assert metadata["page_number"] == 12
-    assert metadata["page_image_path"] == str(ASSET_ROOT / "pr" / "2024" / "task-10_R_3" / "page-012.png")
-    assert metadata["crop_path"] == str(ASSET_ROOT / "pr" / "2024" / "task-10_R_3" / "crop-012.png")
+    assert metadata["page_image_path"].replace("\\", "/") == (
+        ASSET_ROOT / "pr" / "2024" / "task-10_R_3" / "page-012.png"
+    ).as_posix()
+    assert metadata["crop_path"].replace("\\", "/") == (ASSET_ROOT / "pr" / "2024" / "task-10_R_3" / "crop-012.png").as_posix()
 
 
 def test_crop_path_requires_page_number() -> None:

@@ -468,6 +468,32 @@ All mapped `(mega_tag, sub_tag)` pairs across all CKE codes for a task are colle
 Dated entries in the format required by `CLAUDE.md` §"Documentation discipline". Each entry
 records a case where the automated extractor fails and a manual intervention was applied.
 
+### 2026-04-27 — Fix duplicate `tag_refs` in processed outputs
+
+**What happened / what we're solving:** `tests/test_processed_outputs.py` started failing because
+some committed `data/processed/matura/*.json` files contained duplicate entries in `task.tag_refs`
+(same `(mega_tag, sub_tag)` pair repeated twice).
+
+**Why it matters:** `tag_refs` is used as the canonical “all tags for this task” list and is
+expected to be a set-like collection (order-preserving, but without duplicates). Duplicates add
+noise to downstream search / UI facets and break integrity tests that protect the data contract.
+
+**Solution applied:** Removed the duplicate `tag_refs` entries from the affected committed
+processed JSON files:
+- `pp_2015.json` task `20`
+- `pr_2018.json` task `14`
+- `pr_2024.json` task `11`
+- `pr_2025.json` task `8`
+
+**Why this solution (and not another):**
+- *Alternative A: relax the test to allow duplicates.* Rejected — it would weaken the contract
+  and allow silent regressions into app-facing data.
+- *Alternative B: only fix the pipeline code.* Rejected — current CI validates committed outputs,
+  and we can’t regenerate all artifacts from PDFs in CI (raw PDFs are gitignored).
+
+**Remaining risk / open questions:** If duplicates reappear in future processed outputs, it
+indicates either a regression in the mapping/dedup logic or a manual edit to the processed JSON.
+
 ### 2026-04-20 — Hardcoded answer_key for PR "wpisz cyfrę" tasks (4 tasks)
 
 **What happened / what we're solving:** Four PR tasks are short-form problems where the
