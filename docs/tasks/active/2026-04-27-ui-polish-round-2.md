@@ -52,6 +52,13 @@ Naprawić 5 konkretnych UX confusions zgłoszonych przez foundera + 1 user feedb
 
 Verify gate: `cd matura-app && npx tsc --noEmit && npm run lint && npm run build`. Jeśli zielone — playwright live test 5 issues. Potem commit + changelog + push.
 
+- 2026-04-27 11:30 — **Manual test feedback** od foundera: 1 (mobile pill) ✅, 3 (chip hidden) ✅, 4 (PP/PR) ✅, 5 (sort) ✅. Issue 2 (search) działa "bdb" ALE flagged 2 nity: (a) podwójny X (native WebKit `::-webkit-search-cancel-button` overlapping z naszym custom clear button) — fix w `globals.css` `@layer base`: `appearance: none` na native cancel button. (b) placeholder zbyt verbose — trim z `Szukaj — np. „25 2015 PR" lub „logarytmy"…` do `Szukaj zadania…` (3 słowa, dyskretne, search jest discoverable przez ikonkę search'a + sam fakt że to filter bar).
+- 2026-04-27 11:33 — **Follow-up flag**: Founder zauważył że `1 2025 PR` jako query NIE matchuje task #1 z 2025 PR — bo haystack ma `task.number ("1")` daleko od `task.source_year ("2025")` (między nimi `task.id` i `task.title`), więc `.includes("1 2025 pr")` nie trafia. To dokładnie P1 z silent-failure-hunter. **Fix dla round 3**: `matchesTaskSearch` powinien split'ować query na tokeny i wymagać że każdy token jest w haystack'u (AND-of-tokens), zamiast `.includes()` na całym ciągu. 5-line change w `task-browser.tsx`. Nie w tym commicie żeby commit nie rósł.
+
+## Edge cases / gotchas (additional)
+
+- **Search multi-token semantics**: obecnie placeholder NIE obiecuje żadnego konkretnego pattern'u (`Szukaj zadania…`), więc trim jest defensive. Jeśli kiedyś dodam example w placeholder'ze, najpierw przebudować search na AND-of-tokens lub re-order haystack żeby `number + year + level` siedziały adjacent.
+
 ## Next concrete step
 
 Skończyć Issue 4 — replace 12+ render sites użyciem `levelLabel(...)`. Decyzja: drop `uppercase tracking-wide` z year-grouped header pills (lines 952, 1296) bo "PODSTAWA"/"ROZSZERZENIE" 12-13 char w `tracking-wide` może wrap'ować na mobile narrow + naturalna minuskuła czyta się lepiej. Potem Issue 1 (mobile difficulty pill), Issue 2 (search lag + char drop + placeholder).

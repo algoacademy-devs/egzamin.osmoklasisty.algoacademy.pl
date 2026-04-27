@@ -141,7 +141,7 @@ export function FilterBar({
             name="taskSearch"
             value={inputValue}
             onChange={(event) => handleQueryChange(event.target.value)}
-            placeholder={"Szukaj — np. „25 2015 PR” lub „logarytmy”…"}
+            placeholder="Szukaj zadania…"
             className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle"
           />
           {inputValue.length > 0 ? (
