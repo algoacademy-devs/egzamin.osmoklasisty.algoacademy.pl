@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Countdown } from "@/components/landing/countdown";
+import { buildLoginUrl } from "@/lib/auth/auth-urls";
 
 const CONTACT_EMAIL = "kontakt@algoacademy.pl";
 
@@ -35,15 +36,29 @@ export default function LandingPage() {
         </p>
 
         <Link
-          href="/zadania?view=trening&onboarding=1"
-          className="mt-8 inline-flex h-14 items-center justify-center rounded-md bg-accent px-8 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-lg"
-        >
-          Zobacz jak to działa
-        </Link>
+            href="/zadania?view=trening&onboarding=1"
+            className="mt-8 inline-flex h-14 items-center justify-center rounded-md bg-accent px-8 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-lg"
+            >
+            Zobacz jak to działa
+            </Link>
 
-        <p className="mt-3 text-xs text-ink-subtle">
-          Bez konta, bez instalacji. Trwa 30 sekund.
-        </p>
+            <div className="mt-6 flex flex-col items-center gap-3">
+            <p className="text-xs text-ink-subtle text-center max-w-xs">
+                Bez konta, bez instalacji. Trwa 30 sekund.
+            </p>
+
+            <div className="flex items-center gap-2 text-xs">
+                <span className="text-ink/80">Masz już konto?</span>
+                <Link
+                href={buildLoginUrl(
+                    typeof window !== "undefined" ? window.location.href : undefined,
+                  )}
+                className="text-ink font-semibold hover:underline"
+                >
+                Zaloguj się
+                </Link>
+            </div>
+            </div>
       </div>
 
       <div className="mx-auto max-w-2xl space-y-12 pt-16 sm:space-y-16 sm:pt-24">

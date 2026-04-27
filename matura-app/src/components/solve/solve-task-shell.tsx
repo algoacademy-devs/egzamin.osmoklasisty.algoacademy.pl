@@ -2721,7 +2721,13 @@ function SolveResultView({
   const reducedMotion = useReducedMotion();
   const targetPoints =
     typeof result.pointsAwarded === "number" ? result.pointsAwarded : 0;
-  const animatedPoints = useCountUp(targetPoints, 800, !reducedMotion);
+  // Only animate on fresh just-graded results — for hydrated/historic attempts
+  // the count-up flashes 0 → final, which feels like a glitch.
+  const animatedPoints = useCountUp(
+    targetPoints,
+    800,
+    !reducedMotion && hasPhotoContext,
+  );
   const animatedPct =
     typeof result.maxPoints === "number" && result.maxPoints > 0
       ? Math.round((animatedPoints / result.maxPoints) * 100)

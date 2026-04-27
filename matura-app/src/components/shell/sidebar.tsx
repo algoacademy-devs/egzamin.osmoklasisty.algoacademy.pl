@@ -30,10 +30,10 @@ export function Sidebar({
       {/* Logo / wordmark */}
       <Link
         href="/zadania"
-        className="flex items-center gap-2 px-1 pb-1 text-ink transition hover:text-accent"
+        className="flex items-end gap-2 px-1 pb-1 text-ink transition hover:text-accent"
       >
         <span className="font-serif text-[22px] leading-none tracking-tight">Matura</span>
-        <span className="rounded-pill bg-chip px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-ink-subtle">
+        <span className="rounded-pill bg-chip px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-ink/60">
           2026
         </span>
       </Link>
@@ -55,7 +55,7 @@ export function Sidebar({
                   : "text-ink-muted hover:bg-chip hover:text-ink",
               ].join(" ")}
             >
-              <Icon className={active ? "text-accent" : "text-ink-subtle"} />
+              <Icon className={active ? "text-accent" : "text-current"} />
               <span>{item.label}</span>
             </Link>
           );
