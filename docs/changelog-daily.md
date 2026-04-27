@@ -14,7 +14,7 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-27 — progress: legenda zwijana na mobile + nowe progi kolorów (0% czerwony, 1–49% pomarańczowy, 50–99% żółty, 100% zielony)
+## 2026-04-27 — progress: legenda zwijana na mobile + nowe progi kolorów (0% czerwony, 1–49% pomarańczowy, 50–99% żółty, 100% zielony); /profil: ukrycie sekcji „Postęp i tematy" i „Statystyki bazy CKE" na mobile (hidden sm:flex)
 
 Legenda zmieniona z zawsze-widocznego wiersza na `<details>/<summary>` na telefonach — widoczna dopiero po tapnięciu; na desktopie (sm+) bez zmian. Progi kafelków wyrównane: tylko dokładne 0% dostaje czerwień, tylko dokładne 100% dostaje zieleń.
 
