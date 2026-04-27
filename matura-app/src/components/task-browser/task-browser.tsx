@@ -780,7 +780,7 @@ export function TaskBrowser({
           status-strip info, not hero). The "X z zapisanym wynikiem"
           progress signal was dropped because it belongs to /progress
           or the home dashboard, not the task browser. */}
-      <h1 className="font-serif text-[22px] leading-tight text-ink sm:text-[24px]">
+      <h1 className="hidden lg:block font-serif text-[22px] leading-tight text-ink sm:text-[24px]">
         Baza zadań
       </h1>
 

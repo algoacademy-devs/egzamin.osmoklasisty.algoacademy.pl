@@ -47,7 +47,7 @@ export default async function ProgressPage({
           >
             ← Wróć do bazy zadań
           </Link>
-          <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
+          <h1 className="hidden lg:block font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
             Postępy
           </h1>
         </header>
