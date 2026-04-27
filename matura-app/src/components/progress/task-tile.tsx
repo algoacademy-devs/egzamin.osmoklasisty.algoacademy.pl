@@ -136,7 +136,7 @@ export function TaskTileStrip({
 }) {
   if (tiles.length === 0) return null;
   const containerClass = showContext
-    ? "grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-1.5"
+    ? "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1.5"
     : "flex flex-wrap gap-1.5";
   return (
     <div className={containerClass}>
