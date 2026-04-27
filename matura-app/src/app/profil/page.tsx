@@ -27,7 +27,7 @@ export default async function ProfilePage() {
       <div className="mx-auto max-w-xl">
         <Link
           href="/zadania"
-          className="text-xs font-medium text-ink-muted hover:text-ink"
+          className="hidden sm:block text-xs font-medium text-ink-muted hover:text-ink"
         >
           ← Wróć do bazy zadań
         </Link>
