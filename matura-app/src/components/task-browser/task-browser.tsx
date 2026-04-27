@@ -51,7 +51,6 @@ type SortKey =
   | "none"
   | "year"
   | "difficulty"
-  | "solve_rate"
   | "points"
   | "worst_score"
   | "number"
@@ -122,7 +121,6 @@ function isSortKey(value: string | null): value is SortKey {
     value === "none" ||
     value === "year" ||
     value === "difficulty" ||
-    value === "solve_rate" ||
     value === "points" ||
     value === "worst_score" ||
     value === "number"
@@ -279,11 +277,8 @@ function compareTasks(
     sortKey === "year"
       ? left.source_year - right.source_year
       : sortKey === "number"
-        ? left.source_year !== right.source_year
-          ? left.source_year - right.source_year
-          : parseFloat(left.number) - parseFloat(right.number)
-      : sortKey === "solve_rate"
-        ? left.cke_percent - right.cke_percent
+        ? parseFloat(left.number) - parseFloat(right.number) ||
+          left.source_year - right.source_year
       : sortKey === "worst_score"
         ? 0
       : sortKey === "topic"
@@ -740,14 +735,12 @@ export function TaskBrowser({
           // undefined-value state.
           (sort === "year" ||
           sort === "number" ||
-          sort === "difficulty" ||
-          sort === "solve_rate"
+          sort === "difficulty"
             ? sort
             : "difficulty") as
             | "year"
             | "number"
             | "difficulty"
-            | "solve_rate"
         }
         dir={dir}
         taskType={taskType}
