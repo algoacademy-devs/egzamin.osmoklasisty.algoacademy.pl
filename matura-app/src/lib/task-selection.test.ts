@@ -59,6 +59,7 @@ describe("selectNextTask", () => {
         fileName: "photo.jpg",
         fileSize: 1000,
         createdAt: "2026-04-13T10:00:00Z",
+        source: "ai" as const,
         result: { points_awarded: 5, max_points: 5 },
       },
       {
@@ -71,6 +72,7 @@ describe("selectNextTask", () => {
         fileName: "photo.jpg",
         fileSize: 1000,
         createdAt: "2026-04-13T11:00:00Z",
+        source: "ai" as const,
         result: { points_awarded: 5, max_points: 5 },
       },
     ];
@@ -103,6 +105,7 @@ describe("selectNextTask", () => {
         fileName: "photo.jpg",
         fileSize: 1000,
         createdAt: "2026-04-13T10:00:00Z",
+        source: "ai" as const,
         result: { points_awarded: 1, max_points: 5 },
       },
     ];

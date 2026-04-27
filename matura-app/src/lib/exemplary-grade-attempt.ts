@@ -23,6 +23,7 @@ export function buildExemplaryStoredAttempt(task: Task): StoredAttempt {
     fileName: "exemplary-dev-mock.png",
     fileSize: 42_000,
     createdAt: new Date().toISOString(),
+    source: "ai",
     result: buildExemplaryGradingResult(task),
   };
 }

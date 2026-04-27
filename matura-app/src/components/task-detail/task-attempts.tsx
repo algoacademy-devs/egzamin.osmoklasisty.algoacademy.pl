@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
 import { MathText } from "@/components/math-text";
 import Collapsible from "@/components/ui/collapsible";
 import { StatusDot } from "@/components/ui/status-dot";
@@ -133,8 +134,9 @@ function AttemptCard({
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
         <StatusDot variant={status} size="md" />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium text-ink">
+          <div className="flex items-center gap-2 text-sm font-medium text-ink">
             {formatRelativeOrDate(attempt.createdAt)}
+            <AttemptSourceBadge source={attempt.source} />
           </div>
           <div className="mt-0.5 truncate text-xs text-ink-subtle">
             {attempt.fileName}

@@ -9,6 +9,16 @@ const ATTEMPTS_OWNER_KEY = "matura:grading-attempts-owner:v1";
 
 const EMPTY_ATTEMPTS: StoredAttempt[] = [];
 
+export type AttemptSource = "ai" | "self" | "instant";
+
+export interface SelfGradeResult {
+  points_awarded: number; // user-input, [0..max_points]
+  max_points: number;
+  note: string; // ≤2000 chars (optional, may be empty per founder 2026-04-26)
+  rubric_tier_index?: number | null; // null when parser failed / user picked freely
+  graded_at: string; // ISO timestamp
+}
+
 export interface StoredAttempt {
   id: string;
   taskId: string;
@@ -19,10 +29,32 @@ export interface StoredAttempt {
   fileName: string;
   fileSize: number;
   createdAt: string;
+  source: AttemptSource;
   result: unknown;
 }
 
 let _cache: StoredAttempt[] | null = null;
+
+// Infers AttemptSource for legacy attempts that lack a `source` field.
+// Backfill rule (spec § 4.2):
+//   - fileName === "" && fileSize === 0 → "instant" (local ABCD grade)
+//   - otherwise → "ai" (photo submitted to API)
+// Returns a NEW array (no mutation), or the original if nothing changed.
+export function backfillSource(
+  attempts: (StoredAttempt | (Omit<StoredAttempt, "source"> & { source?: AttemptSource }))[],
+): StoredAttempt[] {
+  let changed = false;
+  const result = attempts.map((attempt) => {
+    if (attempt.source !== undefined) {
+      return attempt as StoredAttempt;
+    }
+    changed = true;
+    const inferred: AttemptSource =
+      attempt.fileName === "" && attempt.fileSize === 0 ? "instant" : "ai";
+    return { ...attempt, source: inferred } as StoredAttempt;
+  });
+  return changed ? result : (attempts as StoredAttempt[]);
+}
 
 function readRawAttempts(): StoredAttempt[] {
   if (_cache !== null) return _cache;
@@ -39,10 +71,26 @@ function readRawAttempts(): StoredAttempt[] {
     }
 
     const parsed = JSON.parse(raw) as unknown;
-    _cache = Array.isArray(parsed)
-      ? (parsed as StoredAttempt[])
-      : EMPTY_ATTEMPTS;
-    return _cache;
+    const rawAttempts = Array.isArray(parsed)
+      ? (parsed as (Omit<StoredAttempt, "source"> & { source?: AttemptSource })[])
+      : null;
+
+    if (!rawAttempts) {
+      _cache = EMPTY_ATTEMPTS;
+      return _cache;
+    }
+
+    const backfilled = backfillSource(rawAttempts);
+
+    // If backfill changed anything, persist the migrated array so future
+    // reads skip the migration. The cache is set inside writeRawAttempts.
+    if (backfilled !== (rawAttempts as unknown as StoredAttempt[])) {
+      writeRawAttempts(backfilled);
+    } else {
+      _cache = backfilled;
+    }
+
+    return _cache!;
   } catch {
     _cache = EMPTY_ATTEMPTS;
     return _cache;

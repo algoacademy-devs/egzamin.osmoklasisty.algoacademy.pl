@@ -13,6 +13,7 @@ describe("extractScore", () => {
       fileName: "photo.jpg",
       fileSize: 1000,
       createdAt: "2026-04-13T10:00:00Z",
+      source: "ai" as const,
       result: { points_awarded: 3, max_points: 5 },
     };
     expect(extractScore(attempt)).toEqual({ awarded: 3, max: 5 });
@@ -29,6 +30,7 @@ describe("extractScore", () => {
       fileName: "photo.jpg",
       fileSize: 1000,
       createdAt: "2026-04-13T10:00:00Z",
+      source: "ai" as const,
       result: { pointsAwarded: 2, maxPoints: 4 },
     };
     expect(extractScore(attempt)).toEqual({ awarded: 2, max: 4 });
@@ -45,6 +47,7 @@ describe("extractScore", () => {
       fileName: "photo.jpg",
       fileSize: 1000,
       createdAt: "2026-04-13T10:00:00Z",
+      source: "ai" as const,
       result: null,
     };
     expect(extractScore(attempt)).toBeNull();
@@ -61,6 +64,7 @@ describe("extractScore", () => {
       fileName: "photo.jpg",
       fileSize: 1000,
       createdAt: "2026-04-13T10:00:00Z",
+      source: "ai" as const,
       result: { points_awarded: 0, max_points: 0 },
     };
     expect(extractScore(attempt)).toBeNull();
