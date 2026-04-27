@@ -27,7 +27,7 @@ export default async function ProfilePage() {
       <div className="mx-auto max-w-xl">
         <Link
           href="/zadania"
-          className="text-xs font-medium text-ink-muted hover:text-ink"
+          className="hidden sm:block text-xs font-medium text-ink-muted hover:text-ink"
         >
           ← Wróć do bazy zadań
         </Link>
@@ -74,7 +74,7 @@ export default async function ProfilePage() {
         <div className="mt-6 space-y-2 text-sm">
           <Link
             href="/progress"
-            className="flex items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong"
+            className="hidden items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong sm:flex"
           >
             <span className="font-medium text-ink">Postęp i tematy</span>
             <span aria-hidden="true" className="text-ink-subtle">
@@ -83,7 +83,7 @@ export default async function ProfilePage() {
           </Link>
           <Link
             href="/stats"
-            className="flex items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong"
+            className="hidden items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong sm:flex"
           >
             <span className="font-medium text-ink">Statystyki bazy CKE</span>
             <span aria-hidden="true" className="text-ink-subtle">

@@ -137,7 +137,7 @@ export function BetterModelSupportCard() {
                   aria-hidden="true"
                 >
                   <span className="text-[10px] font-medium uppercase tracking-wide text-ink-subtle whitespace-nowrap">
-                    Dziś
+                    Standard
                   </span>
                   <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
                     <div className="h-full w-2/3 rounded-full bg-ink-subtle/45" />
@@ -173,22 +173,22 @@ export function BetterModelSupportCard() {
                   </span>
                 </div>
 
-                {/* Pasek: pełna szerokość śladu = ten sam „tor”; wypełnienie 1/3 vs 1 = ~3× szybciej */}
+                {/* Pasek: Standard = pełny tor (3× dłuższy czas oczekiwania), Premium = 1/3 = 3× szybciej */}
                 <div
                   className="mt-2.5 grid grid-cols-[max-content_1fr] items-center gap-x-2 gap-y-1.5"
                   aria-hidden="true"
                 >
                   <span className="text-[10px] font-medium uppercase tracking-wide text-ink-subtle whitespace-nowrap">
-                    Dziś
+                    Standard
                   </span>
                   <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
-                    <div className="h-full w-1/3 rounded-full bg-ink-subtle/50" />
+                    <div className="h-full w-full rounded-full bg-ink-subtle/50" />
                   </div>
                   <span className="text-[10px] font-semibold uppercase tracking-wide text-warn whitespace-nowrap">
                     Premium
                   </span>
                   <div className="h-2 min-w-0 overflow-hidden rounded-full bg-chip">
-                    <div className="h-full w-full rounded-full bg-warn" />
+                    <div className="h-full w-1/3 rounded-full bg-warn" />
                   </div>
                 </div>
               </div>
@@ -196,7 +196,7 @@ export function BetterModelSupportCard() {
           </div>
         </div>
 
-        <p className="text-xs leading-relaxed text-ink-subtle">
+        <p className="text-xs leading-relaxed text-ink">
           Jesteśmy małą grupą pasjonatów edukacji — każda analiza działa dzięki
           modelom AI, które finansujemy z własnej kieszeni. Jeśli podoba Ci się
           nasz pomysł i chcesz nas wesprzeć, będziemy niezmiernie wdzięczni — to
@@ -213,7 +213,7 @@ export function BetterModelSupportCard() {
         >
           {busy ? "Przekierowanie…" : "Wesprzyj rozwój"}
         </Button>
-        <p className="text-center text-[11px] text-ink-subtle">
+        <p className="text-center text-[11px] text-ink">
           Bezpieczna płatność Stripe
         </p>
         {error ? (

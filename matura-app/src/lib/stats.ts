@@ -9,19 +9,24 @@ export interface TagStats {
   totalPoints: number;
   byYear: Record<number, number>;
   byLevel: Record<Level, number>;
+  yearsAppeared: number;
+}
+
+export interface MegaTagAggregate {
+  megaTag: MegaTag;
+  count: number;
+  totalPoints: number;
+  avgPointsPerArkusz: number;
 }
 
 export interface GlobalStats {
   totalTasks: number;
+  totalArkusze: number;
+  totalYears: number;
   byMegaTag: Record<MegaTag, number>;
+  byMegaTagPoints: Record<MegaTag, number>;
   bySubTag: Record<SubTag, TagStats>;
   byYear: Record<number, number>;
-  difficultyDistribution: {
-    min: number;
-    max: number;
-    avg: number;
-    bins: { bin: number; count: number }[];
-  };
 }
 
 export function computeStats(tasks: TaskListItem[]): GlobalStats {
@@ -31,22 +36,24 @@ export function computeStats(tasks: TaskListItem[]): GlobalStats {
     Geometria: 0,
     Dyskretna: 0,
   };
+  const byMegaTagPoints: Record<MegaTag, number> = {
+    Algebra: 0,
+    Funkcje_i_Ciągi: 0,
+    Geometria: 0,
+    Dyskretna: 0,
+  };
 
   const bySubTag: Record<string, TagStats> = {};
   const byYear: Record<number, number> = {};
-
-  let minDiff = Infinity;
-  let maxDiff = -Infinity;
-  let sumDiff = 0;
+  const arkuszKeys = new Set<string>();
 
   for (const task of tasks) {
-    // Mega Tag
     byMegaTag[task.mega_tag]++;
+    byMegaTagPoints[task.mega_tag] += task.max_points;
 
-    // Year
     byYear[task.source_year] = (byYear[task.source_year] ?? 0) + 1;
+    arkuszKeys.add(`${task.source_year}_${task.source_level}`);
 
-    // Sub Tag
     if (!bySubTag[task.sub_tag]) {
       bySubTag[task.sub_tag] = {
         megaTag: task.mega_tag,
@@ -57,6 +64,7 @@ export function computeStats(tasks: TaskListItem[]): GlobalStats {
         totalPoints: 0,
         byYear: {},
         byLevel: { PP: 0, PR: 0 },
+        yearsAppeared: 0,
       };
     }
     const s = bySubTag[task.sub_tag]!;
@@ -66,69 +74,76 @@ export function computeStats(tasks: TaskListItem[]): GlobalStats {
     s.totalPoints += task.max_points;
     s.byYear[task.source_year] = (s.byYear[task.source_year] ?? 0) + 1;
     s.byLevel[task.source_level]++;
-
-    // Difficulty range
-    if (task.difficulty_rating < minDiff) minDiff = task.difficulty_rating;
-    if (task.difficulty_rating > maxDiff) maxDiff = task.difficulty_rating;
-    sumDiff += task.difficulty_rating;
   }
 
-  // Finalize averages
   for (const subTag in bySubTag) {
     const s = bySubTag[subTag]!;
     s.avgDifficulty = Math.round(s.avgDifficulty / s.count);
     s.avgSolveRate = Math.round((s.avgSolveRate / s.count) * 10) / 10;
+    s.yearsAppeared = Object.keys(s.byYear).length;
   }
-
-  // Difficulty Bins (100-point increments)
-  const binSize = 100;
-  const binMap = new Map<number, number>();
-  for (const task of tasks) {
-    const bin = Math.floor(task.difficulty_rating / binSize) * binSize;
-    binMap.set(bin, (binMap.get(bin) ?? 0) + 1);
-  }
-
-  const sortedBins = Array.from(binMap.entries())
-    .sort((a, b) => a[0] - b[0])
-    .map(([bin, count]) => ({ bin, count }));
 
   return {
     totalTasks: tasks.length,
+    totalArkusze: arkuszKeys.size,
+    totalYears: Object.keys(byYear).length,
     byMegaTag,
+    byMegaTagPoints,
     bySubTag: bySubTag as Record<SubTag, TagStats>,
     byYear,
-    difficultyDistribution: {
-      min: minDiff,
-      max: maxDiff,
-      avg: Math.round(sumDiff / tasks.length),
-      bins: sortedBins,
-    },
   };
 }
 
-export function getTrends(stats: GlobalStats) {
-  const years = Object.keys(stats.byYear).map(Number).sort((a, b) => a - b);
-  const recentYears = years.slice(-3);
+// Sub-tagi pojawiające się w KAŻDYM roku, posortowane po liczbie zadań DESC.
+// Dla maturzysty: "tych nie pominiesz".
+export function getEverPresent(stats: GlobalStats, topN = 5): TagStats[] {
+  return Object.values(stats.bySubTag)
+    .filter((s) => s.yearsAppeared === stats.totalYears)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, topN);
+}
 
-  const subTags = Object.values(stats.bySubTag);
-  
-  // Growth: average count in recent years vs all years
-  const trends = subTags.map(s => {
-    let recentSum = 0;
-    for (const y of recentYears) {
-      recentSum += s.byYear[y] ?? 0;
-    }
-    const recentAvg = recentSum / recentYears.length;
-    const globalAvg = s.count / years.length;
-    
-    return {
-      subTag: s.subTag,
-      megaTag: s.megaTag,
-      recentAvg,
-      globalAvg,
-      ratio: globalAvg > 0 ? recentAvg / globalAvg : 0,
-    };
-  });
+// Łatwe punkty: count >= minCount, sorted by avgSolveRate DESC.
+// Dla maturzysty: "ucz się tego pierwszego — pewne punkty".
+export function getEasyPoints(
+  stats: GlobalStats,
+  minCount = 8,
+  topN = 6,
+): TagStats[] {
+  return Object.values(stats.bySubTag)
+    .filter((s) => s.count >= minCount)
+    .sort((a, b) => b.avgSolveRate - a.avgSolveRate)
+    .slice(0, topN);
+}
 
-  return trends.sort((a, b) => b.ratio - a.ratio);
+// Pułapki: count >= minCount, sorted by avgSolveRate ASC.
+// Dla maturzysty: "uważaj — mało osób to rozwiązuje".
+export function getPulapki(
+  stats: GlobalStats,
+  minCount = 8,
+  topN = 6,
+): TagStats[] {
+  return Object.values(stats.bySubTag)
+    .filter((s) => s.count >= minCount)
+    .sort((a, b) => a.avgSolveRate - b.avgSolveRate)
+    .slice(0, topN);
+}
+
+// Średnia liczba punktów per mega_tag w jednym arkuszu — pokazuje gdzie
+// inwestować czas. Sortowane DESC po wadze punktowej.
+export function getMegaTagPointsPerArkusz(
+  stats: GlobalStats,
+): MegaTagAggregate[] {
+  const tags: MegaTag[] = ["Funkcje_i_Ciągi", "Geometria", "Algebra", "Dyskretna"];
+  return tags
+    .map((megaTag) => {
+      const totalPoints = stats.byMegaTagPoints[megaTag] ?? 0;
+      const count = stats.byMegaTag[megaTag] ?? 0;
+      const avgPointsPerArkusz =
+        stats.totalArkusze > 0
+          ? Math.round((totalPoints / stats.totalArkusze) * 10) / 10
+          : 0;
+      return { megaTag, count, totalPoints, avgPointsPerArkusz };
+    })
+    .sort((a, b) => b.avgPointsPerArkusz - a.avgPointsPerArkusz);
 }

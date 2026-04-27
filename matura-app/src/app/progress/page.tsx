@@ -43,16 +43,18 @@ export default async function ProgressPage({
         <header className="space-y-2">
           <Link
             href="/zadania"
-            className="text-xs font-medium text-ink-muted hover:text-ink"
+            className="hidden sm:block text-xs font-medium text-ink-muted hover:text-ink"
           >
             ← Wróć do bazy zadań
           </Link>
-          <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
+          <h1 className="hidden lg:block font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
             Postępy
           </h1>
         </header>
 
-        <MasteryLegend />
+        <div className="hidden sm:block">
+          <MasteryLegend />
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <ProgressViewToggle active={view} />
