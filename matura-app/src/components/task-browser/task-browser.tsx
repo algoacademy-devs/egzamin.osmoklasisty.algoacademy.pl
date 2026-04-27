@@ -945,7 +945,7 @@ export function TaskBrowser({
           Founder 2026-04-23: "na samym dole pod tabelką". Stays tight so
           it doesn't look like new UI, just the page's trailing "z X z Y". */}
       {filteredTasks.length > 0 ? (
-        <div className="pt-1 text-center text-[11px] text-ink-subtle tabular-nums">
+        <div className="hidden pt-1 text-center text-[11px] text-ink-subtle tabular-nums sm:block">
           Pokazuje{" "}
           <span className="font-medium text-ink">{filteredTasks.length}</span>{" "}
           z {tasks.length} zadań
@@ -1614,7 +1614,7 @@ function PaginationControls({
 }: PaginationControlsProps) {
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-ink-muted">
+      <p className="hidden text-sm text-ink-muted sm:block">
         Pokazujesz{" "}
         <span className="font-semibold text-ink tabular-nums">
           {visibleRangeStart}-{visibleRangeEnd}
@@ -1626,7 +1626,7 @@ function PaginationControls({
 
       <nav
         aria-label="Paginacja"
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center justify-center gap-2 sm:justify-start"
       >
         <button
           aria-label="Poprzednia strona"
@@ -1635,7 +1635,8 @@ function PaginationControls({
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
         >
-          ← Poprzednia
+          <span className="sm:hidden">←</span>
+          <span className="hidden sm:inline">← Poprzednia</span>
         </button>
 
         {paginationItems.map((item, index) =>
@@ -1672,7 +1673,8 @@ function PaginationControls({
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
         >
-          Następna →
+          <span className="sm:hidden">→</span>
+          <span className="hidden sm:inline">Następna →</span>
         </button>
       </nav>
     </div>
