@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -11,37 +10,67 @@ import {
 import { buildTaskLookup, computeEloRatings } from "@/lib/ratings";
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import {
-  difficultyTo100,
-  formatSubTag,
-  formatTaskIdentity,
-  stripTaskPrefix,
-} from "@/lib/task-presentation";
-import {
   loadTargetLevel,
   getServerTargetLevel,
   writeTargetLevel,
   type TargetLevel,
 } from "@/lib/target-level";
 import type { TaskListItem } from "@/lib/types";
-import { ArrowRightIcon } from "@/components/ui/icons";
 
 /**
- * Trening single-task view — replaces the 3-card RecommendedTaskCard +
- * WorstTopicsWidget surface. Per [HUMAN] 2026-04-27: one task at a time,
- * one primary action ("Prześlij rozwiązanie" → `/solve/[id]`), one escape
- * hatch ("Pomiń" — session-local skip set; refresh restores the full pool).
+ * Trening single-task view — immediate redirect to /solve/[id]?from=trening.
  *
- * Pick is computed via `selectNextTask` (Elo-driven, weakest-subtag-first,
- * least-recently-practiced tiebreak) on the level-filtered candidate pool.
- * Skips are in-memory only (Set<string>), not persisted — the student can
- * always start fresh by reloading.
+ * Flow:
+ * 1. Compute Elo pick from the level-filtered pool minus the sessionStorage
+ *    skip set.
+ * 2. If ?skip=<id> is present: add that id to the skip set, clear the URL,
+ *    and wait for the param to disappear before doing a redirect (avoids
+ *    bouncing back to the task we just skipped).
+ * 3. Once pick is ready and ?skip is gone: router.replace to
+ *    /solve/<pick.id>?from=trening.
+ * 4. While waiting: render a skeleton so the page is not blank.
+ * 5. When all tasks are skipped: show a "Pokaż pominięte (N)" reset button.
+ *
+ * Skip set is persisted to sessionStorage under "matura:trening-skipped"
+ * (JSON array of task IDs) — survives navigation within the tab but resets
+ * on new tab / session.
  */
+
+const SKIP_STORAGE_KEY = "matura:trening-skipped";
+
+function loadSkipped(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = sessionStorage.getItem(SKIP_STORAGE_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw) as unknown;
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((x): x is string => typeof x === "string"));
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return new Set();
+}
+
+function saveSkipped(set: Set<string>): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(SKIP_STORAGE_KEY, JSON.stringify([...set]));
+  } catch {
+    // ignore write errors (private browsing quota)
+  }
+}
 
 export interface TreningSingleTaskProps {
   tasks: TaskListItem[];
 }
 
 export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const skipParam = searchParams.get("skip");
+
   const attempts = useSyncExternalStore(
     subscribeToAttempts,
     loadAttempts,
@@ -57,7 +86,29 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
     getServerTargetLevel,
   );
 
-  const [skipped, setSkipped] = useState<Set<string>>(() => new Set());
+  // Initialize skipped from sessionStorage; if ?skip=<id> is already in the
+  // URL at mount time, fold it in immediately so the first pick computation
+  // excludes it. We capture skipParam in a ref so the lazy initializer can
+  // access the initial URL value without a closure over a changing variable.
+  const initialSkipParamRef = useState(() => skipParam)[0];
+  const [skipped, setSkipped] = useState<Set<string>>(() => {
+    const base = loadSkipped();
+    if (initialSkipParamRef && !base.has(initialSkipParamRef)) {
+      const next = new Set(base);
+      next.add(initialSkipParamRef);
+      saveSkipped(next);
+      return next;
+    }
+    return base;
+  });
+
+  // Effect: when ?skip=<id> is present, clear it from the URL. The skip id
+  // was already folded into `skipped` during initialisation above, so no
+  // setState is needed here — only the URL cleanup side-effect.
+  useEffect(() => {
+    if (!skipParam) return;
+    router.replace("/zadania?view=trening");
+  }, [skipParam, router]);
 
   const pick = useMemo(() => {
     const taskLookup = buildTaskLookup(tasks);
@@ -77,31 +128,31 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
     return pool.find((t) => t.id === selection.taskId) ?? null;
   }, [tasks, attempts, targetLevel, skipped]);
 
-  function onSkip() {
-    if (!pick) return;
-    setSkipped((prev) => {
-      const next = new Set(prev);
-      next.add(pick.id);
-      return next;
-    });
-  }
+  // Redirect to the solve shell — only once skipParam is cleared from the URL
+  // (guarding against the render where skip is still visible) and pick is ready.
+  useEffect(() => {
+    if (skipParam !== null) return;
+    if (pick === null) return;
+    router.replace(`/solve/${pick.id}?from=trening`);
+  }, [pick, skipParam, router]);
 
   function onResetSkips() {
-    setSkipped(new Set());
+    const empty = new Set<string>();
+    saveSkipped(empty);
+    setSkipped(empty);
   }
 
-  return (
-    <section aria-labelledby="trening-heading" className="space-y-4">
-      <div className="flex items-baseline justify-between gap-3">
+  // All tasks in this level are skipped — show a reset option.
+  if (pick === null && skipParam === null) {
+    return (
+      <section aria-labelledby="trening-heading" className="space-y-4">
         <h2 id="trening-heading" className="sr-only">
           Trening
         </h2>
         <p className="text-sm text-ink-muted">
-          {pick
-            ? "Wybrane dla Ciebie"
-            : skipped.size > 0
-              ? "Pomijasz wszystkie pasujące zadania."
-              : "Brak zadań w tym poziomie."}
+          {skipped.size > 0
+            ? "Pomijasz wszystkie pasujące zadania."
+            : "Brak zadań w tym poziomie."}
         </p>
         {skipped.size > 0 ? (
           <button
@@ -112,101 +163,20 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
             Pokaż pominięte ({skipped.size})
           </button>
         ) : null}
-      </div>
+        <LevelSegmented value={targetLevel} onChange={writeTargetLevel} />
+      </section>
+    );
+  }
 
-      {pick ? <SingleTaskCard task={pick} onSkip={onSkip} /> : null}
-
+  // Skeleton while waiting for pick / waiting for URL to settle after skip.
+  return (
+    <section aria-labelledby="trening-heading" className="space-y-4">
+      <h2 id="trening-heading" className="sr-only">
+        Trening
+      </h2>
+      <div className="h-64 animate-pulse rounded-md bg-chip" />
       <LevelSegmented value={targetLevel} onChange={writeTargetLevel} />
     </section>
-  );
-}
-
-function SingleTaskCard({
-  task,
-  onSkip,
-}: {
-  task: TaskListItem;
-  onSkip: () => void;
-}) {
-  const [imageLoaded, setImageLoaded] = useState(true);
-
-  const diff100 = difficultyTo100(task.difficulty_rating);
-  const diffTier: "easy" | "medium" | "hard" | "extreme" =
-    diff100 < 30
-      ? "easy"
-      : diff100 < 70
-        ? "medium"
-        : diff100 < 90
-          ? "hard"
-          : "extreme";
-  const diffTierLabel: Record<typeof diffTier, string> = {
-    easy: "łatwe",
-    medium: "średnie",
-    hard: "trudne",
-    extreme: "b. trudne",
-  };
-  const diffTierClass: Record<typeof diffTier, string> = {
-    easy: "bg-ok text-surface",
-    medium: "bg-highlight text-ink",
-    hard: "bg-bad text-surface",
-    extreme: "bg-[#8b1538] text-surface",
-  };
-
-  const imageSrc = getSolveArkuszImagePublicUrl(task);
-
-  return (
-    <div className="rounded-md border border-[var(--color-accent-soft)] bg-surface p-5">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span
-          className={`inline-flex items-center rounded-pill px-2 py-0.5 text-[10px] font-medium ${diffTierClass[diffTier]}`}
-        >
-          {diffTierLabel[diffTier]}
-        </span>
-        <span
-          className="inline-flex h-6 min-w-0 items-center rounded-pill bg-chip px-2.5 text-xs font-medium text-ink-muted"
-          title={formatSubTag(task.sub_tag)}
-        >
-          <span className="truncate">{formatSubTag(task.sub_tag)}</span>
-        </span>
-      </div>
-
-      <h3 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
-        {formatTaskIdentity(task)}
-      </h3>
-
-      {imageLoaded ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageSrc}
-          alt={`Treść zadania ${task.number} z arkusza`}
-          className="mt-3 block h-auto w-full max-w-full object-contain object-top"
-          onError={() => setImageLoaded(false)}
-          loading="eager"
-          decoding="async"
-        />
-      ) : (
-        <p className="mt-2 text-sm leading-relaxed text-ink-muted text-pretty">
-          {stripTaskPrefix(task.title)}
-        </p>
-      )}
-
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        <Link
-          href={`/solve/${task.id}`}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-5 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Prześlij rozwiązanie
-          <ArrowRightIcon width={16} height={16} />
-        </Link>
-        <button
-          type="button"
-          onClick={onSkip}
-          className="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface px-5 text-sm font-medium text-ink-muted transition hover:bg-chip focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-6"
-        >
-          Pomiń
-        </button>
-      </div>
-    </div>
   );
 }
 
