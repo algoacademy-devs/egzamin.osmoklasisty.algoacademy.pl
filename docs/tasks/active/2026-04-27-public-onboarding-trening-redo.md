@@ -1,0 +1,178 @@
+---
+id: 2026-04-27-public-onboarding-trening-redo
+status: active
+priority: P0
+created: 2026-04-27
+updated: 2026-04-27
+blocks: [launch]
+blocked-by: []
+owner: Claude (Opus 4.7) per founder ask
+---
+
+# Public landing CTA + onboarding + simplified trening + neutral copy
+
+## Cel
+
+Anon visitor lands on `/`, sees one above-the-fold CTA "Zobacz jak to działa",
+clicks through into a 4-step onboarding overlay (baza, progres, trening, konto),
+and ends up in a simplified Trening view that shows ONE task at a time with
+"Prześlij rozwiązanie" / "Pomiń". Submit/answer attempts as anon open a
+RegistrationPromptModal — never call `/api/grade`. All UI strings are
+2nd-person singular, gender-neutral. Task identity rendered uniformly as
+`PP 2024 Zadanie 5 (4 pkt)`.
+
+## Dlaczego to się robi TERAZ (intencja + wartość biznesowa)
+
+Market window May 2026; current `/` is a countdown page that gives anon zero
+reason to come back and zero way to evaluate the product. Founder ask
+2026-04-27: open product to anon for evaluation, gate submission behind
+registration to drive sign-ups (the "darmowe odsyłanie rozwiązań" hook is the
+reason to register). Single-task trening = remove decision-paralysis —
+student opens the app, sees one task, ships or skips. Gendered forms (`-łeś`)
+exclude half the audience and read AI-slopy.
+
+## Stan pracy (rolling log — append, never rewrite history)
+
+- 2026-04-27 — task file created. Branch `feat/public-onboarding-trening-redo`
+  cut from `origin/main` `83d0a24`. Plan written; user confirmed: default view
+  post-onboarding = trening; title format = `PP 2024 Zadanie 5 (4 pkt)`;
+  trening UX = single task + submit/skip; onboarding step 3 demo = static
+  mock; landing has zero login affordance; all submission attempts as anon
+  trigger RegistrationPromptModal (anon = 0 grades, stricter than ADR 0010).
+- 2026-04-27 — added `buildRegisterUrl()` to
+  `matura-app/src/lib/auth/auth-urls.ts` (mirrors `buildLoginUrl`, points to
+  `/auth/register` on algoacademy.pl SSO). Created
+  `matura-app/src/components/auth/registration-prompt-modal.tsx`: ESC-close,
+  body-scroll-lock, two CTAs (Załóż konto / Zaloguj się), close-and-browse.
+  Both CTAs preserve current href via `redirectTo` so user lands back on the
+  task they were trying to submit.
+- 2026-04-27 — threaded `isAuthed` through `SolveTaskShell`. Added
+  `requireAuthOrPrompt()` callback at top, gated `handleAnswerSelect` (ABCD),
+  `handleTfSelect` (P/F), `handleThreeDigitInput` + `handleThreeDigitPaste`
+  (3-digit input), and `handleOpenPicker` (photo upload entry). Modal renders
+  inside `<main>`. `/solve/[id]/page.tsx` passes `isAuthed={Boolean(user)}`.
+  Default prop value `true` so existing call sites still behave (none yet,
+  but defensive).
+- 2026-04-27 — opened middleware for anon. Added `PUBLIC_PATH_PREFIXES =
+  ["/zadania", "/solve/", "/task/"]` + `isPublicPath()` helper in
+  `matura-app/src/middleware.ts`. Anon now browses freely;
+  RegistrationPromptModal handles submission gating client-side.
+- 2026-04-27 — built onboarding. New
+  `matura-app/src/lib/onboarding-state.ts` (load/mark/clear), new
+  `matura-app/src/components/onboarding/onboarding-overlay.tsx` (4 steps,
+  static mock visuals — Baza/Progres/Trening/Konto). Wired into
+  `/zadania/page.tsx` inside `Suspense`. Trigger via `?onboarding=1`,
+  scrubbed on close, localStorage flag prevents re-open.
+- 2026-04-27 — built `TreningSingleTask`
+  (`matura-app/src/components/task-browser/trening-single-task.tsx`):
+  one card with `formatTaskIdentity` title + Pomiń + "Prześlij rozwiązanie".
+  Reuses `selectNextTask` Elo logic. Skips are session-local
+  (in-memory `Set<string>`). Level segmented kept at the bottom (defaults
+  "all", filters pool before Elo). Extracted target-level localStorage to
+  `matura-app/src/lib/target-level.ts` for shared use. Replaced TreningView
+  body in `/zadania/page.tsx`. Old `RecommendedTaskCard` +
+  `WorstTopicsWidget` no longer rendered on this surface — files kept on
+  disk pending deletion in a follow-up.
+- 2026-04-27 — added `formatTaskIdentity()` helper to
+  `matura-app/src/lib/task-presentation.ts` returning `PP 2024 Zadanie 5
+  (4 pkt)`. Used in trening card; remaining call-site sweep pending.
+- 2026-04-27 — title format sweep applied: `/task/[id]` metadata + chip
+  reordering (level before year), `/solve/[id]` sr-only h1 + grading status
+  + result card hero, `recommended-task-card` chip + serif title,
+  `task-browser` mobile meta-row + desktop "Zadanie N (M pkt)" cell,
+  `attempt-toast` background toast label. Skipped: `task-tile` (no level/
+  year context in props by design), `home/next-task-button` (legacy/dead),
+  `task-browser` chip column LAYOUT (sortability — only text within cells
+  changed). Type check clean after `rm -rf .next` (stale type stubs from
+  another branch).
+- 2026-04-27 — landing page redo (user approved diff in chat). Dropped
+  `Zaloguj się` link top-right, dropped "Startujemy już wkrótce" framing,
+  added primary CTA "Zobacz jak to działa" linking to
+  `/zadania?view=trening&onboarding=1`, sub-line "Bez konta, bez
+  instalacji. Trwa 30 sekund." Hero centred on `min-h-[calc(100vh-5rem)]`
+  so CTA visible on 375×667. Countdowns kept below the fold without
+  "Startujemy" prefix.
+- 2026-04-27 — verification: `npx tsc --noEmit` clean (after
+  `rm -rf .next`), `npm run lint` clean, `npm run build` succeeds (1098
+  static pages generated).
+- 2026-04-27 — gendered-string sweep:
+  `api/grade/route.ts:436` "Wykorzystałeś" → "Darmowa ocena wykorzystana".
+  `solve-task-shell.tsx:334` headline same fix.
+  `solve-task-shell.tsx:1874` `użyłeś` → `używasz`.
+  `solve-task-shell.tsx:1890` `zapisałeś na kartce` → `co masz na kartce`.
+  `solve-task-shell.tsx:764` `Twoja:` → `Twoja odpowiedź:`. Re-grep clean
+  (remaining `łeś`/`łaś` matches are passive participles agreeing with
+  nouns, not user gender). `gotowy/gotowa` references all agree with their
+  subject noun (Wynik = m, Ocena = f), not the user — left.
+
+## Edge cases / gotchas odkryte podczas pracy
+
+- **Anon = 0 grades supersedes ADR 0010 anon=1.** Server-side anon-tier path
+  in `/api/grade` stays as defense-in-depth — UI never reaches it for anon.
+  If a future ADR re-enables anon grading, the modal gate goes away naturally.
+- **Default-trening-view detection** is client-side (localStorage flag) — server
+  components can't read it. Approach: `/zadania` server component renders a
+  small client wrapper that reads `localStorage["matura:onboarded"]` and
+  re-routes to `?view=trening` if no `view=` param was set.
+- **`solve-task-shell.tsx` is ~2900 lines and uses `usePathname` /
+  `useRouter` / `useSearchParams`.** Don't try to embed it in trening — pass
+  user via `Link` to `/solve/[id]` instead. Embedding would force prop-drill.
+- **Title chip-row vs unified title.** Some surfaces (task-browser mobile/desktop,
+  `/task/[id]` chip row) use separate chips for layout reasons. Unify the
+  text in headings and metadata; leave the chip layouts alone unless they're
+  also being redesigned. `formatTaskIdentity()` helper covers both shapes.
+
+## Decyzje podjęte w trakcie (inline)
+
+- `[HUMAN]` Anon = zero grades. Submission triggers RegistrationPromptModal,
+  not the ADR 0010 anon-tier path. (2026-04-27 founder clarification.)
+- `[HUMAN]` Default view post-onboarding = trening, not browser. (2026-04-27.)
+- `[HUMAN]` Title format = `PP 2024 Zadanie 5 (4 pkt)`. (2026-04-27.)
+- `[HUMAN]` Trening = one task + submit/skip. Próbne matury / Inteligentny /
+  Optymalny tabs explicitly NOT a feature. (2026-04-27.)
+- `[HUMAN]` Onboarding step 3 demo = static mock result, no real API call.
+- `[HUMAN]` Landing = zero login affordance. Login only via the modal.
+
+## Acceptance criteria
+
+- [ ] `/` shows "Zobacz jak to działa" CTA above-the-fold on 375px viewport,
+      no "Zaloguj się" link, no "Startujemy już wkrótce" sentence.
+- [ ] CTA links to `/zadania?onboarding=1` and the overlay opens.
+- [ ] Anon can navigate `/zadania`, `/task/[id]`, `/solve/[id]` without redirect.
+- [ ] Onboarding has 4 steps (Baza, Progres, Trening, Konto), step 3 shows
+      a static mock result, step 4 has Załóż konto + "Zaczynam przeglądać".
+- [ ] Onboarding completion writes `localStorage["matura:onboarded"]="1"`,
+      removes `?onboarding=1`, lands on Trening.
+- [ ] Trening renders ONE task with `formatTaskIdentity` title, stem image,
+      "Prześlij rozwiązanie", "Pomiń", level segmented.
+- [ ] Pomiń rotates within session; refresh restores full pool.
+- [ ] Anon click on Prześlij / ABCD / P-F / 3-digit / photo upload opens
+      RegistrationPromptModal — no `/api/grade` call.
+- [ ] All title call sites render `PP 2024 Zadanie 5 (4 pkt)` consistently.
+- [ ] Zero `łeś`/`łaś` in `src/` (excluding `src/data/**`).
+- [ ] `npx tsc --noEmit && npm run lint && npm run build` all pass.
+- [ ] User approves landing copy/diff before commit (public-page gate).
+- [ ] `docs/changelog-daily.md` appended.
+
+## Next concrete step (if I walked away right now)
+
+Trening + onboarding + middleware shipped. Next: title format sweep for
+remaining call sites (see Step 5 in plan — 9 files: `task/[id]/page.tsx`,
+`home/next-task-button.tsx`, `solve-task-shell.tsx` 3 spots,
+`progress/task-tile.tsx`, `task-browser.tsx` 4 spots,
+`recommended-task-card.tsx` — the latter is unused on /zadania trening but
+still imported elsewhere; leave its in-card chip layout but unify text via
+`formatTaskIdentity`). Then gendered-string sweep, then landing redo
+(public-page approval gate — paste diff in chat before commit).
+
+## Open questions / needs user input
+
+- (none — all decisions captured above)
+
+## Research / sources actually used
+
+- Plan file at `~/.claude/plans/my-l-e-domy-lnie-po-wise-fiddle.md`
+- Phase-1 explore reports (gendered-forms sweep, trening surface map)
+- ADR 0006 (auth model), ADR 0010 (three-tier quota — partial supersede note above)
+- Existing landing-page task `docs/tasks/active/2026-04-22-landing-page.md`
+  (this work consumes its scope; archive when launch ships)

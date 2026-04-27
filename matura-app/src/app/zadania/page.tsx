@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { TaskBrowser } from "@/components/task-browser/task-browser";
-import { RecommendedTaskCard } from "@/components/task-browser/recommended-task-card";
-import { WorstTopicsWidget } from "@/components/task-browser/worst-topics-widget";
+import { TreningSingleTask } from "@/components/task-browser/trening-single-task";
+import { OnboardingOverlay } from "@/components/onboarding/onboarding-overlay";
 import {
   getSubTagsForMega,
   getTaskListItems,
@@ -47,6 +47,9 @@ export default async function ZadaniaPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-8 lg:max-w-6xl">
+      <Suspense fallback={null}>
+        <OnboardingOverlay />
+      </Suspense>
       {view === "trening" ? (
         <Suspense
           fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}
@@ -79,8 +82,7 @@ function TreningView({
       <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink sm:text-4xl">
         Ćwicz
       </h1>
-      <RecommendedTaskCard tasks={tasks} />
-      <WorstTopicsWidget tasks={tasks} />
+      <TreningSingleTask tasks={tasks} />
     </div>
   );
 }
