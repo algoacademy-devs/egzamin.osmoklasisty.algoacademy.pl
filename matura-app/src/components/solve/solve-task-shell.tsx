@@ -1971,51 +1971,6 @@ function SolveIntro({
             Prześlij rozwiązanie
           </Button>
 
-          {/* Optional student notes — default-closed <details>, grouped with the
-              AI button to signal it's an AI-path helper.
-              Label rewritten per audit #22: previously "Dodaj notatkę dla
-              AI (opcjonalnie)" hid motivation behind the ▶ expander, so
-              students didn't know *when* a note helps. The new label
-              surfaces the use cases (nieczytelne pismo, nietypowa metoda)
-              so the value proposition is visible before expanding — this
-              is the correct application of progressive disclosure (hide
-              input, not motivation). The `studentText` state + formData
-              wiring are unchanged (Invariant A). */}
-          <details className="group rounded-sm border border-border bg-surface">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
-              <span className="flex-1 leading-snug">
-                Masz nieczytelne pismo lub używasz nietypowej metody?{" "}
-                <span className="text-ink">Dodaj notatkę →</span>
-              </span>
-              <span
-                aria-hidden="true"
-                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
-              >
-                ▶
-              </span>
-            </summary>
-            <div className="border-t border-border px-4 py-3">
-              <label
-                className="mb-1.5 block text-xs text-ink-subtle"
-                htmlFor="student-text"
-              >
-                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć,
-                co masz na kartce.
-              </label>
-              <textarea
-                id="student-text"
-                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline-2 focus:-outline-offset-2 focus:outline-accent"
-                maxLength={2000}
-                onChange={(e) => onStudentTextChange(e.target.value)}
-                placeholder="Tok rozumowania, wynik, uwagi…"
-                value={studentText}
-              />
-              <div className="mt-1 text-right text-[11px] tabular-nums text-ink-subtle">
-                {studentText.length} / 2000
-              </div>
-            </div>
-          </details>
-
           {/* "albo" divider — separates the AI path above from the manual
               self-grade path below. Only shown when self-grade is available
               (max_points >= 1) so the divider is never orphaned. */}
