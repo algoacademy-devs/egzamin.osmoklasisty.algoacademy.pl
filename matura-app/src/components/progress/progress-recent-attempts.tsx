@@ -273,10 +273,10 @@ export function ProgressRecentAttempts() {
 
           {totalPages > 1 ? (
             <nav
-              className="grid w-full min-w-0 max-sm:grid-cols-2 sm:grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-2 gap-y-2 sm:gap-x-3"
+              className="grid w-full min-w-0 sm:grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-2 gap-y-2 sm:gap-x-3"
               aria-label="Paginacja listy"
             >
-              <div className="min-w-0 justify-self-start max-sm:row-start-1 max-sm:col-start-1">
+              <div className="hidden sm:block min-w-0 justify-self-start">
                 {currentPage > 1 ? (
                   <Link
                     href={buildProgressListHref(
@@ -300,7 +300,7 @@ export function ProgressRecentAttempts() {
               </div>
 
               <div
-                className="flex min-h-11 min-w-0 max-sm:col-span-2 max-sm:row-start-2 max-sm:max-w-full max-sm:overflow-x-auto max-sm:justify-center max-sm:pb-0.5 sm:col-start-2 sm:row-start-1 sm:px-1"
+                className="flex min-h-11 min-w-0 max-w-full overflow-x-auto justify-center pb-0.5 sm:col-start-2 sm:row-start-1 sm:px-1"
                 role="list"
                 aria-label="Wybierz stronę"
               >
@@ -343,7 +343,7 @@ export function ProgressRecentAttempts() {
                 </div>
               </div>
 
-              <div className="min-w-0 justify-self-end max-sm:row-start-1 max-sm:col-start-2">
+              <div className="hidden sm:block min-w-0 justify-self-end">
                 {currentPage < totalPages ? (
                   <Link
                     href={buildProgressListHref(
