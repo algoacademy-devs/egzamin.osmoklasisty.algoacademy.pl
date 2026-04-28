@@ -137,6 +137,13 @@ export function FeedCardGrader({
   const [result, setResult] = useState<NormalizedGradeResult | null>(
     () => getResult(task.id)?.result ?? null,
   );
+  // Tracks the provenance of the currently displayed result so the result
+  // UI can offer "Oceń samodzielnie" only on AI-graded cards (rubric-based
+  // override) and not on instant / already-self-graded results where it
+  // would be redundant.
+  const [resultSource, setResultSource] = useState<FeedResultSource | null>(
+    () => getResult(task.id)?.source ?? null,
+  );
   // Q12 [HUMAN] one-shot confetti. Toggled true alongside setResult on
   // THIS mount's grading action. Defaults false, so swipe-back (which fully
   // remounts the grader — feed-shell keys the card on task id) lands on a
@@ -192,6 +199,7 @@ export function FeedCardGrader({
       } else if (state.status === "done" && state.result) {
         setFreshResult(true);
         setResult(state.result);
+        setResultSource("ai-photo");
         setPhase("result");
         setBgError(null);
         onSolved?.({ isMax: isMaxResult(state.result) });
@@ -260,6 +268,7 @@ export function FeedCardGrader({
       persist(task, normalized, "instant", null);
       setFreshResult(true);
       setResult(normalized);
+      setResultSource("instant");
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
     },
@@ -291,6 +300,7 @@ export function FeedCardGrader({
       persist(task, normalized, "self-grade", selfResult);
       setFreshResult(true);
       setResult(normalized);
+      setResultSource("self-grade");
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
     },
@@ -325,6 +335,7 @@ export function FeedCardGrader({
       persist(task, normalized, "instant", null);
       setFreshResult(true);
       setResult(normalized);
+      setResultSource("instant");
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
     },
@@ -339,6 +350,15 @@ export function FeedCardGrader({
           onContinue={onAdvance}
           taskId={task.id}
           isFresh={freshResult}
+          onSelfGrade={
+            resultSource === "ai-photo"
+              ? () => {
+                  bgClear(task.id);
+                  setBgError(null);
+                  setPhase("self-grade");
+                }
+              : undefined
+          }
         />
       );
     }
@@ -380,6 +400,19 @@ export function FeedCardGrader({
                 className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
               >
                 Spróbuj ponownie
+              </button>
+            )}
+            {bgError.quotaExceeded && (
+              <button
+                type="button"
+                onClick={() => {
+                  bgClear(task.id);
+                  setBgError(null);
+                  setPhase("self-grade");
+                }}
+                className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
+              >
+                Oceń samodzielnie
               </button>
             )}
             <button

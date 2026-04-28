@@ -97,10 +97,8 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   const [unseenBg, setUnseenBg] = useState(false);
 
   // Powiadomienia (right-rail bell) — count of AI-graded attempts the user
-  // hasn't opened yet. Same source-of-truth pair the "Sprawdź ocenę" badge
-  // on /rozwiazania uses (see progress-recent-attempts.tsx). Live-updates
-  // via useSyncExternalStore so the dot clears the moment a result is
-  // opened, no remount needed.
+  // hasn't opened yet. Live-updates via useSyncExternalStore so the dot
+  // clears the moment a result is opened, no remount needed.
   const attempts = useSyncExternalStore(
     subscribeToAttempts,
     loadAttempts,
@@ -200,9 +198,9 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
 
   // Per-card state reset + BG-seen marker on currentIndex change.
   // setState-in-effect is intentional here — we're resetting transient
-  // per-card UI flags (`unseenBg`, `hasResultForCurrent`) when the user
-  // navigates between cards. The effect dependency on `currentTask`
-  // already gates this so we never re-set on the same task.
+  // per-card UI flag (`unseenBg`) when the user navigates between cards.
+  // The effect dependency on `currentTask` already gates this so we
+  // never re-set on the same task.
   useEffect(() => {
     if (!currentTask) return;
     if (!isBgSeen(currentTask.id)) markBgSeen(currentTask.id);
@@ -276,12 +274,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     onEscape: () => router.push("/zadania"),
   });
 
+  const handleClose = useCallback(() => {
+    router.push("/zadania");
+  }, [router]);
+
   const handleShare = async () => {
     if (!currentTask) return;
-    // Deep-link to the feed UX with the current card pre-selected.
-    // FeedShell reads `?t=<id>` on mount and starts the list from
-    // that task — recipient lands on the same card the sharer saw,
-    // but inside the feed (not on /task/[id]).
     const url = `${window.location.origin}/cwicz/feed?t=${encodeURIComponent(currentTask.id)}`;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
@@ -297,13 +295,9 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     try {
       await navigator.clipboard.writeText(url);
     } catch {
-      // ignore — share simply unavailable on this device.
+      // ignore
     }
   };
-
-  const handleClose = useCallback(() => {
-    router.push("/zadania");
-  }, [router]);
 
   const handleOpenNotifications = useCallback(() => {
     router.push("/rozwiazania");

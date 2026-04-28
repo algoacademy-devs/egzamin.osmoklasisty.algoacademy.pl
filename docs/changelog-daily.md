@@ -15,6 +15,14 @@ przypomnieć szczegół za miesiąc.
 ---
 
 
+## 2026-04-28 — feed photo preview: broken-image fix (Strict Mode + URL.createObjectURL w useState lazy init)
+
+`feed-card-input-photo.tsx` po wybraniu zdjęcia w fazie `capture` pokazywał broken-image icon (zgłoszone na desktop DevTools mobile emulation). Root cause: `URL.createObjectURL` był wywoływany w `useState` lazy initializerze + cleanup zamykał się nad `state.previewUrl` zamiast nad lokalnym `const`. React 19 Strict Mode wywołuje lazy initializer 2x (URL_A leak, URL_B w state'ie) i symuluje unmount/remount efektu → cleanup revokował URL_B który `<img>` jeszcze używał. Fix: rozdzielenie state'a (`file` + `previewUrl`), URL przeniesiony do `useEffect([file])` z cleanup po lokalnym `nextUrl` (parytet z działającym `solve-task-shell.tsx` lines 615-623). Plus reset `event.target.value` w `handlePicked` żeby ten sam plik dało się wybrać dwa razy z rzędu.
+
+## 2026-04-28 — feed self-grade: krzyżyk → okrągły back-arrow, rubric zawsze otwarty, dolny Anuluj usunięty
+
+`FeedCardInputSelfGrade` w `/cwicz/feed`: top-right `✕` (zwijał rubrykę → „Pokaż zasady oceniania") wymieniony na okrągły 40×40 button z chevronem w lewo (`←`), który woła `onCancel` → `setPhase("intro")` (powrót do widoku „Sprawdź z AI / Oceń samodzielnie"). Stan `rubricOpen` + cała gałąź collapsed branch usunięte — rubryka zawsze widoczna ze scroll'em wewnątrz. Dolny tekstowy link „Anuluj" wycięty (redundantny z nowym górnym buttonem). [HUMAN] 2026-04-28 wieczorem supersede'uje wcześniejszy [HUMAN] 2026-04-29 o zwijanie rubryki — krzyżyk był nieintuicyjny (czytany jako „zamknij flow", nie „zwiń panel"), nowy okrągły button = jednoznaczne „cofnij".
+
 ## 2026-04-28 — feed rail: Postępy + Powiadomienia zastępują Pomiń + Zapisz (link do /progress, bell z accent-dot dla nieobejrzanych ocen AI)
 
 `feed-rail-actions.tsx` wymieniony: `Pomiń` (skip) → `Postępy` jako `<a href="/progress">` z `ProgressIcon` (trend-up); `Zapisz` (bookmark) → `Powiadomienia` (bell) podpięte do `/rozwiazania`. Stos top→bottom: Szczegóły (after submit) · Postępy · Powiadomienia · Udostępnij — Udostępnij w stałym dolnym slocie, więc muscle memory dla share trzyma. `unseenGradeCount` liczone w `feed-shell.tsx` przez `useSyncExternalStore(subscribeToAttempts) + subscribeAttemptGradeSeen` (ten sam pair co „Sprawdź ocenę" badge na `/rozwiazania`), więc accent-dot na bellu znika live gdy user otworzy outstanding result. `loadSaved`/`toggleSaved` w `feed-storage.ts` zostają (dead code dla teraz — separate cleanup). `useFeedList.skipCurrent` zostaje (jeszcze użyteczny dla keyboard / future).
