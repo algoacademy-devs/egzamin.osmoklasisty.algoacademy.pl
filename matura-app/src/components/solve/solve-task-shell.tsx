@@ -2760,9 +2760,9 @@ function SolveResultView({
         </p>
       ) : null}
 
-      {/* For ok+instant: student already knows the correct answer (they picked it),
-          so the "Treść zadania" accordion with "Prawidłowa odpowiedź: X" is redundant. */}
-      {!showInstantOkUI ? (
+      {/* For instant-grade: student gets only two CTAs (primary + stats modal).
+          No accordion needed — they know the answer (ok) or it's shown in modal (bad). */}
+      {!isInstantGrade ? (
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-ink-muted hover:text-ink">
             <span
@@ -2849,22 +2849,14 @@ function SolveResultView({
 
       {historySlot}
 
-      {isInstantGrade ? (
-        <button
-          type="button"
-          onClick={() => setTaskDetailsOpen(true)}
-          className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
-        >
-          Szczegóły zadania
-        </button>
-      ) : (
+      {!isInstantGrade ? (
         <Link
           href={`/task/${task.id}`}
           className="block text-left text-sm font-semibold text-ink hover:text-ink-muted"
         >
           Szczegóły zadania →
         </Link>
-      )}
+      ) : null}
 
       {/* Footer — prev/next nav hidden for instant-grade; retry/next CTA varies by tone */}
       <div className="space-y-3 border-t border-border pt-4">
@@ -2901,6 +2893,16 @@ function SolveResultView({
             {hasPhotoContext ? "Rozwiąż jeszcze raz (nowe zdjęcie)" : "Spróbuj ponownie"}
           </button>
         )}
+
+        {isInstantGrade ? (
+          <button
+            type="button"
+            onClick={() => setTaskDetailsOpen(true)}
+            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+          >
+            Sprawdź statystyki zadania
+          </button>
+        ) : null}
       </div>
 
       <TaskDetailsModal
