@@ -442,6 +442,7 @@ export function SolveTaskShellTrening({
   const [gradingError, setGradingError] = useState<GradingError | null>(null);
   const [lastSubmittedFile, setLastSubmittedFile] = useState<File | null>(null);
   const [result, setResult] = useState<NormalizedGradeResult | null>(null);
+  const [resultIsAiGrade, setResultIsAiGrade] = useState(false);
   const [attempts, setAttempts] = useState<StoredAttempt[]>([]);
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
@@ -789,7 +790,6 @@ export function SolveTaskShellTrening({
 
     if (correct) {
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
     }
 
     const attempt: StoredAttempt = {
@@ -852,7 +852,6 @@ export function SolveTaskShellTrening({
 
       if (correct) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       const attempt: StoredAttempt = {
@@ -932,7 +931,6 @@ export function SolveTaskShellTrening({
 
       if (correct) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       const attempt: StoredAttempt = {
@@ -1117,6 +1115,7 @@ export function SolveTaskShellTrening({
 
         const normalized = normalizeGradeResult(payload);
         setResult(normalized);
+        setResultIsAiGrade(true);
         setPhase("result");
 
         if (
@@ -1126,7 +1125,6 @@ export function SolveTaskShellTrening({
           normalized.pointsAwarded / normalized.maxPoints >= 0.8
         ) {
           setShowConfetti(true);
-          setTimeout(() => setShowConfetti(false), 5000);
         }
 
         // Merge from main (commit ecb1506): blocking rejections (blank /
@@ -1230,6 +1228,7 @@ export function SolveTaskShellTrening({
       };
 
       setResult(normalized);
+      setResultIsAiGrade(false);
 
       const attempt: StoredAttempt = {
         id:
@@ -1256,7 +1255,6 @@ export function SolveTaskShellTrening({
         selfResult.points_awarded / selfResult.max_points >= 0.8
       ) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       setPhase("result");
@@ -1274,6 +1272,7 @@ export function SolveTaskShellTrening({
   const handleRetry = useCallback(() => {
     blockAutoResultPhaseRef.current = true;
     setResult(null);
+    setResultIsAiGrade(false);
     setPhoto(null);
     setStudentText("");
     setError(null);
@@ -1314,6 +1313,7 @@ export function SolveTaskShellTrening({
         <Confetti
           recycle={false}
           numberOfPieces={300}
+          onConfettiComplete={() => setShowConfetti(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -1419,6 +1419,7 @@ export function SolveTaskShellTrening({
               nextTaskId={nextTask?.taskId}
               isInstantGrade={isInstantGrade}
               hasPhotoContext={lastSubmittedFile !== null}
+              isAiGradeResult={resultIsAiGrade}
               onRetry={handleRetry}
               buildSolveHref={buildSolveHref}
               feedbackSlot={
@@ -1603,7 +1604,7 @@ function ArkuszTaskStemImage({
   );
 }
 
-/** Collapsible task stem — same shell as „Szczegóły oceny” (`details` + `summary`). */
+/** Collapsible task stem — same shell as „Szczegóły oceny" (`details` + `summary`). */
 function TaskStemAccordion({
   task,
   defaultOpen,
@@ -2606,6 +2607,7 @@ function SolveResultView({
   nextTaskId,
   isInstantGrade,
   hasPhotoContext = false,
+  isAiGradeResult = false,
   onRetry,
   buildSolveHref,
   feedbackSlot,
@@ -2621,6 +2623,8 @@ function SolveResultView({
    * False for historic/hydrated attempts — hides photo-specific CTA labels.
    */
   hasPhotoContext?: boolean;
+  /** True only when the current result came from an AI photo grading call. */
+  isAiGradeResult?: boolean;
   onRetry: () => void;
   buildSolveHref: (taskId: string) => string;
   /**
@@ -2813,14 +2817,14 @@ function SolveResultView({
         ) : null}
 
         {/*
-         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (feedbackSlot) and
+         * After **photo AI grading** (`isAiGradeResult`): dispute CTA (feedbackSlot) and
          * voluntary Stripe support (`BetterModelSupportCard`) follow grade details.
-         * Instant “typing only” path skips the support card.
+         * Self-grade and instant paths both skip the support card.
          */}
-        {feedbackSlot || !isInstantGrade ? (
+        {feedbackSlot || isAiGradeResult ? (
           <div className="space-y-3">
             {feedbackSlot}
-            {!isInstantGrade ? <BetterModelSupportCard /> : null}
+            {isAiGradeResult ? <BetterModelSupportCard /> : null}
           </div>
         ) : null}
 

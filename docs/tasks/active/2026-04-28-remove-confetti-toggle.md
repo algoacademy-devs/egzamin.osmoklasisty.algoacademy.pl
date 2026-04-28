@@ -38,6 +38,14 @@ TypeScript: 0 błędów.
 - `payment-celebration.tsx` też używa `react-confetti`, ale nie miał toggle — nic tam nie zmieniono
 - Stare wartości `matura:confetti-enabled` w localStorage użytkowników są nieskodliwe — klucz już nie jest odczytywany
 
+### 2026-04-28 — fix animacji: confetti leci do końca
+
+`setTimeout(..., 5000)` ucinał animację po 5 s zanim kawałki dolecą do dołu ekranu.
+Usunięto wszystkie 5 timeoutów w `solve-task-shell.tsx` i `solve-task-shell-trening.tsx`,
+dodano `onConfettiComplete={() => setShowConfetti(false)}` do `<Confetti>` w obu plikach.
+react-confetti v6 odpala callback gdy wszystkie kawałki wypadną poza canvas — animacja
+kończy się naturalnie. tsc 0 błędów, lint 0 errors.
+
 ## Next concrete step
 
 PR do main — gotowe do merge.

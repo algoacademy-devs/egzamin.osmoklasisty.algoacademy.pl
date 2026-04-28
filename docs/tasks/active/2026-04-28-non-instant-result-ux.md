@@ -18,14 +18,14 @@ Spójność UX: po uproszczeniu instant-grade do dwóch buttonów, photo-tasks w
 
 ## Acceptance criteria
 
-- [ ] Oba widoki (Baza Zadań + Ćwicz): brak SequentialTaskNav w wynikach
-- [ ] Oba widoki: "Szczegóły zadania" link → modal (Sprawdź statystyki zadania)
-- [ ] ok tone → "Następne zadanie" (bg-accent) + "Sprawdź statystyki zadania" (szary)
-- [ ] warn/bad tone → "Spróbuj ponownie z nowym zdjęciem" (bg-accent) + "Sprawdź statystyki" (szary)
-- [ ] Wnioski AI (criteria rows + summary/mistakes/strengths) widoczne inline, nie w akordeonie
-- [ ] Ćwicz: SimilarTaskCard usunięty (zastąpiony przez "Następne zadanie" w footerze)
-- [ ] Baza Zadań: ArkuszTaskStemImage zachowany w collapsible "Treść zadania" (dla historycznych wyników gdy showArkuszStem=true)
-- [ ] tsc + lint + build zielone
+- [x] Baza Zadań: brak SequentialTaskNav w wynikach
+- [x] Baza Zadań: "Szczegóły zadania" link USUNIĘTY (nie linkuje do /task/id)
+- [x] Baza Zadań: "Treść zadania" collapsible USUNIĘTY z widoku Oceny rozwiązania
+- [x] Baza Zadań instant/zamknięte: zawsze "Spróbuj ponownie" (accent) + "Pokaż statystyki zadania" (szary) — bez podziału na tony
+- [x] Baza Zadań non-instant/otwarte: zawsze "Spróbuj ponownie" (accent) + "Następne zadanie" (szary) — bez podziału na tony
+- [x] Wnioski AI (criteria rows + summary/mistakes/strengths) widoczne inline, nie w akordeonie
+- [x] SimilarTaskCard usunięty
+- [x] tsc 0 błędów | lint 0 errors | build zielony
 
 ---
 
@@ -49,17 +49,25 @@ Zaczęto edycję `solve-task-shell.tsx`:
 - Usunięto `nextTaskItem` computation z obu parent components (było tylko dla SimilarTaskCard)
 - tsc: 0 błędów | lint: 14 ostrzeżeń (wszystkie pre-existing, żadne nie nasze) | build: zielony
 
-**Next concrete step:** DONE — commit + PR do main.
+### 2026-04-28 — user rozszerzył wymagania, merge main, finalna wersja
+
+[HUMAN] Tylko Baza Zadań (solve-task-shell.tsx). Nie Trenuj.
+[HUMAN] "Treść zadania" collapsible usunąć z widoku Oceny rozwiązania (był w `!isInstantGrade` sekcji przy `showArkuszStem=true`).
+[HUMAN] "Szczegóły zadania →" link (który był na main, link do `/task/id`) usunąć.
+[HUMAN] Przyciski bez podziału na ton: instant zawsze "Spróbuj ponownie" + "Pokaż statystyki zadania"; non-instant zawsze "Spróbuj ponownie" + "Następne zadanie".
+Zmergowano origin/main (2 konflikty: changelog + footer w solve-task-shell.tsx). Rozwiązano oba. Usunięto `showArkuszStem` prop z SolveResultView + call site. tsc: 0 błędów.
+
+**Next concrete step:** DONE — build zielony, commit + PR do main.
 
 ---
 
 ## Edge cases / gotchas
 
-- `showArkuszStem={result === null}` w call site — true gdy historyczny wynik (brak świeżej sesji), false gdy właśnie oceniony. Accordion "Treść zadania" z obrazkiem zostawiamy tylko gdy `showArkuszStem` jest true.
+- `showArkuszStem` prop usunięty z SolveResultView — "Treść zadania" collapsible usunięty z widoku wyniku (user request 2026-04-28); ArkuszTaskStemImage nadal używany w widoku rozwiązywania (przed wynikiem)
 - `feedbackSlot` renderuje się tylko w trening shell (w baza zadań jest props ale nieużywany — dead prop, nie naprawiamy teraz)
 - `BetterModelSupportCard` tylko w trening shell — zostawiamy
-- Fallback dla "Następne zadanie": baza zadań → `/zadania`, trening → `/trening`
-- `hasPhotoContext` — true tylko dla świeżo ocenionych (File w pamięci), false dla historycznych. Tekst retry: `!isInstantGrade && hasPhotoContext ? "Spróbuj ponownie z nowym zdjęciem" : "Spróbuj ponownie"`
+- Fallback dla "Następne zadanie": baza zadań → `/zadania`
+- Przyciski bez podziału na tony (niezależnie od tone=ok/warn/bad): instant → zawsze "Spróbuj ponownie" + "Pokaż statystyki zadania"; non-instant → zawsze "Spróbuj ponownie" + "Następne zadanie"
 
 ---
 

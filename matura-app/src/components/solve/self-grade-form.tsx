@@ -223,7 +223,9 @@ function RubricBody({
     <>
       {displayBlocks.map((b, i) => {
         if (b.kind === "tier") {
-          const isSelected = selectedPoints !== null && b.pts > 0 && b.pts <= selectedPoints;
+          const isSelected =
+            selectedPoints !== null &&
+            (selectedPoints === 0 ? b.pts === 0 : b.pts > 0 && b.pts <= selectedPoints);
           return (
             <div
               key={i}

@@ -18,7 +18,6 @@ import type { Task, TaskListItem } from "@/lib/types";
 import {
   stripTaskPrefix,
   formatTaskIdentity,
-  formatTaskType,
   levelLabel,
 } from "@/lib/task-presentation";
 import {
@@ -780,7 +779,6 @@ export function SolveTaskShell({
 
     if (correct) {
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
     }
 
     const attempt: StoredAttempt = {
@@ -832,6 +830,7 @@ export function SolveTaskShell({
         raw: {
           points_awarded: correct ? 1 : 0,
           max_points: 1,
+          selected_answer: chosen,
           selected_tf: chosen,
           correct_tf: task.answer_key,
           instant_kind: "closed_tf",
@@ -843,7 +842,6 @@ export function SolveTaskShell({
 
       if (correct) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       const attempt: StoredAttempt = {
@@ -913,6 +911,7 @@ export function SolveTaskShell({
         raw: {
           points_awarded: correct ? 2 : 0,
           max_points: 2,
+          selected_answer: joined,
           selected_three_digit: joined,
           instant_kind: "three_digit",
         },
@@ -923,7 +922,6 @@ export function SolveTaskShell({
 
       if (correct) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       const attempt: StoredAttempt = {
@@ -1117,7 +1115,6 @@ export function SolveTaskShell({
           normalized.pointsAwarded / normalized.maxPoints >= 0.8
         ) {
           setShowConfetti(true);
-          setTimeout(() => setShowConfetti(false), 5000);
         }
 
         // Merge from main (commit ecb1506): blocking rejections (blank /
@@ -1247,7 +1244,6 @@ export function SolveTaskShell({
         selfResult.points_awarded / selfResult.max_points >= 0.8
       ) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       setPhase("result");
@@ -1305,6 +1301,7 @@ export function SolveTaskShell({
         <Confetti
           recycle={false}
           numberOfPieces={300}
+          onConfettiComplete={() => setShowConfetti(false)}
           style={{
             position: "fixed",
             top: 0,
@@ -1318,6 +1315,16 @@ export function SolveTaskShell({
       ) : null}
 
       <div className="mx-auto max-w-xl space-y-3">
+        <div className="pb-1">
+          <Link
+            href={`/task/${task.id}`}
+            className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
+          >
+            <BackIcon aria-hidden="true" width={12} height={12} />
+            Treść zadania
+          </Link>
+        </div>
+
         {/* Invariant G: the single `<input type="file">` with
             accept="image/*" + capture="environment" is rendered once at the
             shell level so tapping the CTA in any phase wires through to the
@@ -1399,11 +1406,6 @@ export function SolveTaskShell({
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
-              // Treść (obrazek z arkusza) gdy wynik jest tylko z pamięci/LS, nie ze
-              // świeżej sesji — m.in. wejście z Bazy z /solve bez ?attempt= albo
-              // z /progress?attempt=; po właśnie wykonanej ocenie `result` jest
-              // ustawione, więc duplikatu treści u góry nie ma.
-              showArkuszStem={result === null}
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
@@ -1749,25 +1751,6 @@ function SolveIntro({
         {formatTaskIdentity(task)}
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Chip variant="neutral" size="sm">
-          <span>{task.source_level}</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">{task.source_year}</span>
-        </Chip>
-        <Chip variant="solid" mono size="sm">
-          Zadanie {task.number}
-        </Chip>
-        <Chip variant="neutral" size="sm">
-          <span className="tabular-nums">{task.max_points}</span> pkt
-        </Chip>
-        <span className="hidden items-center sm:inline-flex">
-          <Chip variant="neutral" size="sm">
-            {formatTaskType(task.task_type)}
-          </Chip>
-        </span>
-      </div>
 
       <ArkuszTaskStemImage task={task} />
 
@@ -2614,7 +2597,6 @@ function useCountUp(
 function SolveResultView({
   task,
   result,
-  showArkuszStem = false,
   nextTaskId,
   isInstantGrade,
   hasPhotoContext = false,
@@ -2625,8 +2607,6 @@ function SolveResultView({
 }: {
   task: Task;
   result: NormalizedGradeResult;
-  /** When true, arkusz stem image sits in this card under points, above key mistake. */
-  showArkuszStem?: boolean;
   nextTaskId: string | undefined;
   isInstantGrade: boolean;
   /**
@@ -2641,7 +2621,7 @@ function SolveResultView({
    * Note: currently rendered only in trening shell; passed here for parity.
    */
   feedbackSlot?: ReactNode;
-  /** Attempt history accordion — rendered directly under the Treść/ocena accordion. */
+  /** Attempt history accordion — rendered directly under the ocena section. */
   historySlot?: ReactNode;
 }) {
   const tone = deriveResultTone(result);
@@ -2738,22 +2718,6 @@ function SolveResultView({
 
       {!isInstantGrade ? (
         <div className="space-y-4">
-          {showArkuszStem ? (
-            <details className="group">
-              <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-ink-muted hover:text-ink">
-                <span
-                  aria-hidden="true"
-                  className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
-                >
-                  ▶
-                </span>
-                <span className="font-medium text-ink">Treść zadania</span>
-              </summary>
-              <div className="mt-2 border-l border-border pl-3">
-                <ArkuszTaskStemImage task={task} />
-              </div>
-            </details>
-          ) : null}
 
           {result.criteria.length > 0 ? (
             <div className="space-y-2">
@@ -2804,52 +2768,24 @@ function SolveResultView({
 
       {historySlot}
 
-      {/* Footer — two buttons. Instant-grade: tone-based primary + stats modal.
-          Non-instant: ok → Następne zadanie + Statystyki zadania modal;
-          not-ok → Spróbuj jeszcze raz + Następne zadanie. */}
+      {/* Footer — two buttons. Instant: "Spróbuj ponownie" + "Pokaż statystyki zadania".
+          Non-instant: "Spróbuj ponownie" + "Następne zadanie". No tone branching. */}
       <div className="space-y-3 border-t border-border pt-4">
         {isInstantGrade ? (
           <>
-            {tone === "ok" ? (
-              <Link
-                href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
-                className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-              >
-                Następne zadanie
-                <ArrowRightIcon width={16} height={16} />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-              >
-                Spróbuj ponownie
-              </button>
-            )}
             <button
               type="button"
-              onClick={() => setTaskDetailsOpen(true)}
-              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+              onClick={onRetry}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
             >
-              Sprawdź statystyki zadania
+              Spróbuj ponownie
             </button>
-          </>
-        ) : tone === "ok" ? (
-          <>
-            <Link
-              href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
-              className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-            >
-              Następne zadanie
-              <ArrowRightIcon width={16} height={16} />
-            </Link>
             <button
               type="button"
               onClick={() => setTaskDetailsOpen(true)}
               className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
             >
-              Statystyki zadania
+              Pokaż statystyki zadania
             </button>
           </>
         ) : (
@@ -2859,7 +2795,7 @@ function SolveResultView({
               onClick={onRetry}
               className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
             >
-              Spróbuj jeszcze raz
+              Spróbuj ponownie
             </button>
             <Link
               href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
