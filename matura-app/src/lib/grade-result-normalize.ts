@@ -111,11 +111,23 @@ export function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
     scoreRationale,
     matchedRubricClause,
     rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
-    selectedAnswer: asString(raw.selected_answer ?? nested.selected_answer),
+    selectedAnswer: asString(
+      // canonical snake_case (preferred)
+      raw.selected_answer ??
+        nested.selected_answer ??
+        // canonical camelCase (some client code writes NormalizedGradeResult directly)
+        raw.selectedAnswer ??
+        (nested as Record<string, unknown>).selectedAnswer ??
+        // legacy 3-digit key (older instant writes)
+        (raw as Record<string, unknown>).selected_three_digit ??
+        (nested as Record<string, unknown>).selected_three_digit,
+    ),
     correctAnswer: asString(
       raw.correct_answer ??
+        (raw as Record<string, unknown>).correctAnswer ??
         raw.correct_tf ??
         nested.correct_answer ??
+        (nested as Record<string, unknown>).correctAnswer ??
         nested.correct_tf,
     ),
     mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),

@@ -45,6 +45,27 @@ i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-28 — Multi-etap collapse UI removed; 3 rubric entries rewritten.
+  Founder reported: tasks `pr_2017_15`, `pr_2021_14`, `pr_2022_15` showed unwanted
+  amber notice "Zadanie wieloetapowe" + collapsed `▶ Zasady oceniania` instead of
+  the normal chip-strip + inline rubric flow. Root cause: `isMultiEtap` detection
+  in `self-grade-form.tsx` (regex `^Pierwszy/Drugi/... etap` at line start) triggers
+  for ANY entry with etap-header format — 18 of 220 entries total (15 pre-existing
+  from LLM cleanup + 3 newly written in prev session).
+  Fix A: removed `isMultiEtap` const + amber notice div + conditional `<details>`
+  collapse from `SelfGradeFormInner` — all rubrics now always show inline. `RubricBody`
+  already handles etap-header blocks as bold section dividers (unchanged).
+  Fix B: rewrote 3 entries in `cleaned-rubrics-v2.json` from "Za N pkt zdający
+  otrzymuje za: ..." (para blocks, no chip highlight) to clean `N pkt – opis`
+  tier format (chip highlighting works): pr_2017_15 (8 tiers, max=7), pr_2021_14
+  (7 tiers, max=6), pr_2022_15 (8 tiers, max=7). No etap headers in any of them.
+  Fix C: updated `llm_cleanup_rubrics.py` — rule 7 added to `LLM_SYSTEM_PROMPT`
+  (NEVER use etap headers, ALWAYS use tier format, include 0 pkt, self-check tier
+  count); `audit()` extended with `etap_headers_in_cleaned` check (flags any entry
+  with line-start etap header, which is now forbidden).
+  Pre-existing 15 etap-header entries left unchanged — they render fine inline
+  after the UI fix (bold etap section headers + tier highlights where present).
+
 - 2026-04-28 — Bug fix: `BetterModelSupportCard` ("Chcesz dokładniejszą ocenę")
   was showing after self-grade results, not only AI grades. Root cause: condition
   was `!isInstantGrade` which is `true` for both AI photo grading AND self-grade.

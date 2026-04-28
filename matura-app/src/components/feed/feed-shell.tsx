@@ -59,6 +59,13 @@ export interface FeedShellProps {
 const SWIPE_MIN_PX = 20;
 const SWIPE_DISTANCE_PX = 60;
 const SWIPE_VELOCITY = 200;
+// Tinder-style "intensity escape" gesture: a fast strong pull DOWN
+// dismisses the whole feed and surfaces the host page's bottom nav
+// ([HUMAN] 2026-04-29: "scrollnac w dol szybciutko co powoduje
+// otworzenie dolnego navbaru"). Threshold deliberately well above
+// SWIPE_VELOCITY so casual back-nav flicks don't trigger exit.
+const DISMISS_VELOCITY = 900;
+const DISMISS_DISTANCE_PX = 180;
 // Auto-advance dwell — 2s felt rushed, students didn't have time to read
 // the result chip before the card swept off ([HUMAN] dev-feedback
 // 2026-04-29). 4s gives a beat to register the score.
@@ -292,6 +299,14 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       dy < -SWIPE_MIN_PX && (dy < -SWIPE_DISTANCE_PX || vy < -SWIPE_VELOCITY);
     const swipedDown =
       dy > SWIPE_MIN_PX && (dy > SWIPE_DISTANCE_PX || vy > SWIPE_VELOCITY);
+    // Strong fast pull-down → dismiss feed entirely, regardless of
+    // canGoBack. Checked BEFORE swipedDown so it pre-empts back-nav.
+    const dismissed = dy > DISMISS_DISTANCE_PX && vy > DISMISS_VELOCITY;
+
+    if (dismissed) {
+      router.push("/");
+      return;
+    }
 
     if (swipedUp) {
       setExit("up");
