@@ -913,14 +913,16 @@ function TaskCard({
     attemptMeta != null &&
     typeof attemptMeta.awardedPoints === "number";
 
-  const scoreFillColor =
-    !hasAttempt
-      ? "bg-border"
-      : scoreRatio >= 0.8
-        ? "bg-ok"
-        : scoreRatio >= 0.4
-          ? "bg-warn"
-          : "bg-bad";
+  // Score text mirrors the card border tint so the number reads as a
+  // status signal at a glance — green/warn/bad on attempts, gray when
+  // not yet attempted.
+  const scoreTextColor = !hasAttempt
+    ? "text-ink-muted"
+    : scoreRatio >= 0.8
+      ? "text-ok"
+      : scoreRatio >= 0.4
+        ? "text-warn"
+        : "text-bad";
 
   const cardBg = !hasAttempt
     ? "bg-surface border-border hover:border-border-strong"
@@ -933,15 +935,20 @@ function TaskCard({
   return (
     <Link
       href={href}
-      className={`group block rounded-md border p-5 transition  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${cardBg}`}
+      className={`group block rounded-md shadow-sm border p-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${cardBg}`}
     >
       {/* Header row: eyebrow left, difficulty stars + status right */}
       <div className="mb-1 flex items-start justify-between gap-3">
+        <section>
         <span className="text-xs font-medium text-ink-muted">
           Matura {levelFull} · {task.source_year}
         </span>
+        <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
+          Zadanie {task.number}
+        </div>
+        </section>
         
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col-reverse items-end sm:flex-row sm:items-center gap-x-2 gap-y-3">
           {/* Attempt indicator */}
           {showCheckGradeBadge ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-info">
@@ -969,34 +976,21 @@ function TaskCard({
         </div>
       </div>
 
-      <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
+      {/* <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
         Zadanie {task.number}
-      </div>
+      </div> */}
 
       {/* Footer: topic tag left, score bar + fraction right */}
       <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-xs text-ink/60">
+        <span className="text-sm text-ink/60">
           {formatSubTag(task.sub_tag)}
         </span>
-        <div className="flex items-center gap-2">
-          <div
-            className="h-1.5 w-14 overflow-hidden rounded-full bg-border"
-            aria-hidden="true"
-          >
-            <div
-              className={`h-full rounded-full ${scoreFillColor}`}
-              style={{
-                width: `${Math.round(scoreRatio * 100)}%`,
-              }}
-            />
-          </div>
           <span
-            className="text-xs font-medium tabular-nums text-ink-muted"
+            className={`text-normal font-medium tabular-nums ${scoreTextColor}`}
             aria-label={`Wynik: ${awarded} z ${scoreMax} punktów`}
           >
             {awarded}/{scoreMax} pkt
           </span>
-        </div>
       </div>
     </Link>
   );
