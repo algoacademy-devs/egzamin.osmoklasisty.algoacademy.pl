@@ -321,11 +321,11 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
 
   const handleShare = async () => {
     if (!queue.currentTask) return;
-    const url = `${window.location.origin}/task/${queue.currentTask.id}`;
+    const url = `${window.location.origin}/cwicz/feed`;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({
-          title: `Zadanie ${queue.currentTask.number}`,
+          title: "Ćwicz matematykę — feed zadań",
           url,
         });
         return;
