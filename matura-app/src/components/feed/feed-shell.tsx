@@ -228,7 +228,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   useKeyboardNavigation({
     onUp: handleAdvance,
     onDown: list.canGoBack ? handleBack : undefined,
-    onEscape: () => router.push("/"),
+    onEscape: () => router.push("/zadania"),
   });
 
   const handleShare = async () => {
@@ -257,7 +257,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   };
 
   const handleClose = useCallback(() => {
-    router.push("/");
+    router.push("/zadania");
   }, [router]);
 
   return (
