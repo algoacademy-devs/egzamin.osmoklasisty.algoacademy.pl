@@ -20,9 +20,17 @@ export interface BgGradeState {
   formData: FormData;
   result?: NormalizedGradeResult;
   error?: string;
-  // 429 quota: surfaces as error with this flag so UI can render
-  // upgrade card instead of generic retry.
+  // 402 / 429 quota: surfaces as error with this flag so UI can render
+  // upgrade card instead of generic retry. Server returns 402 for
+  // anon (1 grade) + free (20 grades) caps, 429 for premium per-min.
   quotaExceeded?: boolean;
+  // 401 anon hitting an authed-only path. UI swaps the retry CTA for
+  // a "Zaloguj się" link instead of an opaque error.
+  needsAuth?: boolean;
+  // Login URL provided by /api/grade in the 402 anon-quota response
+  // (more accurate than building locally). Only set when server
+  // includes it.
+  loginUrl?: string;
   // For optional cancel via × button. Unmount does NOT trigger this.
   controller?: AbortController;
 }
@@ -67,12 +75,21 @@ async function runFetch(taskId: string): Promise<void> {
       signal: controller.signal,
     });
     if (!res.ok) {
-      // 429 = quota; surface a flag so UI offers upgrade rather than retry.
-      const quota = res.status === 429;
+      // Status mapping:
+      //   401 → needs auth (anon hit a logged-only path or session expired)
+      //   402 → quota (anon 1-cap or free 20-cap exhausted)
+      //   429 → quota (premium per-minute / per-day rate limit)
+      //   else → generic, retry button
+      const needsAuth = res.status === 401;
+      const quota = res.status === 402 || res.status === 429;
       let message = `HTTP ${res.status}`;
+      let loginUrl: string | undefined;
       try {
-        const body = (await res.json()) as { error?: { message?: string } };
+        const body = (await res.json()) as {
+          error?: { message?: string; login_url?: string };
+        };
         if (body.error?.message) message = body.error.message;
+        if (body.error?.login_url) loginUrl = body.error.login_url;
       } catch {
         // body wasn't JSON — keep status message
       }
@@ -80,6 +97,8 @@ async function runFetch(taskId: string): Promise<void> {
         status: "error",
         error: message,
         quotaExceeded: quota,
+        needsAuth,
+        loginUrl,
         controller: undefined,
       });
       return;

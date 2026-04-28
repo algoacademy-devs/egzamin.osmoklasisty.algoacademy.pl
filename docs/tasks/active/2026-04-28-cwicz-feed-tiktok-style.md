@@ -317,7 +317,20 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   wciąż respektowany w sensie "anon nie dostaje grade'u", tylko gate
   przeniesiony z up-front modal na inline error message. `userId`
   prop pozostaje przekazywany — będzie potrzebny do detekcji
-  needsAuth w error UI w follow-upie.
+  needsAuth w error UI w follow-upie. Commit `7d669b5`, pushed.
+- 2026-04-29 — [AGENT] **Status detection w BG hook + grader error UI**:
+  [HUMAN] zgłosił "OCENA NIE DOSZLO - blad http 502" — w rzeczywistości
+  serwer zwracał 402 (anon_quota_exceeded po 1 grade), BG hook traktował
+  to jako generic error i pokazywał `HTTP 402` zamiast komunikatu z API
+  (`Darmowa ocena wykorzystana. Zaloguj się, żeby dostać 20 więcej.`).
+  Fix: BG hook mapuje status →
+    401 → `needsAuth=true` (auth wymagany)
+    402 / 429 → `quotaExceeded=true` (anon/free cap albo rate limit)
+    inne → generic retry
+  + parsuje `error.login_url` jeśli serwer go zwraca (anon path zwraca).
+  Grader error state przyjmuje `needsAuth` i `loginUrl` — UI w toku
+  (TODO: render "Zaloguj się" z `loginUrl ?? buildLoginUrl()` zamiast
+  retry gdy needsAuth=true).
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder

@@ -139,6 +139,8 @@ export function FeedCardGrader({
   const [bgError, setBgError] = useState<{
     message: string;
     quotaExceeded: boolean;
+    needsAuth: boolean;
+    loginUrl?: string;
   } | null>(null);
   // Pre-picked file from the intro AI button. Click intro → opens the
   // OS camera/picker directly, on file pick we drop into capture phase
@@ -189,6 +191,8 @@ export function FeedCardGrader({
         setBgError({
           message: state.error ?? "Błąd przy ocenianiu.",
           quotaExceeded: Boolean(state.quotaExceeded),
+          needsAuth: Boolean(state.needsAuth),
+          loginUrl: state.loginUrl,
         });
       }
     };
@@ -319,15 +323,34 @@ export function FeedCardGrader({
       );
     }
     if (bgError) {
+      const headline = bgError.needsAuth
+        ? "Zaloguj się, żeby dostać ocenę."
+        : bgError.quotaExceeded
+          ? bgError.message
+          : `Ocena nie doszła: ${bgError.message}`;
+      const primaryCta = bgError.needsAuth
+        ? {
+            label: "Zaloguj się",
+            href: bgError.loginUrl ?? "/auth/login",
+          }
+        : bgError.quotaExceeded
+          ? { label: "Odblokuj więcej ocen", href: "/profil" }
+          : null;
       return (
         <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
           <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
-            {bgError.quotaExceeded
-              ? "Wykorzystałeś dzienny limit ocen AI."
-              : `Ocena nie doszła: ${bgError.message}`}
+            {headline}
           </div>
           <div className="flex flex-wrap gap-2">
-            {!bgError.quotaExceeded && (
+            {primaryCta && (
+              <a
+                href={primaryCta.href}
+                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+              >
+                {primaryCta.label}
+              </a>
+            )}
+            {!bgError.quotaExceeded && !bgError.needsAuth && (
               <button
                 type="button"
                 onClick={() => {
@@ -338,14 +361,6 @@ export function FeedCardGrader({
               >
                 Spróbuj ponownie
               </button>
-            )}
-            {bgError.quotaExceeded && (
-              <a
-                href="/profil"
-                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
-              >
-                Odblokuj więcej ocen
-              </a>
             )}
             <button
               type="button"
