@@ -14,7 +14,7 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-28 — onboarding step 1: hint o Profilu, poprawka kopii w step 2
+## 2026-04-28 — UX wyników instant-grade (ABCD/TF/kratki): accent CTA, modal szczegółów, ukrycie zbędnych elementów; onboarding step 1: hint o Profilu, poprawka kopii w step 2
 
 Dodano podpis „Później możesz zmienić swój wybór w zakładce „Profil"." pod treścią pierwszego kroku onboardingu; w kroku 2 (Progres) skrócono zdanie końcowe z „żebyś nie tracił" na „Dzięki temu nie tracisz czasu na to, co już umiesz".
 

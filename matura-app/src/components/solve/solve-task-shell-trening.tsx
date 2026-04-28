@@ -76,6 +76,7 @@ import {
   type NormalizedGradeResult,
   type GradeCriterion,
 } from "@/lib/grade-result-normalize";
+import { TaskDetailsModal } from "@/components/solve/task-details-modal";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -2738,6 +2739,9 @@ function SolveResultView({
 }) {
   const tone = deriveResultTone(result);
   const pct = scorePercent(result);
+  const [taskDetailsOpen, setTaskDetailsOpen] = useState(false);
+  const showInstantBadUI = isInstantGrade && tone === "bad";
+  const showInstantOkUI = isInstantGrade && tone === "ok";
 
   // Score-reveal animation per audit #23 enhancement — counter ramps from 0
   // to the awarded points over 800ms on mount (respects reduced-motion).
@@ -2869,10 +2873,12 @@ function SolveResultView({
             so we keep them available without forcing the student to read
             a wall of redundant text. Placed before feedback / support so
             the expandable grade narrative sits above the Stripe CTA. */}
-        {result.summary ||
+        {/* For ok+instant: student already knows the correct answer, hide the accordion. */}
+        {!showInstantOkUI &&
+        (result.summary ||
         result.scoreRationale ||
         result.mistakesFound.length > 0 ||
-        result.strengths.length > 0 ? (
+        result.strengths.length > 0) ? (
           <details className="group rounded-sm border border-border bg-surface">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink">
               <span>
@@ -2995,7 +3001,9 @@ function SolveResultView({
             mastery sub_tag (weak-spot path) vs "Podobny temat" for the
             level-matched exploration path. Hidden gracefully when there's
             no next task (all-done edge case). */}
-        {nextTaskId && nextTaskItem ? (
+        {/* For instant-grade: hide SimilarTaskCard — bad tone uses "Spróbuj ponownie",
+            ok tone uses a dedicated "Następne zadanie" primary CTA below. */}
+        {nextTaskId && nextTaskItem && !isInstantGrade ? (
           <SimilarTaskCard
             nextTask={nextTaskItem}
             nextTaskId={nextTaskId}
@@ -3004,34 +3012,71 @@ function SolveResultView({
           />
         ) : null}
 
-        {/* Actions — all CTAs min-h-11 for 44px tap targets. Adaptive next is
-            the SimilarTaskCard above (no duplicate accent CTA). Retry label
-            switches between "Spróbuj jeszcze raz" (ABCD instant-grade) and
-            "Prześlij inne zdjęcie tego samego zadania" for photo grading. */}
+        {/* Actions — all CTAs min-h-11 for 44px tap targets.
+            For instant-grade: no sequential nav, primary CTA varies by tone. */}
         <div className="flex flex-col gap-2 pt-2">
-          <SequentialTaskNav
-            buildSolveHref={buildSolveHref}
-            nextTask={sequentialNext}
-            prevTask={sequentialPrev}
-          />
-          <button
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-            onClick={onRetry}
-            type="button"
-          >
-            {hasPhotoContext ? "Rozwiąż jeszcze raz — nowe zdjęcie" : "Spróbuj ponownie"}
-          </button>
-          <Link
-            href={`/task/${task.id}`}
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
-            style={{ transition: "color var(--motion-fast) ease-out" }}
-          >
-            Szczegóły zadania
-          </Link>
+          {!isInstantGrade ? (
+            <SequentialTaskNav
+              buildSolveHref={buildSolveHref}
+              nextTask={sequentialNext}
+              prevTask={sequentialPrev}
+            />
+          ) : null}
+
+          {showInstantOkUI ? (
+            <Link
+              href={nextTaskId ? buildSolveHref(nextTaskId) : "/trening"}
+              className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+            >
+              Następne zadanie
+              <ArrowRightIcon width={16} height={16} />
+            </Link>
+          ) : showInstantBadUI ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+            >
+              Spróbuj ponownie
+            </button>
+          ) : (
+            <button
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
+              style={{
+                transition: "background-color var(--motion-fast) ease-out",
+              }}
+              onClick={onRetry}
+              type="button"
+            >
+              {hasPhotoContext ? "Rozwiąż jeszcze raz — nowe zdjęcie" : "Spróbuj ponownie"}
+            </button>
+          )}
+
+          {isInstantGrade ? (
+            <button
+              type="button"
+              onClick={() => setTaskDetailsOpen(true)}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+              style={{ transition: "background-color var(--motion-fast) ease-out" }}
+            >
+              Szczegóły zadania
+            </button>
+          ) : (
+            <Link
+              href={`/task/${task.id}`}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
+              style={{ transition: "color var(--motion-fast) ease-out" }}
+            >
+              Szczegóły zadania
+            </Link>
+          )}
         </div>
+
+        <TaskDetailsModal
+          task={task}
+          open={taskDetailsOpen}
+          onClose={() => setTaskDetailsOpen(false)}
+        />
       </div>
       <style>{`
         @keyframes score-in {

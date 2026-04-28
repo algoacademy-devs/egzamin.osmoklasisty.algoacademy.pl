@@ -85,6 +85,7 @@ import {
   type NormalizedGradeResult,
   type GradeCriterion,
 } from "@/lib/grade-result-normalize";
+import { TaskDetailsModal } from "@/components/solve/task-details-modal";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -2659,6 +2660,9 @@ function SolveResultView({
 }) {
   const tone = deriveResultTone(result);
   const pct = scorePercent(result);
+  const [taskDetailsOpen, setTaskDetailsOpen] = useState(false);
+  const showInstantBadUI = isInstantGrade && tone === "bad";
+  const showInstantOkUI = isInstantGrade && tone === "ok";
 
   // Score-reveal animation per audit #23 enhancement — counter ramps from 0
   // to the awarded points over 800ms on mount (respects reduced-motion).
@@ -2748,114 +2752,154 @@ function SolveResultView({
         </p>
       ) : null}
 
-      <details className="group">
-  <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-ink-muted hover:text-ink">
-    <span
-      aria-hidden="true"
-      className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
-    >
-      ▶
-    </span>
+      {/* For ok+instant: student already knows the correct answer (they picked it),
+          so the "Treść zadania" accordion with "Prawidłowa odpowiedź: X" is redundant. */}
+      {!showInstantOkUI ? (
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-ink-muted hover:text-ink">
+            <span
+              aria-hidden="true"
+              className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
+            >
+              ▶
+            </span>
 
-    <span className="font-medium text-ink">
-      Treść zadania
-    </span>
-  </summary>
+            <span className="font-medium text-ink">
+              Treść zadania
+            </span>
+          </summary>
 
-  {/* EXACT SAME PATTERN AS HISTORY */}
-  <div className="mt-2 space-y-4 border-l border-border pl-3">
+          {/* EXACT SAME PATTERN AS HISTORY */}
+          <div className="mt-2 space-y-4 border-l border-border pl-3">
 
-    {showArkuszStem ? (
-      <div>
-        <ArkuszTaskStemImage task={task} />
-      </div>
-    ) : null}
+            {showArkuszStem ? (
+              <div>
+                <ArkuszTaskStemImage task={task} />
+              </div>
+            ) : null}
 
-    {result.criteria.length > 0 ? (
-      <div className="space-y-2">
-        <div className="text-[11px] uppercase tracking-widest text-ink-subtle">
-          Kryteria
-        </div>
+            {result.criteria.length > 0 ? (
+              <div className="space-y-2">
+                <div className="text-[11px] uppercase tracking-widest text-ink-subtle">
+                  Kryteria
+                </div>
 
-        <div className="space-y-1">
-          {result.criteria.map((criterion, index) => (
-            <CriterionRow
-              key={`${criterion.criterion ?? "c"}-${index}`}
-              criterion={criterion}
-              index={index}
-            />
-          ))}
-        </div>
-      </div>
-    ) : null}
+                <div className="space-y-1">
+                  {result.criteria.map((criterion, index) => (
+                    <CriterionRow
+                      key={`${criterion.criterion ?? "c"}-${index}`}
+                      criterion={criterion}
+                      index={index}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
-    {(result.summary ||
-      result.scoreRationale ||
-      result.mistakesFound.length > 0 ||
-      result.strengths.length > 0) && (
-      <div className="space-y-3 text-sm text-ink-muted">
+            {(result.summary ||
+              result.scoreRationale ||
+              result.mistakesFound.length > 0 ||
+              result.strengths.length > 0) && (
+              <div className="space-y-3 text-sm text-ink-muted">
 
-        {result.summary ? (
-          <p>
-            <MathText text={result.summary} />
-          </p>
-        ) : null}
+                {result.summary ? (
+                  <p>
+                    <MathText text={result.summary} />
+                  </p>
+                ) : null}
 
-        {result.scoreRationale ? (
-          <p>
-            <MathText text={result.scoreRationale} />
-          </p>
-        ) : null}
+                {result.scoreRationale ? (
+                  <p>
+                    <MathText text={result.scoreRationale} />
+                  </p>
+                ) : null}
 
-        {result.mistakesFound.length > 0 ? (
-          <ul className="list-disc pl-4 space-y-1">
-            {result.mistakesFound.map((m, i) => (
-              <li key={i}>
-                <MathText text={m} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
+                {result.mistakesFound.length > 0 ? (
+                  <ul className="list-disc pl-4 space-y-1">
+                    {result.mistakesFound.map((m, i) => (
+                      <li key={i}>
+                        <MathText text={m} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
 
-        {result.strengths.length > 0 ? (
-          <ul className="list-disc pl-4 space-y-1 text-ok">
-            {result.strengths.map((s, i) => (
-              <li key={i}>
-                <MathText text={s} />
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-    )}
-  </div>
-</details>
+                {result.strengths.length > 0 ? (
+                  <ul className="list-disc pl-4 space-y-1 text-ok">
+                    {result.strengths.map((s, i) => (
+                      <li key={i}>
+                        <MathText text={s} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </details>
+      ) : null}
 
       {historySlot}
 
-      <Link
+      {isInstantGrade ? (
+        <button
+          type="button"
+          onClick={() => setTaskDetailsOpen(true)}
+          className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+        >
+          Szczegóły zadania
+        </button>
+      ) : (
+        <Link
           href={`/task/${task.id}`}
           className="block text-left text-sm font-semibold text-ink hover:text-ink-muted"
         >
           Szczegóły zadania →
         </Link>
+      )}
 
-      {/* Minimalist footer — task meta link, prev/next nav, retry */}
+      {/* Footer — prev/next nav hidden for instant-grade; retry/next CTA varies by tone */}
       <div className="space-y-3 border-t border-border pt-4">
-        <SequentialTaskNav
-          buildSolveHref={buildSolveHref}
-          nextTask={sequentialNext}
-          prevTask={sequentialPrev}
-        />
+        {!isInstantGrade ? (
+          <SequentialTaskNav
+            buildSolveHref={buildSolveHref}
+            nextTask={sequentialNext}
+            prevTask={sequentialPrev}
+          />
+        ) : null}
 
-        <button
-          className="w-full min-h-11 text-sm text-ink-muted hover:text-ink"
-          onClick={onRetry}
-          type="button"
-        >
-          {hasPhotoContext ? "Rozwiąż jeszcze raz (nowe zdjęcie)" : "Spróbuj ponownie"}
-        </button>
+        {showInstantOkUI ? (
+          <Link
+            href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
+            className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+          >
+            Następne zadanie
+            <ArrowRightIcon width={16} height={16} />
+          </Link>
+        ) : showInstantBadUI ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+          >
+            Spróbuj ponownie
+          </button>
+        ) : (
+          <button
+            className="w-full min-h-11 text-sm text-ink-muted hover:text-ink"
+            onClick={onRetry}
+            type="button"
+          >
+            {hasPhotoContext ? "Rozwiąż jeszcze raz (nowe zdjęcie)" : "Spróbuj ponownie"}
+          </button>
+        )}
       </div>
+
+      <TaskDetailsModal
+        task={task}
+        open={taskDetailsOpen}
+        onClose={() => setTaskDetailsOpen(false)}
+      />
 
       {/* DEBUG */}
       {process.env.NEXT_PUBLIC_SHOW_DIAG_FIELDS === "true" && (

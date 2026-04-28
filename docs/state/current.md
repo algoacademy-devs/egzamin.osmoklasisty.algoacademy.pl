@@ -13,6 +13,12 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`instant-result-ux`](../tasks/active/2026-04-28-instant-result-ux.md) —
+  **2026-04-28**, branch `feat/onboarding-step1-profil-hint`. UX wyników dla
+  ABCD/TF/kratki: ukrycie prev/next nav, accent CTA (Spróbuj ponownie / Następne
+  zadanie), modal "Szczegóły zadania", ukrycie "Prawidłowa odpowiedź" przy sukcesie.
+  Dotyczy obu widoków: Baza Zadań + Ćwicz. tsc/lint/build zielone. PR pending.
+
 - [`landing-single-viewport`](../tasks/active/2026-04-28-landing-single-viewport.md) —
   **2026-04-28**, branch `feat/task-card-v2`. Strona główna w jednym viewporcie; compact
   countdown (text-2xl) PP + PR stacked pod CTA; footer jednolinijkowy. PR #69.
