@@ -632,6 +632,9 @@ function TaskCard({
   const diffColor = difficultyColor(task);
   const diffAria = difficultyLabel(task);
 
+  const hasAttempt =
+    attemptMeta != null &&
+    typeof attemptMeta.awardedPoints === "number";
   const awarded =
     attemptMeta &&
     typeof attemptMeta.awardedPoints === "number" &&
@@ -640,9 +643,6 @@ function TaskCard({
       : 0;
   const scoreMax = task.max_points;
   const scoreRatio = scoreMax > 0 ? awarded / scoreMax : 0;
-  const hasAttempt =
-    attemptMeta != null &&
-    typeof attemptMeta.awardedPoints === "number";
 
   // Score text mirrors the card border tint so the number reads as a
   // status signal at a glance — green/warn/bad on attempts, gray when
@@ -672,7 +672,7 @@ function TaskCard({
       <div className="mb-1 flex items-start justify-between gap-3">
         <section>
         <span className="text-xs font-medium text-ink-muted">
-          Matura {levelFull} · {task.source_year}
+          {levelFull} · {task.source_year}
         </span>
         <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
           Zadanie {task.number}
@@ -718,9 +718,13 @@ function TaskCard({
         </span>
           <span
             className={`text-normal font-medium tabular-nums ${scoreTextColor}`}
-            aria-label={`Wynik: ${awarded} z ${scoreMax} punktów`}
+            aria-label={
+              hasAttempt
+                ? `Wynik: ${awarded} z ${scoreMax} punktów`
+                : `Maks. punktów: ${scoreMax}`
+            }
           >
-            {awarded}/{scoreMax} pkt
+            {hasAttempt ? `${awarded}/${scoreMax} pkt` : `${scoreMax} pkt`}
           </span>
       </div>
     </Link>
@@ -746,7 +750,7 @@ function PaginationControls({
   visibleRangeStart,
 }: PaginationControlsProps) {
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col items-center gap-3 border-t border-border pt-4">
       <p className="hidden text-sm text-ink-muted sm:block">
         Pokazujesz{" "}
         <span className="font-semibold text-ink tabular-nums">
@@ -759,7 +763,7 @@ function PaginationControls({
 
       <nav
         aria-label="Paginacja"
-        className="flex flex-wrap items-center justify-center gap-2 sm:justify-start"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         <button
           aria-label="Poprzednia strona"
