@@ -10,25 +10,13 @@ import {
 } from "@/lib/attempts";
 import { normalizeGradeResult } from "@/lib/grade-result-normalize";
 import { extractScore } from "@/lib/score";
-import { levelLabel, formatTaskIdentity } from "@/lib/task-presentation";
+import { levelLabel } from "@/lib/task-presentation";
 import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
+import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-image";
+import { TaskDetailsModal } from "@/components/solve/task-details-modal";
 import type { Task } from "@/lib/types";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDate(iso: string): string {
-  try {
-    return new Intl.DateTimeFormat("pl-PL", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
 
 function toneBg(pct: number | undefined): string {
   if (pct === undefined) return "bg-surface border-border";
@@ -55,37 +43,54 @@ function ClosedAnswerSection({
   correctAnswer: string;
   taskType: string;
 }) {
-  const isAbcd = taskType === "closed_abcd";
   const isTf = taskType === "closed_tf";
 
+  // CKE answer keys for multi-version PP arkusze are stored as a single string
+  // separated by "/" — e.g. "D / A" or "PFP / FPP" — one entry per exam version.
+  // We don't track which version the student got, so display only the first.
+  function firstVersion(s: string): string {
+    const head = s.split("/")[0];
+    return head ? head.trim() : "";
+  }
+
   function formatTfSequence(seq: string): string {
-    return seq
+    return firstVersion(seq)
       .toUpperCase()
       .split("")
       .map((c) => (c === "P" ? "Prawda" : "Fałsz"))
       .join(" / ");
   }
 
-  return (
-    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-3">
-      <h2 className="font-serif text-lg text-ink">Twoja odpowiedź</h2>
+  const displaySelected = firstVersion(selectedAnswer ?? "").toUpperCase();
+  const displayCorrect = firstVersion(correctAnswer).toUpperCase();
+  const isCorrect =
+    displaySelected.length > 0 && displaySelected === displayCorrect;
+  const userTone = selectedAnswer
+    ? isCorrect
+      ? "text-ok"
+      : "text-bad"
+    : "text-ink";
 
-      <dl className="space-y-2 text-sm">
+  return (
+    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-2">
+      <dl className="space-y-2">
         {selectedAnswer ? (
           <div className="flex items-baseline gap-3">
-            <dt className="w-40 shrink-0 text-ink-muted">Wybrana odpowiedź</dt>
-            <dd className="font-medium tabular-nums text-ink">
-              {isTf ? formatTfSequence(selectedAnswer) : selectedAnswer.toUpperCase()}
+            <dt className="w-56 shrink-0 font-serif text-lg text-ink">
+              Twoja odpowiedź:
+            </dt>
+            <dd className={`text-sm font-medium tabular-nums ${userTone}`}>
+              {isTf ? formatTfSequence(selectedAnswer) : displaySelected}
             </dd>
           </div>
         ) : null}
 
         <div className="flex items-baseline gap-3">
-          <dt className="w-40 shrink-0 text-ink-muted">
-            {isAbcd ? "Prawidłowa odpowiedź" : isTf ? "Prawidłowa kolejność" : "Prawidłowa odpowiedź"}
+          <dt className="w-56 shrink-0 font-serif text-lg text-ink">
+            {"Prawidłowa odpowiedź:"}
           </dt>
-          <dd className="font-medium tabular-nums text-ok">
-            {isTf ? formatTfSequence(correctAnswer) : correctAnswer.toUpperCase()}
+          <dd className="text-sm font-medium tabular-nums text-ok">
+            {isTf ? formatTfSequence(correctAnswer) : displayCorrect}
           </dd>
         </div>
       </dl>
@@ -118,7 +123,9 @@ function PhotoSection({
       ) : extractedSolution ? (
         <div className="space-y-1">
           <p className="text-xs text-ink-muted">Odczytane przez AI</p>
-          <p className="whitespace-pre-wrap text-sm text-ink">{extractedSolution}</p>
+          <p className="whitespace-pre-wrap text-sm text-ink">
+            {extractedSolution}
+          </p>
         </div>
       ) : (
         <p className="text-sm text-ink-muted">Brak zdjęcia dla tej próby.</p>
@@ -165,7 +172,10 @@ function AiCommentsSection({
           <p className="text-xs font-medium text-ink-muted">Kryteria oceny</p>
           <ul className="space-y-1.5">
             {criteria.map((c, i) => (
-              <li key={i} className="rounded-sm border border-border bg-chip/40 px-3 py-2 text-sm">
+              <li
+                key={i}
+                className="rounded-sm border border-border bg-chip/40 px-3 py-2 text-sm"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-ink">{c.criterion ?? "—"}</span>
                   {typeof c.points === "number" ? (
@@ -211,7 +221,9 @@ function AiCommentsSection({
 
       {scoreRationale ? (
         <div className="space-y-1">
-          <p className="text-xs font-medium text-ink-muted">Uzasadnienie punktacji</p>
+          <p className="text-xs font-medium text-ink-muted">
+            Uzasadnienie punktacji
+          </p>
           <p className="text-sm text-ink">{scoreRationale}</p>
         </div>
       ) : null}
@@ -219,58 +231,12 @@ function AiCommentsSection({
   );
 }
 
-function SelfGradeSection({
-  pointsAwarded,
-  maxPoints,
-  note,
-}: {
-  pointsAwarded: number | undefined;
-  maxPoints: number | undefined;
-  note: string | undefined;
-}) {
+function SelfNoteSection({ note }: { note: string | undefined }) {
+  if (!note) return null;
   return (
-    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-3">
-      <h2 className="font-serif text-lg text-ink">Samoocena</h2>
-      {typeof pointsAwarded === "number" && typeof maxPoints === "number" ? (
-        <p className="text-sm text-ink">
-          Przyznane punkty:{" "}
-          <span className="font-medium tabular-nums">
-            {pointsAwarded}/{maxPoints} pkt
-          </span>
-        </p>
-      ) : null}
-      {note ? (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-ink-muted">Notatka</p>
-          <p className="whitespace-pre-wrap text-sm text-ink">{note}</p>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function RubricSection({ rubric }: { rubric: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const lines = rubric.split("\n");
-  const preview = lines.slice(0, 8).join("\n");
-  const hasMore = lines.length > 8;
-
-  return (
-    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-3">
-      <h2 className="font-serif text-lg text-ink">Klucz oceniania</h2>
-      <pre className="whitespace-pre-wrap text-xs text-ink-muted font-sans leading-relaxed">
-        {expanded ? rubric : preview}
-        {!expanded && hasMore ? "…" : null}
-      </pre>
-      {hasMore ? (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="text-xs font-medium text-accent hover:underline"
-        >
-          {expanded ? "Zwiń" : "Pokaż pełny klucz"}
-        </button>
-      ) : null}
+    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-2">
+      <h2 className="font-serif text-lg text-ink">Notatka</h2>
+      <p className="whitespace-pre-wrap text-sm text-ink">{note}</p>
     </div>
   );
 }
@@ -336,7 +302,11 @@ export function AttemptAnalysisClient({
   );
 
   // undefined = fetch not yet complete; null = fetched, no photo; string = URL
-  const [photoDataUrl, setPhotoDataUrl] = useState<string | null | undefined>(undefined);
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null | undefined>(
+    undefined,
+  );
+
+  const [taskDetailsOpen, setTaskDetailsOpen] = useState(false);
 
   useEffect(() => {
     if (!attempt || attempt.source !== "ai") return;
@@ -360,7 +330,10 @@ export function AttemptAnalysisClient({
     return (
       <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
         <div className="mx-auto max-w-2xl space-y-4">
-          <Link href="/rozwiazania" className="text-xs font-medium text-ink-muted hover:text-ink">
+          <Link
+            href="/rozwiazania"
+            className="text-xs font-medium text-ink-muted hover:text-ink"
+          >
             ← Rozwiązania
           </Link>
           <p className="text-sm text-ink-muted">
@@ -373,8 +346,10 @@ export function AttemptAnalysisClient({
 
   const result = normalizeGradeResult(attempt.result);
   const score = extractScore(attempt);
-  const pct = score && score.max > 0 ? (score.awarded / score.max) * 100 : undefined;
-  const isClosed = task.task_type === "closed_abcd" || task.task_type === "closed_tf";
+  const pct =
+    score && score.max > 0 ? (score.awarded / score.max) * 100 : undefined;
+  const isClosed =
+    task.task_type === "closed_abcd" || task.task_type === "closed_tf";
   const isInstant = attempt.source === "instant";
   const isAi = attempt.source === "ai";
   const isSelf = attempt.source === "self";
@@ -382,7 +357,10 @@ export function AttemptAnalysisClient({
   // For instant 3-digit: task_type is "open" but source is "instant"
   const isInstantOpen = isInstant && !isClosed;
 
-  const correctAnswer = task.answer_key ?? "";
+  // Prefer the version-specific correct answer stored on the attempt; fall
+  // back to task.answer_key (the full multi-version string) only for legacy
+  // attempts saved before correct_answer was persisted per-version.
+  const correctAnswer = result.correctAnswer ?? task.answer_key ?? "";
 
   const selfNote: string | undefined =
     typeof (attempt.result as Record<string, unknown>)?.note === "string"
@@ -394,38 +372,36 @@ export function AttemptAnalysisClient({
       <div className="mx-auto max-w-2xl space-y-4">
         {/* Nav */}
         <nav className="space-y-1">
-          <Link href="/rozwiazania" className="text-xs font-medium text-ink-muted hover:text-ink">
+          <Link
+            href="/rozwiazania"
+            className="text-xs font-medium text-ink-muted hover:text-ink"
+          >
             ← Rozwiązania
           </Link>
         </nav>
 
         {/* Header card */}
         <div className={`rounded-sm border px-4 py-4 ${toneBg(pct)}`}>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-0.5">
-              <p className="text-xs text-ink-muted">
-                {levelLabel(task.source_level)} {task.source_year}
-              </p>
+          <div className="space-y-1">
+            <div className="flex items-baseline justify-between gap-3">
               <h1 className="font-serif text-xl text-ink leading-snug">
-                {formatTaskIdentity(task)}
+                {levelLabel(task.source_level)} {task.source_year}
               </h1>
-              <p className="text-xs text-ink-muted line-clamp-2">{task.title}</p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
               {score ? (
-                <span className={`font-serif text-2xl tabular-nums ${toneText(pct)}`}>
+                <span
+                  className={`shrink-0 font-serif text-xl tabular-nums leading-snug ${toneText(pct)}`}
+                >
                   {score.awarded}/{score.max} pkt
                 </span>
               ) : null}
-              <div className="flex items-center gap-2">
-                <AttemptSourceBadge source={attempt.source} />
-                <time className="text-xs tabular-nums text-ink-muted" dateTime={attempt.createdAt}>
-                  {formatDate(attempt.createdAt)}
-                </time>
-              </div>
             </div>
+            <AttemptSourceBadge source={attempt.source} />
           </div>
         </div>
+
+        {/* Task stem image — sits outside the header card to use full row width
+            (no inner padding eating horizontal space). */}
+        <ArkuszTaskStemImage task={task} topSpaced={false} />
 
         {/* Answer section */}
         {(isClosed || isInstantOpen) && (
@@ -457,31 +433,27 @@ export function AttemptAnalysisClient({
           />
         )}
 
-        {/* Self-grade summary */}
-        {isSelf && (
-          <SelfGradeSection
-            pointsAwarded={result.pointsAwarded}
-            maxPoints={result.maxPoints}
-            note={selfNote}
-          />
-        )}
-
-        {/* Rubric */}
-        {task.grading_rubric ? <RubricSection rubric={task.grading_rubric} /> : null}
+        {/* Self-grade note (renders only when the student wrote one) */}
+        {isSelf && <SelfNoteSection note={selfNote} />}
 
         {/* CKE links */}
         <CkeLinkSection task={task} />
 
-        {/* Task detail link */}
-        <div className="pt-1">
-          <Link
-            href={`/task/${task.id}`}
-            className="text-xs font-medium text-ink-muted hover:text-ink"
-          >
-            Szczegóły zadania →
-          </Link>
-        </div>
+        {/* Task detail trigger — same modal + button styling as on /solve/[id] */}
+        <button
+          type="button"
+          onClick={() => setTaskDetailsOpen(true)}
+          className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+        >
+          Szczegóły zadania
+        </button>
       </div>
+
+      <TaskDetailsModal
+        task={task}
+        open={taskDetailsOpen}
+        onClose={() => setTaskDetailsOpen(false)}
+      />
     </main>
   );
 }

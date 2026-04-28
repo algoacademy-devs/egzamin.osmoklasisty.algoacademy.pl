@@ -14,11 +14,15 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-28 — UX wyników instant-grade (ABCD/TF/kratki): accent CTA, modal szczegółów, ukrycie zbędnych elementów; fix licznika „Do matury zostało" (off-by-one); onboarding step 1: hint o Profilu, poprawka kopii w step 2; modal „Sprawdź statystyki zadania" zastąpiony treścią (dział, trudność, % uczniów); usunięto link „Otwórz pełną stronę zadania" z modalu statystyk
+## 2026-04-28 — UX wyników instant-grade (ABCD/TF/kratki): accent CTA, modal szczegółów, ukrycie zbędnych elementów; fix licznika „Do matury zostało" (off-by-one); onboarding step 1: hint o Profilu, poprawka kopii w step 2; modal „Sprawdź statystyki zadania" zastąpiony treścią (dział, trudność, % uczniów); usunięto link „Otwórz pełną stronę zadania" z modalu statystyk; link „Treść zadania" w widoku attempt celuje teraz w `/solve/[id]` zamiast `/task/[id]`; button „Szczegóły zadania" na stronie analizy attemptu (przedtem mały link „Szczegóły zadania →") otwiera ten sam `TaskDetailsModal` co na solve, zamiast redirectu na `/task/[id]` — styl ujednolicony z solve (full-width border + bg-surface, `min-h-11`), strzałka usunięta bo sugerowała redirect; `AttemptSourceBadge` wariant `instant` (zadania zamknięte, automatycznie sprawdzane): label „Auto" → „Automatyczna", ikona ⚡ → ⚙️; rozwiązania-analizy: usunięto kartę Samoocena (notatka jako slim card jeśli istnieje), karta „Twoja odpowiedź" pokazuje obie linie z kolorem zielony/czerwony, fix multi-version PP („A / B / C" rendered raw → tylko litera dla wersji ucznia)
 
 `Math.ceil` na różnicy czasu zawyżał wynik o 1 dzień rano (przed godziną egzaminu); zastąpiono porównaniem UTC-midnight do UTC-midnight.
 
 Dodano podpis „Później możesz zmienić swój wybór w zakładce „Profil"." pod treścią pierwszego kroku onboardingu; w kroku 2 (Progres) skrócono zdanie końcowe z „żebyś nie tracił" na „Dzięki temu nie tracisz czasu na to, co już umiesz".
+
+Link „Treść zadania" na górze widoku attempt (`/solve/[id]?attempt=…`) wyrzucał użytkownika z flow do `/task/[id]`; teraz idzie na czysty `/solve/[id]` (bez query params) i shell faktycznie ląduje na fazie intro — dodany odwrotny efekt do deep-link jumpa: gdy `attemptIdFromUrl` znika a faza jest `result`, fazę zerujemy do `intro` (sam route-change tego nie robił, bo `[id]` się nie zmienia → komponent nie remountuje). Mirror intencji `b4885ab`.
+
+Strona `/rozwiazania/[taskId]/[attemptId]`: karta „Samoocena" duplikowała wynik z headera — usunięta; jeśli student zostawił notatkę, renderuje się slim card „Notatka" zamiast tego. Karta odpowiedzi zamkniętej („Twoja odpowiedź") ma teraz dwa wiersze zawsze (wybrana + prawidłowa), wybrana koloruje się na zielono jeśli punkty=max, czerwono jeśli nie. Fix multi-version PP: instant submissions zapisują teraz `correct_answer: effectiveKey` (literę dla wersji ucznia) zamiast `task.answer_key` (full „A / B / C" string) — historyczne attempty nadal działają via fallback do `task.answer_key`.
 
 ## 2026-04-28 — per-user target level (PP/PR) persistowany w DB, default rozszerzona
 

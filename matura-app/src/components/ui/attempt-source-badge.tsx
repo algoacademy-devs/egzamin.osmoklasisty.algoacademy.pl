@@ -6,7 +6,7 @@ import type { HTMLAttributes } from "react";
  * Three variants:
  *   - "ai"      → AI (OpenAI grading call)
  *   - "self"    → Własna (student manual self-grade)
- *   - "instant" → Auto (deterministic ABCD/TF instant grade)
+ *   - "instant" → Automatyczna (deterministic ABCD/TF instant grade)
  *
  * Colors are spec-defined (§ 3.7 / § 5.3) — intentional deviation from design-system
  * tokens (bg-ground / bg-surface) because this is a signaling element, not chrome.
@@ -40,8 +40,8 @@ const VARIANTS = {
       "bg-[#fff4e6] text-[#c2410c] dark:bg-[rgba(255,159,10,0.18)] dark:text-[#ffb547]",
   },
   instant: {
-    icon: "⚡",
-    label: "Auto",
+    icon: "⚙️",
+    label: "Automatyczna",
     classes:
       "bg-[#f0f0ed] text-[#6b7280] dark:bg-[rgba(255,255,255,0.08)] dark:text-[#aeaeb2]",
   },
