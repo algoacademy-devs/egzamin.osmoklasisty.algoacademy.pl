@@ -4,6 +4,7 @@ import {
   difficultyTo100,
   formatMegaTag,
   formatSubTag,
+  type DifficultyClass,
 } from "@/lib/task-presentation";
 import {
   getEasyPoints,
@@ -304,11 +305,17 @@ export function SubTagStatList({ stats }: { stats: GlobalStats }) {
               // we fake the input — class falls back to PP rating-based bins
               // since we set source_level=PP.
               const score = difficultyTo100(tag.avgDifficulty);
-              const label = difficultyLabel({
-                difficulty_rating: tag.avgDifficulty,
-                cke_percent: tag.avgSolveRate,
-                source_level: "PP",
-              });
+              const diffCls: DifficultyClass =
+                score < 15
+                  ? "very_easy"
+                  : score < 40
+                    ? "easy"
+                    : score < 70
+                      ? "medium"
+                      : score < 90
+                        ? "hard"
+                        : "very_hard";
+              const label = difficultyLabel({ difficulty_class: diffCls });
               return (
                 <tr key={tag.subTag} className="hover:bg-chip/60">
                   <td className="px-4 py-3">

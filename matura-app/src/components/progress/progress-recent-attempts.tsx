@@ -115,21 +115,36 @@ function formatRelativeOrDate(timestamp: string): string {
   }
 }
 
-/** Left stripe on each row: green = max points, yellow = ≥50%, red = <50%. */
-function leftStripeClass(attempt: StoredAttempt): string {
+/**
+ * Per-row tone derived from score ratio. Mirrors the colored-card pattern
+ * used on the task-browser and the solve result history (bg-{tone}-soft/20
+ * + border-{tone} + text-{tone}). Ranges match site-wide convention:
+ * ok ≥ 80%, warn ≥ 40%, bad below.
+ */
+function attemptTone(
+  attempt: StoredAttempt,
+): "ok" | "warn" | "bad" | "neutral" {
   const score = extractScore(attempt);
-  if (!score || score.max <= 0) {
-    return "border-l-2 border-l-border";
-  }
-  if (score.awarded >= score.max) {
-    return "border-l-2 border-l-ok";
-  }
-  const ratio = score.awarded / score.max;
-  if (ratio >= 0.5) {
-    return "border-l-2 border-l-warn";
-  }
-  return "border-l-2 border-l-bad";
+  if (!score || score.max <= 0) return "neutral";
+  const pct = (score.awarded / score.max) * 100;
+  if (pct >= 80) return "ok";
+  if (pct >= 40) return "warn";
+  return "bad";
 }
+
+const cardBgByTone: Record<"ok" | "warn" | "bad" | "neutral", string> = {
+  ok: "bg-ok-soft/20 border-ok",
+  warn: "bg-warn-soft/20 border-warn",
+  bad: "bg-bad-soft/20 border-bad",
+  neutral: "bg-surface border-border",
+};
+
+const scoreTextByTone: Record<"ok" | "warn" | "bad" | "neutral", string> = {
+  ok: "text-ok",
+  warn: "text-warn",
+  bad: "text-bad",
+  neutral: "text-ink",
+};
 
 export function ProgressRecentAttempts() {
   const level = useTargetLevel();
@@ -201,23 +216,25 @@ export function ProgressRecentAttempts() {
         </p>
       ) : (
         <>
-          <ul className="divide-y divide-border rounded-sm border border-border bg-surface">
+          <ul className="space-y-2">
             {pageRows.map((a) => {
               const score = extractScore(a);
               const showCheckGradeBadge =
                 isAttemptGradeResultUnseen(a.id) && isAiModelGradedAttempt(a);
               void gradeSeenVersion;
+              const tone = attemptTone(a);
 
               return (
-                <li key={a.id} className={leftStripeClass(a)}>
+                <li key={a.id}>
                   <Link
                     href={`/solve/${a.taskId}?${new URLSearchParams({
                       attempt: a.id,
                       from: "progress",
                     }).toString()}`}
                     className={
-                      "flex flex-col gap-1 px-4 py-3 transition-colors sm:flex-row sm:items-baseline sm:justify-between " +
-                      "hover:bg-chip/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      "flex flex-col gap-1 rounded-md border px-4 py-3 transition sm:flex-row sm:items-baseline sm:justify-between " +
+                      `${cardBgByTone[tone]} ` +
+                      "hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     }
                   >
                     <div className="min-w-0 space-y-0.5">
@@ -249,7 +266,9 @@ export function ProgressRecentAttempts() {
                     </div>
                     <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 sm:flex-col sm:items-end sm:text-right">
                       {score ? (
-                        <span className="font-serif text-lg tabular-nums text-ink">
+                        <span
+                          className={`font-serif text-lg tabular-nums ${scoreTextByTone[tone]}`}
+                        >
                           {score.awarded}/{score.max} pkt
                         </span>
                       ) : (

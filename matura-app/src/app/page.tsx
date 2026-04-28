@@ -32,7 +32,7 @@ export default function LandingPage() {
         </p>
 
         <Link
-          href="/zadania?view=trening&onboarding=1"
+          href="/trening?onboarding=1"
           className="mt-6 inline-flex h-14 items-center justify-center rounded-md bg-accent px-8 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-lg"
         >
           Zobacz jak to działa
