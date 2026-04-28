@@ -626,7 +626,7 @@ export function SolveTaskShell({
   useEffect(() => {
     if (result === null) return;
     const from = searchParams.get("from");
-    if (from !== "progress" && from !== "browser") return;
+    if (from !== "progress" && from !== "browser" && from !== "rozwiazania") return;
     const next = new URLSearchParams(searchParams.toString());
     if (!next.has("from")) return;
     next.delete("from");
