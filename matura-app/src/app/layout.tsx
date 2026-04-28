@@ -10,7 +10,8 @@ import { Sidebar } from "@/components/shell/sidebar";
 import { BreadcrumbTracker } from "@/components/feedback/breadcrumb-tracker";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { getUser } from "@/lib/auth/get-user";
-import { buildLogoutUrl } from "@/lib/auth/auth-urls";
+import { buildLogoutUrl, buildLoginUrl } from "@/lib/auth/auth-urls";
+import { headers } from "next/headers";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { AttemptsHydrator } from "@/components/shell/attempts-hydrator";
 import { PaymentCelebration } from "@/components/shell/payment-celebration";
@@ -67,13 +68,20 @@ export default async function RootLayout({
 }>) {
   // SSO-based auth (see docs/adr/0006-sso-via-algoacademy-better-auth.md).
   // The session cookie lives on `.algoacademy.pl` and is owned by
-  // algoacademy.pl's better-auth. Middleware in src/middleware.ts bounces
-  // anonymous visitors to the primary app's login UI, so when `user` is
-  // present we render the full shell, and when absent we render the public
-  // landing full-bleed.
+  // algoacademy.pl's better-auth.
+  //
+  // Shell visibility: anon users see the nav shell on every page EXCEPT "/"
+  // (landing), which keeps its full-bleed single-viewport design. Middleware
+  // sets "x-pathname" on every page request so we can check here without
+  // a client-side usePathname() call.
+  const headersList = await headers();
+  const currentPathname = headersList.get("x-pathname") ?? "/";
+  const showShell = currentPathname !== "/";
+
   const user = await getUser();
   const displayName = user?.name?.trim() || user?.email || null;
   const logoutUrl = buildLogoutUrl();
+  const loginUrl = user ? null : buildLoginUrl();
   // isPremium + initialTargetLevel are independent DB lookups — fetch in
   // parallel to avoid serialised round-trips on every authed render.
   // Non-blocking — failures default to free-tier UX / unset level.
@@ -94,18 +102,22 @@ export default async function RootLayout({
     >
       <body className="min-h-full bg-ground text-ink">
         <SessionProvider user={user} isPremium={isPremium}>
-        {user ? (
-          // Authenticated app shell:
+        {showShell ? (
+          // App shell — shown on all pages except "/" (landing).
+          // Anon users get the same shell as logged-in; sidebar differs:
+          // logged-in → display name + "Wyloguj", anon → "Zaloguj się" CTA.
           //   Mobile (<1024px): single flex column — MobileTopBar + main +
           //     BottomTabBar. Sidebar + DesktopTopBar hidden.
           //   Desktop (≥1024px): 2-col grid [248px sidebar | 1fr right col].
           //     Sidebar spans full height. Right col is a flex column:
-          //     DesktopTopBar (sticky, h-14) above main content.
-          //   Breakpoint: Tailwind lg = 1024px (acceptable tradeoff vs the
-          //   design's 900px reference — standard tablet-landscape convention).
+          //     DesktopTopBar (sticky, h-10) above main content.
           <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
             <div className="hidden lg:block">
-              <Sidebar displayName={displayName} logoutUrl={logoutUrl} />
+              <Sidebar
+                displayName={displayName}
+                logoutUrl={user ? logoutUrl : undefined}
+                loginUrl={loginUrl ?? undefined}
+              />
             </div>
             <div className="flex min-h-screen flex-col lg:min-h-screen">
               <MobileTopBar />

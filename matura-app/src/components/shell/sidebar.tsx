@@ -15,9 +15,11 @@ import { SidebarCountdown } from "./sidebar-countdown";
 export function Sidebar({
   displayName,
   logoutUrl,
+  loginUrl,
 }: {
   displayName?: string | null;
-  logoutUrl: string;
+  logoutUrl?: string;
+  loginUrl?: string;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -79,24 +81,35 @@ export function Sidebar({
       <SidebarCountdown />
 
       {/* User slot — pushed to bottom */}
-      <div className="mt-auto flex items-center gap-2.5 border-t border-border pt-4">
-        <div
-          aria-hidden="true"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-chip text-[12px] font-semibold text-ink"
-        >
-          {initial}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[12px] font-medium text-ink">
-            {displayName ?? "Maturzysta"}
+      <div className="mt-auto border-t border-border pt-4">
+        {logoutUrl ? (
+          <div className="flex items-center gap-2.5">
+            <div
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-chip text-[12px] font-semibold text-ink"
+            >
+              {initial}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[12px] font-medium text-ink">
+                {displayName ?? "Maturzysta"}
+              </div>
+              <a
+                href={logoutUrl}
+                className="text-[11px] text-ink-subtle underline-offset-2 transition hover:text-ink hover:underline"
+              >
+                Wyloguj
+              </a>
+            </div>
           </div>
+        ) : loginUrl ? (
           <a
-            href={logoutUrl}
-            className="text-[11px] text-ink-subtle underline-offset-2 transition hover:text-ink hover:underline"
+            href={loginUrl}
+            className="flex w-full items-center justify-center rounded-md bg-accent px-3 py-2.5 text-sm font-semibold text-surface transition hover:brightness-95"
           >
-            Wyloguj
+            Zaloguj się
           </a>
-        </div>
+        ) : null}
       </div>
     </aside>
   );

@@ -24,10 +24,21 @@ function getServerTick(): number {
   return 0;
 }
 
-function daysUntil(target: Date, now: number): number | null {
-  const diff = target.getTime() - now;
+function daysUntil(target: Date, nowMs: number): number | null {
+  const nowDay = new Date(nowMs);
+  const todayUtc = Date.UTC(
+    nowDay.getUTCFullYear(),
+    nowDay.getUTCMonth(),
+    nowDay.getUTCDate(),
+  );
+  const targetUtc = Date.UTC(
+    target.getUTCFullYear(),
+    target.getUTCMonth(),
+    target.getUTCDate(),
+  );
+  const diff = targetUtc - todayUtc;
   if (diff <= 0) return 0;
-  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  return diff / (1000 * 60 * 60 * 24);
 }
 
 export function SidebarCountdown() {

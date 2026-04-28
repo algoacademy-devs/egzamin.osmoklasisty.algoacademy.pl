@@ -19,6 +19,7 @@ import {
   stripTaskPrefix,
   difficultyLabel,
   formatTaskIdentity,
+  formatTaskType,
   levelLabel,
 } from "@/lib/task-presentation";
 import {
@@ -627,7 +628,7 @@ export function SolveTaskShell({
   useEffect(() => {
     if (result === null) return;
     const from = searchParams.get("from");
-    if (from !== "progress" && from !== "browser") return;
+    if (from !== "progress" && from !== "browser" && from !== "rozwiazania") return;
     const next = new URLSearchParams(searchParams.toString());
     if (!next.has("from")) return;
     next.delete("from");
@@ -1399,24 +1400,10 @@ export function SolveTaskShell({
         ) : null}
 
         {phase === "self-grade" ? (
-          <>
-            {/* Task content collapsible — student saw it on intro, defaults closed
-                during self-grade to minimize mobile scroll. Click to peek if needed. */}
-            <details className="group rounded-md border border-border bg-surface">
-              <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] text-ink-subtle hover:text-ink">
-                <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
-                Pokaż treść zadania
-              </summary>
-              <div className="border-t border-border p-2">
-                <ArkuszTaskStemImage task={task} topSpaced={false} />
-              </div>
-            </details>
-            <SelfGradeForm
-              task={task}
-              onSubmit={handleSelfGradeSubmit}
-              onCancel={() => setPhase("intro")}
-            />
-          </>
+          <SelfGradeForm
+            task={task}
+            onSubmit={handleSelfGradeSubmit}
+          />
         ) : null}
 
         {phase === "result" && currentResult ? (
@@ -1674,7 +1661,7 @@ function SequentialTaskNav({
   return (
     <nav
       aria-label="Sąsiednie zadania w bazie"
-      className="flex items-center justify-center gap-2"
+      className="flex items-center justify-center gap-4"
     >
       {prevTask ? (
         <Link
@@ -1776,6 +1763,25 @@ function SolveIntro({
         {formatTaskIdentity(task)}
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Chip variant="neutral" size="sm">
+          <span>{task.source_level}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{task.source_year}</span>
+        </Chip>
+        <Chip variant="solid" mono size="sm">
+          Zadanie {task.number}
+        </Chip>
+        <Chip variant="neutral" size="sm">
+          <span className="tabular-nums">{task.max_points}</span> pkt
+        </Chip>
+        <span className="hidden items-center sm:inline-flex">
+          <Chip variant="neutral" size="sm">
+            {formatTaskType(task.task_type)}
+          </Chip>
+        </span>
+      </div>
 
       <ArkuszTaskStemImage task={task} />
 
@@ -1925,7 +1931,7 @@ function SolveIntro({
               </Button>
             ) : null;
           })()}
-          <div className="mt-3">
+          <div className="pt-2">
             <SequentialTaskNav
               buildSolveHref={buildSolveHref}
               nextTask={sequentialNext}
@@ -1986,11 +1992,13 @@ function SolveIntro({
             </button>
           ) : null}
 
-          <SequentialTaskNav
-            buildSolveHref={buildSolveHref}
-            nextTask={sequentialNext}
-            prevTask={sequentialPrev}
-          />
+          <div className="pt-2">
+            <SequentialTaskNav
+              buildSolveHref={buildSolveHref}
+              nextTask={sequentialNext}
+              prevTask={sequentialPrev}
+            />
+          </div>
 
           {error ? (
             <div className="rounded-sm border border-bad/30 bg-bad-soft px-4 py-3 text-sm text-bad">
