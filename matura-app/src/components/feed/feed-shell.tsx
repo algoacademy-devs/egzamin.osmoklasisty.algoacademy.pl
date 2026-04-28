@@ -44,13 +44,15 @@ export interface FeedShellProps {
   userId: string | null;
 }
 
-// Swipe sensitivity targeting TikTok / Reels feel — moderate flick
-// commits, accidental graze does not ([HUMAN] 2026-04-29 across four
-// rounds: 90/500 too heavy, 50/320 too easy, 75/420 too hard, 55/350
-// "ale tez nie tak prosty"). Tuned to ~65/400 which mirrors short-form
-// vertical-video defaults.
-const SWIPE_DISTANCE_PX = 65;
-const SWIPE_VELOCITY = 400;
+// Swipe commit: requires a minimum drag distance (anti-accidental) AND
+// either a longer distance OR a velocity past the floor. Single OR over
+// distance/velocity (the previous shape) felt inconsistent — a fast
+// 30px flick advanced, a slow 60px drag did not. Combining keeps the
+// floor predictable while still letting flicks land. [HUMAN] 2026-04-29
+// across five rounds: "sam dobierz, troche za czuly troche za malo".
+const SWIPE_MIN_PX = 40;
+const SWIPE_DISTANCE_PX = 90;
+const SWIPE_VELOCITY = 300;
 // Auto-advance dwell — 2s felt rushed, students didn't have time to read
 // the result chip before the card swept off ([HUMAN] dev-feedback
 // 2026-04-29). 4s gives a beat to register the score.
@@ -276,8 +278,13 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     const dy = info.offset.y;
     const vy = info.velocity.y;
 
-    const swipedUp = dy < -SWIPE_DISTANCE_PX || vy < -SWIPE_VELOCITY;
-    const swipedDown = dy > SWIPE_DISTANCE_PX || vy > SWIPE_VELOCITY;
+    // dy negative = drag upward = "advance to next". Two conditions:
+    //   1. moved at least SWIPE_MIN_PX (anti-accidental graze), AND
+    //   2. either past SWIPE_DISTANCE_PX or fast (vy past floor)
+    const swipedUp =
+      dy < -SWIPE_MIN_PX && (dy < -SWIPE_DISTANCE_PX || vy < -SWIPE_VELOCITY);
+    const swipedDown =
+      dy > SWIPE_MIN_PX && (dy > SWIPE_DISTANCE_PX || vy > SWIPE_VELOCITY);
 
     if (swipedUp) {
       setExit("up");

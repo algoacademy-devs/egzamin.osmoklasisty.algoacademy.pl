@@ -353,6 +353,19 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
   `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
   patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **Swipe round 5 — combined threshold**: [HUMAN]
+  "scroll jest rozjebany ... sam dobierz troche za bardzo czuly troche
+  za malo". Diagnoza: poprzedni `dy < -X || vy < -Y` (OR) dawał
+  niespójne wrażenie — szybki 30px flick lądował (vy bił threshold),
+  wolny 60px drag nie lądował (dy nie bił). Nowy próg: 
+  `dy < -SWIPE_MIN_PX && (dy < -SWIPE_DISTANCE_PX || vy < -SWIPE_VELOCITY)`
+  z minimum 40px floor (anti-accidental) + 90px distance OR 300 velocity
+  jako commit. Rzeczywiste zachowania:
+  - 35px (slow lub fast): nie commitsuje (poniżej floor)
+  - 90px slow drag: commits (dy threshold)
+  - 50px fast flick: commits (vy threshold + floor passed)
+  - 60px slow drag: NIE commits (między floor a distance, brak velocity)
+  Reszta logiki bez zmian. Forward = up, back = down (jak wcześniej).
 - 2026-04-29 — [AGENT] **Drop FeedBgToast render w feed**: [HUMAN]
   "wgl nie powinien się wyswietlac modal Zadanie .. 3/3 czy cos
   takiego tez akurat w tym trbie feed uczenia sie". Toast po BG
