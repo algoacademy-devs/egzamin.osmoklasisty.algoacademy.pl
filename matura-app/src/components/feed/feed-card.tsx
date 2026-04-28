@@ -123,7 +123,7 @@ export function FeedCard({
       {/* Bottom — grader area. Capped at ~58vh so on self-grade the
           rubric scrolls inside instead of pushing the chips off-screen.
           For other phases the grader is short and the cap is a no-op. */}
-      <div className="flex max-h-[58vh] min-h-0 flex-col">
+      <div className="flex max-h-[58dvh] min-h-0 flex-col">
         <FeedCardGrader
           task={task}
           userId={userId}

@@ -353,6 +353,19 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
   `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
   patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **iOS dvh fix**: [HUMAN] "NA IOS — scroll
+  widoczny, proboje scrollowac, max height viewport port height bo
+  na ios jest viewport high i przez to height jest zly ze musi byc
+  uzyj specjalnych klas tailwindowych ktore to rozwiazuja — change
+  h-screen to h-dvh".
+  - `feed-shell` outer: `fixed inset-0` (= 100vh) → `fixed inset-x-0
+    top-0 h-[100dvh]`. iOS Safari liczy 100vh INCLUDING toolbara,
+    który się chowa/pokazuje — bottom karty wpadał pod toolbar.
+    `dvh` (dynamic viewport height) śledzi rzeczywiście widoczny
+    viewport, automatycznie aktualizuje się gdy bar się chowa.
+  - `feed-card` grader area cap: `max-h-[58vh]` → `max-h-[58dvh]`.
+  - `feed-card-input-photo` preview cap: `max-h-[35vh]` → `max-h-[35dvh]`.
+  - Tailwind v4 wspiera `dvh/svh/lvh` natywnie.
 - 2026-04-29 — [AGENT] **Desktop max-width column**: [HUMAN] "na
   desktopie buttony nie powinny byc szerokie na sama strone". Karta
   + rail-icons centrowane w `max-w-md` (~448px) na desktopie. Wrapper

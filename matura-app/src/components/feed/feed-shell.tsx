@@ -347,7 +347,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   return (
     <div
       data-feed-overlay="true"
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ground"
+      // h-dvh + explicit inset for iOS Safari — `fixed inset-0` alone uses
+      // 100vh, which on mobile Safari includes the dynamically-collapsing
+      // toolbar so the bottom of the feed gets pushed under it. dvh tracks
+      // the actual visible viewport height and stays correct as the bar
+      // shows/hides ([HUMAN] 2026-04-29: scroll widoczny na iOS).
+      className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-ground"
       onWheel={handleWheel}
     >
       <FeedHud onClose={() => router.push("/")} />

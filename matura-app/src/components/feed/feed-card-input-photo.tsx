@@ -90,7 +90,7 @@ export function FeedCardInputPhoto({
             <img
               src={picked.previewUrl}
               alt="Podgląd rozwiązania"
-              className="block max-h-[35vh] w-full object-contain"
+              className="block max-h-[35dvh] w-full object-contain"
             />
           </div>
           <textarea
