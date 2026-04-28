@@ -1,13 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  loadAttempts,
-  subscribeToAttempts,
-  getServerSnapshot,
-  type StoredAttempt,
-} from "@/lib/attempts";
+import { type StoredAttempt } from "@/lib/attempts";
 import { normalizeGradeResult } from "@/lib/grade-result-normalize";
 import { extractScore } from "@/lib/score";
 import { levelLabel } from "@/lib/task-presentation";
@@ -295,15 +290,8 @@ export function AttemptAnalysisClient({
   task: Task;
   attemptId: string;
 }) {
-  const allAttempts = useSyncExternalStore(
-    subscribeToAttempts,
-    loadAttempts,
-    getServerSnapshot,
-  );
-
-  const attempt = useMemo<StoredAttempt | undefined>(
-    () => allAttempts.find((a) => a.id === attemptId),
-    [allAttempts, attemptId],
+  const [attempt, setAttempt] = useState<StoredAttempt | null | undefined>(
+    undefined,
   );
 
   // undefined = fetch not yet complete; null = fetched, no photo; string = URL
@@ -312,6 +300,23 @@ export function AttemptAnalysisClient({
   );
 
   const [taskDetailsOpen, setTaskDetailsOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/attempts", { cache: "no-store", credentials: "include" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((rows: StoredAttempt[]) => {
+        if (cancelled) return;
+        const found = rows.find((a) => a.id === attemptId) ?? null;
+        setAttempt(found);
+      })
+      .catch(() => {
+        if (!cancelled) setAttempt(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attemptId]);
 
   useEffect(() => {
     if (!attempt || attempt.source !== "ai") return;
@@ -361,6 +366,8 @@ export function AttemptAnalysisClient({
 
   // For instant 3-digit: task_type is "open" but source is "instant"
   const isInstantOpen = isInstant && !isClosed;
+  const shouldShowAnswerSection =
+    Boolean(attempt.userAnswer) || isClosed || isInstantOpen;
 
   // Prefer the version-specific correct answer stored on the attempt; fall
   // back to task.answer_key (the full multi-version string) only for legacy
@@ -414,9 +421,9 @@ export function AttemptAnalysisClient({
         <ArkuszTaskStemImage task={task} topSpaced={false} />
 
         {/* Answer section */}
-        {(isClosed || isInstantOpen) && (
+        {shouldShowAnswerSection && (
           <ClosedAnswerSection
-            selectedAnswer={result.selectedAnswer}
+            selectedAnswer={attempt.userAnswer ?? result.selectedAnswer}
             correctAnswer={correctAnswer}
             taskType={task.task_type}
             threeDigitAnswers={threeDigitAnswers}

@@ -28,6 +28,7 @@ export interface StoredAttempt {
   sourceLevel: Level;
   fileName: string;
   fileSize: number;
+  userAnswer?: string;
   createdAt: string;
   source: AttemptSource;
   result: unknown;
