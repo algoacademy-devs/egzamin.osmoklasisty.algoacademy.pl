@@ -1337,36 +1337,6 @@ export function SolveTaskShellTrening({
       ) : null}
 
       <div className="mx-auto max-w-xl space-y-3">
-        {/* Nav row — stays visible across phases except capture/grading
-            (those take the full viewport for focus). self-grade also shows
-            the nav so the user always has a route back to the task list. */}
-        {phase === "intro" || phase === "result" || phase === "self-grade" ? (
-          <div className="flex items-center justify-between">
-            <Link
-              href={
-                backToProgressList
-                  ? "/progress"
-                  : hrefToZadaniaList(searchParams)
-              }
-              className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
-              style={{ transition: "color var(--motion-fast) ease-out" }}
-            >
-              <BackIcon width={14} height={14} aria-hidden="true" />
-              {backToProgressList ? "Postępy" : "Lista zadań"}
-            </Link>
-            {phase === "intro" ? (
-              <button
-                type="button"
-                onClick={handleSkipCurrentTask}
-                className="-mr-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
-                style={{ transition: "color var(--motion-fast) ease-out" }}
-              >
-                Pomiń
-                <ArrowRightIcon width={14} height={14} aria-hidden="true" />
-              </button>
-            ) : null}
-          </div>
-        ) : null}
 
         {/* Invariant G: the single `<input type="file">` with
             accept="image/*" + capture="environment" is rendered once at the
@@ -1806,25 +1776,6 @@ function SolveIntro({
         {formatTaskIdentity(task)}
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Chip variant="neutral" size="sm">
-          <span>{task.source_level}</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">{task.source_year}</span>
-        </Chip>
-        <Chip variant="solid" mono size="sm">
-          Zadanie {task.number}
-        </Chip>
-        <Chip variant="neutral" size="sm">
-          <span className="tabular-nums">{task.max_points}</span> pkt
-        </Chip>
-        <span className="hidden items-center sm:inline-flex">
-          <Chip variant="neutral" size="sm">
-            {formatTaskType(task.task_type)}
-          </Chip>
-        </span>
-      </div>
 
       <ArkuszTaskStemImage task={task} />
       {/* <a
