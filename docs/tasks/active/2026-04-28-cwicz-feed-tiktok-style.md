@@ -353,6 +353,21 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
   `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
   patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **Rail icons + visible captions**: [HUMAN]
+  "na mobile to jest wgl nie czytelne do czego tamte przyciski sluza".
+  `IconButton` w `feed-rail-actions.tsx` rozszerzony o `caption` prop —
+  10px text-ink-subtle pod ikoną. Zapisz / Pomiń / Udostępnij / Szczegóły.
+  aria-label nadal pełny (np. "Pomiń zadanie (zaczekaj)" gdy disabled),
+  caption skrócony do 1 słowa.
+- 2026-04-29 — [AGENT] **HUD hidden by default**: [HUMAN] "by
+  default nie powinno byc tego timera, przycisku auto oraz x".
+  `<FeedHud />` render usunięty z feed-shell. Komponent FeedHud
+  zostaje (orphan) — Auto-toggle storage key `matura:feed:auto-
+  advance:v1` nadal default true via `loadAutoAdvance()`, więc
+  max-only auto-advance działa bez UI. Esc jako wyjście dla
+  desktopa: `useKeyboardNavigation` rozszerzony o `onEscape?:
+  () => void`, shell wpina `router.push("/")`. Mobile = browser
+  back swipe (iOS Safari edge swipe / Android back gesture).
 - 2026-04-29 — [AGENT] **Swipe round 5 — combined threshold**: [HUMAN]
   "scroll jest rozjebany ... sam dobierz troche za bardzo czuly troche
   za malo". Diagnoza: poprzedni `dy < -X || vy < -Y` (OR) dawał

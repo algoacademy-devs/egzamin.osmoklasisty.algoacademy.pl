@@ -20,7 +20,7 @@ import { useFeedQueue } from "@/lib/feed/use-feed-queue";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
 import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
 import { FeedCard } from "@/components/feed/feed-card";
-import { FeedHud, loadAutoAdvance } from "@/components/feed/feed-hud";
+import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
 
@@ -194,6 +194,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   useKeyboardNavigation({
     onUp: handleAdvance,
     onDown: queue.canGoBack ? handleBack : undefined,
+    onEscape: () => router.push("/"),
   });
 
   // Desktop wheel/trackpad navigation. Wheel events fire inside whatever
@@ -350,7 +351,10 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-ground"
       onWheel={handleWheel}
     >
-      <FeedHud onClose={() => router.push("/")} />
+      {/* HUD removed per [HUMAN] 2026-04-29 ("by default nie powinno
+          byc tego timera, przycisku auto oraz x"). Escape via keyboard
+          (Esc), browser back, or the bottom nav on host pages. Auto-
+          advance still defaults true via loadAutoAdvance(). */}
 
       <div className="relative flex flex-1 flex-col overflow-hidden">
         {/* Phone-width column on desktop ([HUMAN] 2026-04-29: "na
