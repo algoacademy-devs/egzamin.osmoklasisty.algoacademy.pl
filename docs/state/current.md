@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz-endless-trening + browser-score-no-attempt z maina; fix: Rozwiązania nav tab nie podświetlało się po kliknięciu rozwiązania z /rozwiazania — PR #73 pending)_
+_Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz-endless-trening + browser-score-no-attempt z maina; fix: Rozwiązania nav tab nie podświetlało się po kliknięciu rozwiązania z /rozwiazania — PR #73 pending; solve-browser-nav-ux: duplikat przycisku + chipy intro + nav linki — DONE)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -10,6 +10,13 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 > **Rule:** when a commit changes in-flight state (new task started, task
 > moved to blocked, task finished), this file must be updated in the same
 > commit. Enforced by `scripts/check-docs-discipline.sh`.
+
+## Recently done (7-day rolling window — additions)
+
+- 2026-04-28 — [`solve-browser-nav-ux`](../tasks/active/2026-04-28-solve-browser-nav-ux.md):
+  duplikat "Sprawdź statystyki zadania" usunięty; chipy PP·rok/Zadanie N/N pkt wyrzucone
+  z SolveIntro; link "Treść zadania" dodany top-left w solve shell; "Lista zadań" widoczny
+  na mobile w /task/[id]. tsc/lint zielone.
 
 ## In progress (active work, parallelised across branches/worktrees)
 

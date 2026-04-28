@@ -135,7 +135,7 @@ export default async function TaskDetailPage({
               </Link>
             }
           >
-            <ZadaniaBackLink className="-ml-1 hidden sm:inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted">
+            <ZadaniaBackLink className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted">
               <BackIcon aria-hidden="true" width={12} height={12} />
               Lista zadań
             </ZadaniaBackLink>
