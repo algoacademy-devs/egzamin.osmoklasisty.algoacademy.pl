@@ -14,8 +14,8 @@ const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 export default function LandingPage() {
   return (
     <main className="min-h-screen bg-ground px-6 flex flex-col">
-      {/* Hero — centered in remaining space */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center mx-auto w-full max-w-2xl py-12">
+      {/* Hero — centered in remaining viewport space */}
+      <div className="flex-1 flex flex-col items-center justify-center text-center mx-auto w-full max-w-2xl py-4">
         <p className="text-[11px] uppercase tracking-[0.3em] text-ink sm:text-xs">
           Matura Matematyka · 2026
         </p>
@@ -73,7 +73,7 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* Footer — pinned to bottom */}
+      {/* Footer — pinned to bottom of viewport */}
       <footer className="mx-auto w-full max-w-2xl border-t border-border py-4 text-center">
         <p className="text-[10px] leading-relaxed text-ink-subtle">
           Projekt{" "}
