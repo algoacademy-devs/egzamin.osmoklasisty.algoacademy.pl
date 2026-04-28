@@ -20,6 +20,19 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`cwicz-feed-tiktok-style`](../tasks/active/2026-04-28-cwicz-feed-tiktok-style.md) —
+  **P2 retention play, 2026-04-28**, branch `feat/cwicz-feed-tiktok-style`.
+  **Code-complete, awaiting PR review.** Pure-additive prototyp `/cwicz/feed`
+  — pionowy swipe-feed kart z framer-motion drag-along. Closed-form
+  (ABCD/3-digit) instant grade w karcie, photo/open → CTA do `/solve/[id]`.
+  HUD (czas + Auto on/off + close), right-rail (save/skip/share + tag),
+  onboarding overlay, skip cooldown 15s + spaced-rep 5/20/hidden. Auto-advance
+  2s po submit gdy Auto ON. 17 nowych plików w
+  `src/{app/cwicz/feed,components/feed,lib/feed}` + `framer-motion@^12.38`.
+  Zero modyfikacji w `solve/**`, `task-selection.ts`, `ratings.ts`,
+  `shell/**`, `app/{trening,zadania,solve}/**`. tsc/lint/build clean.
+  Plan: `~/.claude/plans/wpad-em-na-taki-ciekawy-woolly-kazoo.md`.
+
 - [`instant-result-ux`](../tasks/active/2026-04-28-instant-result-ux.md) —
   **2026-04-28**, branch `feat/onboarding-step1-profil-hint`. UX wyników dla
   ABCD/TF/kratki: ukrycie prev/next nav, accent CTA (Spróbuj ponownie / Następne
