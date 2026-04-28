@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-28 (copy: „Prześlij rozwiązanie" → „Oceń za pomocą AI", usunięto divider „albo" w solve-shell, PR pending). Prior: browser score display fix „0/2 pkt" → „2 pkt" gdy brak próby, PR pending._
+_Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz-endless-trening + browser-score-no-attempt z maina)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -12,6 +12,10 @@ _Updated: 2026-04-28 (copy: „Prześlij rozwiązanie" → „Oceń za pomocą A
 > commit. Enforced by `scripts/check-docs-discipline.sh`.
 
 ## In progress (active work, parallelised across branches/worktrees)
+
+- [`landing-single-viewport`](../tasks/active/2026-04-28-landing-single-viewport.md) —
+  **2026-04-28**, branch `feat/task-card-v2`. Strona główna w jednym viewporcie; compact
+  countdown (text-2xl) PP + PR stacked pod CTA; footer jednolinijkowy. PR #69.
 
 - [`cwicz-endless-trening`](../tasks/active/2026-04-28-cwicz-endless-trening.md) —
   **P1 pre-launch**, 2026-04-28: usuwa `?view=trening` z `/zadania`, tworzy
