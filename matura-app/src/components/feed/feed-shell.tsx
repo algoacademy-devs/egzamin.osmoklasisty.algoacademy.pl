@@ -23,7 +23,6 @@ import { FeedCard } from "@/components/feed/feed-card";
 import { FeedHud, loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
-import { FeedBgToast } from "@/components/feed/feed-bg-toast";
 
 // Module-level guard: clearHistoryIfFreshEntry runs once per JS module load.
 // Within a tab session, sessionStorage flag also gates the actual clear so
@@ -85,14 +84,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   >("intro");
   const autoTimerRef = useRef<number | null>(null);
 
-  // Q1 + Q8 [HUMAN]: AI grading runs in background. Toast pings the user
-  // when an off-screen task finishes; bottom-pill grows a dot until the
-  // result is viewed. Hook is bridge into module-singleton store so the
-  // fetch survives unmount (close-feed during grade = let-it-finish).
+  // Q1 [HUMAN]: AI grading runs in background. The bottom-pill grows
+  // a dot when an off-screen task finishes so the user knows there's
+  // a result to swipe back to. Toast was removed per dev-feedback
+  // ("w trybie feed uczenia sie") — kept the dot, dropped the modal.
   const bg = useBackgroundGrading();
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [unseenBg, setUnseenBg] = useState<boolean>(false);
-  const toastTimerRef = useRef<number | null>(null);
 
   const dragY = useMotionValue(0);
   const dragOpacity = useTransform(dragY, [-200, 0, 200], [0.4, 1, 0.4]);
@@ -129,8 +126,10 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   }, []);
 
   // BG grading event handler — fires whenever any task transitions in the
-  // module-singleton store. We toast only for non-current task completions
-  // (current task's grader renders the result inline on swipe-back).
+  // module-singleton store. Off-screen task done/error → flip the unseen
+  // dot so the bottom hint pill grows its accent marker until the user
+  // swipes back. Current task is irrelevant here; its grader handles
+  // its own state via subscribe.
   useEffect(() => {
     if (!bg.lastEvent) return;
     const { taskId, state } = bg.lastEvent;
@@ -138,19 +137,8 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     if (taskId === queue.currentTaskId) return;
     const task = findFeedTask(tasks, taskId);
     if (!task) return;
-    const message =
-      state.status === "done" && state.result
-        ? `Zadanie ${task.number}: ${state.result.pointsAwarded ?? 0}/${state.result.maxPoints ?? 0} pkt`
-        : `Zadanie ${task.number}: błąd przy ocenianiu.`;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setToastMessage(message);
     setUnseenBg(true);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
-    }, 3000);
   }, [bg.lastEvent, queue.currentTaskId, tasks]);
 
   // Mark current card as seen — clears the unseen-dot when user lands on
@@ -428,7 +416,11 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
         </div>
       )}
 
-      <FeedBgToast visible={Boolean(toastMessage)} message={toastMessage ?? ""} />
+      {/* FeedBgToast was here ("Zadanie X: N/M pkt" after BG grade
+          completes for an off-screen card). Removed per [HUMAN]
+          2026-04-29: w trybie feed nauki nie chcemy modali ze stanem
+          oceniania. Dot indicator on the bottom hint pill stays as
+          the subtle "wróć po wynik" signal. */}
 
       <FeedOnboardingOverlay />
     </div>

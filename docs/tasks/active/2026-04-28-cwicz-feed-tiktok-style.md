@@ -353,6 +353,16 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
   `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
   patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **Drop FeedBgToast render w feed**: [HUMAN]
+  "wgl nie powinien się wyswietlac modal Zadanie .. 3/3 czy cos
+  takiego tez akurat w tym trbie feed uczenia sie". Toast po BG
+  grade ukończeniu (`Zadanie X: N/M pkt`) usunięty z feed-shell
+  render. Komponent `feed-bg-toast.tsx` zostaje (orphan, do re-use
+  jeśli kiedyś wrócimy do tego). Zachowane: kropka indicator na
+  bottom hint pill (`unseenBg` state) — subtelny sygnał że jest
+  wynik do swipe-back. Stan `toastMessage` + `toastTimerRef`
+  usunięte; useEffect na `bg.lastEvent` aktualizuje już tylko
+  `unseenBg`.
 - 2026-04-29 — [AGENT] **Viewport unit demo page** (`/cwicz/feed/
   viewport-test`): [HUMAN] "odpal mi wszystkie w jakiejs makiete bo
   wgl nie wiem o co chodzi". Toggle svh / dvh / lvh, pełen prostokąt
