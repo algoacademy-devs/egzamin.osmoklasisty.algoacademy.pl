@@ -13,6 +13,7 @@ import { useFeedList } from "@/lib/feed/use-feed-list";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
 import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
 import { FeedCard } from "@/components/feed/feed-card";
+import { FeedBgToast } from "@/components/feed/feed-bg-toast";
 import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
@@ -75,7 +76,25 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   >("intro");
 
   const bg = useBackgroundGrading();
-  const [unseenBg, setUnseenBg] = useState(false);
+  // Toast for an off-screen card whose AI grade just finished. Tappable —
+  // tap → smooth-scroll back to that card so the student sees the result
+  // without leaving the feed. `null` = nothing pending. The global
+  // AttemptToast is suppressed inside the feed (globals.css), so this is
+  // the sole post-grade signal for cards the user already swiped past.
+  const [bgDoneToast, setBgDoneToast] = useState<{
+    taskId: string;
+    number: string;
+    variant: "done" | "error";
+  } | null>(null);
+  const bgDoneTimerRef = useRef<number | null>(null);
+  // Tracks the bg event we've already surfaced so we don't recreate the
+  // toast for the same event during smooth-scroll. Without this, the
+  // IntersectionObserver fires on every intermediate card the scroll
+  // passes through, each rerun of the bg.lastEvent effect (deps include
+  // currentTask?.id) re-shows the just-dismissed toast. Reference equality
+  // is enough — `bgSubscribe` emits a fresh event object per `done`, so a
+  // genuine new grade for the same task always bypasses this guard.
+  const bgConsumedEventRef = useRef<typeof bg.lastEvent>(null);
 
   // "Daj znać" popover state — owned here because the trigger lives in the
   // right-rail (FeedRailActions) but the popover should sit above the feed
@@ -148,42 +167,86 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     };
   }, []);
 
-  // BG grading dot — flip unseen indicator when an off-screen task
-  // completes so the bottom hint pill grows its accent marker.
+  // BG grading toast — fire when an off-screen task finishes grading.
+  // Only "done" raises a toast (errors stay silent here; the card itself
+  // shows the retry CTA when the user navigates back). 2.5s TTL, replaced
+  // if a second card finishes before the first toast expires.
+  //
+  // Skip if this exact event was already surfaced — guards against the
+  // IntersectionObserver recreating the toast for every intermediate card
+  // a smooth-scroll passes through (see bgConsumedEventRef comment).
   useEffect(() => {
     if (!bg.lastEvent) return;
+    if (bg.lastEvent === bgConsumedEventRef.current) return;
     const { taskId, state } = bg.lastEvent;
-    if (state.status !== "done" && state.status !== "error") return;
+    // "pending" doesn't surface a toast — the card itself is showing the
+    // grading-bg phase. Cancelled aborts also stay silent (state.error
+    // === "cancelled"). Real errors AND done both trigger a toast so the
+    // user has a path back to the off-screen card.
+    const isDone = state.status === "done";
+    const isError = state.status === "error" && state.error !== "cancelled";
+    if (!isDone && !isError) return;
     if (taskId === currentTask?.id) return;
-    if (!findFeedTask(tasks, taskId)) return;
+    const target = findFeedTask(tasks, taskId);
+    if (!target) return;
+    if (bgDoneTimerRef.current !== null) {
+      window.clearTimeout(bgDoneTimerRef.current);
+    }
+    bgConsumedEventRef.current = bg.lastEvent;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUnseenBg(true);
+    setBgDoneToast({
+      taskId,
+      number: target.number,
+      variant: isError ? "error" : "done",
+    });
+    bgDoneTimerRef.current = window.setTimeout(() => {
+      setBgDoneToast(null);
+      bgDoneTimerRef.current = null;
+    }, 6000);
   }, [bg.lastEvent, currentTask?.id, tasks]);
 
-  // Per-card state reset + BG-seen marker on currentIndex change.
-  // setState-in-effect is intentional here — we're resetting transient
-  // per-card UI flag (`unseenBg`) when the user navigates between cards.
-  // The effect dependency on `currentTask` already gates this so we
-  // never re-set on the same task.
+  // Clear the toast when the user navigates onto the freshly-graded card —
+  // it's redundant once the result view is on screen. Also marks the card
+  // BG-seen and cancels any pending auto-advance from a previous card.
   useEffect(() => {
     if (!currentTask) return;
     if (!isBgSeen(currentTask.id)) markBgSeen(currentTask.id);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUnseenBg(false);
+    if (bgDoneToast?.taskId === currentTask.id) {
+      if (bgDoneTimerRef.current !== null) {
+        window.clearTimeout(bgDoneTimerRef.current);
+        bgDoneTimerRef.current = null;
+      }
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setBgDoneToast(null);
+    }
     if (autoTimerRef.current !== null) {
       window.clearTimeout(autoTimerRef.current);
       autoTimerRef.current = null;
     }
-  }, [currentTask]);
+  }, [currentTask, bgDoneToast?.taskId]);
 
-  // Cleanup pending auto-advance on unmount.
+  // Cleanup pending timers on unmount.
   useEffect(() => {
     return () => {
       if (autoTimerRef.current !== null) {
         window.clearTimeout(autoTimerRef.current);
       }
+      if (bgDoneTimerRef.current !== null) {
+        window.clearTimeout(bgDoneTimerRef.current);
+      }
     };
   }, []);
+
+  const handleBgToastTap = useCallback(() => {
+    if (!bgDoneToast) return;
+    const idx = list.items.findIndex((t) => t.id === bgDoneToast.taskId);
+    if (bgDoneTimerRef.current !== null) {
+      window.clearTimeout(bgDoneTimerRef.current);
+      bgDoneTimerRef.current = null;
+    }
+    setBgDoneToast(null);
+    if (idx >= 0) scrollToIndex(idx);
+  }, [bgDoneToast, list.items, scrollToIndex]);
 
   // URL sync — back/refresh resumes the same card.
   useEffect(() => {
@@ -325,23 +388,20 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
         triggerRef={feedbackTriggerRef}
       />
 
-      {(!hintConsumed || unseenBg) && (
+      {!hintConsumed && (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
-            {hintConsumed
-              ? ""
-              : list.canGoBack
-                ? "↑ wstecz · ↓ następne"
-                : "↓ następne"}
-            {unseenBg && (
-              <span
-                aria-hidden="true"
-                className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
-              />
-            )}
+          <span className="rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
+            {list.canGoBack ? "↑ wstecz · ↓ następne" : "↓ następne"}
           </span>
         </div>
       )}
+
+      <FeedBgToast
+        visible={bgDoneToast !== null}
+        taskNumber={bgDoneToast?.number ?? ""}
+        variant={bgDoneToast?.variant ?? "done"}
+        onClick={handleBgToastTap}
+      />
 
       <FeedOnboardingOverlay />
     </div>

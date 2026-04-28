@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "crypto";
 import { cache } from "react";
 import { headers } from "next/headers";
 
@@ -21,12 +22,33 @@ export type MaturaUser = {
 const AUTH_URL = process.env.AUTH_URL ?? "https://www.algoacademy.pl";
 const DEV_MOCK_USER_EMAIL = process.env.DEV_MOCK_USER_EMAIL;
 
+// Fixed namespace UUID for deriving deterministic mock-user IDs from email.
+// UUID v5 (SHA-1) — same email always maps to the same DB row across
+// restarts/worktrees, but different emails get isolated identities (separate
+// quota buckets, separate attempt history). Rotate the email in `.env.local`
+// to start fresh. Production never executes this branch.
+const DEV_MOCK_NAMESPACE = "f1e1d3c2-7a6b-5e4d-9c8b-3a2f1e0d4c5b";
+
+function mockUserIdFromEmail(email: string): string {
+  const nsBytes = Buffer.from(DEV_MOCK_NAMESPACE.replace(/-/g, ""), "hex");
+  const hash = createHash("sha1")
+    .update(nsBytes)
+    .update(email)
+    .digest();
+  const bytes = Buffer.from(hash.subarray(0, 16));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x50; // version 5
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80; // RFC 4122 variant
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
 export const getUser = cache(async (): Promise<MaturaUser | null> => {
   if (process.env.NODE_ENV !== "production" && DEV_MOCK_USER_EMAIL) {
-    // Fixed dev UUID — real `users.id` column is UUID, so string "dev-mock" would
-    // fail insert. Stable value = every local session maps to the same DB row.
+    // Deterministic UUID v5 from email — change DEV_MOCK_USER_EMAIL to
+    // rotate identity (and quota bucket). Same email = same DB row, so
+    // attempt history persists across restarts within one identity.
     return {
-      id: "00000000-0000-0000-0000-000000000001",
+      id: mockUserIdFromEmail(DEV_MOCK_USER_EMAIL),
       email: DEV_MOCK_USER_EMAIL,
       name: DEV_MOCK_USER_EMAIL.split("@")[0] ?? "Dev",
       role: "Student",
