@@ -652,6 +652,23 @@ export function SolveTaskShell({
     return attempts[0] ?? null;
   }, [attempts, result, attemptIdFromUrl]);
 
+  // Badge shown on intro when a previous attempt exists: "solved" (any 100%
+  // attempt) or "has-error" (all attempts < 100%). Links to the attempt view
+  // via ?attempt=<id>, which triggers the explicit-nav result-phase jump.
+  const attemptBadge = useMemo((): { status: "solved" | "has-error"; href: string } | null => {
+    if (!primaryStoredAttempt) return null;
+    const anySolved = attempts.some((a) => {
+      const r = normalizeGradeResult(a.result);
+      const max = r.maxPoints ?? 0;
+      const awarded = r.pointsAwarded ?? 0;
+      return max > 0 && awarded >= max;
+    });
+    return {
+      status: anySolved ? "solved" : "has-error",
+      href: buildAttemptHref(primaryStoredAttempt.id),
+    };
+  }, [primaryStoredAttempt, attempts, buildAttemptHref]);
+
   const tfPartial =
     isInstantTf &&
     tfChoices.length > 0 &&
@@ -690,11 +707,11 @@ export function SolveTaskShell({
     markAttemptGradeResultSeen(currentAttemptId);
   }, [phase, currentAttemptId, currentResult]);
 
-  // Cached grade on this task: go straight to the assessment view ONLY when
-  // student already maxed it (otherwise let them try again from intro — no
-  // spoiler-by-default). `?attempt=<id>` URL param overrides (explicit nav
-  // from /progress to view a specific attempt). `blockAutoResultPhaseRef`
-  // also overrides ("Rozwiąż jeszcze raz" → stay intro).
+  // Explicit attempt deep-link (`?attempt=<id>`) — show the result view when
+  // the student navigates here intentionally (from /progress or the attempt
+  // badge). `blockAutoResultPhaseRef` overrides ("Rozwiąż jeszcze raz" → stay
+  // intro). Max-score auto-jump removed: intro is always the default landing
+  // so students always see task content first.
   useEffect(() => {
     if (blockAutoResultPhaseRef.current) {
       return;
@@ -705,11 +722,8 @@ export function SolveTaskShell({
       result === null &&
       !suppressAttemptFallback
     ) {
-      const maxPts = currentResult.maxPoints ?? 0;
-      const ptsAwarded = currentResult.pointsAwarded ?? 0;
-      const hasMaxScore = maxPts > 0 && ptsAwarded === maxPts;
       const explicitAttemptNav = attemptIdFromUrl !== null;
-      if (hasMaxScore || explicitAttemptNav) {
+      if (explicitAttemptNav) {
         setPhase("result");
       }
     }
@@ -1385,6 +1399,7 @@ export function SolveTaskShell({
             sequentialPrev={sequentialPrev}
             sequentialNext={sequentialNext}
             buildSolveHref={buildSolveHref}
+            previousAttempt={attemptBadge}
           />
         ) : null}
 
@@ -1727,6 +1742,7 @@ function SolveIntro({
   sequentialPrev,
   sequentialNext,
   buildSolveHref,
+  previousAttempt,
 }: {
   task: Task;
   isInstantGrade: boolean;
@@ -1759,6 +1775,7 @@ function SolveIntro({
   sequentialPrev: TaskListItem | null;
   sequentialNext: TaskListItem | null;
   buildSolveHref: (taskId: string) => string;
+  previousAttempt: { status: "solved" | "has-error"; href: string } | null;
 }) {
   return (
     <div className="space-y-3">
@@ -1995,6 +2012,25 @@ function SolveIntro({
           ) : null}
         </>
       )}
+
+      {previousAttempt ? (
+        <Link
+          href={previousAttempt.href}
+          className={
+            "flex items-center gap-3 rounded-sm border px-4 py-3 text-sm transition-opacity hover:opacity-80 " +
+            (previousAttempt.status === "solved"
+              ? "border-ok/30 bg-ok-soft text-ok"
+              : "border-warn/30 bg-warn-soft text-warn")
+          }
+        >
+          <span className="flex-1 font-medium">
+            {previousAttempt.status === "solved"
+              ? "Zadanie rozwiązane"
+              : "Masz błąd w rozwiązaniu"}
+          </span>
+          <span className="text-xs opacity-70">Zobacz ocenę →</span>
+        </Link>
+      ) : null}
     </div>
   );
 }
