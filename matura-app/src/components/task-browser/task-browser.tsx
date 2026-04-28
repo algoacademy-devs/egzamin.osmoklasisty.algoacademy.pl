@@ -26,12 +26,20 @@ import {
 import { SparkleIcon } from "@/components/ui/icons";
 import type { TaskListItem } from "@/lib/types";
 import {
+  buildTaskSearchIndices,
+  compareTasks,
+  matchesTagFilters,
+  matchesTaskSearch,
+  resolveAttemptScoreMeta,
+  tokenizeSearchValue,
+  type SortDir,
+  type SortKey,
+} from "@/lib/task-filter";
+import {
   difficultyClass,
   difficultyColor,
   difficultyLabel,
-  formatMegaTag,
   formatSubTag,
-  formatTaskType,
   type DifficultyClass,
 } from "@/lib/task-presentation";
 import { FilterBar } from "@/components/task-browser/filter-bar";
@@ -47,17 +55,6 @@ import { FilterBar } from "@/components/task-browser/filter-bar";
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
 type AttemptFilter = "all" | "attempted" | "not_attempted";
-type SortKey =
-  | "none"
-  | "year"
-  | "difficulty"
-  | "solve_rate"
-  | "points"
-  | "worst_score"
-  | "number"
-  | "topic"
-  | "task_type";
-type SortDir = "asc" | "desc";
 
 const RATING_MIN = 800;
 const RATING_MAX = 2200;
@@ -122,7 +119,6 @@ function isSortKey(value: string | null): value is SortKey {
     value === "none" ||
     value === "year" ||
     value === "difficulty" ||
-    value === "solve_rate" ||
     value === "points" ||
     value === "worst_score" ||
     value === "number"
@@ -142,200 +138,6 @@ function parsePage(value: string | null): number {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
-function stripDiacritics(value: string): string {
-  // NFD splits ó→o+U+0301, ą→a+U+0328, ż→z+U+0307 etc.; strip the combining marks.
-  // ł (U+0142) has no NFD form — handle it after lowercasing.
-  return value.normalize("NFD").replace(/̀-ͯ/g, "");
-}
-
-function normalizeSearchValue(value: string): string {
-  return stripDiacritics(value)
-    .toLocaleLowerCase("pl-PL")
-    .replace(/ł/g, "l")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-// Split a normalized string into alphanumeric tokens. Tokenization is the
-// foundation of the prefix-match search below — every queryable field is
-// reduced to a Set<string> of words, and the query is matched word-by-word.
-function tokenizeSearchValue(value: string): string[] {
-  return normalizeSearchValue(value)
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length > 0);
-}
-
-function matchesTagFilters(
-  task: TaskListItem,
-  megaTag: TaskListItem["mega_tag"] | "all",
-  subTag: TaskListItem["sub_tag"] | "all",
-): boolean {
-  if (megaTag === "all" && subTag === "all") {
-    return true;
-  }
-
-  return task.tag_refs.some(
-    ([refMegaTag, refSubTag]) =>
-      (megaTag === "all" || refMegaTag === megaTag) &&
-      (subTag === "all" || refSubTag === subTag),
-  );
-}
-
-// Search index per task. `tagWords` and `otherWords` stay separate so we can
-// disambiguate a query that hits a known tag label (e.g. "ciąg" → tag word
-// "ciagi"): in that case we restrict to tag matches, otherwise unrelated
-// tasks whose TITLES happen to contain the same word leak through.
-type TaskSearchIndex = {
-  tagWords: Set<string>;
-  otherWords: Set<string>;
-};
-
-// Old behaviour (substring on a single concatenated haystack) was too
-// permissive: searching "ciąg" returned every task whose title used the
-// Polish word "ciąg" outside the math sense (e.g. "ciąg cyfr losowo
-// wybranych" in a probability task). Word-prefix matching + tag priority
-// fixes that without changing data structure or shape.
-function matchesTaskSearch(
-  index: TaskSearchIndex,
-  queryTokens: string[],
-  globalTagWords: Set<string>,
-): boolean {
-  if (queryTokens.length === 0) return true;
-  for (const token of queryTokens) {
-    const queryLooksLikeTag = setHasPrefix(globalTagWords, token);
-    const matchesTag = setHasPrefix(index.tagWords, token);
-    if (queryLooksLikeTag) {
-      // The query word is a known tag label — restrict to tasks whose own
-      // tags carry that word. Prevents tag-named queries (ciąg, trójkąt,
-      // logarytm) from matching tasks that just happen to use the word in
-      // their statement title.
-      if (!matchesTag) return false;
-      continue;
-    }
-    if (!matchesTag && !setHasPrefix(index.otherWords, token)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function setHasPrefix(set: Set<string>, prefix: string): boolean {
-  for (const word of set) {
-    if (word.startsWith(prefix)) return true;
-  }
-  return false;
-}
-
-// Closed tasks are categorically simpler for a student than open ones:
-// ABCD/TF = guess-and-verify (low commitment cost), open = written work
-// (high commitment). `difficulty_rating` alone is type-blind, which
-// produces the absurd outcome of a rating-900 open task sitting above a
-// rating-1100 closed ABCD when sorted "easiest first". We use task_type
-// as the primary key for difficulty ASC only; DESC stays rating-pure so
-// "hardest single task" queries still surface the single hardest item.
-const TASK_TYPE_DIFFICULTY_ORDINAL: Record<TaskListItem["task_type"], number> = {
-  closed_abcd: 0,
-  closed_tf: 1,
-  open: 2,
-};
-
-// Klasy trudności (na pillu): "bardzo łatwe" → "bardzo trudne". Sortowanie
-// `difficulty` MUSI bazować na tej samej klasie, bo dla PR
-// `difficulty_rating` i `difficultyClass` (oparta na `cke_percent`) nie
-// idą w tym samym kierunku — bez tego widać było "łatwe" przed "bardzo
-// łatwe" na liście "od najłatwiejszych".
-const DIFFICULTY_CLASS_ORDINAL: Record<DifficultyClass, number> = {
-  very_easy: 0,
-  easy: 1,
-  medium: 2,
-  hard: 3,
-  very_hard: 4,
-};
-
-function compareTasks(
-  left: TaskListItem,
-  right: TaskListItem,
-  sortKey: SortKey,
-  sortDir: SortDir,
-): number {
-  const direction = sortDir === "asc" ? 1 : -1;
-
-  let primary: number;
-  if (sortKey === "difficulty") {
-    const classDiff =
-      DIFFICULTY_CLASS_ORDINAL[difficultyClass(left)] -
-      DIFFICULTY_CLASS_ORDINAL[difficultyClass(right)];
-    if (classDiff !== 0) {
-      primary = classDiff;
-    } else if (sortDir === "asc" && left.task_type !== right.task_type) {
-      primary =
-        TASK_TYPE_DIFFICULTY_ORDINAL[left.task_type] -
-        TASK_TYPE_DIFFICULTY_ORDINAL[right.task_type];
-    } else {
-      primary = left.difficulty_rating - right.difficulty_rating;
-    }
-  } else {
-  primary =
-    sortKey === "year"
-      ? left.source_year - right.source_year
-      : sortKey === "number"
-        ? left.source_year !== right.source_year
-          ? left.source_year - right.source_year
-          : parseFloat(left.number) - parseFloat(right.number)
-      : sortKey === "solve_rate"
-        ? left.cke_percent - right.cke_percent
-      : sortKey === "worst_score"
-        ? 0
-      : sortKey === "topic"
-        ? left.mega_tag !== right.mega_tag
-          ? left.mega_tag.localeCompare(right.mega_tag, "pl-PL")
-          : left.sub_tag.localeCompare(right.sub_tag, "pl-PL")
-      : sortKey === "task_type"
-        ? left.task_type.localeCompare(right.task_type, "pl-PL")
-      : left.max_points - right.max_points;
-  }
-
-  if (primary !== 0) {
-    return primary * direction;
-  }
-
-  return left.id.localeCompare(right.id);
-}
-
-function resolveAttemptScoreMeta(
-  latestAttemptByTaskId: Map<string, StoredAttempt>,
-  taskId: string,
-): {
-  attempt: StoredAttempt;
-  awardedPoints: number | null;
-  maxPoints: number | null;
-  ratio: number | null;
-} | null {
-  const attempt = latestAttemptByTaskId.get(taskId);
-  if (!attempt || typeof attempt.result !== "object" || attempt.result === null) {
-    return attempt ? { attempt, awardedPoints: null, maxPoints: null, ratio: null } : null;
-  }
-  const raw = attempt.result as Record<string, unknown>;
-  const awardedPointsRaw = raw.points_awarded ?? raw.pointsAwarded;
-  const maxPointsRaw = raw.max_points ?? raw.maxPoints;
-  const awardedPoints =
-    typeof awardedPointsRaw === "number" && Number.isFinite(awardedPointsRaw)
-      ? awardedPointsRaw
-      : null;
-  const maxPoints =
-    typeof maxPointsRaw === "number" && Number.isFinite(maxPointsRaw) && maxPointsRaw > 0
-      ? maxPointsRaw
-      : null;
-  return {
-    attempt,
-    awardedPoints,
-    maxPoints,
-    ratio:
-      typeof awardedPoints === "number" && typeof maxPoints === "number"
-        ? awardedPoints / maxPoints
-        : null,
-  };
-}
 
 export function TaskBrowser({
   tasks,
@@ -418,52 +220,10 @@ export function TaskBrowser({
 
   // Build per-task search index + a global set of tag words so the matcher
   // can detect "this query word names a tag" and restrict accordingly.
-  const { taskSearchIndices, globalTagWords } = useMemo(() => {
-    const indices = new Map<string, TaskSearchIndex>();
-    const allTagWords = new Set<string>();
-    for (const task of tasks) {
-      const tagWords = new Set<string>();
-      for (const [mt, st] of task.tag_refs) {
-        for (const token of tokenizeSearchValue(formatMegaTag(mt))) {
-          tagWords.add(token);
-          allTagWords.add(token);
-        }
-        for (const token of tokenizeSearchValue(formatSubTag(st))) {
-          tagWords.add(token);
-          allTagWords.add(token);
-        }
-      }
-      // Primary mega/sub_tag are already covered by tag_refs in practice,
-      // but tokenize them too so a task with a missing tag_refs entry
-      // still indexes its primary classification.
-      for (const token of tokenizeSearchValue(formatMegaTag(task.mega_tag))) {
-        tagWords.add(token);
-        allTagWords.add(token);
-      }
-      for (const token of tokenizeSearchValue(formatSubTag(task.sub_tag))) {
-        tagWords.add(token);
-        allTagWords.add(token);
-      }
-
-      const otherWords = new Set<string>();
-      const otherFields = [
-        task.number,
-        task.id,
-        task.title,
-        String(task.source_year),
-        task.source_level,
-        formatTaskType(task.task_type),
-      ];
-      for (const field of otherFields) {
-        for (const token of tokenizeSearchValue(field)) {
-          otherWords.add(token);
-        }
-      }
-
-      indices.set(task.id, { tagWords, otherWords });
-    }
-    return { taskSearchIndices: indices, globalTagWords: allTagWords };
-  }, [tasks]);
+  const { taskSearchIndices, globalTagWords } = useMemo(
+    () => buildTaskSearchIndices(tasks),
+    [tasks],
+  );
 
   const requestedPage = parsePage(searchParams.get("page"));
   const latestAttemptByTaskId = useMemo(() => {
@@ -570,9 +330,8 @@ export function TaskBrowser({
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
   // "Has the user modified anything from the cold-visit default state?"
-  // Cold defaults (2026-04-27): every filter is "all" / RATING_MIN /
-  // RATING_MAX / defaultSort+defaultDir. So `level !== "all"` etc. is
-  // an exact, simple proxy for "user has narrowed something".
+  // Sort (sort/dir) is intentionally excluded — sorting is not a filter
+  // and should not trigger the "Wyczyść filtry" button.
   const levelParamPresent = isLevelFilter(searchParams.get("level"));
   const hasActiveFilters =
     taskQuery.length > 0 ||
@@ -583,9 +342,7 @@ export function TaskBrowser({
     taskType !== "all" ||
     attemptFilter !== "all" ||
     ratingMin !== RATING_MIN ||
-    ratingMax !== RATING_MAX ||
-    sort !== defaultSort ||
-    dir !== defaultDir;
+    ratingMax !== RATING_MAX;
 
   // activeFilterCount + sheetOpen dropped 2026-04-23 along with the
   // "Więcej filtrów" button — there's no longer a UI affordance that
@@ -740,14 +497,12 @@ export function TaskBrowser({
           // undefined-value state.
           (sort === "year" ||
           sort === "number" ||
-          sort === "difficulty" ||
-          sort === "solve_rate"
+          sort === "difficulty"
             ? sort
             : "difficulty") as
             | "year"
             | "number"
             | "difficulty"
-            | "solve_rate"
         }
         dir={dir}
         taskType={taskType}
@@ -923,14 +678,16 @@ function TaskCard({
   const scoreMax = task.max_points;
   const scoreRatio = scoreMax > 0 ? awarded / scoreMax : 0;
 
-  const scoreFillColor =
-    !hasAttempt
-      ? "bg-border"
-      : scoreRatio >= 0.8
-        ? "bg-ok"
-        : scoreRatio >= 0.4
-          ? "bg-warn"
-          : "bg-bad";
+  // Score text mirrors the card border tint so the number reads as a
+  // status signal at a glance — green/warn/bad on attempts, gray when
+  // not yet attempted.
+  const scoreTextColor = !hasAttempt
+    ? "text-ink-muted"
+    : scoreRatio >= 0.8
+      ? "text-ok"
+      : scoreRatio >= 0.4
+        ? "text-warn"
+        : "text-bad";
 
   const cardBg = !hasAttempt
     ? "bg-surface border-border hover:border-border-strong"
@@ -943,15 +700,20 @@ function TaskCard({
   return (
     <Link
       href={href}
-      className={`group block rounded-md border p-5 transition  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${cardBg}`}
+      className={`group block rounded-md shadow-sm border p-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${cardBg}`}
     >
       {/* Header row: eyebrow left, difficulty stars + status right */}
       <div className="mb-1 flex items-start justify-between gap-3">
+        <section>
         <span className="text-xs font-medium text-ink-muted">
-          Matura {levelFull} · {task.source_year}
+          {levelFull} · {task.source_year}
         </span>
+        <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
+          Zadanie {task.number}
+        </div>
+        </section>
         
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col-reverse items-end sm:flex-row sm:items-center gap-x-2 gap-y-3">
           {/* Attempt indicator */}
           {showCheckGradeBadge ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-info/40 bg-info-soft px-2 py-0.5 text-[10px] font-semibold tracking-wide text-info">
@@ -979,29 +741,17 @@ function TaskCard({
         </div>
       </div>
 
-      <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
+      {/* <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
         Zadanie {task.number}
-      </div>
+      </div> */}
 
       {/* Footer: topic tag left, score bar + fraction right */}
       <div className="mt-4 flex items-center justify-between gap-3">
-        <span className="text-xs text-ink/60">
+        <span className="text-sm text-ink/60">
           {formatSubTag(task.sub_tag)}
         </span>
-        <div className="flex items-center gap-2">
-          <div
-            className="h-1.5 w-14 overflow-hidden rounded-full bg-border"
-            aria-hidden="true"
-          >
-            <div
-              className={`h-full rounded-full ${scoreFillColor}`}
-              style={{
-                width: `${Math.round(scoreRatio * 100)}%`,
-              }}
-            />
-          </div>
           <span
-            className="text-xs font-medium tabular-nums text-ink-muted"
+            className={`text-normal font-medium tabular-nums ${scoreTextColor}`}
             aria-label={
               hasAttempt
                 ? `Wynik: ${awarded} z ${scoreMax} punktów`
@@ -1010,7 +760,6 @@ function TaskCard({
           >
             {hasAttempt ? `${awarded}/${scoreMax} pkt` : `${scoreMax} pkt`}
           </span>
-        </div>
       </div>
     </Link>
   );

@@ -16,6 +16,13 @@ _Updated: 2026-04-28 (browser score display fix: „0/2 pkt" → „2 pkt" gdy b
 - [`browser-score-no-attempt`](../tasks/active/2026-04-28-browser-score-no-attempt.md) —
   **DONE 2026-04-28**: w task browser, brak próby → „2 pkt" zamiast „0/2 pkt";
   po próbie → „wynik/max pkt". Branch `fix/browser-score-display-no-attempt`, PR pending.
+- [`filter-aware-nav`](../tasks/active/2026-04-28-filter-aware-nav.md) —
+  **2026-04-28**, branch `feat/task-card-v2`. Dwie poprawki do prev/next na
+  `/solve/[id]`: (1) mobile icon-only (`hidden sm:inline` na tekstach), (2) nav
+  respektuje wszystkie filtry z Bazy zadań (level, year, mega_tag, sub_tag,
+  task_type, attempt_status, rating_min/max, q, sort, dir). Ekstrakcja
+  shared utilities do `src/lib/task-filter.ts`. Kod kompletny — tsc/lint/build
+  pending, potem PR do main.
 
 - [`self-grade`](../tasks/active/2026-04-26-self-grade.md) —
   **P1 pre-launch**, 2026-04-26 CEO request. Self-grade dla zadań
