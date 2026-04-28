@@ -1684,38 +1684,38 @@ function SequentialTaskNav({
   return (
     <nav
       aria-label="Sąsiednie zadania w bazie"
-      className="grid grid-cols-2 gap-2"
+      className="flex items-center justify-between sm:grid sm:grid-cols-2 sm:gap-2"
     >
-      <div className="min-w-0">
+      <div>
         {prevTask ? (
           <Link
             href={buildSolveHref(prevTask.id)}
-            className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2 text-xs font-medium text-ink transition hover:bg-ground-2 sm:min-h-11 sm:py-2.5 sm:text-sm"
+            className="flex size-9 items-center justify-center rounded-sm border border-border bg-chip text-ink hover:bg-ground-2 sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
             style={{
               transition: "background-color var(--motion-fast) ease-out",
             }}
           >
-            <BackIcon className="size-3.5 sm:size-4" aria-hidden="true" />
+            <BackIcon className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
           </Link>
         ) : (
-          <span className="block min-h-9 sm:min-h-11" aria-hidden="true" />
+          <span className="block size-9 sm:size-auto sm:min-h-11" aria-hidden="true" />
         )}
       </div>
-      <div className="min-w-0">
+      <div>
         {nextTask ? (
           <Link
             href={buildSolveHref(nextTask.id)}
-            className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2 text-xs font-medium text-ink transition hover:bg-ground-2 sm:min-h-11 sm:py-2.5 sm:text-sm"
+            className="flex size-9 items-center justify-center rounded-sm border border-border bg-chip text-ink hover:bg-ground-2 sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
             style={{
               transition: "background-color var(--motion-fast) ease-out",
             }}
           >
             <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
-            <ArrowRightIcon className="size-3.5 sm:size-4" aria-hidden="true" />
+            <ArrowRightIcon className="size-4" aria-hidden="true" />
           </Link>
         ) : (
-          <span className="block min-h-9 sm:min-h-11" aria-hidden="true" />
+          <span className="block size-9 sm:size-auto sm:min-h-11" aria-hidden="true" />
         )}
       </div>
     </nav>
