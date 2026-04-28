@@ -19,7 +19,6 @@ import {
 import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
 import { SparkleIcon } from "@/components/ui/icons";
 import { extractScore } from "@/lib/score";
-import { useTargetLevel } from "@/components/progress/progress-tracker";
 import { levelLabel } from "@/lib/task-presentation";
 
 const PAGE_SIZE = 20;
@@ -147,7 +146,6 @@ const scoreTextByTone: Record<"ok" | "warn" | "bad" | "neutral", string> = {
 };
 
 export function ProgressRecentAttempts() {
-  const level = useTargetLevel();
   const router = useRouter();
   const searchParams = useSearchParams();
   const pageFromUrl = parsePageParam(searchParams.get("page"));
@@ -164,17 +162,11 @@ export function ProgressRecentAttempts() {
     getGradeSeenServerSnapshot,
   );
 
-  const rows = useMemo(() => {
-    let list = attempts;
-
-    if (level !== "all") {
-      list = list.filter((a) => a.sourceLevel === level);
-    }
-
-    return [...list].sort((a, b) =>
-      b.createdAt.localeCompare(a.createdAt),
-    );
-  }, [attempts, level]);
+  const rows = useMemo(
+    () =>
+      [...attempts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    [attempts],
+  );
 
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const currentPage = Math.min(pageFromUrl, totalPages);
