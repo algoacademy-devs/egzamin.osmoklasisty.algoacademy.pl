@@ -1688,40 +1688,32 @@ function SequentialTaskNav({
   return (
     <nav
       aria-label="Sąsiednie zadania w bazie"
-      className="flex items-center justify-between sm:grid sm:grid-cols-2 sm:gap-2"
+      className="flex items-center justify-center gap-2"
     >
-      <div>
-        {prevTask ? (
-          <Link
-            href={buildSolveHref(prevTask.id)}
-            className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-          >
-            <BackIcon className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
-          </Link>
-        ) : (
-          <span className="block size-9 sm:size-auto sm:min-h-11" aria-hidden="true" />
-        )}
-      </div>
-      <div>
-        {nextTask ? (
-          <Link
-            href={buildSolveHref(nextTask.id)}
-            className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-          >
-            <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
-            <ArrowRightIcon className="size-4" aria-hidden="true" />
-          </Link>
-        ) : (
-          <span className="block size-9 sm:size-auto sm:min-h-11" aria-hidden="true" />
-        )}
-      </div>
+      {prevTask ? (
+        <Link
+          href={buildSolveHref(prevTask.id)}
+          className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+          style={{
+            transition: "background-color var(--motion-fast) ease-out",
+          }}
+        >
+          <BackIcon className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
+        </Link>
+      ) : null}
+      {nextTask ? (
+        <Link
+          href={buildSolveHref(nextTask.id)}
+          className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+          style={{
+            transition: "background-color var(--motion-fast) ease-out",
+          }}
+        >
+          <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
+          <ArrowRightIcon className="size-4" aria-hidden="true" />
+        </Link>
+      ) : null}
     </nav>
   );
 }
@@ -1980,11 +1972,6 @@ function SolveIntro({
             Oceń za pomocą AI
           </Button>
 
-          {task.max_points >= 1 ? (
-            <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
-              <hr className="flex-1 border-border" />
-            </div>
-          ) : null}
 
           {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
               ABCD/TF tasks don't need rubric-based self-assessment; they have exact
