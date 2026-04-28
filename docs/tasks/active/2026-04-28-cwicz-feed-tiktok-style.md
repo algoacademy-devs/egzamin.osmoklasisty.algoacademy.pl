@@ -295,7 +295,18 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     flipowany na true przez `handleAdvance` / `handleBack` (pierwszy
     swipe), pillem ukrywanym po. Wyjątek: dot indicator BG pozostaje
     widoczny (renderowany na pillu nawet gdy "consumed", bo to inny
-    sygnał niż hint).
+    sygnał niż hint). Commit `f9221ce`, pushed.
+- 2026-04-29 — [AGENT] **Anon gate (Q5)**: page.tsx zmienione z
+  `force-static` na `force-dynamic` żeby `getUser()` widziało SSO
+  cookie per-request. `FeedShell` dostaje `userId: string | null`
+  prop, propaguje przez `FeedCard` do `FeedCardGrader`. AI button
+  dla anon → otwiera `RegistrationPromptModal` (z
+  `redirectTo=/cwicz/feed?t=<taskId>`) zamiast file pickera. Self-grade
+  pozostaje dostępny dla anon (zero-grade-anon dotyczy AI submissions,
+  nie self-rated). `handleAiButtonClick` dispatchuje na anon-vs-logged.
+- 2026-04-29 — [AGENT] **Swipe round 4**: 75/420 było jednak za ciężkie
+  ([HUMAN] "nie jestem w stanie przewinąć wgl"), 55/350 z kolei "tez
+  nie tak prosty". Cel: TikTok / Reels feel. Final: 65/400.
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder

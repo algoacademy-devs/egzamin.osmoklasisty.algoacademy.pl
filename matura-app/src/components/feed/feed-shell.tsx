@@ -37,14 +37,21 @@ function ensureSessionInit(): void {
 
 export interface FeedShellProps {
   tasks: FeedTaskItem[];
+  /**
+   * Logged-in user id from the SSO cookie, or null for anon. Anon users
+   * hitting the AI photo flow get a RegistrationPromptModal instead of
+   * a file picker (Q5 [HUMAN] 2026-04-28).
+   */
+  userId: string | null;
 }
 
-// Swipe sensitivity tuned by [HUMAN] dev-feedback 2026-04-29: 90/500 felt
-// too heavy ("scrollnac do nastepnego"), 50/320 too easy ("turbo za latwy
-// — nie moze byc az tak zeby skipnoc zad"). Landing in the middle:
-// deliberate flick still lands, accidental nudge does not.
-const SWIPE_DISTANCE_PX = 75;
-const SWIPE_VELOCITY = 420;
+// Swipe sensitivity targeting TikTok / Reels feel — moderate flick
+// commits, accidental graze does not ([HUMAN] 2026-04-29 across four
+// rounds: 90/500 too heavy, 50/320 too easy, 75/420 too hard, 55/350
+// "ale tez nie tak prosty"). Tuned to ~65/400 which mirrors short-form
+// vertical-video defaults.
+const SWIPE_DISTANCE_PX = 65;
+const SWIPE_VELOCITY = 400;
 // Auto-advance dwell — 2s felt rushed, students didn't have time to read
 // the result chip before the card swept off ([HUMAN] dev-feedback
 // 2026-04-29). 4s gives a beat to register the score.
@@ -52,7 +59,7 @@ const AUTO_ADVANCE_MS = 4000;
 
 type ExitDirection = "up" | "down" | null;
 
-export function FeedShell({ tasks }: FeedShellProps) {
+export function FeedShell({ tasks, userId }: FeedShellProps) {
   ensureSessionInit();
 
   const router = useRouter();
@@ -279,6 +286,7 @@ export function FeedShell({ tasks }: FeedShellProps) {
             >
               <FeedCard
                 task={queue.currentTask}
+                userId={userId}
                 onSolved={handleSolved}
                 onAdvance={handleAdvance}
               />

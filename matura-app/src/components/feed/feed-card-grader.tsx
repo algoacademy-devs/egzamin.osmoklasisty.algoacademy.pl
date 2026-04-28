@@ -26,6 +26,7 @@ import { FeedCardInputSelfGrade } from "./feed-card-input-self-grade";
 import { FeedCardInputPhoto } from "./feed-card-input-photo";
 import { FeedCardGradingBg } from "./feed-card-grading-bg";
 import { FeedCardResult } from "./feed-card-result";
+import { RegistrationPromptModal } from "@/components/auth/registration-prompt-modal";
 
 export type FeedGradePhase =
   | "intro"
@@ -36,6 +37,13 @@ export type FeedGradePhase =
 
 export interface FeedCardGraderProps {
   task: FeedTaskItem;
+  /**
+   * Logged-in user id from the SSO cookie, or null for anon. Anon
+   * triggering the AI photo flow opens RegistrationPromptModal
+   * instead of the file picker (Q5 [HUMAN] 2026-04-28). Self-grade
+   * works for anon — it's purely client-side, no API quota.
+   */
+  userId: string | null;
   onSolved?: (opts: { isMax: boolean }) => void;
   onAdvance?: () => void;
 }
@@ -102,7 +110,12 @@ function isMaxResult(result: NormalizedGradeResult): boolean {
   return (result.pointsAwarded ?? 0) >= max;
 }
 
-export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProps) {
+export function FeedCardGrader({
+  task,
+  userId,
+  onSolved,
+  onAdvance,
+}: FeedCardGraderProps) {
   // Mount-time storage probe: feed-shell remounts the grader per task (motion
   // div is keyed on task id), so this lazy init runs fresh whenever the user
   // swipes to a card we already have a result for. Both useState calls read
@@ -133,6 +146,9 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
   // with the file already loaded (preview + send, no extra tap to pick).
   const [pickedPhoto, setPickedPhoto] = useState<File | null>(null);
   const introFileInputRef = useRef<HTMLInputElement>(null);
+  // Q5 [HUMAN]: anon clicking AI never reaches /api/grade; we surface
+  // RegistrationPromptModal first. Self-grade stays open to anon.
+  const [showRegisterPrompt, setShowRegisterPrompt] = useState(false);
 
   function handleIntroFilePick(
     event: React.ChangeEvent<HTMLInputElement>,
@@ -143,6 +159,14 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     if (!f) return;
     setPickedPhoto(f);
     setPhase("capture");
+  }
+
+  function handleAiButtonClick(): void {
+    if (!userId) {
+      setShowRegisterPrompt(true);
+      return;
+    }
+    introFileInputRef.current?.click();
   }
 
   // Re-attach to module-singleton BG store when this card mounts (swipe-back
@@ -418,7 +442,7 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
       />
       <button
         type="button"
-        onClick={() => introFileInputRef.current?.click()}
+        onClick={handleAiButtonClick}
         className="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
       >
         <span aria-hidden="true">📷</span> Sprawdź z AI
@@ -430,6 +454,11 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
       >
         <span aria-hidden="true">✏️</span> Oceń samodzielnie
       </button>
+      <RegistrationPromptModal
+        open={showRegisterPrompt}
+        onClose={() => setShowRegisterPrompt(false)}
+        redirectTo={`/cwicz/feed?t=${task.id}`}
+      />
     </div>
   );
 }

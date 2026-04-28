@@ -53,11 +53,12 @@ const TYPE_LABEL: Record<string, string> = {
 
 export interface FeedCardProps {
   task: FeedTaskItem;
+  userId: string | null;
   onAdvance?: () => void;
   onSolved?: (opts: { isMax: boolean }) => void;
 }
 
-export function FeedCard({ task, onAdvance, onSolved }: FeedCardProps) {
+export function FeedCard({ task, userId, onAdvance, onSolved }: FeedCardProps) {
   const cke = Math.round(task.cke_percent);
   // DB-backed stem render (matches /solve/[id] image source). Endpoint
   // expects year/level/problemNr/page; the earlier `?id=...` form was a
@@ -116,6 +117,7 @@ export function FeedCard({ task, onAdvance, onSolved }: FeedCardProps) {
       <div className="flex max-h-[58vh] min-h-0 flex-col">
         <FeedCardGrader
           task={task}
+          userId={userId}
           onAdvance={onAdvance}
           onSolved={onSolved}
         />
