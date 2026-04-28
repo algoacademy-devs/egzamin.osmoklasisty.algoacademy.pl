@@ -168,9 +168,9 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   }, []);
 
   // BG grading toast — fire when an off-screen task finishes grading.
-  // Only "done" raises a toast (errors stay silent here; the card itself
-  // shows the retry CTA when the user navigates back). 2.5s TTL, replaced
-  // if a second card finishes before the first toast expires.
+  // 6s TTL, replaced if a second card finishes before the first toast
+  // expires. Done AND error (non-cancelled) both surface so the user
+  // has a path back to the off-screen card.
   //
   // Skip if this exact event was already surfaced — guards against the
   // IntersectionObserver recreating the toast for every intermediate card
@@ -181,12 +181,16 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     const { taskId, state } = bg.lastEvent;
     // "pending" doesn't surface a toast — the card itself is showing the
     // grading-bg phase. Cancelled aborts also stay silent (state.error
-    // === "cancelled"). Real errors AND done both trigger a toast so the
-    // user has a path back to the off-screen card.
+    // === "cancelled").
     const isDone = state.status === "done";
     const isError = state.status === "error" && state.error !== "cancelled";
     if (!isDone && !isError) return;
-    if (taskId === currentTask?.id) return;
+    if (taskId === currentTask?.id) {
+      // User saw the result on-screen — mark consumed so a later
+      // navigation doesn't re-pop a stale toast for the same event.
+      bgConsumedEventRef.current = bg.lastEvent;
+      return;
+    }
     const target = findFeedTask(tasks, taskId);
     if (!target) return;
     if (bgDoneTimerRef.current !== null) {

@@ -1065,6 +1065,78 @@ overflow-y-auto` — chip'y i submit pozostają sticky pod spodem
   niedotykalne, rotacja identity to bypass na poziomie infrastruktury,
   nie obejście quota logic.
 
+- 2026-04-29 (po commitcie `c1eb579`, branch `branch-line`) — [HUMAN]
+  poprosił o "massive review". Spawnowałem 5 agentów w paralelu:
+  `pr-review-toolkit:code-reviewer`,
+  `pr-review-toolkit:silent-failure-hunter`,
+  `pr-review-toolkit:type-design-analyzer`, `design-ux`, `ai-engineer`.
+  Wnioski (skrócone):
+
+  **Realne bugi (HIGH-confidence):**
+  - `feed-shell.tsx` comment claimed `2.5s TTL` ale kod używał `6000ms` —
+    dryf po jednym z fixów.
+  - `bgConsumedEventRef` race: gdy karta gradzi się gdy `taskId ===
+    currentTask?.id` (user na karcie w trakcie grade-a), efekt
+    early-returns BEZ marking ref jako consumed. User widzi result
+    on-screen, swipe'uje dalej → `currentTask?.id` zmienia się →
+    efekt re-runuje na tym samym `bg.lastEvent` → toast pop'uje dla
+    karty którą user już widział. Stale-toast regression.
+  - `emit()` w `use-background-grading.ts` wraps subscriber-call w
+    try/catch z PUSTYM catch → silent swallow exception. Maskowało
+    dokładnie ten typ bugu który debugowaliśmy w sesji 28-29.04.
+  - `runFetch` non-Error throw collapses do "Nieznany błąd" bez logu —
+    rare ale realne (string throw, plain object throw).
+
+  **[HUMAN] reaction:** "turbo sie boje regresji. najpierw moze commit.
+  potem z mainem zintegrujemy. potem dopiero Push?" Czyli: tylko
+  najbezpieczniejsze fixy, reszta = follow-up.
+
+  **Zaaplikowane (regresji-safe — 0 zmian behavior poza fixed bug):**
+  1. TTL comment fix `2.5s` → `6s` (pure dokumentacja)
+  2. `bgConsumedEventRef.current = bg.lastEvent` w gałęzi on-screen
+     (gdzie wcześniej był early-return bez markingu) — fixes stale
+     toast pop-up po swipe-away.
+  3. `console.error` w `emit()` subscriber catch — observability,
+     zero behavior change.
+  4. `console.error` w `runFetch` non-Error throw branch — observability,
+     zero behavior change.
+
+  **Wycofane do follow-up (większy scope, ryzyko regresji):**
+  - aria-label dla button-a (a11y, ale wymaga testowania ze screen
+    readerami)
+  - `prefers-reduced-motion` (WCAG 2.3.3, animacja respect)
+  - Sparkle ✦ → CheckIcon dla done / AlertCircle dla error (semantyka)
+  - Discriminated union dla `bgDoneToast` z error reason (network /
+    quota / server) → różne wording per kategoria
+  - Suppress toast dla 402 quotaExceeded i 401 needsAuth (toast
+    obecnie kłamie "ponów" dla tych — kard ma upgrade/login CTA, ale
+    user marnuje tap)
+  - Subscriber replay-on-attach (`lastEmittedEvent` na module-scope) —
+    fix dla edge case gdy user nawiguje poza /cwicz/feed przed `done`
+    eventem → toast nigdy się nie pokazuje przy powrocie (ale wynik
+    jest w storage więc card renderuje się poprawnie). Nie blocker
+    ale undermines feature dla navigate-away case.
+  - TTL 6s → 3.5s (Material guideline) — ale wcześniej user prosił
+    "dobierz mniejszy" → 2.5s, potem za mało, set 6s. Trzeba pomyśleć.
+  - "błąd" → "nie udało się" (softer) lub "przerwane"
+  - bottom-20 → bottom-24 + verify rail-overlap na 360-375px viewport-ach
+  - Spring 360/22 → 280/26 (subtler bounce)
+
+  **Locked-zone violations: BRAK.** Quota gate, prompt, auth-architecture
+  nie zmodyfikowane. NODE_ENV !== "production" guard zachowany w
+  `get-user.ts` i `middleware.ts` per ADR 0006.
+
+  **Eval-harness regression risk: 0.** Diff dotyka tylko UI state +
+  dev-only ID derivation + 2× console.error w catch-blokach. Prompt /
+  model selection / `/api/grade` request shape nietknięte.
+
+  Verification: `npx tsc --noEmit` ✓ post-edycji 4 fixów.
+
+  Pliki dotknięte (3):
+  - `matura-app/src/components/feed/feed-shell.tsx` (comment + ref ordering)
+  - `matura-app/src/lib/feed/use-background-grading.ts` (2× console.error)
+  - `docs/tasks/active/2026-04-28-cwicz-feed-tiktok-style.md` (this entry)
+
 ## Edge cases / gotchas odkryte podczas pracy
 
 - 2026-04-28: `framer-motion` NIE było w `matura-app/package.json`. Plan
