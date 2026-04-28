@@ -444,6 +444,7 @@ export function SolveTaskShellTrening({
   const [gradingError, setGradingError] = useState<GradingError | null>(null);
   const [lastSubmittedFile, setLastSubmittedFile] = useState<File | null>(null);
   const [result, setResult] = useState<NormalizedGradeResult | null>(null);
+  const [resultIsAiGrade, setResultIsAiGrade] = useState(false);
   const [attempts, setAttempts] = useState<StoredAttempt[]>([]);
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
@@ -1128,6 +1129,7 @@ export function SolveTaskShellTrening({
 
         const normalized = normalizeGradeResult(payload);
         setResult(normalized);
+        setResultIsAiGrade(true);
         setPhase("result");
 
         if (
@@ -1241,6 +1243,7 @@ export function SolveTaskShellTrening({
       };
 
       setResult(normalized);
+      setResultIsAiGrade(false);
 
       const attempt: StoredAttempt = {
         id:
@@ -1285,6 +1288,7 @@ export function SolveTaskShellTrening({
   const handleRetry = useCallback(() => {
     blockAutoResultPhaseRef.current = true;
     setResult(null);
+    setResultIsAiGrade(false);
     setPhoto(null);
     setStudentText("");
     setError(null);
@@ -1432,6 +1436,7 @@ export function SolveTaskShellTrening({
               nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
               isInstantGrade={isInstantGrade}
               hasPhotoContext={lastSubmittedFile !== null}
+              isAiGradeResult={resultIsAiGrade}
               onRetry={handleRetry}
               sequentialPrev={sequentialPrev}
               sequentialNext={sequentialNext}
@@ -1618,7 +1623,7 @@ function ArkuszTaskStemImage({
   );
 }
 
-/** Collapsible task stem — same shell as „Szczegóły oceny” (`details` + `summary`). */
+/** Collapsible task stem — same shell as „Szczegóły oceny" (`details` + `summary`). */
 function TaskStemAccordion({
   task,
   defaultOpen,
@@ -2623,6 +2628,7 @@ function SolveResultView({
   nextTaskIsWeakSpot,
   isInstantGrade,
   hasPhotoContext = false,
+  isAiGradeResult = false,
   onRetry,
   sequentialPrev,
   sequentialNext,
@@ -2642,6 +2648,8 @@ function SolveResultView({
    * False for historic/hydrated attempts — hides photo-specific CTA labels.
    */
   hasPhotoContext?: boolean;
+  /** True only when the current result came from an AI photo grading call. */
+  isAiGradeResult?: boolean;
   onRetry: () => void;
   sequentialPrev: TaskListItem | null;
   sequentialNext: TaskListItem | null;
@@ -2859,14 +2867,14 @@ function SolveResultView({
         ) : null}
 
         {/*
-         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (feedbackSlot) and
+         * After **photo AI grading** (`isAiGradeResult`): dispute CTA (feedbackSlot) and
          * voluntary Stripe support (`BetterModelSupportCard`) follow grade details.
-         * Instant “typing only” path skips the support card.
+         * Self-grade and instant paths both skip the support card.
          */}
-        {feedbackSlot || !isInstantGrade ? (
+        {feedbackSlot || isAiGradeResult ? (
           <div className="space-y-3">
             {feedbackSlot}
-            {!isInstantGrade ? <BetterModelSupportCard /> : null}
+            {isAiGradeResult ? <BetterModelSupportCard /> : null}
           </div>
         ) : null}
 
