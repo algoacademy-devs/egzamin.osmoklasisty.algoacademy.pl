@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import fs from "fs";
 import path from "path";
-import Chip from "@/components/ui/chip";
 import {
   BackIcon,
   BookIcon,
@@ -30,7 +29,6 @@ import {
   formatSubTag,
   formatTaskIdentity,
   stripTaskPrefix,
-  formatTaskType,
 } from "@/lib/task-presentation";
 
 export const dynamicParams = false;
@@ -150,29 +148,6 @@ export default async function TaskDetailPage({
         <div className="lg:grid lg:grid-cols-[1.5fr_1fr] lg:gap-7 lg:items-start">
           {/* LEFT / main column */}
           <div className="min-w-0">
-            {/* Chip header row — 3 chips visible on mobile (Zadanie, Rok·Poziom,
-            pkt); task type chip hidden <sm because it's derivable from
-            scanning the task content itself and dilutes the scanline above
-            the title. T3 of the audit follow-up. */}
-            <div className="flex flex-wrap items-center gap-1.5 pb-3">
-              <Chip variant="neutral" size="sm">
-                <span>{task.source_level}</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{task.source_year}</span>
-              </Chip>
-              <Chip variant="solid" mono size="sm">
-                Zadanie {task.number}
-              </Chip>
-              <Chip variant="neutral" size="sm">
-                <span className="tabular-nums">{task.max_points}</span> pkt
-              </Chip>
-              <span className="hidden items-center sm:inline-flex">
-                <Chip variant="neutral" size="sm">
-                  {formatTaskType(task.task_type)}
-                </Chip>
-              </span>
-            </div>
-
             {/* Task text in serif */}
             <div className="pb-4">
               <h1 className="font-serif text-2xl leading-tight text-ink text-pretty sm:text-3xl">
