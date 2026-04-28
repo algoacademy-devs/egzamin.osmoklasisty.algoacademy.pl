@@ -208,7 +208,70 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     że render upgrade card zamiast retry. Generic non-200 = retry path.
   - **Bez consumer'a**: ten commit landuje sam — Commit 5 podłączy photo
     capture do `bgSubmit`. Hook się compile'uje + export'uje czysto, shell
-    subscribuje (idle gdy brak submitów). `tsc` + lint clean.
+    subscribuje (idle gdy brak submitów). `tsc` + lint clean. Commit
+    `4e92350`, pushed.
+- 2026-04-29 — [AGENT] **Commit 5 (photo inline + UX fixes) in progress**:
+  - **Image bug** (zgłoszone przez user'a na dev): feed-card.tsx
+    wołał `/api/solve/arkusz-image?id=<taskId>` ale endpoint oczekuje
+    `?year=&level=&problemNr=&page=`. 404 silent. Fix: import
+    `getSolveArkuszImagePublicUrl` z `@/lib/arkusz-task-image`, podaj
+    pola z FeedTaskItem. Backend = DB-backed (zdjęcia wgrywane do
+    image table z arkusza), działa identycznie jak w `/solve/[id]`.
+  - **Self-grade layout** (zgłoszone przez user'a): obecny `<SelfGradeForm/>`
+    renderuje chipy 0..N PUNKTÓW NA GÓRZE, potem submit, potem rubrykę
+    (która jest długa). User chce: rubryka w const-height scrollable
+    area, chipy+submit STICKY NA DOLE (jak normalne CTA w `/solve`).
+    Plan: build feed-card-input-self-grade-v2 z własnym layout'em
+    (kopia RubricBody logic z solve/self-grade-form.tsx do
+    `feed-rubric-body.tsx` — rubrika rendering jako reusable client
+    component) — solve nie modyfikowany, copy = forbidden-clean.
+  - Photo input zbudowany: `feed-card-input-photo.tsx` (file picker
+    `capture="environment"`, preview, optional studentText, FormData
+    z `taskId/photo/studentText`, "Wyślij do oceny" → bgSubmit).
+  - **Pozostało**: feed-card-grading-bg.tsx, error mode w
+    feed-card-result.tsx, grader phases capture/grading-bg, page.tsx
+    user prop dla anon detection, RegistrationPromptModal trigger,
+    self-grade chip-at-bottom rebuild.
+- 2026-04-29 — [AGENT] **Commit 5 wired**: 
+  - `feed-card-input-photo.tsx` — file picker (capture=environment),
+    preview, optional studentText, FormData identyczny jak solve
+    (`taskId/photo/studentText`).
+  - `feed-card-grading-bg.tsx` — minimalny bottom-sheet ze spinnerem
+    + tekstem "Ocenianie rozwiązania… możesz przewijać dalej, wynik
+    wróci za chwilę" + cancel button.
+  - `feed-card-input-self-grade.tsx` przepisany: rubryka w const-
+    height scrollable area u góry, chipy 0..N + submit STICKY na
+    dole. RubricBody parsing + tier highlight skopiowane do nowego
+    `feed-rubric-body.tsx` (solve niemodyfikowany — copy zamiast
+    extract bo `RubricBody` jest privatny w solve/self-grade-form.tsx).
+  - `feed-card-grader.tsx` rozszerzony o `useEffect(bgSubscribe)` —
+    re-attach do module-singleton store przy każdym mount, zsynca
+    fazę z aktualnym stanem (pending → grading-bg, done → result,
+    error → result+error UI). Lazy-init phase wykrywa pending BG dla
+    bieżącego taska (swipe-back podczas oceny widzi spinner).
+  - "Sprawdź z AI" button przepiney z Link na setPhase("capture").
+    Pure inline submission, ZERO redirect do /solve/[id]/training
+    ([HUMAN] 2026-04-29 explicit).
+  - Result error UI w grader (nie w feed-card-result.tsx — error mode
+    nie ma `result`, więc grader sam renderuje branch). Quota (429
+    flag) → "Odblokuj więcej ocen" link do `/profil`. Generic error
+    → "Spróbuj ponownie" button woła `bgRetry(taskId)` z stashed
+    FormData.
+  - Image bug fix: `getSolveArkuszImagePublicUrl` z DB endpoint
+    (year/level/problemNr/page params zamiast `?id=...`).
+  - Title text wyłączony gdy obrazek się ładuje (image carries the
+    full content; title fallback tylko gdy onError).
+  - Auto-advance bumped 2s → 4s ([HUMAN] "kilka sekund dluzej trwac").
+  - Swipe sensitivity bumped 90/500 → 50/320 (za łatwo) → 75/420
+    (final landing).
+  - Layout split w feed-card.tsx: image+title `flex-1 min-h-0
+    overflow-y-auto`, grader area `max-h-[58vh] min-h-0 flex flex-col`
+    żeby self-grade rubric mógł scrollować wewnątrz.
+  - **Anon detection**: NIE w tym commicie. /api/grade samo zwraca
+    401 dla anon, BG hook → error → "Spróbuj ponownie" UI. Proper
+    RegistrationPromptModal trigger to follow-up.
+  - `tsc` + lint clean (15 warnings, all pre-existing). Forbidden-
+    paths diff vs origin/main = empty.
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder

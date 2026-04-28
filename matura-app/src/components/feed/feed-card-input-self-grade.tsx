@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { Task } from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
 import type { SelfGradeResult } from "@/lib/attempts";
-import { SelfGradeForm } from "@/components/solve/self-grade-form";
+import cleanedRubrics from "@/data/cleaned-rubrics-v2.json";
+import { FeedRubricBody } from "./feed-rubric-body";
 
-// Subset of Task that SelfGradeForm actually reads. Cast to Task at the
-// boundary keeps the form's prop type strict without bloating the feed
-// initial payload (full Task[] = ~2.3 MB; rubric text alone = ~1 MB).
+const CLEANED: Record<string, string> = cleanedRubrics as Record<string, string>;
+
 interface FeedSelfGradeTask {
   id: string;
   number: string;
@@ -36,9 +35,6 @@ export function FeedCardInputSelfGrade({
   const [state, setState] = useState<FetchState>({ kind: "loading" });
 
   useEffect(() => {
-    // Component is freshly mounted whenever the user enters phase=self-grade
-    // (parent grader keys/remounts on task id), so initial state already
-    // is `{kind: "loading"}` — no need to reset it inside the effect.
     let cancelled = false;
     fetch(`/api/feed/task/${encodeURIComponent(taskId)}`, {
       headers: { Accept: "application/json" },
@@ -64,7 +60,7 @@ export function FeedCardInputSelfGrade({
 
   if (state.kind === "loading") {
     return (
-      <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+      <div className="px-5 pb-5 sm:px-8">
         <p className="text-sm text-ink-muted">Ładowanie rubryki…</p>
       </div>
     );
@@ -90,8 +86,95 @@ export function FeedCardInputSelfGrade({
   }
 
   return (
-    <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
-      <SelfGradeForm task={state.task as unknown as Task} onSubmit={onSubmit} />
+    <FeedSelfGradeReady
+      task={state.task}
+      onSubmit={onSubmit}
+      onCancel={onCancel}
+    />
+  );
+}
+
+function FeedSelfGradeReady({
+  task,
+  onSubmit,
+  onCancel,
+}: {
+  task: FeedSelfGradeTask;
+  onSubmit: (result: SelfGradeResult) => void;
+  onCancel?: () => void;
+}) {
+  const [selectedPoints, setSelectedPoints] = useState<number | null>(null);
+  const chipValues = useMemo(
+    () => Array.from({ length: task.max_points + 1 }, (_, i) => i),
+    [task.max_points],
+  );
+  const rubricText = CLEANED[task.id] ?? task.grading_rubric;
+
+  function handleSubmit() {
+    if (selectedPoints === null) return;
+    onSubmit({
+      points_awarded: selectedPoints,
+      max_points: task.max_points,
+      note: "",
+      rubric_tier_index: null,
+      graded_at: new Date().toISOString(),
+    });
+  }
+
+  // Layout per [HUMAN] 2026-04-29: rubric occupies a const-height
+  // scrollable middle region, chips + submit are sticky at the bottom of
+  // the card. The PARENT (feed-card / feed-card-grader) gives us a
+  // bounded box; we fill it with column-flex and let `min-h-0` propagate
+  // so the rubric's own overflow-y-auto actually works.
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 pb-4 sm:px-8">
+      <div className="text-[12px] font-bold uppercase tracking-wide text-ink-subtle">
+        Zasady oceniania
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[12.5px] leading-relaxed font-sans">
+        <FeedRubricBody
+          rubricText={rubricText}
+          selectedPoints={selectedPoints}
+        />
+        {task.pdf_urls.zasady && (
+          <a
+            href={task.pdf_urls.zasady}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block text-[11px] text-ink-subtle underline decoration-dotted hover:text-ink-muted"
+          >
+            Otwórz oryginalne zasady (PDF CKE)
+          </a>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {chipValues.map((n) => (
+          <button
+            key={n}
+            type="button"
+            onClick={() => setSelectedPoints(n)}
+            className={[
+              "min-w-[56px] flex-1 rounded-md border py-2.5 text-[14px] font-bold transition-colors",
+              selectedPoints === n
+                ? "border-[#16a34a] bg-[#16a34a] text-white"
+                : "border-border bg-surface text-ink",
+            ].join(" ")}
+          >
+            {n} pkt
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={handleSubmit}
+        disabled={selectedPoints === null}
+        className="rounded-pill bg-[#16a34a] py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {selectedPoints === null
+          ? "Wybierz liczbę punktów"
+          : `Zapisz ocenę ${selectedPoints}/${task.max_points}`}
+      </button>
       {onCancel && (
         <button
           type="button"

@@ -1,7 +1,44 @@
 "use client";
 
+import { useState } from "react";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
+import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
 import { FeedCardGrader } from "./feed-card-grader";
+
+// Image-with-fallback. Stem PNG comes from DB (some tasks may not have a
+// row yet); on 404 / network error we fall back to the truncated text
+// title so the card never renders empty. Default = image only (per
+// [HUMAN] 2026-04-29: "jak juz jest tresc zadania jako zdjecie to mozna
+// wyjebac ta tresc zadania jako tekst").
+function ImageOrTitleFallback({
+  src,
+  alt,
+  fallbackTitle,
+}: {
+  src: string;
+  alt: string;
+  fallbackTitle: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <p className="font-serif text-base leading-relaxed text-ink whitespace-pre-wrap">
+        {fallbackTitle}
+      </p>
+    );
+  }
+  return (
+    <div className="overflow-hidden rounded-sm border border-border bg-surface">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        className="block w-full"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
 
 const LEVEL_LABEL: Record<string, string> = {
   PP: "poziom podstawowy",
@@ -22,9 +59,17 @@ export interface FeedCardProps {
 
 export function FeedCard({ task, onAdvance, onSolved }: FeedCardProps) {
   const cke = Math.round(task.cke_percent);
+  // DB-backed stem render (matches /solve/[id] image source). Endpoint
+  // expects year/level/problemNr/page; the earlier `?id=...` form was a
+  // stale param shape and silently 404'd in dev.
   const cropImg =
     task.arkusz_pdf_page > 0
-      ? `/api/solve/arkusz-image?id=${encodeURIComponent(task.id)}`
+      ? getSolveArkuszImagePublicUrl({
+          source_year: task.source_year,
+          source_level: task.source_level,
+          number: task.number,
+          arkusz_pdf_page: task.arkusz_pdf_page,
+        })
       : null;
 
   return (
@@ -44,27 +89,37 @@ export function FeedCard({ task, onAdvance, onSolved }: FeedCardProps) {
         </span>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-5 pb-4 sm:px-8">
-        {cropImg && (
-          <div className="mb-4 overflow-hidden rounded-sm border border-border bg-surface">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={cropImg}
-              alt={`Treść zadania ${task.number}`}
-              className="block w-full"
-            />
-          </div>
+      {/* Top — image+title. Grows to fill remaining space when the
+          grader is short (intro / closed-form). For self-grade it
+          shrinks down to make room for the rubric+chips below. */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 sm:px-8">
+        {cropImg ? (
+          // When the DB-rendered stem image is present, we drop the
+          // text title — the image already carries the full task content
+          // (the JSON `title` field is a truncated extract). On image
+          // load failure we fall back to the title text via onError.
+          <ImageOrTitleFallback
+            src={cropImg}
+            alt={`Treść zadania ${task.number}`}
+            fallbackTitle={task.title}
+          />
+        ) : (
+          <p className="font-serif text-base leading-relaxed text-ink whitespace-pre-wrap">
+            {task.title}
+          </p>
         )}
-        <p className="font-serif text-base leading-relaxed text-ink whitespace-pre-wrap">
-          {task.title}
-        </p>
       </div>
 
-      <FeedCardGrader
-        task={task}
-        onAdvance={onAdvance}
-        onSolved={onSolved}
-      />
+      {/* Bottom — grader area. Capped at ~58vh so on self-grade the
+          rubric scrolls inside instead of pushing the chips off-screen.
+          For other phases the grader is short and the cap is a no-op. */}
+      <div className="flex max-h-[58vh] min-h-0 flex-col">
+        <FeedCardGrader
+          task={task}
+          onAdvance={onAdvance}
+          onSolved={onSolved}
+        />
+      </div>
     </article>
   );
 }

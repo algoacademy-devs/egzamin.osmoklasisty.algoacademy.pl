@@ -39,9 +39,16 @@ export interface FeedShellProps {
   tasks: FeedTaskItem[];
 }
 
-const SWIPE_DISTANCE_PX = 90;
-const SWIPE_VELOCITY = 500;
-const AUTO_ADVANCE_MS = 2000;
+// Swipe sensitivity tuned by [HUMAN] dev-feedback 2026-04-29: 90/500 felt
+// too heavy ("scrollnac do nastepnego"), 50/320 too easy ("turbo za latwy
+// — nie moze byc az tak zeby skipnoc zad"). Landing in the middle:
+// deliberate flick still lands, accidental nudge does not.
+const SWIPE_DISTANCE_PX = 75;
+const SWIPE_VELOCITY = 420;
+// Auto-advance dwell — 2s felt rushed, students didn't have time to read
+// the result chip before the card swept off ([HUMAN] dev-feedback
+// 2026-04-29). 4s gives a beat to register the score.
+const AUTO_ADVANCE_MS = 4000;
 
 type ExitDirection = "up" | "down" | null;
 

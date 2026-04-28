@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   saveAttempt,
   type SelfGradeResult,
@@ -12,12 +11,28 @@ import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 import type { Task } from "@/lib/types";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
 import { getResult, saveResult, type FeedResultSource } from "@/lib/feed/feed-storage";
+import {
+  bgClear,
+  bgGetState,
+  bgRetry,
+  bgSubmit,
+  bgSubscribe,
+  bgCancel,
+  type BgGradeState,
+} from "@/lib/feed/use-background-grading";
 import { FeedInputAbcd } from "./feed-card-input-abcd";
 import { FeedInputThreeDigit } from "./feed-card-input-three-digit";
 import { FeedCardInputSelfGrade } from "./feed-card-input-self-grade";
+import { FeedCardInputPhoto } from "./feed-card-input-photo";
+import { FeedCardGradingBg } from "./feed-card-grading-bg";
 import { FeedCardResult } from "./feed-card-result";
 
-export type FeedGradePhase = "intro" | "self-grade" | "result";
+export type FeedGradePhase =
+  | "intro"
+  | "capture"
+  | "grading-bg"
+  | "self-grade"
+  | "result";
 
 export interface FeedCardGraderProps {
   task: FeedTaskItem;
@@ -92,9 +107,13 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
   // div is keyed on task id), so this lazy init runs fresh whenever the user
   // swipes to a card we already have a result for. Both useState calls read
   // from the same underlying map; cheap localStorage reads, fine to repeat.
-  const [phase, setPhase] = useState<FeedGradePhase>(() =>
-    getResult(task.id) ? "result" : "intro",
-  );
+  // Pending BG grade re-attaches to the in-flight fetch via subscription.
+  const [phase, setPhase] = useState<FeedGradePhase>(() => {
+    if (getResult(task.id)) return "result";
+    const bg = bgGetState(task.id);
+    if (bg?.status === "pending") return "grading-bg";
+    return "intro";
+  });
   const [result, setResult] = useState<NormalizedGradeResult | null>(
     () => getResult(task.id)?.result ?? null,
   );
@@ -105,6 +124,52 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
   // ref reads during render and the result component needs the value at
   // render time.
   const [freshResult, setFreshResult] = useState<boolean>(false);
+  const [bgError, setBgError] = useState<{
+    message: string;
+    quotaExceeded: boolean;
+  } | null>(null);
+
+  // Re-attach to module-singleton BG store when this card mounts (swipe-back
+  // to a task we previously submitted, or HMR). Subscribes to state events
+  // so the card transitions intro→grading-bg→result/error in lockstep with
+  // the in-flight fetch, even if it started in a different mount.
+  useEffect(() => {
+    const handleEvent = (state: BgGradeState) => {
+      if (state.status === "pending") {
+        setPhase("grading-bg");
+        setBgError(null);
+      } else if (state.status === "done" && state.result) {
+        setFreshResult(true);
+        setResult(state.result);
+        setPhase("result");
+        setBgError(null);
+        onSolved?.({ isMax: isMaxResult(state.result) });
+      } else if (state.status === "error") {
+        if (state.error === "cancelled") {
+          setPhase("intro");
+          setBgError(null);
+          return;
+        }
+        setPhase("result");
+        setBgError({
+          message: state.error ?? "Błąd przy ocenianiu.",
+          quotaExceeded: Boolean(state.quotaExceeded),
+        });
+      }
+    };
+
+    const unsubscribe = bgSubscribe((event) => {
+      if (event.taskId !== task.id) return;
+      handleEvent(event.state);
+    });
+
+    // On mount, sync to whatever the store already has for this task
+    // (covers swipe-back where the fetch finished while we were elsewhere).
+    const current = bgGetState(task.id);
+    if (current) handleEvent(current);
+
+    return unsubscribe;
+  }, [task.id, onSolved]);
 
   const isInstantAbcd =
     task.task_type === "closed_abcd" && task.max_points === 1;
@@ -207,13 +272,88 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     [onSolved, task, threeDigitAccepted],
   );
 
-  if (phase === "result" && result) {
+  if (phase === "result") {
+    if (result) {
+      return (
+        <FeedCardResult
+          result={result}
+          onContinue={onAdvance}
+          taskId={task.id}
+          isFresh={freshResult}
+        />
+      );
+    }
+    if (bgError) {
+      return (
+        <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+          <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+            {bgError.quotaExceeded
+              ? "Wykorzystałeś dzienny limit ocen AI."
+              : `Ocena nie doszła: ${bgError.message}`}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!bgError.quotaExceeded && (
+              <button
+                type="button"
+                onClick={() => {
+                  setBgError(null);
+                  bgRetry(task.id);
+                }}
+                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+              >
+                Spróbuj ponownie
+              </button>
+            )}
+            {bgError.quotaExceeded && (
+              <a
+                href="/profil"
+                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+              >
+                Odblokuj więcej ocen
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setBgError(null);
+                bgClear(task.id);
+                setPhase("intro");
+              }}
+              className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
+            >
+              Wróć
+            </button>
+          </div>
+        </div>
+      );
+    }
+  }
+
+  if (phase === "grading-bg") {
     return (
-      <FeedCardResult
-        result={result}
-        onContinue={onAdvance}
+      <FeedCardGradingBg
+        onCancel={() => {
+          bgCancel(task.id);
+          // bgCancel triggers the AbortError path which emits an event
+          // that flips us back to intro; the click handler is fire-and-
+          // forget here.
+        }}
+      />
+    );
+  }
+
+  if (phase === "capture") {
+    return (
+      <FeedCardInputPhoto
         taskId={task.id}
-        isFresh={freshResult}
+        onSubmit={(formData) => {
+          bgSubmit(task.id, formData);
+          // The subscribe effect will flip us to grading-bg when the
+          // store emits its first pending event, but flip preemptively
+          // to avoid a one-render flash of intro.
+          setPhase("grading-bg");
+        }}
+        onCancel={() => setPhase("intro")}
       />
     );
   }
@@ -236,27 +376,30 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     return <FeedInputThreeDigit onSubmit={handleThreeDigit} />;
   }
 
-  // Open task intro — Q3 [HUMAN]: two buttons inline. "Sprawdź z AI" still
-  // links out to /solve/[id] in this commit; Commit 5 wires inline photo
-  // capture and turns this into setPhase("capture"). "Oceń samodzielnie"
-  // already works fully inline.
+  // Open task intro — Q3 [HUMAN] 2026-04-28: two buttons inline. Both flow
+  // stays in the feed (no link-out) per explicit [HUMAN] 2026-04-29 ("to
+  // mialo byc od razu submission zdjecia ... a nie przenoszenie na widok
+  // training"). Anon gating (Q5) lives in Commit 5 follow-up; for now,
+  // unauth users hit the same flow and the API route returns 401 which
+  // the BG store surfaces as a regular error.
   return (
     <div className="flex flex-col items-stretch gap-2.5 px-5 pb-5 sm:px-8">
       <p className="text-xs text-ink-muted">
         Rozwiąż na papierze, potem wybierz, jak chcesz sprawdzić.
       </p>
-      <Link
-        href={`/solve/${task.id}`}
-        className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+      <button
+        type="button"
+        onClick={() => setPhase("capture")}
+        className="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
       >
-        Sprawdź z AI
-      </Link>
+        <span aria-hidden="true">📷</span> Sprawdź z AI
+      </button>
       <button
         type="button"
         onClick={() => setPhase("self-grade")}
-        className="inline-flex items-center justify-center rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+        className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
       >
-        Oceń samodzielnie
+        <span aria-hidden="true">✏️</span> Oceń samodzielnie
       </button>
     </div>
   );
