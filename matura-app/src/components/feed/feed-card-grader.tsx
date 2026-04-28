@@ -77,6 +77,13 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
   const [result, setResult] = useState<NormalizedGradeResult | null>(
     () => getResult(task.id)?.result ?? null,
   );
+  // Q12 [HUMAN] one-shot confetti. Toggled true alongside setResult on
+  // THIS mount's grading action. Defaults false, so swipe-back (which fully
+  // remounts the grader — feed-shell keys the card on task id) lands on a
+  // stored result with no confetti. State, not ref, because lint forbids
+  // ref reads during render and the result component needs the value at
+  // render time.
+  const [freshResult, setFreshResult] = useState<boolean>(false);
 
   const isInstantAbcd =
     task.task_type === "closed_abcd" && task.max_points === 1;
@@ -112,6 +119,7 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
         },
       };
       persist(task, normalized, "instant");
+      setFreshResult(true);
       setResult(normalized);
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
@@ -139,6 +147,7 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
         },
       };
       persist(task, normalized, "instant");
+      setFreshResult(true);
       setResult(normalized);
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
@@ -152,6 +161,7 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
         result={result}
         onContinue={onAdvance}
         taskId={task.id}
+        isFresh={freshResult}
       />
     );
   }

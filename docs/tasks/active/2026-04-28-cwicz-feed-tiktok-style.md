@@ -148,7 +148,21 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   `loadAutoAdvance() && isMax` (Q9 [HUMAN]). `useFeedQueue` zfixowany pod
   hydration: początkowy `currentTaskId` = `initialTaskId` (deterministyczny
   na SSR + client first paint), post-mount effect woła `pickInitial`
-  jeśli null. `tsc --noEmit` clean, `npm run lint` 0 errors.
+  jeśli null. `tsc --noEmit` clean, `npm run lint` 0 errors. Commit
+  `5875ebf`, pushed to remote main.
+- 2026-04-29 — [AGENT] **Commit 2 in progress (confetti)**: 
+  `feed-card-result.tsx` przyjmuje `isFresh?: boolean`, renderuje 
+  `<Confetti recycle={false} numberOfPieces={300} />` (fixed inset-0,
+  zIndex 60, pointerEvents none) gdy `isFresh && pointsAwarded === maxPoints`.
+  `useViewportSize()` dla width/height (resize listener). One-shot gate:
+  `confettiActive` state w result, ustawiany w lazy-init, opadany w
+  `onConfettiComplete`. Grader przekazuje `isFresh={freshResult}`.
+  
+  **Pivot inline**: pierwsza próba użyła `useRef<boolean>` dla freshResult
+  → lint reguła `react-hooks/no-ref-access-during-render` blokuje czytanie
+  ref w render. Pivot na `useState<boolean>(false)`, `setFreshResult(true)`
+  obok `setResult(...)` w handleAbcd/handleThreeDigit. Render czyta state
+  OK, lint zielony.
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder

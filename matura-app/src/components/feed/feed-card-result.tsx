@@ -1,12 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import Confetti from "react-confetti";
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 
 export interface FeedCardResultProps {
   result: NormalizedGradeResult;
   taskId: string;
   onContinue?: () => void;
+  /**
+   * `true` only on the mount where the result transitioned in from a fresh
+   * submission (handleAbcd / handleThreeDigit / self-grade / AI). `false`
+   * when the result was lazy-restored from feed-storage on swipe-back or
+   * page reload — Q12 [HUMAN] 2026-04-28: confetti is one-shot.
+   */
+  isFresh?: boolean;
 }
 
 function tone(awarded: number, max: number): "ok" | "warn" | "bad" {
@@ -23,17 +32,50 @@ const TONE_BG: Record<"ok" | "warn" | "bad", string> = {
   bad: "bg-chip text-ink-muted",
 };
 
+function useViewportSize() {
+  const [size, setSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  useEffect(() => {
+    const update = () =>
+      setSize({ w: window.innerWidth, h: window.innerHeight });
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return size;
+}
+
 export function FeedCardResult({
   result,
   taskId,
   onContinue,
+  isFresh = false,
 }: FeedCardResultProps) {
   const awarded = result.pointsAwarded ?? 0;
   const max = result.maxPoints ?? 0;
   const t = tone(awarded, max);
+  const isMax = max > 0 && awarded >= max;
+
+  // One-shot gate: only the very first render with isFresh=true is allowed
+  // to spawn confetti. Setting active=false on completion keeps it off for
+  // the rest of this mount, AND any future swipe-back arrives with
+  // isFresh=false anyway (storage path = false).
+  const [confettiActive, setConfettiActive] = useState<boolean>(
+    () => isFresh && isMax,
+  );
+  const { w, h } = useViewportSize();
 
   return (
     <div className="flex flex-col gap-4 px-5 pb-5 sm:px-8">
+      {confettiActive && w > 0 && (
+        <Confetti
+          width={w}
+          height={h}
+          recycle={false}
+          numberOfPieces={300}
+          onConfettiComplete={() => setConfettiActive(false)}
+          style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 60 }}
+        />
+      )}
       <div
         className={`rounded-sm border border-border px-4 py-3 ${TONE_BG[t]}`}
       >
