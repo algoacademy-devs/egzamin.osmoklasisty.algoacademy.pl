@@ -21,10 +21,12 @@ Obecny UX pozwala przypadkowo odsłonić odpowiedź przez dotknięcie — studen
 
 - 2026-04-28 15:00 — `handleAnswerSelect` odchudzony do samej selekcji, logika gradingu przeniesiona do nowego `submitAbcdInstant`; `handleTfSelect` — usunięto auto-submit; `handleThreeDigitInput` + `handleThreeDigitPaste` — usunięto auto-submit; dodano `handleInstantSubmit` callback
 - 2026-04-28 15:05 — prop `onInstantSubmit` dodany do interfejsu i destructure SolveIntro; styling ABCD uproszczony (bez isCorrectLetter); przycisk "Wyślij Rozwiązanie" dodany w JSX; `onInstantSubmit={handleInstantSubmit}` przekazany do SolveIntro; tsc 0 błędów, lint 0 nowych błędów
+- 2026-04-28 15:20 — after merge origin/main odkryto solve-task-shell-trening.tsx (nowy plik z Ćwicz flow) — ten sam stary wzorzec auto-submit; zastosowano identyczne zmiany do obu plików; tsc 0 błędów
 
 ## Edge cases / gotchas odkryte podczas pracy
 
 - `threeDigitLockRef` w `submitThreeDigits` zapobiega double-submit — przy przycisku nadal potrzebne (user może kliknąć szybko dwa razy)
+- `solve-task-shell-trening.tsx` to osobna kopia komponentu dla flow Ćwicz — wymaga tych samych zmian co główny plik; po merge main to wyszło na jaw
 - ABCD stylingi: usunięto `isCorrectLetter` z SolveIntro — kolory (zielony/czerwony) pojawią się dopiero w widoku result po submicie, nie przed
 
 ## Decyzje podjęte w trakcie (inline)
