@@ -307,6 +307,17 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
 - 2026-04-29 — [AGENT] **Swipe round 4**: 75/420 było jednak za ciężkie
   ([HUMAN] "nie jestem w stanie przewinąć wgl"), 55/350 z kolei "tez
   nie tak prosty". Cel: TikTok / Reels feel. Final: 65/400.
+- 2026-04-29 — [AGENT] **Anon gate revert**: [HUMAN] "ten modal nie
+  powinien byc jak ktos jest na ekranie. co najwyzej moze byc modal
+  ze jakies wczesniej zadanie w tle zostalo ocenione (przez AI)".
+  Wypchnięcie `RegistrationPromptModal` z fazy intro — interrupcja
+  była za agresywna. Anon klik AI → file picker → POST /api/grade
+  → 401 → BG store error → grader error UI (currently "Spróbuj
+  ponownie"; TODO: detekcja 401 i swap retry → "Zaloguj się"). Q5
+  wciąż respektowany w sensie "anon nie dostaje grade'u", tylko gate
+  przeniesiony z up-front modal na inline error message. `userId`
+  prop pozostaje przekazywany — będzie potrzebny do detekcji
+  needsAuth w error UI w follow-upie.
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder

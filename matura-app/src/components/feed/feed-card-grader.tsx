@@ -26,7 +26,6 @@ import { FeedCardInputSelfGrade } from "./feed-card-input-self-grade";
 import { FeedCardInputPhoto } from "./feed-card-input-photo";
 import { FeedCardGradingBg } from "./feed-card-grading-bg";
 import { FeedCardResult } from "./feed-card-result";
-import { RegistrationPromptModal } from "@/components/auth/registration-prompt-modal";
 
 export type FeedGradePhase =
   | "intro"
@@ -146,9 +145,13 @@ export function FeedCardGrader({
   // with the file already loaded (preview + send, no extra tap to pick).
   const [pickedPhoto, setPickedPhoto] = useState<File | null>(null);
   const introFileInputRef = useRef<HTMLInputElement>(null);
-  // Q5 [HUMAN]: anon clicking AI never reaches /api/grade; we surface
-  // RegistrationPromptModal first. Self-grade stays open to anon.
-  const [showRegisterPrompt, setShowRegisterPrompt] = useState(false);
+  // Anon path: no upfront modal ([HUMAN] 2026-04-29: "ten modal nie
+  // powinien byc jak ktos jest na ekranie"). Anon clicks fall through
+  // to /api/grade which returns 401; the BG hook surfaces it as an
+  // error and the result-error branch renders a Zaloguj się CTA.
+  // userId is still passed in so the error UI can detect the no-auth
+  // case before retry.
+  void userId;
 
   function handleIntroFilePick(
     event: React.ChangeEvent<HTMLInputElement>,
@@ -159,14 +162,6 @@ export function FeedCardGrader({
     if (!f) return;
     setPickedPhoto(f);
     setPhase("capture");
-  }
-
-  function handleAiButtonClick(): void {
-    if (!userId) {
-      setShowRegisterPrompt(true);
-      return;
-    }
-    introFileInputRef.current?.click();
   }
 
   // Re-attach to module-singleton BG store when this card mounts (swipe-back
@@ -442,7 +437,7 @@ export function FeedCardGrader({
       />
       <button
         type="button"
-        onClick={handleAiButtonClick}
+        onClick={() => introFileInputRef.current?.click()}
         className="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
       >
         <span aria-hidden="true">📷</span> Sprawdź z AI
@@ -454,11 +449,6 @@ export function FeedCardGrader({
       >
         <span aria-hidden="true">✏️</span> Oceń samodzielnie
       </button>
-      <RegistrationPromptModal
-        open={showRegisterPrompt}
-        onClose={() => setShowRegisterPrompt(false)}
-        redirectTo={`/cwicz/feed?t=${task.id}`}
-      />
     </div>
   );
 }
