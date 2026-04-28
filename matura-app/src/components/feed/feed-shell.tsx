@@ -343,10 +343,20 @@ export function FeedShell({ source, userId }: FeedShellProps) {
         className="h-dvh snap-y snap-mandatory overflow-y-scroll overscroll-none"
       >
         {list.items.map((task, idx) => {
-          const isActive = idx === list.currentIndex && !isOnEndCard;
-          const showRail =
-            isActive && (graderPhase === "intro" || graderPhase === "result");
-          const showHintPill = isActive && (!hintConsumed || unseenBg);
+          const isActive = idx === list.currentIndex;
+          // Rail + pill render on EVERY card (not gated by isActive) so
+          // each instance physically scrolls with its parent snap-card
+          // during a swipe transition. If we only mounted the active
+          // card's rail, the IntersectionObserver 0.6 crossover would
+          // unmount/remount it mid-swipe — a visible "appear/disappear"
+          // flicker instead of smooth co-scroll. On the active card, we
+          // additionally hide the rail while the grader is in
+          // capture/grading-bg/self-grade phases (matching the prior
+          // behaviour). Non-active cards show the rail unconditionally —
+          // they don't have an interactive grader open by definition.
+          const railHiddenForGrader =
+            isActive && graderPhase !== "intro" && graderPhase !== "result";
+          const showHintPill = !hintConsumed || unseenBg;
           return (
             <div
               key={`${task.id}-${idx}`}
@@ -368,9 +378,14 @@ export function FeedShell({ source, userId }: FeedShellProps) {
                   onClose={handleClose}
                 />
               </div>
-              {showRail && (
+              {!railHiddenForGrader && (
                 <FeedRailActions
-                  feedbackTriggerRef={feedbackTriggerRef}
+                  // Trigger ref attaches only to the active card's rail
+                  // so the popover's click-outside check resolves to a
+                  // single, on-screen button.
+                  feedbackTriggerRef={
+                    isActive ? feedbackTriggerRef : undefined
+                  }
                   onOpenFeedback={handleOpenFeedback}
                   onShare={handleShare}
                 />
