@@ -21,6 +21,8 @@ export type NormalizedGradeResult = {
   rejectionReason?: string;
   /** The answer the student selected (instant-grade tasks only). Absent on old attempts. */
   selectedAnswer?: string;
+  /** The correct answer for the student's exam version (instant-grade only). Absent on legacy attempts that stored the full multi-version answer_key. */
+  correctAnswer?: string;
   mistakesFound: string[];
   strengths: string[];
   criteria: GradeCriterion[];
@@ -105,6 +107,7 @@ export function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
     matchedRubricClause,
     rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
     selectedAnswer: asString(raw.selected_answer),
+    correctAnswer: asString(raw.correct_answer ?? raw.correct_tf),
     mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),
     strengths: asStringArray(raw.strengths),
     criteria: asCriteria(raw.criteria),

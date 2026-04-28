@@ -10,25 +10,12 @@ import {
 } from "@/lib/attempts";
 import { normalizeGradeResult } from "@/lib/grade-result-normalize";
 import { extractScore } from "@/lib/score";
-import { levelLabel, formatTaskIdentity } from "@/lib/task-presentation";
+import { levelLabel } from "@/lib/task-presentation";
 import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
+import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-image";
 import type { Task } from "@/lib/types";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatDate(iso: string): string {
-  try {
-    return new Intl.DateTimeFormat("pl-PL", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
 
 function toneBg(pct: number | undefined): string {
   if (pct === undefined) return "bg-surface border-border";
@@ -49,13 +36,14 @@ function toneText(pct: number | undefined): string {
 function ClosedAnswerSection({
   selectedAnswer,
   correctAnswer,
+  isCorrect,
   taskType,
 }: {
   selectedAnswer: string | undefined;
   correctAnswer: string;
+  isCorrect: boolean | undefined;
   taskType: string;
 }) {
-  const isAbcd = taskType === "closed_abcd";
   const isTf = taskType === "closed_tf";
 
   function formatTfSequence(seq: string): string {
@@ -66,6 +54,13 @@ function ClosedAnswerSection({
       .join(" / ");
   }
 
+  const userTone =
+    isCorrect === true
+      ? "text-ok"
+      : isCorrect === false
+        ? "text-bad"
+        : "text-ink";
+
   return (
     <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-3">
       <h2 className="font-serif text-lg text-ink">Twoja odpowiedź</h2>
@@ -74,7 +69,7 @@ function ClosedAnswerSection({
         {selectedAnswer ? (
           <div className="flex items-baseline gap-3">
             <dt className="w-40 shrink-0 text-ink-muted">Wybrana odpowiedź</dt>
-            <dd className="font-medium tabular-nums text-ink">
+            <dd className={`font-medium tabular-nums ${userTone}`}>
               {isTf ? formatTfSequence(selectedAnswer) : selectedAnswer.toUpperCase()}
             </dd>
           </div>
@@ -82,7 +77,7 @@ function ClosedAnswerSection({
 
         <div className="flex items-baseline gap-3">
           <dt className="w-40 shrink-0 text-ink-muted">
-            {isAbcd ? "Prawidłowa odpowiedź" : isTf ? "Prawidłowa kolejność" : "Prawidłowa odpowiedź"}
+            {isTf ? "Prawidłowa kolejność" : "Prawidłowa odpowiedź"}
           </dt>
           <dd className="font-medium tabular-nums text-ok">
             {isTf ? formatTfSequence(correctAnswer) : correctAnswer.toUpperCase()}
@@ -219,32 +214,12 @@ function AiCommentsSection({
   );
 }
 
-function SelfGradeSection({
-  pointsAwarded,
-  maxPoints,
-  note,
-}: {
-  pointsAwarded: number | undefined;
-  maxPoints: number | undefined;
-  note: string | undefined;
-}) {
+function SelfNoteSection({ note }: { note: string | undefined }) {
+  if (!note) return null;
   return (
-    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-3">
-      <h2 className="font-serif text-lg text-ink">Samoocena</h2>
-      {typeof pointsAwarded === "number" && typeof maxPoints === "number" ? (
-        <p className="text-sm text-ink">
-          Przyznane punkty:{" "}
-          <span className="font-medium tabular-nums">
-            {pointsAwarded}/{maxPoints} pkt
-          </span>
-        </p>
-      ) : null}
-      {note ? (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-ink-muted">Notatka</p>
-          <p className="whitespace-pre-wrap text-sm text-ink">{note}</p>
-        </div>
-      ) : null}
+    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-2">
+      <h2 className="font-serif text-lg text-ink">Notatka</h2>
+      <p className="whitespace-pre-wrap text-sm text-ink">{note}</p>
     </div>
   );
 }
@@ -382,7 +357,17 @@ export function AttemptAnalysisClient({
   // For instant 3-digit: task_type is "open" but source is "instant"
   const isInstantOpen = isInstant && !isClosed;
 
-  const correctAnswer = task.answer_key ?? "";
+  // Prefer the version-specific correct answer stored on the attempt; fall
+  // back to task.answer_key (the full multi-version string) only for legacy
+  // attempts saved before correct_answer was persisted per-version.
+  const correctAnswer = result.correctAnswer ?? task.answer_key ?? "";
+
+  const isAnswerCorrect: boolean | undefined =
+    typeof result.pointsAwarded === "number" &&
+    typeof result.maxPoints === "number" &&
+    result.maxPoints > 0
+      ? result.pointsAwarded === result.maxPoints
+      : undefined;
 
   const selfNote: string | undefined =
     typeof (attempt.result as Record<string, unknown>)?.note === "string"
@@ -401,37 +386,31 @@ export function AttemptAnalysisClient({
 
         {/* Header card */}
         <div className={`rounded-sm border px-4 py-4 ${toneBg(pct)}`}>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-0.5">
-              <p className="text-xs text-ink-muted">
-                {levelLabel(task.source_level)} {task.source_year}
-              </p>
+          <div className="space-y-1">
+            <div className="flex items-baseline justify-between gap-3">
               <h1 className="font-serif text-xl text-ink leading-snug">
-                {formatTaskIdentity(task)}
+                {levelLabel(task.source_level)} {task.source_year}
               </h1>
-              <p className="text-xs text-ink-muted line-clamp-2">{task.title}</p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
               {score ? (
-                <span className={`font-serif text-2xl tabular-nums ${toneText(pct)}`}>
+                <span className={`shrink-0 font-serif text-xl tabular-nums leading-snug ${toneText(pct)}`}>
                   {score.awarded}/{score.max} pkt
                 </span>
               ) : null}
-              <div className="flex items-center gap-2">
-                <AttemptSourceBadge source={attempt.source} />
-                <time className="text-xs tabular-nums text-ink-muted" dateTime={attempt.createdAt}>
-                  {formatDate(attempt.createdAt)}
-                </time>
-              </div>
             </div>
+            <AttemptSourceBadge source={attempt.source} />
           </div>
         </div>
+
+        {/* Task stem image — sits outside the header card to use full row width
+            (no inner padding eating horizontal space). */}
+        <ArkuszTaskStemImage task={task} topSpaced={false} />
 
         {/* Answer section */}
         {(isClosed || isInstantOpen) && (
           <ClosedAnswerSection
             selectedAnswer={result.selectedAnswer}
             correctAnswer={correctAnswer}
+            isCorrect={isAnswerCorrect}
             taskType={task.task_type}
           />
         )}
@@ -457,14 +436,8 @@ export function AttemptAnalysisClient({
           />
         )}
 
-        {/* Self-grade summary */}
-        {isSelf && (
-          <SelfGradeSection
-            pointsAwarded={result.pointsAwarded}
-            maxPoints={result.maxPoints}
-            note={selfNote}
-          />
-        )}
+        {/* Self-grade note (renders only when the student wrote one) */}
+        {isSelf && <SelfNoteSection note={selfNote} />}
 
         {/* Rubric */}
         {task.grading_rubric ? <RubricSection rubric={task.grading_rubric} /> : null}

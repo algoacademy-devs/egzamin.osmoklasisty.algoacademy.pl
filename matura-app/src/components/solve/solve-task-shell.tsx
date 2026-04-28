@@ -16,7 +16,6 @@ import {
 import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
 import {
-  stripTaskPrefix,
   formatTaskIdentity,
   levelLabel,
 } from "@/lib/task-presentation";
@@ -71,7 +70,7 @@ import { SpeedUpgradeCard } from "@/components/solve/speed-upgrade-card";
 import { RegistrationPromptModal } from "@/components/auth/registration-prompt-modal";
 import { prepareUploadImage } from "@/lib/image-processing";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
-import { getSolveArkuszImagePublicUrl } from "@/lib/arkusz-task-image";
+import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-image";
 import {
   getInstantThreeDigitAcceptedAnswers,
   instantThreeDigitSummary,
@@ -455,6 +454,12 @@ export function SolveTaskShell({
     [searchParams, task.id],
   );
 
+  const taskContentHref = useMemo(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("attempt");
+    return withQuery(`/solve/${task.id}`, next.toString());
+  }, [searchParams, task.id]);
+
   /** Deep-link to a saved submission on this task (mirrors /progress list). */
   const buildAttemptHref = useCallback(
     (attemptId: string) => {
@@ -784,7 +789,7 @@ export function SolveTaskShell({
         points_awarded: correct ? 1 : 0,
         max_points: 1,
         selected_answer: selectedAnswer,
-        correct_answer: task.answer_key,
+        correct_answer: effectiveKey,
       },
     };
 
@@ -846,7 +851,8 @@ export function SolveTaskShell({
           max_points: 1,
           selected_answer: chosen,
           selected_tf: chosen,
-          correct_tf: task.answer_key,
+          correct_answer: effectiveKey,
+          correct_tf: effectiveKey,
           instant_kind: "closed_tf",
         },
       };
@@ -879,7 +885,6 @@ export function SolveTaskShell({
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
     },
     [
-      task.answer_key,
       task.id,
       task.number,
       task.title,
@@ -927,6 +932,7 @@ export function SolveTaskShell({
           max_points: 2,
           selected_answer: joined,
           selected_three_digit: joined,
+          correct_answer: task.answer_key,
           instant_kind: "three_digit",
         },
       };
@@ -1331,7 +1337,7 @@ export function SolveTaskShell({
       <div className="mx-auto max-w-xl space-y-3">
         <div className="pb-1">
           <Link
-            href={`/task/${task.id}`}
+            href={taskContentHref}
             className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
           >
             <BackIcon aria-hidden="true" width={12} height={12} />
@@ -1576,46 +1582,6 @@ export function SolveTaskShell({
 // ═════════════════════════════════════════════════════════════════════════════
 // Phase views
 // ═════════════════════════════════════════════════════════════════════════════
-
-function ArkuszTaskStemImage({
-  task,
-  topSpaced = true,
-}: {
-  task: Task;
-  /** When false, no top margin (parent handles spacing, e.g. in result card). */
-  topSpaced?: boolean;
-}) {
-  const src = getSolveArkuszImagePublicUrl(task);
-  const [showImage, setShowImage] = useState(true);
-  if (!showImage) {
-    const excerpt = stripTaskPrefix(task.title);
-    if (!excerpt.trim()) return null;
-    return (
-      <p
-        className={
-          (topSpaced ? "mt-2 " : "") +
-          "text-sm leading-snug text-ink-muted line-clamp-4 text-pretty"
-        }
-      >
-        {excerpt}
-      </p>
-    );
-  }
-  return (
-    <div className={(topSpaced ? "mt-2 " : "") + "w-full overflow-hidden"}>
-      {/* next/image + fill needs a fixed box; here height must follow PNG dimensions. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- intrinsic height from file at w-full */}
-      <img
-        src={src}
-        alt={`Treść zadania ${task.number} z arkusza`}
-        className="block h-auto w-full max-w-full object-contain object-top align-top"
-        onError={() => setShowImage(false)}
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-  );
-}
 
 /** Collapsible task stem — same shell as „Szczegóły oceny” (`details` + `summary`). */
 function TaskStemAccordion({
