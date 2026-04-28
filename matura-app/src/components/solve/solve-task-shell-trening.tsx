@@ -2010,22 +2010,11 @@ function SolveIntro({
             />
           ) : null}
 
-          {/* Pre-solve reminder — one line placed right before the upload
-              CTA, not after. Temporal-correct per Norman §6 Mapping (see
-              audit #19, #20): these hints are useful *before* the student
-              goes to paper. Copy softened 2026-04-23 from the list-of-facts
-              variant to a warmer multi-clause sentence. */}
-          <p className="px-1 text-[13px] leading-relaxed text-ink-muted">
-            Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu.
-          </p>
-
           {/* Primary CTA — single button per audit #21: on desktop the
               old "Zrób zdjęcie" + "Załącz z galerii" pair did the same
               thing (both opened the file picker); on mobile the OS action
               sheet offers "Take Photo" / "Photo Library" natively, so one
-              button suffices across platforms. Label shortened
-              2026-04-23 to "Prześlij rozwiązanie" — less wordy, still
-              clear about what the click does.
+              button suffices across platforms.
               Recolored to #16a34a (forest green) 2026-04-26 per Q1 visual
               decision — harmonises with SelfGradeForm selected-chip color. */}
           <Button
@@ -2036,19 +2025,8 @@ function SolveIntro({
             onClick={onOpenPicker}
             className="!bg-[#16a34a] ![box-shadow:0_4px_0_0_#15803d] hover:![filter:brightness(0.95)] lg:![border-color:#15803d]"
           >
-            Prześlij rozwiązanie
+            Oceń za pomocą AI
           </Button>
-
-          {/* "albo" divider — separates the AI path above from the manual
-              self-grade path below. Only shown when self-grade is available
-              (max_points >= 1) so the divider is never orphaned. */}
-          {task.max_points >= 1 ? (
-            <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
-              <hr className="flex-1 border-border" />
-              <span>albo</span>
-              <hr className="flex-1 border-border" />
-            </div>
-          ) : null}
 
           {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
               ABCD/TF tasks don't need rubric-based self-assessment; they have exact
