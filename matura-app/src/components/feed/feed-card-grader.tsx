@@ -94,18 +94,24 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     (digits: string) => {
       if (!threeDigitAccepted) return;
       const correct = threeDigitAccepted.includes(digits);
+      const correctAnswer = threeDigitAccepted[0] ?? task.answer_key;
       const normalized: NormalizedGradeResult = {
         pointsAwarded: correct ? 2 : 0,
         maxPoints: 2,
         needHumanReview: false,
         summary: instantThreeDigitSummary(correct, threeDigitAccepted),
+        selectedAnswer: digits,
+        correctAnswer,
         mistakesFound: [],
         strengths: [],
         criteria: [],
         raw: {
           points_awarded: correct ? 2 : 0,
           max_points: 2,
+          selected_answer: digits,
+          // Legacy alias — keep for already-shipped LS/DB rows + older normalizers.
           selected_three_digit: digits,
+          correct_answer: correctAnswer,
           instant_kind: "three_digit",
         },
       };
