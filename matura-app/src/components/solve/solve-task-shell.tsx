@@ -19,6 +19,7 @@ import {
   stripTaskPrefix,
   difficultyLabel,
   formatTaskIdentity,
+  formatTaskType,
   levelLabel,
 } from "@/lib/task-presentation";
 import {
@@ -1775,6 +1776,25 @@ function SolveIntro({
         {formatTaskIdentity(task)}
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Chip variant="neutral" size="sm">
+          <span>{task.source_level}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{task.source_year}</span>
+        </Chip>
+        <Chip variant="solid" mono size="sm">
+          Zadanie {task.number}
+        </Chip>
+        <Chip variant="neutral" size="sm">
+          <span className="tabular-nums">{task.max_points}</span> pkt
+        </Chip>
+        <span className="hidden items-center sm:inline-flex">
+          <Chip variant="neutral" size="sm">
+            {formatTaskType(task.task_type)}
+          </Chip>
+        </span>
+      </div>
 
       <ArkuszTaskStemImage task={task} />
 

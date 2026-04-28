@@ -20,6 +20,7 @@ import {
   stripTaskPrefix,
   difficultyLabel,
   formatTaskIdentity,
+  formatTaskType,
   levelLabel,
 } from "@/lib/task-presentation";
 import {
@@ -1818,16 +1819,25 @@ function SolveIntro({
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
 
-      {/* Task card */}
-      {/* <section className="bg-surface border border-border rounded-md p-4"> */}
-      {/* <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Chip variant="neutral" size="sm">
+          <span>{task.source_level}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{task.source_year}</span>
+        </Chip>
+        <Chip variant="solid" mono size="sm">
+          Zadanie {task.number}
+        </Chip>
+        <Chip variant="neutral" size="sm">
+          <span className="tabular-nums">{task.max_points}</span> pkt
+        </Chip>
+        <span className="hidden items-center sm:inline-flex">
           <Chip variant="neutral" size="sm">
-            {task.source_year} {task.source_level}
+            {formatTaskType(task.task_type)}
           </Chip>
-        </div> */}
-      {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
-          Zadanie {task.number}. (0–{task.max_points})
-        </h2> */}
+        </span>
+      </div>
+
       <ArkuszTaskStemImage task={task} />
       {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
