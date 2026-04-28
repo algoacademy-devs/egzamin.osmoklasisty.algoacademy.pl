@@ -42,7 +42,13 @@ export const NAV_ITEMS: NavItem[] = [
     matcher: (pathname, search) => {
       const fromProgress = new URLSearchParams(search).get("from") === "progress";
       if (pathname === "/zadania") return true;
-      if (pathname.startsWith("/task/") || pathname.startsWith("/solve/")) {
+      // `/zadania/<id>` is the feed-list view; treat it as Baza zadań unless
+      // the user came from `/progress` (in which case Postępy stays active).
+      if (
+        pathname.startsWith("/task/") ||
+        pathname.startsWith("/solve/") ||
+        /^\/zadania\/[^/]+/.test(pathname)
+      ) {
         if (fromProgress) return false;
         return true;
       }
@@ -56,7 +62,11 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ProgressIcon,
     matcher: (pathname, search) => {
       if (pathname === "/progress") return true;
-      if (pathname.startsWith("/task/") || pathname.startsWith("/solve/")) {
+      if (
+        pathname.startsWith("/task/") ||
+        pathname.startsWith("/solve/") ||
+        /^\/zadania\/[^/]+/.test(pathname)
+      ) {
         return new URLSearchParams(search).get("from") === "progress";
       }
       return false;
@@ -69,7 +79,11 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ListIcon,
     matcher: (pathname, search) => {
       if (pathname === "/rozwiazania") return true;
-      if (pathname.startsWith("/task/") || pathname.startsWith("/solve/")) {
+      if (
+        pathname.startsWith("/task/") ||
+        pathname.startsWith("/solve/") ||
+        /^\/zadania\/[^/]+/.test(pathname)
+      ) {
         return new URLSearchParams(search).get("from") === "rozwiazania";
       }
       return false;

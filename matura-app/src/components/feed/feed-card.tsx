@@ -52,6 +52,12 @@ const LEVEL_NAME: Record<string, string> = {
 export interface FeedCardProps {
   task: FeedTaskItem;
   userId: string | null;
+  /**
+   * 1-based position in the parent feed list, when the parent is a finite
+   * list (Baza zadań). `null` in endless mode (trening) — the count is
+   * meaningless when the queue is open-ended.
+   */
+  position: { index: number; total: number } | null;
   onAdvance?: () => void;
   onSolved?: (opts: { isMax: boolean }) => void;
   onPhaseChange?: (
@@ -69,6 +75,7 @@ export interface FeedCardProps {
 export function FeedCard({
   task,
   userId,
+  position,
   onAdvance,
   onSolved,
   onPhaseChange,
@@ -108,9 +115,16 @@ export function FeedCard({
             maturzystów rozwiązało
           </span>
         </div>
-        <h1 className="font-serif text-lg leading-tight text-ink">
-          Matura {levelName} {task.source_year}
-        </h1>
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 className="font-serif text-lg leading-tight text-ink">
+            Matura {levelName} {task.source_year}
+          </h1>
+          {position && (
+            <span className="shrink-0 rounded-pill border border-border bg-chip px-2 py-0.5 text-[11px] tabular-nums text-ink-muted">
+              {position.index} / {position.total}
+            </span>
+          )}
+        </div>
       </header>
 
       {/* Top — image+title. Grows to fill remaining space when the

@@ -47,11 +47,17 @@ export function FeedbackWidget() {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // /cwicz/feed has its own in-rail "Daj znać" chat-bubble button that
+  // Feed-overlay routes (`/cwicz/feed*`, `/trening`, `/trening/<id>`,
+  // `/zadania/<id>`) all render the in-rail "Daj znać" chat-bubble that
   // opens the same FeedbackPopover. Showing the global pill there too
   // would put two triggers in the bottom-right corner — confusing and
   // visually noisy on a card-style overlay.
-  if (pathname?.startsWith("/cwicz/feed")) return null;
+  const isFeedOverlay =
+    pathname?.startsWith("/cwicz/feed") ||
+    pathname === "/trening" ||
+    pathname?.startsWith("/trening/") ||
+    Boolean(pathname && /^\/zadania\/[^/]+/.test(pathname));
+  if (isFeedOverlay) return null;
 
   return (
     <>
