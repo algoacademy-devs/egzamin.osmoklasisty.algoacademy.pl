@@ -74,7 +74,12 @@ Market window kwiecień/maj 2026 — pierwszy kontakt z apką musi działać.
   rule fired na `setUnseenBg(false)` w currentTask-effect; dodany
   eslint-disable comment z explanation, drugi setState (`setHasResultForCurrent`)
   rule nie flagged (idempotent po pierwszym disable albo conditional
-  reachability — eslint nie pewny). Czeka na: commit + push + PR.
+  reachability — eslint nie pewny). PR #114 otwarty.
+- 2026-04-29 19:18 — [AGENT] Konflikt z mainem (PR #112 + #113 land na
+  fb29a34). Konflikt w `handleShare` — main przestawił share URL na
+  `/cwicz/feed?t=<id>` i title na "Projekt Matura: zadanie X". Łączone:
+  zachowane main's URL/title + moja zmienna `currentTask` (vs poprzedni
+  `queue.currentTask`). feed-rail-actions.tsx z #113 auto-merged.
 
 ## Edge cases / gotchas odkryte podczas pracy
 - **Per-card prop gating** — Tylko active card dostaje

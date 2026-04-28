@@ -30,6 +30,14 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-28 (later) — [HUMAN] feedback: share na `/cwicz/feed` linkował do
+  `/task/[id]` zamiast samego feed'a — "bez sensu" (link prowadził adresata do
+  detail page, nie do feed UX który właśnie chcemy promować). Fix v1:
+  `handleShare` → `${origin}/cwicz/feed`. [HUMAN] follow-up: "ale wtedy nie
+  sharujemy konkretnie tego zadania". Fix v2: deep-link `?t=<id>` — `FeedShell`
+  już czyta `searchParams.get("t")` przy mount, więc adresat ląduje w feedzie
+  z tą samą kartą co sharer, a nie na statycznym `/task/[id]`. Title:
+  `Ćwicz: zadanie <number>`. Branch `fix/feed-share-url-points-to-feed`, PR #112.
 - 2026-04-28 14:20 — [AGENT] Plan zatwierdzony przez user'a w plan mode. Plik
   planu: `/Users/radoslaw.mysliwiec/.claude/plans/wpad-em-na-taki-ciekawy-woolly-kazoo.md`.
   Główna constraint: pure-additive, zero modyfikacji w `src/components/solve/**`,
@@ -456,6 +464,22 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   trackpad fling nie przelatywał przez 3 karty. Reset accumulation
   po 250ms ciszy. Klawiatura ↑/↓ pozostaje (już była w hooku
   `useKeyboardNavigation`).
+- 2026-04-28 — [AGENT] **TikTok-style right-rail repositioning** (response
+  do [HUMAN] „W cwicz/feed zmień przyciski... ma być podobnie jak na tik
+  toku, optymalizacja 100% UX"). `feed-rail-actions.tsx`:
+  - Tap-target 40 → 44px (`h-10 w-10` → `h-11 w-11`, Apple HIG min).
+  - Gap 8 → 16px (`gap-2` → `gap-4`) — TT-feel breathing room.
+  - Anchor `bottom-24 sm:bottom-28` → `bottom-16 sm:bottom-20` (rail
+    niżej, hugging dolną krawędź jak w TT).
+  - Right margin `right-2` → `right-3` (oddech).
+  - Caption `text-[10px]` → `text-[11px]`, SVG 16 → 18px.
+  - **Reorder** top → bottom mirror TikToka: Szczegóły (conditional
+    top — slot „avatar"), Pomiń, Zapisz, Udostępnij (bottom —
+    canonical TT last-button). Wstawienie Szczegóły na GÓRĘ zamiast
+    doklejania na dół oznacza, że dolne 3 ikony nie skaczą przy
+    intro → result (muscle memory).
+  Forbidden-paths diff = empty. tsc/lint/build clean. Branch
+  `feat/feed-rail-tiktok-positioning` off origin/main.
 - 2026-04-29 — [AGENT] **Status detection w BG hook + grader error UI**:
   [HUMAN] zgłosił "OCENA NIE DOSZLO - blad http 502" — w rzeczywistości
   serwer zwracał 402 (anon_quota_exceeded po 1 grade), BG hook traktował
