@@ -19,7 +19,6 @@ import {
   stripTaskPrefix,
   difficultyLabel,
   formatTaskIdentity,
-  formatTaskType,
   levelLabel,
 } from "@/lib/task-presentation";
 import {
@@ -1326,6 +1325,16 @@ export function SolveTaskShell({
       ) : null}
 
       <div className="mx-auto max-w-xl space-y-3">
+        <div className="pb-1">
+          <Link
+            href={`/task/${task.id}`}
+            className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
+          >
+            <BackIcon aria-hidden="true" width={12} height={12} />
+            Treść zadania
+          </Link>
+        </div>
+
         {/* Invariant G: the single `<input type="file">` with
             accept="image/*" + capture="environment" is rendered once at the
             shell level so tapping the CTA in any phase wires through to the
@@ -1761,25 +1770,6 @@ function SolveIntro({
         {formatTaskIdentity(task)}
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
-
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Chip variant="neutral" size="sm">
-          <span>{task.source_level}</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">{task.source_year}</span>
-        </Chip>
-        <Chip variant="solid" mono size="sm">
-          Zadanie {task.number}
-        </Chip>
-        <Chip variant="neutral" size="sm">
-          <span className="tabular-nums">{task.max_points}</span> pkt
-        </Chip>
-        <span className="hidden items-center sm:inline-flex">
-          <Chip variant="neutral" size="sm">
-            {formatTaskType(task.task_type)}
-          </Chip>
-        </span>
-      </div>
 
       <ArkuszTaskStemImage task={task} />
 
@@ -2900,15 +2890,6 @@ function SolveResultView({
           </button>
         )}
 
-        {isInstantGrade ? (
-          <button
-            type="button"
-            onClick={() => setTaskDetailsOpen(true)}
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
-          >
-            Sprawdź statystyki zadania
-          </button>
-        ) : null}
       </div>
 
       <TaskDetailsModal
