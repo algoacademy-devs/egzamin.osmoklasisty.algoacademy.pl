@@ -3,7 +3,7 @@ id: 2026-04-26-self-grade
 status: active
 priority: P1
 created: 2026-04-26
-updated: 2026-04-26 EOD
+updated: 2026-04-28
 blocks: []
 blocked-by: []
 owner: —
@@ -44,6 +44,17 @@ Ale must-have przed peak season — bez tego user który przyjdzie na 5-tą sesj
 i nie ma już quoty wypada cicho.
 
 ## Stan pracy (rolling log — append, never rewrite history)
+
+- 2026-04-28 — Bug fix: `BetterModelSupportCard` ("Chcesz dokładniejszą ocenę")
+  was showing after self-grade results, not only AI grades. Root cause: condition
+  was `!isInstantGrade` which is `true` for both AI photo grading AND self-grade.
+  Fix: added `resultIsAiGrade` boolean state (default `false`), set to `true`
+  only in the AI grading response handler, `false` in `handleSelfGradeSubmit` and
+  `handleRetry`. Passed as `isAiGradeResult` prop to `SolveResultView`; condition
+  changed from `!isInstantGrade` to `isAiGradeResult`. tsc clean.
+  Edge case: if user uploads photo → grading fails → switches to self-grade,
+  `lastSubmittedFile !== null` (hasPhotoContext) would be misleadingly true —
+  that's why we track result source explicitly instead of relying on photo state.
 
 - 2026-04-28 — Iteration #30: lowered self-grade gating from `max_points >= 2`
   to `>= 1` per founder bug report on `/solve/matura_pp_2024_26?from=progress`.
