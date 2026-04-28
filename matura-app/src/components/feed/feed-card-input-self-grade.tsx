@@ -13,6 +13,7 @@ interface FeedSelfGradeTask {
   title: string;
   max_points: number;
   grading_rubric: string;
+  zasady_pdf_page: number | null;
   pdf_urls: { zasady: string };
 }
 
@@ -155,7 +156,11 @@ function FeedSelfGradeReady({
             />
             {task.pdf_urls.zasady && (
               <a
-                href={task.pdf_urls.zasady}
+                href={
+                  task.zasady_pdf_page && task.zasady_pdf_page > 0
+                    ? `${task.pdf_urls.zasady}#page=${task.zasady_pdf_page}`
+                    : task.pdf_urls.zasady
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 inline-block text-[11px] text-ink-subtle underline decoration-dotted hover:text-ink-muted"
