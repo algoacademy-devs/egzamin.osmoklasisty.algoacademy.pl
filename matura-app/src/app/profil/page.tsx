@@ -23,7 +23,7 @@ export default async function ProfilePage() {
     : false;
 
   return (
-    <main className="min-h-screen bg-ground px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-xl">
         <Link
           href="/zadania"
@@ -32,7 +32,7 @@ export default async function ProfilePage() {
           ← Wróć do bazy zadań
         </Link>
 
-        <div className="mt-6 flex items-center gap-4">
+        <div className="sm:mt-6 flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-2xl font-bold text-surface">
             {initial}
           </div>
