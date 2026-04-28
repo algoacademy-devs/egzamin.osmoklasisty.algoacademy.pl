@@ -1,31 +1,31 @@
 import { Suspense } from "react";
-import { TreningRedirect } from "@/components/trening/trening-redirect";
+import { FeedShell } from "@/components/feed/feed-shell";
 import { OnboardingOverlay } from "@/components/onboarding/onboarding-overlay";
-import { getTaskListItems } from "@/lib/tasks";
+import { getUser } from "@/lib/auth/get-user";
+import { getFeedTaskItems } from "@/lib/feed/feed-task-server";
 
 /**
- * `/trening` — endless trening entry point.
+ * `/trening` — endless feed (TikTok-style snap pionowy, Elo-driven selection).
  *
- * Renders a client-side redirect that reads localStorage attempts + sessionStorage
- * skip set, runs the Elo `selectNextTask` algorithm and pushes `/trening/${id}`.
- * Anonymous users (zero attempts) get a difficulty-1500 closest pick — works
- * fine because the corpus is large.
- *
- * Onboarding: when `?onboarding=1` is present, the OnboardingOverlay walks the
- * 4-step intro before / during the redirect — same flow that previously lived
- * on `/zadania?view=trening&onboarding=1` (removed 2026-04-28).
+ * Pierwsza karta wybierana przez `useFeedListEndless` (Elo + spaced rep) na
+ * mount klienta. Onboarding 4-krokowy (`?onboarding=1`) zachowany, leci
+ * pod feed-overlayem. Deep-link `?t=<id>` startuje od konkretnego taska.
  */
-export default function TreningRedirectPage() {
-  const tasks = getTaskListItems();
 
+export const dynamic = "force-dynamic";
+
+export default async function TreningPage() {
+  const tasks = getFeedTaskItems();
+  const user = await getUser();
   return (
-    <main className="min-h-screen bg-ground px-4 py-8 sm:px-6">
+    <>
       <Suspense fallback={null}>
         <OnboardingOverlay />
       </Suspense>
-      <div className="mx-auto flex min-h-[60vh] max-w-xl items-center justify-center">
-        <TreningRedirect tasks={tasks} />
-      </div>
-    </main>
+      <FeedShell
+        source={{ mode: "endless", tasks, initialTaskId: null }}
+        userId={user?.id ?? null}
+      />
+    </>
   );
 }

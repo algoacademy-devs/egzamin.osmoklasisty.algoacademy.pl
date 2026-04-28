@@ -1,58 +1,47 @@
-import { notFound } from "next/navigation";
-import { SolveTaskShell } from "@/components/solve/solve-task-shell";
-import { getUser } from "@/lib/auth/get-user";
-import { checkFreeQuota, isUserPremium } from "@/db/queries";
-import { FREE_TIER_GRADE_QUOTA } from "@/lib/grading";
-import { getAllTaskIds, getTaskById, getTaskListItems } from "@/lib/tasks";
+import { permanentRedirect } from "next/navigation";
+import { getAllTaskIds } from "@/lib/tasks";
 
-export const dynamicParams = false;
+/**
+ * Stary `/solve/[id]` — utrzymywany tylko jako 308 redirect na nowy widok
+ * feed-list (`/zadania/[id]`). Zachowuje querystring (filtry browser-a,
+ * `?from=...`, `?attempt=...`). Pliki `solve-task-shell.tsx` +
+ * `solve-task-shell-trening.tsx` skasowane razem z tym redirectem; deep-linki
+ * z e-maili / Discorda / `/rozwiazania` nie ulegają zepsuciu.
+ *
+ * `?attempt=<aid>` jest aktualnie ignorowany w feedzie (FeedCardGrader
+ * hydratuje result wyłącznie z `feed-storage`); follow-up zadanie dorobi
+ * `initialAttemptId` prop.
+ */
 
-export function generateStaticParams() {
-  return getAllTaskIds().map((id) => ({ id }));
-}
-
-export default async function SolvePage({
+// `permanentRedirect` to bare `/zadania/<id>` would drop the querystring
+// (filters from the browser, `?from=`, `?attempt=`). Re-serializing
+// `searchParams` here keeps every original param. We deliberately do NOT
+// use `dynamicParams = false` here — that would force static evaluation
+// without searchParams.
+export default async function LegacySolveRedirect({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const task = getTaskById(id);
-
-  if (!task) {
-    notFound();
-  }
-
-  // Local mock only (pairs with isDevMockGradingEnabled in /api/grade). Off for prod.
-  // const isDevMockGrading =
-  //   process.env.NODE_ENV !== "production" &&
-  //   process.env.DEV_MOCK_GRADING === "1";
-  const isDevMockGrading = false;
-
-  let freeTierAiQuotaExhausted = false;
-  const user = await getUser();
-  // When mock is on, /api/grade skips quota — do not block the solve shell for testing
-  // at 20/20. Leave `isDevMockGrading` false in production.
-  if (user && !isDevMockGrading) {
-    try {
-      const premium = await isUserPremium(user.id);
-      if (!premium) {
-        const quota = await checkFreeQuota(user.id, FREE_TIER_GRADE_QUOTA);
-        freeTierAiQuotaExhausted = !quota.allowed;
-      }
-    } catch {
-      // Fail open: /api/grade is fail-closed on quota/premium DB errors; avoid
-      // blocking the client preflight for a hiccup.
-      freeTierAiQuotaExhausted = false;
+  const sp = await searchParams;
+  const usp = new URLSearchParams();
+  for (const [key, value] of Object.entries(sp)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const v of value) usp.append(key, v);
+    } else {
+      usp.append(key, value);
     }
   }
+  const qs = usp.toString();
+  permanentRedirect(`/zadania/${id}${qs.length > 0 ? `?${qs}` : ""}`);
+}
 
-  return (
-    <SolveTaskShell
-      task={task}
-      allTasks={getTaskListItems()}
-      freeTierAiQuotaExhausted={freeTierAiQuotaExhausted}
-      isAuthed={Boolean(user)}
-    />
-  );
+// Static params from the upstream task corpus so the redirect is generated
+// at build time for every known task id (404s for unknown ids).
+export function generateStaticParams() {
+  return getAllTaskIds().map((id) => ({ id }));
 }

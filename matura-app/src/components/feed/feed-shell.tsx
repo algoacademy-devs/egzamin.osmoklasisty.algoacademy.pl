@@ -9,10 +9,15 @@ import {
   isBgSeen,
   markBgSeen,
 } from "@/lib/feed/feed-storage";
-import { useFeedList } from "@/lib/feed/use-feed-list";
+import {
+  useFeedListEndless,
+  useFeedListFinite,
+  type FeedListState,
+} from "@/lib/feed/use-feed-list";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
 import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
 import { FeedCard } from "@/components/feed/feed-card";
+import { FeedEndCard } from "@/components/feed/feed-end-card";
 import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
@@ -37,8 +42,28 @@ const AUTO_ADVANCE_MS = 4000;
 // mandatory + snap-always guarantees only one card meets ≥0.6 at a time.
 const ACTIVE_THRESHOLD = 0.6;
 
+export type FeedShellSource =
+  | {
+      mode: "endless";
+      /** Full task corpus — selector picks from this each step. */
+      tasks: FeedTaskItem[];
+      /** Optional URL-pinned starting card (`/trening/[id]` or `?t=`). */
+      initialTaskId: string | null;
+    }
+  | {
+      mode: "list";
+      /** Pre-ordered finite list (filter+sort applied by caller). */
+      items: FeedTaskItem[];
+      /** Index of the card the user clicked on in Baza zadań. */
+      initialIndex: number;
+      /** Where the "Zmień filtr" CTA on the end-card sends them back to. */
+      bazaHref: string;
+      /** Pathname for URL sync (rewrites `${pathname}/{taskId}` on snap). */
+      basePath: string;
+    };
+
 export interface FeedShellProps {
-  tasks: FeedTaskItem[];
+  source: FeedShellSource;
   /**
    * Logged-in user id from the SSO cookie, or null for anon. Anon users
    * hitting the AI photo flow get a RegistrationPromptModal instead of
@@ -47,18 +72,35 @@ export interface FeedShellProps {
   userId: string | null;
 }
 
-export function FeedShell({ tasks, userId }: FeedShellProps) {
+export function FeedShell({ source, userId }: FeedShellProps) {
   ensureSessionInit();
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialFromUrl = searchParams.get("t");
-  const initialTaskId =
-    initialFromUrl && findFeedTask(tasks, initialFromUrl)
-      ? initialFromUrl
+
+  // Endless mode honours `?t=` (deep-link / share-link). List mode ignores
+  // it because the caller already passed an explicit `initialIndex` from
+  // the route param.
+  const endlessInitial =
+    source.mode === "endless"
+      ? source.initialTaskId ??
+        (searchParams.get("t") &&
+        findFeedTask(source.tasks, searchParams.get("t") as string)
+          ? searchParams.get("t")
+          : null)
       : null;
 
-  const list = useFeedList(tasks, initialTaskId);
+  // Hooks must run unconditionally on every render — call both, use one.
+  const endlessList = useFeedListEndless(
+    source.mode === "endless" ? source.tasks : [],
+    endlessInitial,
+  );
+  const finiteList = useFeedListFinite(
+    source.mode === "list" ? source.items : [],
+    source.mode === "list" ? source.initialIndex : 0,
+  );
+  const list: FeedListState = source.mode === "endless" ? endlessList : finiteList;
+
   const containerRef = useRef<HTMLDivElement>(null);
   const autoTimerRef = useRef<number | null>(null);
   // Guards initial scroll: we want to jump to the URL-pointed card without
@@ -85,6 +127,11 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   const feedbackTriggerRef = useRef<HTMLButtonElement>(null);
 
   const currentTask = list.items[list.currentIndex] ?? null;
+  // List mode appends a synthetic end-card at index === items.length.
+  const isOnEndCard =
+    source.mode === "list" && list.currentIndex >= list.items.length;
+  const totalSnapCells =
+    source.mode === "list" ? list.items.length + 1 : list.items.length;
 
   // Programmatic scroll helper — used by keyboard nav, auto-advance, and
   // the "Następne zadanie" button bubbled up from FeedCardGrader.
@@ -104,12 +151,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   // without animation so the user lands on the requested card.
   useEffect(() => {
     if (initialScrollDoneRef.current) return;
-    if (list.items.length === 0) return;
+    if (totalSnapCells === 0) return;
     initialScrollDoneRef.current = true;
     if (list.currentIndex !== 0) {
       requestAnimationFrame(() => scrollToIndex(list.currentIndex, false));
     }
-  }, [list.currentIndex, list.items.length, scrollToIndex]);
+  }, [list.currentIndex, totalSnapCells, scrollToIndex]);
 
   // IntersectionObserver — detect active card based on viewport ratio.
   useEffect(() => {
@@ -135,7 +182,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     return () => observer.disconnect();
     // setCurrentIndex identity is stable enough; we re-observe whenever
     // the items array length changes (new card mounted via extend).
-  }, [list, list.items.length]);
+  }, [list, totalSnapCells]);
 
   // Toggle body.feed-active so globals.css can hide the global
   // AttemptToast while the feed is mounted. Inline <style> in layout.tsx
@@ -155,16 +202,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     const { taskId, state } = bg.lastEvent;
     if (state.status !== "done" && state.status !== "error") return;
     if (taskId === currentTask?.id) return;
-    if (!findFeedTask(tasks, taskId)) return;
+    if (!list.items.some((t) => t.id === taskId)) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUnseenBg(true);
-  }, [bg.lastEvent, currentTask?.id, tasks]);
+  }, [bg.lastEvent, currentTask?.id, list.items]);
 
   // Per-card state reset + BG-seen marker on currentIndex change.
-  // setState-in-effect is intentional here — we're resetting transient
-  // per-card UI flag (`unseenBg`) when the user navigates between cards.
-  // The effect dependency on `currentTask` already gates this so we
-  // never re-set on the same task.
   useEffect(() => {
     if (!currentTask) return;
     if (!isBgSeen(currentTask.id)) markBgSeen(currentTask.id);
@@ -186,21 +229,35 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   }, []);
 
   // URL sync — back/refresh resumes the same card.
+  // Endless: rewrites `?t=<id>` on the same pathname (`/trening` or
+  // `/trening/<id>`). List mode: replaces the path itself to
+  // `${basePath}/<id>` so refresh keeps the user on the active card.
   useEffect(() => {
     if (!currentTask) return;
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("t") === currentTask.id) return;
-    url.searchParams.set("t", currentTask.id);
-    window.history.replaceState({}, "", url.toString());
-  }, [currentTask]);
+    if (typeof window === "undefined") return;
+    if (source.mode === "endless") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("t") === currentTask.id) return;
+      url.searchParams.set("t", currentTask.id);
+      window.history.replaceState({}, "", url.toString());
+      return;
+    }
+    // list mode
+    const expected = `${source.basePath}/${currentTask.id}`;
+    if (window.location.pathname === expected) return;
+    const search = window.location.search;
+    window.history.replaceState({}, "", `${expected}${search}`);
+  }, [currentTask, source]);
 
-  // Auto-extend lookahead when within 2 cards of the end.
+  // Auto-extend lookahead when within 2 cards of the end (endless only —
+  // finite list's extend is a no-op).
   useEffect(() => {
+    if (source.mode !== "endless") return;
     if (list.items.length === 0) return;
     if (list.currentIndex >= list.items.length - 2) {
       list.extend();
     }
-  }, [list, list.currentIndex, list.items.length]);
+  }, [list, list.currentIndex, list.items.length, source.mode]);
 
   const handleAdvance = useCallback(() => {
     if (autoTimerRef.current !== null) {
@@ -233,21 +290,25 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   useKeyboardNavigation({
     onUp: handleAdvance,
     onDown: list.canGoBack ? handleBack : undefined,
-    onEscape: () => router.push("/zadania"),
+    onEscape: () =>
+      router.push(source.mode === "list" ? source.bazaHref : "/zadania"),
   });
 
   const handleClose = useCallback(() => {
-    router.push("/zadania");
-  }, [router]);
+    router.push(source.mode === "list" ? source.bazaHref : "/zadania");
+  }, [router, source]);
 
   const handleShare = async () => {
     if (!currentTask) return;
-    const url = `${window.location.origin}/cwicz/feed?t=${encodeURIComponent(currentTask.id)}`;
+    const shareTarget =
+      source.mode === "list"
+        ? `${window.location.origin}${source.basePath}/${encodeURIComponent(currentTask.id)}`
+        : `${window.location.origin}/trening?t=${encodeURIComponent(currentTask.id)}`;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({
           title: `Projekt Matura: zadanie ${currentTask.number}`,
-          url,
+          url: shareTarget,
         });
         return;
       } catch {
@@ -255,7 +316,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shareTarget);
     } catch {
       // ignore
     }
@@ -306,6 +367,11 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
                 <FeedCard
                   task={task}
                   userId={userId}
+                  position={
+                    source.mode === "list"
+                      ? { index: idx + 1, total: list.items.length }
+                      : null
+                  }
                   onSolved={isActive ? handleSolved : undefined}
                   onAdvance={isActive ? handleAdvance : undefined}
                   onPhaseChange={isActive ? setGraderPhase : undefined}
@@ -344,6 +410,19 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
             </div>
           );
         })}
+        {source.mode === "list" && (
+          <div
+            data-feed-index={list.items.length}
+            className="relative h-dvh w-full snap-start snap-always"
+          >
+            <div className="mx-auto flex h-full w-full max-w-md flex-col">
+              <FeedEndCard
+                total={list.items.length}
+                bazaHref={source.bazaHref}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Feedback popover stays at overlay level (above the scroll

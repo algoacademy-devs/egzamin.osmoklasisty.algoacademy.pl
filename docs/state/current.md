@@ -1,6 +1,9 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz-endless-trening + browser-score-no-attempt z maina; fix: Rozwiązania nav tab nie podświetlało się po kliknięciu rozwiązania z /rozwiazania — PR #73 pending; solve-browser-nav-ux: duplikat przycisku + chipy intro + nav linki — DONE)_
+_Updated: 2026-04-29 (feed jako standardowy widok zadania — `/trening{,/[id]}`
++ `/zadania/[id]` mountują FeedShell, `/solve/[id]` i `/cwicz/feed` to 308
+redirecty, target_level respektowany w endless, position chip + end-card w
+list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -12,6 +15,18 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 > commit. Enforced by `scripts/check-docs-discipline.sh`.
 
 ## Recently done (7-day rolling window — additions)
+
+- 2026-04-29 — [`feed-as-default-task-view`](../tasks/active/2026-04-29-feed-as-default-task-view.md):
+  branch `feat/feed-as-default-task-view`. Feed = jedyny widok zadania.
+  `useFeedList` split na endless (z target_level subscribe) + finite;
+  `FeedShell` discriminated union mode; nowy `/zadania/[id]` (feed list-mode
+  z `buildFilteredOrderedList` z URL-a + LS attempts), `/trening{,/[id]}`
+  na FeedShell endless, `/solve/[id]` + `/cwicz/feed` to 308 permanent
+  redirects (zachowują querystring). Position chip "X / Y" + FeedEndCard w
+  list-mode, AppShell + nav-items + feedback-widget rozszerzone o
+  feed-overlay routes. Skasowane `solve-task-shell{,-trening}.tsx`,
+  `trening-redirect.tsx`, `app/cwicz/feed/{layout,viewport-test}`.
+  tsc/lint/build zielone. PR pending.
 
 - 2026-04-28 — [`feed-header-polish`](../tasks/active/2026-04-28-feed-header-polish.md):
   branch `feat/feed-header-polish`. Header karty `/cwicz/feed`: jawny przycisk

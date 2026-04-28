@@ -1,15 +1,26 @@
-import { FeedShell } from "@/components/feed/feed-shell";
-import { getFeedTaskItems } from "@/lib/feed/feed-task-server";
-import { getUser } from "@/lib/auth/get-user";
+import { permanentRedirect } from "next/navigation";
 
-// Per-request rendering is required so getUser() sees the SSO cookie —
-// the previous force-static config skipped server-side auth entirely.
-// Tasks are still loaded from the in-memory cache; only the user lookup
-// is per-request work.
-export const dynamic = "force-dynamic";
-
-export default async function FeedPage() {
-  const tasks = getFeedTaskItems();
-  const user = await getUser();
-  return <FeedShell tasks={tasks} userId={user?.id ?? null} />;
+/**
+ * `/cwicz/feed` — historyczny URL prototypu feeda (TikTok-style). Po
+ * promocji feeda na domyślny widok zadań (`/trening` + `/zadania/[id]`)
+ * route jest tylko 308 redirectem do `/trening`. Zachowuje `?t=<id>` na
+ * wypadek udostępnionych linków sprzed migracji.
+ */
+export default async function LegacyCwiczFeedRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const usp = new URLSearchParams();
+  for (const [key, value] of Object.entries(sp)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const v of value) usp.append(key, v);
+    } else {
+      usp.append(key, value);
+    }
+  }
+  const qs = usp.toString();
+  permanentRedirect(`/trening${qs.length > 0 ? `?${qs}` : ""}`);
 }
