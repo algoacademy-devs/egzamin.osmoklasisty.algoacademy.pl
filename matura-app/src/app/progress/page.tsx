@@ -40,24 +40,19 @@ export default async function ProgressPage({
     <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-6xl flex flex-col gap-6">
         <header className="hidden sm:block space-y-2">
-          <Link
-            href="/zadania"
-            className="text-xs font-medium text-ink-muted hover:text-ink"
-          >
-            ← Wróć do bazy zadań
-          </Link>
           <h1 className="hidden lg:block font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
             Postępy
           </h1>
         </header>
-
-        <div className="hidden sm:block">
-          <MasteryLegend />
-        </div>
+        <Suspense>
+          <ProgressHero tasks={tasks} />
+        </Suspense>
 
         <div className="flex flex-wrap items-center gap-3">
           <ProgressViewToggle active={view} />
         </div>
+
+        <MasteryLegend />
 
         {view === "tematy" ? (
           <Suspense>
@@ -73,13 +68,6 @@ export default async function ProgressPage({
             <MaturaProgressGrid tasks={tasks} />
           </Suspense>
         )}
-
-        {/* Summary pushed below the view: founder feedback 2026-04-23 —
-            the tile strips are what students come for; the "ile wbitych
-            zadań" counters are context, not headline. */}
-        <Suspense>
-          <ProgressHero tasks={tasks} />
-        </Suspense>
       </div>
     </main>
   );

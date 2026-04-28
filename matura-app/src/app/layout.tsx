@@ -100,7 +100,7 @@ export default async function RootLayout({
       lang="pl"
       className={`h-full ${nunito.variable} ${fraunces.variable}`}
     >
-      <body className="min-h-full bg-ground text-ink">
+      <body className="min-h-ful bg-ground text-ink">
         <SessionProvider user={user} isPremium={isPremium}>
         {showShell ? (
           // App shell — shown on all pages except "/" (landing).
@@ -119,7 +119,7 @@ export default async function RootLayout({
                 loginUrl={loginUrl ?? undefined}
               />
             </div>
-            <div className="flex min-h-screen flex-col lg:min-h-screen">
+            <div className="flex min-h-screen bg-white flex-col lg:min-h-screen">
               <MobileTopBar />
               <DesktopTopBar />
               <main className="flex-1 pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0">
