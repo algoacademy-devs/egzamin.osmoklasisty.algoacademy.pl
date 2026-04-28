@@ -29,15 +29,6 @@ function SelfGradeFormInner({ task, onSubmit }: SelfGradeFormProps) {
 
   const rubricText = CLEANED[task.id] ?? task.grading_rubric;
 
-  // Multi-etap tasks (29 z 222) — punkty sumują się niezależnie per etap.
-  // Rubryka 20+ linii w UI = overwhelm. Default collapsed + amber notice.
-  // Tight: only LINE-START etap headers count. Inline mentions like
-  // „zrealizuje pierwszy etap rozwiązania" inside body text DON'T qualify.
-  const isMultiEtap = useMemo(
-    () => /^(Pierwszy|Drugi|Trzeci|Czwarty|Piąty|Szósty)\s+etap/im.test(rubricText),
-    [rubricText],
-  );
-
   function handleSubmit() {
     if (selectedPoints === null) return;
     onSubmit({
@@ -82,32 +73,10 @@ function SelfGradeFormInner({ task, onSubmit }: SelfGradeFormProps) {
           : `Zapisz ocenę ${selectedPoints}/${task.max_points}`}
       </button>
 
-      {/* Multi-etap notice — chip 0..max sums across all etaps. */}
-      {isMultiEtap && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 px-3 py-2 text-[11.5px] text-amber-900 dark:text-amber-200">
-          <strong>Zadanie wieloetapowe</strong> — punkty sumują się z kilku etapów.
-          Zaznacz <em>łączną</em> liczbę punktów. Pełny podział w PDF lub rozwiń rubrykę poniżej.
-        </div>
-      )}
-
-      {/* Rubric — for single-tier shows by default, multi-etap collapsed (long). */}
+      {/* Rubric — always shown inline. */}
       <div className="text-[12.5px] leading-relaxed font-sans">
-        {isMultiEtap ? (
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 font-bold text-ink">
-              <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
-              Zasady oceniania (wieloetapowe — rozwiń)
-            </summary>
-            <div className="mt-2">
-              <RubricBody rubricText={rubricText} selectedPoints={selectedPoints} />
-            </div>
-          </details>
-        ) : (
-          <>
-            <div className="font-bold text-ink mb-2">Zasady oceniania</div>
-            <RubricBody rubricText={rubricText} selectedPoints={selectedPoints} />
-          </>
-        )}
+        <div className="font-bold text-ink mb-2">Zasady oceniania</div>
+        <RubricBody rubricText={rubricText} selectedPoints={selectedPoints} />
       </div>
 
       {/* PDF link — escape hatch for math-heavy or multi-etap tasks. */}

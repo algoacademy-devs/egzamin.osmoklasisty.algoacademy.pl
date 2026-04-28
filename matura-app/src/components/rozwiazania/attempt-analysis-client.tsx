@@ -15,6 +15,7 @@ import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
 import { CkeZasadyLink } from "@/components/ui/cke-zasady-link";
 import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-image";
 import { TaskDetailsModal } from "@/components/solve/task-details-modal";
+import { getInstantThreeDigitAcceptedAnswers } from "@/lib/instant-three-digit-answer";
 import type { Task } from "@/lib/types";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -349,7 +350,11 @@ export function AttemptAnalysisClient({
   // Prefer the version-specific correct answer stored on the attempt; fall
   // back to task.answer_key (the full multi-version string) only for legacy
   // attempts saved before correct_answer was persisted per-version.
-  const correctAnswer = result.correctAnswer ?? task.answer_key ?? "";
+  const correctAnswer =
+    result.correctAnswer ||
+    task.answer_key ||
+    getInstantThreeDigitAcceptedAnswers(task)?.[0] ||
+    "";
 
   const selfNote: string | undefined =
     typeof (attempt.result as Record<string, unknown>)?.note === "string"

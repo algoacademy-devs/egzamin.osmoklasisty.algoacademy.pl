@@ -933,7 +933,7 @@ export function SolveTaskShell({
         needHumanReview: false,
         summary,
         selectedAnswer: joined,
-        correctAnswer: correct ? joined : task.answer_key,
+        correctAnswer: correct ? joined : (threeDigitAccepted[0] ?? task.answer_key),
         mistakesFound: [],
         strengths: [],
         criteria: [],
@@ -942,7 +942,7 @@ export function SolveTaskShell({
           max_points: 2,
           selected_answer: joined,
           selected_three_digit: joined,
-          correct_answer: correct ? joined : task.answer_key,
+          correct_answer: correct ? joined : (threeDigitAccepted[0] ?? task.answer_key),
           instant_kind: "three_digit",
         },
       };
