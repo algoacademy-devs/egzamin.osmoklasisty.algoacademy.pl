@@ -17,17 +17,21 @@ const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-ground px-6 pb-16 pt-10 sm:pt-16">
-      <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-2xl flex-col items-center justify-center text-center">
+    <main className="min-h-screen bg-ground px-6 pb-8 pt-10 sm:pb-16 sm:pt-16">
+      <div className="mx-auto flex sm:min-h-[calc(100vh-5rem)] max-w-2xl flex-col items-center justify-center text-center">
         <p className="text-[11px] uppercase tracking-[0.3em] text-ink sm:text-xs">
           Matura Matematyka · 2026
         </p>
 
-        <div className="mt-4 grid grid-cols-[max-content_max-content] items-center gap-x-3 gap-y-1 justify-center text-xs text-ink-subtle">
-          <span>Poziom podstawowy</span>
-          <CountdownLine target={MATURA_PP_DATE} />
-          <span>Poziom rozszerzony</span>
-          <CountdownLine target={MATURA_PR_DATE} />
+        <div className="mt-4 flex flex-col items-center gap-2 text-ink-subtle">
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="text-[10px] uppercase tracking-[0.18em]">Do matury podstawowej pozostało</span>
+            <span className="text-xs tabular-nums"><CountdownLine target={MATURA_PP_DATE} /></span>
+          </div>
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="text-[10px] uppercase tracking-[0.18em]">Do matury rozszerzonej pozostało</span>
+            <span className="text-xs tabular-nums"><CountdownLine target={MATURA_PR_DATE} /></span>
+          </div>
         </div>
 
         <h1 className="mt-6 font-serif text-4xl leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl">
@@ -50,10 +54,6 @@ export default function LandingPage() {
             </Link>
 
             <div className="mt-6 flex flex-col items-center gap-3">
-            <p className="text-xs text-ink-subtle text-center max-w-xs">
-                Bez konta, bez instalacji. Trwa 30 sekund.
-            </p>
-
             <div className="flex items-center gap-2 text-xs">
                 <span className="text-ink/80">Masz już konto?</span>
                 <Link
@@ -68,7 +68,7 @@ export default function LandingPage() {
             </div>
       </div>
 
-      <div className="mx-auto max-w-2xl pt-16 sm:pt-24">
+      <div className="mx-auto max-w-2xl">
         <footer className="space-y-1 border-t border-border pt-3 text-center">
           <p className="text-xs leading-relaxed text-ink-subtle">
             Projekt{" "}

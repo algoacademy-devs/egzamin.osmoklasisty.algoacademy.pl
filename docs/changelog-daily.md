@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — landing: nowe etykiety odliczania, usunięto "Bez konta", naprawa spacingu na mobilce
+
+Etykiety "Poziom podstawowy/rozszerzony" zmienione na "Do matury podstawowej/rozszerzonej pozostało" ze stackowanym layoutem; usunięto tekst "Bez konta, bez instalacji. Trwa 30 sekund"; usunięto min-h wymuszające pełną wysokość viewportu na mobilce (footer wypadał poza ekran).
+
 ## 2026-04-28 — usunięto podpowiedź "Pisz czytelnie" przed uploadem zdjęcia
 
 Paragraf "Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu" usunięty z widoku solve flow.
