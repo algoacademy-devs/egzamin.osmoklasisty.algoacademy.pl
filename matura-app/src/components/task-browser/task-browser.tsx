@@ -750,7 +750,7 @@ function PaginationControls({
   visibleRangeStart,
 }: PaginationControlsProps) {
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col items-center gap-3 border-t border-border pt-4">
       <p className="hidden text-sm text-ink-muted sm:block">
         Pokazujesz{" "}
         <span className="font-semibold text-ink tabular-nums">
@@ -763,7 +763,7 @@ function PaginationControls({
 
       <nav
         aria-label="Paginacja"
-        className="flex flex-wrap items-center justify-center gap-2 sm:justify-start"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         <button
           aria-label="Poprzednia strona"

@@ -34,6 +34,22 @@ function getServerTick(): number {
   return 0;
 }
 
+export function CountdownLine({ target }: { target: Date }) {
+  const tick = useSyncExternalStore(subscribe, getCurrentTick, getServerTick);
+  const time = tick === 0 ? null : calculateTimeLeft(target, tick * 1000);
+
+  if (!time) {
+    return <span className="tabular-nums text-ink-subtle">— · — · —</span>;
+  }
+
+  return (
+    <span className="tabular-nums">
+      {time.days} dni · {String(time.hours).padStart(2, "0")} godz ·{" "}
+      {String(time.minutes).padStart(2, "0")} min
+    </span>
+  );
+}
+
 export function Countdown({
   target,
   size = "large",

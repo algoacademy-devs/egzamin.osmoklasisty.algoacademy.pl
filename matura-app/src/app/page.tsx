@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Countdown } from "@/components/landing/countdown";
+import { CountdownLine } from "@/components/landing/countdown";
 import { buildLoginUrl } from "@/lib/auth/auth-urls";
 
 const CONTACT_EMAIL = "kontakt@algoacademy.pl";
@@ -22,6 +22,13 @@ export default function LandingPage() {
         <p className="text-[11px] uppercase tracking-[0.3em] text-ink sm:text-xs">
           Matura Matematyka · 2026
         </p>
+
+        <div className="mt-4 grid grid-cols-[max-content_max-content] items-center gap-x-3 gap-y-1 justify-center text-xs text-ink-subtle">
+          <span>Poziom podstawowy</span>
+          <CountdownLine target={MATURA_PP_DATE} />
+          <span>Poziom rozszerzony</span>
+          <CountdownLine target={MATURA_PR_DATE} />
+        </div>
 
         <h1 className="mt-6 font-serif text-4xl leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl">
           Oceniamy tak,
@@ -61,32 +68,9 @@ export default function LandingPage() {
             </div>
       </div>
 
-      <div className="mx-auto max-w-2xl space-y-12 pt-16 sm:space-y-16 sm:pt-24">
-        <section className="space-y-10 text-center sm:space-y-12">
-          <p className="text-[10px] text-ink font-serif tracking-tight sm:text-2xl">
-            Do matury zostało:
-          </p>
-          <div className="space-y-10 sm:space-y-12">
-            <div className="space-y-3">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
-                Matura podstawowa
-              </p>
-              <Countdown target={MATURA_PP_DATE} size="large" />
-            </div>
-
-            <div aria-hidden="true" className="mx-auto h-px w-16 bg-border" />
-
-            <div className="space-y-3">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-ink-subtle sm:text-xs">
-                Matura rozszerzona
-              </p>
-              <Countdown target={MATURA_PR_DATE} size="medium" />
-            </div>
-          </div>
-        </section>
-
-        <footer className="space-y-2 border-t border-border pt-16 text-center">
-          <p className="pt-6 text-xs leading-relaxed text-ink-subtle">
+      <div className="mx-auto max-w-2xl pt-16 sm:pt-24">
+        <footer className="space-y-1 border-t border-border pt-3 text-center">
+          <p className="text-xs leading-relaxed text-ink-subtle">
             Projekt{" "}
             <a
               href="https://algoacademy.pl"

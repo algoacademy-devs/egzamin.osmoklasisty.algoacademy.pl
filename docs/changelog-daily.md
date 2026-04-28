@@ -18,6 +18,14 @@ przypomnieć szczegół za miesiąc.
 
 `/trening` to client-side redirect (`TreningRedirect`) który czyta `loadAttempts()` + sessionStorage skip set, woła `selectNextTask` (Elo, weakest-subtag-first) i `router.replace`uje na `/trening/${id}` zachowując `?onboarding=1` (landing wpada na `/trening?onboarding=1`, więc `OnboardingOverlay` montuje się na `/trening/[id]`); `/trening/[id]` to mirror `/solve/[id]/page.tsx` z `dynamicParams = false` + `generateStaticParams` na 541 task IDs (build × 2: 1086 → 1627 stron) używający nowo-wyeksportowanego `SolveTaskShellTrening` zamiast `SolveTaskShell`; trening shell zmienia tylko `buildSolveHref` (`/solve/${id}` → `/trening/${id}`, propaguje na sequential nav + history list + similar-task card + grading screen) i dodaje przycisk „Pomiń" w nav row na intro phase który dorzuca current task ID do `matura:trening-skip` w sessionStorage, woła `selectNextTask` excluding skip set + current, robi `router.push(/trening/${nextId})`; `/zadania/page.tsx` uproszczony do single-view browser (usuń `TreningView` helper i `?view=trening` branch); `src/components/task-browser/trening-single-task.tsx` (177 linii) skasowany jako orphaned po wyrzuceniu `?view=trening`; `nav-items.ts` matcher „Ćwicz" zmieniony na `pathname === "/trening" || pathname.startsWith("/trening/")`; landing `src/app/page.tsx:39` href zmieniony na `/trening?onboarding=1`. End-state (algorytm bez kandydatów) dziedziczony z fallbacku `selectNextTask` — retry najgorszego zadania, endless loop. Retry („Rozwiąż jeszcze raz") nadal zostaje na tym samym zadaniu (kontrola usera). Auth/quota identyczne jak `/solve` (anon=0, free=20, premium=∞).
 
+## 2026-04-28 — usunięto podpowiedź "Pisz czytelnie" przed uploadem zdjęcia
+
+Paragraf "Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu" usunięty z widoku solve flow.
+
+## 2026-04-28 — strzałki prev/next zadania na środku w solve, usunięto separator między przyciskami oceny
+
+SequentialTaskNav: zmiana z justify-between/grid-cols-2 na justify-center gap-2, usunięto placeholder-spany; usunięto `<hr>` między "Oceń za pomocą AI" a "Oceń samodzielnie".
+
 ## 2026-04-28 — zmniejszono ikonki nawigacji poprzednie/następne zadanie na mobile w solve flow
 
 Na mobile przyciski prev/next są teraz wyższe 36px zamiast 44px, a ikona 14px zamiast 16px; desktop bez zmian.
