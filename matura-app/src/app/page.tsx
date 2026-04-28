@@ -13,8 +13,9 @@ const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-ground px-6 flex flex-col items-center justify-center">
-      <div className="mx-auto w-full max-w-2xl flex flex-col items-center text-center py-8">
+    <main className="min-h-screen bg-ground px-6 flex flex-col">
+      {/* Hero — centered in remaining space */}
+      <div className="flex-1 flex flex-col items-center justify-center text-center mx-auto w-full max-w-2xl py-12">
         <p className="text-[11px] uppercase tracking-[0.3em] text-ink sm:text-xs">
           Matura Matematyka · 2026
         </p>
@@ -38,22 +39,16 @@ export default function LandingPage() {
           Zobacz jak to działa
         </Link>
 
-        <div className="mt-4 flex flex-col items-center gap-2.5">
-          <p className="text-xs text-ink-subtle text-center max-w-xs">
-            Bez konta, bez instalacji. Trwa 30 sekund.
-          </p>
-
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-ink/80">Masz już konto?</span>
-            <Link
-              href={buildLoginUrl(
-                typeof window !== "undefined" ? window.location.href : undefined,
-              )}
-              className="text-ink font-semibold hover:underline"
-            >
-              Zaloguj się
-            </Link>
-          </div>
+        <div className="mt-4 flex items-center gap-2 text-xs">
+          <span className="text-ink/80">Masz już konto?</span>
+          <Link
+            href={buildLoginUrl(
+              typeof window !== "undefined" ? window.location.href : undefined,
+            )}
+            className="text-ink font-semibold hover:underline"
+          >
+            Zaloguj się
+          </Link>
         </div>
 
         {/* Compact countdown — both exams */}
@@ -61,7 +56,7 @@ export default function LandingPage() {
           <div className="flex flex-col items-center gap-4">
             <div className="flex flex-col items-center gap-2">
               <p className="text-[9px] uppercase tracking-[0.25em] text-ink-subtle">
-                Podstawowa
+                Do matury podstawowej pozostało
               </p>
               <Countdown target={MATURA_PP_DATE} size="compact" />
             </div>
@@ -70,15 +65,17 @@ export default function LandingPage() {
 
             <div className="flex flex-col items-center gap-2">
               <p className="text-[9px] uppercase tracking-[0.25em] text-ink-subtle">
-                Rozszerzona
+                Do matury rozszerzonej pozostało
               </p>
               <Countdown target={MATURA_PR_DATE} size="compact" />
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Footer micro-attribution */}
-        <p className="mt-6 text-[10px] leading-relaxed text-ink-subtle">
+      {/* Footer — pinned to bottom */}
+      <footer className="mx-auto w-full max-w-2xl border-t border-border py-4 text-center">
+        <p className="text-[10px] leading-relaxed text-ink-subtle">
           Projekt{" "}
           <a
             href="https://algoacademy.pl"
@@ -98,7 +95,7 @@ export default function LandingPage() {
             {CONTACT_EMAIL}
           </a>
         </p>
-      </div>
+      </footer>
     </main>
   );
 }
