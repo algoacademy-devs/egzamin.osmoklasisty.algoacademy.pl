@@ -281,67 +281,71 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
         ref={containerRef}
         className="h-dvh snap-y snap-mandatory overflow-y-scroll overscroll-none"
       >
-        {list.items.map((task, idx) => (
-          <div
-            key={`${task.id}-${idx}`}
-            data-feed-index={idx}
-            className="h-dvh w-full snap-start snap-always"
-          >
-            <div className="mx-auto flex h-full w-full max-w-md flex-col">
-              <FeedCard
-                task={task}
-                userId={userId}
-                onSolved={
-                  idx === list.currentIndex ? handleSolved : undefined
-                }
-                onAdvance={
-                  idx === list.currentIndex ? handleAdvance : undefined
-                }
-                onPhaseChange={
-                  idx === list.currentIndex ? setGraderPhase : undefined
-                }
-                onClose={handleClose}
-              />
+        {list.items.map((task, idx) => {
+          const isActive = idx === list.currentIndex;
+          const showRail =
+            isActive && (graderPhase === "intro" || graderPhase === "result");
+          const showHintPill = isActive && (!hintConsumed || unseenBg);
+          return (
+            <div
+              key={`${task.id}-${idx}`}
+              data-feed-index={idx}
+              className="relative h-dvh w-full snap-start snap-always"
+            >
+              <div className="mx-auto flex h-full w-full max-w-md flex-col">
+                <FeedCard
+                  task={task}
+                  userId={userId}
+                  onSolved={isActive ? handleSolved : undefined}
+                  onAdvance={isActive ? handleAdvance : undefined}
+                  onPhaseChange={isActive ? setGraderPhase : undefined}
+                  onClose={handleClose}
+                />
+              </div>
+              {/* Right rail + bottom hint pill — rendered inside the
+                  snap-card so they scroll with the active card during
+                  a swipe-snap transition (rather than staying pinned
+                  to the viewport). Final resting positions are
+                  identical to before because each snap card is
+                  h-dvh w-full ([HUMAN] 2026-04-29: rail i hint pill
+                  powinny jechać z kartą, pozycja końcowa bez zmian). */}
+              {showRail && (
+                <FeedRailActions
+                  feedbackTriggerRef={feedbackTriggerRef}
+                  onOpenFeedback={handleOpenFeedback}
+                  onShare={handleShare}
+                />
+              )}
+              {showHintPill && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                  <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
+                    {hintConsumed
+                      ? ""
+                      : list.canGoBack
+                        ? "↑ wstecz · ↓ następne"
+                        : "↓ następne"}
+                    {unseenBg && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
+                      />
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Right rail — fixed, outside scroll container so it doesn't
-          snap-scroll with the cards. Only visible on intro/result
-          phases ([HUMAN] 2026-04-29). */}
-      {currentTask &&
-        (graderPhase === "intro" || graderPhase === "result") && (
-          <FeedRailActions
-            feedbackTriggerRef={feedbackTriggerRef}
-            onOpenFeedback={handleOpenFeedback}
-            onShare={handleShare}
-          />
-        )}
-
+      {/* Feedback popover stays at overlay level (above the scroll
+          container) so it floats over whichever card is active and
+          doesn't get clipped by snap-card overflow. */}
       <FeedbackPopover
         open={feedbackOpen}
         onClose={handleCloseFeedback}
         triggerRef={feedbackTriggerRef}
       />
-
-      {(!hintConsumed || unseenBg) && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
-            {hintConsumed
-              ? ""
-              : list.canGoBack
-                ? "↑ wstecz · ↓ następne"
-                : "↓ następne"}
-            {unseenBg && (
-              <span
-                aria-hidden="true"
-                className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
-              />
-            )}
-          </span>
-        </div>
-      )}
 
       <FeedOnboardingOverlay />
     </div>

@@ -80,6 +80,20 @@ Market window kwiecień/maj 2026 — pierwszy kontakt z apką musi działać.
   `/cwicz/feed?t=<id>` i title na "Projekt Matura: zadanie X". Łączone:
   zachowane main's URL/title + moja zmienna `currentTask` (vs poprzedni
   `queue.currentTask`). feed-rail-actions.tsx z #113 auto-merged.
+- 2026-04-28 — [HUMAN] Rail (Save / Pomiń / Udostępnij + Szczegóły)
+  powinien jechać razem z kartą podczas scroll-snap swipe; pozycja
+  końcowa (right-3 bottom-16) bez zmian. Rail przeniesiony z poziomu
+  `data-feed-overlay` (fixed inset-0) do wewnątrz każdego snap-card
+  diva (`relative h-dvh w-full snap-start snap-always`). Renderowany
+  tylko dla active card + intro/result phase. Snap-card ma h-dvh =
+  viewport height → `absolute right-3 bottom-16` daje identyczną
+  finalną pozycję. Podczas scrolla rail przesuwa się z parent snap
+  divem (native CSS, zero JS). tsc/lint/build green.
+- 2026-04-28 — [HUMAN] Bottom hint pill ("↑ wstecz · ↓ następne" /
+  unseenBg dot) też powinna jechać z kartą, nie zostawać przy
+  viewport. Pill też przeniesiony do snap-card diva (gated by
+  `isActive`). Pozycja `absolute inset-x-0 bottom-3` bez zmian
+  wizualnie bo snap card ma h-dvh w-full. tsc/build green.
 
 ## Edge cases / gotchas odkryte podczas pracy
 - **Per-card prop gating** — Tylko active card dostaje
