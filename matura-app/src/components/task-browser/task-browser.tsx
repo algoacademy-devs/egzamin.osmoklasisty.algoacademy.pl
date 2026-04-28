@@ -23,6 +23,7 @@ import {
   getServerSnapshot,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { loadTargetLevel } from "@/lib/target-level";
 import { SparkleIcon } from "@/components/ui/icons";
 import type { TaskListItem } from "@/lib/types";
 import {
@@ -40,7 +41,9 @@ import {
   difficultyColor,
   difficultyLabel,
   formatSubTag,
+  matchesDifficultyBand,
   type DifficultyClass,
+  type DifficultyBandId,
 } from "@/lib/task-presentation";
 import { FilterBar } from "@/components/task-browser/filter-bar";
 // FilterPanel + FilterSheet dropped from active imports 2026-04-23 with
@@ -56,16 +59,6 @@ type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
 type AttemptFilter = "all" | "attempted" | "not_attempted";
 
-const RATING_MIN = 800;
-const RATING_MAX = 2200;
-const RATING_PRESETS = [
-  { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN },
-  { label: "Bardzo łatwe", max: 1079, min: RATING_MIN },
-  { label: "Łatwe", max: 1429, min: 1080 },
-  { label: "Średnie", max: 1709, min: 1430 },
-  { label: "Trudne", max: 1989, min: 1710 },
-  { label: "Bardzo trudne", max: RATING_MAX, min: 1990 },
-] as const;
 
 const TASKS_PER_PAGE = 24;
 
@@ -88,30 +81,15 @@ function isAttemptFilter(value: string | null): value is AttemptFilter {
   return value === "all" || value === "attempted" || value === "not_attempted";
 }
 
-function parseRating(value: string | null, fallback: number): number {
-  if (!value) return fallback;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-function clampRating(value: number): number {
-  // Preset bucket boundaries (1079, 1429, 1709, 1989) are NOT multiples
-  // of any step, so we must not step-round here — otherwise preset values
-  // shift on URL round-trip and `activeRatingPresetKey` can't match them,
-  // making the Trudność <select> always display "Wszystkie" regardless
-  // of the actual filter. Clamp to range only.
-  return Math.min(RATING_MAX, Math.max(RATING_MIN, value));
-}
-
-function normalizeRatingRange(min: number, max: number): [number, number] {
-  const normalizedMin = clampRating(min);
-  const normalizedMax = clampRating(max);
-
-  if (normalizedMin <= normalizedMax) {
-    return [normalizedMin, normalizedMax];
-  }
-
-  return [normalizedMax, normalizedMin];
+function isDifficultyBandId(value: string | null): value is DifficultyBandId {
+  return (
+    value === "all" ||
+    value === "very_easy" ||
+    value === "easy" ||
+    value === "medium" ||
+    value === "hard" ||
+    value === "very_hard"
+  );
 }
 
 function isSortKey(value: string | null): value is SortKey {
@@ -200,10 +178,9 @@ export function TaskBrowser({
   const attemptFilter = isAttemptFilter(searchParams.get("attempt_status"))
     ? (searchParams.get("attempt_status") as AttemptFilter)
     : "all";
-  const [ratingMin, ratingMax] = normalizeRatingRange(
-    parseRating(searchParams.get("rating_min"), RATING_MIN),
-    parseRating(searchParams.get("rating_max"), RATING_MAX),
-  );
+  const difficulty: DifficultyBandId = isDifficultyBandId(searchParams.get("difficulty"))
+    ? (searchParams.get("difficulty") as DifficultyBandId)
+    : "all";
   const defaultSort: SortKey = "year";
   const defaultDir: SortDir = "desc";
   const sort = isSortKey(searchParams.get("sort"))
@@ -278,7 +255,7 @@ export function TaskBrowser({
           ) {
             return false;
           }
-          if (task.difficulty_rating < ratingMin || task.difficulty_rating > ratingMax) return false;
+          if (!matchesDifficultyBand(task, difficulty)) return false;
           return true;
         })
         .sort((left, right) => {
@@ -310,8 +287,7 @@ export function TaskBrowser({
       taskType,
       attemptFilter,
       queryTokens,
-      ratingMin,
-      ratingMax,
+      difficulty,
       sort,
       dir,
       taskSearchIndices,
@@ -341,8 +317,7 @@ export function TaskBrowser({
     year !== "all" ||
     taskType !== "all" ||
     attemptFilter !== "all" ||
-    ratingMin !== RATING_MIN ||
-    ratingMax !== RATING_MAX;
+    difficulty !== "all";
 
   // activeFilterCount + sheetOpen dropped 2026-04-23 along with the
   // "Więcej filtrów" button — there's no longer a UI affordance that
@@ -352,19 +327,17 @@ export function TaskBrowser({
   // Apply the user's stored matura level preference (PP/PR) on cold visits.
   // Only runs once on mount; skipped when the URL already has an explicit
   // `?level=` param (bookmarks, share links, user explicitly changed it).
+  // Uses the canonical `loadTargetLevel` helper so the [HUMAN] 2026-04-28
+  // default ("PR") fires even when localStorage is empty.
   const levelPrefApplied = useRef(false);
   useEffect(() => {
     if (levelPrefApplied.current || levelParamPresent) return;
     levelPrefApplied.current = true;
-    try {
-      const stored = window.localStorage.getItem("matura:target-level");
-      if (stored === "PP" || stored === "PR") {
-        const nextParams = new URLSearchParams(window.location.search);
-        nextParams.set("level", stored);
-        router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
-      }
-    } catch {
-      // localStorage not available
+    const stored = loadTargetLevel();
+    if (stored === "PP" || stored === "PR") {
+      const nextParams = new URLSearchParams(window.location.search);
+      nextParams.set("level", stored);
+      router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
     }
   }, [levelParamPresent, pathname, router]);
 
@@ -391,8 +364,7 @@ export function TaskBrowser({
         value.trim() === "" ||
         value === "all" ||
         (name === "page" && value === "1") ||
-        (name === "rating_min" && value === String(RATING_MIN)) ||
-        (name === "rating_max" && value === String(RATING_MAX))
+        (name === "difficulty" && value === "all")
       ) {
         nextParams.delete(name);
       } else {
@@ -437,8 +409,7 @@ export function TaskBrowser({
       dir: defaultDir,
       level: "all",
       mega_tag: "all",
-      rating_max: String(RATING_MAX),
-      rating_min: String(RATING_MIN),
+      difficulty: "all",
       sort: defaultSort,
       sub_tag: "all",
       attempt_status: "all",
@@ -487,8 +458,7 @@ export function TaskBrowser({
         query={taskQuery}
         subTag={subTag}
         year={year}
-        ratingMin={ratingMin}
-        ratingMax={ratingMax}
+        difficulty={difficulty}
         sort={
           // FilterBar's sort dropdown only surfaces a curated subset of
           // SortKey. If the URL carries an advanced key not in the dropdown
@@ -508,19 +478,14 @@ export function TaskBrowser({
         taskType={taskType}
         availableSubTags={availableSubTags}
         years={years}
-        ratingPresets={RATING_PRESETS}
         hasActiveFilters={hasActiveFilters}
         onQueryChange={(value) => updateSearchParam("q", value)}
         onSubTagChange={(value) => {
           navigateSearchParams({ sub_tag: value, page: "1" });
         }}
         onYearChange={(value) => updateSearchParam("year", value)}
-        onRatingPresetChange={(min, max) => {
-          navigateSearchParams({
-            rating_min: String(min),
-            rating_max: String(max),
-            page: "1",
-          });
+        onDifficultyChange={(value) => {
+          navigateSearchParams({ difficulty: value, page: "1" });
         }}
         onSortChange={(nextSort, nextDir) => {
           navigateSearchParams({
@@ -784,7 +749,7 @@ function PaginationControls({
   visibleRangeStart,
 }: PaginationControlsProps) {
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col items-center gap-3 border-t border-border pt-4">
       <p className="hidden text-sm text-ink-muted sm:block">
         Pokazujesz{" "}
         <span className="font-semibold text-ink tabular-nums">
@@ -797,7 +762,7 @@ function PaginationControls({
 
       <nav
         aria-label="Paginacja"
-        className="flex flex-wrap items-center justify-center gap-2 sm:justify-start"
+        className="flex flex-wrap items-center justify-center gap-2"
       >
         <button
           aria-label="Poprzednia strona"

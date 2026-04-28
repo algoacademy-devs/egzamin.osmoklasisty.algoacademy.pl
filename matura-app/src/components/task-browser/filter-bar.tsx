@@ -2,7 +2,11 @@
 
 import { useRef, useState } from "react";
 import { ChevronDownIcon } from "@/components/ui/icons";
-import { formatSubTag } from "@/lib/task-presentation";
+import {
+  DIFFICULTY_BANDS,
+  formatSubTag,
+  type DifficultyBandId,
+} from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
 type SubFilter = TaskListItem["sub_tag"] | "all";
@@ -12,29 +16,21 @@ export type FilterBarSortDir = "asc" | "desc";
 
 export type TaskTypeFilter = "all" | "closed" | "open";
 
-interface RatingPreset {
-  label: string;
-  min: number;
-  max: number;
-}
-
 export interface FilterBarProps {
   query: string;
   subTag: SubFilter;
   year: string;
-  ratingMin: number;
-  ratingMax: number;
+  difficulty: DifficultyBandId;
   sort: FilterBarSortKey;
   dir: FilterBarSortDir;
   taskType: TaskTypeFilter;
   availableSubTags: TaskListItem["sub_tag"][];
   years: number[];
-  ratingPresets: readonly RatingPreset[];
   hasActiveFilters: boolean;
   onQueryChange: (value: string) => void;
   onSubTagChange: (sub: SubFilter) => void;
   onYearChange: (year: string) => void;
-  onRatingPresetChange: (min: number, max: number) => void;
+  onDifficultyChange: (value: DifficultyBandId) => void;
   onSortChange: (sort: FilterBarSortKey, dir: FilterBarSortDir) => void;
   onTaskTypeChange: (taskType: TaskTypeFilter) => void;
   onResetFilters: () => void;
@@ -141,19 +137,17 @@ export function FilterBar(props: FilterBarProps) {
     query,
     subTag,
     year,
-    ratingMin,
-    ratingMax,
+    difficulty,
     sort,
     dir,
     taskType,
     availableSubTags,
     years,
-    ratingPresets,
     hasActiveFilters,
     onQueryChange,
     onSubTagChange,
     onYearChange,
-    onRatingPresetChange,
+    onDifficultyChange,
     onSortChange,
     onTaskTypeChange,
     onResetFilters,
@@ -182,10 +176,7 @@ export function FilterBar(props: FilterBarProps) {
     (year !== "all" ? 1 : 0) +
     (subTag !== "all" ? 1 : 0) +
     (taskType !== "all" ? 1 : 0) +
-    (ratingMin !== (ratingPresets[0]?.min ?? 800) ||
-    ratingMax !== (ratingPresets[0]?.max ?? 2200)
-      ? 1
-      : 0) +
+    (difficulty !== "all" ? 1 : 0) +
     (sort !== "year" || dir !== "desc" ? 1 : 0);
 
   return (
@@ -282,19 +273,15 @@ export function FilterBar(props: FilterBarProps) {
             </span>
             <SelectField
               id="filter-difficulty"
-              value={String(
-                ratingPresets.findIndex(
-                  (p) => p.min === ratingMin && p.max === ratingMax,
-                ),
-              )}
-              onChange={(e) => {
-                const p = ratingPresets[Number(e.target.value)];
-                if (p) onRatingPresetChange(p.min, p.max);
-              }}
+              value={difficulty}
+              onChange={(e) =>
+                onDifficultyChange(e.target.value as DifficultyBandId)
+              }
             >
-              {ratingPresets.map((p, i) => (
-                <option key={p.label} value={i}>
-                  {p.label}
+              <option value="all">Wszystkie</option>
+              {DIFFICULTY_BANDS.map((band) => (
+                <option key={band.id} value={band.id}>
+                  {band.label}
                 </option>
               ))}
             </SelectField>

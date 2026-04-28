@@ -1662,40 +1662,32 @@ function SequentialTaskNav({
   return (
     <nav
       aria-label="Sąsiednie zadania w bazie"
-      className="grid grid-cols-2 gap-2"
+      className="flex items-center justify-center gap-2"
     >
-      <div className="min-w-0">
-        {prevTask ? (
-          <Link
-            href={buildSolveHref(prevTask.id)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-          >
-            <BackIcon width={16} height={16} aria-hidden="true" />
-            <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
-          </Link>
-        ) : (
-          <span className="block min-h-11" aria-hidden="true" />
-        )}
-      </div>
-      <div className="min-w-0">
-        {nextTask ? (
-          <Link
-            href={buildSolveHref(nextTask.id)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-          >
-            <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
-            <ArrowRightIcon width={16} height={16} aria-hidden="true" />
-          </Link>
-        ) : (
-          <span className="block min-h-11" aria-hidden="true" />
-        )}
-      </div>
+      {prevTask ? (
+        <Link
+          href={buildSolveHref(prevTask.id)}
+          className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+          style={{
+            transition: "background-color var(--motion-fast) ease-out",
+          }}
+        >
+          <BackIcon className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
+        </Link>
+      ) : null}
+      {nextTask ? (
+        <Link
+          href={buildSolveHref(nextTask.id)}
+          className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+          style={{
+            transition: "background-color var(--motion-fast) ease-out",
+          }}
+        >
+          <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
+          <ArrowRightIcon className="size-4" aria-hidden="true" />
+        </Link>
+      ) : null}
     </nav>
   );
 }
@@ -1932,15 +1924,6 @@ function SolveIntro({
             />
           ) : null}
 
-          {/* Pre-solve reminder — one line placed right before the upload
-              CTA, not after. Temporal-correct per Norman §6 Mapping (see
-              audit #19, #20): these hints are useful *before* the student
-              goes to paper. Copy softened 2026-04-23 from the list-of-facts
-              variant to a warmer multi-clause sentence. */}
-          <p className="px-1 text-[13px] leading-relaxed text-ink-muted">
-            Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu.
-          </p>
-
           {/* Primary CTA — single button per audit #21: on desktop the
               old "Zrób zdjęcie" + "Załącz z galerii" pair did the same
               thing (both opened the file picker); on mobile the OS action
@@ -1961,11 +1944,6 @@ function SolveIntro({
             Oceń za pomocą AI
           </Button>
 
-          {task.max_points >= 1 ? (
-            <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
-              <hr className="flex-1 border-border" />
-            </div>
-          ) : null}
 
           {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
               ABCD/TF tasks don't need rubric-based self-assessment; they have exact

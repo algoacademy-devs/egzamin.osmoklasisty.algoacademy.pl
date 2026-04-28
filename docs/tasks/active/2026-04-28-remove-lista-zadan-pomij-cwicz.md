@@ -26,16 +26,18 @@ Founder request 2026-04-28 — uproszczenie flow, eliminacja escape-hatchy z wid
 
 ## Stan pracy
 
-**2026-04-28** — Zmiana kompletna:
-- `solve-task-shell.tsx`: usunięty cały blok nav-row (faza intro/result/self-grade),
-  usunięty import `hrefToZadaniaList`, usunięta zmienna `backToProgressList`
-- `trening-single-task.tsx`: usunięty przycisk "Pomiń" z `SingleTaskCard`,
-  usunięty prop `onSkip`, usunięty stan `skipped` + funkcje `onSkip`/`onResetSkips`,
-  usunięty przycisk "Pokaż pominięte", uproszczony filtr w `pick` memo,
-  zaktualizowany JSDoc. tsc + lint czyste.
+**2026-04-28** — Zmiana kompletna (po merge z main):
+- `solve-task-shell.tsx`: usunięty cały blok nav-row (Lista zadań/Postępy/Ćwicz),
+  usunięty import `hrefToZadaniaList`, usunięte zmienne `backToProgressList` i `fromTrening`,
+  usunięty blok "Pomiń to zadanie →" z `SolveIntro` (dodany przez main w ramach `/trening` refaktoryzacji)
+- `trening-single-task.tsx`: plik skasowany w main (refaktoryzacja `/trening/[id]`) —
+  konflikt modify/delete rozwiązany przez przyjęcie kasowania
+- tsc + lint czyste po merge
 
 ## Edge cases / gotchas
 
-- `BackIcon` import zostaje (używany w `SequentialTaskNav` line ~1698)
-- `useState` zostaje w imports (nadal używany dla `topicFilter`/`yearFilter`)
+- Main refaktoryzował cały trening flow (nowe trasy `/trening` + `/trening/[id]`,
+  usunął TreningSingleTask) i dodał nowy link "Pomiń to zadanie →" w SolveIntro
+  via `fromTrening` — ten też wycięty zgodnie z intencją użytkownika
+- `BackIcon` import zostaje (używany w `SequentialTaskNav`)
 - Ostrzeżenia lint pre-existing (nie z tej zmiany)
