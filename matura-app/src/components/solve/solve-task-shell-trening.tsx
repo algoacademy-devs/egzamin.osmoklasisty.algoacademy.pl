@@ -1666,7 +1666,7 @@ function ArkuszTaskStemImage({
   );
 }
 
-/** Collapsible task stem — same shell as „Szczegóły oceny” (`details` + `summary`). */
+/** Collapsible task stem — same shell as „Szczegóły oceny" (`details` + `summary`). */
 function TaskStemAccordion({
   task,
   defaultOpen,
@@ -2929,7 +2929,7 @@ function SolveResultView({
          * Self-grade and instant paths both skip the support card.
          */}
         {feedbackSlot || isAiGradeResult ? (
-          <div className=”space-y-3”>
+          <div className="space-y-3">
             {feedbackSlot}
             {isAiGradeResult ? <BetterModelSupportCard /> : null}
           </div>
