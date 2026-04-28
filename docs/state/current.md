@@ -20,6 +20,17 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`fix-feed-ios-swipe`](../tasks/active/2026-04-29-fix-feed-ios-swipe.md) —
+  **P1, 2026-04-29**, branch `fix/feed-ios-swipe-scroll`. Wyklucza
+  `/cwicz/feed` z global shell (kasuje page-scroll pod fixed-dvh
+  overlay'em na iOS Safari — `<main min-h-screen>` = 100vh > visible
+  viewport przy zwiniętym toolbarze). Niżej swipe thresholdy
+  (40→20 px floor, 90→60 distance, 300→200 velocity, dragElastic 0.3→0.1)
+  pod realne iOS finger flicki (15-40 px @ 200-300 px/s). Inner stem +
+  rubric scroll containment (`overscroll-contain` + `touch-pan-y`).
+  Cel: TikTok-feel na iOS Safari/Chrome/PWA, zero regresji na innych
+  route'ach. PR pending.
+
 - [`cwicz-feed-tiktok-style`](../tasks/active/2026-04-28-cwicz-feed-tiktok-style.md) —
   **P2 retention play, 2026-04-28**, branch `feat/cwicz-feed-tiktok-style`.
   **Code-complete, awaiting PR review.** Pure-additive prototyp `/cwicz/feed`

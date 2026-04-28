@@ -50,9 +50,15 @@ export interface FeedShellProps {
 // 30px flick advanced, a slow 60px drag did not. Combining keeps the
 // floor predictable while still letting flicks land. [HUMAN] 2026-04-29
 // across five rounds: "sam dobierz, troche za czuly troche za malo".
-const SWIPE_MIN_PX = 40;
-const SWIPE_DISTANCE_PX = 90;
-const SWIPE_VELOCITY = 300;
+//
+// Round 6 (2026-04-29 iOS pass): real iOS finger flicks land 15-40px at
+// 200-300 px/s — desktop-tuned 40/90/300 made flicks feel dead. Lowered
+// to 20/60/200. Desktop wheel/trackpad has its own accumulator (100px
+// trigger + 600ms lock — see WHEEL_TRIGGER_PX/WHEEL_LOCK_MS), so this
+// only changes touch-drag behaviour.
+const SWIPE_MIN_PX = 20;
+const SWIPE_DISTANCE_PX = 60;
+const SWIPE_VELOCITY = 200;
 // Tinder-style "intensity escape" gesture: a fast strong pull DOWN
 // dismisses the whole feed and surfaces the host page's bottom nav
 // ([HUMAN] 2026-04-29: "scrollnac w dol szybciutko co powoduje
@@ -385,7 +391,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
                 className="absolute inset-0 flex flex-col touch-none"
               style={{ y: dragY, opacity: dragOpacity }}
               drag="y"
-              dragElastic={0.3}
+              dragElastic={0.1}
               dragMomentum={false}
               onDragEnd={handleDragEnd}
               initial={{ y: 60, opacity: 0 }}

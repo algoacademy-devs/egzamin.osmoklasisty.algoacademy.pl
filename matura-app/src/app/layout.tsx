@@ -71,12 +71,16 @@ export default async function RootLayout({
   // algoacademy.pl's better-auth.
   //
   // Shell visibility: anon users see the nav shell on every page EXCEPT "/"
-  // (landing), which keeps its full-bleed single-viewport design. Middleware
-  // sets "x-pathname" on every page request so we can check here without
-  // a client-side usePathname() call.
+  // (landing) and "/cwicz/feed" (TikTok-style full-bleed feed). Both keep
+  // a single-viewport design where the shell's <main min-h-screen> would
+  // produce visible page-scroll under a fixed-dvh overlay on iOS Safari
+  // (100vh = largest viewport with toolbar collapsed > visible viewport).
+  // Middleware sets "x-pathname" on every page request so we can check
+  // here without a client-side usePathname() call.
   const headersList = await headers();
   const currentPathname = headersList.get("x-pathname") ?? "/";
-  const showShell = currentPathname !== "/";
+  const showShell =
+    currentPathname !== "/" && !currentPathname.startsWith("/cwicz/feed");
 
   const user = await getUser();
   const displayName = user?.name?.trim() || user?.email || null;
