@@ -197,6 +197,7 @@ export function AttemptToast() {
     <div
       role="status"
       aria-live="polite"
+      data-toast="attempt"
       className="pointer-events-none fixed inset-x-4 bottom-[calc(64px+env(safe-area-inset-bottom)+16px)] z-50 flex justify-center lg:inset-auto lg:bottom-4 lg:right-4 lg:justify-end"
     >
       {toast.resultHref ? (

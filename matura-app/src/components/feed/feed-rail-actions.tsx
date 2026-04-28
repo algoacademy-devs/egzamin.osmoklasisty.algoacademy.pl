@@ -1,5 +1,6 @@
 "use client";
 
+import { forwardRef } from "react";
 import { ProgressIcon } from "@/components/ui/icons";
 
 interface IconButtonProps {
@@ -14,69 +15,64 @@ interface IconButtonProps {
   children: React.ReactNode;
 }
 
-function IconButton({
-  label,
-  caption,
-  active,
-  disabled,
-  onClick,
-  children,
-}: IconButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      className="flex flex-col items-center gap-1 disabled:opacity-40"
-    >
-      <span
-        className={`flex h-11 w-11 items-center justify-center rounded-pill border bg-surface transition-colors ${
-          active
-            ? "border-accent-dark bg-accent-soft text-accent-ink"
-            : "border-border text-ink-muted"
-        }`}
+const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
+  function IconButton(
+    { label, caption, active, disabled, onClick, children },
+    ref,
+  ) {
+    return (
+      <button
+        ref={ref}
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={label}
+        className="flex flex-col items-center gap-1 disabled:opacity-40"
       >
-        {children}
-      </span>
-      <span className="text-[11px] leading-none text-ink-subtle">
-        {caption}
-      </span>
-    </button>
-  );
-}
+        <span
+          className={`flex h-11 w-11 items-center justify-center rounded-pill border bg-surface transition-colors ${
+            active
+              ? "border-accent-dark bg-accent-soft text-accent-ink"
+              : "border-border text-ink-muted"
+          }`}
+        >
+          {children}
+        </span>
+        <span className="text-[11px] leading-none text-ink-subtle">
+          {caption}
+        </span>
+      </button>
+    );
+  },
+);
 
 export interface FeedRailActionsProps {
   taskId: string;
   showAfterSubmit: boolean;
   /**
-   * Number of AI-graded attempts the user has not yet opened in /solve
-   * (result view). Drives the bell's accent dot — > 0 = colored marker,
-   * 0 = nothing. Source-of-truth lives in `lib/attempt-grade-seen` +
-   * `lib/attempts` (same pair powers the "Sprawdź ocenę" badge on
-   * /rozwiazania), so the dot clears live as soon as the user opens any
-   * outstanding result.
+   * Ref forwarded onto the "Daj znać" chat-bubble trigger so the
+   * FeedbackPopover's click-outside handler can exclude it (otherwise
+   * tapping the trigger while the popover is open would race the
+   * toggle and snap-close the popover).
    */
-  unseenGradeCount: number;
-  onOpenNotifications: () => void;
+  feedbackTriggerRef?: React.RefObject<HTMLButtonElement | null>;
+  onOpenFeedback: () => void;
   onShare: () => void;
 }
 
 export function FeedRailActions({
   taskId,
   showAfterSubmit,
-  unseenGradeCount,
-  onOpenNotifications,
+  feedbackTriggerRef,
+  onOpenFeedback,
   onShare,
 }: FeedRailActionsProps) {
-  const hasUnseen = unseenGradeCount > 0;
-
   // Order top → bottom: Szczegóły (only after submit, sits at the top
   // because it's contextual), then Postępy (link to /progress), then the
-  // Powiadomienia bell, with Udostępnij at the very bottom — the canonical
-  // TikTok last-button slot. Powiadomienia sits second-from-bottom (the
-  // old Zapisz slot) so muscle memory for Share holds when transitioning
-  // intro → result.
+  // "Daj znać" chat-bubble button (replaces the old Powiadomienia bell —
+  // [HUMAN] 2026-04-28 wanted feedback collection on the feed itself, the
+  // notifications entry point lives elsewhere on the app), with Udostępnij
+  // at the very bottom — the canonical TikTok last-button slot.
   //
   // The whole stack sits inside a translucent cream `rounded-pill` tray
   // — that backdrop gives the icons enough contrast to sit on top of
@@ -84,7 +80,7 @@ export function FeedRailActions({
   // reserve right padding. Same radius family (`rounded-pill`) as the
   // inner icon circles so the brand "max 2 radii" rule still holds.
   return (
-    <div className="pointer-events-auto absolute right-3 bottom-16 z-10 flex flex-col gap-4 sm:bottom-20">
+    <div className="pointer-events-auto absolute right-3 bottom-[214px] z-10 flex flex-col gap-4 sm:bottom-[230px]">
       {showAfterSubmit && (
         <a
           href={`/task/${taskId}`}
@@ -114,24 +110,12 @@ export function FeedRailActions({
       </a>
 
       <IconButton
-        label={
-          hasUnseen
-            ? `Powiadomienia (${unseenGradeCount} nowych ocen)`
-            : "Powiadomienia"
-        }
-        caption="Powiadomienia"
-        active={hasUnseen}
-        onClick={onOpenNotifications}
+        ref={feedbackTriggerRef}
+        label="Daj znać co myślisz"
+        caption="Daj opinię"
+        onClick={onOpenFeedback}
       >
-        <span className="relative flex items-center justify-center">
-          <BellIcon />
-          {hasUnseen && (
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-accent"
-            />
-          )}
-        </span>
+        <ChatBubbleIcon />
       </IconButton>
 
       <IconButton label="Udostępnij" caption="Udostępnij" onClick={onShare}>
@@ -141,25 +125,20 @@ export function FeedRailActions({
   );
 }
 
-function BellIcon() {
-  // Stroke-based bell, matches the line-art style of the other inline
-  // icons in this file (ShareIcon / TagIcon) and the icon library in
-  // `components/ui/icons.tsx`.
+function ChatBubbleIcon() {
+  // Stroke-based speech bubble, matches the line-art style of the other
+  // inline icons in this file (ShareIcon / TagIcon) and the icon library
+  // in `components/ui/icons.tsx`. Same shape as the global FeedbackWidget
+  // pill icon — visual consistency between the two entry points.
   return (
-    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
       <path
-        d="M4 11V7.5a4 4 0 1 1 8 0V11l1 1.5H3L4 11Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M6.5 13a1.5 1.5 0 0 0 3 0"
+        d="M4 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

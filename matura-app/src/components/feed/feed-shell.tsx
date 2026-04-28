@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
 import { findFeedTask } from "@/lib/feed/feed-task";
@@ -19,22 +12,11 @@ import {
 import { useFeedList } from "@/lib/feed/use-feed-list";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
 import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
-import {
-  isAiModelGradedAttempt,
-  loadAttempts,
-  subscribeToAttempts,
-  getServerSnapshot as getAttemptsServerSnapshot,
-} from "@/lib/attempts";
-import {
-  isAttemptGradeResultUnseen,
-  getGradeSeenServerSnapshot,
-  getGradeSeenVersion,
-  subscribeAttemptGradeSeen,
-} from "@/lib/attempt-grade-seen";
 import { FeedCard } from "@/components/feed/feed-card";
 import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
+import { FeedbackPopover } from "@/components/feedback/feedback-widget";
 
 // Module-level guard: clearHistoryIfFreshEntry runs once per JS module
 // load. The sessionStorage flag inside it makes remounts (HMR / route
@@ -96,29 +78,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   const bg = useBackgroundGrading();
   const [unseenBg, setUnseenBg] = useState(false);
 
-  // Powiadomienia (right-rail bell) — count of AI-graded attempts the user
-  // hasn't opened yet. Live-updates via useSyncExternalStore so the dot
-  // clears the moment a result is opened, no remount needed.
-  const attempts = useSyncExternalStore(
-    subscribeToAttempts,
-    loadAttempts,
-    getAttemptsServerSnapshot,
-  );
-  const gradeSeenVersion = useSyncExternalStore(
-    subscribeAttemptGradeSeen,
-    getGradeSeenVersion,
-    getGradeSeenServerSnapshot,
-  );
-  const unseenGradeCount = useMemo(() => {
-    void gradeSeenVersion;
-    let count = 0;
-    for (const a of attempts) {
-      if (!isAiModelGradedAttempt(a)) continue;
-      if (!isAttemptGradeResultUnseen(a.id)) continue;
-      count += 1;
-    }
-    return count;
-  }, [attempts, gradeSeenVersion]);
+  // "Daj znać" popover state — owned here because the trigger lives in the
+  // right-rail (FeedRailActions) but the popover should sit above the feed
+  // overlay and persist across card scrolls. The triggerRef is passed down
+  // so the popover's click-outside handler can exclude trigger clicks.
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const feedbackTriggerRef = useRef<HTMLButtonElement>(null);
 
   const currentTask = list.items[list.currentIndex] ?? null;
 
@@ -299,9 +264,13 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     }
   };
 
-  const handleOpenNotifications = useCallback(() => {
-    router.push("/rozwiazania");
-  }, [router]);
+  const handleOpenFeedback = useCallback(() => {
+    setFeedbackOpen((prev) => !prev);
+  }, []);
+
+  const handleCloseFeedback = useCallback(() => {
+    setFeedbackOpen(false);
+  }, []);
 
   return (
     <div data-feed-overlay="true" className="fixed inset-0 z-50 bg-ground">
@@ -349,11 +318,17 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
           <FeedRailActions
             taskId={currentTask.id}
             showAfterSubmit={hasResultForCurrent}
-            unseenGradeCount={unseenGradeCount}
-            onOpenNotifications={handleOpenNotifications}
+            feedbackTriggerRef={feedbackTriggerRef}
+            onOpenFeedback={handleOpenFeedback}
             onShare={handleShare}
           />
         )}
+
+      <FeedbackPopover
+        open={feedbackOpen}
+        onClose={handleCloseFeedback}
+        triggerRef={feedbackTriggerRef}
+      />
 
       {(!hintConsumed || unseenBg) && (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">

@@ -5,8 +5,13 @@
    on the card; the toast is redundant noise. FeedShell toggles
    `body.feed-active` on mount/unmount via useEffect — using a body
    class instead of :has() to keep the rule simple and predictable.
-   Other routes keep the toast unchanged. */
-body.feed-active [role="status"][aria-live="polite"] {
+   Other routes keep the toast unchanged.
+
+   Targets `[data-toast="attempt"]` specifically — earlier this rule
+   matched any `role="status"`/`aria-live="polite"` node, which also
+   suppressed the FeedbackPopover success toast ("Dzięki, przeczytamy")
+   when the in-rail "Daj znać" button was used on the feed. */
+body.feed-active [data-toast="attempt"] {
   display: none !important;
 }
 
