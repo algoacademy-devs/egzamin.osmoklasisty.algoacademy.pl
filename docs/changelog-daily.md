@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — onboarding step 1: hint o Profilu, poprawka kopii w step 2
+
+Dodano podpis „Później możesz zmienić swój wybór w zakładce „Profil"." pod treścią pierwszego kroku onboardingu; w kroku 2 (Progres) skrócono zdanie końcowe z „żebyś nie tracił" na „Dzięki temu nie tracisz czasu na to, co już umiesz".
+
 ## 2026-04-28 — per-user target level (PP/PR) persistowany w DB, default rozszerzona
 
 Nowa tabela `user_settings` (1:1 z `users`, FK CASCADE) trzyma wybór poziomu matury; endpoint `/api/profile/target-level` GET+POST; hydrator `TargetLevelSync` w root layoucie seeds localStorage z DB i forwarduje zmiany przez fire-and-forget POST, więc wszystkie 9 LS-konsumujących powierzchni (browser, recommender, progress, trening, toggle) reaguje natychmiast; default ustawiony na "PR" w `loadTargetLevel`/profile toggle/inline copies — anon i unset users widzą rozszerzoną.

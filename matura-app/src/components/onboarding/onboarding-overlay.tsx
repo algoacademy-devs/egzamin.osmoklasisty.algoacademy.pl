@@ -39,14 +39,14 @@ const STEPS: StepConfig[] = [
     index: 2,
     eyebrow: "2 z 4 — Progres",
     title: "Pamiętamy, w czym jesteś dobry.",
-    body: "Każde rozwiązane zadanie zasila Twój ranking po temacie. System dobiera kolejne zadania pod Twoje słabe miejsca, żebyś nie tracił czasu na to, co już umiesz.",
+    body: "Każde rozwiązane zadanie zasila Twój ranking po temacie. System dobiera kolejne zadania pod Twoje słabe miejsca. Dzięki temu nie tracisz czasu na to, co już umiesz.",
     visual: "progres",
   },
   {
     index: 3,
     eyebrow: "3 z 4 — Trening",
     title: "Zrób zdjęcie. Dostaniesz punkty.",
-    body: "Robisz zdjęcie rozwiązania na kartce i w ~30 sekund widzisz, ile punktów dostałoby się na maturze — z komentarzem do każdego kryterium z rubryki CKE.",
+    body: "Robisz zdjęcie rozwiązania na kartce i w ~30 sekund widzisz, ile punktów dostałoby Twoje rozwiązanie na maturze — z komentarzem do każdego kryterium z rubryki CKE.",
     visual: "trening",
   },
   {
@@ -159,6 +159,11 @@ export function OnboardingOverlay() {
         >
           {config.body}
         </p>
+        {step === 1 && (
+          <p className="mt-2 text-xs text-ink-subtle">
+            Później możesz zmienić swój wybór w zakładce &bdquo;Profil&rdquo;.
+          </p>
+        )}
 
         <div className="mt-5">
           <StepVisual visual={config.visual} />
