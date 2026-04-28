@@ -20,6 +20,7 @@ import {
   stripTaskPrefix,
   difficultyLabel,
   formatTaskIdentity,
+  formatTaskType,
   levelLabel,
 } from "@/lib/task-presentation";
 import {
@@ -1707,40 +1708,28 @@ function SequentialTaskNav({
   return (
     <nav
       aria-label="Sąsiednie zadania w bazie"
-      className="grid grid-cols-2 gap-2"
+      className="flex items-center justify-center gap-2"
     >
-      <div className="min-w-0">
-        {prevTask ? (
-          <Link
-            href={buildSolveHref(prevTask.id)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-          >
-            <BackIcon width={16} height={16} aria-hidden="true" />
-            <span className="text-center leading-snug">Poprzednie zadanie</span>
-          </Link>
-        ) : (
-          <span className="block min-h-11" aria-hidden="true" />
-        )}
-      </div>
-      <div className="min-w-0">
-        {nextTask ? (
-          <Link
-            href={buildSolveHref(nextTask.id)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-          >
-            <span className="text-center leading-snug">Następne zadanie</span>
-            <ArrowRightIcon width={16} height={16} aria-hidden="true" />
-          </Link>
-        ) : (
-          <span className="block min-h-11" aria-hidden="true" />
-        )}
-      </div>
+      {prevTask ? (
+        <Link
+          href={buildSolveHref(prevTask.id)}
+          className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+          style={{ transition: "background-color var(--motion-fast) ease-out" }}
+        >
+          <BackIcon className="size-4" aria-hidden="true" />
+          <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
+        </Link>
+      ) : null}
+      {nextTask ? (
+        <Link
+          href={buildSolveHref(nextTask.id)}
+          className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+          style={{ transition: "background-color var(--motion-fast) ease-out" }}
+        >
+          <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
+          <ArrowRightIcon className="size-4" aria-hidden="true" />
+        </Link>
+      ) : null}
     </nav>
   );
 }
@@ -1818,16 +1807,25 @@ function SolveIntro({
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
 
-      {/* Task card */}
-      {/* <section className="bg-surface border border-border rounded-md p-4"> */}
-      {/* <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Chip variant="neutral" size="sm">
+          <span>{task.source_level}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{task.source_year}</span>
+        </Chip>
+        <Chip variant="solid" mono size="sm">
+          Zadanie {task.number}
+        </Chip>
+        <Chip variant="neutral" size="sm">
+          <span className="tabular-nums">{task.max_points}</span> pkt
+        </Chip>
+        <span className="hidden items-center sm:inline-flex">
           <Chip variant="neutral" size="sm">
-            {task.source_year} {task.source_level}
+            {formatTaskType(task.task_type)}
           </Chip>
-        </div> */}
-      {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
-          Zadanie {task.number}. (0–{task.max_points})
-        </h2> */}
+        </span>
+      </div>
+
       <ArkuszTaskStemImage task={task} />
       {/* <a
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
@@ -2012,22 +2010,11 @@ function SolveIntro({
             />
           ) : null}
 
-          {/* Pre-solve reminder — one line placed right before the upload
-              CTA, not after. Temporal-correct per Norman §6 Mapping (see
-              audit #19, #20): these hints are useful *before* the student
-              goes to paper. Copy softened 2026-04-23 from the list-of-facts
-              variant to a warmer multi-clause sentence. */}
-          <p className="px-1 text-[13px] leading-relaxed text-ink-muted">
-            Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu.
-          </p>
-
           {/* Primary CTA — single button per audit #21: on desktop the
               old "Zrób zdjęcie" + "Załącz z galerii" pair did the same
               thing (both opened the file picker); on mobile the OS action
               sheet offers "Take Photo" / "Photo Library" natively, so one
-              button suffices across platforms. Label shortened
-              2026-04-23 to "Prześlij rozwiązanie" — less wordy, still
-              clear about what the click does.
+              button suffices across platforms.
               Recolored to #16a34a (forest green) 2026-04-26 per Q1 visual
               decision — harmonises with SelfGradeForm selected-chip color. */}
           <Button
@@ -2038,19 +2025,8 @@ function SolveIntro({
             onClick={onOpenPicker}
             className="!bg-[#16a34a] ![box-shadow:0_4px_0_0_#15803d] hover:![filter:brightness(0.95)] lg:![border-color:#15803d]"
           >
-            Prześlij rozwiązanie
+            Oceń za pomocą AI
           </Button>
-
-          {/* "albo" divider — separates the AI path above from the manual
-              self-grade path below. Only shown when self-grade is available
-              (max_points >= 1) so the divider is never orphaned. */}
-          {task.max_points >= 1 ? (
-            <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
-              <hr className="flex-1 border-border" />
-              <span>albo</span>
-              <hr className="flex-1 border-border" />
-            </div>
-          ) : null}
 
           {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
               ABCD/TF tasks don't need rubric-based self-assessment; they have exact
