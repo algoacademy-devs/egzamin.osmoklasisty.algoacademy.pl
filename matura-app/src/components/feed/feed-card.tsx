@@ -59,6 +59,13 @@ export interface FeedCardProps {
   onPhaseChange?: (
     phase: "intro" | "capture" | "grading-bg" | "self-grade" | "result",
   ) => void;
+  /**
+   * Close affordance — replaces the [HUMAN] swipe-down dismiss gesture
+   * that lived on the framer-motion drag handler. Always rendered as an
+   * X button in the card header so users have an explicit, accessible
+   * exit path.
+   */
+  onClose: () => void;
 }
 
 export function FeedCard({
@@ -67,6 +74,7 @@ export function FeedCard({
   onAdvance,
   onSolved,
   onPhaseChange,
+  onClose,
 }: FeedCardProps) {
   const cke = Math.round(task.cke_percent);
   // DB-backed stem render (matches /solve/[id] image source). Endpoint
@@ -94,19 +102,28 @@ export function FeedCard({
             {TYPE_LABEL[task.task_type] ?? task.task_type} · {task.max_points} pkt
           </span>
         </div>
-        <span className="rounded-pill border border-border bg-chip px-2 py-0.5 text-xs tabular-nums text-ink-muted">
-          {cke}% maturzystów
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-pill border border-border bg-chip px-2 py-0.5 text-xs tabular-nums text-ink-muted">
+            {cke}% maturzystów
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Zamknij feed"
+            className="rounded-pill border border-border bg-chip px-2 py-0.5 text-sm leading-none text-ink-subtle hover:text-ink-muted"
+          >
+            ✕
+          </button>
+        </div>
       </header>
 
       {/* Top — image+title. Grows to fill remaining space when the
           grader is short (intro / closed-form). For self-grade it
           shrinks down to make room for the rubric+chips below.
-          overscroll-contain + touch-pan-y so iOS Safari releases the
-          vertical pan to framer-motion drag at scroll-edge instead of
-          eating the whole gesture (single-gesture advance from a
-          tall-stem read). */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-5 pb-4 sm:px-8">
+          Plain overflow-y-auto: the parent is a CSS scroll-snap
+          container (no JS gesture handler), so the browser native
+          scroll engine works inside without conflict. */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 sm:px-8">
         {cropImg ? (
           // When the DB-rendered stem image is present, we drop the
           // text title — the image already carries the full task content

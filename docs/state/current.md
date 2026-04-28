@@ -13,6 +13,11 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-29 — [`fix-feed-ios-swipe`](../tasks/active/2026-04-29-fix-feed-ios-swipe.md):
+  PR #111 merged (60b0c26). Wykluczenie `/cwicz/feed` z shellu, niżej swipe thresholdy,
+  inner scroll containment. **NOTE:** quick fix nie wystarczył — `touch-pan-y` zablokował
+  swipe-up wewnątrz inner div na iOS. Superseded przez `feed-scroll-snap` (real fix).
+
 - 2026-04-28 — [`solve-browser-nav-ux`](../tasks/active/2026-04-28-solve-browser-nav-ux.md):
   duplikat "Sprawdź statystyki zadania" usunięty; chipy PP·rok/Zadanie N/N pkt wyrzucone
   z SolveIntro; link "Treść zadania" dodany top-left w solve shell; "Lista zadań" widoczny
@@ -20,16 +25,16 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 
 ## In progress (active work, parallelised across branches/worktrees)
 
-- [`fix-feed-ios-swipe`](../tasks/active/2026-04-29-fix-feed-ios-swipe.md) —
-  **P1, 2026-04-29**, branch `fix/feed-ios-swipe-scroll`. Wyklucza
-  `/cwicz/feed` z global shell (kasuje page-scroll pod fixed-dvh
-  overlay'em na iOS Safari — `<main min-h-screen>` = 100vh > visible
-  viewport przy zwiniętym toolbarze). Niżej swipe thresholdy
-  (40→20 px floor, 90→60 distance, 300→200 velocity, dragElastic 0.3→0.1)
-  pod realne iOS finger flicki (15-40 px @ 200-300 px/s). Inner stem +
-  rubric scroll containment (`overscroll-contain` + `touch-pan-y`).
-  Cel: TikTok-feel na iOS Safari/Chrome/PWA, zero regresji na innych
-  route'ach. PR pending.
+- [`feed-scroll-snap`](../tasks/active/2026-04-29-feed-scroll-snap.md) —
+  **P1, 2026-04-29**, branch `feat/feed-scroll-snap`. Real fix dla iOS swipe —
+  zamienia framer-motion drag na native CSS `scroll-snap-type: y mandatory`.
+  Każda karta `h-dvh snap-start snap-always`; IntersectionObserver detect
+  active card. Drop framer drag, dragElastic, swipe thresholds, dismiss
+  gesture (zastąpiony explicit X close button w header). Restored inner
+  `overflow-y-auto` (działa natywnie bo parent to scroll container, nie
+  drag handler). Nowy hook `useFeedList` (indexed list shape; reuse
+  `selectNextForFeed` 1:1). 5 kart pocz. (history-2 + current + 3 lookahead),
+  auto-extend. PR pending.
 
 - [`cwicz-feed-tiktok-style`](../tasks/active/2026-04-28-cwicz-feed-tiktok-style.md) —
   **P2 retention play, 2026-04-28**, branch `feat/cwicz-feed-tiktok-style`.
