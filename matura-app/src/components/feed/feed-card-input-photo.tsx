@@ -15,47 +15,50 @@ export interface FeedCardInputPhotoProps {
   onCancel: () => void;
 }
 
-interface PickedFile {
-  file: File;
-  previewUrl: string;
-}
-
 export function FeedCardInputPhoto({
   taskId,
   initialFile,
   onSubmit,
   onCancel,
 }: FeedCardInputPhotoProps) {
-  const [picked, setPicked] = useState<PickedFile | null>(() => {
-    if (!initialFile) return null;
-    return { file: initialFile, previewUrl: URL.createObjectURL(initialFile) };
-  });
+  // Split state intentionally: `file` is the pure source of truth (a File
+  // ref). `previewUrl` is a derived blob URL produced inside an effect so
+  // its lifecycle is Strict-Mode-safe — every effect run creates its own
+  // URL and the cleanup closes over THAT local const, not over state.
+  // (Earlier shape created the URL inside `useState`'s lazy initializer,
+  // which Strict Mode invokes twice and which made the cleanup revoke a
+  // URL the <img> was still pointing at — broken-image icon in dev.)
+  const [file, setFile] = useState<File | null>(initialFile);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [studentText, setStudentText] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Release preview URL on unmount / when picked changes.
   useEffect(() => {
-    if (!picked) return;
-    return () => {
-      URL.revokeObjectURL(picked.previewUrl);
-    };
-  }, [picked]);
+    if (!file) return;
+    const nextUrl = URL.createObjectURL(file);
+    // setState-in-effect is intentional: this is the canonical
+    // "synchronize external resource (blob URL) into React state"
+    // pattern, mirrored from solve-task-shell.tsx. The cleanup closes
+    // over `nextUrl` (a local const), so each effect run owns its own
+    // URL and revokes it on unmount/dep-change — Strict-Mode-safe.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPreviewUrl(nextUrl);
+    return () => URL.revokeObjectURL(nextUrl);
+  }, [file]);
 
   function handlePicked(event: React.ChangeEvent<HTMLInputElement>) {
     const f = event.target.files?.[0] ?? null;
-    if (!f) {
-      setPicked(null);
-      return;
-    }
-    const url = URL.createObjectURL(f);
-    setPicked({ file: f, previewUrl: url });
+    // Reset so re-picking the same file fires another change event
+    // (parity with intro picker in feed-card-grader.tsx).
+    event.target.value = "";
+    setFile(f);
   }
 
   function handleSend() {
-    if (!picked) return;
+    if (!file) return;
     const fd = new FormData();
     fd.set("taskId", taskId);
-    fd.set("photo", picked.file);
+    fd.set("photo", file);
     if (studentText.trim()) fd.set("studentText", studentText.trim());
     onSubmit(fd);
   }
@@ -70,7 +73,7 @@ export function FeedCardInputPhoto({
         onChange={handlePicked}
         className="hidden"
       />
-      {!picked && (
+      {!file && (
         // Fallback path — initialFile from intro tap should always carry
         // us straight to the preview branch. This branch fires only if
         // the user reaches capture phase without a pre-picked file
@@ -83,12 +86,12 @@ export function FeedCardInputPhoto({
           📷 Zrób zdjęcie rozwiązania
         </button>
       )}
-      {picked && (
+      {file && previewUrl && (
         <>
           <div className="overflow-hidden rounded-sm border border-border bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={picked.previewUrl}
+              src={previewUrl}
               alt="Podgląd rozwiązania"
               className="block max-h-[35dvh] w-full object-contain"
             />
@@ -111,7 +114,7 @@ export function FeedCardInputPhoto({
             <button
               type="button"
               onClick={() => {
-                setPicked(null);
+                setFile(null);
                 setStudentText("");
                 if (fileInputRef.current) fileInputRef.current.value = "";
               }}

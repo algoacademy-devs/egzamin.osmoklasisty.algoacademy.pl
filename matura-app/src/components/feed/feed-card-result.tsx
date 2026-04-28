@@ -16,6 +16,14 @@ export interface FeedCardResultProps {
    * page reload — Q12 [HUMAN] 2026-04-28: confetti is one-shot.
    */
   isFresh?: boolean;
+  /**
+   * Optional escape hatch back to the rubric-based self-grade flow.
+   * Passed in only when the displayed result came from AI photo grading
+   * ([HUMAN] 2026-04-28) — gives the student a way to override the AI
+   * verdict without leaving the feed. Hidden for instant / already-self
+   * results where it would be redundant.
+   */
+  onSelfGrade?: () => void;
 }
 
 function tone(awarded: number, max: number): "ok" | "warn" | "bad" {
@@ -49,6 +57,7 @@ export function FeedCardResult({
   taskId,
   onContinue,
   isFresh = false,
+  onSelfGrade,
 }: FeedCardResultProps) {
   const awarded = result.pointsAwarded ?? 0;
   const max = result.maxPoints ?? 0;
@@ -104,6 +113,15 @@ export function FeedCardResult({
         >
           Szczegóły zadania
         </Link>
+        {onSelfGrade && (
+          <button
+            type="button"
+            onClick={onSelfGrade}
+            className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+          >
+            <span aria-hidden="true">✏️</span> Oceń samodzielnie
+          </button>
+        )}
       </div>
     </div>
   );

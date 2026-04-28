@@ -16,6 +16,7 @@ import { FeedCard } from "@/components/feed/feed-card";
 import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
+import { FeedbackPopover } from "@/components/feedback/feedback-widget";
 
 // Module-level guard: clearHistoryIfFreshEntry runs once per JS module
 // load. The sessionStorage flag inside it makes remounts (HMR / route
@@ -76,6 +77,13 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
 
   const bg = useBackgroundGrading();
   const [unseenBg, setUnseenBg] = useState(false);
+
+  // "Daj znać" popover state — owned here because the trigger lives in the
+  // right-rail (FeedRailActions) but the popover should sit above the feed
+  // overlay and persist across card scrolls. The triggerRef is passed down
+  // so the popover's click-outside handler can exclude trigger clicks.
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const feedbackTriggerRef = useRef<HTMLButtonElement>(null);
 
   const currentTask = list.items[list.currentIndex] ?? null;
 
@@ -155,9 +163,9 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
 
   // Per-card state reset + BG-seen marker on currentIndex change.
   // setState-in-effect is intentional here — we're resetting transient
-  // per-card UI flags (`unseenBg`, `hasResultForCurrent`) when the user
-  // navigates between cards. The effect dependency on `currentTask`
-  // already gates this so we never re-set on the same task.
+  // per-card UI flag (`unseenBg`) when the user navigates between cards.
+  // The effect dependency on `currentTask` already gates this so we
+  // never re-set on the same task.
   useEffect(() => {
     if (!currentTask) return;
     if (!isBgSeen(currentTask.id)) markBgSeen(currentTask.id);
@@ -231,12 +239,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     onEscape: () => router.push("/zadania"),
   });
 
+  const handleClose = useCallback(() => {
+    router.push("/zadania");
+  }, [router]);
+
   const handleShare = async () => {
     if (!currentTask) return;
-    // Deep-link to the feed UX with the current card pre-selected.
-    // FeedShell reads `?t=<id>` on mount and starts the list from
-    // that task — recipient lands on the same card the sharer saw,
-    // but inside the feed (not on /task/[id]).
     const url = `${window.location.origin}/cwicz/feed?t=${encodeURIComponent(currentTask.id)}`;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
@@ -252,13 +260,17 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     try {
       await navigator.clipboard.writeText(url);
     } catch {
-      // ignore — share simply unavailable on this device.
+      // ignore
     }
   };
 
-  const handleClose = useCallback(() => {
-    router.push("/zadania");
-  }, [router]);
+  const handleOpenFeedback = useCallback(() => {
+    setFeedbackOpen((prev) => !prev);
+  }, []);
+
+  const handleCloseFeedback = useCallback(() => {
+    setFeedbackOpen(false);
+  }, []);
 
   return (
     <div data-feed-overlay="true" className="fixed inset-0 z-50 bg-ground">
@@ -306,11 +318,17 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
           <FeedRailActions
             taskId={currentTask.id}
             showAfterSubmit={hasResultForCurrent}
-            canSkip={list.canSkip}
-            onSkip={list.skipCurrent}
+            feedbackTriggerRef={feedbackTriggerRef}
+            onOpenFeedback={handleOpenFeedback}
             onShare={handleShare}
           />
         )}
+
+      <FeedbackPopover
+        open={feedbackOpen}
+        onClose={handleCloseFeedback}
+        triggerRef={feedbackTriggerRef}
+      />
 
       {(!hintConsumed || unseenBg) && (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">

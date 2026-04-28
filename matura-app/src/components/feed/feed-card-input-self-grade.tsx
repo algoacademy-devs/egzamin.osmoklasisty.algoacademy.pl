@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SelfGradeResult } from "@/lib/attempts";
 import cleanedRubrics from "@/data/cleaned-rubrics-v2.json";
+import { CloseIcon } from "@/components/ui/icons";
 import { FeedRubricBody } from "./feed-rubric-body";
 
 const CLEANED: Record<string, string> = cleanedRubrics as Record<string, string>;
@@ -13,6 +14,7 @@ interface FeedSelfGradeTask {
   title: string;
   max_points: number;
   grading_rubric: string;
+  zasady_pdf_page: number | null;
   pdf_urls: { zasady: string };
 }
 
@@ -104,11 +106,14 @@ function FeedSelfGradeReady({
   onCancel?: () => void;
 }) {
   const [selectedPoints, setSelectedPoints] = useState<number | null>(null);
-  // Collapsible rubric ([HUMAN] 2026-04-29: "fajnie by bylo jakby sie
-  // dalo schowac zasady oceniania np krzyzykiem i wrocic do tego jakby
-  // chcial zamknac X"). Default open; X collapses to chips-only,
-  // "Pokaż zasady" reopens.
-  const [rubricOpen, setRubricOpen] = useState(true);
+  // Rubric is always rendered with internal scroll. Top-right control
+  // is a plain visible X (CloseIcon) that calls onCancel → setPhase("intro")
+  // on the parent grader. Iteration history:
+  //   - [HUMAN] 2026-04-29: X collapsed/expanded the rubric in place.
+  //   - [HUMAN] 2026-04-28 20:15: X must return to intro instead, and
+  //     should not be a bare ✕ — went with a circular back-arrow.
+  //   - [HUMAN] 2026-04-28 20:44: revert to a plain visible X without
+  //     the circle, keep the return-to-intro behaviour.
   const chipValues = useMemo(
     () => Array.from({ length: task.max_points + 1 }, (_, i) => i),
     [task.max_points],
@@ -133,47 +138,41 @@ function FeedSelfGradeReady({
   // so the rubric's own overflow-y-auto actually works.
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 pb-4 sm:px-8">
-      {rubricOpen ? (
-        <>
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-bold uppercase tracking-wide text-ink-subtle">
-              Zasady oceniania
-            </span>
-            <button
-              type="button"
-              onClick={() => setRubricOpen(false)}
-              aria-label="Schowaj zasady oceniania"
-              className="text-ink-subtle hover:text-ink-muted"
-            >
-              ✕
-            </button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[12.5px] leading-relaxed font-sans">
-            <FeedRubricBody
-              rubricText={rubricText}
-              selectedPoints={selectedPoints}
-            />
-            {task.pdf_urls.zasady && (
-              <a
-                href={task.pdf_urls.zasady}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-block text-[11px] text-ink-subtle underline decoration-dotted hover:text-ink-muted"
-              >
-                Otwórz oryginalne zasady (PDF CKE)
-              </a>
-            )}
-          </div>
-        </>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setRubricOpen(true)}
-          className="self-start text-[12px] text-ink-muted underline decoration-dotted hover:text-ink"
-        >
-          Pokaż zasady oceniania
-        </button>
-      )}
+      <div className="flex items-center justify-between">
+        <span className="text-[12px] font-bold uppercase tracking-wide text-ink-subtle">
+          Zasady oceniania
+        </span>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Wróć do wyboru sposobu oceny"
+            className="-mr-1 -my-1 p-1.5 text-ink-muted transition-colors hover:text-ink"
+          >
+            <CloseIcon width={22} height={22} />
+          </button>
+        )}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[12.5px] leading-relaxed font-sans">
+        <FeedRubricBody
+          rubricText={rubricText}
+          selectedPoints={selectedPoints}
+        />
+        {task.pdf_urls.zasady && (
+          <a
+            href={
+              task.zasady_pdf_page && task.zasady_pdf_page > 0
+                ? `${task.pdf_urls.zasady}#page=${task.zasady_pdf_page}`
+                : task.pdf_urls.zasady
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block text-[11px] text-ink-subtle underline decoration-dotted hover:text-ink-muted"
+          >
+            Otwórz oryginalne zasady (PDF CKE)
+          </a>
+        )}
+      </div>
 
       {/* Equal-width chips, single row regardless of count. flex-1 +
           min-w-0 + flex (no wrap) gives every chip the exact same
@@ -207,15 +206,6 @@ function FeedSelfGradeReady({
           ? "Wybierz liczbę punktów"
           : `Zapisz ocenę ${selectedPoints}/${task.max_points}`}
       </button>
-      {onCancel && (
-        <button
-          type="button"
-          onClick={onCancel}
-          className="self-start text-xs text-ink-subtle hover:text-ink-muted"
-        >
-          Anuluj
-        </button>
-      )}
     </div>
   );
 }

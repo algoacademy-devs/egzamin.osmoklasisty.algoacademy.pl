@@ -3,7 +3,7 @@ id: 2026-04-28-cwicz-feed-tiktok-style
 status: active
 priority: P2
 created: 2026-04-28
-updated: 2026-04-28 14:25
+updated: 2026-04-28 20:50
 blocks: []
 blocked-by: []
 owner: —
@@ -564,6 +564,194 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - `matura-app/package.json` + `package-lock.json` — `framer-motion`
   - `docs/state/current.md` — entry "In progress"
 
+- 2026-04-28 20:15 — [AGENT] Right-rail swap (na życzenie [HUMAN]):
+  `Pomiń` → **Postępy** (link do `/progress` z `ProgressIcon` trend-up,
+  używa już ten sam glyph co bottom-tab "Postęp"); `Zapisz` → **Powiadomienia**
+  (bell SVG inline + accent-dot top-right gdy `unseenGradeCount > 0`).
+  Stos top→bottom: Szczegóły (after-submit) · Postępy · Powiadomienia ·
+  Udostępnij (Udostępnij w stałym dolnym slocie — muscle memory share trzyma).
+
+  `unseenGradeCount` liczone w `feed-shell.tsx`:
+  `useSyncExternalStore(subscribeToAttempts, loadAttempts) + subscribeAttemptGradeSeen`,
+  filter po `isAiModelGradedAttempt(a) && isAttemptGradeResultUnseen(a.id)` —
+  ten sam pair źródłowy co badge „Sprawdź ocenę" na `/rozwiazania`
+  (`progress-recent-attempts.tsx`). Live-update znaczy: dot na bellu znika
+  natychmiast gdy user otworzy outstanding result, bez remountu feed'a.
+  Klik na bell → `router.push("/rozwiazania")` (tam są już per-row
+  „Sprawdź ocenę" badges + linki do `/rozwiazania/[taskId]/[attemptId]`).
+
+  Zostaje dead-code do późniejszego cleanupu:
+  - `loadSaved` / `toggleSaved` w `lib/feed/feed-storage.ts` — bez consumerów
+    po usunięciu Zapisz, ale zachowane bo localStorage z saved task IDs jest
+    w przeglądarkach userów (osobny PR / decyzja produktowa: czy migrować
+    saved → coś innego, czy po prostu drop).
+  - `useFeedList.skipCurrent` / `canSkip` — keyboard nav i przyszłe
+    affordancje wciąż używają (rail tylko był jednym z trigerów).
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 nowych warnings),
+  `npx next build` ✓ (1643 stron OK, jedyny warning to istniejący NFT
+  trace w `arkusz-images` route, nie związany).
+
+  Pliki dotknięte (2):
+  - `matura-app/src/components/feed/feed-rail-actions.tsx` — props
+    `unseenGradeCount` + `onOpenNotifications` zamiast `canSkip` + `onSkip`,
+    inline `BellIcon`, usunięte `BookmarkIcon` + `SkipIcon` + `loadSaved/toggleSaved`
+    + `savedSet` state + hydration effect
+  - `matura-app/src/components/feed/feed-shell.tsx` — subscribers do
+    attempts + grade-seen, `unseenGradeCount` memo, `handleOpenNotifications`,
+    drop `canSkip`/`onSkip` na `<FeedRailActions>`
+
+- 2026-04-28 20:44 — [AGENT] Self-grade revision: okrągły back-arrow → goły X.
+
+  [HUMAN] 2026-04-28 20:44: „ten button arrow (left/back) — change for the X
+  without the circle but visible x". Czyli: zachowaj zachowanie (cofnij do
+  intro), ale zmień wizual z okrągłego back-arrow na widoczny X bez tła/borderu.
+
+  Implementacja:
+  - Wywalony `BackArrowIcon` (inline SVG dodany 14 minut temu).
+  - Import `CloseIcon` z `@/components/ui/icons` (kanoniczny stroke X
+    `M5 5l10 10M15 5L5 15`, `strokeWidth="1.6"` — dokładnie ten sam glyph
+    co reszta apki, np. `attempt-toast.tsx`, `task-details-modal.tsx`,
+    `registration-prompt-modal.tsx`).
+  - `<button>`: `-mr-1 -my-1 p-1.5 text-ink-muted transition-colors
+    hover:text-ink`, `width={22} height={22}` na ikonce. Bez `rounded-full`,
+    bez `border`, bez `bg-surface` — sam glyph w przestrzeni headera.
+    Negative margin trim utrzymuje baseline alignment z eyebrow „Zasady
+    oceniania" po lewej.
+  - Tap area: 22 + 2*6 = ~34px. Pod 44px floor iOS HIG, ale akceptowalne
+    bo X siedzi w headerze nad rubryką, daleko od innych tap targets
+    (chip'y są kilkadziesiąt px niżej, bezpieczna izolacja). Jeśli okaże
+    się problematyczne na małych telefonach — bumpnąć `p-1.5` → `p-2.5`
+    (40px) bez breakingu layoutu.
+  - Komentarz w komponencie zaktualizowany — zawiera pełen trail iteracji
+    `[HUMAN] 2026-04-29` → `2026-04-28 20:15` → `2026-04-28 20:44` żeby
+    następny agent nie próbował znowu wracać do okrągłego buttona myśląc
+    że X jest „za prosty".
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 nowych warnings),
+  `npx next build` ✓ (1643 stron, jedyny warning to istniejący NFT trace).
+
+  Plik dotknięty (1):
+  - `matura-app/src/components/feed/feed-card-input-self-grade.tsx`
+
+- 2026-04-28 20:30 — [AGENT] Self-grade „krzyżyk" → okrągły back-arrow:
+  `FeedCardInputSelfGrade` panel rubryki miał w prawym górnym rogu `✕`,
+  który zwijał rubrykę („Pokaż zasady oceniania" reopen) — feature dodany
+  per `[HUMAN] 2026-04-29: "fajnie by bylo jakby sie dalo schowac zasady
+  oceniania np krzyzykiem i wrocic do tego jakby chcial zamknac X"`.
+
+  Nowy `[HUMAN] 2026-04-28 20:15` (wieczorem) supersede'uje: „krzyżyk
+  powinien wrócić do widoku poprzedniego, czyli tego przed kliknięciem
+  w button oceń zadanie" — czyli klik na ten control musi zrobić
+  `onCancel` → `setPhase("intro")`, nie zwijać rubryki. Plus: „X jest
+  nieintuicyjny", chcemy „buttona okrągłego" (AskQuestion: opcja C —
+  tylko strzałka `←`, bez tekstu).
+
+  Implementacja:
+  - Wywalone: `const [rubricOpen, setRubricOpen] = useState(true)` +
+    cała gałąź collapsed (button „Pokaż zasady oceniania") + dolny
+    text-link „Anuluj" (redundant z nowym górnym kontrolem).
+  - Dodane: `BackArrowIcon` (inline SVG, `M10 3 5 8l5 5`, mirror
+    `ChevronLeftIcon` z `feed-card.tsx`) + `<button>` `h-10 w-10
+    rounded-full border bg-surface` z `aria-label="Wróć do wyboru
+    sposobu oceny"` wołający `onCancel`.
+  - Rubryka zawsze otwarta ze scroll'em wewnątrz `min-h-0 flex-1
+    overflow-y-auto` — chip'y i submit pozostają sticky pod spodem
+    (parent `max-h-[58dvh]` w `feed-card.tsx` daje bounded box).
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 nowych
+  warnings), `npx next build` ✓ po `Remove-Item -Recurse -Force .next`
+  (Turbopack cache trzymał stary AST `feed-shell.tsx` z dwa-zadania-
+  -temu i wywalał błąd na nieistniejącym `subscribeToAttempts`; clean
+  rebuild = pass; gotcha capture'owana niżej w Edge cases).
+
+  Provenance trail dla następnego agenta: jeśli ktoś zobaczy w
+  `/cwicz/feed` self-grade rubrykę bez collapse'u i zacznie myśleć
+  „a co jeśli rubryka jest długa", odpowiedź: scroll wewnątrz panelu
+  działa (parent capping'iem), [HUMAN] dwukrotnie potwierdził że
+  collapse-feature nie jest mu już potrzebny — okrągły back-arrow
+  jest jego full replacement.
+
+  Plik dotknięty (1):
+  - `matura-app/src/components/feed/feed-card-input-self-grade.tsx`
+
+- 2026-04-28 20:35 — [AGENT] **Photo preview broken-image fix** (zgłoszone
+  przez [HUMAN] 2026-04-28 wieczorem na desktop DevTools mobile emulation:
+  „Gdy na stronie /cwicz/feed uploaduję zadanie do oceny przez Model.ai, to
+  podgląd rozwiązania nie wyświetla się poprawnie"). Symptom: po wyborze
+  zdjęcia w fazie `capture` pudełko podglądu pokazuje broken-image icon
+  zamiast obrazka.
+
+  **Root cause** (`feed-card-input-photo.tsx` przed fixem):
+  ```ts
+  const [picked, setPicked] = useState<PickedFile | null>(() => {
+    if (!initialFile) return null;
+    return { file: initialFile, previewUrl: URL.createObjectURL(initialFile) };
+  });
+  useEffect(() => {
+    if (!picked) return;
+    return () => URL.revokeObjectURL(picked.previewUrl);
+  }, [picked]);
+  ```
+
+  Dwa problemy ze sobą splatające się pod React 19 + Next.js 16 (Strict
+  Mode w dev defaultuje na `true`):
+
+  1. **`URL.createObjectURL` w `useState` lazy initializer** — Strict Mode
+     intentionally invokes lazy initializery DWA RAZY (sprawdzenie czystości
+     funkcji). Tworzy URL_A i URL_B, tylko URL_B trafia do state'a; URL_A
+     leakuje (nigdy nie revoked).
+  2. **Cleanup zamknięty nad state'em (`picked.previewUrl`)** zamiast nad
+     lokalnym `const` z run-time efektu. Strict Mode symuluje
+     unmount/remount efektu → cleanup czyta `picked.previewUrl` z state'a
+     → revokuje URL_B → effect uruchamia się ponownie z tym samym state'em
+     → `<img src={picked.previewUrl}>` wciąż wskazuje na **już revokowany
+     URL_B**. Browser desktopowy z DevTools (gdzie cache potrafi się
+     rozjechać z timingiem revoke) → broken-image icon.
+
+  Identyczny pattern w `solve-task-shell.tsx` (linie 615-623) działa, bo
+  tam URL jest tworzony **wewnątrz** `useEffect`, cleanup zamyka się nad
+  lokalnym `nextUrl`, a `photo` startuje jako `null` (nie jest derivované
+  z prop'a).
+
+  **Fix** (parytet z `solve-task-shell.tsx`):
+  - Rozdzielenie state'a: `file: File | null` (czysta source of truth) +
+    `previewUrl: string | null` (derived blob URL ustawiany w effect).
+  - `URL.createObjectURL` przeniesiony do `useEffect([file])`, cleanup
+    `() => URL.revokeObjectURL(nextUrl)` zamyka się nad lokalnym
+    `const nextUrl` — Strict-Mode-safe (każdy effect run tworzy własny
+    URL i revokuje własny).
+  - Render guard `{file && previewUrl && <preview/>}` — preview pokazuje
+    się dopiero gdy effect wyliczy URL (jeden render bez preview, krócej
+    niż jedna klatka, niewidoczne dla usera).
+  - `handlePicked` resetuje `event.target.value = ""` (parytet z
+    `feed-card-grader.tsx#handleIntroFilePick`) — pozwala wybrać dwa
+    razy ten sam plik z rzędu.
+
+  **Dlaczego ten fix a nie inny:**
+  - **Mirror działającego patterna z `solve-task-shell.tsx`** — zero
+    nowych assumpcji o React internals, identyczne zachowanie w prod
+    i dev.
+  - Alternatywa „lifted state" (parent owns file, child receives via
+    prop + setter) — odrzucona, bo komplikuje API i tak dla wąskiego
+    use case'u (`pickedPhoto` w grader'e jest jednorazowym seedem).
+  - Alternatywa „useMemo + manual revoke" — odrzucona, bo `useMemo`
+    nie daje gwarancji czyszczenia przy unmount/dep-change.
+
+  **Edge case capture:** `setPreviewUrl(nextUrl)` triggera lint rule
+  `react-hooks/set-state-in-effect`. Identyczny pattern w
+  `solve-task-shell.tsx` jakimś sposobem przechodzi (heurystyka rule
+  lub artefakt analizy w 2700-linijkowym pliku) — w mniejszym pliku
+  rule jednak flaguje. Rozwiązanie: `eslint-disable-next-line` z
+  3-linijkowym komentarzem dlaczego (parytet z innymi miejscami w
+  tym samym tasku, np. `feed-shell.tsx` hydration patterns).
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 errors,
+  17 warnings — wszystkie pre-existing, nie w tym pliku).
+
+  Plik dotknięty (1):
+  - `matura-app/src/components/feed/feed-card-input-photo.tsx`
+
 ## Edge cases / gotchas odkryte podczas pracy
 
 - 2026-04-28: `framer-motion` NIE było w `matura-app/package.json`. Plan
@@ -590,6 +778,15 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
       (eslint-disable on the setState line, w komentarzu why)
   (3) eslint-disable-next-line dla 3 hydration patterns (overlay open,
       saved-set, hasResultForCurrent reset).
+- 2026-04-28 20:35: `URL.createObjectURL` **NIGDY w `useState` lazy
+  initializer**. React 19 + Strict Mode dev wywołuje initializer 2x →
+  pierwszy URL leakuje, drugi trafia do state'a. Plus jeśli cleanup
+  zamyka się nad `state.previewUrl` (nie nad lokalnym `const`), Strict
+  Mode synthetic remount revokuje URL który `<img>` jeszcze używa →
+  broken-image icon w dev (zwłaszcza desktop + DevTools). Canonical
+  pattern: URL w `useEffect`, cleanup po lokalnym `const nextUrl`.
+  Mirror `solve-task-shell.tsx` linie 615-623. Patrz
+  `feed-card-input-photo.tsx` 2026-04-28 wieczorny fix.
 
 ## Decyzje podjęte w trakcie (inline)
 

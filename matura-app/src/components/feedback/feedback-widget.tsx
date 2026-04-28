@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { getBreadcrumb } from "@/lib/feedback/breadcrumb";
 import { readStoredEmail, writeStoredEmail } from "@/lib/feedback/identity";
 import { getPassiveContext } from "@/lib/feedback/session-context";
@@ -21,6 +22,15 @@ import { getOrCreateSessionId } from "@/lib/feedback/session-id";
  *   Discord embed so ops can group by session — we just don't surface it
  *   in the popover anymore.
  *
+ * The popover form is extracted into `FeedbackPopover` so it can be
+ * reused by other entry points (e.g. the right-rail "Daj znać" button on
+ * `/cwicz/feed`) — the chat-bubble button there opens the same controlled
+ * popover instance, no logic duplication. See `feed-shell.tsx`.
+ *
+ * On `/cwicz/feed` itself, this global widget hides — the rail button
+ * owns the entry point there to avoid two trigger pills competing for
+ * the same fixed bottom-right slot.
+ *
  * Payload to POST /api/feedback always sends category: "other" to keep the
  * backend contract stable; API-side emoji/color for "other" is the one we
  * want for all feedback now.
@@ -33,7 +43,61 @@ const PLACEHOLDER =
   "Coś nie działa, denerwuje Cię, jest nieituicyjne? Daj nam znać, zależy nam na Towjej opinii :). A Błędy naprawimy tak szybko jak to mozliwe!";
 
 export function FeedbackWidget() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  // /cwicz/feed has its own in-rail "Daj znać" chat-bubble button that
+  // opens the same FeedbackPopover. Showing the global pill there too
+  // would put two triggers in the bottom-right corner — confusing and
+  // visually noisy on a card-style overlay.
+  if (pathname?.startsWith("/cwicz/feed")) return null;
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={open ? "Zamknij" : "Daj znać co myślisz"}
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-2 rounded-pill bg-info px-4 py-2.5 text-xs font-semibold text-surface shadow-modal transition-transform hover:scale-[1.04] active:scale-95 lg:bottom-4"
+      >
+        <ChatBubbleIcon />
+        <span>Daj znać co myślisz</span>
+      </button>
+
+      <FeedbackPopover
+        open={open}
+        onClose={() => setOpen(false)}
+        triggerRef={triggerRef}
+      />
+    </>
+  );
+}
+
+export interface FeedbackPopoverProps {
+  open: boolean;
+  onClose: () => void;
+  /**
+   * Optional ref of the trigger element. If provided, clicks on it are
+   * excluded from the click-outside handler so the trigger's own toggle
+   * logic isn't fought by an immediate close. Pass when the trigger
+   * lives outside this component.
+   */
+  triggerRef?: React.RefObject<HTMLElement | null>;
+}
+
+/**
+ * FeedbackPopover — controlled popover form. Backdrop + dialog + success
+ * toast. Owns its own form state (message, email, loading, error, toast)
+ * but defers open/close to the parent so the trigger can live anywhere.
+ */
+export function FeedbackPopover({
+  open,
+  onClose,
+  triggerRef,
+}: FeedbackPopoverProps) {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,12 +105,10 @@ export function FeedbackWidget() {
   const [toast, setToast] = useState(false);
 
   const popoverRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const canSubmit = message.trim().length >= MIN_LEN && !loading;
 
-  // Hydrate persisted email on mount.
   useEffect(() => {
     setEmail(readStoredEmail());
   }, []);
@@ -58,15 +120,15 @@ export function FeedbackWidget() {
   useEffect(() => {
     if (!open) return;
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") onClose();
     };
     const handleClick = (event: MouseEvent) => {
       const popover = popoverRef.current;
-      const trigger = triggerRef.current;
+      const trigger = triggerRef?.current ?? null;
       const target = event.target as Node | null;
       if (popover?.contains(target ?? null)) return;
       if (trigger?.contains(target ?? null)) return;
-      setOpen(false);
+      onClose();
     };
     window.addEventListener("keydown", handleKey);
     const timeoutId = window.setTimeout(() => {
@@ -77,7 +139,7 @@ export function FeedbackWidget() {
       window.clearTimeout(timeoutId);
       document.removeEventListener("mousedown", handleClick);
     };
-  }, [open]);
+  }, [open, onClose, triggerRef]);
 
   useEffect(() => {
     if (!toast) return;
@@ -123,12 +185,10 @@ export function FeedbackWidget() {
         return;
       }
 
-      // Persist email so the user doesn't retype.
       writeStoredEmail(email);
 
-      // Reset only the ephemeral field.
       setMessage("");
-      setOpen(false);
+      onClose();
       setToast(true);
     } catch {
       setError("Coś nie zadziałało — spróbuj jeszcze raz.");
@@ -139,95 +199,81 @@ export function FeedbackWidget() {
 
   return (
     <>
-      {/* Trigger — info-blue pill with icon + "Daj znać" label. Above the
-          mobile BottomTabBar (safe-area aware). */}
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label={open ? "Zamknij" : "Daj znać co myślisz"}
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-2 rounded-pill bg-info px-4 py-2.5 text-xs font-semibold text-surface shadow-modal transition-transform hover:scale-[1.04] active:scale-95 lg:bottom-4"
-      >
-        <ChatBubbleIcon />
-        <span>Daj znać co myślisz</span>
-      </button>
-
       {open && (
         <>
           <div
             aria-hidden="true"
-            onMouseDown={() => setOpen(false)}
-            className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-[2px] motion-safe:animate-[fadeIn_120ms_ease-out]"
+            onMouseDown={() => onClose()}
+            className="fixed inset-0 z-60 bg-ink/40 backdrop-blur-[2px] motion-safe:animate-[fadeIn_120ms_ease-out]"
           />
           <div
             ref={popoverRef}
             role="dialog"
             aria-modal="true"
             aria-label="Daj znać co myślisz"
-            className="fixed right-4 left-4 z-50 rounded-md border-2 border-border-strong bg-surface shadow-2xl ring-1 ring-ink/5 motion-safe:animate-[fadeIn_140ms_ease-out] sm:left-auto sm:w-[380px]"
+            className="fixed right-4 left-4 z-61 rounded-md border-2 border-border-strong bg-surface shadow-2xl ring-1 ring-ink/5 motion-safe:animate-[fadeIn_140ms_ease-out] sm:left-auto sm:w-[380px]"
             style={{
               bottom: "calc(4.5rem + env(safe-area-inset-bottom) + 52px + 8px)",
             }}
           >
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-base text-ink">
-                Daj znać co myślisz
-              </h3>
-              <button
-                type="button"
-                aria-label="Zamknij"
-                onClick={() => setOpen(false)}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-pill text-ink-muted hover:bg-chip hover:text-ink"
-              >
-                <CloseSmIcon />
-              </button>
-            </div>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-serif text-base text-ink">
+                  Daj znać co myślisz
+                </h3>
+                <button
+                  type="button"
+                  aria-label="Zamknij"
+                  onClick={() => onClose()}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-pill text-ink-muted hover:bg-chip hover:text-ink"
+                >
+                  <CloseSmIcon />
+                </button>
+              </div>
 
-            <div className="relative">
-              <textarea
-                ref={textareaRef}
-                value={message}
-                onChange={(event) =>
-                  setMessage(event.target.value.slice(0, MAX_LEN))
-                }
-                placeholder={PLACEHOLDER}
-                rows={4}
-                maxLength={MAX_LEN}
-                className="w-full resize-none rounded-sm border border-border bg-surface p-2.5 pr-14 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
+              <div className="relative">
+                <textarea
+                  ref={textareaRef}
+                  value={message}
+                  onChange={(event) =>
+                    setMessage(event.target.value.slice(0, MAX_LEN))
+                  }
+                  placeholder={PLACEHOLDER}
+                  rows={4}
+                  maxLength={MAX_LEN}
+                  className="w-full resize-none rounded-sm border border-border bg-surface p-2.5 pr-14 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
+                />
+                <span
+                  className="pointer-events-none absolute right-2 bottom-2 text-[11px] tabular-nums text-ink-subtle"
+                  aria-hidden="true"
+                >
+                  {message.length}/{MAX_LEN}
+                </span>
+              </div>
+
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Email (opcjonalnie, żebyśmy mogli odpisać)"
+                autoComplete="email"
+                className="w-full rounded-sm border border-border bg-surface px-2.5 py-1.5 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
               />
-              <span
-                className="pointer-events-none absolute right-2 bottom-2 text-[11px] tabular-nums text-ink-subtle"
-                aria-hidden="true"
+
+              {error ? (
+                <p role="alert" className="text-xs text-bad">
+                  {error}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={!canSubmit}
+                className="inline-flex items-center justify-center rounded-pill bg-accent px-3 py-2 text-sm font-semibold text-accent-ink-on-solid shadow-btn transition-transform active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {message.length}/{MAX_LEN}
-              </span>
-            </div>
-
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Email (opcjonalnie, żebyśmy mogli odpisać)"
-              autoComplete="email"
-              className="w-full rounded-sm border border-border bg-surface px-2.5 py-1.5 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
-            />
-
-            {error ? (
-              <p role="alert" className="text-xs text-bad">
-                {error}
-              </p>
-            ) : null}
-
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="inline-flex items-center justify-center rounded-pill bg-accent px-3 py-2 text-sm font-semibold text-accent-ink-on-solid shadow-btn transition-transform active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Wysyłanie…" : "Wyślij"}
-            </button>
-          </form>
+                {loading ? "Wysyłanie…" : "Wyślij"}
+              </button>
+            </form>
           </div>
         </>
       )}
@@ -236,7 +282,8 @@ export function FeedbackWidget() {
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+64px)] z-50 flex justify-center lg:inset-auto lg:right-4 lg:bottom-20 lg:justify-end"
+          data-toast="feedback"
+          className="pointer-events-none fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+64px)] z-62 flex justify-center lg:inset-auto lg:right-4 lg:bottom-20 lg:justify-end"
         >
           <div className="rounded-md bg-ink px-4 py-3 text-sm text-surface shadow-modal">
             Dzięki, przeczytamy. 💚
