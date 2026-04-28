@@ -1345,16 +1345,18 @@ export function SolveTaskShell({
       ) : null}
 
       <div className="mx-auto max-w-xl space-y-3">
-        <div className="pb-1">
-          <button
-            type="button"
-            onClick={() => setPhase("intro")}
-            className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
-          >
-            <BackIcon aria-hidden="true" width={12} height={12} />
-            Treść zadania
-          </button>
-        </div>
+        {phase !== "intro" ? (
+          <div className="pb-1">
+            <button
+              type="button"
+              onClick={() => setPhase("intro")}
+              className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
+            >
+              <BackIcon aria-hidden="true" width={12} height={12} />
+              Treść zadania
+            </button>
+          </div>
+        ) : null}
 
         {/* Invariant G: the single `<input type="file">` with
             accept="image/*" + capture="environment" is rendered once at the
