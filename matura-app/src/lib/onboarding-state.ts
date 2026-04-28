@@ -1,8 +1,12 @@
 /**
- * Tracks whether the visitor has finished the 4-step onboarding overlay.
+ * Tracks whether the visitor has finished the 5-step onboarding overlay.
  * Stored in localStorage; purely client-side. Server components cannot read
  * it — pages that care must mount a client wrapper that calls
  * `loadOnboardingState`.
+ *
+ * Exam level preference (PP/PR) is NOT stored here — it lives in
+ * `src/lib/target-level.ts` under `matura:target-level` so the whole app
+ * shares a single key.
  */
 
 const ONBOARDED_KEY = "matura:onboarded";

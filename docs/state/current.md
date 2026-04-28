@@ -31,6 +31,11 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
   zamiast "Rozwiązania" (link generował `from=progress`). Fix: `from=rozwiazania`,
   rozszerzony matcher w nav-items. Branch `fix/rozwiazania-nav-from-param`, PR #73 pending.
 
+- [`onboarding-exam-level-step`](../tasks/active/2026-04-28-onboarding-exam-level-step.md) —
+  **2026-04-28**, branch `feat/onboarding-exam-level-step`. Nowy krok 1 w onboardingu: pytanie
+  o poziom matury (PP/PR) z zapisem do localStorage. Overlay rozszerza się z 4 do 5 kroków.
+  PR pending.
+
 - [`browser-score-no-attempt`](../tasks/active/2026-04-28-browser-score-no-attempt.md) —
   **DONE 2026-04-28**: w task browser, brak próby → „2 pkt" zamiast „0/2 pkt";
   po próbie → „wynik/max pkt". Branch `fix/browser-score-display-no-attempt`, PR pending.
