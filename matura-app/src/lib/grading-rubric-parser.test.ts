@@ -38,7 +38,7 @@ describe("parseTieredRubric — guards", () => {
 });
 
 describe("parseTieredRubric — modern format (2021+)", () => {
-  it("parses simple 2-tier rubric, sorted desc", () => {
+  it("parses simple 2-tier rubric, sorted asc", () => {
     const rubric = `
       Zasady oceniania
       2 pkt – pełne rozwiązanie
@@ -46,9 +46,9 @@ describe("parseTieredRubric — modern format (2021+)", () => {
       0 pkt – pozostałe sytuacje
     `;
     expect(parseTieredRubric(rubric, 2)).toEqual([
-      { points: 2, description: "pełne rozwiązanie" },
-      { points: 1, description: "istotny postęp" },
       { points: 0, description: "pozostałe sytuacje" },
+      { points: 1, description: "istotny postęp" },
+      { points: 2, description: "pełne rozwiązanie" },
     ]);
   });
 
@@ -62,8 +62,8 @@ describe("parseTieredRubric — modern format (2021+)", () => {
     `;
     const out = parseTieredRubric(rubric, 4);
     expect(out).not.toBeNull();
-    expect(out!.map((t) => t.points)).toEqual([4, 3, 2, 1, 0]);
-    expect(out![0]!.description).toBe("pełne i poprawne rozwiązanie");
+    expect(out!.map((t) => t.points)).toEqual([0, 1, 2, 3, 4]);
+    expect(out![4]!.description).toBe("pełne i poprawne rozwiązanie");
   });
 
   it("caps description at 250 chars", () => {
@@ -75,7 +75,7 @@ describe("parseTieredRubric — modern format (2021+)", () => {
     `;
     const out = parseTieredRubric(rubric, 2);
     expect(out).not.toBeNull();
-    expect(out![0]!.description.length).toBeLessThanOrEqual(250);
+    expect(out![2]!.description.length).toBeLessThanOrEqual(250);
   });
 
   it("filters out tier with points > maxPoints", () => {
@@ -115,9 +115,9 @@ Zdający otrzymuje .............................................................
 gdy przeprowadzi pełny dowód.`;
     const out = parseTieredRubric(rubric, 2);
     expect(out).not.toBeNull();
-    expect(out!.map((t) => t.points)).toEqual([2, 1]);
-    expect(out![0]!.description.toLowerCase()).toContain("pełny dowód");
-    expect(out![1]!.description.toLowerCase()).toContain("nierówność");
+    expect(out!.map((t) => t.points)).toEqual([1, 2]);
+    expect(out![1]!.description.toLowerCase()).toContain("pełny dowód");
+    expect(out![0]!.description.toLowerCase()).toContain("nierówność");
   });
 
   it("splits at 'albo' so we keep the first sub-clause only", () => {
@@ -231,8 +231,8 @@ describe("parseTieredRubric — corpus gate", () => {
     for (const t of tasks) {
       const out = parseTieredRubric(t.grading_rubric, t.max_points);
       if (!out) continue;
-      // Tiers are sorted desc, so [0] is the top.
-      expect(out[0]!.points).toBe(t.max_points);
+      // Tiers are sorted asc, so last element is the top.
+      expect(out[out.length - 1]!.points).toBe(t.max_points);
     }
   });
 });
