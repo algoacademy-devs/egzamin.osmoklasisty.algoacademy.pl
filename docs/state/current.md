@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / daily changelog / scraper note). Prior EOD snapshot 2026-04-25: three-tier grading quota PR `feat/three-tier-grading-quota` code-complete + post-audit; locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded; founder-requested deep audit complete — 3 small fixes applied + 1 [HUMAN] decision deferred to post-launch)_
+_Updated: 2026-04-28 (browser score display fix: „0/2 pkt" → „2 pkt" gdy brak próby, PR pending). Prior: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / daily changelog / scraper note)._
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -21,6 +21,17 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
   sessionStorage skip set). Landing CTA + sidebar „Ćwicz" → `/trening`.
   Branch `feat/cwicz-endless-trening`. Ready for build verification +
   PR-do-main.
+- [`browser-score-no-attempt`](../tasks/active/2026-04-28-browser-score-no-attempt.md) —
+  **DONE 2026-04-28**: w task browser, brak próby → „2 pkt" zamiast „0/2 pkt";
+  po próbie → „wynik/max pkt". Branch `fix/browser-score-display-no-attempt`, PR pending.
+- [`filter-aware-nav`](../tasks/active/2026-04-28-filter-aware-nav.md) —
+  **2026-04-28**, branch `feat/task-card-v2`. Dwie poprawki do prev/next na
+  `/solve/[id]`: (1) mobile icon-only (`hidden sm:inline` na tekstach), (2) nav
+  respektuje wszystkie filtry z Bazy zadań (level, year, mega_tag, sub_tag,
+  task_type, attempt_status, rating_min/max, q, sort, dir). Ekstrakcja
+  shared utilities do `src/lib/task-filter.ts`. Kod kompletny — tsc/lint/build
+  pending, potem PR do main.
+
 - [`self-grade`](../tasks/active/2026-04-26-self-grade.md) —
   **P1 pre-launch**, 2026-04-26 CEO request. Self-grade dla zadań
   wielopunktowych jako secondary CTA pod „Sprawdź AI" (zielony, primary).
@@ -40,15 +51,15 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
   **DONE 2026-04-27**: shipped via PR to main. landing redo (CTA "Zobacz jak
   to działa" → `/zadania?view=trening&onboarding=1`, no login affordance,
   no "startujemy" framing); middleware opens `/zadania` `/solve/*` `/task/*`
-  + `/api/solve/arkusz-image` to anon; new `RegistrationPromptModal`
-  (anon-gate ONLY on photo upload per founder reversal — closed forms
-  ABCD/P-F/3-digit ungated, save to localStorage); 4-step `OnboardingOverlay`
-  with static mock result; `TreningSingleTask` replaces 3-card recommendation
-  surface; `formatTaskIdentity()` swept across solve/task/recommended/attempt-toast;
-  solve-shell grading-status + result-hero use round-2 verbose form
-  ('Zadanie N · year levelLabel'); gendered-string sweep
-  → 2nd-person neutral. tsc/lint/build clean. Branch retained for
-  reference; archive after self-grade integration completes.
+  - `/api/solve/arkusz-image` to anon; new `RegistrationPromptModal`
+    (anon-gate ONLY on photo upload per founder reversal — closed forms
+    ABCD/P-F/3-digit ungated, save to localStorage); 4-step `OnboardingOverlay`
+    with static mock result; `TreningSingleTask` replaces 3-card recommendation
+    surface; `formatTaskIdentity()` swept across solve/task/recommended/attempt-toast;
+    solve-shell grading-status + result-hero use round-2 verbose form
+    ('Zadanie N · year levelLabel'); gendered-string sweep
+    → 2nd-person neutral. tsc/lint/build clean. Branch retained for
+    reference; archive after self-grade integration completes.
 - [`katex-rubrics-grading-display`](../tasks/active/2026-04-27-katex-rubrics-grading-display.md) —
   branch `katex`: KaTeX w `/solve` + historii, LaTeX w promptach, opcjonalny
   `src/data/rubrics-katex/<id>.txt` na `/task`, dev `?exemplary=1` + wspólny mock
@@ -97,6 +108,7 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
   zmigrowane". When it lands, move task file to `docs/tasks/done/` and
   record commit SHA in Stan pracy. Default model: **Sonnet 4.6** (not
   Flash — see task file + `docs/capacity-and-cost-model.md`).
+
 ## Next up (priority-ordered — pick top of queue)
 
 **P0 pre-launch blockers (nothing ships without these):**
@@ -173,7 +185,7 @@ _Move closed tasks here with date + commit short-SHA._
   [`docs/tasks/done/2026-04-23-feedback-widget.md`](../tasks/done/2026-04-23-feedback-widget.md).
 - 2026-04-23 — progress page restored to pre-redesign production shape
   (H1 "Postęp nauki", hero + 3-stat + 5-tone legend, `Wg arkusza /
-  Wg tematu` toggle, per-matura + per-sub-tag tile strips). Founder
+Wg tematu` toggle, per-matura + per-sub-tag tile strips). Founder
   confirmed "zajebiscie" in Chrome. Task
   [`docs/tasks/active/2026-04-23-progress-page-restore.md`](../tasks/active/2026-04-23-progress-page-restore.md).
 - 2026-04-22 — handoff-first docs + enforcement hooks shipped (commit
@@ -222,7 +234,7 @@ _Things agents flagged as "don't pick silently". Move to a task's
   zero impact (no premium users), but needs a call before first premium
   cancellation. Two stances: (a) strict (used trial, paid, cancelled —
   no reset), (b) pragmatic (premium time excluded, add `is_premium_grade
-  = false` filter — column already on schema). Detail in task file's
+= false` filter — column already on schema). Detail in task file's
   Open question section.
 - **Cost-eval accuracy floor** (`cost-efficiency-eval`) — 90% human
   agreement. If no cheaper model hits it, stick with Sonnet 4.6 as
