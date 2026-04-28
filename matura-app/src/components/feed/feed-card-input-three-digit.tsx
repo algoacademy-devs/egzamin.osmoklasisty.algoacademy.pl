@@ -32,8 +32,10 @@ export function FeedInputThreeDigit({ onSubmit }: FeedInputThreeDigitProps) {
 
   const allFilled = digits.every((d) => d.length === 1);
 
+  // Right padding reserves rail column (see feed-card-input-abcd.tsx for
+  // rationale). Inputs already self-center inside whatever width remains.
   return (
-    <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+    <div className="flex flex-col gap-3 px-5 pr-16 pb-5 sm:px-8 sm:pr-20">
       <div className="flex justify-center gap-2">
         {digits.map((d, idx) => (
           <input
@@ -53,7 +55,7 @@ export function FeedInputThreeDigit({ onSubmit }: FeedInputThreeDigitProps) {
         type="button"
         onClick={() => allFilled && onSubmit(digits.join(""))}
         disabled={!allFilled}
-        className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark disabled:opacity-50"
+        className="mx-auto w-full max-w-[220px] rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark disabled:opacity-50"
       >
         Sprawdź
       </button>

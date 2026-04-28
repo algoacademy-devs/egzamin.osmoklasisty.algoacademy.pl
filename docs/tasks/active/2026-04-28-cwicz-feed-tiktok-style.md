@@ -479,7 +479,31 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     doklejania na dół oznacza, że dolne 3 ikony nie skaczą przy
     intro → result (muscle memory).
   Forbidden-paths diff = empty. tsc/lint/build clean. Branch
-  `feat/feed-rail-tiktok-positioning` off origin/main.
+  `feat/feed-rail-tiktok-positioning` off origin/main. **MERGED.**
+- 2026-04-28 — [AGENT] **Grader compact CTA + rail clearance** (follow-up
+  do [HUMAN] „opcje ABCD i Sprawdź zachodzą pod rail — gdyby zmniejszyć
+  szerokość przycisków?"). Scope: tylko phases gdzie rail visible
+  (intro + result), bo `feed-shell.tsx` już ukrywa rail w
+  `self-grade / capture / grading-bg`.
+  - `feed-card-input-abcd.tsx`: container `px-5 pb-5 sm:px-8` →
+    `px-5 pr-16 pb-5 sm:px-8 sm:pr-20`. Sprawdź CTA →
+    `mx-auto w-full max-w-[220px]` (centered compact pill).
+  - `feed-card-input-three-digit.tsx`: identyczny container padding.
+    Inputy już `justify-center`, self-center w mniejszej szerokości.
+    Sprawdź CTA → centered pill `max-w-[220px]`.
+  - `feed-card-grader.tsx` result-error branch: container pr-16/sm:pr-20
+    (rail visible w result phase, error UI = result subview).
+  - `feed-card-result.tsx`: container `pr-16 sm:pr-20` (Następne/
+    Szczegóły row już flex-wrap, mieści się w 306-64=242px).
+  - `feed-card-grader.tsx` open-task intro: `pr-16 sm:pr-20` na
+    container + oba buttony (Sprawdź z AI / Oceń samodzielnie) →
+    `mx-auto w-full max-w-[260px]` (label dłuższy niż Sprawdź).
+  - SKIP self-grade + photo capture (rail hidden) — chip-row 7
+    max-points chipów flex-1 musi mieć pełną szerokość żeby utrzymać
+    44px tap-target.
+  Tap-target ABCD na 320px phone: 306-64=242 / 4 ≈ 52px (≥44 OK).
+  Branch `feat/feed-grader-compact-cta`, tsc/lint/build clean,
+  ready-to-PR.
 - 2026-04-29 — [AGENT] **Status detection w BG hook + grader error UI**:
   [HUMAN] zgłosił "OCENA NIE DOSZLO - blad http 502" — w rzeczywistości
   serwer zwracał 402 (anon_quota_exceeded po 1 grade), BG hook traktował

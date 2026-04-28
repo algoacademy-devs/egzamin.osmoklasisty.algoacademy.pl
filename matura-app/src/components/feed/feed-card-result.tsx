@@ -64,8 +64,9 @@ export function FeedCardResult({
   );
   const { w, h } = useViewportSize();
 
+  // Right padding reserves rail column (rail visible in result phase).
   return (
-    <div className="flex flex-col gap-4 px-5 pb-5 sm:px-8">
+    <div className="flex flex-col gap-4 px-5 pr-16 pb-5 sm:px-8 sm:pr-20">
       {confettiActive && w > 0 && (
         <Confetti
           width={w}

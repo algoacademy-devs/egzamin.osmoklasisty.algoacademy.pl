@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — feed: compact CTA + rail clearance (chip rows + Sprawdź nie zachodzą pod rail)
+
+ABCD/3-digit/photo-intro/result containers w `/cwicz/feed` dostały `pr-16 sm:pr-20` (rezerwacja kolumny pod rail), Sprawdź → centered compact pill `max-w-[220px] mx-auto`, photo intro buttons (Sprawdź AI / Oceń samodzielnie) → `max-w-[260px]`. Self-grade + photo capture skipped (rail tam i tak hidden — `feed-shell.tsx`). Visual: bardziej premium, mniej "form-app", chipy nigdy pod tappable rail icons. Tap-target ABCD na 320px phone = 4×~52px (≥44 OK).
+
 ## 2026-04-28 — feed: TikTok-style right-rail (większe tap-targety, niżej, spread, reorder pod kciuk)
 
 Rail-icony w `/cwicz/feed` przesunięte na układ TikToka: ikony 40 → 44px (Apple HIG), gap 8 → 16px, `bottom-24` → `bottom-16` (sm:bottom-20), `right-2` → `right-3`, caption 10 → 11px, SVG 16 → 18px. Reorder top→bottom: Szczegóły (conditional, na górze — slot „avatar" w TT), Pomiń, Zapisz, Udostępnij (na samym dole — kanoniczny last-button TT). Kluczowa zmiana UX: wstawienie Szczegóły na górę zamiast doklejania na dole oznacza, że dolne 3 ikony nie skaczą przy intro → result, więc muscle memory działa.
