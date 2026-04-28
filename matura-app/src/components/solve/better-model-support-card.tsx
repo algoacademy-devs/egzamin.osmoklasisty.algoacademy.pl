@@ -119,7 +119,7 @@ export function BetterModelSupportCard() {
                     50%
                   </span>
                   <span className="text-sm font-bold leading-snug text-ink">
-                    wyższa trafność
+                    wyższą trafność
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-snug text-ink-muted">
