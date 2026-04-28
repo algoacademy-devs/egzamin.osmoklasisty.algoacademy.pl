@@ -13,6 +13,14 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`cwicz-endless-trening`](../tasks/active/2026-04-28-cwicz-endless-trening.md) —
+  **P1 pre-launch**, 2026-04-28: usuwa `?view=trening` z `/zadania`, tworzy
+  dedykowane `/trening` (auto-redirect przez Elo `selectNextTask`) +
+  `/trening/[id]` (kopia `solve-task-shell.tsx` z linkami przerouted na
+  `/trening/...` + przyciskiem „Pomiń" w intro phase wpisującym task do
+  sessionStorage skip set). Landing CTA + sidebar „Ćwicz" → `/trening`.
+  Branch `feat/cwicz-endless-trening`. Ready for build verification +
+  PR-do-main.
 - [`self-grade`](../tasks/active/2026-04-26-self-grade.md) —
   **P1 pre-launch**, 2026-04-26 CEO request. Self-grade dla zadań
   wielopunktowych jako secondary CTA pod „Sprawdź AI" (zielony, primary).
