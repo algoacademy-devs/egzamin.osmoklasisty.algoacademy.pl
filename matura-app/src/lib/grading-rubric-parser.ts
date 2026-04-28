@@ -5,7 +5,7 @@
  *   - Modern (2021+): `X pkt – opis` (single line per tier).
  *   - Older (2015-2020): `Zdający otrzymuje ........ X p.\n gdy <opis>`.
  *
- * Returns ordered tiers (highest first). Returns `null` when the rubric is
+ * Returns ordered tiers (lowest first). Returns `null` when the rubric is
  * unparseable, when fewer than 2 unique tiers are found, or when the highest
  * tier does not match `maxPoints`. Callers (SelfGradeForm) treat `null` as a
  * cue to fall back to plain rubric text rendering — the parser is enhancement
@@ -29,7 +29,7 @@ const MAX_DESC_LEN = 250;
  * @param rubric Raw rubric text (full `grading_rubric` field from the task JSON).
  * @param maxPoints Task `max_points`. Tiers with `points > maxPoints` are dropped;
  *                  tiers with `points < 0` are impossible (regex matches `\d+`).
- * @returns Tiers sorted descending by points, or `null` when unparseable.
+ * @returns Tiers sorted ascending by points, or `null` when unparseable.
  */
 export function parseTieredRubric(
   rubric: string | null | undefined,
@@ -83,7 +83,7 @@ export function parseTieredRubric(
   if (!tierMap.has(maxPoints)) return null;
 
   return Array.from(tierMap.entries())
-    .sort(([a], [b]) => b - a)
+    .sort(([a], [b]) => a - b)
     .map(([points, description]) => ({ points, description }));
 }
 
@@ -142,5 +142,5 @@ export function parseRubricBlocks(
     blocks.push({ points: cur.points, headline: cur.headline, body });
   }
 
-  return blocks.sort((a, b) => b.points - a.points);
+  return blocks.sort((a, b) => a.points - b.points);
 }
