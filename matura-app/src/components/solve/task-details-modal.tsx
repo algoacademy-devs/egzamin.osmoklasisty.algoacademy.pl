@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+
 import type { Task } from "@/lib/types";
 import { CloseIcon } from "@/components/ui/icons";
 import {
@@ -117,13 +117,6 @@ export function TaskDetailsModal({
             </p>
           </div>
 
-          <Link
-            href={`/task/${task.id}`}
-            onClick={onClose}
-            className="inline-block text-xs text-ink-subtle hover:text-ink-muted underline underline-offset-2"
-          >
-            Otwórz pełną stronę zadania →
-          </Link>
         </div>
       </div>
     </div>
