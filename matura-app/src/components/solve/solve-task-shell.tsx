@@ -1690,32 +1690,32 @@ function SequentialTaskNav({
         {prevTask ? (
           <Link
             href={buildSolveHref(prevTask.id)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
+            className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2 text-xs font-medium text-ink transition hover:bg-ground-2 sm:min-h-11 sm:py-2.5 sm:text-sm"
             style={{
               transition: "background-color var(--motion-fast) ease-out",
             }}
           >
-            <BackIcon width={16} height={16} aria-hidden="true" />
+            <BackIcon className="size-3.5 sm:size-4" aria-hidden="true" />
             <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
           </Link>
         ) : (
-          <span className="block min-h-11" aria-hidden="true" />
+          <span className="block min-h-9 sm:min-h-11" aria-hidden="true" />
         )}
       </div>
       <div className="min-w-0">
         {nextTask ? (
           <Link
             href={buildSolveHref(nextTask.id)}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2.5 text-xs font-medium text-ink transition hover:bg-ground-2 sm:text-sm"
+            className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-sm border border-border bg-chip px-2 py-2 text-xs font-medium text-ink transition hover:bg-ground-2 sm:min-h-11 sm:py-2.5 sm:text-sm"
             style={{
               transition: "background-color var(--motion-fast) ease-out",
             }}
           >
             <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
-            <ArrowRightIcon width={16} height={16} aria-hidden="true" />
+            <ArrowRightIcon className="size-3.5 sm:size-4" aria-hidden="true" />
           </Link>
         ) : (
-          <span className="block min-h-11" aria-hidden="true" />
+          <span className="block min-h-9 sm:min-h-11" aria-hidden="true" />
         )}
       </div>
     </nav>
