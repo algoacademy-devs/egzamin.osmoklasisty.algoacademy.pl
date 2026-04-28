@@ -3,7 +3,7 @@ id: 2026-04-28-cwicz-feed-tiktok-style
 status: active
 priority: P2
 created: 2026-04-28
-updated: 2026-04-28 14:25
+updated: 2026-04-28 20:15
 blocks: []
 blocked-by: []
 owner: —
@@ -563,6 +563,43 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - `matura-app/src/middleware.ts` — +1 entry w PUBLIC_PATH_PREFIXES
   - `matura-app/package.json` + `package-lock.json` — `framer-motion`
   - `docs/state/current.md` — entry "In progress"
+
+- 2026-04-28 20:15 — [AGENT] Right-rail swap (na życzenie [HUMAN]):
+  `Pomiń` → **Postępy** (link do `/progress` z `ProgressIcon` trend-up,
+  używa już ten sam glyph co bottom-tab "Postęp"); `Zapisz` → **Powiadomienia**
+  (bell SVG inline + accent-dot top-right gdy `unseenGradeCount > 0`).
+  Stos top→bottom: Szczegóły (after-submit) · Postępy · Powiadomienia ·
+  Udostępnij (Udostępnij w stałym dolnym slocie — muscle memory share trzyma).
+
+  `unseenGradeCount` liczone w `feed-shell.tsx`:
+  `useSyncExternalStore(subscribeToAttempts, loadAttempts) + subscribeAttemptGradeSeen`,
+  filter po `isAiModelGradedAttempt(a) && isAttemptGradeResultUnseen(a.id)` —
+  ten sam pair źródłowy co badge „Sprawdź ocenę" na `/rozwiazania`
+  (`progress-recent-attempts.tsx`). Live-update znaczy: dot na bellu znika
+  natychmiast gdy user otworzy outstanding result, bez remountu feed'a.
+  Klik na bell → `router.push("/rozwiazania")` (tam są już per-row
+  „Sprawdź ocenę" badges + linki do `/rozwiazania/[taskId]/[attemptId]`).
+
+  Zostaje dead-code do późniejszego cleanupu:
+  - `loadSaved` / `toggleSaved` w `lib/feed/feed-storage.ts` — bez consumerów
+    po usunięciu Zapisz, ale zachowane bo localStorage z saved task IDs jest
+    w przeglądarkach userów (osobny PR / decyzja produktowa: czy migrować
+    saved → coś innego, czy po prostu drop).
+  - `useFeedList.skipCurrent` / `canSkip` — keyboard nav i przyszłe
+    affordancje wciąż używają (rail tylko był jednym z trigerów).
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 nowych warnings),
+  `npx next build` ✓ (1643 stron OK, jedyny warning to istniejący NFT
+  trace w `arkusz-images` route, nie związany).
+
+  Pliki dotknięte (2):
+  - `matura-app/src/components/feed/feed-rail-actions.tsx` — props
+    `unseenGradeCount` + `onOpenNotifications` zamiast `canSkip` + `onSkip`,
+    inline `BellIcon`, usunięte `BookmarkIcon` + `SkipIcon` + `loadSaved/toggleSaved`
+    + `savedSet` state + hydration effect
+  - `matura-app/src/components/feed/feed-shell.tsx` — subscribers do
+    attempts + grade-seen, `unseenGradeCount` memo, `handleOpenNotifications`,
+    drop `canSkip`/`onSkip` na `<FeedRailActions>`
 
 ## Edge cases / gotchas odkryte podczas pracy
 

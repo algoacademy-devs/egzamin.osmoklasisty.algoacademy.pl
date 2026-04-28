@@ -15,6 +15,10 @@ przypomnieć szczegół za miesiąc.
 ---
 
 
+## 2026-04-28 — feed rail: Postępy + Powiadomienia zastępują Pomiń + Zapisz (link do /progress, bell z accent-dot dla nieobejrzanych ocen AI)
+
+`feed-rail-actions.tsx` wymieniony: `Pomiń` (skip) → `Postępy` jako `<a href="/progress">` z `ProgressIcon` (trend-up); `Zapisz` (bookmark) → `Powiadomienia` (bell) podpięte do `/rozwiazania`. Stos top→bottom: Szczegóły (after submit) · Postępy · Powiadomienia · Udostępnij — Udostępnij w stałym dolnym slocie, więc muscle memory dla share trzyma. `unseenGradeCount` liczone w `feed-shell.tsx` przez `useSyncExternalStore(subscribeToAttempts) + subscribeAttemptGradeSeen` (ten sam pair co „Sprawdź ocenę" badge na `/rozwiazania`), więc accent-dot na bellu znika live gdy user otworzy outstanding result. `loadSaved`/`toggleSaved` w `feed-storage.ts` zostają (dead code dla teraz — separate cleanup). `useFeedList.skipCurrent` zostaje (jeszcze użyteczny dla keyboard / future).
+
 ## 2026-04-28 — feed: compact CTA + rail clearance (chip rows + Sprawdź nie zachodzą pod rail)
 
 ABCD/3-digit/photo-intro/result containers w `/cwicz/feed` dostały `pr-16 sm:pr-20` (rezerwacja kolumny pod rail), Sprawdź → centered compact pill `max-w-[220px] mx-auto`, photo intro buttons (Sprawdź AI / Oceń samodzielnie) → `max-w-[260px]`. Self-grade + photo capture skipped (rail tam i tak hidden — `feed-shell.tsx`). Visual: bardziej premium, mniej "form-app", chipy nigdy pod tappable rail icons. Tap-target ABCD na 320px phone = 4×~52px (≥44 OK).
