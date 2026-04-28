@@ -17,20 +17,9 @@ const MATURA_ORIGIN =
     ? "https://matura.algoacademy.pl"
     : "http://localhost:3001");
 
-// Public surfaces — anonymous visitors can browse without login. Submission
-// (photo upload, ABCD/PF/3-digit click on /solve/[id]) is gated client-side
-// by RegistrationPromptModal, not by middleware (per [HUMAN] 2026-04-27).
-// `/api/grade` is in PUBLIC_API_PREFIXES below; the route handler itself
-// can still enforce three-tier quotas (defense-in-depth, ADR 0010).
-const PUBLIC_PATHS = new Set(["/"]);
-const PUBLIC_PATH_PREFIXES = ["/zadania", "/solve/", "/task/", "/trening"];
-
-function isPublicPath(pathname: string): boolean {
-  if (PUBLIC_PATHS.has(pathname)) return true;
-  return PUBLIC_PATH_PREFIXES.some(
-    (prefix) => pathname === prefix.replace(/\/$/, "") || pathname.startsWith(prefix),
-  );
-}
+// All page routes are public — anonymous visitors can browse and self-grade
+// without logging in. Only /api/grade enforces per-tier quotas (ADR 0010),
+// handled inside the route handler, not here.
 
 // Public API prefixes — the feedback widget on the landing page needs to work
 // without a session. `/api/grade` is also public per ADR 0010 three-tier
@@ -164,37 +153,28 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const devMockActive =
-    process.env.NODE_ENV !== "production" && !!DEV_MOCK_USER_EMAIL;
+  // Redirect logged-in users away from the landing page to the task browser.
+  // Only check session on "/" to avoid the round-trip on every page request.
+  if (pathname === "/") {
+    const devMockActive =
+      process.env.NODE_ENV !== "production" && !!DEV_MOCK_USER_EMAIL;
 
-  let isLoggedIn = devMockActive;
+    let isLoggedIn = devMockActive;
 
-  if (!devMockActive) {
-    const cookieHeader = request.headers.get("cookie") ?? "";
-    if (cookieHeader.includes("better-auth")) {
-      const res = await fetch(SESSION_ENDPOINT, {
-        headers: { cookie: cookieHeader },
-        cache: "no-store",
-      }).catch(() => null);
-      isLoggedIn = !!res?.ok;
+    if (!devMockActive) {
+      const cookieHeader = request.headers.get("cookie") ?? "";
+      if (cookieHeader.includes("better-auth")) {
+        const res = await fetch(SESSION_ENDPOINT, {
+          headers: { cookie: cookieHeader },
+          cache: "no-store",
+        }).catch(() => null);
+        isLoggedIn = !!res?.ok;
+      }
     }
-  }
 
-  if (!isLoggedIn && !isPublicPath(pathname)) {
-    const loginUrl = new URL("/auth/login", AUTH_URL);
-    // Use MATURA_ORIGIN, not request.nextUrl.href: in Dokploy / Next.js
-    // standalone the request URL leaks the container's internal bind
-    // (https://0.0.0.0:3000), which the algoacademy.pl proxy then rejects
-    // against its subdomain allow-list and falls back to /app.
-    loginUrl.searchParams.set(
-      "redirectTo",
-      `${MATURA_ORIGIN}${pathname}${request.nextUrl.search}`,
-    );
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (isLoggedIn && pathname === "/") {
-    return NextResponse.redirect(new URL("/zadania", request.url));
+    if (isLoggedIn) {
+      return NextResponse.redirect(new URL("/zadania", request.url));
+    }
   }
 
   return NextResponse.next();
