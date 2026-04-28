@@ -1989,11 +1989,6 @@ function SolveIntro({
             Oceń za pomocą AI
           </Button>
 
-          {task.max_points >= 1 ? (
-            <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
-              <hr className="flex-1 border-border" />
-            </div>
-          ) : null}
 
           {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
               ABCD/TF tasks don't need rubric-based self-assessment; they have exact
