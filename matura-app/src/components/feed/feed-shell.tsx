@@ -329,7 +329,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({
-          title: `Ćwicz: zadanie ${queue.currentTask.number}`,
+          title: `Projekt Matura: zadanie ${queue.currentTask.number}`,
           url,
         });
         return;
