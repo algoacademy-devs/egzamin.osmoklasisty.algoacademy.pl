@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-28 (browser score display fix: „0/2 pkt" → „2 pkt" gdy brak próby, PR pending). Prior: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / daily changelog / scraper note)._
+_Updated: 2026-04-28 (copy: „Prześlij rozwiązanie" → „Oceń za pomocą AI", usunięto divider „albo" w solve-shell, PR pending). Prior: browser score display fix „0/2 pkt" → „2 pkt" gdy brak próby, PR pending._
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /

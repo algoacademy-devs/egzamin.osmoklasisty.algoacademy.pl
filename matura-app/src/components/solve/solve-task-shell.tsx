@@ -1980,16 +1980,11 @@ function SolveIntro({
             onClick={onOpenPicker}
             className="!bg-[#16a34a] ![box-shadow:0_4px_0_0_#15803d] hover:![filter:brightness(0.95)] lg:![border-color:#15803d]"
           >
-            Prześlij rozwiązanie
+            Oceń za pomocą AI
           </Button>
 
-          {/* "albo" divider — separates the AI path above from the manual
-              self-grade path below. Only shown when self-grade is available
-              (max_points >= 1) so the divider is never orphaned. */}
           {task.max_points >= 1 ? (
             <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
-              <hr className="flex-1 border-border" />
-              <span>albo</span>
               <hr className="flex-1 border-border" />
             </div>
           ) : null}

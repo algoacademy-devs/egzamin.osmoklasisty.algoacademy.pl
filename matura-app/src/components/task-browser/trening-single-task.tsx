@@ -31,7 +31,7 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 /**
  * Trening single-task view — replaces the 3-card RecommendedTaskCard +
  * WorstTopicsWidget surface. Per [HUMAN] 2026-04-27: one task at a time,
- * one primary action ("Prześlij rozwiązanie" → `/solve/[id]`), one escape
+ * one primary action ("Oceń za pomocą AI" → `/solve/[id]`), one escape
  * hatch ("Pomiń" — session-local skip set; refresh restores the full pool).
  *
  * Pick is computed via `selectNextTask` (Elo-driven, weakest-subtag-first,
@@ -159,7 +159,7 @@ function SingleTaskCard({
           href={`/solve/${task.id}`}
           className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-5 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Prześlij rozwiązanie
+          Oceń za pomocą AI
           <ArrowRightIcon width={16} height={16} />
         </Link>
         <button
