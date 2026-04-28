@@ -4,6 +4,11 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Task } from "@/lib/types";
 import { CloseIcon } from "@/components/ui/icons";
+import {
+  difficultyTo100,
+  formatMegaTag,
+  formatSubTag,
+} from "@/lib/task-presentation";
 
 export function TaskDetailsModal({
   task,
@@ -70,27 +75,47 @@ export function TaskDetailsModal({
         </div>
 
         <div className="overflow-y-auto px-6 pb-6 space-y-4">
-          {task.answer_key ? (
-            <div>
-              <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-                Odpowiedź
-              </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink">
-                {task.answer_key}
-              </p>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+              Dział
             </div>
-          ) : null}
+            <p className="mt-1.5 text-sm text-ink">
+              {formatMegaTag(task.mega_tag)}
+            </p>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              {formatSubTag(task.sub_tag)}
+            </p>
+          </div>
 
-          {task.grading_rubric ? (
-            <div>
-              <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-                Kryteria oceniania
-              </div>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
-                {task.grading_rubric}
-              </p>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+              Trudność
             </div>
-          ) : null}
+            <p className="mt-1.5 text-sm text-ink">
+              <span className="font-serif tabular-nums">
+                {difficultyTo100(task.difficulty_rating)}
+              </span>
+              <span className="ml-1 text-xs text-ink-subtle">/ 100</span>
+            </p>
+          </div>
+
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+              Ile % uczniów rozwiązało
+            </div>
+            <p className="mt-1.5 text-sm text-ink">
+              {typeof task.cke_percent === "number" && task.cke_percent > 0 ? (
+                <>
+                  <span className="font-serif tabular-nums">
+                    {Math.round(task.cke_percent)}%
+                  </span>
+                  <span className="ml-1.5 text-xs text-ink-subtle">uczniów CKE</span>
+                </>
+              ) : (
+                <span className="text-ink-subtle">brak danych</span>
+              )}
+            </p>
+          </div>
 
           <Link
             href={`/task/${task.id}`}
