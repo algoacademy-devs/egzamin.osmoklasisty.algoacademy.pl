@@ -565,9 +565,8 @@ export function TaskBrowser({
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
   // "Has the user modified anything from the cold-visit default state?"
-  // Cold defaults (2026-04-27): every filter is "all" / RATING_MIN /
-  // RATING_MAX / defaultSort+defaultDir. So `level !== "all"` etc. is
-  // an exact, simple proxy for "user has narrowed something".
+  // Sort (sort/dir) is intentionally excluded — sorting is not a filter
+  // and should not trigger the "Wyczyść filtry" button.
   const levelParamPresent = isLevelFilter(searchParams.get("level"));
   const hasActiveFilters =
     taskQuery.length > 0 ||
@@ -578,9 +577,7 @@ export function TaskBrowser({
     taskType !== "all" ||
     attemptFilter !== "all" ||
     ratingMin !== RATING_MIN ||
-    ratingMax !== RATING_MAX ||
-    sort !== defaultSort ||
-    dir !== defaultDir;
+    ratingMax !== RATING_MAX;
 
   // activeFilterCount + sheetOpen dropped 2026-04-23 along with the
   // "Więcej filtrów" button — there's no longer a UI affordance that

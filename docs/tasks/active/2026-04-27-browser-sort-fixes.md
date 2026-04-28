@@ -20,6 +20,7 @@ Baza zadań nie ma opcji sortowania po "% rozwiązań"; sort po numerze zadania 
 ## Stan pracy (rolling log — append, never rewrite history)
 
 - 2026-04-27 01:50 — usunięto `solve_rate` z `SortKey` w task-browser.tsx, `isSortKey`, FilterBar prop condition (4 miejsca); usunięto z `FilterBarSortKey` + `SORT_OPTIONS` w filter-bar.tsx; usunięto opcję i typ w filter-panel.tsx; kolumna tabeli "Rozwiązało" zachowana jako display-only (`key: null`). Naprawiono sort po numerze: `parseFloat(number)` jako primary, `source_year` jako tie-breaker.
+- 2026-04-28 — usunięto `sort !== defaultSort || dir !== defaultDir` z `hasActiveFilters` w task-browser.tsx:572–583. Sortowanie nie jest filtrem — nie powinno wyzwalać przycisku "Wyczyść filtry" ani zliczać się do liczby aktywnych filtrów.
 
 ## Edge cases / gotchas odkryte podczas pracy
 
