@@ -342,11 +342,15 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
 
   const handleShare = async () => {
     if (!queue.currentTask) return;
-    const url = `${window.location.origin}/task/${queue.currentTask.id}`;
+    // Deep-link to the feed UX with the current card pre-selected.
+    // FeedShell reads `?t=<id>` on mount and starts the queue from
+    // that task — recipient lands on the same card the sharer saw,
+    // but inside the feed (not on /task/[id]).
+    const url = `${window.location.origin}/cwicz/feed?t=${encodeURIComponent(queue.currentTask.id)}`;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({
-          title: `Zadanie ${queue.currentTask.number}`,
+          title: `Projekt Matura: zadanie ${queue.currentTask.number}`,
           url,
         });
         return;
