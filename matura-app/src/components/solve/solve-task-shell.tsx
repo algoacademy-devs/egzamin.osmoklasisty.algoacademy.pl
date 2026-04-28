@@ -17,7 +17,6 @@ import Confetti from "react-confetti";
 import type { Task, TaskListItem } from "@/lib/types";
 import {
   stripTaskPrefix,
-  difficultyLabel,
   formatTaskIdentity,
   levelLabel,
 } from "@/lib/task-presentation";
@@ -756,15 +755,6 @@ export function SolveTaskShell({
     return selectNextTask(selectableTasks, eloRatings, allAttempts);
   })();
 
-  // A-017: resolve the full TaskListItem for the suggested next task so the
-  // "Podobny temat" card on the result page can render task number + title
-  // excerpt + sub_tag label + difficulty chip. Null when there's no next
-  // task to suggest (all-done edge case) — SolveResultView hides the card.
-  const nextTaskItem =
-    nextTask !== null
-      ? (allTasks.find((t) => t.id === nextTask.taskId) ?? null)
-      : null;
-
   // ── Instant-grade ABCD path (Invariant D) ──────────────────────────────
   const handleAnswerSelect = useCallback(
     (letter: AnswerLetter) => {
@@ -1431,21 +1421,12 @@ export function SolveTaskShell({
         {phase === "result" && currentResult ? (
           <div ref={resultRef} className="space-y-3">
             <SolveResultView
-              // Treść (obrazek z arkusza) gdy wynik jest tylko z pamięci/LS, nie ze
-              // świeżej sesji — m.in. wejście z Bazy z /solve bez ?attempt= albo
-              // z /progress?attempt=; po właśnie wykonanej ocenie `result` jest
-              // ustawione, więc duplikatu treści u góry nie ma.
-              showArkuszStem={result === null}
               task={task}
               result={currentResult}
               nextTaskId={nextTask?.taskId}
-              nextTaskItem={nextTaskItem}
-              nextTaskIsWeakSpot={nextTask?.isRetry ?? false}
               isInstantGrade={isInstantGrade}
               hasPhotoContext={lastSubmittedFile !== null}
               onRetry={handleRetry}
-              sequentialPrev={sequentialPrev}
-              sequentialNext={sequentialNext}
               buildSolveHref={buildSolveHref}
               feedbackSlot={
                 /* Grading-dispute button — fresh attempts only +
@@ -2652,26 +2633,17 @@ function useCountUp(
 function SolveResultView({
   task,
   result,
-  showArkuszStem = false,
   nextTaskId,
-  nextTaskItem,
-  nextTaskIsWeakSpot,
   isInstantGrade,
   hasPhotoContext = false,
   onRetry,
-  sequentialPrev,
-  sequentialNext,
   buildSolveHref,
   feedbackSlot,
   historySlot,
 }: {
   task: Task;
   result: NormalizedGradeResult;
-  /** When true, arkusz stem image sits in this card under points, above key mistake. */
-  showArkuszStem?: boolean;
   nextTaskId: string | undefined;
-  nextTaskItem: TaskListItem | null;
-  nextTaskIsWeakSpot: boolean;
   isInstantGrade: boolean;
   /**
    * True only when a photo File is available in memory (just-graded session).
@@ -2679,22 +2651,18 @@ function SolveResultView({
    */
   hasPhotoContext?: boolean;
   onRetry: () => void;
-  sequentialPrev: TaskListItem | null;
-  sequentialNext: TaskListItem | null;
   buildSolveHref: (taskId: string) => string;
   /**
-   * Rendered under the criteria accordion (and under "Szczegóły oceny" when
-   * present) — dispute CTA etc. Typed as ReactNode so parent owns lifecycle.
+   * Dispute CTA etc. Typed as ReactNode so parent owns lifecycle.
+   * Note: currently rendered only in trening shell; passed here for parity.
    */
   feedbackSlot?: ReactNode;
-  /** Attempt history accordion — rendered directly under the Treść/ocena accordion. */
+  /** Attempt history accordion — rendered directly under the ocena section. */
   historySlot?: ReactNode;
 }) {
   const tone = deriveResultTone(result);
   const pct = scorePercent(result);
   const [taskDetailsOpen, setTaskDetailsOpen] = useState(false);
-  const showInstantBadUI = isInstantGrade && tone === "bad";
-  const showInstantOkUI = isInstantGrade && tone === "ok";
 
   // Score-reveal animation per audit #23 enhancement — counter ramps from 0
   // to the awarded points over 800ms on mount (respects reduced-motion).
@@ -2784,148 +2752,95 @@ function SolveResultView({
         </p>
       ) : null}
 
-      {/* For instant-grade: student gets only two CTAs (primary + stats modal).
-          No accordion needed — they know the answer (ok) or it's shown in modal (bad). */}
       {!isInstantGrade ? (
-        <details className="group">
-          <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-ink-muted hover:text-ink">
-            <span
-              aria-hidden="true"
-              className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
-            >
-              ▶
-            </span>
+        <div className="space-y-4">
 
-            <span className="font-medium text-ink">
-              Treść zadania
-            </span>
-          </summary>
-
-          {/* EXACT SAME PATTERN AS HISTORY */}
-          <div className="mt-2 space-y-4 border-l border-border pl-3">
-
-            {showArkuszStem ? (
-              <div>
-                <ArkuszTaskStemImage task={task} />
+          {result.criteria.length > 0 ? (
+            <div className="space-y-2">
+              <div className="text-[11px] uppercase tracking-widest text-ink-subtle">
+                Kryteria
               </div>
-            ) : null}
+              <div className="space-y-1">
+                {result.criteria.map((criterion, index) => (
+                  <CriterionRow
+                    key={`${criterion.criterion ?? "c"}-${index}`}
+                    criterion={criterion}
+                    index={index}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
 
-            {result.criteria.length > 0 ? (
-              <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-widest text-ink-subtle">
-                  Kryteria
-                </div>
-
-                <div className="space-y-1">
-                  {result.criteria.map((criterion, index) => (
-                    <CriterionRow
-                      key={`${criterion.criterion ?? "c"}-${index}`}
-                      criterion={criterion}
-                      index={index}
-                    />
+          {(result.summary ||
+            result.scoreRationale ||
+            result.mistakesFound.length > 0 ||
+            result.strengths.length > 0) ? (
+            <div className="space-y-3 text-sm text-ink-muted">
+              {result.summary ? (
+                <p><MathText text={result.summary} /></p>
+              ) : null}
+              {result.scoreRationale ? (
+                <p><MathText text={result.scoreRationale} /></p>
+              ) : null}
+              {result.mistakesFound.length > 0 ? (
+                <ul className="list-disc pl-4 space-y-1">
+                  {result.mistakesFound.map((m, i) => (
+                    <li key={i}><MathText text={m} /></li>
                   ))}
-                </div>
-              </div>
-            ) : null}
-
-            {(result.summary ||
-              result.scoreRationale ||
-              result.mistakesFound.length > 0 ||
-              result.strengths.length > 0) && (
-              <div className="space-y-3 text-sm text-ink-muted">
-
-                {result.summary ? (
-                  <p>
-                    <MathText text={result.summary} />
-                  </p>
-                ) : null}
-
-                {result.scoreRationale ? (
-                  <p>
-                    <MathText text={result.scoreRationale} />
-                  </p>
-                ) : null}
-
-                {result.mistakesFound.length > 0 ? (
-                  <ul className="list-disc pl-4 space-y-1">
-                    {result.mistakesFound.map((m, i) => (
-                      <li key={i}>
-                        <MathText text={m} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {result.strengths.length > 0 ? (
-                  <ul className="list-disc pl-4 space-y-1 text-ok">
-                    {result.strengths.map((s, i) => (
-                      <li key={i}>
-                        <MathText text={s} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            )}
-          </div>
-        </details>
+                </ul>
+              ) : null}
+              {result.strengths.length > 0 ? (
+                <ul className="list-disc pl-4 space-y-1 text-ok">
+                  {result.strengths.map((s, i) => (
+                    <li key={i}><MathText text={s} /></li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       ) : null}
 
       {historySlot}
 
-      {isInstantGrade ? (
-        <button
-          type="button"
-          onClick={() => setTaskDetailsOpen(true)}
-          className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
-        >
-          Sprawdź statystyki zadania
-        </button>
-      ) : (
-        <Link
-          href={`/task/${task.id}`}
-          className="block text-left text-sm font-semibold text-ink hover:text-ink-muted"
-        >
-          Szczegóły zadania →
-        </Link>
-      )}
-
-      {/* Footer — prev/next nav hidden for instant-grade; retry/next CTA varies by tone */}
+      {/* Footer — two buttons. Instant: "Spróbuj ponownie" + "Pokaż statystyki zadania".
+          Non-instant: "Spróbuj ponownie" + "Następne zadanie". No tone branching. */}
       <div className="space-y-3 border-t border-border pt-4">
-        {!isInstantGrade ? (
-          <SequentialTaskNav
-            buildSolveHref={buildSolveHref}
-            nextTask={sequentialNext}
-            prevTask={sequentialPrev}
-          />
-        ) : null}
-
-        {showInstantOkUI ? (
-          <Link
-            href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
-            className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-          >
-            Następne zadanie
-            <ArrowRightIcon width={16} height={16} />
-          </Link>
-        ) : showInstantBadUI ? (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-          >
-            Spróbuj ponownie
-          </button>
+        {isInstantGrade ? (
+          <>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+            >
+              Spróbuj ponownie
+            </button>
+            <button
+              type="button"
+              onClick={() => setTaskDetailsOpen(true)}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+            >
+              Pokaż statystyki zadania
+            </button>
+          </>
         ) : (
-          <button
-            className="w-full min-h-11 text-sm text-ink-muted hover:text-ink"
-            onClick={onRetry}
-            type="button"
-          >
-            {hasPhotoContext ? "Rozwiąż jeszcze raz (nowe zdjęcie)" : "Spróbuj ponownie"}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+            >
+              Spróbuj ponownie
+            </button>
+            <Link
+              href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+            >
+              Następne zadanie
+            </Link>
+          </>
         )}
-
       </div>
 
       <TaskDetailsModal
@@ -2944,65 +2859,6 @@ function SolveResultView({
   );
 }
 
-// A-017 — similar-task suggestion card on the result screen.
-// Matches the handoff "Podobny temat" / "Słabe miejsce" chip + serif title
-// excerpt + "Zadanie X · YEAR LEVEL" + difficulty chip + "Zaczynamy →" CTA.
-// Source of the suggestion: `selectNextTask` from lib/task-selection.ts.
-function SimilarTaskCard({
-  nextTask,
-  nextTaskId,
-  isWeakSpot,
-  buildSolveHref,
-}: {
-  nextTask: TaskListItem;
-  nextTaskId: string;
-  isWeakSpot: boolean;
-  buildSolveHref: (taskId: string) => string;
-}) {
-  return (
-    <div>
-      <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-        Następne zadanie — wybrane dla Ciebie
-      </div>
-      <Link
-        href={buildSolveHref(nextTaskId)}
-        className="mt-2 block rounded-md border border-border bg-surface p-4 hover:bg-chip"
-        style={{ transition: "background-color var(--motion-fast) ease-out" }}
-      >
-        <div className="flex flex-wrap items-center gap-1.5">
-          {isWeakSpot ? (
-            <Chip
-              variant="accent"
-              size="sm"
-              leadingIcon={<SparkIcon width={10} height={10} />}
-            >
-              Słabe miejsce
-            </Chip>
-          ) : (
-            <Chip variant="accent" size="sm">
-              Podobny temat
-            </Chip>
-          )}
-          <Chip variant="neutral" size="sm">
-            {nextTask.max_points} pkt
-          </Chip>
-          <Chip variant="neutral" size="sm">
-            {difficultyLabel(nextTask)}
-          </Chip>
-        </div>
-        <h3 className="mt-2 font-serif text-base leading-snug text-ink text-pretty line-clamp-2">
-          {nextTask.title}
-        </h3>
-        <div className="mt-2 flex items-center justify-end text-xs text-ink-subtle">
-          <span className="inline-flex items-center gap-1 font-medium text-accent-ink">
-            Zaczynamy
-            <ArrowRightIcon width={12} height={12} />
-          </span>
-        </div>
-      </Link>
-    </div>
-  );
-}
 
 /**
  * CriterionRow — one criterion from the CKE rubric.
