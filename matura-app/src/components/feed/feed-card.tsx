@@ -17,7 +17,7 @@ const TYPE_LABEL: Record<string, string> = {
 export interface FeedCardProps {
   task: FeedTaskItem;
   onAdvance?: () => void;
-  onSolved?: () => void;
+  onSolved?: (opts: { isMax: boolean }) => void;
 }
 
 export function FeedCard({ task, onAdvance, onSolved }: FeedCardProps) {

@@ -11,12 +11,23 @@ import {
 } from "framer-motion";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
 import { findFeedTask } from "@/lib/feed/feed-task";
+import { clearHistoryIfFreshEntry } from "@/lib/feed/feed-storage";
 import { useFeedQueue } from "@/lib/feed/use-feed-queue";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
 import { FeedCard } from "@/components/feed/feed-card";
 import { FeedHud, loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
+
+// Module-level guard: clearHistoryIfFreshEntry runs once per JS module load.
+// Within a tab session, sessionStorage flag also gates the actual clear so
+// remounts (HMR / route navigation) are no-ops.
+let _sessionInitialized = false;
+function ensureSessionInit(): void {
+  if (_sessionInitialized) return;
+  _sessionInitialized = true;
+  clearHistoryIfFreshEntry();
+}
 
 export interface FeedShellProps {
   tasks: FeedTaskItem[];
@@ -29,6 +40,8 @@ const AUTO_ADVANCE_MS = 2000;
 type ExitDirection = "up" | "down" | null;
 
 export function FeedShell({ tasks }: FeedShellProps) {
+  ensureSessionInit();
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialFromUrl = searchParams.get("t");
@@ -81,14 +94,20 @@ export function FeedShell({ tasks }: FeedShellProps) {
     queue.back();
   }, [queue]);
 
-  const handleSolved = useCallback(() => {
-    setHasResultForCurrent(true);
-    if (loadAutoAdvance()) {
+  // Auto-advance policy [HUMAN] 2026-04-28: only advance when student hits
+  // max points. Anything below max = stay on the card, let them dwell on the
+  // mistake / partial. Unifies closed (ABCD/3-digit) + self-grade + AI.
+  const handleSolved = useCallback(
+    ({ isMax }: { isMax: boolean }) => {
+      setHasResultForCurrent(true);
+      if (!isMax) return;
+      if (!loadAutoAdvance()) return;
       autoTimerRef.current = window.setTimeout(() => {
         handleAdvance();
       }, AUTO_ADVANCE_MS);
-    }
-  }, [handleAdvance]);
+    },
+    [handleAdvance],
+  );
 
   useKeyboardNavigation({
     onUp: handleAdvance,

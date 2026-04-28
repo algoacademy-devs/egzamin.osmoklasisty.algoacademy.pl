@@ -119,7 +119,43 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   (solve/**, task-selection.ts, ratings.ts, shell/**, app/{trening,
   zadania,solve}/**). Zmiana: jednolinijkowe rozszerzenie istniejącej
   array → low-risk. Cofnięcie: `git restore matura-app/src/middleware.ts`.
-- 2026-04-28 16:30 — [AGENT] **Verification PASS**:
+- 2026-04-28 EOD — [HUMAN] kolejna iteracja na feedzie: priorytety
+  rewrite kontraktu MVP. „Nie wychodzimy poza tiktok view", oba przyciski
+  w open-task karcie inline (jak w `/solve`), photo grading w tle (swipe
+  nieblokowany, badge na powrocie), confetti dla max-points, swipe-up =
+  historia z wynikiem, fresh entry = clear history, auto-advance TYLKO
+  na max points (2s). Pełen plan: `~/.claude/plans/humble-watching-kurzweil.md`.
+  Decyzje [HUMAN]: anon+photo → RegistrationPromptModal (Q5), quota silent
+  do exceeded (Q6), failed AI → retry+toast (Q7), close-during-grade →
+  let-it-finish (Q10), history size 10 keep (Q11), konfetti one-shot (Q12),
+  layout: image z DB ZAWSZE widoczny (Q13).
+- 2026-04-28 EOD — [AGENT] **Commit 0 (hydration fix)** in progress:
+  `useFeedQueue.pickInitial` lazy-init czytało `loadAttempts()` na serwerze
+  vs klient → różne taski → hydration mismatch. Fix: init z `initialTaskId`
+  tylko (deterministyczne), `pickInitial` w useEffect po hydracji. Plik:
+  `src/lib/feed/use-feed-queue.ts:33-87`.
+- 2026-04-28 EOD — [AGENT] **Commit 1 in progress**: extended
+  `feed-storage.ts` z `FeedResultRecord` + `getResult/saveResult` + 
+  `clearHistoryIfFreshEntry()` (sessionStorage flag `matura:feed:session-active:v1`).
+  `feed-shell.tsx`: module-level `ensureSessionInit` + `handleSolved({isMax})`
+  guards auto-timer. Pozostało: feed-card-grader.tsx (lazy init z storage,
+  isMax w handleAbcd/handleThreeDigit, saveResult), feed-card.tsx (passthrough
+  type), tsc/lint verify.
+- 2026-04-29 — [AGENT] **Commit 1 DONE**: grader lazy-inits phase+result
+  z `getResult(task.id)`, `persist()` helper łączy `saveAttempt` +
+  `saveResult` w jeden krok, `isMaxResult` extracted, `onSolved({isMax})`
+  signature dotarł z grader → card → shell. Auto-advance gate w shell:
+  `loadAutoAdvance() && isMax` (Q9 [HUMAN]). `useFeedQueue` zfixowany pod
+  hydration: początkowy `currentTaskId` = `initialTaskId` (deterministyczny
+  na SSR + client first paint), post-mount effect woła `pickInitial`
+  jeśli null. `tsc --noEmit` clean, `npm run lint` 0 errors.
+- 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
+  na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
+  ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder
+  pattern w feed-card.tsx już jest), ale pierwsze wrażenie z dev jest puste.
+  Rozważyć: lokalne PDFy są w `matura-scraper/data/raw/matura/` — czy route
+  tam patrzy? Sprawdzić w Commit 5 razem z photo flow.
+- 2026-04-28 16:30 — [AGENT] **Verification PASS** (PR #106 stan):
   • `npx tsc --noEmit` — 0 errors
   • `npm run lint` — 0 errors, 15 warnings (wszystkie w istniejącym
     kodzie, nie w feed/)

@@ -37,8 +37,8 @@ function pickInitial(
   if (initialTaskId) return initialTaskId;
   if (tasks.length === 0) return null;
 
-  // SSR-safe: loadAttempts() returns [] on server, so init falls back to
-  // first-task; client re-runs lazyInit on hydration with real LS data.
+  // Client-only — caller must guard with typeof window check; localStorage
+  // reads here would otherwise diverge between SSR pass and hydration.
   const attempts = loadAttempts();
   const lookup = buildTaskLookup(
     tasks.map((t) => ({
@@ -48,8 +48,7 @@ function pickInitial(
     })),
   );
   const elo = computeEloRatings(attempts, lookup);
-  const blocked =
-    typeof window === "undefined" ? new Set<string>() : getBlockedSkipIds(0);
+  const blocked = getBlockedSkipIds(0);
   const selection = selectNextForFeed(tasks, elo, attempts, {
     recentSubTags: [],
     blockedIds: blocked,
@@ -62,9 +61,23 @@ export function useFeedQueue(
   tasks: FeedTaskItem[],
   initialTaskId: string | null,
 ): FeedQueueState {
-  const [currentTaskId, setCurrentTaskId] = useState<string | null>(() =>
-    pickInitial(tasks, initialTaskId),
+  // Hydration safety: server render and the very first client render must
+  // produce identical HTML. localStorage reads in pickInitial diverge across
+  // those two passes (server returns [] for attempts, client returns real
+  // history). So we start with whatever the URL gave us (deterministic on
+  // both sides) and let a post-mount effect run pickInitial when it's null.
+  const [currentTaskId, setCurrentTaskId] = useState<string | null>(
+    initialTaskId,
   );
+
+  useEffect(() => {
+    if (currentTaskId !== null) return;
+    const next = pickInitial(tasks, initialTaskId);
+    if (next === null) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrentTaskId(next);
+  }, [currentTaskId, initialTaskId, tasks]);
+
   const [advanceCount, setAdvanceCount] = useState(0);
   const [recentSubTags, setRecentSubTags] = useState<SubTag[]>([]);
   const [now, setNow] = useState<number>(() => Date.now());

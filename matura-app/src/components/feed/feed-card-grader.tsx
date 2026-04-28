@@ -7,6 +7,7 @@ import { getInstantThreeDigitAcceptedAnswers, instantThreeDigitSummary } from "@
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 import type { Task } from "@/lib/types";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
+import { getResult, saveResult, type FeedResultSource } from "@/lib/feed/feed-storage";
 import { FeedInputAbcd } from "./feed-card-input-abcd";
 import { FeedInputThreeDigit } from "./feed-card-input-three-digit";
 import { FeedCardResult } from "./feed-card-result";
@@ -15,7 +16,7 @@ export type FeedGradePhase = "intro" | "result";
 
 export interface FeedCardGraderProps {
   task: FeedTaskItem;
-  onSolved?: () => void;
+  onSolved?: (opts: { isMax: boolean }) => void;
   onAdvance?: () => void;
 }
 
@@ -45,9 +46,37 @@ function buildAttempt(
   };
 }
 
+function persist(
+  task: FeedTaskItem,
+  result: NormalizedGradeResult,
+  source: FeedResultSource,
+): void {
+  saveAttempt(buildAttempt(task, result));
+  saveResult({
+    taskId: task.id,
+    result,
+    source,
+    savedAt: Date.now(),
+  });
+}
+
+function isMaxResult(result: NormalizedGradeResult): boolean {
+  const max = result.maxPoints ?? 0;
+  if (max <= 0) return false;
+  return (result.pointsAwarded ?? 0) >= max;
+}
+
 export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProps) {
-  const [phase, setPhase] = useState<FeedGradePhase>("intro");
-  const [result, setResult] = useState<NormalizedGradeResult | null>(null);
+  // Mount-time storage probe: feed-shell remounts the grader per task (motion
+  // div is keyed on task id), so this lazy init runs fresh whenever the user
+  // swipes to a card we already have a result for. Both useState calls read
+  // from the same underlying map; cheap localStorage reads, fine to repeat.
+  const [phase, setPhase] = useState<FeedGradePhase>(() =>
+    getResult(task.id) ? "result" : "intro",
+  );
+  const [result, setResult] = useState<NormalizedGradeResult | null>(
+    () => getResult(task.id)?.result ?? null,
+  );
 
   const isInstantAbcd =
     task.task_type === "closed_abcd" && task.max_points === 1;
@@ -82,10 +111,10 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
           instant_kind: "closed_abcd",
         },
       };
-      saveAttempt(buildAttempt(task, normalized));
+      persist(task, normalized, "instant");
       setResult(normalized);
       setPhase("result");
-      onSolved?.();
+      onSolved?.({ isMax: isMaxResult(normalized) });
     },
     [onSolved, task],
   );
@@ -109,10 +138,10 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
           instant_kind: "three_digit",
         },
       };
-      saveAttempt(buildAttempt(task, normalized));
+      persist(task, normalized, "instant");
       setResult(normalized);
       setPhase("result");
-      onSolved?.();
+      onSolved?.({ isMax: isMaxResult(normalized) });
     },
     [onSolved, task, threeDigitAccepted],
   );
