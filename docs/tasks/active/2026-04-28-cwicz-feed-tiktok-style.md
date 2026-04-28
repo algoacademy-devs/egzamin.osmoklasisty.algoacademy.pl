@@ -150,19 +150,43 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   na SSR + client first paint), post-mount effect woła `pickInitial`
   jeśli null. `tsc --noEmit` clean, `npm run lint` 0 errors. Commit
   `5875ebf`, pushed to remote main.
-- 2026-04-29 — [AGENT] **Commit 2 in progress (confetti)**: 
+- 2026-04-29 — [AGENT] **Commit 2 DONE (confetti)** `ef08172`:
   `feed-card-result.tsx` przyjmuje `isFresh?: boolean`, renderuje 
   `<Confetti recycle={false} numberOfPieces={300} />` (fixed inset-0,
   zIndex 60, pointerEvents none) gdy `isFresh && pointsAwarded === maxPoints`.
   `useViewportSize()` dla width/height (resize listener). One-shot gate:
   `confettiActive` state w result, ustawiany w lazy-init, opadany w
   `onConfettiComplete`. Grader przekazuje `isFresh={freshResult}`.
-  
-  **Pivot inline**: pierwsza próba użyła `useRef<boolean>` dla freshResult
-  → lint reguła `react-hooks/no-ref-access-during-render` blokuje czytanie
-  ref w render. Pivot na `useState<boolean>(false)`, `setFreshResult(true)`
-  obok `setResult(...)` w handleAbcd/handleThreeDigit. Render czyta state
-  OK, lint zielony.
+  **Pivot inline**: ref → state because `react-hooks/no-ref-access-during-render`
+  blokuje read ref w render body.
+- 2026-04-29 — [AGENT] **Commit 3 in progress (self-grade inline)**:
+  - **Option B chosen** dla rubric loading (Plan default A → B): 1054 KB
+    rubric text × 222 task feed pool = nieakceptowalny bundle bloat na
+    mobile-first feed page. Rozwiązanie: nowe API route
+    `src/app/api/feed/task/[id]/route.ts` zwraca minimalny payload
+    (`id, number, title, max_points, grading_rubric, pdf_urls.zasady`),
+    lazy-fetched przez `feed-card-input-self-grade.tsx` przy entry do
+    fazy `self-grade`. Loading + error states inline.
+  - `FeedGradePhase` rozszerzony o `"self-grade"`. `handleSelfGrade` mirror
+    `solve-task-shell.handleSelfGradeSubmit` — buduje `NormalizedGradeResult`,
+    persist z `source="self-grade"` (mapowane na `StoredAttempt.source="self"`
+    via `ATTEMPT_SOURCE` lookup), `setFreshResult(true)` żeby max-points
+    triggered confetti.
+  - `persist()` rozszerzony: dla `source="self-grade"` zapisuje
+    `selfResult` jako `StoredAttempt.result` (zamiast normalized) — match
+    z solve self-grade history shape, żeby attempts list w `/rozwiazania`
+    pokazywał feed-self-grade tak samo.
+  - **Pozostało**: zastąpić obecny single-button "Otwórz w pełnym widoku"
+    block dwoma buttonami (Sprawdź z AI = link + Oceń samodzielnie =
+    setPhase("self-grade")), render gałąź dla phase="self-grade",
+    tsc/lint verify.
+- 2026-04-29 — [AGENT] **Commit 3 verified clean**: open-task intro
+  pokazuje dwa buttony (AI primary terracotta + self-grade secondary
+  ghost), instant ABCD/3-digit niezmienione (renderują się natychmiast,
+  bez intro). `phase==="self-grade"` mounts `FeedCardInputSelfGrade`,
+  fetcha `/api/feed/task/[id]`, renderuje `<SelfGradeForm />` z
+  forbidden-imported `solve/self-grade-form.tsx` (import only — nie
+  modyfikujemy). `tsc` clean, lint 15 warnings (all pre-existing).
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder

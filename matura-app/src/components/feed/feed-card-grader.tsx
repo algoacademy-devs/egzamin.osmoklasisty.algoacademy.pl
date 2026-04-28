@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { saveAttempt, type StoredAttempt } from "@/lib/attempts";
+import {
+  saveAttempt,
+  type SelfGradeResult,
+  type StoredAttempt,
+} from "@/lib/attempts";
 import { getInstantThreeDigitAcceptedAnswers, instantThreeDigitSummary } from "@/lib/instant-three-digit-answer";
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 import type { Task } from "@/lib/types";
@@ -10,9 +14,10 @@ import type { FeedTaskItem } from "@/lib/feed/feed-task";
 import { getResult, saveResult, type FeedResultSource } from "@/lib/feed/feed-storage";
 import { FeedInputAbcd } from "./feed-card-input-abcd";
 import { FeedInputThreeDigit } from "./feed-card-input-three-digit";
+import { FeedCardInputSelfGrade } from "./feed-card-input-self-grade";
 import { FeedCardResult } from "./feed-card-result";
 
-export type FeedGradePhase = "intro" | "result";
+export type FeedGradePhase = "intro" | "self-grade" | "result";
 
 export interface FeedCardGraderProps {
   task: FeedTaskItem;
@@ -27,9 +32,21 @@ function newAttemptId(taskId: string): string {
   return `${taskId}-${Date.now()}`;
 }
 
+// Storage `source` distinguishes attempts in history (instant=closed-form
+// auto-grade, self=user judged from rubric, ai=photo→LLM). FeedResultSource
+// uses "self-grade" / "ai-photo"; StoredAttempt.source uses "self" / "ai".
+// Map between them at the boundary.
+const ATTEMPT_SOURCE: Record<FeedResultSource, "instant" | "self" | "ai"> = {
+  instant: "instant",
+  "self-grade": "self",
+  "ai-photo": "ai",
+};
+
 function buildAttempt(
   task: FeedTaskItem,
   result: NormalizedGradeResult,
+  source: FeedResultSource,
+  selfRaw: SelfGradeResult | null,
 ): StoredAttempt {
   return {
     id: newAttemptId(task.id),
@@ -41,8 +58,11 @@ function buildAttempt(
     fileName: "",
     fileSize: 0,
     createdAt: new Date().toISOString(),
-    source: "instant",
-    result,
+    source: ATTEMPT_SOURCE[source],
+    // For "self" the canonical attempt result is the SelfGradeResult shape
+    // (matches solve/self-grade history). For other sources we store the
+    // full normalized result.
+    result: selfRaw ?? result,
   };
 }
 
@@ -50,8 +70,9 @@ function persist(
   task: FeedTaskItem,
   result: NormalizedGradeResult,
   source: FeedResultSource,
+  selfRaw: SelfGradeResult | null = null,
 ): void {
-  saveAttempt(buildAttempt(task, result));
+  saveAttempt(buildAttempt(task, result, source, selfRaw));
   saveResult({
     taskId: task.id,
     result,
@@ -118,7 +139,38 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
           instant_kind: "closed_abcd",
         },
       };
-      persist(task, normalized, "instant");
+      persist(task, normalized, "instant", null);
+      setFreshResult(true);
+      setResult(normalized);
+      setPhase("result");
+      onSolved?.({ isMax: isMaxResult(normalized) });
+    },
+    [onSolved, task],
+  );
+
+  // Self-grade — user picks 0..max from chips after reading the rubric.
+  // Mirrors solve-task-shell.handleSelfGradeSubmit (forbidden to modify so
+  // we duplicate intentionally — Q3 [HUMAN] inline self-grade in card).
+  const handleSelfGrade = useCallback(
+    (selfResult: SelfGradeResult) => {
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: selfResult.points_awarded,
+        maxPoints: selfResult.max_points,
+        summary: selfResult.note,
+        needHumanReview: false,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: selfResult.points_awarded,
+          max_points: selfResult.max_points,
+          note: selfResult.note,
+          rubric_tier_index: selfResult.rubric_tier_index,
+          graded_at: selfResult.graded_at,
+          source: "self",
+        },
+      };
+      persist(task, normalized, "self-grade", selfResult);
       setFreshResult(true);
       setResult(normalized);
       setPhase("result");
@@ -146,7 +198,7 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
           instant_kind: "three_digit",
         },
       };
-      persist(task, normalized, "instant");
+      persist(task, normalized, "instant", null);
       setFreshResult(true);
       setResult(normalized);
       setPhase("result");
@@ -166,6 +218,16 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     );
   }
 
+  if (phase === "self-grade") {
+    return (
+      <FeedCardInputSelfGrade
+        taskId={task.id}
+        onSubmit={handleSelfGrade}
+        onCancel={() => setPhase("intro")}
+      />
+    );
+  }
+
   if (isInstantAbcd) {
     return <FeedInputAbcd onSelect={handleAbcd} />;
   }
@@ -174,18 +236,28 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     return <FeedInputThreeDigit onSubmit={handleThreeDigit} />;
   }
 
+  // Open task intro — Q3 [HUMAN]: two buttons inline. "Sprawdź z AI" still
+  // links out to /solve/[id] in this commit; Commit 5 wires inline photo
+  // capture and turns this into setPhase("capture"). "Oceń samodzielnie"
+  // already works fully inline.
   return (
-    <div className="flex flex-col items-stretch gap-3 px-5 pb-5 sm:px-8">
+    <div className="flex flex-col items-stretch gap-2.5 px-5 pb-5 sm:px-8">
       <p className="text-xs text-ink-muted">
-        To zadanie wymaga rozwiązania na papierze. Otwórz w pełnym widoku, żeby
-        wgrać zdjęcie i otrzymać ocenę.
+        Rozwiąż na papierze, potem wybierz, jak chcesz sprawdzić.
       </p>
       <Link
         href={`/solve/${task.id}`}
         className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
       >
-        Otwórz w pełnym widoku
+        Sprawdź z AI
       </Link>
+      <button
+        type="button"
+        onClick={() => setPhase("self-grade")}
+        className="inline-flex items-center justify-center rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+      >
+        Oceń samodzielnie
+      </button>
     </div>
   );
 }
