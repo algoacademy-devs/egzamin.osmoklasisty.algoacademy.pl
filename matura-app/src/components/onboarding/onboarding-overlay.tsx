@@ -53,7 +53,7 @@ const STEPS: StepConfig[] = [
     index: 4,
     eyebrow: "4 z 4 — Konto",
     title: "Załóż konto, żeby odsyłać rozwiązania.",
-    body: "Bez konta przeglądasz bazę i progres. Z kontem odsyłasz zdjęcia rozwiązań do oceny i zapisujesz postępy między urządzeniami.",
+    body: "Bez konta możesz sprawdzać swoje rozwiązania manualnie, a progres zapisuje się tylko na urządzeniu, na którym aktualnie jesteś. Zakładając konto możesz odsyłać za darmo rozwiązania do oceny za pomocą AI oraz zapisujesz postępy między urządzeniami.",
     visual: "konto",
   },
 ];
@@ -296,12 +296,7 @@ function StepVisual({ visual }: { visual: StepConfig["visual"] }) {
       </div>
     );
   }
-  return (
-    <div className="rounded-md border border-border bg-ground p-4 text-xs text-ink-muted">
-      Konto przenosi Twoje postępy między telefonem a laptopem i odblokowuje
-      odsyłanie rozwiązań do oceny.
-    </div>
-  );
+  return null;
 }
 
 export default OnboardingOverlay;
