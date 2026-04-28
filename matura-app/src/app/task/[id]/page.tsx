@@ -367,6 +367,11 @@ export default async function TaskDetailPage({
                       .split("\n")
                       .map((line) => line.trim())
                       .filter((line) => line.length > 0)
+                      .sort((a, b) => {
+                        const pa = parseInt(a.match(/^(\d+)\s*pkt/)?.[1] ?? "999", 10);
+                        const pb = parseInt(b.match(/^(\d+)\s*pkt/)?.[1] ?? "999", 10);
+                        return pa - pb;
+                      })
                       .slice(0, 3)
                       .map((line, i) => (
                         <li
