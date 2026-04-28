@@ -65,7 +65,6 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   // animation, but only on first paint after hydration.
   const initialScrollDoneRef = useRef(false);
 
-  const [hasResultForCurrent, setHasResultForCurrent] = useState(false);
   // Onboarding hint pill — show on the very first card only, hide as soon
   // as the user navigates ([HUMAN] 2026-04-29).
   const [hintConsumed, setHintConsumed] = useState(false);
@@ -171,7 +170,6 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     if (!isBgSeen(currentTask.id)) markBgSeen(currentTask.id);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUnseenBg(false);
-    setHasResultForCurrent(false);
     if (autoTimerRef.current !== null) {
       window.clearTimeout(autoTimerRef.current);
       autoTimerRef.current = null;
@@ -223,7 +221,6 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   // hits max points. Anything below max = stay on the card.
   const handleSolved = useCallback(
     ({ isMax }: { isMax: boolean }) => {
-      setHasResultForCurrent(true);
       if (!isMax) return;
       if (!loadAutoAdvance()) return;
       autoTimerRef.current = window.setTimeout(() => {
@@ -316,8 +313,6 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       {currentTask &&
         (graderPhase === "intro" || graderPhase === "result") && (
           <FeedRailActions
-            taskId={currentTask.id}
-            showAfterSubmit={hasResultForCurrent}
             feedbackTriggerRef={feedbackTriggerRef}
             onOpenFeedback={handleOpenFeedback}
             onShare={handleShare}

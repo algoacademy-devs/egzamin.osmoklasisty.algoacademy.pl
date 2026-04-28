@@ -12,12 +12,14 @@ owner: —
 # Ćwicz jako pionowy feed (TikTok-style) — prototyp pure-additive
 
 ## Cel
+
 Działający prototyp `/cwicz/feed` — pełnoekranowy pionowy feed kart z zadaniami,
 swipe-up = następne (Elo), swipe-down = poprzednie z historii sesji. **Zero
 modyfikacji istniejących plików** — pure-additive, rollback przez `git rm` jednego
 folderu. Dostępny jako standalone URL, niewidoczny dla domyślnych użytkowników.
 
 ## Dlaczego to się robi TERAZ (intencja + wartość biznesowa)
+
 [HUMAN] zgłosił pomysł "Ćwicz jako TikTok" 2026-04-28. Eksploracja produktowa:
 panic-studying maturzysta na telefonie, jednym kciukiem, wieczorem — obecny
 button-driven solve flow ma friction "celuj w Następne". Pionowy swipe-feed
@@ -26,7 +28,8 @@ może podnieść retention (więcej zadań na sesję) bez gamifikacji (która je
 ryzyka regression w głównym flow przed maja 2026.
 
 P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
-+ rate limit + kill switch). To "retention play" do testowania na małej grupie.
+
+- rate limit + kill switch). To "retention play" do testowania na małej grupie.
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
@@ -83,13 +86,13 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   w pełnym widoku" → Link `/solve/[id]` (potwierdza decyzję MVP).
   TF zadania też pójdą tym CTA (skipped w MVP, dorzucę później).
 - 2026-04-28 15:25 — [AGENT] Faza 1e: native swipe (pointer events
-  + keyboard) gotowy → przepisany na framer-motion `motion.div drag="y"`
-  po [HUMAN] "Zrób framer". `useMotionValue` + `useTransform` dla live
-  opacity podczas drag, `AnimatePresence mode="wait"` dla wjazdu nowej
-  karty od dołu (initial y=60 opacity=0 → spring stiffness=320). Native
-  hook `use-swipe-navigation.ts` wciąż używany dla keyboard (↑↓), część
-  pointer eventów wycofana (framer obsługuje). Następne: HUD + right-rail
-  + skip + onboarding overlay.
+  - keyboard) gotowy → przepisany na framer-motion `motion.div drag="y"`
+    po [HUMAN] "Zrób framer". `useMotionValue` + `useTransform` dla live
+    opacity podczas drag, `AnimatePresence mode="wait"` dla wjazdu nowej
+    karty od dołu (initial y=60 opacity=0 → spring stiffness=320). Native
+    hook `use-swipe-navigation.ts` wciąż używany dla keyboard (↑↓), część
+    pointer eventów wycofana (framer obsługuje). Następne: HUD + right-rail
+  - skip + onboarding overlay.
 - 2026-04-28 15:40 — [AGENT] Faza 1f komponenty: `feed-hud.tsx` (top —
   czas sesji live, Auto on/off toggle z localStorage, X close),
   `feed-rail-actions.tsx` (right-rail SVG ikony — Save/Skip/Share/Tag,
@@ -104,28 +107,28 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   do clipboard. `FeedCard` rozszerzony o `onSolved` prop, prokuruje
   do graderu. tsc clean — czeka manualny smoke + lint + build.
 - 2026-04-28 16:05 — [AGENT] Lint cleanup: 4 errory `set-state-in-effect`
-  + 1 "impure during render". Naprawione: `useFeedQueue` zostało
-  refaktorowane na lazy `useState(() => pickInitial(...))` (eliminuje
-  init useEffect), `cardEnteredAtRef` jest `number | null` z setup w
-  effect (Date.now() impure-during-render zakaz). Dla 3 hydration
-  patterns (overlay open, saved-set, hasResultForCurrent reset)
-  zastosowany eslint-disable-next-line z komentarzem dlaczego.
+  - 1 "impure during render". Naprawione: `useFeedQueue` zostało
+    refaktorowane na lazy `useState(() => pickInitial(...))` (eliminuje
+    init useEffect), `cardEnteredAtRef` jest `number | null` z setup w
+    effect (Date.now() impure-during-render zakaz). Dla 3 hydration
+    patterns (overlay open, saved-set, hasResultForCurrent reset)
+    zastosowany eslint-disable-next-line z komentarzem dlaczego.
 - 2026-04-28 16:15 — [AGENT] Build fail: `feed-task.ts` exportuje
   `getFeedTaskItems()` (server, używa `fs` przez `tasks.ts`) ale
   client `feed-shell.tsx` importuje z tego samego pliku
   `findFeedTask` + typ. Webpack próbuje bundle'ować `fs` dla
   client → fail. Pivot: rozdzielenie:
   (1) `feed-task.ts` — typ `FeedTaskItem` + pure `findFeedTask`
-      (client-safe, brak fs)
+  (client-safe, brak fs)
   (2) `feed-task-server.ts` — `import "server-only"` + `getFeedTaskItems()`
   Page.tsx zmienione żeby importował z server pliku.
 - 2026-04-28 16:25 — [AGENT] Middleware fix: `/cwicz/` dodane do
   `PUBLIC_PATH_PREFIXES` w `src/middleware.ts` — bez tego anon
   visitors są bounced do SSO, a feed ma być open jak `/zadania`,
-  `/solve/`, `/task/`. To technicznie *modyfikacja* pliku ale
+  `/solve/`, `/task/`. To technicznie _modyfikacja_ pliku ale
   middleware nie był na liście HUMAN-forbidden paths
   (solve/**, task-selection.ts, ratings.ts, shell/**, app/{trening,
-  zadania,solve}/**). Zmiana: jednolinijkowe rozszerzenie istniejącej
+  zadania,solve}/\*\*). Zmiana: jednolinijkowe rozszerzenie istniejącej
   array → low-risk. Cofnięcie: `git restore matura-app/src/middleware.ts`.
 - 2026-04-28 EOD — [HUMAN] kolejna iteracja na feedzie: priorytety
   rewrite kontraktu MVP. „Nie wychodzimy poza tiktok view", oba przyciski
@@ -143,7 +146,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   tylko (deterministyczne), `pickInitial` w useEffect po hydracji. Plik:
   `src/lib/feed/use-feed-queue.ts:33-87`.
 - 2026-04-28 EOD — [AGENT] **Commit 1 in progress**: extended
-  `feed-storage.ts` z `FeedResultRecord` + `getResult/saveResult` + 
+  `feed-storage.ts` z `FeedResultRecord` + `getResult/saveResult` +
   `clearHistoryIfFreshEntry()` (sessionStorage flag `matura:feed:session-active:v1`).
   `feed-shell.tsx`: module-level `ensureSessionInit` + `handleSolved({isMax})`
   guards auto-timer. Pozostało: feed-card-grader.tsx (lazy init z storage,
@@ -159,7 +162,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   jeśli null. `tsc --noEmit` clean, `npm run lint` 0 errors. Commit
   `5875ebf`, pushed to remote main.
 - 2026-04-29 — [AGENT] **Commit 2 DONE (confetti)** `ef08172`:
-  `feed-card-result.tsx` przyjmuje `isFresh?: boolean`, renderuje 
+  `feed-card-result.tsx` przyjmuje `isFresh?: boolean`, renderuje
   `<Confetti recycle={false} numberOfPieces={300} />` (fixed inset-0,
   zIndex 60, pointerEvents none) gdy `isFresh && pointsAwarded === maxPoints`.
   `useViewportSize()` dla width/height (resize listener). One-shot gate:
@@ -195,7 +198,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   fetcha `/api/feed/task/[id]`, renderuje `<SelfGradeForm />` z
   forbidden-imported `solve/self-grade-form.tsx` (import only — nie
   modyfikujemy). `tsc` clean, lint 15 warnings (all pre-existing).
-- 2026-04-29 — [AGENT] **Commit 4 (BG grading infra)**: 
+- 2026-04-29 — [AGENT] **Commit 4 (BG grading infra)**:
   - **Architectural decision**: module-level singleton store (Map<taskId,
     BgGradeState>) zamiast React state hookiem. Dlaczego: Q10 [HUMAN]
     "let-it-finish" — gdy user zamknie feed (cały component unmount),
@@ -204,7 +207,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     przeżywa, hook tylko bridge'uje React subscription do store'a.
   - `bgSubmit/bgRetry/bgCancel/bgGetState/bgClear/bgSubscribe` jako
     plain functions, `useBackgroundGrading()` hook zwraca `lastEvent +
-    state-readers + actions`. AbortController per task, ale unmount NIE
+state-readers + actions`. AbortController per task, ale unmount NIE
     wywołuje abort (tylko explicit `bgCancel` z × button).
   - `feed-bg-toast.tsx` (framer fade-in/out 3s, bottom-positioned).
   - `feed-shell.tsx` subscribe na `bg.lastEvent` → toast dla non-current
@@ -240,13 +243,13 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     feed-card-result.tsx, grader phases capture/grading-bg, page.tsx
     user prop dla anon detection, RegistrationPromptModal trigger,
     self-grade chip-at-bottom rebuild.
-- 2026-04-29 — [AGENT] **Commit 5 wired**: 
+- 2026-04-29 — [AGENT] **Commit 5 wired**:
   - `feed-card-input-photo.tsx` — file picker (capture=environment),
     preview, optional studentText, FormData identyczny jak solve
     (`taskId/photo/studentText`).
   - `feed-card-grading-bg.tsx` — minimalny bottom-sheet ze spinnerem
-    + tekstem "Ocenianie rozwiązania… możesz przewijać dalej, wynik
-    wróci za chwilę" + cancel button.
+    - tekstem "Ocenianie rozwiązania… możesz przewijać dalej, wynik
+      wróci za chwilę" + cancel button.
   - `feed-card-input-self-grade.tsx` przepisany: rubryka w const-
     height scrollable area u góry, chipy 0..N + submit STICKY na
     dole. RubricBody parsing + tier highlight skopiowane do nowego
@@ -273,7 +276,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - Swipe sensitivity bumped 90/500 → 50/320 (za łatwo) → 75/420
     (final landing).
   - Layout split w feed-card.tsx: image+title `flex-1 min-h-0
-    overflow-y-auto`, grader area `max-h-[58vh] min-h-0 flex flex-col`
+overflow-y-auto`, grader area `max-h-[58vh] min-h-0 flex flex-col`
     żeby self-grade rubric mógł scrollować wewnątrz.
   - **Anon detection**: NIE w tym commicie. /api/grade samo zwraca
     401 dla anon, BG hook → error → "Spróbuj ponownie" UI. Proper
@@ -286,7 +289,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     kapture phase. [HUMAN] "klikam sprawdz z AI i to mi natychmiast
     robi zdjecie do ai". Restruktura: hidden file input osadzony w
     grader (intro phase), AI button woła `introFileInputRef.click()`,
-    onChange ustawia `pickedPhoto` + setPhase("capture"). 
+    onChange ustawia `pickedPhoto` + setPhase("capture").
     `FeedCardInputPhoto` przyjmuje teraz `initialFile?: File | null`
     i lazy-init `picked` z niego — preview + studentText + send od
     razu, bez extra tapu. Re-picking obsługiwany przez ucisz inputu
@@ -336,12 +339,12 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     — NIE zadziałała na proda ([HUMAN] frustracja "10 raz mowie").
     Pivot: regułę przeniesiona do `src/app/globals.css`
     (`body.feed-active [role="status"][aria-live="polite"] { display:none }`)
-    + FeedShell useEffect toggluje `body.feed-active` na mount/unmount.
-    Bardziej niezawodne niż `:has()` + inline style; CSS przechodzi
-    przez Tailwind/PostCSS gwarantowanie. Selector ciągle celuje TYLKO
-    w AttemptToast (FeedBgToast nie ma role="status").
+    - FeedShell useEffect toggluje `body.feed-active` na mount/unmount.
+      Bardziej niezawodne niż `:has()` + inline style; CSS przechodzi
+      przez Tailwind/PostCSS gwarantowanie. Selector ciągle celuje TYLKO
+      w AttemptToast (FeedBgToast nie ma role="status").
   - **Right-rail hide**: `FeedCardGrader` dostał `onPhaseChange?:
-    (phase) => void` prop, propagowany przez FeedCard do FeedShell.
+(phase) => void` prop, propagowany przez FeedCard do FeedShell.
     Shell trzyma `currentPhase` state, renderuje FeedRailActions
     tylko gdy `phase === "intro" || phase === "result"`. Self-grade
     / capture / grading-bg → bez prawej kolumny (uwolnienie ekranu
@@ -380,16 +383,16 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   default nie powinno byc tego timera, przycisku auto oraz x".
   `<FeedHud />` render usunięty z feed-shell. Komponent FeedHud
   zostaje (orphan) — Auto-toggle storage key `matura:feed:auto-
-  advance:v1` nadal default true via `loadAutoAdvance()`, więc
+advance:v1` nadal default true via `loadAutoAdvance()`, więc
   max-only auto-advance działa bez UI. Esc jako wyjście dla
   desktopa: `useKeyboardNavigation` rozszerzony o `onEscape?:
-  () => void`, shell wpina `router.push("/")`. Mobile = browser
+() => void`, shell wpina `router.push("/")`. Mobile = browser
   back swipe (iOS Safari edge swipe / Android back gesture).
 - 2026-04-29 — [AGENT] **Swipe round 5 — combined threshold**: [HUMAN]
   "scroll jest rozjebany ... sam dobierz troche za bardzo czuly troche
   za malo". Diagnoza: poprzedni `dy < -X || vy < -Y` (OR) dawał
   niespójne wrażenie — szybki 30px flick lądował (vy bił threshold),
-  wolny 60px drag nie lądował (dy nie bił). Nowy próg: 
+  wolny 60px drag nie lądował (dy nie bił). Nowy próg:
   `dy < -SWIPE_MIN_PX && (dy < -SWIPE_DISTANCE_PX || vy < -SWIPE_VELOCITY)`
   z minimum 40px floor (anti-accidental) + 90px distance OR 300 velocity
   jako commit. Rzeczywiste zachowania:
@@ -397,7 +400,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - 90px slow drag: commits (dy threshold)
   - 50px fast flick: commits (vy threshold + floor passed)
   - 60px slow drag: NIE commits (między floor a distance, brak velocity)
-  Reszta logiki bez zmian. Forward = up, back = down (jak wcześniej).
+    Reszta logiki bez zmian. Forward = up, back = down (jak wcześniej).
 - 2026-04-29 — [AGENT] **Drop FeedBgToast render w feed**: [HUMAN]
   "wgl nie powinien się wyswietlac modal Zadanie .. 3/3 czy cos
   takiego tez akurat w tym trbie feed uczenia sie". Toast po BG
@@ -409,7 +412,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   usunięte; useEffect na `bg.lastEvent` aktualizuje już tylko
   `unseenBg`.
 - 2026-04-29 — [AGENT] **Viewport unit demo page** (`/cwicz/feed/
-  viewport-test`): [HUMAN] "odpal mi wszystkie w jakiejs makiete bo
+viewport-test`): [HUMAN] "odpal mi wszystkie w jakiejs makiete bo
   wgl nie wiem o co chodzi". Toggle svh / dvh / lvh, pełen prostokąt
   z zielonym top + czerwonym bottom paskiem żeby było widać co się
   ucina. Plus live readout `window.innerHeight` /
@@ -423,7 +426,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   uzyj specjalnych klas tailwindowych ktore to rozwiazuja — change
   h-screen to h-dvh".
   - `feed-shell` outer: `fixed inset-0` (= 100vh) → `fixed inset-x-0
-    top-0 h-[100dvh]`. iOS Safari liczy 100vh INCLUDING toolbara,
+top-0 h-[100dvh]`. iOS Safari liczy 100vh INCLUDING toolbara,
     który się chowa/pokazuje — bottom karty wpadał pod toolbar.
     `dvh` (dynamic viewport height) śledzi rzeczywiście widoczny
     viewport, automatycznie aktualizuje się gdy bar się chowa.
@@ -432,14 +435,14 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - Tailwind v4 wspiera `dvh/svh/lvh` natywnie.
 - 2026-04-29 — [AGENT] **Desktop max-width column**: [HUMAN] "na
   desktopie buttony nie powinny byc szerokie na sama strone". Karta
-  + rail-icons centrowane w `max-w-md` (~448px) na desktopie. Wrapper
-  `<div absolute inset-0 mx-auto w-full max-w-md>` wokół AnimatePresence
-  + FeedRailActions; wrapper jest non-motion żeby framer transformy
-  (drag y / opacity) nie kolidowały. Mobile viewports < 448px → cap
-  jest no-opem, karta nadal full-width. Rail-icons (absolute right-2
-  bottom-24) automatycznie pozycjonują się względem wrappera (absolute
-  ustanawia containing block) → na desktopie ikony tuż obok karty
-  zamiast przyklejone do prawej krawędzi viewportu.
+  - rail-icons centrowane w `max-w-md` (~448px) na desktopie. Wrapper
+    `<div absolute inset-0 mx-auto w-full max-w-md>` wokół AnimatePresence
+  - FeedRailActions; wrapper jest non-motion żeby framer transformy
+    (drag y / opacity) nie kolidowały. Mobile viewports < 448px → cap
+    jest no-opem, karta nadal full-width. Rail-icons (absolute right-2
+    bottom-24) automatycznie pozycjonują się względem wrappera (absolute
+    ustanawia containing block) → na desktopie ikony tuż obok karty
+    zamiast przyklejone do prawej krawędzi viewportu.
 - 2026-04-29 — [AGENT] **Pull-to-refresh fix**: [HUMAN] "jak
   scrollujemy w gore to sie odswieza cala strona". Dodana reguła
   `body.feed-active { overscroll-behavior: none; }` w globals.css.
@@ -478,8 +481,8 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     canonical TT last-button). Wstawienie Szczegóły na GÓRĘ zamiast
     doklejania na dół oznacza, że dolne 3 ikony nie skaczą przy
     intro → result (muscle memory).
-  Forbidden-paths diff = empty. tsc/lint/build clean. Branch
-  `feat/feed-rail-tiktok-positioning` off origin/main. **MERGED.**
+    Forbidden-paths diff = empty. tsc/lint/build clean. Branch
+    `feat/feed-rail-tiktok-positioning` off origin/main. **MERGED.**
 - 2026-04-28 — [AGENT] **Grader compact CTA + rail clearance** (follow-up
   do [HUMAN] „opcje ABCD i Sprawdź zachodzą pod rail — gdyby zmniejszyć
   szerokość przycisków?"). Scope: tylko phases gdzie rail visible
@@ -501,41 +504,40 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - SKIP self-grade + photo capture (rail hidden) — chip-row 7
     max-points chipów flex-1 musi mieć pełną szerokość żeby utrzymać
     44px tap-target.
-  Tap-target ABCD na 320px phone: 306-64=242 / 4 ≈ 52px (≥44 OK).
-  Branch `feat/feed-grader-compact-cta`, **MERGED jako #115**.
+    Tap-target ABCD na 320px phone: 306-64=242 / 4 ≈ 52px (≥44 OK).
+    Branch `feat/feed-grader-compact-cta`, **MERGED jako #115**.
 - 2026-04-28 — [AGENT] **Pivot: rail rounded-pill tray** (response do
   [HUMAN] „dziwnie to wygląda" po #115 merge). Approach: revert chip-row
   pr-16 + compact CTAs → przyciski na dole "tak jak były" pre-#115.
   Zamiast tego rail dostaje own translucent backdrop (`rounded-pill
-  border bg-ground/85 backdrop-blur-sm px-2 py-3`) wokół istniejącego
+border bg-ground/85 backdrop-blur-sm px-2 py-3`) wokół istniejącego
   flex-col stacka. Backdrop daje icons wystarczający kontrast nad
   chip-rows / CTAs / image content bez konieczności rezerwacji
   prawej kolumny. Same radius family (`rounded-pill`) co inner icons
   → brand "max 2 radii" trzyma się.
   - REVERT (back to pre-#115): `feed-card-input-abcd.tsx`,
     `feed-card-input-three-digit.tsx`, `feed-card-grader.tsx` (intro
-    + result-error), `feed-card-result.tsx` — przez `git checkout
-    206f6fe^ -- ...`.
-  - EDIT: `feed-rail-actions.tsx` outer container className —
-    +`rounded-pill border border-border bg-ground/85 px-2 py-3 backdrop-blur-sm`.
-  Cena: rail visually "fattens" (capsule width depends na widest
-  caption "Udostępnij" ~65px, plus padding → ~80px footprint right
-  side). Mniej "thin TT-rail", bardziej "frosted tray". Trade-off
-  akceptowany — vs nieczytelne icons nad chipsami.
-  Branch `fix/feed-rail-rounded-bg` off origin/main, in progress.
+    - result-error), `feed-card-result.tsx` — przez `git checkout
+206f6fe^ -- ...`.
+  - EDIT: `feed-rail-actions.tsx` outer container className — +`rounded-pill border border-border bg-ground/85 px-2 py-3 backdrop-blur-sm`.
+    Cena: rail visually "fattens" (capsule width depends na widest
+    caption "Udostępnij" ~65px, plus padding → ~80px footprint right
+    side). Mniej "thin TT-rail", bardziej "frosted tray". Trade-off
+    akceptowany — vs nieczytelne icons nad chipsami.
+    Branch `fix/feed-rail-rounded-bg` off origin/main, in progress.
 - 2026-04-29 — [AGENT] **Status detection w BG hook + grader error UI**:
   [HUMAN] zgłosił "OCENA NIE DOSZLO - blad http 502" — w rzeczywistości
   serwer zwracał 402 (anon_quota_exceeded po 1 grade), BG hook traktował
   to jako generic error i pokazywał `HTTP 402` zamiast komunikatu z API
   (`Darmowa ocena wykorzystana. Zaloguj się, żeby dostać 20 więcej.`).
   Fix: BG hook mapuje status →
-    401 → `needsAuth=true` (auth wymagany)
-    402 / 429 → `quotaExceeded=true` (anon/free cap albo rate limit)
-    inne → generic retry
-  + parsuje `error.login_url` jeśli serwer go zwraca (anon path zwraca).
-  Grader error state przyjmuje `needsAuth` i `loginUrl` — UI w toku
-  (TODO: render "Zaloguj się" z `loginUrl ?? buildLoginUrl()` zamiast
-  retry gdy needsAuth=true).
+  401 → `needsAuth=true` (auth wymagany)
+  402 / 429 → `quotaExceeded=true` (anon/free cap albo rate limit)
+  inne → generic retry
+  - parsuje `error.login_url` jeśli serwer go zwraca (anon path zwraca).
+    Grader error state przyjmuje `needsAuth` i `loginUrl` — UI w toku
+    (TODO: render "Zaloguj się" z `loginUrl ?? buildLoginUrl()` zamiast
+    retry gdy needsAuth=true).
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder
@@ -545,19 +547,19 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
 - 2026-04-28 16:30 — [AGENT] **Verification PASS** (PR #106 stan):
   • `npx tsc --noEmit` — 0 errors
   • `npm run lint` — 0 errors, 15 warnings (wszystkie w istniejącym
-    kodzie, nie w feed/)
+  kodzie, nie w feed/)
   • `npm run build` — sukces, `/cwicz/feed` listed jako ○ (Static)
   • `git diff HEAD -- <forbidden paths>` — pusty
   • Dev smoke: NIE wykonane (curl flake przy szybkim spawn'ie dev'a;
-    polegam na build success + tsc/lint clean). Manualny smoke do
-    zrobienia przez user'a / w PR review.
+  polegam na build success + tsc/lint clean). Manualny smoke do
+  zrobienia przez user'a / w PR review.
 
   Pliki nowe (17):
   - `src/app/cwicz/feed/{page,layout}.tsx`
   - `src/components/feed/feed-{shell,card,card-grader,card-input-abcd,
-    card-input-three-digit,card-result,hud,rail-actions,onboarding-overlay}.tsx`
+card-input-three-digit,card-result,hud,rail-actions,onboarding-overlay}.tsx`
   - `src/lib/feed/{feed-task,feed-task-server,feed-storage,select-next-for-feed,
-    use-feed-queue,use-swipe-navigation}.ts`
+use-feed-queue,use-swipe-navigation}.ts`
 
   Zmiany w istniejących plikach (poza forbidden):
   - `matura-app/src/middleware.ts` — +1 entry w PUBLIC_PATH_PREFIXES
@@ -596,7 +598,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - `matura-app/src/components/feed/feed-rail-actions.tsx` — props
     `unseenGradeCount` + `onOpenNotifications` zamiast `canSkip` + `onSkip`,
     inline `BellIcon`, usunięte `BookmarkIcon` + `SkipIcon` + `loadSaved/toggleSaved`
-    + `savedSet` state + hydration effect
+    - `savedSet` state + hydration effect
   - `matura-app/src/components/feed/feed-shell.tsx` — subscribers do
     attempts + grade-seen, `unseenGradeCount` memo, `handleOpenNotifications`,
     drop `canSkip`/`onSkip` na `<FeedRailActions>`
@@ -614,11 +616,11 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     co reszta apki, np. `attempt-toast.tsx`, `task-details-modal.tsx`,
     `registration-prompt-modal.tsx`).
   - `<button>`: `-mr-1 -my-1 p-1.5 text-ink-muted transition-colors
-    hover:text-ink`, `width={22} height={22}` na ikonce. Bez `rounded-full`,
+hover:text-ink`, `width={22} height={22}` na ikonce. Bez `rounded-full`,
     bez `border`, bez `bg-surface` — sam glyph w przestrzeni headera.
     Negative margin trim utrzymuje baseline alignment z eyebrow „Zasady
     oceniania" po lewej.
-  - Tap area: 22 + 2*6 = ~34px. Pod 44px floor iOS HIG, ale akceptowalne
+  - Tap area: 22 + 2\*6 = ~34px. Pod 44px floor iOS HIG, ale akceptowalne
     bo X siedzi w headerze nad rubryką, daleko od innych tap targets
     (chip'y są kilkadziesiąt px niżej, bezpieczna izolacja). Jeśli okaże
     się problematyczne na małych telefonach — bumpnąć `p-1.5` → `p-2.5`
@@ -638,7 +640,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   `FeedCardInputSelfGrade` panel rubryki miał w prawym górnym rogu `✕`,
   który zwijał rubrykę („Pokaż zasady oceniania" reopen) — feature dodany
   per `[HUMAN] 2026-04-29: "fajnie by bylo jakby sie dalo schowac zasady
-  oceniania np krzyzykiem i wrocic do tego jakby chcial zamknac X"`.
+oceniania np krzyzykiem i wrocic do tego jakby chcial zamknac X"`.
 
   Nowy `[HUMAN] 2026-04-28 20:15` (wieczorem) supersede'uje: „krzyżyk
   powinien wrócić do widoku poprzedniego, czyli tego przed kliknięciem
@@ -653,10 +655,10 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     text-link „Anuluj" (redundant z nowym górnym kontrolem).
   - Dodane: `BackArrowIcon` (inline SVG, `M10 3 5 8l5 5`, mirror
     `ChevronLeftIcon` z `feed-card.tsx`) + `<button>` `h-10 w-10
-    rounded-full border bg-surface` z `aria-label="Wróć do wyboru
-    sposobu oceny"` wołający `onCancel`.
+rounded-full border bg-surface` z `aria-label="Wróć do wyboru
+sposobu oceny"` wołający `onCancel`.
   - Rubryka zawsze otwarta ze scroll'em wewnątrz `min-h-0 flex-1
-    overflow-y-auto` — chip'y i submit pozostają sticky pod spodem
+overflow-y-auto` — chip'y i submit pozostają sticky pod spodem
     (parent `max-h-[58dvh]` w `feed-card.tsx` daje bounded box).
 
   Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 nowych
@@ -683,6 +685,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   zamiast obrazka.
 
   **Root cause** (`feed-card-input-photo.tsx` przed fixem):
+
   ```ts
   const [picked, setPicked] = useState<PickedFile | null>(() => {
     if (!initialFile) return null;
@@ -696,7 +699,6 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
 
   Dwa problemy ze sobą splatające się pod React 19 + Next.js 16 (Strict
   Mode w dev defaultuje na `true`):
-
   1. **`URL.createObjectURL` w `useState` lazy initializer** — Strict Mode
      intentionally invokes lazy initializery DWA RAZY (sprawdzenie czystości
      funkcji). Tworzy URL_A i URL_B, tylko URL_B trafia do state'a; URL_A
@@ -773,11 +775,11 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   `Date.now()` w lazy ref init też "impure during render" → ten sam
   pivot. Plan:
   (1) `useState(() => initFn())` lazy init dla `currentTaskId` (init
-      jest pure: oblicza wybór, nie woła Date.now())
+  jest pure: oblicza wybór, nie woła Date.now())
   (2) `useState<number | null>(null)` dla cardEnteredAt + setup w effect
-      (eslint-disable on the setState line, w komentarzu why)
+  (eslint-disable on the setState line, w komentarzu why)
   (3) eslint-disable-next-line dla 3 hydration patterns (overlay open,
-      saved-set, hasResultForCurrent reset).
+  saved-set, hasResultForCurrent reset).
 - 2026-04-28 20:35: `URL.createObjectURL` **NIGDY w `useState` lazy
   initializer**. React 19 + Strict Mode dev wywołuje initializer 2x →
   pierwszy URL leakuje, drugi trafia do state'a. Plus jeśli cleanup
@@ -795,7 +797,7 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   Reuse istniejących funkcji przez import dozwolony, modyfikacja istniejących
   plików ZAKAZANA. Akceptowana cena: ~400-500 linii zduplikowanej logiki
   state-machine i input UI.
-- `[AGENT]` 2026-04-28 — Wszystkie typy zadań *widoczne* w feed (każde może
+- `[AGENT]` 2026-04-28 — Wszystkie typy zadań _widoczne_ w feed (każde może
   pojawić się jako karta), ale **photo-grade w MVP NIE robi photo upload
   inline** — karta photo-tasku zawiera meta + treść + CTA "Rozwiąż w pełnym
   widoku" → klasyczny `/solve/[id]`. Powód: `solve-task-shell.tsx` ma 3067
@@ -827,8 +829,8 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
 - [ ] Skip cooldown 15s, spaced-rep insertion (5 / 20 zadań)
 - [ ] Onboarding overlay przy pierwszym wejściu (localStorage gated)
 - [ ] **Hard gate przed merge:** `git diff main -- src/components/solve/
-      src/lib/task-selection.ts src/lib/ratings.ts src/components/shell/
-      src/app/trening/ src/app/zadania/ src/app/solve/` zwraca PUSTĄ diff'ę
+    src/lib/task-selection.ts src/lib/ratings.ts src/components/shell/
+    src/app/trening/ src/app/zadania/ src/app/solve/` zwraca PUSTĄ diff'ę
 - [ ] `npx tsc --noEmit` + `npm run lint` + `npm run build` przechodzą
 - [ ] Smoke manual test na mobile viewport (Chrome DevTools 390×844)
 
@@ -856,7 +858,7 @@ MVP Fazy 1 jest **code-complete**. Pozostałe kroki (kolejność):
    - Cofnięcie: 1 commit `git rm -r ...`
    - Dependency: `framer-motion@^12.38`
 4. Po feedbacku użytkownika — zdecydować Fazę 2 (FeedFromBazaButton
-   + Notatnik) lub odłożyć do post-launch.
+   - Notatnik) lub odłożyć do post-launch.
 
 Plan referencyjny: `/Users/radoslaw.mysliwiec/.claude/plans/wpad-em-na-taki-ciekawy-woolly-kazoo.md`
 

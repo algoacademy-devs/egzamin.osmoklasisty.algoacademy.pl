@@ -47,8 +47,6 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 );
 
 export interface FeedRailActionsProps {
-  taskId: string;
-  showAfterSubmit: boolean;
   /**
    * Ref forwarded onto the "Daj znać" chat-bubble trigger so the
    * FeedbackPopover's click-outside handler can exclude it (otherwise
@@ -61,41 +59,12 @@ export interface FeedRailActionsProps {
 }
 
 export function FeedRailActions({
-  taskId,
-  showAfterSubmit,
   feedbackTriggerRef,
   onOpenFeedback,
   onShare,
 }: FeedRailActionsProps) {
-  // Order top → bottom: Szczegóły (only after submit, sits at the top
-  // because it's contextual), then Postępy (link to /progress), then the
-  // "Daj znać" chat-bubble button (replaces the old Powiadomienia bell —
-  // [HUMAN] 2026-04-28 wanted feedback collection on the feed itself, the
-  // notifications entry point lives elsewhere on the app), with Udostępnij
-  // at the very bottom — the canonical TikTok last-button slot.
-  //
-  // The whole stack sits inside a translucent cream `rounded-pill` tray
-  // — that backdrop gives the icons enough contrast to sit on top of
-  // chip rows / CTAs / image content without needing the chip rows to
-  // reserve right padding. Same radius family (`rounded-pill`) as the
-  // inner icon circles so the brand "max 2 radii" rule still holds.
   return (
     <div className="pointer-events-auto absolute right-3 bottom-[214px] z-10 flex flex-col gap-4 sm:bottom-[230px]">
-      {showAfterSubmit && (
-        <a
-          href={`/task/${taskId}`}
-          aria-label="Szczegóły zadania"
-          className="flex flex-col items-center gap-1"
-        >
-          <span className="flex h-11 w-11 items-center justify-center rounded-pill border border-border bg-surface text-ink-muted">
-            <TagIcon />
-          </span>
-          <span className="text-[11px] leading-none text-ink-subtle">
-            Szczegóły
-          </span>
-        </a>
-      )}
-
       <a
         href="/progress"
         aria-label="Twoje postępy"
@@ -159,19 +128,5 @@ function ShareIcon() {
   );
 }
 
-function TagIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
-      <path
-        d="M2.5 2.5h6L13.5 7.5 8 13l-5.5-5.5v-5Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <circle cx="5.25" cy="5.25" r="0.85" fill="currentColor" />
-    </svg>
-  );
-}
 
 export default FeedRailActions;

@@ -14,6 +14,9 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — feed: P/F jak w solve + rotacja closed_tf w kolejce (wcześniej Elo głodził rzadki typ)
+
+`/cwicz/feed`: instant prawda/fałsz (`FeedInputTf` + `@/lib/instant-tf-answer`) zamiast ścieżki zdjęcie/self-grade; co ~25 przodów w kolejce, jeśli w puli jest niepokonany jeszcze `closed_tf`, wybierany jest na pierwszy plan — w danych jest tylko kilka takich zadań i czysty selektor „najsłabsze 5 sub_tagów” sprawiał, że prawie się nie trafiały.
 
 ## 2026-04-28 — feed self-grade fallback: „Oceń samodzielnie" po wyniku AI i po wyczerpaniu limitu
 
