@@ -454,11 +454,7 @@ export function SolveTaskShell({
     [searchParams, task.id],
   );
 
-  const taskContentHref = useMemo(() => {
-    const next = new URLSearchParams(searchParams.toString());
-    next.delete("attempt");
-    return withQuery(`/solve/${task.id}`, next.toString());
-  }, [searchParams, task.id]);
+  const taskContentHref = `/solve/${task.id}`;
 
   /** Deep-link to a saved submission on this task (mirrors /progress list). */
   const buildAttemptHref = useCallback(
@@ -733,6 +729,16 @@ export function SolveTaskShell({
     }
   }, [phase, currentResult, result, suppressAttemptFallback, attemptIdFromUrl]);
 
+  // Reverse of the deep-link jump: when the student leaves the `?attempt=…`
+  // URL for the plain `/solve/[id]` (e.g. via the "Treść zadania" back-link),
+  // drop out of the cached-result view back to the task content. `result === null`
+  // guards against clobbering a fresh in-session submission.
+  useEffect(() => {
+    if (phase === "result" && attemptIdFromUrl === null && result === null) {
+      setPhase("intro");
+    }
+  }, [phase, attemptIdFromUrl, result]);
+
   // Auto-scroll to result when we enter the result phase.
   useEffect(() => {
     if (phase === "result" && resultRef.current) {
@@ -932,7 +938,7 @@ export function SolveTaskShell({
           max_points: 2,
           selected_answer: joined,
           selected_three_digit: joined,
-          correct_answer: task.answer_key,
+          correct_answer: correct ? joined : task.answer_key,
           instant_kind: "three_digit",
         },
       };

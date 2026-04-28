@@ -31,6 +31,11 @@ Studenci wracają do swoich rozwiązań, żeby zrozumieć błędy. Obecna ście�
 - 2026-04-28 — progress-recent-attempts.tsx: zmiana linku z /solve/[taskId]?attempt=... na /rozwiazania/[taskId]/[attemptId]
 - 2026-04-28 — lint fix: `setIsLoadingPhoto(true)` synchronicznie w useEffect → zastąpione przez `photoDataUrl === undefined` jako stan ładowania; setState wywołane tylko w callbackach fetch
 - 2026-04-28 — tsc+lint+build: czyste (0 błędów); /rozwiazania/[taskId]/[attemptId] pojawia się w build output jako SSR dynamic route
+- 2026-04-28 (UX polish round) — `[HUMAN]` request: usunąć kartę "Samoocena" (redundantne z headerem), pokazać "Twoja odpowiedź" + "Prawidłowa odpowiedź" osobno z kolorami (zielony jeśli OK, czerwony jeśli źle); fix multi-version PP answer_key ("A / B / C") renderowane jako raw string
+- 2026-04-28 — `grade-result-normalize.ts`: dodano `correctAnswer?: string` do NormalizedGradeResult; reads `raw.correct_answer ?? raw.correct_tf`
+- 2026-04-28 — `solve-task-shell.tsx` + `solve-task-shell-trening.tsx`: wszystkie 3 instant submissions (ABCD/TF/3-digit) zapisują teraz `correct_answer: effectiveKey` (wersja-specyficzna) zamiast `task.answer_key` (raw multi-version string); ABCD multi-version PP nie pokaże już "A / B / C" — tylko literę dla wersji którą uczeń rozwiązał
+- 2026-04-28 — `attempt-analysis-client.tsx`: `SelfGradeSection` → `SelfNoteSection` (renderuje się tylko jeśli notatka istnieje; brak dublowania punktów z headera); `ClosedAnswerSection` zawsze pokazuje obie linie (wybrana + prawidłowa) z kolorem `text-ok`/`text-bad` na wybranej (na podstawie `pointsAwarded === maxPoints`); preferuje `result.correctAnswer` nad `task.answer_key` (fallback dla legacy attemptów)
+- 2026-04-28 — `[HUMAN]` correction round: usunięty h2 "Twoja odpowiedź" z karty (redundantny — label "Twoja odpowiedź:" jest teraz wewnątrz dl); zmieniono label "Wybrana odpowiedź" → "Twoja odpowiedź:"; logika koloru przepisana z `pointsAwarded === maxPoints` na string-equality `selectedAnswer.toUpperCase() === correctAnswer.toUpperCase()` (per [HUMAN] spec); 3-digit instant submission zapisuje teraz `correct_answer: correct ? joined : task.answer_key` żeby string-equality dawała match gdy uczeń trafił poprawny wariant z accepted set ("123, 124" → user "124" → store "124", zielony)
 
 ## Edge cases / gotchas odkryte podczas pracy
 

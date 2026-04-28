@@ -934,7 +934,7 @@ export function SolveTaskShellTrening({
           max_points: 2,
           selected_answer: joined,
           selected_three_digit: joined,
-          correct_answer: task.answer_key,
+          correct_answer: correct ? joined : task.answer_key,
           instant_kind: "three_digit",
         },
       };
