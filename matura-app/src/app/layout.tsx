@@ -14,7 +14,8 @@ import { buildLogoutUrl } from "@/lib/auth/auth-urls";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { AttemptsHydrator } from "@/components/shell/attempts-hydrator";
 import { PaymentCelebration } from "@/components/shell/payment-celebration";
-import { isUserPremium } from "@/db/queries";
+import { isUserPremium, getUserTargetLevel } from "@/db/queries";
+import { TargetLevelSync } from "@/components/shell/target-level-sync";
 
 // Playful palette (Phase 4a) — Duolingo-inspired display + sans.
 // `latin-ext` is MANDATORY — it supplies Polish diacritics (ą, ć, ę, ł, ń, ó,
@@ -73,12 +74,18 @@ export default async function RootLayout({
   const user = await getUser();
   const displayName = user?.name?.trim() || user?.email || null;
   const logoutUrl = buildLogoutUrl();
-  // isPremium flows through SessionProvider so client components (upgrade
-  // card, profile badge) can read without a round-trip. Non-blocking — if the
-  // DB query fails we default to free-tier UX.
-  const isPremium = user
-    ? await isUserPremium(user.id).catch(() => false)
-    : false;
+  // isPremium + initialTargetLevel are independent DB lookups — fetch in
+  // parallel to avoid serialised round-trips on every authed render.
+  // Non-blocking — failures default to free-tier UX / unset level.
+  // initialTargetLevel comes from `user_settings.target_level` and is passed
+  // to TargetLevelSync so the LS-based UI hydrates with server-truth on
+  // first paint after login on a new device. NULL = user hasn't picked yet.
+  const [isPremium, initialTargetLevel] = user
+    ? await Promise.all([
+        isUserPremium(user.id).catch(() => false),
+        getUserTargetLevel(user.id).catch(() => null),
+      ])
+    : [false, null];
 
   return (
     <html
@@ -118,6 +125,10 @@ export default async function RootLayout({
         <FeedbackWidget />
         <AttemptsHydrator />
         <PaymentCelebration />
+        <TargetLevelSync
+          initialServerLevel={initialTargetLevel}
+          userIsAuthed={!!user}
+        />
         </SessionProvider>
       </body>
     </html>

@@ -44,6 +44,31 @@ export const users = pgTable(
   ],
 );
 
+// user_settings: locally-owned user preferences. Separate from `users`
+// (SSO cache) so upsertUser calls can never accidentally overwrite
+// user choices. userId is the PK — one row per user, 1:1 with users.
+export const userSettings = pgTable(
+  "user_settings",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // Per-user matura level choice, set via profile UI.
+    // NULL = not picked yet. 'PP' = podstawowa, 'PR' = rozszerzona.
+    // [HUMAN] 2026-04-28: a student studies for ONE level, no "both" option.
+    targetLevel: text("target_level"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "user_settings_target_level_check",
+      sql`${t.targetLevel} IS NULL OR ${t.targetLevel} IN ('PP','PR')`,
+    ),
+  ],
+);
+
 // attempts: one row per AI grading call.
 // rejection_reason = 'none' for successful grades; one of the enum values otherwise.
 export const attempts = pgTable(

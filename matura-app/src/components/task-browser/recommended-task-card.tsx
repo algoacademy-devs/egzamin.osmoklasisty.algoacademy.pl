@@ -34,15 +34,18 @@ import { ArrowRightIcon } from "@/components/ui/icons";
 type TargetLevel = "PP" | "PR" | "all";
 const TARGET_LEVEL_KEY = "matura:target-level";
 
+// Default "PR" per [HUMAN] 2026-04-28 — matches DEFAULT_TARGET_LEVEL in
+// src/lib/target-level.ts. Inline copy kept for handoff isolation; keep in
+// sync with the canonical helper.
 function loadTargetLevel(): TargetLevel {
-  if (typeof window === "undefined") return "all";
+  if (typeof window === "undefined") return "PR";
   const stored = window.localStorage.getItem(TARGET_LEVEL_KEY);
-  if (stored === "PP" || stored === "PR") return stored;
-  return "all";
+  if (stored === "PP" || stored === "PR" || stored === "all") return stored;
+  return "PR";
 }
 
 function getServerLevel(): TargetLevel {
-  return "all";
+  return "PR";
 }
 
 function writeTargetLevel(next: TargetLevel): void {

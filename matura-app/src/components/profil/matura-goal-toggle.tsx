@@ -5,15 +5,17 @@ import { useCallback, useSyncExternalStore } from "react";
 type MaturaLevel = "PP" | "PR";
 const LEVEL_KEY = "matura:target-level";
 
+// Default "PR" per [HUMAN] 2026-04-28 — matura rozszerzona is the new default
+// for unset users; matches DEFAULT_TARGET_LEVEL in src/lib/target-level.ts.
 function loadLevel(): MaturaLevel {
-  if (typeof window === "undefined") return "PP";
+  if (typeof window === "undefined") return "PR";
   const stored = window.localStorage.getItem(LEVEL_KEY);
-  if (stored === "PR") return "PR";
-  return "PP";
+  if (stored === "PP") return "PP";
+  return "PR";
 }
 
 function getServerSnapshot(): MaturaLevel {
-  return "PP";
+  return "PR";
 }
 
 function subscribeToLevel(cb: () => void): () => void {

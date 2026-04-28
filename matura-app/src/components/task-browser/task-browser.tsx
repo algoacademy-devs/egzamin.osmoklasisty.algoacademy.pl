@@ -23,6 +23,7 @@ import {
   getServerSnapshot,
   type StoredAttempt,
 } from "@/lib/attempts";
+import { loadTargetLevel } from "@/lib/target-level";
 import { SparkleIcon } from "@/components/ui/icons";
 import type { TaskListItem } from "@/lib/types";
 import {
@@ -326,19 +327,17 @@ export function TaskBrowser({
   // Apply the user's stored matura level preference (PP/PR) on cold visits.
   // Only runs once on mount; skipped when the URL already has an explicit
   // `?level=` param (bookmarks, share links, user explicitly changed it).
+  // Uses the canonical `loadTargetLevel` helper so the [HUMAN] 2026-04-28
+  // default ("PR") fires even when localStorage is empty.
   const levelPrefApplied = useRef(false);
   useEffect(() => {
     if (levelPrefApplied.current || levelParamPresent) return;
     levelPrefApplied.current = true;
-    try {
-      const stored = window.localStorage.getItem("matura:target-level");
-      if (stored === "PP" || stored === "PR") {
-        const nextParams = new URLSearchParams(window.location.search);
-        nextParams.set("level", stored);
-        router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
-      }
-    } catch {
-      // localStorage not available
+    const stored = loadTargetLevel();
+    if (stored === "PP" || stored === "PR") {
+      const nextParams = new URLSearchParams(window.location.search);
+      nextParams.set("level", stored);
+      router.replace(`${pathname}?${nextParams.toString()}`, { scroll: false });
     }
   }, [levelParamPresent, pathname, router]);
 

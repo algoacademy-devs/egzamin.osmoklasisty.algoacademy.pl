@@ -55,13 +55,17 @@ export function Countdown({
   size = "large",
 }: {
   target: Date;
-  size?: "large" | "medium";
+  size?: "large" | "medium" | "compact";
 }) {
   const tick = useSyncExternalStore(subscribe, getCurrentTick, getServerTick);
   const time = tick === 0 ? null : calculateTimeLeft(target, tick * 1000);
 
+  const gap = size === "compact" ? "gap-2" : "gap-3 sm:gap-6";
+
   return (
-    <div className="w-full flex items-baseline justify-center gap-3 sm:gap-6 font-serif tabular-nums">
+    <div
+      className={`flex items-baseline justify-center ${gap} font-serif tabular-nums ${size !== "compact" ? "w-full" : ""}`}
+    >
       <TimeUnit value={time?.days} label="dni" size={size} />
       <Separator size={size} />
 
@@ -79,11 +83,13 @@ export function Countdown({
 const NUMBER_SIZES = {
   large: "text-5xl sm:text-6xl md:text-7xl",
   medium: "text-3xl sm:text-4xl md:text-5xl",
+  compact: "text-2xl",
 } as const;
 
 const SEPARATOR_SIZES = {
   large: "text-5xl sm:text-6xl md:text-7xl",
   medium: "text-3xl sm:text-4xl md:text-5xl",
+  compact: "text-2xl",
 } as const;
 
 function TimeUnit({
@@ -95,13 +101,19 @@ function TimeUnit({
   value: number | undefined;
   label: string;
   pad?: number;
-  size: "large" | "medium";
+  size: "large" | "medium" | "compact";
 }) {
   const display =
     value === undefined ? "—".repeat(pad) : String(value).padStart(pad, "0");
 
+  const unitGap = size === "compact" ? "gap-0.5" : "gap-1.5 sm:gap-2";
+  const labelSize =
+    size === "compact"
+      ? "text-[8px] uppercase tracking-[0.18em] text-ink-subtle"
+      : "text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ink-subtle";
+
   return (
-    <div className="flex flex-col items-center gap-1.5 sm:gap-2 leading-none">
+    <div className={`flex flex-col items-center ${unitGap} leading-none`}>
       <div
         className={`${NUMBER_SIZES[size]} text-ink leading-none flex justify-center`}
         style={{ width: `${pad}ch` }}
@@ -113,18 +125,16 @@ function TimeUnit({
         ))}
       </div>
 
-      <span className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-ink-subtle">
-        {label}
-      </span>
+      <span className={labelSize}>{label}</span>
     </div>
   );
 }
 
-function Separator({ size }: { size: "large" | "medium" }) {
+function Separator({ size }: { size: "large" | "medium" | "compact" }) {
   return (
     <span
       aria-hidden="true"
-      className={`${SEPARATOR_SIZES[size]} font-serif text-ink/70 select-none leading-none`}
+      className={`${SEPARATOR_SIZES[size]} font-serif text-ink/40 select-none leading-none`}
     >
       :
     </span>

@@ -30,13 +30,9 @@ export const NAV_ITEMS: NavItem[] = [
   {
     id: "trening",
     label: "Ćwicz",
-    href: "/zadania?view=trening",
+    href: "/trening",
     icon: HomeIcon,
-    matcher: (pathname, search) => {
-      if (pathname !== "/zadania") return false;
-      const params = new URLSearchParams(search);
-      return params.get("view") === "trening";
-    },
+    matcher: (pathname) => pathname === "/trening" || pathname.startsWith("/trening/"),
   },
   {
     id: "base",
@@ -45,10 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: BrowseIcon,
     matcher: (pathname, search) => {
       const fromProgress = new URLSearchParams(search).get("from") === "progress";
-      if (pathname === "/zadania") {
-        const params = new URLSearchParams(search);
-        return params.get("view") !== "trening";
-      }
+      if (pathname === "/zadania") return true;
       if (pathname.startsWith("/task/") || pathname.startsWith("/solve/")) {
         if (fromProgress) return false;
         return true;

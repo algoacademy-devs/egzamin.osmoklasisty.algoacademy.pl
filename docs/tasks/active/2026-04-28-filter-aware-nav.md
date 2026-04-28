@@ -84,7 +84,7 @@ matchesTagFilters, matchesTaskSearch, setHasPrefix, ORDINAL constants, compareTa
 resolveAttemptScoreMeta), zastąpiono importem z `@/lib/task-filter`. Index-building
 useMemo zastąpiony wywołaniem `buildTaskSearchIndices(tasks)`. `TaskSearchIndex`
 nie jest już potrzebny by name w task-browser (TypeScript infer z return type).
-Następny krok: ostatni span w SequentialTaskNav ("Następne zadanie"), potem tsc/lint/build.
+Następny krok: gotowe. PR #57 zaktualizowany po rebase na main.
 
 ## Open questions / needs user input
 

@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { TaskBrowser } from "@/components/task-browser/task-browser";
-import { TreningSingleTask } from "@/components/task-browser/trening-single-task";
 import { OnboardingOverlay } from "@/components/onboarding/onboarding-overlay";
 import {
   getSubTagsForMega,
@@ -11,29 +10,14 @@ import {
 import type { MegaTag, SubTag } from "@/lib/types";
 
 /**
- * `/zadania` — combined Home (Dashboard) + Baza (Browser) surface.
+ * `/zadania` — Baza zadań (task browser).
  *
- * Single route with a `?view=` search param: `view=browser` renders the task
- * browser, default renders the dashboard. Navigation comes from the sidebar +
- * bottom tab bar (2026-04-23: in-page `PageTabs` removed because they
- * duplicated the sidebar labels "Home" / "Baza"; hero countdown, welcome hint
- * and SERIA/WBITE/PUNKTY stats removed because they pushed the primary action
- * below the fold — see docs/ux-audit-2026-04-22.md Pains #1-#3, #6).
+ * Single view: the task browser. The previous `?view=trening` adaptive-picks
+ * surface was removed 2026-04-28 — endless trening now lives at its own
+ * `/trening` route. See docs/tasks/active/2026-04-28-cwicz-endless-trening.md.
  */
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-export default async function ZadaniaPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const params = await searchParams;
-  const rawView = params.view;
-  const viewParam = Array.isArray(rawView) ? rawView[0] : rawView;
-  // Baza (browser) is now the default; adaptive-picks view is `?view=trening`.
-  const view = viewParam === "trening" ? "trening" : "browser";
-
+export default async function ZadaniaPage() {
   const tasks = getTaskListItems();
   const megaTags = getUniqueMegaTags();
   const years = getYears();
@@ -50,36 +34,16 @@ export default async function ZadaniaPage({
       <Suspense fallback={null}>
         <OnboardingOverlay />
       </Suspense>
-      {view === "trening" ? (
-        <Suspense
-          fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}
-        >
-          <TreningView tasks={tasks} />
-        </Suspense>
-      ) : (
-        <Suspense
-          fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}
-        >
-          <TaskBrowser
-            megaTags={megaTags}
-            subTagsByMega={subTagsByMega}
-            tasks={tasks}
-            years={years}
-          />
-        </Suspense>
-      )}
-    </div>
-  );
-}
-
-function TreningView({
-  tasks,
-}: {
-  tasks: ReturnType<typeof getTaskListItems>;
-}) {
-  return (
-    <div className="space-y-6">
-      <TreningSingleTask tasks={tasks} />
+      <Suspense
+        fallback={<div className="h-96 animate-pulse rounded-md bg-chip" />}
+      >
+        <TaskBrowser
+          megaTags={megaTags}
+          subTagsByMega={subTagsByMega}
+          tasks={tasks}
+          years={years}
+        />
+      </Suspense>
     </div>
   );
 }
