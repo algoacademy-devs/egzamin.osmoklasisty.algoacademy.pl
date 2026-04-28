@@ -159,7 +159,7 @@ export function MaturaProgressGrid({ tasks }: MaturaProgressGridProps) {
               </h3>
               <span className="text-sm font-semibold tabular-nums text-ink">
                 {row.maxPoints > 0
-                  ? `${Math.round((row.awardedPoints / row.maxPoints) * 100)}% pkt.`
+                  ? `${Math.round((row.awardedPoints / row.maxPoints) * 100)}% `
                   : "—"}
               </span>
             </Link>

@@ -84,12 +84,19 @@ export function useSwipeNavigation({
 export interface UseKeyboardNavigationOptions {
   onUp?: () => void;
   onDown?: () => void;
+  /**
+   * Escape closes / exits the feed. Wired here because we removed the
+   * visible HUD with the X button per [HUMAN] 2026-04-29 — Esc is the
+   * only desktop exit hatch (mobile users get browser back swipe).
+   */
+  onEscape?: () => void;
   enabled?: boolean;
 }
 
 export function useKeyboardNavigation({
   onUp,
   onDown,
+  onEscape,
   enabled = true,
 }: UseKeyboardNavigationOptions): void {
   useEffect(() => {
@@ -111,10 +118,12 @@ export function useKeyboardNavigation({
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
         onUp?.();
+      } else if (e.key === "Escape") {
+        onEscape?.();
       }
     };
 
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [enabled, onDown, onUp]);
+  }, [enabled, onDown, onEscape, onUp]);
 }

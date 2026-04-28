@@ -1,22 +1,57 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
-import { saveAttempt, type StoredAttempt } from "@/lib/attempts";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  saveAttempt,
+  type SelfGradeResult,
+  type StoredAttempt,
+} from "@/lib/attempts";
 import { getInstantThreeDigitAcceptedAnswers, instantThreeDigitSummary } from "@/lib/instant-three-digit-answer";
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 import type { Task } from "@/lib/types";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
+import { getResult, saveResult, type FeedResultSource } from "@/lib/feed/feed-storage";
+import {
+  bgClear,
+  bgGetState,
+  bgRetry,
+  bgSubmit,
+  bgSubscribe,
+  bgCancel,
+  type BgGradeState,
+} from "@/lib/feed/use-background-grading";
 import { FeedInputAbcd } from "./feed-card-input-abcd";
 import { FeedInputThreeDigit } from "./feed-card-input-three-digit";
+import { FeedCardInputSelfGrade } from "./feed-card-input-self-grade";
+import { FeedCardInputPhoto } from "./feed-card-input-photo";
+import { FeedCardGradingBg } from "./feed-card-grading-bg";
 import { FeedCardResult } from "./feed-card-result";
 
-export type FeedGradePhase = "intro" | "result";
+export type FeedGradePhase =
+  | "intro"
+  | "capture"
+  | "grading-bg"
+  | "self-grade"
+  | "result";
 
 export interface FeedCardGraderProps {
   task: FeedTaskItem;
-  onSolved?: () => void;
+  /**
+   * Logged-in user id from the SSO cookie, or null for anon. Anon
+   * triggering the AI photo flow opens RegistrationPromptModal
+   * instead of the file picker (Q5 [HUMAN] 2026-04-28). Self-grade
+   * works for anon — it's purely client-side, no API quota.
+   */
+  userId: string | null;
+  onSolved?: (opts: { isMax: boolean }) => void;
   onAdvance?: () => void;
+  /**
+   * Bubble the grader's phase up so the shell can hide things that
+   * compete for screen space during active grading (right-rail
+   * Save/Skip/Share buttons during self-grade especially). Emitted
+   * on every phase transition.
+   */
+  onPhaseChange?: (phase: FeedGradePhase) => void;
 }
 
 function newAttemptId(taskId: string): string {
@@ -26,9 +61,21 @@ function newAttemptId(taskId: string): string {
   return `${taskId}-${Date.now()}`;
 }
 
+// Storage `source` distinguishes attempts in history (instant=closed-form
+// auto-grade, self=user judged from rubric, ai=photo→LLM). FeedResultSource
+// uses "self-grade" / "ai-photo"; StoredAttempt.source uses "self" / "ai".
+// Map between them at the boundary.
+const ATTEMPT_SOURCE: Record<FeedResultSource, "instant" | "self" | "ai"> = {
+  instant: "instant",
+  "self-grade": "self",
+  "ai-photo": "ai",
+};
+
 function buildAttempt(
   task: FeedTaskItem,
   result: NormalizedGradeResult,
+  source: FeedResultSource,
+  selfRaw: SelfGradeResult | null,
 ): StoredAttempt {
   return {
     id: newAttemptId(task.id),
@@ -40,14 +87,142 @@ function buildAttempt(
     fileName: "",
     fileSize: 0,
     createdAt: new Date().toISOString(),
-    source: "instant",
-    result,
+    source: ATTEMPT_SOURCE[source],
+    // For "self" the canonical attempt result is the SelfGradeResult shape
+    // (matches solve/self-grade history). For other sources we store the
+    // full normalized result.
+    result: selfRaw ?? result,
   };
 }
 
-export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProps) {
-  const [phase, setPhase] = useState<FeedGradePhase>("intro");
-  const [result, setResult] = useState<NormalizedGradeResult | null>(null);
+function persist(
+  task: FeedTaskItem,
+  result: NormalizedGradeResult,
+  source: FeedResultSource,
+  selfRaw: SelfGradeResult | null = null,
+): void {
+  saveAttempt(buildAttempt(task, result, source, selfRaw));
+  saveResult({
+    taskId: task.id,
+    result,
+    source,
+    savedAt: Date.now(),
+  });
+}
+
+function isMaxResult(result: NormalizedGradeResult): boolean {
+  const max = result.maxPoints ?? 0;
+  if (max <= 0) return false;
+  return (result.pointsAwarded ?? 0) >= max;
+}
+
+export function FeedCardGrader({
+  task,
+  userId,
+  onSolved,
+  onAdvance,
+  onPhaseChange,
+}: FeedCardGraderProps) {
+  // Mount-time storage probe: feed-shell remounts the grader per task (motion
+  // div is keyed on task id), so this lazy init runs fresh whenever the user
+  // swipes to a card we already have a result for. Both useState calls read
+  // from the same underlying map; cheap localStorage reads, fine to repeat.
+  // Pending BG grade re-attaches to the in-flight fetch via subscription.
+  const [phase, setPhase] = useState<FeedGradePhase>(() => {
+    if (getResult(task.id)) return "result";
+    const bg = bgGetState(task.id);
+    if (bg?.status === "pending") return "grading-bg";
+    return "intro";
+  });
+  const [result, setResult] = useState<NormalizedGradeResult | null>(
+    () => getResult(task.id)?.result ?? null,
+  );
+  // Q12 [HUMAN] one-shot confetti. Toggled true alongside setResult on
+  // THIS mount's grading action. Defaults false, so swipe-back (which fully
+  // remounts the grader — feed-shell keys the card on task id) lands on a
+  // stored result with no confetti. State, not ref, because lint forbids
+  // ref reads during render and the result component needs the value at
+  // render time.
+  const [freshResult, setFreshResult] = useState<boolean>(false);
+  const [bgError, setBgError] = useState<{
+    message: string;
+    quotaExceeded: boolean;
+    needsAuth: boolean;
+    loginUrl?: string;
+  } | null>(null);
+
+  // Bubble phase up so the shell can hide things that compete for screen
+  // space during interactive grading (right-rail icons in particular).
+  useEffect(() => {
+    onPhaseChange?.(phase);
+  }, [phase, onPhaseChange]);
+  // Pre-picked file from the intro AI button. Click intro → opens the
+  // OS camera/picker directly, on file pick we drop into capture phase
+  // with the file already loaded (preview + send, no extra tap to pick).
+  const [pickedPhoto, setPickedPhoto] = useState<File | null>(null);
+  const introFileInputRef = useRef<HTMLInputElement>(null);
+  // Anon path: no upfront modal ([HUMAN] 2026-04-29: "ten modal nie
+  // powinien byc jak ktos jest na ekranie"). Anon clicks fall through
+  // to /api/grade which returns 401; the BG hook surfaces it as an
+  // error and the result-error branch renders a Zaloguj się CTA.
+  // userId is still passed in so the error UI can detect the no-auth
+  // case before retry.
+  void userId;
+
+  function handleIntroFilePick(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ): void {
+    const f = event.target.files?.[0] ?? null;
+    // Reset so re-picking the same file fires another change event.
+    if (introFileInputRef.current) introFileInputRef.current.value = "";
+    if (!f) return;
+    setPickedPhoto(f);
+    setPhase("capture");
+  }
+
+  // Re-attach to module-singleton BG store when this card mounts (swipe-back
+  // to a task we previously submitted, or HMR). Subscribes to state events
+  // so the card transitions intro→grading-bg→result/error in lockstep with
+  // the in-flight fetch, even if it started in a different mount.
+  useEffect(() => {
+    const handleEvent = (state: BgGradeState) => {
+      if (state.status === "pending") {
+        setPhase("grading-bg");
+        setBgError(null);
+      } else if (state.status === "done" && state.result) {
+        setFreshResult(true);
+        setResult(state.result);
+        setPhase("result");
+        setBgError(null);
+        onSolved?.({ isMax: isMaxResult(state.result) });
+      } else if (state.status === "error") {
+        if (state.error === "cancelled") {
+          setPhase("intro");
+          setBgError(null);
+          return;
+        }
+        setPhase("result");
+        setBgError({
+          message: state.error ?? "Błąd przy ocenianiu.",
+          quotaExceeded: Boolean(state.quotaExceeded),
+          needsAuth: Boolean(state.needsAuth),
+          loginUrl: state.loginUrl,
+        });
+      }
+    };
+
+    const unsubscribe = bgSubscribe((event) => {
+      if (event.taskId !== task.id) return;
+      handleEvent(event.state);
+    });
+
+    // On mount, sync to whatever the store already has for this task
+    // (covers swipe-back where the fetch finished while we were elsewhere).
+    const current = bgGetState(task.id);
+    if (current) handleEvent(current);
+
+    return unsubscribe;
+  }, [task.id, onSolved]);
 
   const isInstantAbcd =
     task.task_type === "closed_abcd" && task.max_points === 1;
@@ -82,10 +257,42 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
           instant_kind: "closed_abcd",
         },
       };
-      saveAttempt(buildAttempt(task, normalized));
+      persist(task, normalized, "instant", null);
+      setFreshResult(true);
       setResult(normalized);
       setPhase("result");
-      onSolved?.();
+      onSolved?.({ isMax: isMaxResult(normalized) });
+    },
+    [onSolved, task],
+  );
+
+  // Self-grade — user picks 0..max from chips after reading the rubric.
+  // Mirrors solve-task-shell.handleSelfGradeSubmit (forbidden to modify so
+  // we duplicate intentionally — Q3 [HUMAN] inline self-grade in card).
+  const handleSelfGrade = useCallback(
+    (selfResult: SelfGradeResult) => {
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: selfResult.points_awarded,
+        maxPoints: selfResult.max_points,
+        summary: selfResult.note,
+        needHumanReview: false,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: selfResult.points_awarded,
+          max_points: selfResult.max_points,
+          note: selfResult.note,
+          rubric_tier_index: selfResult.rubric_tier_index,
+          graded_at: selfResult.graded_at,
+          source: "self",
+        },
+      };
+      persist(task, normalized, "self-grade", selfResult);
+      setFreshResult(true);
+      setResult(normalized);
+      setPhase("result");
+      onSolved?.({ isMax: isMaxResult(normalized) });
     },
     [onSolved, task],
   );
@@ -115,20 +322,123 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
           instant_kind: "three_digit",
         },
       };
-      saveAttempt(buildAttempt(task, normalized));
+      persist(task, normalized, "instant", null);
+      setFreshResult(true);
       setResult(normalized);
       setPhase("result");
-      onSolved?.();
+      onSolved?.({ isMax: isMaxResult(normalized) });
     },
     [onSolved, task, threeDigitAccepted],
   );
 
-  if (phase === "result" && result) {
+  if (phase === "result") {
+    if (result) {
+      return (
+        <FeedCardResult
+          result={result}
+          onContinue={onAdvance}
+          taskId={task.id}
+          isFresh={freshResult}
+        />
+      );
+    }
+    if (bgError) {
+      const headline = bgError.needsAuth
+        ? "Zaloguj się, żeby dostać ocenę."
+        : bgError.quotaExceeded
+          ? bgError.message
+          : `Ocena nie doszła: ${bgError.message}`;
+      const primaryCta = bgError.needsAuth
+        ? {
+            label: "Zaloguj się",
+            href: bgError.loginUrl ?? "/auth/login",
+          }
+        : bgError.quotaExceeded
+          ? { label: "Odblokuj więcej ocen", href: "/profil" }
+          : null;
+      return (
+        <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+          <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+            {headline}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {primaryCta && (
+              <a
+                href={primaryCta.href}
+                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+              >
+                {primaryCta.label}
+              </a>
+            )}
+            {!bgError.quotaExceeded && !bgError.needsAuth && (
+              <button
+                type="button"
+                onClick={() => {
+                  setBgError(null);
+                  bgRetry(task.id);
+                }}
+                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+              >
+                Spróbuj ponownie
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setBgError(null);
+                bgClear(task.id);
+                setPhase("intro");
+              }}
+              className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
+            >
+              Wróć
+            </button>
+          </div>
+        </div>
+      );
+    }
+  }
+
+  if (phase === "grading-bg") {
     return (
-      <FeedCardResult
-        result={result}
-        onContinue={onAdvance}
+      <FeedCardGradingBg
+        onCancel={() => {
+          bgCancel(task.id);
+          // bgCancel triggers the AbortError path which emits an event
+          // that flips us back to intro; the click handler is fire-and-
+          // forget here.
+        }}
+      />
+    );
+  }
+
+  if (phase === "capture") {
+    return (
+      <FeedCardInputPhoto
         taskId={task.id}
+        initialFile={pickedPhoto}
+        onSubmit={(formData) => {
+          bgSubmit(task.id, formData);
+          // The subscribe effect will flip us to grading-bg when the
+          // store emits its first pending event, but flip preemptively
+          // to avoid a one-render flash of intro.
+          setPhase("grading-bg");
+          setPickedPhoto(null);
+        }}
+        onCancel={() => {
+          setPickedPhoto(null);
+          setPhase("intro");
+        }}
+      />
+    );
+  }
+
+  if (phase === "self-grade") {
+    return (
+      <FeedCardInputSelfGrade
+        taskId={task.id}
+        onSubmit={handleSelfGrade}
+        onCancel={() => setPhase("intro")}
       />
     );
   }
@@ -141,18 +451,39 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     return <FeedInputThreeDigit onSubmit={handleThreeDigit} />;
   }
 
+  // Open task intro — Q3 [HUMAN] 2026-04-28: two buttons inline. Both flow
+  // stays in the feed (no link-out) per explicit [HUMAN] 2026-04-29 ("to
+  // mialo byc od razu submission zdjecia ... a nie przenoszenie na widok
+  // training"). Anon gating (Q5) lives in Commit 5 follow-up; for now,
+  // unauth users hit the same flow and the API route returns 401 which
+  // the BG store surfaces as a regular error.
   return (
-    <div className="flex flex-col items-stretch gap-3 px-5 pb-5 sm:px-8">
+    <div className="flex flex-col items-stretch gap-2.5 px-5 pb-5 sm:px-8">
       <p className="text-xs text-ink-muted">
-        To zadanie wymaga rozwiązania na papierze. Otwórz w pełnym widoku, żeby
-        wgrać zdjęcie i otrzymać ocenę.
+        Rozwiąż na papierze, potem wybierz, jak chcesz sprawdzić.
       </p>
-      <Link
-        href={`/solve/${task.id}`}
-        className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+      <input
+        ref={introFileInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleIntroFilePick}
+        className="hidden"
+      />
+      <button
+        type="button"
+        onClick={() => introFileInputRef.current?.click()}
+        className="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
       >
-        Otwórz w pełnym widoku
-      </Link>
+        <span aria-hidden="true">📷</span> Sprawdź z AI
+      </button>
+      <button
+        type="button"
+        onClick={() => setPhase("self-grade")}
+        className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+      >
+        <span aria-hidden="true">✏️</span> Oceń samodzielnie
+      </button>
     </div>
   );
 }

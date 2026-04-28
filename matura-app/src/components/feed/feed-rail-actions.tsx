@@ -5,26 +5,44 @@ import { loadSaved, toggleSaved } from "@/lib/feed/feed-storage";
 
 interface IconButtonProps {
   label: string;
+  /** Short visible text caption under the icon — keeps it obvious on mobile
+   *  what the button does ([HUMAN] 2026-04-29: "na mobile to jest wgl nie
+   *  czytelne do czego tamte przyciski sluza"). */
+  caption: string;
   active?: boolean;
   disabled?: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }
 
-function IconButton({ label, active, disabled, onClick, children }: IconButtonProps) {
+function IconButton({
+  label,
+  caption,
+  active,
+  disabled,
+  onClick,
+  children,
+}: IconButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className={`flex h-10 w-10 items-center justify-center rounded-pill border bg-surface transition-colors disabled:opacity-40 ${
-        active
-          ? "border-accent-dark bg-accent-soft text-accent-ink"
-          : "border-border text-ink-muted hover:text-ink"
-      }`}
+      className="flex flex-col items-center gap-0.5 disabled:opacity-40"
     >
-      {children}
+      <span
+        className={`flex h-10 w-10 items-center justify-center rounded-pill border bg-surface transition-colors ${
+          active
+            ? "border-accent-dark bg-accent-soft text-accent-ink"
+            : "border-border text-ink-muted"
+        }`}
+      >
+        {children}
+      </span>
+      <span className="text-[10px] leading-none text-ink-subtle">
+        {caption}
+      </span>
     </button>
   );
 }
@@ -61,19 +79,25 @@ export function FeedRailActions({
 
   return (
     <div className="pointer-events-auto absolute right-2 bottom-24 z-10 flex flex-col gap-2 sm:bottom-28">
-      <IconButton label={isSaved ? "Usuń z zapisanych" : "Zapisz na potem"} active={isSaved} onClick={handleSave}>
+      <IconButton
+        label={isSaved ? "Usuń z zapisanych" : "Zapisz na potem"}
+        caption="Zapisz"
+        active={isSaved}
+        onClick={handleSave}
+      >
         <BookmarkIcon filled={isSaved} />
       </IconButton>
 
       <IconButton
         label={canSkip ? "Pomiń zadanie" : "Pomiń zadanie (zaczekaj)"}
+        caption="Pomiń"
         disabled={!canSkip}
         onClick={onSkip}
       >
         <SkipIcon />
       </IconButton>
 
-      <IconButton label="Udostępnij" onClick={onShare}>
+      <IconButton label="Udostępnij" caption="Udostępnij" onClick={onShare}>
         <ShareIcon />
       </IconButton>
 
@@ -81,9 +105,14 @@ export function FeedRailActions({
         <a
           href={`/task/${taskId}`}
           aria-label="Szczegóły zadania"
-          className="flex h-10 w-10 items-center justify-center rounded-pill border border-border bg-surface text-ink-muted hover:text-ink"
+          className="flex flex-col items-center gap-0.5"
         >
-          <TagIcon />
+          <span className="flex h-10 w-10 items-center justify-center rounded-pill border border-border bg-surface text-ink-muted">
+            <TagIcon />
+          </span>
+          <span className="text-[10px] leading-none text-ink-subtle">
+            Szczegóły
+          </span>
         </a>
       )}
     </div>

@@ -175,10 +175,10 @@ export function MasteryLegend() {
   return (
     <>
       {/* Mobile: collapsed until tapped */}
-      <details className="sm:hidden text-xs text-ink-muted">
+      <details className="group sm:hidden text-sm text-ink-muted">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium">
+        <span aria-hidden="true" className="text-ink-subtle text-xs font-medium transition-transform group-open:rotate-90">▶</span>
           Legenda
-          <span aria-hidden="true" className="text-ink-subtle">▸</span>
         </summary>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
           <LegendItems />

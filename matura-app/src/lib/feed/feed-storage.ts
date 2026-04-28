@@ -1,9 +1,27 @@
+import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
+
 const HISTORY_KEY = "matura:feed:history:v1";
 const SKIP_KEY = "matura:feed:skip:v1";
 const SAVED_KEY = "matura:feed:saved:v1";
 const ONBOARDING_KEY = "matura:feed:onboarding-seen:v1";
+const RESULTS_KEY = "matura:feed:results:v1";
+const SESSION_FLAG_KEY = "matura:feed:session-active:v1";
+const BG_SEEN_KEY = "matura:feed:bg-seen:v1";
 
 export const FEED_HISTORY_LIMIT = 10;
+
+export type FeedResultSource = "instant" | "self-grade" | "ai-photo";
+
+export interface FeedResultRecord {
+  taskId: string;
+  result: NormalizedGradeResult;
+  source: FeedResultSource;
+  savedAt: number;
+}
+
+interface ResultsMap {
+  [taskId: string]: FeedResultRecord;
+}
 
 export const SKIP_FIRST_DELAY = 5;
 export const SKIP_SECOND_DELAY = 20;
@@ -124,4 +142,61 @@ export function isOnboardingSeen(): boolean {
 
 export function markOnboardingSeen(): void {
   writeLocal(ONBOARDING_KEY, true);
+}
+
+function loadResults(): ResultsMap {
+  return readLocal<ResultsMap>(RESULTS_KEY, {});
+}
+
+export function getResult(taskId: string): FeedResultRecord | null {
+  if (typeof window === "undefined") return null;
+  return loadResults()[taskId] ?? null;
+}
+
+export function saveResult(record: FeedResultRecord): void {
+  const map = loadResults();
+  map[record.taskId] = record;
+  writeLocal(RESULTS_KEY, map);
+}
+
+// Fresh-entry semantics: sessionStorage flag survives reload but dies on tab
+// close. No flag = new tab session = wipe history + results so the feed starts
+// from a clean swipe-up surface. Per [HUMAN] 2026-04-28: history can disappear
+// between sessions, "nie jest aż tak turbo wazne wsm".
+export function clearHistoryIfFreshEntry(): boolean {
+  if (typeof window === "undefined") return false;
+  let alreadyActive = false;
+  try {
+    alreadyActive = window.sessionStorage.getItem(SESSION_FLAG_KEY) === "1";
+  } catch {
+    return false;
+  }
+  if (alreadyActive) return false;
+  try {
+    window.localStorage.removeItem(HISTORY_KEY);
+    window.localStorage.removeItem(RESULTS_KEY);
+    window.localStorage.removeItem(BG_SEEN_KEY);
+    window.sessionStorage.setItem(SESSION_FLAG_KEY, "1");
+  } catch {
+    // Quota / private mode — ignore. History will simply persist.
+  }
+  return true;
+}
+
+// Background-grading "seen" set. When an off-screen task finishes AI
+// grading, we want a subtle dot on the bottom indicator until the user
+// swipes back to that card and views the result. Cleared on fresh entry.
+function loadBgSeen(): Record<string, true> {
+  return readLocal<Record<string, true>>(BG_SEEN_KEY, {});
+}
+
+export function markBgSeen(taskId: string): void {
+  const map = loadBgSeen();
+  if (map[taskId]) return;
+  map[taskId] = true;
+  writeLocal(BG_SEEN_KEY, map);
+}
+
+export function isBgSeen(taskId: string): boolean {
+  return Boolean(loadBgSeen()[taskId]);
 }

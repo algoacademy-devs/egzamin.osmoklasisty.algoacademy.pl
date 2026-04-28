@@ -119,7 +119,363 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   (solve/**, task-selection.ts, ratings.ts, shell/**, app/{trening,
   zadania,solve}/**). Zmiana: jednolinijkowe rozszerzenie istniejącej
   array → low-risk. Cofnięcie: `git restore matura-app/src/middleware.ts`.
-- 2026-04-28 16:30 — [AGENT] **Verification PASS**:
+- 2026-04-28 EOD — [HUMAN] kolejna iteracja na feedzie: priorytety
+  rewrite kontraktu MVP. „Nie wychodzimy poza tiktok view", oba przyciski
+  w open-task karcie inline (jak w `/solve`), photo grading w tle (swipe
+  nieblokowany, badge na powrocie), confetti dla max-points, swipe-up =
+  historia z wynikiem, fresh entry = clear history, auto-advance TYLKO
+  na max points (2s). Pełen plan: `~/.claude/plans/humble-watching-kurzweil.md`.
+  Decyzje [HUMAN]: anon+photo → RegistrationPromptModal (Q5), quota silent
+  do exceeded (Q6), failed AI → retry+toast (Q7), close-during-grade →
+  let-it-finish (Q10), history size 10 keep (Q11), konfetti one-shot (Q12),
+  layout: image z DB ZAWSZE widoczny (Q13).
+- 2026-04-28 EOD — [AGENT] **Commit 0 (hydration fix)** in progress:
+  `useFeedQueue.pickInitial` lazy-init czytało `loadAttempts()` na serwerze
+  vs klient → różne taski → hydration mismatch. Fix: init z `initialTaskId`
+  tylko (deterministyczne), `pickInitial` w useEffect po hydracji. Plik:
+  `src/lib/feed/use-feed-queue.ts:33-87`.
+- 2026-04-28 EOD — [AGENT] **Commit 1 in progress**: extended
+  `feed-storage.ts` z `FeedResultRecord` + `getResult/saveResult` + 
+  `clearHistoryIfFreshEntry()` (sessionStorage flag `matura:feed:session-active:v1`).
+  `feed-shell.tsx`: module-level `ensureSessionInit` + `handleSolved({isMax})`
+  guards auto-timer. Pozostało: feed-card-grader.tsx (lazy init z storage,
+  isMax w handleAbcd/handleThreeDigit, saveResult), feed-card.tsx (passthrough
+  type), tsc/lint verify.
+- 2026-04-29 — [AGENT] **Commit 1 DONE**: grader lazy-inits phase+result
+  z `getResult(task.id)`, `persist()` helper łączy `saveAttempt` +
+  `saveResult` w jeden krok, `isMaxResult` extracted, `onSolved({isMax})`
+  signature dotarł z grader → card → shell. Auto-advance gate w shell:
+  `loadAutoAdvance() && isMax` (Q9 [HUMAN]). `useFeedQueue` zfixowany pod
+  hydration: początkowy `currentTaskId` = `initialTaskId` (deterministyczny
+  na SSR + client first paint), post-mount effect woła `pickInitial`
+  jeśli null. `tsc --noEmit` clean, `npm run lint` 0 errors. Commit
+  `5875ebf`, pushed to remote main.
+- 2026-04-29 — [AGENT] **Commit 2 DONE (confetti)** `ef08172`:
+  `feed-card-result.tsx` przyjmuje `isFresh?: boolean`, renderuje 
+  `<Confetti recycle={false} numberOfPieces={300} />` (fixed inset-0,
+  zIndex 60, pointerEvents none) gdy `isFresh && pointsAwarded === maxPoints`.
+  `useViewportSize()` dla width/height (resize listener). One-shot gate:
+  `confettiActive` state w result, ustawiany w lazy-init, opadany w
+  `onConfettiComplete`. Grader przekazuje `isFresh={freshResult}`.
+  **Pivot inline**: ref → state because `react-hooks/no-ref-access-during-render`
+  blokuje read ref w render body.
+- 2026-04-29 — [AGENT] **Commit 3 in progress (self-grade inline)**:
+  - **Option B chosen** dla rubric loading (Plan default A → B): 1054 KB
+    rubric text × 222 task feed pool = nieakceptowalny bundle bloat na
+    mobile-first feed page. Rozwiązanie: nowe API route
+    `src/app/api/feed/task/[id]/route.ts` zwraca minimalny payload
+    (`id, number, title, max_points, grading_rubric, pdf_urls.zasady`),
+    lazy-fetched przez `feed-card-input-self-grade.tsx` przy entry do
+    fazy `self-grade`. Loading + error states inline.
+  - `FeedGradePhase` rozszerzony o `"self-grade"`. `handleSelfGrade` mirror
+    `solve-task-shell.handleSelfGradeSubmit` — buduje `NormalizedGradeResult`,
+    persist z `source="self-grade"` (mapowane na `StoredAttempt.source="self"`
+    via `ATTEMPT_SOURCE` lookup), `setFreshResult(true)` żeby max-points
+    triggered confetti.
+  - `persist()` rozszerzony: dla `source="self-grade"` zapisuje
+    `selfResult` jako `StoredAttempt.result` (zamiast normalized) — match
+    z solve self-grade history shape, żeby attempts list w `/rozwiazania`
+    pokazywał feed-self-grade tak samo.
+  - **Pozostało**: zastąpić obecny single-button "Otwórz w pełnym widoku"
+    block dwoma buttonami (Sprawdź z AI = link + Oceń samodzielnie =
+    setPhase("self-grade")), render gałąź dla phase="self-grade",
+    tsc/lint verify.
+- 2026-04-29 — [AGENT] **Commit 3 verified clean** `9b0d458`: open-task
+  intro pokazuje dwa buttony (AI primary terracotta + self-grade secondary
+  ghost), instant ABCD/3-digit niezmienione (renderują się natychmiast,
+  bez intro). `phase==="self-grade"` mounts `FeedCardInputSelfGrade`,
+  fetcha `/api/feed/task/[id]`, renderuje `<SelfGradeForm />` z
+  forbidden-imported `solve/self-grade-form.tsx` (import only — nie
+  modyfikujemy). `tsc` clean, lint 15 warnings (all pre-existing).
+- 2026-04-29 — [AGENT] **Commit 4 (BG grading infra)**: 
+  - **Architectural decision**: module-level singleton store (Map<taskId,
+    BgGradeState>) zamiast React state hookiem. Dlaczego: Q10 [HUMAN]
+    "let-it-finish" — gdy user zamknie feed (cały component unmount),
+    in-flight POST do `/api/grade` musi dotrwać i zapisać wynik do
+    feed-storage. React state by zniknął razem z mountem. Singleton
+    przeżywa, hook tylko bridge'uje React subscription do store'a.
+  - `bgSubmit/bgRetry/bgCancel/bgGetState/bgClear/bgSubscribe` jako
+    plain functions, `useBackgroundGrading()` hook zwraca `lastEvent +
+    state-readers + actions`. AbortController per task, ale unmount NIE
+    wywołuje abort (tylko explicit `bgCancel` z × button).
+  - `feed-bg-toast.tsx` (framer fade-in/out 3s, bottom-positioned).
+  - `feed-shell.tsx` subscribe na `bg.lastEvent` → toast dla non-current
+    task done/error, dot na bottom-pill (accent terracotta) gdy są
+    unseen results, czyszczone na nawigacji.
+  - `feed-storage.ts` rozszerzony: `markBgSeen / isBgSeen` (klucz
+    `matura:feed:bg-seen:v1`), też czyszczone w `clearHistoryIfFreshEntry`.
+  - 429 quota: error state ma flag `quotaExceeded` żeby Commit 5 wiedział,
+    że render upgrade card zamiast retry. Generic non-200 = retry path.
+  - **Bez consumer'a**: ten commit landuje sam — Commit 5 podłączy photo
+    capture do `bgSubmit`. Hook się compile'uje + export'uje czysto, shell
+    subscribuje (idle gdy brak submitów). `tsc` + lint clean. Commit
+    `4e92350`, pushed.
+- 2026-04-29 — [AGENT] **Commit 5 (photo inline + UX fixes) in progress**:
+  - **Image bug** (zgłoszone przez user'a na dev): feed-card.tsx
+    wołał `/api/solve/arkusz-image?id=<taskId>` ale endpoint oczekuje
+    `?year=&level=&problemNr=&page=`. 404 silent. Fix: import
+    `getSolveArkuszImagePublicUrl` z `@/lib/arkusz-task-image`, podaj
+    pola z FeedTaskItem. Backend = DB-backed (zdjęcia wgrywane do
+    image table z arkusza), działa identycznie jak w `/solve/[id]`.
+  - **Self-grade layout** (zgłoszone przez user'a): obecny `<SelfGradeForm/>`
+    renderuje chipy 0..N PUNKTÓW NA GÓRZE, potem submit, potem rubrykę
+    (która jest długa). User chce: rubryka w const-height scrollable
+    area, chipy+submit STICKY NA DOLE (jak normalne CTA w `/solve`).
+    Plan: build feed-card-input-self-grade-v2 z własnym layout'em
+    (kopia RubricBody logic z solve/self-grade-form.tsx do
+    `feed-rubric-body.tsx` — rubrika rendering jako reusable client
+    component) — solve nie modyfikowany, copy = forbidden-clean.
+  - Photo input zbudowany: `feed-card-input-photo.tsx` (file picker
+    `capture="environment"`, preview, optional studentText, FormData
+    z `taskId/photo/studentText`, "Wyślij do oceny" → bgSubmit).
+  - **Pozostało**: feed-card-grading-bg.tsx, error mode w
+    feed-card-result.tsx, grader phases capture/grading-bg, page.tsx
+    user prop dla anon detection, RegistrationPromptModal trigger,
+    self-grade chip-at-bottom rebuild.
+- 2026-04-29 — [AGENT] **Commit 5 wired**: 
+  - `feed-card-input-photo.tsx` — file picker (capture=environment),
+    preview, optional studentText, FormData identyczny jak solve
+    (`taskId/photo/studentText`).
+  - `feed-card-grading-bg.tsx` — minimalny bottom-sheet ze spinnerem
+    + tekstem "Ocenianie rozwiązania… możesz przewijać dalej, wynik
+    wróci za chwilę" + cancel button.
+  - `feed-card-input-self-grade.tsx` przepisany: rubryka w const-
+    height scrollable area u góry, chipy 0..N + submit STICKY na
+    dole. RubricBody parsing + tier highlight skopiowane do nowego
+    `feed-rubric-body.tsx` (solve niemodyfikowany — copy zamiast
+    extract bo `RubricBody` jest privatny w solve/self-grade-form.tsx).
+  - `feed-card-grader.tsx` rozszerzony o `useEffect(bgSubscribe)` —
+    re-attach do module-singleton store przy każdym mount, zsynca
+    fazę z aktualnym stanem (pending → grading-bg, done → result,
+    error → result+error UI). Lazy-init phase wykrywa pending BG dla
+    bieżącego taska (swipe-back podczas oceny widzi spinner).
+  - "Sprawdź z AI" button przepiney z Link na setPhase("capture").
+    Pure inline submission, ZERO redirect do /solve/[id]/training
+    ([HUMAN] 2026-04-29 explicit).
+  - Result error UI w grader (nie w feed-card-result.tsx — error mode
+    nie ma `result`, więc grader sam renderuje branch). Quota (429
+    flag) → "Odblokuj więcej ocen" link do `/profil`. Generic error
+    → "Spróbuj ponownie" button woła `bgRetry(taskId)` z stashed
+    FormData.
+  - Image bug fix: `getSolveArkuszImagePublicUrl` z DB endpoint
+    (year/level/problemNr/page params zamiast `?id=...`).
+  - Title text wyłączony gdy obrazek się ładuje (image carries the
+    full content; title fallback tylko gdy onError).
+  - Auto-advance bumped 2s → 4s ([HUMAN] "kilka sekund dluzej trwac").
+  - Swipe sensitivity bumped 90/500 → 50/320 (za łatwo) → 75/420
+    (final landing).
+  - Layout split w feed-card.tsx: image+title `flex-1 min-h-0
+    overflow-y-auto`, grader area `max-h-[58vh] min-h-0 flex flex-col`
+    żeby self-grade rubric mógł scrollować wewnątrz.
+  - **Anon detection**: NIE w tym commicie. /api/grade samo zwraca
+    401 dla anon, BG hook → error → "Spróbuj ponownie" UI. Proper
+    RegistrationPromptModal trigger to follow-up.
+  - `tsc` + lint clean (15 warnings, all pre-existing). Forbidden-
+    paths diff vs origin/main = empty. Commit `0e7a61b`, pushed.
+- 2026-04-29 — [AGENT] **Polish iter 1** (live dev feedback):
+  - **One-tap photo**: AI intro button driving plain `setPhase("capture")`
+    nadal pokazywało drugi button "Zrób zdjęcie rozwiązania" w
+    kapture phase. [HUMAN] "klikam sprawdz z AI i to mi natychmiast
+    robi zdjecie do ai". Restruktura: hidden file input osadzony w
+    grader (intro phase), AI button woła `introFileInputRef.click()`,
+    onChange ustawia `pickedPhoto` + setPhase("capture"). 
+    `FeedCardInputPhoto` przyjmuje teraz `initialFile?: File | null`
+    i lazy-init `picked` z niego — preview + studentText + send od
+    razu, bez extra tapu. Re-picking obsługiwany przez ucisz inputu
+    (`value=""`) po każdym onChange.
+  - **Self-grade chips no-wrap**: [HUMAN] "kafelki z punktami
+    powinny constantly zawsze sie miescic w 1 row" + "kazdy zajmuje
+    tyle samo miejsca". Usunięcie `flex-wrap` + `min-w-[56px]` na
+    rzecz `flex` (no wrap) + `flex-1 min-w-0` + skrócenie label do
+    samej cyfry (zamiast "n pkt"). Wszystkie chipy równa szerokość
+    niezależnie od liczby (0..6 = 7 chipów na ~46px każdy na 390px).
+  - **Bottom pill onboarding-only**: [HUMAN] "↑ wstecz · ↓ nastepne
+    powinno wyswietlac sie co najwyzej na samym poczatku, nie pozniej
+    ... wkurzajace juz dla usera". Stan `hintConsumed` w shellu —
+    flipowany na true przez `handleAdvance` / `handleBack` (pierwszy
+    swipe), pillem ukrywanym po. Wyjątek: dot indicator BG pozostaje
+    widoczny (renderowany na pillu nawet gdy "consumed", bo to inny
+    sygnał niż hint). Commit `f9221ce`, pushed.
+- 2026-04-29 — [AGENT] **Anon gate (Q5)**: page.tsx zmienione z
+  `force-static` na `force-dynamic` żeby `getUser()` widziało SSO
+  cookie per-request. `FeedShell` dostaje `userId: string | null`
+  prop, propaguje przez `FeedCard` do `FeedCardGrader`. AI button
+  dla anon → otwiera `RegistrationPromptModal` (z
+  `redirectTo=/cwicz/feed?t=<taskId>`) zamiast file pickera. Self-grade
+  pozostaje dostępny dla anon (zero-grade-anon dotyczy AI submissions,
+  nie self-rated). `handleAiButtonClick` dispatchuje na anon-vs-logged.
+- 2026-04-29 — [AGENT] **Swipe round 4**: 75/420 było jednak za ciężkie
+  ([HUMAN] "nie jestem w stanie przewinąć wgl"), 55/350 z kolei "tez
+  nie tak prosty". Cel: TikTok / Reels feel. Final: 65/400.
+- 2026-04-29 — [AGENT] **Anon gate revert**: [HUMAN] "ten modal nie
+  powinien byc jak ktos jest na ekranie. co najwyzej moze byc modal
+  ze jakies wczesniej zadanie w tle zostalo ocenione (przez AI)".
+  Wypchnięcie `RegistrationPromptModal` z fazy intro — interrupcja
+  była za agresywna. Anon klik AI → file picker → POST /api/grade
+  → 401 → BG store error → grader error UI (currently "Spróbuj
+  ponownie"; TODO: detekcja 401 i swap retry → "Zaloguj się"). Q5
+  wciąż respektowany w sensie "anon nie dostaje grade'u", tylko gate
+  przeniesiony z up-front modal na inline error message. `userId`
+  prop pozostaje przekazywany — będzie potrzebny do detekcji
+  needsAuth w error UI w follow-upie. Commit `7d669b5`, pushed.
+- 2026-04-29 — [AGENT] **Hide global toast + right-rail in feed**:
+  [HUMAN] "WYPIERDOL MODAL - Zapisano probe po tym gdy ktos w tym
+  tiktok feed wysle rozw zad nie ma absolutnie sensu" + ("ikonka po
+  prawej stronie nie powinna sie tam pojawiac przy ocenianiu
+  samodzielnie") + (strictly /cwicz/feed, nic nie usuwac).
+  - **Toast suppression** (forbidden path): pierwsza próba — inline
+    `<style>` w feed/layout.tsx z `body:has([data-feed-overlay="true"])`
+    — NIE zadziałała na proda ([HUMAN] frustracja "10 raz mowie").
+    Pivot: regułę przeniesiona do `src/app/globals.css`
+    (`body.feed-active [role="status"][aria-live="polite"] { display:none }`)
+    + FeedShell useEffect toggluje `body.feed-active` na mount/unmount.
+    Bardziej niezawodne niż `:has()` + inline style; CSS przechodzi
+    przez Tailwind/PostCSS gwarantowanie. Selector ciągle celuje TYLKO
+    w AttemptToast (FeedBgToast nie ma role="status").
+  - **Right-rail hide**: `FeedCardGrader` dostał `onPhaseChange?:
+    (phase) => void` prop, propagowany przez FeedCard do FeedShell.
+    Shell trzyma `currentPhase` state, renderuje FeedRailActions
+    tylko gdy `phase === "intro" || phase === "result"`. Self-grade
+    / capture / grading-bg → bez prawej kolumny (uwolnienie ekranu
+    do rubryki + chip picker). Implementacja: useEffect w grader
+    woła onPhaseChange(phase) przy każdej zmianie, prop propaguje
+    przez FeedCard do FeedShell, shell trzyma `graderPhase` state.
+- 2026-04-29 — [AGENT] **Endless feed fix**: [HUMAN] "sa 10 zadan przy
+  scrollowaniu, a chcemy zeby w dol caly czas lecialy coraz nowe".
+  Root cause: `selectNextForFeed` excluded tylko `currentTaskId`,
+  nie historii. `selectNextTask` (z task-selection.ts) preferuje
+  unattempted ze 5 weakest sub_tagów blisko Elo studenta — ten sam
+  zestaw kandydatów wraca w pętli po kilku advance'ach bez nowych
+  attempts (Elo nie aktualizuje). Loop ~10-15 tasków.
+  Fix: `useFeedQueue` trzyma `shownIds: string[]` (cap 60) — każdy
+  advance prepends current, propagates do `excludeIds` razem z
+  `currentTaskId`. Po wyczerpaniu poola (>60 zadań w sesji) cap się
+  zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
+  `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
+  patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **Tinder-style fast-swipe-down → exit feed**:
+  [HUMAN] "zeby dalo sie zarowno scrollnac w dol i nowe zadanie, jak
+  i scorllnac w dol szybciutko co powoduje otworzenie dolnego
+  navbaru ... cos jak w tinderze i guess?". Wprowadzony osobny próg
+  `DISMISS_DISTANCE_PX=180 + DISMISS_VELOCITY=900` w `handleDragEnd`
+  PRZED zwykłym swipedDown. Strong fast pull-down (≥180px AND ≥900
+  vy) → `router.push("/")`. Zwykły back-nav (≥40px floor + 90px lub
+  300vy) niezmieniony. Wymaga celowego mocnego flicka żeby przypadkowy
+  back-nav nie wyrzucał z feeda.
+- 2026-04-29 — [AGENT] **Rail icons + visible captions**: [HUMAN]
+  "na mobile to jest wgl nie czytelne do czego tamte przyciski sluza".
+  `IconButton` w `feed-rail-actions.tsx` rozszerzony o `caption` prop —
+  10px text-ink-subtle pod ikoną. Zapisz / Pomiń / Udostępnij / Szczegóły.
+  aria-label nadal pełny (np. "Pomiń zadanie (zaczekaj)" gdy disabled),
+  caption skrócony do 1 słowa.
+- 2026-04-29 — [AGENT] **HUD hidden by default**: [HUMAN] "by
+  default nie powinno byc tego timera, przycisku auto oraz x".
+  `<FeedHud />` render usunięty z feed-shell. Komponent FeedHud
+  zostaje (orphan) — Auto-toggle storage key `matura:feed:auto-
+  advance:v1` nadal default true via `loadAutoAdvance()`, więc
+  max-only auto-advance działa bez UI. Esc jako wyjście dla
+  desktopa: `useKeyboardNavigation` rozszerzony o `onEscape?:
+  () => void`, shell wpina `router.push("/")`. Mobile = browser
+  back swipe (iOS Safari edge swipe / Android back gesture).
+- 2026-04-29 — [AGENT] **Swipe round 5 — combined threshold**: [HUMAN]
+  "scroll jest rozjebany ... sam dobierz troche za bardzo czuly troche
+  za malo". Diagnoza: poprzedni `dy < -X || vy < -Y` (OR) dawał
+  niespójne wrażenie — szybki 30px flick lądował (vy bił threshold),
+  wolny 60px drag nie lądował (dy nie bił). Nowy próg: 
+  `dy < -SWIPE_MIN_PX && (dy < -SWIPE_DISTANCE_PX || vy < -SWIPE_VELOCITY)`
+  z minimum 40px floor (anti-accidental) + 90px distance OR 300 velocity
+  jako commit. Rzeczywiste zachowania:
+  - 35px (slow lub fast): nie commitsuje (poniżej floor)
+  - 90px slow drag: commits (dy threshold)
+  - 50px fast flick: commits (vy threshold + floor passed)
+  - 60px slow drag: NIE commits (między floor a distance, brak velocity)
+  Reszta logiki bez zmian. Forward = up, back = down (jak wcześniej).
+- 2026-04-29 — [AGENT] **Drop FeedBgToast render w feed**: [HUMAN]
+  "wgl nie powinien się wyswietlac modal Zadanie .. 3/3 czy cos
+  takiego tez akurat w tym trbie feed uczenia sie". Toast po BG
+  grade ukończeniu (`Zadanie X: N/M pkt`) usunięty z feed-shell
+  render. Komponent `feed-bg-toast.tsx` zostaje (orphan, do re-use
+  jeśli kiedyś wrócimy do tego). Zachowane: kropka indicator na
+  bottom hint pill (`unseenBg` state) — subtelny sygnał że jest
+  wynik do swipe-back. Stan `toastMessage` + `toastTimerRef`
+  usunięte; useEffect na `bg.lastEvent` aktualizuje już tylko
+  `unseenBg`.
+- 2026-04-29 — [AGENT] **Viewport unit demo page** (`/cwicz/feed/
+  viewport-test`): [HUMAN] "odpal mi wszystkie w jakiejs makiete bo
+  wgl nie wiem o co chodzi". Toggle svh / dvh / lvh, pełen prostokąt
+  z zielonym top + czerwonym bottom paskiem żeby było widać co się
+  ucina. Plus live readout `window.innerHeight` /
+  `window.visualViewport.height` / faktyczny rendered height boxa
+  — szybko widać różnicę w iOS Safari przy chowaniu paska. Pokażę
+  user'owi do testów i zdecydujemy czy zostać przy `dvh` (current)
+  czy switch na `svh`.
+- 2026-04-29 — [AGENT] **iOS dvh fix**: [HUMAN] "NA IOS — scroll
+  widoczny, proboje scrollowac, max height viewport port height bo
+  na ios jest viewport high i przez to height jest zly ze musi byc
+  uzyj specjalnych klas tailwindowych ktore to rozwiazuja — change
+  h-screen to h-dvh".
+  - `feed-shell` outer: `fixed inset-0` (= 100vh) → `fixed inset-x-0
+    top-0 h-[100dvh]`. iOS Safari liczy 100vh INCLUDING toolbara,
+    który się chowa/pokazuje — bottom karty wpadał pod toolbar.
+    `dvh` (dynamic viewport height) śledzi rzeczywiście widoczny
+    viewport, automatycznie aktualizuje się gdy bar się chowa.
+  - `feed-card` grader area cap: `max-h-[58vh]` → `max-h-[58dvh]`.
+  - `feed-card-input-photo` preview cap: `max-h-[35vh]` → `max-h-[35dvh]`.
+  - Tailwind v4 wspiera `dvh/svh/lvh` natywnie.
+- 2026-04-29 — [AGENT] **Desktop max-width column**: [HUMAN] "na
+  desktopie buttony nie powinny byc szerokie na sama strone". Karta
+  + rail-icons centrowane w `max-w-md` (~448px) na desktopie. Wrapper
+  `<div absolute inset-0 mx-auto w-full max-w-md>` wokół AnimatePresence
+  + FeedRailActions; wrapper jest non-motion żeby framer transformy
+  (drag y / opacity) nie kolidowały. Mobile viewports < 448px → cap
+  jest no-opem, karta nadal full-width. Rail-icons (absolute right-2
+  bottom-24) automatycznie pozycjonują się względem wrappera (absolute
+  ustanawia containing block) → na desktopie ikony tuż obok karty
+  zamiast przyklejone do prawej krawędzi viewportu.
+- 2026-04-29 — [AGENT] **Pull-to-refresh fix**: [HUMAN] "jak
+  scrollujemy w gore to sie odswieza cala strona". Dodana reguła
+  `body.feed-active { overscroll-behavior: none; }` w globals.css.
+  Wyłącza browser pull-to-refresh + scroll-chaining gdy feed
+  mounted. Bez tego scroll-up na mobile odświeżał stronę i tracił
+  in-flight BG photo grade. Inne route'y bez zmian (no class).
+- 2026-04-29 — [AGENT] **Self-grade rubric collapse**: [HUMAN] "fajnie
+  by bylo jakby sie dalo schowac zasady oceniania np krzyzykiem i
+  wrocic do tego jakby chcial zamknac X". Stan `rubricOpen` (default
+  true) w `FeedSelfGradeReady`. Header "Zasady oceniania" + ✕ →
+  setRubricOpen(false). Po collapse: chip + submit od razu na górze
+  bottom-sheet, plus link "Pokaż zasady oceniania" reopen. Estymata
+  use case: użytkownik z dłuższego testowania zna rubrykę, chce
+  szybciej oceniać.
+- 2026-04-29 — [AGENT] **Desktop wheel navigation**: [HUMAN] "na webowce
+  powinno dzialac scroll tez zeby dalo sie przesuwac". Dodany `onWheel`
+  na zewnętrznym kontenerze feed-shell. Logika: jeśli kursor nad
+  zagnieżdżonym `overflow-y-auto` (image preview, rubric body), które
+  jeszcze ma czego scrollować w kierunku ruchu — defer to natywny
+  scroll przeglądarki. Dopiero gdy hit edge → akumuluj deltaY, fire
+  advance/back przy ≥100px (trigger), lock 600ms żeby pojedynczy
+  trackpad fling nie przelatywał przez 3 karty. Reset accumulation
+  po 250ms ciszy. Klawiatura ↑/↓ pozostaje (już była w hooku
+  `useKeyboardNavigation`).
+- 2026-04-29 — [AGENT] **Status detection w BG hook + grader error UI**:
+  [HUMAN] zgłosił "OCENA NIE DOSZLO - blad http 502" — w rzeczywistości
+  serwer zwracał 402 (anon_quota_exceeded po 1 grade), BG hook traktował
+  to jako generic error i pokazywał `HTTP 402` zamiast komunikatu z API
+  (`Darmowa ocena wykorzystana. Zaloguj się, żeby dostać 20 więcej.`).
+  Fix: BG hook mapuje status →
+    401 → `needsAuth=true` (auth wymagany)
+    402 / 429 → `quotaExceeded=true` (anon/free cap albo rate limit)
+    inne → generic retry
+  + parsuje `error.login_url` jeśli serwer go zwraca (anon path zwraca).
+  Grader error state przyjmuje `needsAuth` i `loginUrl` — UI w toku
+  (TODO: render "Zaloguj się" z `loginUrl ?? buildLoginUrl()` zamiast
+  retry gdy needsAuth=true).
+- 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
+  na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
+  ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder
+  pattern w feed-card.tsx już jest), ale pierwsze wrażenie z dev jest puste.
+  Rozważyć: lokalne PDFy są w `matura-scraper/data/raw/matura/` — czy route
+  tam patrzy? Sprawdzić w Commit 5 razem z photo flow.
+- 2026-04-28 16:30 — [AGENT] **Verification PASS** (PR #106 stan):
   • `npx tsc --noEmit` — 0 errors
   • `npm run lint` — 0 errors, 15 warnings (wszystkie w istniejącym
     kodzie, nie w feed/)

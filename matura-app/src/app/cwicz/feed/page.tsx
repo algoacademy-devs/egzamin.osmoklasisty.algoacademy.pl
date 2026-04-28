@@ -1,9 +1,15 @@
 import { FeedShell } from "@/components/feed/feed-shell";
 import { getFeedTaskItems } from "@/lib/feed/feed-task-server";
+import { getUser } from "@/lib/auth/get-user";
 
-export const dynamic = "force-static";
+// Per-request rendering is required so getUser() sees the SSO cookie —
+// the previous force-static config skipped server-side auth entirely.
+// Tasks are still loaded from the in-memory cache; only the user lookup
+// is per-request work.
+export const dynamic = "force-dynamic";
 
-export default function FeedPage() {
+export default async function FeedPage() {
   const tasks = getFeedTaskItems();
-  return <FeedShell tasks={tasks} />;
+  const user = await getUser();
+  return <FeedShell tasks={tasks} userId={user?.id ?? null} />;
 }

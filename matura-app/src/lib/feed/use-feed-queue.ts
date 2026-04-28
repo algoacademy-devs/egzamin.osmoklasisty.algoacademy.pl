@@ -37,8 +37,8 @@ function pickInitial(
   if (initialTaskId) return initialTaskId;
   if (tasks.length === 0) return null;
 
-  // SSR-safe: loadAttempts() returns [] on server, so init falls back to
-  // first-task; client re-runs lazyInit on hydration with real LS data.
+  // Client-only — caller must guard with typeof window check; localStorage
+  // reads here would otherwise diverge between SSR pass and hydration.
   const attempts = loadAttempts();
   const lookup = buildTaskLookup(
     tasks.map((t) => ({
@@ -48,8 +48,7 @@ function pickInitial(
     })),
   );
   const elo = computeEloRatings(attempts, lookup);
-  const blocked =
-    typeof window === "undefined" ? new Set<string>() : getBlockedSkipIds(0);
+  const blocked = getBlockedSkipIds(0);
   const selection = selectNextForFeed(tasks, elo, attempts, {
     recentSubTags: [],
     blockedIds: blocked,
@@ -62,9 +61,23 @@ export function useFeedQueue(
   tasks: FeedTaskItem[],
   initialTaskId: string | null,
 ): FeedQueueState {
-  const [currentTaskId, setCurrentTaskId] = useState<string | null>(() =>
-    pickInitial(tasks, initialTaskId),
+  // Hydration safety: server render and the very first client render must
+  // produce identical HTML. localStorage reads in pickInitial diverge across
+  // those two passes (server returns [] for attempts, client returns real
+  // history). So we start with whatever the URL gave us (deterministic on
+  // both sides) and let a post-mount effect run pickInitial when it's null.
+  const [currentTaskId, setCurrentTaskId] = useState<string | null>(
+    initialTaskId,
   );
+
+  useEffect(() => {
+    if (currentTaskId !== null) return;
+    const next = pickInitial(tasks, initialTaskId);
+    if (next === null) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrentTaskId(next);
+  }, [currentTaskId, initialTaskId, tasks]);
+
   const [advanceCount, setAdvanceCount] = useState(0);
   const [recentSubTags, setRecentSubTags] = useState<SubTag[]>([]);
   const [now, setNow] = useState<number>(() => Date.now());
@@ -85,6 +98,16 @@ export function useFeedQueue(
     return () => window.clearInterval(id);
   }, []);
 
+  // Tracks tasks shown in this session so the forward-direction selector
+  // doesn't keep returning the same handful — without this the Elo
+  // selector picks the closest-to-rating unattempted task in the weakest
+  // sub_tag every advance, and that loops a small set ([HUMAN] 2026-04-29:
+  // "sa 10 zadan przy scrollowaniu, a chcemy zeby w dol caly czas lecialy
+  // coraz nowe"). Capped at SHOWN_LIMIT so when the actual task pool
+  // runs out we let retries through (long sessions still keep going).
+  const [shownIds, setShownIds] = useState<string[]>([]);
+  const SHOWN_LIMIT = 60;
+
   const advance = useCallback(() => {
     if (!currentTaskId) return;
     pushHistory(currentTaskId);
@@ -98,6 +121,12 @@ export function useFeedQueue(
     const nextAdvanceCount = advanceCount + 1;
     setAdvanceCount(nextAdvanceCount);
 
+    const nextShown = [currentTaskId, ...shownIds.filter((id) => id !== currentTaskId)].slice(
+      0,
+      SHOWN_LIMIT,
+    );
+    setShownIds(nextShown);
+
     const attempts = loadAttempts();
     const lookup = buildTaskLookup(
       tasks.map((t) => ({
@@ -108,7 +137,7 @@ export function useFeedQueue(
     );
     const elo = computeEloRatings(attempts, lookup);
     const blocked = getBlockedSkipIds(nextAdvanceCount);
-    const exclude = new Set<string>([currentTaskId]);
+    const exclude = new Set<string>([currentTaskId, ...nextShown]);
 
     const selection = selectNextForFeed(tasks, elo, attempts, {
       recentSubTags: newRecent,
@@ -118,7 +147,7 @@ export function useFeedQueue(
     if (selection) {
       setCurrentTaskId(selection.taskId);
     }
-  }, [advanceCount, currentTaskId, recentSubTags, tasks]);
+  }, [advanceCount, currentTaskId, recentSubTags, shownIds, tasks]);
 
   const back = useCallback(() => {
     if (!currentTaskId) return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   loadAttempts,
   subscribeToAttempts,
@@ -13,13 +13,7 @@ import { formatSubTag } from "@/lib/task-presentation";
 import { useTargetLevel } from "@/components/progress/progress-tracker";
 import { percentBand } from "@/components/progress/task-tile";
 import type { SubTag, TaskListItem } from "@/lib/types";
-
-/**
- * Top-of-fold summary shown above the view toggle: hero card with
- * headline pills + 3 stat cards (Rozwiązane / Średni wynik / Najsłabszy temat).
- *
- * Uses `useTargetLevel()` so PP/PR filter carries through from home.
- */
+import { ChevronDownIcon } from "../ui/icons";
 
 export interface ProgressHeroProps {
   tasks: TaskListItem[];
@@ -34,9 +28,9 @@ interface HeroStats {
   weakestElo: number | null;
 }
 
-function latestByTask(
-  attempts: StoredAttempt[],
-): Map<string, StoredAttempt> {
+/* ---------------- logic unchanged ---------------- */
+
+function latestByTask(attempts: StoredAttempt[]) {
   const map = new Map<string, StoredAttempt>();
   for (const a of attempts) {
     const existing = map.get(a.taskId);
@@ -45,10 +39,7 @@ function latestByTask(
   return map;
 }
 
-function computeStats(
-  tasks: TaskListItem[],
-  attempts: StoredAttempt[],
-): HeroStats {
+function computeStats(tasks: TaskListItem[], attempts: StoredAttempt[]): HeroStats {
   const latest = latestByTask(attempts);
   const subCounts = new Map<SubTag, { total: number; solved: number }>();
 
@@ -65,10 +56,12 @@ function computeStats(
     if (!attempt) continue;
     const score = extractScore(attempt);
     if (!score) continue;
+
     if (score.awarded === score.max) {
       solved += 1;
       bucket.solved += 1;
     }
+
     sumPct += (score.awarded / score.max) * 100;
     pctCount += 1;
   }
@@ -77,19 +70,20 @@ function computeStats(
   const solvedPercent = total > 0 ? Math.round((solved / total) * 100) : 0;
   const avgPercent = pctCount > 0 ? Math.round(sumPct / pctCount) : null;
 
-  // Weakest sub-tag: only among sub-tags with at least one attempt —
-  // otherwise every untouched sub-tag ties at 0% and picking a "weakest"
-  // would be arbitrary.
   const attemptedSubs = new Set<SubTag>();
   const tasksById = new Map(tasks.map((t) => [t.id, t]));
+
   for (const attempt of attempts) {
     const task = tasksById.get(attempt.taskId);
     if (task) attemptedSubs.add(task.sub_tag);
   }
+
   let weakestSubTag: SubTag | null = null;
   let weakestPct = Number.POSITIVE_INFINITY;
+
   for (const [sub, { total: t, solved: s }] of subCounts) {
     if (!attemptedSubs.has(sub) || t === 0) continue;
+
     const pct = (s / t) * 100;
     if (pct < weakestPct) {
       weakestPct = pct;
@@ -104,16 +98,17 @@ function computeStats(
     weakestElo = elos.get(weakestSubTag)?.rating ?? null;
   }
 
-  return { solved, total, solvedPercent, avgPercent, weakestSubTag, weakestElo };
+  return {
+    solved,
+    total,
+    solvedPercent,
+    avgPercent,
+    weakestSubTag,
+    weakestElo,
+  };
 }
 
-const PILL_BY_BAND = {
-  none: "bg-chip text-ink-muted",
-  bad: "bg-bad-soft text-bad",
-  warn: "bg-warn-soft text-warn",
-  high: "bg-highlight-soft text-[#8a6d00]",
-  ok: "bg-ok-soft text-ok",
-} as const;
+/* ---------------- UI ---------------- */
 
 export function ProgressHero({ tasks }: ProgressHeroProps) {
   const attempts = useSyncExternalStore(
@@ -121,13 +116,16 @@ export function ProgressHero({ tasks }: ProgressHeroProps) {
     loadAttempts,
     getServerSnapshot,
   );
+
   const level = useTargetLevel();
+  const [open, setOpen] = useState(false);
 
   const levelTasks = useMemo(
     () =>
       level === "all" ? tasks : tasks.filter((t) => t.source_level === level),
     [tasks, level],
   );
+
   const levelAttempts = useMemo(() => {
     if (level === "all") return attempts;
     const ids = new Set(levelTasks.map((t) => t.id));
@@ -139,86 +137,83 @@ export function ProgressHero({ tasks }: ProgressHeroProps) {
     [levelTasks, levelAttempts],
   );
 
-  const pill = PILL_BY_BAND[percentBand(stats.solvedPercent)];
-
   return (
-    <div className="hidden sm:block sm:space-y-4">
-      <section
-        aria-label="Podsumowanie postępu"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-surface p-5 sm:p-6"
+    <div className="space-y-2 w-full">
+
+      {/* HEADER (mobile toggle only) */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="lg:hidden flex w-full items-center justify-between rounded-md border border-border bg-surface px-3 py-2.5"
       >
-        <div>
-          <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
-            Twój postęp
-          </div>
-          <h2 className="mt-1 font-serif text-2xl leading-tight tracking-tight text-ink">
-            Podsumowanie nauki
-          </h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-pill bg-chip px-3 py-1 text-xs font-medium text-ink-muted tabular-nums">
-            {stats.solved}/{stats.total} zadań
-          </span>
-          <span
-            className={`rounded-pill px-3 py-1 text-xs font-semibold tabular-nums ${pill}`}
-          >
-            {stats.solvedPercent}%
-          </span>
-        </div>
-      </section>
+        <span className="text-[12px] font-medium uppercase tracking-[0.12em] text-ink">
+          Podsumowanie nauki
+        </span>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard eyebrow="Rozwiązane">
-          <div className="flex items-baseline gap-1">
-            <span className="font-serif tabular-nums text-3xl leading-none text-ink">
-              {stats.solved}
-            </span>
-            <span className="text-base text-ink-subtle tabular-nums">
-              /{stats.total}
-            </span>
-          </div>
-        </StatCard>
+        <ChevronDownIcon
+          className={`text-ink-muted transition-transform ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
 
-        <StatCard eyebrow="Średni wynik">
-          <span className="font-serif tabular-nums text-3xl leading-none text-ink">
-            {stats.avgPercent !== null ? `${stats.avgPercent}%` : "—"}
-          </span>
-        </StatCard>
+      {/* MOBILE DROPDOWN */}
+      <div className={`lg:hidden ${open ? "block" : "hidden"}`}>
+        <StatsContent stats={stats} />
+      </div>
 
-        <StatCard eyebrow="Najsłabszy temat">
-          {stats.weakestSubTag ? (
-            <>
-              <div className="font-serif text-base leading-tight text-ink text-pretty">
-                {formatSubTag(stats.weakestSubTag)}
-              </div>
-              {stats.weakestElo !== null ? (
-                <div className="mt-1 text-[11px] text-ink-subtle tabular-nums">
-                  Elo: {stats.weakestElo}
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <span className="font-serif text-base text-ink-subtle">—</span>
-          )}
-        </StatCard>
+      {/* DESKTOP CARD (always visible) */}
+      <div className="hidden lg:block">
+        <StatsContent stats={stats} />
       </div>
     </div>
   );
 }
 
-function StatCard({
-  eyebrow,
-  children,
-}: {
-  eyebrow: string;
-  children: React.ReactNode;
-}) {
+/* ---------------- extracted UI (unchanged content) ---------------- */
+
+function StatsContent({ stats }: { stats: HeroStats }) {
   return (
-    <div className="rounded-md border border-border bg-surface p-4 sm:p-5">
-      <div className="text-[10px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
-        {eyebrow}
+    <div className="rounded-md border border-border bg-surface p-3 flex flex-col sm:flex-row sm:justify-between gap-6">
+
+      {/* 1. SOLVED */}
+      <div className="flex flex-col gap-1">
+        <span className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+          Rozwiązane zadania
+        </span>
+
+        <div className="flex items-baseline gap-2">
+          <span className="font-serif text-2xl tabular-nums text-ink">
+            {stats.solvedPercent}%
+          </span>
+
+          <span className="text-xs text-ink-subtle tabular-nums">
+            ({stats.solved} / {stats.total})
+          </span>
+        </div>
       </div>
-      <div className="mt-2">{children}</div>
+
+      {/* 2. AVG */}
+      <div className="flex flex-col gap-1">
+        <span className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+          Średni wynik
+        </span>
+
+        <span className="font-serif text-2xl tabular-nums text-ink">
+          {stats.avgPercent !== null ? `${stats.avgPercent}%` : "—"}
+        </span>
+      </div>
+
+      {/* 3. WEAKEST */}
+      <div className="flex flex-col gap-1 sm:text-right">
+        <span className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+          Najsłabszy temat
+        </span>
+
+        <span className="font-serif text-lg text-ink">
+          {stats.weakestSubTag ? formatSubTag(stats.weakestSubTag) : "—"}
+        </span>
+      </div>
     </div>
   );
 }
