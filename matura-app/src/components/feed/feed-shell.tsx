@@ -11,13 +11,19 @@ import {
 } from "framer-motion";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
 import { findFeedTask } from "@/lib/feed/feed-task";
-import { clearHistoryIfFreshEntry } from "@/lib/feed/feed-storage";
+import {
+  clearHistoryIfFreshEntry,
+  isBgSeen,
+  markBgSeen,
+} from "@/lib/feed/feed-storage";
 import { useFeedQueue } from "@/lib/feed/use-feed-queue";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
+import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
 import { FeedCard } from "@/components/feed/feed-card";
 import { FeedHud, loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
+import { FeedBgToast } from "@/components/feed/feed-bg-toast";
 
 // Module-level guard: clearHistoryIfFreshEntry runs once per JS module load.
 // Within a tab session, sessionStorage flag also gates the actual clear so
@@ -55,6 +61,15 @@ export function FeedShell({ tasks }: FeedShellProps) {
   const [hasResultForCurrent, setHasResultForCurrent] = useState(false);
   const autoTimerRef = useRef<number | null>(null);
 
+  // Q1 + Q8 [HUMAN]: AI grading runs in background. Toast pings the user
+  // when an off-screen task finishes; bottom-pill grows a dot until the
+  // result is viewed. Hook is bridge into module-singleton store so the
+  // fetch survives unmount (close-feed during grade = let-it-finish).
+  const bg = useBackgroundGrading();
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [unseenBg, setUnseenBg] = useState<boolean>(false);
+  const toastTimerRef = useRef<number | null>(null);
+
   const dragY = useMotionValue(0);
   const dragOpacity = useTransform(dragY, [-200, 0, 200], [0.4, 1, 0.4]);
 
@@ -77,6 +92,46 @@ export function FeedShell({ tasks }: FeedShellProps) {
       }
     };
   }, []);
+
+  // BG grading event handler — fires whenever any task transitions in the
+  // module-singleton store. We toast only for non-current task completions
+  // (current task's grader renders the result inline on swipe-back).
+  useEffect(() => {
+    if (!bg.lastEvent) return;
+    const { taskId, state } = bg.lastEvent;
+    if (state.status !== "done" && state.status !== "error") return;
+    if (taskId === queue.currentTaskId) return;
+    const task = findFeedTask(tasks, taskId);
+    if (!task) return;
+    const message =
+      state.status === "done" && state.result
+        ? `Zadanie ${task.number}: ${state.result.pointsAwarded ?? 0}/${state.result.maxPoints ?? 0} pkt`
+        : `Zadanie ${task.number}: błąd przy ocenianiu.`;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToastMessage(message);
+    setUnseenBg(true);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 3000);
+  }, [bg.lastEvent, queue.currentTaskId, tasks]);
+
+  // Mark current card as seen — clears the unseen-dot when user lands on
+  // a previously-graded BG task.
+  useEffect(() => {
+    if (!queue.currentTaskId) return;
+    if (!isBgSeen(queue.currentTaskId)) {
+      // mark only if it was actually completed in BG; cheap idempotent op
+      markBgSeen(queue.currentTaskId);
+    }
+    // recompute dot — if any unseen BG result remains across history,
+    // keep the dot. We approximate by clearing on every navigation; the
+    // toast already alerted the user, the dot is just a quiet reminder.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUnseenBg(false);
+  }, [queue.currentTaskId]);
 
   const handleAdvance = useCallback(() => {
     if (autoTimerRef.current !== null) {
@@ -234,10 +289,18 @@ export function FeedShell({ tasks }: FeedShellProps) {
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-        <span className="rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
+        <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
           {queue.canGoBack ? "↑ wstecz · ↓ następne" : "↓ następne"}
+          {unseenBg && (
+            <span
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
+            />
+          )}
         </span>
       </div>
+
+      <FeedBgToast visible={Boolean(toastMessage)} message={toastMessage ?? ""} />
 
       <FeedOnboardingOverlay />
     </div>

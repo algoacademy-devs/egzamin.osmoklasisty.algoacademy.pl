@@ -6,6 +6,7 @@ const SAVED_KEY = "matura:feed:saved:v1";
 const ONBOARDING_KEY = "matura:feed:onboarding-seen:v1";
 const RESULTS_KEY = "matura:feed:results:v1";
 const SESSION_FLAG_KEY = "matura:feed:session-active:v1";
+const BG_SEEN_KEY = "matura:feed:bg-seen:v1";
 
 export const FEED_HISTORY_LIMIT = 10;
 
@@ -174,9 +175,28 @@ export function clearHistoryIfFreshEntry(): boolean {
   try {
     window.localStorage.removeItem(HISTORY_KEY);
     window.localStorage.removeItem(RESULTS_KEY);
+    window.localStorage.removeItem(BG_SEEN_KEY);
     window.sessionStorage.setItem(SESSION_FLAG_KEY, "1");
   } catch {
     // Quota / private mode — ignore. History will simply persist.
   }
   return true;
+}
+
+// Background-grading "seen" set. When an off-screen task finishes AI
+// grading, we want a subtle dot on the bottom indicator until the user
+// swipes back to that card and views the result. Cleared on fresh entry.
+function loadBgSeen(): Record<string, true> {
+  return readLocal<Record<string, true>>(BG_SEEN_KEY, {});
+}
+
+export function markBgSeen(taskId: string): void {
+  const map = loadBgSeen();
+  if (map[taskId]) return;
+  map[taskId] = true;
+  writeLocal(BG_SEEN_KEY, map);
+}
+
+export function isBgSeen(taskId: string): boolean {
+  return Boolean(loadBgSeen()[taskId]);
 }

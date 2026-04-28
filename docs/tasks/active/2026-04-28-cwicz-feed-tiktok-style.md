@@ -180,13 +180,35 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     block dwoma buttonami (Sprawdź z AI = link + Oceń samodzielnie =
     setPhase("self-grade")), render gałąź dla phase="self-grade",
     tsc/lint verify.
-- 2026-04-29 — [AGENT] **Commit 3 verified clean**: open-task intro
-  pokazuje dwa buttony (AI primary terracotta + self-grade secondary
+- 2026-04-29 — [AGENT] **Commit 3 verified clean** `9b0d458`: open-task
+  intro pokazuje dwa buttony (AI primary terracotta + self-grade secondary
   ghost), instant ABCD/3-digit niezmienione (renderują się natychmiast,
   bez intro). `phase==="self-grade"` mounts `FeedCardInputSelfGrade`,
   fetcha `/api/feed/task/[id]`, renderuje `<SelfGradeForm />` z
   forbidden-imported `solve/self-grade-form.tsx` (import only — nie
   modyfikujemy). `tsc` clean, lint 15 warnings (all pre-existing).
+- 2026-04-29 — [AGENT] **Commit 4 (BG grading infra)**: 
+  - **Architectural decision**: module-level singleton store (Map<taskId,
+    BgGradeState>) zamiast React state hookiem. Dlaczego: Q10 [HUMAN]
+    "let-it-finish" — gdy user zamknie feed (cały component unmount),
+    in-flight POST do `/api/grade` musi dotrwać i zapisać wynik do
+    feed-storage. React state by zniknął razem z mountem. Singleton
+    przeżywa, hook tylko bridge'uje React subscription do store'a.
+  - `bgSubmit/bgRetry/bgCancel/bgGetState/bgClear/bgSubscribe` jako
+    plain functions, `useBackgroundGrading()` hook zwraca `lastEvent +
+    state-readers + actions`. AbortController per task, ale unmount NIE
+    wywołuje abort (tylko explicit `bgCancel` z × button).
+  - `feed-bg-toast.tsx` (framer fade-in/out 3s, bottom-positioned).
+  - `feed-shell.tsx` subscribe na `bg.lastEvent` → toast dla non-current
+    task done/error, dot na bottom-pill (accent terracotta) gdy są
+    unseen results, czyszczone na nawigacji.
+  - `feed-storage.ts` rozszerzony: `markBgSeen / isBgSeen` (klucz
+    `matura:feed:bg-seen:v1`), też czyszczone w `clearHistoryIfFreshEntry`.
+  - 429 quota: error state ma flag `quotaExceeded` żeby Commit 5 wiedział,
+    że render upgrade card zamiast retry. Generic non-200 = retry path.
+  - **Bez consumer'a**: ten commit landuje sam — Commit 5 podłączy photo
+    capture do `bgSubmit`. Hook się compile'uje + export'uje czysto, shell
+    subscribuje (idle gdy brak submitów). `tsc` + lint clean.
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder
