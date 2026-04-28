@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import type { Task } from "@/lib/types";
+import { CloseIcon } from "@/components/ui/icons";
+
+export function TaskDetailsModal({
+  task,
+  open,
+  onClose,
+}: {
+  task: Task;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+      prev?.focus?.();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-details-title"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 px-4 py-4 sm:items-center sm:py-12"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-md border border-border bg-surface shadow-xl max-h-[80vh]">
+        <div className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6 pb-4">
+          <h2
+            id="task-details-title"
+            className="font-serif text-xl leading-tight text-ink"
+          >
+            Szczegóły zadania
+          </h2>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Zamknij"
+            className="-mr-2 -mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-pill text-ink-muted transition hover:bg-chip hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <CloseIcon width={18} height={18} />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto px-6 pb-6 space-y-4">
+          {task.answer_key ? (
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+                Odpowiedź
+              </div>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink">
+                {task.answer_key}
+              </p>
+            </div>
+          ) : null}
+
+          {task.grading_rubric ? (
+            <div>
+              <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
+                Kryteria oceniania
+              </div>
+              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
+                {task.grading_rubric}
+              </p>
+            </div>
+          ) : null}
+
+          <Link
+            href={`/task/${task.id}`}
+            onClick={onClose}
+            className="inline-block text-xs text-ink-subtle hover:text-ink-muted underline underline-offset-2"
+          >
+            Otwórz pełną stronę zadania →
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
