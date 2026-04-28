@@ -2788,8 +2788,8 @@ function SolveResultView({
             so we keep them available without forcing the student to read
             a wall of redundant text. Placed before feedback / support so
             the expandable grade narrative sits above the Stripe CTA. */}
-        {/* For ok+instant: student already knows the correct answer, hide the accordion. */}
-        {!showInstantOkUI &&
+        {/* For instant-grade: no accordion — student gets two CTAs (primary + stats modal). */}
+        {!isInstantGrade &&
         (result.summary ||
         result.scoreRationale ||
         result.mistakesFound.length > 0 ||
@@ -2974,7 +2974,7 @@ function SolveResultView({
               className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
               style={{ transition: "background-color var(--motion-fast) ease-out" }}
             >
-              Szczegóły zadania
+              Sprawdź statystyki zadania
             </button>
           ) : (
             <Link

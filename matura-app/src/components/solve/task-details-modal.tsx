@@ -56,7 +56,7 @@ export function TaskDetailsModal({
             id="task-details-title"
             className="font-serif text-xl leading-tight text-ink"
           >
-            Szczegóły zadania
+            Statystyki zadania
           </h2>
           <button
             ref={closeBtnRef}

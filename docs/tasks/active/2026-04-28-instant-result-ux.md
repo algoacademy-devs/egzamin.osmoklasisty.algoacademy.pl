@@ -35,8 +35,9 @@ Studenci po odpowiedzi na ABCD/TF widzą chaotyczny ekran z czterema słabymi CT
 - Dodano `useState(false)` dla `taskDetailsOpen` + zmienne `showInstantBadUI`/`showInstantOkUI` do `SolveResultView` w `solve-task-shell.tsx`
 - Ukończono edycję `solve-task-shell.tsx`: accordion ukryty dla ok+instant, "Szczegóły zadania" → modal button dla instant / Link dla non-instant, footer: SequentialTaskNav ukryty dla instant, CTA zróżnicowane wg tonu (accent primary dla bad/ok, subtle dla non-instant)
 - Ukończono edycję `solve-task-shell-trening.tsx`: to samo + SimilarTaskCard ukryty dla wszystkich instant-grade
+- Poprawka (fix/instant-grade-result-buttons): usunięto accordion dla WSZYSTKICH instant (nie tylko ok), usunięto standalone "Szczegóły zadania" dla instant, dodano szary secondary button "Sprawdź statystyki zadania" w footerze dla instant, zmieniono modal title na "Statystyki zadania"
 
-**Next concrete step:** tsc + lint + build, potem commit + PR do main.
+**Next concrete step:** DONE — merged do main (PR #89 + fix/instant-grade-result-buttons).
 
 ---
 
