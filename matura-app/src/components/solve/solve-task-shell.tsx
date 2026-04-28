@@ -1690,7 +1690,7 @@ function SequentialTaskNav({
         {prevTask ? (
           <Link
             href={buildSolveHref(prevTask.id)}
-            className="flex size-9 items-center justify-center rounded-sm border border-border bg-chip text-ink hover:bg-ground-2 sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+            className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
             style={{
               transition: "background-color var(--motion-fast) ease-out",
             }}
@@ -1706,7 +1706,7 @@ function SequentialTaskNav({
         {nextTask ? (
           <Link
             href={buildSolveHref(nextTask.id)}
-            className="flex size-9 items-center justify-center rounded-sm border border-border bg-chip text-ink hover:bg-ground-2 sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
+            className="flex size-9 items-center justify-center rounded-full border border-border bg-chip text-ink hover:bg-ground-2 sm:rounded-sm sm:size-auto sm:min-h-11 sm:w-full sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm sm:font-medium"
             style={{
               transition: "background-color var(--motion-fast) ease-out",
             }}
