@@ -632,6 +632,9 @@ function TaskCard({
   const diffColor = difficultyColor(task);
   const diffAria = difficultyLabel(task);
 
+  const hasAttempt =
+    attemptMeta != null &&
+    typeof attemptMeta.awardedPoints === "number";
   const awarded =
     attemptMeta &&
     typeof attemptMeta.awardedPoints === "number" &&
@@ -640,9 +643,6 @@ function TaskCard({
       : 0;
   const scoreMax = task.max_points;
   const scoreRatio = scoreMax > 0 ? awarded / scoreMax : 0;
-  const hasAttempt =
-    attemptMeta != null &&
-    typeof attemptMeta.awardedPoints === "number";
 
   // Score text mirrors the card border tint so the number reads as a
   // status signal at a glance — green/warn/bad on attempts, gray when
@@ -718,9 +718,13 @@ function TaskCard({
         </span>
           <span
             className={`text-normal font-medium tabular-nums ${scoreTextColor}`}
-            aria-label={`Wynik: ${awarded} z ${scoreMax} punktów`}
+            aria-label={
+              hasAttempt
+                ? `Wynik: ${awarded} z ${scoreMax} punktów`
+                : `Maks. punktów: ${scoreMax}`
+            }
           >
-            {awarded}/{scoreMax} pkt
+            {hasAttempt ? `${awarded}/${scoreMax} pkt` : `${scoreMax} pkt`}
           </span>
       </div>
     </Link>
