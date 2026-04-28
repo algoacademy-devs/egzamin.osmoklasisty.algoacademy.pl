@@ -101,8 +101,12 @@ export function FeedCard({
 
       {/* Top — image+title. Grows to fill remaining space when the
           grader is short (intro / closed-form). For self-grade it
-          shrinks down to make room for the rubric+chips below. */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 sm:px-8">
+          shrinks down to make room for the rubric+chips below.
+          overscroll-contain + touch-pan-y so iOS Safari releases the
+          vertical pan to framer-motion drag at scroll-edge instead of
+          eating the whole gesture (single-gesture advance from a
+          tall-stem read). */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-5 pb-4 sm:px-8">
         {cropImg ? (
           // When the DB-rendered stem image is present, we drop the
           // text title — the image already carries the full task content
