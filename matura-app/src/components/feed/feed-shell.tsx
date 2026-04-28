@@ -189,6 +189,72 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     onDown: queue.canGoBack ? handleBack : undefined,
   });
 
+  // Desktop wheel/trackpad navigation. Wheel events fire inside whatever
+  // scrollable the cursor is over; we only treat one as an advance/back
+  // signal when the inner scrollable has actually hit its edge in that
+  // direction (so the rubric / image stem still scrolls normally first).
+  // Accumulates deltaY past WHEEL_TRIGGER_PX before firing once, then
+  // locks for WHEEL_LOCK_MS to prevent a single big trackpad gesture
+  // from auto-scrolling through 3 cards.
+  const wheelAccumRef = useRef(0);
+  const wheelLockedRef = useRef(false);
+  const wheelResetTimerRef = useRef<number | null>(null);
+  const WHEEL_TRIGGER_PX = 100;
+  const WHEEL_LOCK_MS = 600;
+
+  const handleWheel = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      if (wheelLockedRef.current) return;
+
+      const dy = e.deltaY;
+      if (dy === 0) return;
+
+      // Find the nearest ancestor with overflow-y-auto/scroll. If it can
+      // still scroll in the direction of the wheel, defer — the browser
+      // will scroll it normally and we don't accumulate.
+      let node: HTMLElement | null = e.target as HTMLElement;
+      while (node && node !== e.currentTarget) {
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if (overflowY === "auto" || overflowY === "scroll") {
+          const atTop = node.scrollTop <= 0;
+          const atBottom =
+            node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+          if (dy > 0 && !atBottom) return;
+          if (dy < 0 && !atTop) return;
+          break;
+        }
+        node = node.parentElement;
+      }
+
+      wheelAccumRef.current += dy;
+      if (wheelResetTimerRef.current !== null) {
+        window.clearTimeout(wheelResetTimerRef.current);
+      }
+      wheelResetTimerRef.current = window.setTimeout(() => {
+        wheelAccumRef.current = 0;
+      }, 250);
+
+      const accum = wheelAccumRef.current;
+      if (accum >= WHEEL_TRIGGER_PX) {
+        wheelAccumRef.current = 0;
+        wheelLockedRef.current = true;
+        handleAdvance();
+        window.setTimeout(() => {
+          wheelLockedRef.current = false;
+        }, WHEEL_LOCK_MS);
+      } else if (accum <= -WHEEL_TRIGGER_PX && queue.canGoBack) {
+        wheelAccumRef.current = 0;
+        wheelLockedRef.current = true;
+        handleBack();
+        window.setTimeout(() => {
+          wheelLockedRef.current = false;
+        }, WHEEL_LOCK_MS);
+      }
+    },
+    [handleAdvance, handleBack, queue.canGoBack],
+  );
+
   // Sync URL with current task — back/refresh resumes the same card.
   useEffect(() => {
     if (!queue.currentTaskId) return;
@@ -262,7 +328,10 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ground">
+    <div
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ground"
+      onWheel={handleWheel}
+    >
       <FeedHud onClose={() => router.push("/")} />
 
       <div className="relative flex flex-1 flex-col overflow-hidden">

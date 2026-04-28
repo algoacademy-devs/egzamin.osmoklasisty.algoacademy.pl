@@ -318,6 +318,24 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   przeniesiony z up-front modal na inline error message. `userId`
   prop pozostaje przekazywany — będzie potrzebny do detekcji
   needsAuth w error UI w follow-upie. Commit `7d669b5`, pushed.
+- 2026-04-29 — [AGENT] **Self-grade rubric collapse**: [HUMAN] "fajnie
+  by bylo jakby sie dalo schowac zasady oceniania np krzyzykiem i
+  wrocic do tego jakby chcial zamknac X". Stan `rubricOpen` (default
+  true) w `FeedSelfGradeReady`. Header "Zasady oceniania" + ✕ →
+  setRubricOpen(false). Po collapse: chip + submit od razu na górze
+  bottom-sheet, plus link "Pokaż zasady oceniania" reopen. Estymata
+  use case: użytkownik z dłuższego testowania zna rubrykę, chce
+  szybciej oceniać.
+- 2026-04-29 — [AGENT] **Desktop wheel navigation**: [HUMAN] "na webowce
+  powinno dzialac scroll tez zeby dalo sie przesuwac". Dodany `onWheel`
+  na zewnętrznym kontenerze feed-shell. Logika: jeśli kursor nad
+  zagnieżdżonym `overflow-y-auto` (image preview, rubric body), które
+  jeszcze ma czego scrollować w kierunku ruchu — defer to natywny
+  scroll przeglądarki. Dopiero gdy hit edge → akumuluj deltaY, fire
+  advance/back przy ≥100px (trigger), lock 600ms żeby pojedynczy
+  trackpad fling nie przelatywał przez 3 karty. Reset accumulation
+  po 250ms ciszy. Klawiatura ↑/↓ pozostaje (już była w hooku
+  `useKeyboardNavigation`).
 - 2026-04-29 — [AGENT] **Status detection w BG hook + grader error UI**:
   [HUMAN] zgłosił "OCENA NIE DOSZLO - blad http 502" — w rzeczywistości
   serwer zwracał 402 (anon_quota_exceeded po 1 grade), BG hook traktował

@@ -104,6 +104,11 @@ function FeedSelfGradeReady({
   onCancel?: () => void;
 }) {
   const [selectedPoints, setSelectedPoints] = useState<number | null>(null);
+  // Collapsible rubric ([HUMAN] 2026-04-29: "fajnie by bylo jakby sie
+  // dalo schowac zasady oceniania np krzyzykiem i wrocic do tego jakby
+  // chcial zamknac X"). Default open; X collapses to chips-only,
+  // "Pokaż zasady" reopens.
+  const [rubricOpen, setRubricOpen] = useState(true);
   const chipValues = useMemo(
     () => Array.from({ length: task.max_points + 1 }, (_, i) => i),
     [task.max_points],
@@ -128,25 +133,47 @@ function FeedSelfGradeReady({
   // so the rubric's own overflow-y-auto actually works.
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 pb-4 sm:px-8">
-      <div className="text-[12px] font-bold uppercase tracking-wide text-ink-subtle">
-        Zasady oceniania
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[12.5px] leading-relaxed font-sans">
-        <FeedRubricBody
-          rubricText={rubricText}
-          selectedPoints={selectedPoints}
-        />
-        {task.pdf_urls.zasady && (
-          <a
-            href={task.pdf_urls.zasady}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-block text-[11px] text-ink-subtle underline decoration-dotted hover:text-ink-muted"
-          >
-            Otwórz oryginalne zasady (PDF CKE)
-          </a>
-        )}
-      </div>
+      {rubricOpen ? (
+        <>
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] font-bold uppercase tracking-wide text-ink-subtle">
+              Zasady oceniania
+            </span>
+            <button
+              type="button"
+              onClick={() => setRubricOpen(false)}
+              aria-label="Schowaj zasady oceniania"
+              className="text-ink-subtle hover:text-ink-muted"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[12.5px] leading-relaxed font-sans">
+            <FeedRubricBody
+              rubricText={rubricText}
+              selectedPoints={selectedPoints}
+            />
+            {task.pdf_urls.zasady && (
+              <a
+                href={task.pdf_urls.zasady}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block text-[11px] text-ink-subtle underline decoration-dotted hover:text-ink-muted"
+              >
+                Otwórz oryginalne zasady (PDF CKE)
+              </a>
+            )}
+          </div>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setRubricOpen(true)}
+          className="self-start text-[12px] text-ink-muted underline decoration-dotted hover:text-ink"
+        >
+          Pokaż zasady oceniania
+        </button>
+      )}
 
       {/* Equal-width chips, single row regardless of count. flex-1 +
           min-w-0 + flex (no wrap) gives every chip the exact same
