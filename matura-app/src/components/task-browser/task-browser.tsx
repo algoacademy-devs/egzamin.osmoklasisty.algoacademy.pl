@@ -761,56 +761,56 @@ function PaginationControls({
         z <span className="font-semibold text-ink tabular-nums">{totalPages}</span>
       </p>
 
-      <nav aria-label="Paginacja" className="flex flex-col items-center gap-2">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {paginationItems.map((item, index) =>
-            item === "ellipsis" ? (
-              <span
-                key={`ellipsis-${index}`}
-                className="px-1 text-sm text-ink-subtle"
-                aria-hidden="true"
-              >
-                …
-              </span>
-            ) : (
-              <button
-                key={item}
-                aria-label={`Strona ${item}`}
-                aria-current={item === currentPage ? "page" : undefined}
-                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                  item === currentPage
-                    ? "border-ink bg-ink text-surface"
-                    : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
-                }`}
-                onClick={() => onPageChange(item)}
-                type="button"
-              >
-                {item}
-              </button>
-            ),
-          )}
-        </div>
+      <nav
+        aria-label="Paginacja"
+        className="flex flex-wrap items-center justify-center gap-2"
+      >
+        <button
+          aria-label="Poprzednia strona"
+          className="hidden sm:inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={currentPage === 1}
+          onClick={() => onPageChange(currentPage - 1)}
+          type="button"
+        >
+          ← Poprzednia
+        </button>
 
-        <div className="flex items-center justify-center gap-3">
-          <button
-            aria-label="Poprzednia strona"
-            className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
-            disabled={currentPage === 1}
-            onClick={() => onPageChange(currentPage - 1)}
-            type="button"
-          >
-            ← Poprzednia
-          </button>
-          <button
-            aria-label="Następna strona"
-            className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
-            disabled={currentPage === totalPages}
-            onClick={() => onPageChange(currentPage + 1)}
-            type="button"
-          >
-            Następna →
-          </button>
-        </div>
+        {paginationItems.map((item, index) =>
+          item === "ellipsis" ? (
+            <span
+              key={`ellipsis-${index}`}
+              className="px-1 text-sm text-ink-subtle"
+              aria-hidden="true"
+            >
+              …
+            </span>
+          ) : (
+            <button
+              key={item}
+              aria-label={`Strona ${item}`}
+              aria-current={item === currentPage ? "page" : undefined}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border px-3 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                item === currentPage
+                  ? "border-ink bg-ink text-surface"
+                  : "border-border bg-surface text-ink-muted hover:border-border-strong hover:text-ink"
+              }`}
+              onClick={() => onPageChange(item)}
+              type="button"
+            >
+              {item}
+            </button>
+          ),
+        )}
+
+        <button
+          aria-label="Następna strona"
+          className="hidden sm:inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          disabled={currentPage === totalPages}
+          onClick={() => onPageChange(currentPage + 1)}
+          type="button"
+        >
+          Następna →
+        </button>
       </nav>
     </div>
   );
