@@ -224,32 +224,6 @@ function SelfNoteSection({ note }: { note: string | undefined }) {
   );
 }
 
-function RubricSection({ rubric }: { rubric: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const lines = rubric.split("\n");
-  const preview = lines.slice(0, 8).join("\n");
-  const hasMore = lines.length > 8;
-
-  return (
-    <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-3">
-      <h2 className="font-serif text-lg text-ink">Klucz oceniania</h2>
-      <pre className="whitespace-pre-wrap text-xs text-ink-muted font-sans leading-relaxed">
-        {expanded ? rubric : preview}
-        {!expanded && hasMore ? "…" : null}
-      </pre>
-      {hasMore ? (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="text-xs font-medium text-accent hover:underline"
-        >
-          {expanded ? "Zwiń" : "Pokaż pełny klucz"}
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
 function CkeLinkSection({
   task,
 }: {
@@ -438,9 +412,6 @@ export function AttemptAnalysisClient({
 
         {/* Self-grade note (renders only when the student wrote one) */}
         {isSelf && <SelfNoteSection note={selfNote} />}
-
-        {/* Rubric */}
-        {task.grading_rubric ? <RubricSection rubric={task.grading_rubric} /> : null}
 
         {/* CKE links */}
         <CkeLinkSection task={task} />
