@@ -77,6 +77,11 @@ function asCriteria(value: unknown): GradeCriterion[] {
 
 export function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
   const raw = isRecord(payload) ? payload : {};
+  // Instant-grade submitters historically wrote `selected_answer` /
+  // `correct_answer` only into the nested `raw.raw` sub-object. Existing
+  // localStorage + DB rows still have that shape — fall through to it when
+  // the top-level snake_case fields are absent.
+  const nested = isRecord(raw.raw) ? raw.raw : {};
 
   const pointsAwarded = asNumber(
     raw.points_awarded ?? raw.pointsAwarded ?? raw.awarded_points,
@@ -106,8 +111,13 @@ export function normalizeGradeResult(payload: unknown): NormalizedGradeResult {
     scoreRationale,
     matchedRubricClause,
     rejectionReason: asString(raw.rejection_reason ?? raw.rejectionReason),
-    selectedAnswer: asString(raw.selected_answer),
-    correctAnswer: asString(raw.correct_answer ?? raw.correct_tf),
+    selectedAnswer: asString(raw.selected_answer ?? nested.selected_answer),
+    correctAnswer: asString(
+      raw.correct_answer ??
+        raw.correct_tf ??
+        nested.correct_answer ??
+        nested.correct_tf,
+    ),
     mistakesFound: asStringArray(raw.mistakes_found ?? raw.errors),
     strengths: asStringArray(raw.strengths),
     criteria: asCriteria(raw.criteria),

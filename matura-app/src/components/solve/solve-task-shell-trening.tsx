@@ -784,6 +784,8 @@ export function SolveTaskShellTrening({
       summary: correct
         ? `Prawidłowa odpowiedź: ${effectiveKey}.`
         : `Błąd — prawidłowa odpowiedź to ${effectiveKey}.`,
+      selectedAnswer,
+      correctAnswer: effectiveKey,
       mistakesFound: [],
       strengths: [],
       criteria: [],
@@ -845,6 +847,8 @@ export function SolveTaskShellTrening({
         maxPoints: 1,
         needHumanReview: false,
         summary,
+        selectedAnswer: chosen,
+        correctAnswer: effectiveKey,
         mistakesFound: [],
         strengths: [],
         criteria: [],
@@ -926,6 +930,8 @@ export function SolveTaskShellTrening({
         maxPoints: 2,
         needHumanReview: false,
         summary,
+        selectedAnswer: joined,
+        correctAnswer: correct ? joined : task.answer_key,
         mistakesFound: [],
         strengths: [],
         criteria: [],

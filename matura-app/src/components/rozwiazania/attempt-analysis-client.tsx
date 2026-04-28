@@ -45,8 +45,6 @@ function ClosedAnswerSection({
 }) {
   const isTf = taskType === "closed_tf";
 
-  console.log("correct answer:", correctAnswer);
-  console.log("selected answer:", selectedAnswer);
   // CKE answer keys for multi-version PP arkusze are stored as a single string
   // separated by "/" — e.g. "D / A" or "PFP / FPP" — one entry per exam version.
   // We don't track which version the student got, so display only the first.
