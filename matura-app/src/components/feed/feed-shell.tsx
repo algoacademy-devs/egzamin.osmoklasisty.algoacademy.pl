@@ -276,6 +276,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
           const isActive = idx === list.currentIndex;
           const showRail =
             isActive && (graderPhase === "intro" || graderPhase === "result");
+          const showHintPill = isActive && (!hintConsumed || unseenBg);
           return (
             <div
               key={`${task.id}-${idx}`}
@@ -292,13 +293,13 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
                   onClose={handleClose}
                 />
               </div>
-              {/* Right rail — rendered inside the snap-card so it
-                  scrolls with the active card during a swipe-snap
-                  transition (rather than staying pinned to the
-                  viewport). Final resting position is identical to
-                  before because each snap card is h-dvh w-full
-                  ([HUMAN] 2026-04-29: rail powinien jechać z kartą,
-                  pozycja końcowa bez zmian). */}
+              {/* Right rail + bottom hint pill — rendered inside the
+                  snap-card so they scroll with the active card during
+                  a swipe-snap transition (rather than staying pinned
+                  to the viewport). Final resting positions are
+                  identical to before because each snap card is
+                  h-dvh w-full ([HUMAN] 2026-04-29: rail i hint pill
+                  powinny jechać z kartą, pozycja końcowa bez zmian). */}
               {showRail && (
                 <FeedRailActions
                   taskId={task.id}
@@ -308,28 +309,27 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
                   onShare={handleShare}
                 />
               )}
+              {showHintPill && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                  <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
+                    {hintConsumed
+                      ? ""
+                      : list.canGoBack
+                        ? "↑ wstecz · ↓ następne"
+                        : "↓ następne"}
+                    {unseenBg && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
+                      />
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
           );
         })}
       </div>
-
-      {(!hintConsumed || unseenBg) && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
-            {hintConsumed
-              ? ""
-              : list.canGoBack
-                ? "↑ wstecz · ↓ następne"
-                : "↓ następne"}
-            {unseenBg && (
-              <span
-                aria-hidden="true"
-                className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
-              />
-            )}
-          </span>
-        </div>
-      )}
 
       <FeedOnboardingOverlay />
     </div>

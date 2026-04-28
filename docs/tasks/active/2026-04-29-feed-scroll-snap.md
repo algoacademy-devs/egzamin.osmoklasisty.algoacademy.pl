@@ -89,6 +89,11 @@ Market window kwiecień/maj 2026 — pierwszy kontakt z apką musi działać.
   viewport height → `absolute right-3 bottom-16` daje identyczną
   finalną pozycję. Podczas scrolla rail przesuwa się z parent snap
   divem (native CSS, zero JS). tsc/lint/build green.
+- 2026-04-28 — [HUMAN] Bottom hint pill ("↑ wstecz · ↓ następne" /
+  unseenBg dot) też powinna jechać z kartą, nie zostawać przy
+  viewport. Pill też przeniesiony do snap-card diva (gated by
+  `isActive`). Pozycja `absolute inset-x-0 bottom-3` bez zmian
+  wizualnie bo snap card ma h-dvh w-full. tsc/build green.
 
 ## Edge cases / gotchas odkryte podczas pracy
 - **Per-card prop gating** — Tylko active card dostaje
