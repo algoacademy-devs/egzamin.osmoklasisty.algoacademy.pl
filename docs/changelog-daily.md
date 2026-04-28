@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — feed: header polish (jawny "Baza zadań", "Matura Podstawowa YYYY", chip "X% maturzystów rozwiązało", drop typu+pkt)
+
+Header karty `/cwicz/feed` przeprojektowany: lewy górny róg dostał jawny przycisk "← Baza zadań" (zastąpił `✕` w prawym górnym rogu, który czytał się jak „zamknij kartę", nie „wyjdź z trybu feed"); chip metadanych przeformułowany z `X% maturzystów` na zamykające się zdanie `X% maturzystów rozwiązało` (`tabular-nums` zostawione tylko na cyfrach, reszta proporcjonalna); eyebrow „Zadanie 3 · 2024 · poziom podstawowy" + linia „otwarte · 2 pkt" wyrzucone, w zamian serif `<h1>Matura Podstawowa 2024</h1>` (Pass D: page heading karty kwalifikuje się do serif); `handleClose` + `Esc` w `feed-shell.tsx` przerouted z `/` na `/zadania` żeby przycisk i klawiatura trafiały w to samo miejsce co label.
+
 ## 2026-04-28 — feed: compact CTA + rail clearance (chip rows + Sprawdź nie zachodzą pod rail)
 
 ABCD/3-digit/photo-intro/result containers w `/cwicz/feed` dostały `pr-16 sm:pr-20` (rezerwacja kolumny pod rail), Sprawdź → centered compact pill `max-w-[220px] mx-auto`, photo intro buttons (Sprawdź AI / Oceń samodzielnie) → `max-w-[260px]`. Self-grade + photo capture skipped (rail tam i tak hidden — `feed-shell.tsx`). Visual: bardziej premium, mniej "form-app", chipy nigdy pod tappable rail icons. Tap-target ABCD na 320px phone = 4×~52px (≥44 OK).
