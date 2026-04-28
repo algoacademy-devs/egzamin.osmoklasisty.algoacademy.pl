@@ -790,7 +790,6 @@ export function SolveTaskShell({
 
     if (correct) {
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 5000);
     }
 
     const attempt: StoredAttempt = {
@@ -853,7 +852,6 @@ export function SolveTaskShell({
 
       if (correct) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       const attempt: StoredAttempt = {
@@ -933,7 +931,6 @@ export function SolveTaskShell({
 
       if (correct) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       const attempt: StoredAttempt = {
@@ -1127,7 +1124,6 @@ export function SolveTaskShell({
           normalized.pointsAwarded / normalized.maxPoints >= 0.8
         ) {
           setShowConfetti(true);
-          setTimeout(() => setShowConfetti(false), 5000);
         }
 
         // Merge from main (commit ecb1506): blocking rejections (blank /
@@ -1257,7 +1253,6 @@ export function SolveTaskShell({
         selfResult.points_awarded / selfResult.max_points >= 0.8
       ) {
         setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
       }
 
       setPhase("result");
@@ -1315,6 +1310,7 @@ export function SolveTaskShell({
         <Confetti
           recycle={false}
           numberOfPieces={300}
+          onConfettiComplete={() => setShowConfetti(false)}
           style={{
             position: "fixed",
             top: 0,
