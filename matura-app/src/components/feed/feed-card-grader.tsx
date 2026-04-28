@@ -381,11 +381,11 @@ export function FeedCardGrader({
           <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
             {headline}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col items-stretch gap-2.5">
             {primaryCta && (
               <a
                 href={primaryCta.href}
-                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+                className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
               >
                 {primaryCta.label}
               </a>
@@ -397,7 +397,7 @@ export function FeedCardGrader({
                   setBgError(null);
                   bgRetry(task.id);
                 }}
-                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+                className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
               >
                 Spróbuj ponownie
               </button>
@@ -410,22 +410,11 @@ export function FeedCardGrader({
                   setBgError(null);
                   setPhase("self-grade");
                 }}
-                className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
+                className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
               >
-                Oceń samodzielnie
+                <span aria-hidden="true">✏️</span> Oceń samodzielnie
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setBgError(null);
-                bgClear(task.id);
-                setPhase("intro");
-              }}
-              className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
-            >
-              Wróć
-            </button>
           </div>
         </div>
       );
