@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "./client";
 import { upsertArkuszImageRows as upsertArkusz } from "./image-arkusz-writes";
 import type { ImageRowInsert } from "./image-arkusz-writes";
-import { users, payments, attempts, events, image } from "./schema";
+import { users, userSettings, payments, attempts, events, image } from "./schema";
 import type { MaturaUser } from "@/lib/auth/get-user";
 
 export type { ImageRowInsert };
@@ -28,6 +28,35 @@ export async function upsertUser(user: MaturaUser): Promise<void> {
         role: user.role,
         updatedAt: sql`NOW()`,
       },
+    });
+}
+
+export type StoredTargetLevel = "PP" | "PR";
+
+/** Read user's saved matura-level preference. NULL = not picked yet. */
+export async function getUserTargetLevel(
+  userId: string,
+): Promise<StoredTargetLevel | null> {
+  const rows = await db
+    .select({ targetLevel: userSettings.targetLevel })
+    .from(userSettings)
+    .where(eq(userSettings.userId, userId))
+    .limit(1);
+  const v = rows[0]?.targetLevel;
+  return v === "PP" || v === "PR" ? v : null;
+}
+
+/** Persist user's matura-level choice (PP or PR only). */
+export async function setUserTargetLevel(
+  userId: string,
+  level: StoredTargetLevel,
+): Promise<void> {
+  await db
+    .insert(userSettings)
+    .values({ userId, targetLevel: level })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { targetLevel: level, updatedAt: sql`NOW()` },
     });
 }
 
