@@ -14,7 +14,7 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-28 — UX wyników instant-grade (ABCD/TF/kratki): accent CTA, modal szczegółów, ukrycie zbędnych elementów; UX wyników photo/AI: wnioski AI inline, dwa buttony, brak SequentialTaskNav i SimilarTaskCard; fix licznika „Do matury zostało" (off-by-one); onboarding step 1: hint o Profilu, poprawka kopii w step 2; modal „Sprawdź statystyki zadania" zastąpiony treścią (dział, trudność, % uczniów)
+## 2026-04-28 — UX wyników instant-grade (ABCD/TF/kratki): accent CTA, modal szczegółów, ukrycie zbędnych elementów; fix licznika „Do matury zostało" (off-by-one); onboarding step 1: hint o Profilu, poprawka kopii w step 2; modal „Sprawdź statystyki zadania" zastąpiony treścią (dział, trudność, % uczniów); usunięto link „Otwórz pełną stronę zadania" z modalu statystyk
 
 `Math.ceil` na różnicy czasu zawyżał wynik o 1 dzień rano (przed godziną egzaminu); zastąpiono porównaniem UTC-midnight do UTC-midnight.
 
