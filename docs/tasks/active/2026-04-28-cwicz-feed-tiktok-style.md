@@ -1137,6 +1137,73 @@ overflow-y-auto` — chip'y i submit pozostają sticky pod spodem
   - `matura-app/src/lib/feed/use-background-grading.ts` (2× console.error)
   - `docs/tasks/active/2026-04-28-cwicz-feed-tiktok-style.md` (this entry)
 
+- 2026-04-29 (po `8457465`, branch `branch-line`) — merge `origin/main`
+  (9 commits ahead, w tym `8cdfdaa feat(feed): make feed the default
+  task view, kill /solve and /cwicz/feed`). Main przebudował `FeedShell`
+  z `{tasks, userId}` na discriminated-union `{source: {mode: "endless"
+  | "list", ...}, userId}`, dodał list-mode synthetic end-card,
+  `useFeedListEndless` + `useFeedListFinite`. `/cwicz/feed` → 308
+  redirect do `/trening`. Bg-toast wciąż żyje w feed-shell (sam
+  komponent generic dla wszystkich tras feed).
+
+  **3 strefy konfliktu w `feed-shell.tsx`** (auto-merged 145+ linii;
+  konflikty tylko tam gdzie nasze i main edytowały te same regiony):
+
+  1. **Import section** — HEAD dodał `FeedBgToast`, main dodał
+     `FeedEndCard`. Resolve: keep both.
+
+  2. **Effect na `bg.lastEvent`** — HEAD = pełna bg-toast logic
+     z variant done/error + `bgConsumedEventRef` ordering fix.
+     Main = stary unseenBg-only flow (`setUnseenBg(true)` jako passive
+     dot indicator). Resolve: trzymam HEAD logic JAKO override, ALE
+     dodaję `setUnseenBg(true)` razem z toast'em. Czyli OBA sygnały:
+     active 6s pill (bg-toast) + passive dot na hint pill (unseenBg).
+     Plus zmieniam `findFeedTask(tasks, taskId)` → `list.items.find(...)`
+     bo `tasks` jako prop nie istnieje w nowym schemie (mamy `source`,
+     a `list.items` jest zunifikowany endless+finite).
+
+  3. **Bottom render section** — HEAD miał hint pill
+     ("↑ wstecz · ↓ następne") + `<FeedBgToast>`. Main usunął hint pill
+     z shell-u i renderuje go per-card w `feed-card.tsx` (commit
+     `4a40639 fix(feed): rail + hint pill render on every card`).
+     Resolve: drop hint pill (już jest gdzie indziej), keep
+     `<FeedBgToast>`.
+
+  **Auto-merge anomaly:** drop `unseenBg` state declaration z HEAD
+  (bo HEAD wcześniej go wyciął zastępując bg-toast), ale main code
+  na liniach 271/444/486 wciąż go używa → dangling references po
+  auto-merge. Fix: re-dodać `useState<boolean>(false)` deklarację
+  na początku komponentu. Bez tego TS by nie skompilował.
+
+  **Decyzja design'owa:** zachować obie warstwy feedbacku (passive
+  dot z main + active toast z HEAD) zamiast usuwać dot. Argument
+  za usunięciem: redundancja, dwa wskazniki dla tego samego zdarzenia.
+  Argument za zachowaniem: dot jest persistent dopóki user nie
+  nawiguje do karty (long-tail awareness), toast jest 6s ephemera
+  (immediate awareness). Layered feedback = mniejsza szansa
+  przegapienia. Plus user explicit "boję się regresji" → minimalna
+  ingerencja w main feature.
+
+  **Cleanup:** usunąłem stary `eslint-disable-next-line
+  react-hooks/set-state-in-effect` przed `setUnseenBg` — lint flag-uje
+  jako unused (rule nie zgłasza problemu dla setState-with-deps-only-
+  on-event-args, czyli ten case był OK od początku). `isOnEndCard`
+  unused — pre-existing main dead code, zostawiam (out of scope).
+
+  **Locked-zone violations: BRAK.** Quota gate, prompt, auth
+  niezmienione. NODE_ENV guard zachowany.
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 errors,
+  pre-existing warnings tylko).
+
+  Pliki dotknięte przez resolve (1):
+  - `matura-app/src/components/feed/feed-shell.tsx` (3 conflict zones
+    resolved + unseenBg state re-added + cleanup)
+
+  Następny krok: merge commit, manualny smoke-test (badge debug już
+  removed, więc dev sprawdzimy że bg-toast działa z `/trening` jak
+  przedtem działał na `/cwicz/feed`), potem zapytać o push.
+
 ## Edge cases / gotchas odkryte podczas pracy
 
 - 2026-04-28: `framer-motion` NIE było w `matura-app/package.json`. Plan

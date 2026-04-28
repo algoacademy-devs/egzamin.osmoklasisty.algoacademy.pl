@@ -19,7 +19,11 @@ import { Sidebar } from "./sidebar";
 //
 // Shell is hidden on:
 //   - "/" (landing) — single-viewport design, no sticky chrome
-//   - "/cwicz/feed*" — TikTok-style full-bleed feed (its own h-dvh container)
+//   - "/cwicz/feed*" — legacy redirect target, still hide while the redirect
+//     resolves to `/trening`
+//   - "/trening" + "/trening/<id>" — feed-overlay (h-dvh fixed inset-0 z-50)
+//   - "/zadania/<id>" — feed-overlay list mode (the bare /zadania browser
+//     STILL shows the shell, only the per-task feed view hides it)
 export interface AppShellProps {
   displayName: string | null;
   logoutUrl: string | null;
@@ -34,7 +38,12 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const pathname = usePathname() ?? "/";
-  const showShell = pathname !== "/" && !pathname.startsWith("/cwicz/feed");
+  const isFeedOverlayRoute =
+    pathname.startsWith("/cwicz/feed") ||
+    pathname === "/trening" ||
+    pathname.startsWith("/trening/") ||
+    /^\/zadania\/[^/]+/.test(pathname);
+  const showShell = pathname !== "/" && !isFeedOverlayRoute;
 
   if (!showShell) return <>{children}</>;
 

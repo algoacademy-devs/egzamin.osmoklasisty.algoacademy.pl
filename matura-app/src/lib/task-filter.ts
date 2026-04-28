@@ -4,9 +4,11 @@ import {
   formatMegaTag,
   formatSubTag,
   formatTaskType,
+  matchesDifficultyBand,
+  type DifficultyBandId,
   type DifficultyClass,
 } from "@/lib/task-presentation";
-import type { TaskListItem } from "@/lib/types";
+import type { Level, TaskListItem } from "@/lib/types";
 
 export type SortKey =
   | "none"
@@ -192,6 +194,135 @@ export function resolveAttemptScoreMeta(
         ? awardedPoints / maxPoints
         : null,
   };
+}
+
+export type LevelFilter = "all" | Level;
+export type TaskTypeFilter = "all" | "closed" | "open";
+export type AttemptFilter = "all" | "attempted" | "not_attempted";
+
+function isLevelFilter(value: string | null): value is LevelFilter {
+  return value === "all" || value === "PP" || value === "PR";
+}
+function isTaskTypeFilter(value: string | null): value is TaskTypeFilter {
+  return value === "all" || value === "closed" || value === "open";
+}
+function isAttemptFilter(value: string | null): value is AttemptFilter {
+  return value === "all" || value === "attempted" || value === "not_attempted";
+}
+function isDifficultyBandId(value: string | null): value is DifficultyBandId {
+  return (
+    value === "all" ||
+    value === "very_easy" ||
+    value === "easy" ||
+    value === "medium" ||
+    value === "hard" ||
+    value === "very_hard"
+  );
+}
+function isSortKey(value: string | null): value is SortKey {
+  return (
+    value === "none" ||
+    value === "year" ||
+    value === "difficulty" ||
+    value === "points" ||
+    value === "worst_score" ||
+    value === "number" ||
+    value === "topic" ||
+    value === "task_type"
+  );
+}
+function isSortDir(value: string | null): value is SortDir {
+  return value === "asc" || value === "desc";
+}
+
+/**
+ * Re-runs the same filter+sort pipeline as the Baza zadań browser, but
+ * returns the entire ordered list (no pagination). Consumed by the
+ * /zadania/[id] feed-list mode so the user navigates the same set they
+ * were browsing — including filters they had applied.
+ *
+ * Mirrors `task-browser.tsx:238-297` exactly. Keep the two paths in sync
+ * if you change one (no clean way to share the closure because the browser
+ * already owns its own attempt-score memoization).
+ */
+export function buildFilteredOrderedList(
+  tasks: TaskListItem[],
+  attempts: StoredAttempt[],
+  searchParams: URLSearchParams,
+): TaskListItem[] {
+  const megaTagParam = searchParams.get("mega_tag");
+  const megaTag =
+    megaTagParam && megaTagParam !== "all"
+      ? (megaTagParam as TaskListItem["mega_tag"])
+      : "all";
+  const subTagParam = searchParams.get("sub_tag");
+  const subTag =
+    subTagParam && subTagParam !== "all"
+      ? (subTagParam as TaskListItem["sub_tag"])
+      : "all";
+  const level: LevelFilter = isLevelFilter(searchParams.get("level"))
+    ? (searchParams.get("level") as LevelFilter)
+    : "all";
+  const year = searchParams.get("year") ?? "all";
+  const taskType: TaskTypeFilter = isTaskTypeFilter(searchParams.get("task_type"))
+    ? (searchParams.get("task_type") as TaskTypeFilter)
+    : "all";
+  const attemptFilter: AttemptFilter = isAttemptFilter(
+    searchParams.get("attempt_status"),
+  )
+    ? (searchParams.get("attempt_status") as AttemptFilter)
+    : "all";
+  const difficulty: DifficultyBandId = isDifficultyBandId(
+    searchParams.get("difficulty"),
+  )
+    ? (searchParams.get("difficulty") as DifficultyBandId)
+    : "all";
+  const sort: SortKey = isSortKey(searchParams.get("sort"))
+    ? (searchParams.get("sort") as SortKey)
+    : "year";
+  const dir: SortDir = isSortDir(searchParams.get("dir"))
+    ? (searchParams.get("dir") as SortDir)
+    : "desc";
+  const queryTokens = tokenizeSearchValue(
+    searchParams.get("q")?.trim() ?? "",
+  );
+
+  const latestAttempt = new Map<string, StoredAttempt>();
+  for (const a of attempts) {
+    const prev = latestAttempt.get(a.taskId);
+    if (!prev || a.createdAt > prev.createdAt) latestAttempt.set(a.taskId, a);
+  }
+  const { taskSearchIndices, globalTagWords } = buildTaskSearchIndices(tasks);
+
+  return tasks
+    .filter((t) => {
+      const score = resolveAttemptScoreMeta(latestAttempt, t.id);
+      if (!matchesTagFilters(t, megaTag, subTag)) return false;
+      if (level !== "all" && t.source_level !== level) return false;
+      if (year !== "all" && String(t.source_year) !== year) return false;
+      if (taskType === "closed" && t.task_type === "open") return false;
+      if (taskType === "open" && t.task_type !== "open") return false;
+      if (attemptFilter === "attempted" && !score) return false;
+      if (attemptFilter === "not_attempted" && score) return false;
+      const idx = taskSearchIndices.get(t.id);
+      if (idx && !matchesTaskSearch(idx, queryTokens, globalTagWords))
+        return false;
+      if (!matchesDifficultyBand(t, difficulty)) return false;
+      return true;
+    })
+    .sort((l, r) => {
+      if (sort === "none") return 0;
+      if (sort === "worst_score") {
+        const ls = resolveAttemptScoreMeta(latestAttempt, l.id);
+        const rs = resolveAttemptScoreMeta(latestAttempt, r.id);
+        const d = dir === "desc" ? 1 : -1;
+        if (ls && rs) {
+          const diff = (ls.ratio ?? 1) - (rs.ratio ?? 1);
+          if (diff !== 0) return diff * d;
+        } else if (ls || rs) return ls ? -d : d;
+      }
+      return compareTasks(l, r, sort, dir);
+    });
 }
 
 export function buildTaskSearchIndices(tasks: TaskListItem[]): {

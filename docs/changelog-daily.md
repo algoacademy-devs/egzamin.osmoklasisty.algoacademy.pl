@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-29 — feed jako standardowy widok zadania, target_level respektowany w endless, position chip "X / Y" w list, end-card po ostatniej
+
+`FeedShell` pod discriminated union `source: "endless" | "list"` — jeden komponent dla obu trybów; `useFeedList` rozbity na `useFeedListEndless` (Elo + spaced-rep + target_level subscribe via `useSyncExternalStore` na `matura:target-level`) i `useFeedListFinite` (lista predefiniowana, bez Elo, bez auto-extend); nowy `/zadania/[id]` mountuje feed w trybie list, klient liczy `buildFilteredOrderedList` (wyciągnięty z `task-browser.tsx` do `task-filter.ts`) z URL filtrów + LS attempts; `/trening` i `/trening/[id]` przepięte na FeedShell endless (kasacja `TreningRedirect`); `/solve/[id]` i `/cwicz/feed` zostały 308 redirectami (zachowują querystring); FeedCard ma nowy chip `X / Y` w headerze tylko w trybie list; FeedEndCard pokazuje się jako (n+1)-sza karta z CTA „Ćwicz dalej"/„Zmień filtr"; AppShell + nav-items + feedback-widget rozszerzone o feed-overlay routes; skasowane `solve-task-shell{,-trening}.tsx`, `trening-redirect.tsx`, `app/cwicz/feed/{layout,viewport-test}`.
+
 ## 2026-04-28 — feed: P/F jak w solve + rotacja closed_tf w kolejce (wcześniej Elo głodził rzadki typ)
 
 `/cwicz/feed`: instant prawda/fałsz (`FeedInputTf` + `@/lib/instant-tf-answer`) zamiast ścieżki zdjęcie/self-grade; co ~25 przodów w kolejce, jeśli w puli jest niepokonany jeszcze `closed_tf`, wybierany jest na pierwszy plan — w danych jest tylko kilka takich zadań i czysty selektor „najsłabsze 5 sub_tagów” sprawiał, że prawie się nie trafiały.

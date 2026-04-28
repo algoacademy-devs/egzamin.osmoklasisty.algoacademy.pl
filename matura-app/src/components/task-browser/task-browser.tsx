@@ -427,6 +427,10 @@ export function TaskBrowser({
   const currentQuery = searchParams.toString();
 
   function getSolveHref(taskId: string): string {
+    // Now points at `/zadania/[id]` — the feed-list view that replaced
+    // `/solve/[id]`. The querystring (filters + sort) survives because
+    // FeedShell's list-mode reads it on the destination route to compute
+    // the bounded ordered list the user just narrowed.
     const params = new URLSearchParams(currentQuery);
     if (getShowCheckGradeBadge(taskId)) {
       const m = getAttemptScoreMeta(taskId);
@@ -436,7 +440,7 @@ export function TaskBrowser({
       }
     }
     const q = params.toString();
-    return q ? `/solve/${taskId}?${q}` : `/solve/${taskId}`;
+    return q ? `/zadania/${taskId}?${q}` : `/zadania/${taskId}`;
   }
 
   return (

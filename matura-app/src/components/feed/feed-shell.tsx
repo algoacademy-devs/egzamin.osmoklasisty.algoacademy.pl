@@ -9,11 +9,16 @@ import {
   isBgSeen,
   markBgSeen,
 } from "@/lib/feed/feed-storage";
-import { useFeedList } from "@/lib/feed/use-feed-list";
+import {
+  useFeedListEndless,
+  useFeedListFinite,
+  type FeedListState,
+} from "@/lib/feed/use-feed-list";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
 import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
 import { FeedCard } from "@/components/feed/feed-card";
 import { FeedBgToast } from "@/components/feed/feed-bg-toast";
+import { FeedEndCard } from "@/components/feed/feed-end-card";
 import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
@@ -38,8 +43,28 @@ const AUTO_ADVANCE_MS = 4000;
 // mandatory + snap-always guarantees only one card meets ≥0.6 at a time.
 const ACTIVE_THRESHOLD = 0.6;
 
+export type FeedShellSource =
+  | {
+      mode: "endless";
+      /** Full task corpus — selector picks from this each step. */
+      tasks: FeedTaskItem[];
+      /** Optional URL-pinned starting card (`/trening/[id]` or `?t=`). */
+      initialTaskId: string | null;
+    }
+  | {
+      mode: "list";
+      /** Pre-ordered finite list (filter+sort applied by caller). */
+      items: FeedTaskItem[];
+      /** Index of the card the user clicked on in Baza zadań. */
+      initialIndex: number;
+      /** Where the "Zmień filtr" CTA on the end-card sends them back to. */
+      bazaHref: string;
+      /** Pathname for URL sync (rewrites `${pathname}/{taskId}` on snap). */
+      basePath: string;
+    };
+
 export interface FeedShellProps {
-  tasks: FeedTaskItem[];
+  source: FeedShellSource;
   /**
    * Logged-in user id from the SSO cookie, or null for anon. Anon users
    * hitting the AI photo flow get a RegistrationPromptModal instead of
@@ -48,18 +73,35 @@ export interface FeedShellProps {
   userId: string | null;
 }
 
-export function FeedShell({ tasks, userId }: FeedShellProps) {
+export function FeedShell({ source, userId }: FeedShellProps) {
   ensureSessionInit();
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialFromUrl = searchParams.get("t");
-  const initialTaskId =
-    initialFromUrl && findFeedTask(tasks, initialFromUrl)
-      ? initialFromUrl
+
+  // Endless mode honours `?t=` (deep-link / share-link). List mode ignores
+  // it because the caller already passed an explicit `initialIndex` from
+  // the route param.
+  const endlessInitial =
+    source.mode === "endless"
+      ? source.initialTaskId ??
+        (searchParams.get("t") &&
+        findFeedTask(source.tasks, searchParams.get("t") as string)
+          ? searchParams.get("t")
+          : null)
       : null;
 
-  const list = useFeedList(tasks, initialTaskId);
+  // Hooks must run unconditionally on every render — call both, use one.
+  const endlessList = useFeedListEndless(
+    source.mode === "endless" ? source.tasks : [],
+    endlessInitial,
+  );
+  const finiteList = useFeedListFinite(
+    source.mode === "list" ? source.items : [],
+    source.mode === "list" ? source.initialIndex : 0,
+  );
+  const list: FeedListState = source.mode === "endless" ? endlessList : finiteList;
+
   const containerRef = useRef<HTMLDivElement>(null);
   const autoTimerRef = useRef<number | null>(null);
   // Guards initial scroll: we want to jump to the URL-pointed card without
@@ -76,6 +118,10 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   >("intro");
 
   const bg = useBackgroundGrading();
+  // Passive dot-on-hint-pill marker (main feature, kept). Also set when
+  // bg-toast fires — so even after the toast's 6s TTL expires the user
+  // still has a visual cue that something completed off-screen.
+  const [unseenBg, setUnseenBg] = useState(false);
   // Toast for an off-screen card whose AI grade just finished. Tappable —
   // tap → smooth-scroll back to that card so the student sees the result
   // without leaving the feed. `null` = nothing pending. The global
@@ -104,6 +150,9 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   const feedbackTriggerRef = useRef<HTMLButtonElement>(null);
 
   const currentTask = list.items[list.currentIndex] ?? null;
+  // List mode appends a synthetic end-card at index === items.length.
+  const totalSnapCells =
+    source.mode === "list" ? list.items.length + 1 : list.items.length;
 
   // Programmatic scroll helper — used by keyboard nav, auto-advance, and
   // the "Następne zadanie" button bubbled up from FeedCardGrader.
@@ -123,12 +172,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   // without animation so the user lands on the requested card.
   useEffect(() => {
     if (initialScrollDoneRef.current) return;
-    if (list.items.length === 0) return;
+    if (totalSnapCells === 0) return;
     initialScrollDoneRef.current = true;
     if (list.currentIndex !== 0) {
       requestAnimationFrame(() => scrollToIndex(list.currentIndex, false));
     }
-  }, [list.currentIndex, list.items.length, scrollToIndex]);
+  }, [list.currentIndex, totalSnapCells, scrollToIndex]);
 
   // IntersectionObserver — detect active card based on viewport ratio.
   useEffect(() => {
@@ -154,7 +203,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     return () => observer.disconnect();
     // setCurrentIndex identity is stable enough; we re-observe whenever
     // the items array length changes (new card mounted via extend).
-  }, [list, list.items.length]);
+  }, [list, totalSnapCells]);
 
   // Toggle body.feed-active so globals.css can hide the global
   // AttemptToast while the feed is mounted. Inline <style> in layout.tsx
@@ -181,7 +230,8 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     const { taskId, state } = bg.lastEvent;
     // "pending" doesn't surface a toast — the card itself is showing the
     // grading-bg phase. Cancelled aborts also stay silent (state.error
-    // === "cancelled").
+    // === "cancelled"). Both done and error (non-cancelled) raise a
+    // toast so the user has a path back to the off-screen card.
     const isDone = state.status === "done";
     const isError = state.status === "error" && state.error !== "cancelled";
     if (!isDone && !isError) return;
@@ -191,7 +241,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       bgConsumedEventRef.current = bg.lastEvent;
       return;
     }
-    const target = findFeedTask(tasks, taskId);
+    // After main merged in `source.mode = "endless" | "list"`, the prop
+    // `tasks` is gone — search the active list instead. Endless mode:
+    // list.items is the rolling lookahead. List mode: items is the
+    // pre-filtered finite slice. If the off-screen task isn't in the
+    // current snap area we drop the toast (no card to scroll to).
+    const target = list.items.find((t) => t.id === taskId);
     if (!target) return;
     if (bgDoneTimerRef.current !== null) {
       window.clearTimeout(bgDoneTimerRef.current);
@@ -203,11 +258,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       number: target.number,
       variant: isError ? "error" : "done",
     });
+    setUnseenBg(true);
     bgDoneTimerRef.current = window.setTimeout(() => {
       setBgDoneToast(null);
       bgDoneTimerRef.current = null;
     }, 6000);
-  }, [bg.lastEvent, currentTask?.id, tasks]);
+  }, [bg.lastEvent, currentTask?.id, list.items]);
 
   // Clear the toast when the user navigates onto the freshly-graded card —
   // it's redundant once the result view is on screen. Also marks the card
@@ -253,21 +309,35 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   }, [bgDoneToast, list.items, scrollToIndex]);
 
   // URL sync — back/refresh resumes the same card.
+  // Endless: rewrites `?t=<id>` on the same pathname (`/trening` or
+  // `/trening/<id>`). List mode: replaces the path itself to
+  // `${basePath}/<id>` so refresh keeps the user on the active card.
   useEffect(() => {
     if (!currentTask) return;
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("t") === currentTask.id) return;
-    url.searchParams.set("t", currentTask.id);
-    window.history.replaceState({}, "", url.toString());
-  }, [currentTask]);
+    if (typeof window === "undefined") return;
+    if (source.mode === "endless") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("t") === currentTask.id) return;
+      url.searchParams.set("t", currentTask.id);
+      window.history.replaceState({}, "", url.toString());
+      return;
+    }
+    // list mode
+    const expected = `${source.basePath}/${currentTask.id}`;
+    if (window.location.pathname === expected) return;
+    const search = window.location.search;
+    window.history.replaceState({}, "", `${expected}${search}`);
+  }, [currentTask, source]);
 
-  // Auto-extend lookahead when within 2 cards of the end.
+  // Auto-extend lookahead when within 2 cards of the end (endless only —
+  // finite list's extend is a no-op).
   useEffect(() => {
+    if (source.mode !== "endless") return;
     if (list.items.length === 0) return;
     if (list.currentIndex >= list.items.length - 2) {
       list.extend();
     }
-  }, [list, list.currentIndex, list.items.length]);
+  }, [list, list.currentIndex, list.items.length, source.mode]);
 
   const handleAdvance = useCallback(() => {
     if (autoTimerRef.current !== null) {
@@ -300,21 +370,25 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   useKeyboardNavigation({
     onUp: handleAdvance,
     onDown: list.canGoBack ? handleBack : undefined,
-    onEscape: () => router.push("/zadania"),
+    onEscape: () =>
+      router.push(source.mode === "list" ? source.bazaHref : "/zadania"),
   });
 
   const handleClose = useCallback(() => {
-    router.push("/zadania");
-  }, [router]);
+    router.push(source.mode === "list" ? source.bazaHref : "/zadania");
+  }, [router, source]);
 
   const handleShare = async () => {
     if (!currentTask) return;
-    const url = `${window.location.origin}/cwicz/feed?t=${encodeURIComponent(currentTask.id)}`;
+    const shareTarget =
+      source.mode === "list"
+        ? `${window.location.origin}${source.basePath}/${encodeURIComponent(currentTask.id)}`
+        : `${window.location.origin}/trening?t=${encodeURIComponent(currentTask.id)}`;
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({
           title: `Projekt Matura: zadanie ${currentTask.number}`,
-          url,
+          url: shareTarget,
         });
         return;
       } catch {
@@ -322,7 +396,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shareTarget);
     } catch {
       // ignore
     }
@@ -348,57 +422,97 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
         ref={containerRef}
         className="h-dvh snap-y snap-mandatory overflow-y-scroll overscroll-none"
       >
-        {list.items.map((task, idx) => (
+        {list.items.map((task, idx) => {
+          const isActive = idx === list.currentIndex;
+          // Rail + pill render on EVERY card (not gated by isActive) so
+          // each instance physically scrolls with its parent snap-card
+          // during a swipe transition. If we only mounted the active
+          // card's rail, the IntersectionObserver 0.6 crossover would
+          // unmount/remount it mid-swipe — a visible "appear/disappear"
+          // flicker instead of smooth co-scroll. On the active card, we
+          // additionally hide the rail while the grader is in
+          // capture/grading-bg/self-grade phases (matching the prior
+          // behaviour). Non-active cards show the rail unconditionally —
+          // they don't have an interactive grader open by definition.
+          const railHiddenForGrader =
+            isActive && graderPhase !== "intro" && graderPhase !== "result";
+          const showHintPill = !hintConsumed || unseenBg;
+          return (
+            <div
+              key={`${task.id}-${idx}`}
+              data-feed-index={idx}
+              className="relative h-dvh w-full snap-start snap-always"
+            >
+              <div className="mx-auto flex h-full w-full max-w-md flex-col">
+                <FeedCard
+                  task={task}
+                  userId={userId}
+                  position={
+                    source.mode === "list"
+                      ? { index: idx + 1, total: list.items.length }
+                      : null
+                  }
+                  onSolved={isActive ? handleSolved : undefined}
+                  onAdvance={isActive ? handleAdvance : undefined}
+                  onPhaseChange={isActive ? setGraderPhase : undefined}
+                  onClose={handleClose}
+                />
+              </div>
+              {!railHiddenForGrader && (
+                <FeedRailActions
+                  // Trigger ref attaches only to the active card's rail
+                  // so the popover's click-outside check resolves to a
+                  // single, on-screen button.
+                  feedbackTriggerRef={
+                    isActive ? feedbackTriggerRef : undefined
+                  }
+                  onOpenFeedback={handleOpenFeedback}
+                  onShare={handleShare}
+                />
+              )}
+              {showHintPill && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                  <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
+                    {hintConsumed
+                      ? ""
+                      : list.canGoBack
+                        ? "↑ wstecz · ↓ następne"
+                        : "↓ następne"}
+                    {unseenBg && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
+                      />
+                    )}
+                  </span>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {source.mode === "list" && (
           <div
-            key={`${task.id}-${idx}`}
-            data-feed-index={idx}
-            className="h-dvh w-full snap-start snap-always"
+            data-feed-index={list.items.length}
+            className="relative h-dvh w-full snap-start snap-always"
           >
             <div className="mx-auto flex h-full w-full max-w-md flex-col">
-              <FeedCard
-                task={task}
-                userId={userId}
-                onSolved={
-                  idx === list.currentIndex ? handleSolved : undefined
-                }
-                onAdvance={
-                  idx === list.currentIndex ? handleAdvance : undefined
-                }
-                onPhaseChange={
-                  idx === list.currentIndex ? setGraderPhase : undefined
-                }
-                onClose={handleClose}
+              <FeedEndCard
+                total={list.items.length}
+                bazaHref={source.bazaHref}
               />
             </div>
           </div>
-        ))}
+        )}
       </div>
 
-      {/* Right rail — fixed, outside scroll container so it doesn't
-          snap-scroll with the cards. Only visible on intro/result
-          phases ([HUMAN] 2026-04-29). */}
-      {currentTask &&
-        (graderPhase === "intro" || graderPhase === "result") && (
-          <FeedRailActions
-            feedbackTriggerRef={feedbackTriggerRef}
-            onOpenFeedback={handleOpenFeedback}
-            onShare={handleShare}
-          />
-        )}
-
+      {/* Feedback popover stays at overlay level (above the scroll
+          container) so it floats over whichever card is active and
+          doesn't get clipped by snap-card overflow. */}
       <FeedbackPopover
         open={feedbackOpen}
         onClose={handleCloseFeedback}
         triggerRef={feedbackTriggerRef}
       />
-
-      {!hintConsumed && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-          <span className="rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
-            {list.canGoBack ? "↑ wstecz · ↓ następne" : "↓ następne"}
-          </span>
-        </div>
-      )}
 
       <FeedBgToast
         visible={bgDoneToast !== null}
