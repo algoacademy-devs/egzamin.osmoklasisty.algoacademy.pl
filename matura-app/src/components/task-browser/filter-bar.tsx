@@ -7,7 +7,7 @@ import type { TaskListItem } from "@/lib/types";
 
 type SubFilter = TaskListItem["sub_tag"] | "all";
 
-export type FilterBarSortKey = "year" | "number" | "difficulty" | "solve_rate";
+export type FilterBarSortKey = "year" | "number" | "difficulty";
 export type FilterBarSortDir = "asc" | "desc";
 
 export type TaskTypeFilter = "all" | "closed" | "open";
@@ -76,18 +76,6 @@ const SORT_OPTIONS = [
     sort: "difficulty",
     dir: "desc",
     label: "Trudność: od najtrudniejszych",
-  },
-  {
-    value: "solve_rate:desc",
-    sort: "solve_rate",
-    dir: "desc",
-    label: "% rozwiązań: najwięcej",
-  },
-  {
-    value: "solve_rate:asc",
-    sort: "solve_rate",
-    dir: "asc",
-    label: "% rozwiązań: najmniej",
   },
 ] as const;
 

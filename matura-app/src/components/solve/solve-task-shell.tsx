@@ -81,14 +81,6 @@ import {
 // Storage / helpers (unchanged from pre-3D implementation)
 // ═════════════════════════════════════════════════════════════════════════════
 
-const CONFETTI_STORAGE_KEY = "matura:confetti-enabled";
-
-function isConfettiEnabled(): boolean {
-  if (typeof window === "undefined") return true;
-  const stored = window.localStorage.getItem(CONFETTI_STORAGE_KEY);
-  return stored !== "false";
-}
-
 // Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
 // bundle doesn't pull in the server-side Gemini SDK via grading.ts.
 const BLOCKING_REJECTIONS = new Set([
@@ -409,7 +401,6 @@ export function SolveTaskShell({
   const [attempts, setAttempts] = useState<StoredAttempt[]>([]);
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
-  const [confettiEnabled, setConfettiEnabled] = useState(true);
   // Anon submission gate — opens whenever an unauthed visitor tries to grade
   // (photo upload, ABCD/PF/3-digit click). Per [HUMAN] 2026-04-27.
   const [showRegPrompt, setShowRegPrompt] = useState(false);
@@ -497,10 +488,6 @@ export function SolveTaskShell({
     loadAttempts,
     getServerSnapshot,
   );
-
-  useEffect(() => {
-    setConfettiEnabled(isConfettiEnabled());
-  }, []);
 
   useEffect(() => {
     if (phase === "grading") {
@@ -734,7 +721,7 @@ export function SolveTaskShell({
       // here would always be false; we keep our phase state machine and
       // apply the gate on the LLM grading path instead.
 
-      if (confettiEnabled && correct) {
+      if (correct) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 5000);
       }
@@ -769,7 +756,6 @@ export function SolveTaskShell({
       task.title,
       task.source_year,
       task.source_level,
-      confettiEnabled,
     ],
   );
 
@@ -800,7 +786,7 @@ export function SolveTaskShell({
       setResult(normalized);
       setPhase("result");
 
-      if (confettiEnabled && correct) {
+      if (correct) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 5000);
       }
@@ -826,7 +812,6 @@ export function SolveTaskShell({
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
     },
     [
-      confettiEnabled,
       task.answer_key,
       task.id,
       task.number,
@@ -888,7 +873,7 @@ export function SolveTaskShell({
       setResult(normalized);
       setPhase("result");
 
-      if (confettiEnabled && correct) {
+      if (correct) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 5000);
       }
@@ -913,7 +898,7 @@ export function SolveTaskShell({
       const nextAttempts = saveAttempt(attempt);
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
     },
-    [confettiEnabled, task, threeDigitAccepted],
+    [task, threeDigitAccepted],
   );
 
   const handleThreeDigitInput = useCallback(
@@ -1060,7 +1045,6 @@ export function SolveTaskShell({
         setPhase("result");
 
         if (
-          confettiEnabled &&
           typeof normalized.pointsAwarded === "number" &&
           typeof normalized.maxPoints === "number" &&
           normalized.maxPoints > 0 &&
@@ -1138,7 +1122,6 @@ export function SolveTaskShell({
       task.source_year,
       task.source_level,
       studentText,
-      confettiEnabled,
       freeTierAiQuotaExhausted,
     ],
   );
@@ -1194,7 +1177,6 @@ export function SolveTaskShell({
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
 
       if (
-        confettiEnabled &&
         selfResult.max_points > 0 &&
         selfResult.points_awarded / selfResult.max_points >= 0.8
       ) {
@@ -1210,7 +1192,6 @@ export function SolveTaskShell({
       task.title,
       task.source_year,
       task.source_level,
-      confettiEnabled,
     ],
   );
 
@@ -1247,14 +1228,6 @@ export function SolveTaskShell({
     setPhoto(null);
     fileInputRef.current?.click();
   }, []);
-
-  const toggleConfetti = useCallback(() => {
-    const next = !confettiEnabled;
-    setConfettiEnabled(next);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(CONFETTI_STORAGE_KEY, String(next));
-    }
-  }, [confettiEnabled]);
 
   // ═════════════════════════════════════════════════════════════════════
   // Render — explicit switch over phase (per IMPLEMENTATION_PLAN §9 Risk 2)
@@ -1296,19 +1269,6 @@ export function SolveTaskShell({
               <BackIcon width={14} height={14} aria-hidden="true" />
               {backToProgressList ? "Postępy" : "Lista zadań"}
             </Link>
-            <button
-              aria-label={
-                confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"
-              }
-              aria-pressed={confettiEnabled}
-              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              style={{ transition: "color var(--motion-fast) ease-out" }}
-              onClick={toggleConfetti}
-              title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
-              type="button"
-            >
-              {confettiEnabled ? "🎉" : "konfetti wył."}
-            </button>
           </div>
         ) : null}
 
@@ -1970,51 +1930,6 @@ function SolveIntro({
           >
             Prześlij rozwiązanie
           </Button>
-
-          {/* Optional student notes — default-closed <details>, grouped with the
-              AI button to signal it's an AI-path helper.
-              Label rewritten per audit #22: previously "Dodaj notatkę dla
-              AI (opcjonalnie)" hid motivation behind the ▶ expander, so
-              students didn't know *when* a note helps. The new label
-              surfaces the use cases (nieczytelne pismo, nietypowa metoda)
-              so the value proposition is visible before expanding — this
-              is the correct application of progressive disclosure (hide
-              input, not motivation). The `studentText` state + formData
-              wiring are unchanged (Invariant A). */}
-          <details className="group rounded-sm border border-border bg-surface">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
-              <span className="flex-1 leading-snug">
-                Masz nieczytelne pismo lub używasz nietypowej metody?{" "}
-                <span className="text-ink">Dodaj notatkę →</span>
-              </span>
-              <span
-                aria-hidden="true"
-                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
-              >
-                ▶
-              </span>
-            </summary>
-            <div className="border-t border-border px-4 py-3">
-              <label
-                className="mb-1.5 block text-xs text-ink-subtle"
-                htmlFor="student-text"
-              >
-                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć,
-                co masz na kartce.
-              </label>
-              <textarea
-                id="student-text"
-                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline-2 focus:-outline-offset-2 focus:outline-accent"
-                maxLength={2000}
-                onChange={(e) => onStudentTextChange(e.target.value)}
-                placeholder="Tok rozumowania, wynik, uwagi…"
-                value={studentText}
-              />
-              <div className="mt-1 text-right text-[11px] tabular-nums text-ink-subtle">
-                {studentText.length} / 2000
-              </div>
-            </div>
-          </details>
 
           {/* "albo" divider — separates the AI path above from the manual
               self-grade path below. Only shown when self-grade is available
