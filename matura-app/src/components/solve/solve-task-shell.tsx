@@ -2849,14 +2849,22 @@ function SolveResultView({
 
       {historySlot}
 
-      {!isInstantGrade ? (
+      {isInstantGrade ? (
+        <button
+          type="button"
+          onClick={() => setTaskDetailsOpen(true)}
+          className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+        >
+          Sprawdź statystyki zadania
+        </button>
+      ) : (
         <Link
           href={`/task/${task.id}`}
           className="block text-left text-sm font-semibold text-ink hover:text-ink-muted"
         >
           Szczegóły zadania →
         </Link>
-      ) : null}
+      )}
 
       {/* Footer — prev/next nav hidden for instant-grade; retry/next CTA varies by tone */}
       <div className="space-y-3 border-t border-border pt-4">
