@@ -757,74 +757,73 @@ export function SolveTaskShell({
   const handleAnswerSelect = useCallback(
     (letter: AnswerLetter) => {
       if (selectedAnswer !== null) return;
-
-      const effectiveKey =
-        answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
-      const correct = letter === effectiveKey;
       setSelectedAnswer(letter);
-
-      const normalized: NormalizedGradeResult = {
-        pointsAwarded: correct ? 1 : 0,
-        maxPoints: 1,
-        needHumanReview: false,
-        summary: correct
-          ? `Prawidłowa odpowiedź: ${effectiveKey}.`
-          : `Błąd — prawidłowa odpowiedź to ${effectiveKey}.`,
-        mistakesFound: [],
-        strengths: [],
-        criteria: [],
-        raw: {
-          points_awarded: correct ? 1 : 0,
-          max_points: 1,
-          selected_answer: letter,
-          correct_answer: task.answer_key,
-        },
-      };
-
-      setResult(normalized);
-      setPhase("result");
-      // Note: ABCD instant-grade path never produces a rejectionReason
-      // (no model call), so the blocking-rejection gate main introduced
-      // here would always be false; we keep our phase state machine and
-      // apply the gate on the LLM grading path instead.
-
-      if (correct) {
-        setShowConfetti(true);
-        setTimeout(() => setShowConfetti(false), 5000);
-      }
-
-      const attempt: StoredAttempt = {
-        id:
-          typeof crypto !== "undefined" && "randomUUID" in crypto
-            ? crypto.randomUUID()
-            : `${task.id}-${Date.now()}`,
-        taskId: task.id,
-        taskNumber: task.number,
-        taskTitle: task.title,
-        sourceYear: task.source_year,
-        sourceLevel: task.source_level,
-        fileName: "",
-        fileSize: 0,
-        createdAt: new Date().toISOString(),
-        source: "instant",
-        result: normalized,
-      };
-
-      const nextAttempts = saveAttempt(attempt);
-      setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
     },
-    [
-      selectedAnswer,
-      selectedVersion,
-      answerVersions,
-      task.answer_key,
-      task.id,
-      task.number,
-      task.title,
-      task.source_year,
-      task.source_level,
-    ],
+    [selectedAnswer],
   );
+
+  const submitAbcdInstant = useCallback(() => {
+    if (!selectedAnswer) return;
+    const effectiveKey =
+      answerVersions[selectedVersion] ?? task.answer_key.toUpperCase();
+    const correct = selectedAnswer === effectiveKey;
+
+    const normalized: NormalizedGradeResult = {
+      pointsAwarded: correct ? 1 : 0,
+      maxPoints: 1,
+      needHumanReview: false,
+      summary: correct
+        ? `Prawidłowa odpowiedź: ${effectiveKey}.`
+        : `Błąd — prawidłowa odpowiedź to ${effectiveKey}.`,
+      mistakesFound: [],
+      strengths: [],
+      criteria: [],
+      raw: {
+        points_awarded: correct ? 1 : 0,
+        max_points: 1,
+        selected_answer: selectedAnswer,
+        correct_answer: task.answer_key,
+      },
+    };
+
+    setResult(normalized);
+    setPhase("result");
+
+    if (correct) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 5000);
+    }
+
+    const attempt: StoredAttempt = {
+      id:
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `${task.id}-${Date.now()}`,
+      taskId: task.id,
+      taskNumber: task.number,
+      taskTitle: task.title,
+      sourceYear: task.source_year,
+      sourceLevel: task.source_level,
+      fileName: "",
+      fileSize: 0,
+      createdAt: new Date().toISOString(),
+      source: "instant",
+      result: normalized,
+    };
+
+    const nextAttempts = saveAttempt(attempt);
+    setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
+  }, [
+    selectedAnswer,
+    selectedVersion,
+    answerVersions,
+    task.answer_key,
+    task.id,
+    task.number,
+    task.title,
+    task.source_year,
+    task.source_level,
+  ]);
 
   const submitTfInstant = useCallback(
     (chosen: string, effectiveKey: string) => {
@@ -899,17 +898,10 @@ export function SolveTaskShell({
             ? [...prev]
             : Array.from({ length: eff.length }, () => null);
         base[row] = choice;
-        const complete = base.every(
-          (c): c is "P" | "F" => c === "P" || c === "F",
-        );
-        if (complete) {
-          const joined = base.join("");
-          queueMicrotask(() => submitTfInstant(joined, eff));
-        }
         return base;
       });
     },
-    [isInstantTf, answerVersions, selectedVersion, submitTfInstant],
+    [isInstantTf, answerVersions, selectedVersion],
   );
 
   const submitThreeDigits = useCallback(
@@ -977,13 +969,10 @@ export function SolveTaskShell({
         if (digit && index < 2) {
           queueMicrotask(() => threeDigitRefs.current[index + 1]?.focus());
         }
-        if (next.every((c) => c.length === 1)) {
-          queueMicrotask(() => submitThreeDigits(next));
-        }
         return next;
       });
     },
-    [submitThreeDigits],
+    [],
   );
 
   const handleThreeDigitKeyDown = useCallback(
@@ -1012,10 +1001,31 @@ export function SolveTaskShell({
         digitsOnly[2] ?? "",
       ];
       setThreeDigits(trip);
-      queueMicrotask(() => submitThreeDigits(trip));
     },
-    [submitThreeDigits],
+    [],
   );
+
+  const handleInstantSubmit = useCallback(() => {
+    if (isInstantTf) {
+      const eff = (answerVersions[selectedVersion] ?? "").toUpperCase();
+      const joined = (tfChoices as ("P" | "F")[]).join("");
+      submitTfInstant(joined, eff);
+    } else if (isInstantThreeDigit) {
+      submitThreeDigits(threeDigits);
+    } else {
+      submitAbcdInstant();
+    }
+  }, [
+    isInstantTf,
+    isInstantThreeDigit,
+    answerVersions,
+    selectedVersion,
+    tfChoices,
+    submitTfInstant,
+    submitThreeDigits,
+    threeDigits,
+    submitAbcdInstant,
+  ]);
 
   // ── API-grade path (Invariant A + G) ────────────────────────────────────
   // Called when the user selects a file via the hidden <input type="file">.
@@ -1380,6 +1390,7 @@ export function SolveTaskShell({
             studentText={studentText}
             onStudentTextChange={setStudentText}
             onAnswerSelect={handleAnswerSelect}
+            onInstantSubmit={handleInstantSubmit}
             onOpenPicker={handleOpenPicker}
             onSelfGrade={() => setPhase("self-grade")}
             error={error}
@@ -1736,6 +1747,7 @@ function SolveIntro({
   studentText,
   onStudentTextChange,
   onAnswerSelect,
+  onInstantSubmit,
   onOpenPicker,
   onSelfGrade,
   error,
@@ -1768,6 +1780,7 @@ function SolveIntro({
   studentText: string;
   onStudentTextChange: (value: string) => void;
   onAnswerSelect: (letter: AnswerLetter) => void;
+  onInstantSubmit: () => void;
   onOpenPicker: () => void;
   onSelfGrade: () => void;
   error: string | null;
@@ -1891,8 +1904,6 @@ function SolveIntro({
               <div className="mt-3 grid grid-cols-4 gap-2">
                 {INSTANT_GRADE_LETTERS.map((letter) => {
                   const isSelected = selectedAnswer === letter;
-                  const effectiveKey = answerVersions[selectedVersion] ?? "";
-                  const isCorrectLetter = effectiveKey === letter;
                   const isAnswered = selectedAnswer !== null;
 
                   let cls =
@@ -1900,13 +1911,9 @@ function SolveIntro({
                   if (!isAnswered) {
                     cls +=
                       "border border-border bg-chip text-ink hover:bg-ground-2";
-                  } else if (isSelected && isCorrectLetter) {
-                    cls += "border border-ok/40 bg-ok-soft text-ok";
-                  } else if (isSelected && !isCorrectLetter) {
+                  } else if (isSelected) {
                     cls +=
-                      "border border-bad/40 bg-bad-soft text-bad line-through";
-                  } else if (!isSelected && isCorrectLetter) {
-                    cls += "border border-ok/40 bg-ok-soft text-ok";
+                      "border-2 border-ink/45 bg-ground-2 text-ink font-bold ring-1 ring-ink/15 ring-inset";
                   } else {
                     cls +=
                       "border border-border bg-chip text-ink-subtle opacity-40";
@@ -1927,6 +1934,24 @@ function SolveIntro({
               </div>
             )}
           </section>
+          {(() => {
+            const isInstantReady = isInstantTf
+              ? tfChoices.length > 0 && tfChoices.every((c) => c !== null)
+              : isInstantThreeDigit
+                ? threeDigits.every((d) => d.length === 1)
+                : selectedAnswer !== null;
+            return isInstantReady ? (
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                onClick={onInstantSubmit}
+                className="!bg-[#16a34a] ![box-shadow:0_4px_0_0_#15803d] hover:![filter:brightness(0.95)] lg:![border-color:#15803d]"
+              >
+                Wyślij Rozwiązanie
+              </Button>
+            ) : null;
+          })()}
           <div className="mt-3">
             <SequentialTaskNav
               buildSolveHref={buildSolveHref}
