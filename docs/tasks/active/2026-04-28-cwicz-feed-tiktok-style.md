@@ -3,7 +3,7 @@ id: 2026-04-28-cwicz-feed-tiktok-style
 status: active
 priority: P2
 created: 2026-04-28
-updated: 2026-04-28 20:35
+updated: 2026-04-28 20:50
 blocks: []
 blocked-by: []
 owner: —
@@ -600,6 +600,39 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   - `matura-app/src/components/feed/feed-shell.tsx` — subscribers do
     attempts + grade-seen, `unseenGradeCount` memo, `handleOpenNotifications`,
     drop `canSkip`/`onSkip` na `<FeedRailActions>`
+
+- 2026-04-28 20:44 — [AGENT] Self-grade revision: okrągły back-arrow → goły X.
+
+  [HUMAN] 2026-04-28 20:44: „ten button arrow (left/back) — change for the X
+  without the circle but visible x". Czyli: zachowaj zachowanie (cofnij do
+  intro), ale zmień wizual z okrągłego back-arrow na widoczny X bez tła/borderu.
+
+  Implementacja:
+  - Wywalony `BackArrowIcon` (inline SVG dodany 14 minut temu).
+  - Import `CloseIcon` z `@/components/ui/icons` (kanoniczny stroke X
+    `M5 5l10 10M15 5L5 15`, `strokeWidth="1.6"` — dokładnie ten sam glyph
+    co reszta apki, np. `attempt-toast.tsx`, `task-details-modal.tsx`,
+    `registration-prompt-modal.tsx`).
+  - `<button>`: `-mr-1 -my-1 p-1.5 text-ink-muted transition-colors
+    hover:text-ink`, `width={22} height={22}` na ikonce. Bez `rounded-full`,
+    bez `border`, bez `bg-surface` — sam glyph w przestrzeni headera.
+    Negative margin trim utrzymuje baseline alignment z eyebrow „Zasady
+    oceniania" po lewej.
+  - Tap area: 22 + 2*6 = ~34px. Pod 44px floor iOS HIG, ale akceptowalne
+    bo X siedzi w headerze nad rubryką, daleko od innych tap targets
+    (chip'y są kilkadziesiąt px niżej, bezpieczna izolacja). Jeśli okaże
+    się problematyczne na małych telefonach — bumpnąć `p-1.5` → `p-2.5`
+    (40px) bez breakingu layoutu.
+  - Komentarz w komponencie zaktualizowany — zawiera pełen trail iteracji
+    `[HUMAN] 2026-04-29` → `2026-04-28 20:15` → `2026-04-28 20:44` żeby
+    następny agent nie próbował znowu wracać do okrągłego buttona myśląc
+    że X jest „za prosty".
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 nowych warnings),
+  `npx next build` ✓ (1643 stron, jedyny warning to istniejący NFT trace).
+
+  Plik dotknięty (1):
+  - `matura-app/src/components/feed/feed-card-input-self-grade.tsx`
 
 - 2026-04-28 20:30 — [AGENT] Self-grade „krzyżyk" → okrągły back-arrow:
   `FeedCardInputSelfGrade` panel rubryki miał w prawym górnym rogu `✕`,

@@ -117,9 +117,9 @@ export function FeedCardResult({
           <button
             type="button"
             onClick={onSelfGrade}
-            className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
+            className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
           >
-            Oceń samodzielnie
+            <span aria-hidden="true">✏️</span> Oceń samodzielnie
           </button>
         )}
       </div>

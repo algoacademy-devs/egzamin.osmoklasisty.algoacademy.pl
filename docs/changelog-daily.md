@@ -15,13 +15,17 @@ przypomnieć szczegół za miesiąc.
 ---
 
 
+## 2026-04-28 — feed self-grade fallback: „Oceń samodzielnie" po wyniku AI i po wyczerpaniu limitu
+
+`/cwicz/feed` po wysłaniu zdjęcia: dwie nowe escape hatches do rubryki self-grade. (1) `feed-card-grader.tsx` w gałęzi `bgError.quotaExceeded` (402/429) obok `Odblokuj więcej ocen` rendreuje teraz tertiary `Oceń samodzielnie` → `bgClear` + `setPhase("self-grade")`, więc student z wyczerpanym free-capem dostaje natychmiastowy alternatywny tor zamiast wracać na intro. (2) `FeedCardResult` dostał opcjonalny `onSelfGrade` prop — pokazany tylko gdy nowy `resultSource` state w graderze = `"ai-photo"`, więc po AI grade widzisz trzeci button (po `Następne zadanie` + `Szczegóły zadania`) który przechodzi w rubric self-grade i nadpisuje wynik (drugi atomowy `attempt` zapisany osobno przez istniejącą `persist`). Świadomie pominięte: `needsAuth` i generic błędy (out-of-scope per [HUMAN] 2026-04-28) i instant/self-grade results (button byłby redundantny).
+
 ## 2026-04-28 — feed photo preview: broken-image fix (Strict Mode + URL.createObjectURL w useState lazy init)
 
 `feed-card-input-photo.tsx` po wybraniu zdjęcia w fazie `capture` pokazywał broken-image icon (zgłoszone na desktop DevTools mobile emulation). Root cause: `URL.createObjectURL` był wywoływany w `useState` lazy initializerze + cleanup zamykał się nad `state.previewUrl` zamiast nad lokalnym `const`. React 19 Strict Mode wywołuje lazy initializer 2x (URL_A leak, URL_B w state'ie) i symuluje unmount/remount efektu → cleanup revokował URL_B który `<img>` jeszcze używał. Fix: rozdzielenie state'a (`file` + `previewUrl`), URL przeniesiony do `useEffect([file])` z cleanup po lokalnym `nextUrl` (parytet z działającym `solve-task-shell.tsx` lines 615-623). Plus reset `event.target.value` w `handlePicked` żeby ten sam plik dało się wybrać dwa razy z rzędu.
 
-## 2026-04-28 — feed self-grade: krzyżyk → okrągły back-arrow, rubric zawsze otwarty, dolny Anuluj usunięty
+## 2026-04-28 — feed self-grade: rubric zawsze otwarty, dolny Anuluj usunięty, top-right kontrol = czytelny X (po krótkiej iteracji okrągłego back-arrow)
 
-`FeedCardInputSelfGrade` w `/cwicz/feed`: top-right `✕` (zwijał rubrykę → „Pokaż zasady oceniania") wymieniony na okrągły 40×40 button z chevronem w lewo (`←`), który woła `onCancel` → `setPhase("intro")` (powrót do widoku „Sprawdź z AI / Oceń samodzielnie"). Stan `rubricOpen` + cała gałąź collapsed branch usunięte — rubryka zawsze widoczna ze scroll'em wewnątrz. Dolny tekstowy link „Anuluj" wycięty (redundantny z nowym górnym buttonem). [HUMAN] 2026-04-28 wieczorem supersede'uje wcześniejszy [HUMAN] 2026-04-29 o zwijanie rubryki — krzyżyk był nieintuicyjny (czytany jako „zamknij flow", nie „zwiń panel"), nowy okrągły button = jednoznaczne „cofnij".
+`FeedCardInputSelfGrade` w `/cwicz/feed`: w jednej sesji zrobione w dwóch krokach na życzenie [HUMAN]. Krok 1: `✕` (zwijał rubrykę → „Pokaż zasady oceniania") wymieniony na okrągły 40×40 back-arrow → `onCancel` → `setPhase("intro")`; stan `rubricOpen` + gałąź collapsed + dolny tekstowy „Anuluj" wycięte. Krok 2 (~30 min później): okrągły back-arrow zastąpiony **gołym, dobrze widocznym X** (`CloseIcon` 22×22 z `@/components/ui/icons`, `text-ink-muted hover:text-ink`, bez bordera/bg/circle, padding `p-1.5` daje ~34px tap area obok eyebrow „Zasady oceniania") — zachowuje semantykę „cofnij do intro", odzyskuje znajomy close-glyph bez wracania do nieintuicyjnego dwuznacznego ✕ z ery collapse'u. Iteracja zaprotokołowana w komentarzu komponentu jako trail [HUMAN] 2026-04-29 → 2026-04-28 20:15 → 2026-04-28 20:44.
 
 ## 2026-04-28 — feed rail: Postępy + Powiadomienia zastępują Pomiń + Zapisz (link do /progress, bell z accent-dot dla nieobejrzanych ocen AI)
 
