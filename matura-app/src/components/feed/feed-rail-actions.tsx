@@ -29,10 +29,10 @@ function IconButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex flex-col items-center gap-0.5 disabled:opacity-40"
+      className="flex flex-col items-center gap-1 disabled:opacity-40"
     >
       <span
-        className={`flex h-10 w-10 items-center justify-center rounded-pill border bg-surface transition-colors ${
+        className={`flex h-11 w-11 items-center justify-center rounded-pill border bg-surface transition-colors ${
           active
             ? "border-accent-dark bg-accent-soft text-accent-ink"
             : "border-border text-ink-muted"
@@ -40,7 +40,7 @@ function IconButton({
       >
         {children}
       </span>
-      <span className="text-[10px] leading-none text-ink-subtle">
+      <span className="text-[11px] leading-none text-ink-subtle">
         {caption}
       </span>
     </button>
@@ -77,16 +77,30 @@ export function FeedRailActions({
     setSavedSet(new Set(next));
   };
 
+  // Order top → bottom mirrors TikTok's right rail: secondary/contextual
+  // affordance up top (avatar slot ↔ Szczegóły, only after submit), then
+  // intentional actions, with the most-frequent positive engagement
+  // (Save) closest to the thumb, and Share at the very bottom — the
+  // canonical TikTok last-button slot. Putting Szczegóły at the top
+  // (instead of appending it after Share) keeps the bottom three buttons
+  // pinned in stable positions when transitioning intro → result, so
+  // muscle memory holds.
   return (
-    <div className="pointer-events-auto absolute right-2 bottom-24 z-10 flex flex-col gap-2 sm:bottom-28">
-      <IconButton
-        label={isSaved ? "Usuń z zapisanych" : "Zapisz na potem"}
-        caption="Zapisz"
-        active={isSaved}
-        onClick={handleSave}
-      >
-        <BookmarkIcon filled={isSaved} />
-      </IconButton>
+    <div className="pointer-events-auto absolute right-3 bottom-16 z-10 flex flex-col gap-4 sm:bottom-20">
+      {showAfterSubmit && (
+        <a
+          href={`/task/${taskId}`}
+          aria-label="Szczegóły zadania"
+          className="flex flex-col items-center gap-1"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-pill border border-border bg-surface text-ink-muted">
+            <TagIcon />
+          </span>
+          <span className="text-[11px] leading-none text-ink-subtle">
+            Szczegóły
+          </span>
+        </a>
+      )}
 
       <IconButton
         label={canSkip ? "Pomiń zadanie" : "Pomiń zadanie (zaczekaj)"}
@@ -97,31 +111,25 @@ export function FeedRailActions({
         <SkipIcon />
       </IconButton>
 
+      <IconButton
+        label={isSaved ? "Usuń z zapisanych" : "Zapisz na potem"}
+        caption="Zapisz"
+        active={isSaved}
+        onClick={handleSave}
+      >
+        <BookmarkIcon filled={isSaved} />
+      </IconButton>
+
       <IconButton label="Udostępnij" caption="Udostępnij" onClick={onShare}>
         <ShareIcon />
       </IconButton>
-
-      {showAfterSubmit && (
-        <a
-          href={`/task/${taskId}`}
-          aria-label="Szczegóły zadania"
-          className="flex flex-col items-center gap-0.5"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-pill border border-border bg-surface text-ink-muted">
-            <TagIcon />
-          </span>
-          <span className="text-[10px] leading-none text-ink-subtle">
-            Szczegóły
-          </span>
-        </a>
-      )}
     </div>
   );
 }
 
 function BookmarkIcon({ filled }: { filled?: boolean }) {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
       <path
         d="M3.5 2h9a.5.5 0 0 1 .5.5v11.293a.5.5 0 0 1-.823.384L8 10.5l-4.177 3.677A.5.5 0 0 1 3 13.793V2.5A.5.5 0 0 1 3.5 2Z"
         fill={filled ? "currentColor" : "none"}
@@ -135,7 +143,7 @@ function BookmarkIcon({ filled }: { filled?: boolean }) {
 
 function SkipIcon() {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
       <path
         d="M3 3.5v9l6-4.5-6-4.5Zm9 0v9"
         fill="none"
@@ -150,7 +158,7 @@ function SkipIcon() {
 
 function ShareIcon() {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
       <path
         d="M8 1.5v8M8 1.5 5 4.5M8 1.5l3 3M3 8.5v5h10v-5"
         fill="none"
@@ -165,7 +173,7 @@ function ShareIcon() {
 
 function TagIcon() {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
       <path
         d="M2.5 2.5h6L13.5 7.5 8 13l-5.5-5.5v-5Z"
         fill="none"
