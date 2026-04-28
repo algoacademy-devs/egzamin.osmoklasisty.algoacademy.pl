@@ -173,7 +173,7 @@ export async function middleware(request: NextRequest) {
     }
 
     if (isLoggedIn) {
-      return NextResponse.redirect(new URL("/zadania", request.url));
+      return NextResponse.redirect(new URL("/trening", request.url));
     }
   }
 
