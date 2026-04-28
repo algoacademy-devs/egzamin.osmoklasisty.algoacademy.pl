@@ -199,11 +199,31 @@ function RubricBody({
   });
   flushBuf();
 
+  // Sort tier groups ascending (skip for multi-etap — etap headers break grouping).
+  const hasEtap = blocks.some((b) => b.kind === "etap");
+  let displayBlocks = blocks;
+  if (!hasEtap) {
+    type TierGroup = { tier: Extract<Block, { kind: "tier" }>; children: Block[] };
+    const pre: Block[] = [];
+    const groups: TierGroup[] = [];
+    for (const b of blocks) {
+      if (b.kind === "tier") {
+        groups.push({ tier: b, children: [] });
+      } else if (groups.length > 0) {
+        groups[groups.length - 1]!.children.push(b);
+      } else {
+        pre.push(b);
+      }
+    }
+    groups.sort((a, b) => a.tier.pts - b.tier.pts);
+    displayBlocks = [...pre, ...groups.flatMap((g) => [g.tier, ...g.children])];
+  }
+
   return (
     <>
-      {blocks.map((b, i) => {
+      {displayBlocks.map((b, i) => {
         if (b.kind === "tier") {
-          const isSelected = selectedPoints !== null && b.pts <= selectedPoints;
+          const isSelected = selectedPoints !== null && b.pts > 0 && b.pts <= selectedPoints;
           return (
             <div
               key={i}
