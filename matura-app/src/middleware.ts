@@ -23,7 +23,7 @@ const MATURA_ORIGIN =
 // `/api/grade` is in PUBLIC_API_PREFIXES below; the route handler itself
 // can still enforce three-tier quotas (defense-in-depth, ADR 0010).
 const PUBLIC_PATHS = new Set(["/"]);
-const PUBLIC_PATH_PREFIXES = ["/zadania", "/solve/", "/task/"];
+const PUBLIC_PATH_PREFIXES = ["/zadania", "/solve/", "/task/", "/trening"];
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;

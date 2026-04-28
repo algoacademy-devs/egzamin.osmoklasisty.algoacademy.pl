@@ -158,6 +158,10 @@ the unblocking task is either in progress or on the Next-up queue)_
 
 _Move closed tasks here with date + commit short-SHA._
 
+- 2026-04-28 — fix: `/trening` brak w `PUBLIC_PATH_PREFIXES` → "Zobacz jak to działa"
+  przekierowywało na login zamiast onboarding. Dodano `/trening` do listy w
+  `src/middleware.ts`. Task:
+  [`docs/tasks/active/2026-04-28-fix-trening-public-middleware.md`](../tasks/active/2026-04-28-fix-trening-public-middleware.md).
 - 2026-04-26 — fix login redirect z chronionych tras (`/zadania`,
   `/progress`, `/task/*`, `/solve/*`, `/profil`) — middleware
   emitował `redirectTo=https://0.0.0.0:3000/<path>` (Docker bind
