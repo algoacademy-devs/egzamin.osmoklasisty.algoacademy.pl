@@ -201,7 +201,7 @@ def audit() -> None:
     if not OUTPUT_PATH.exists():
         print(f"No output yet at {OUTPUT_PATH}. Run merge first.", file=sys.stderr)
         return
-    data = json.loads(OUTPUT_PATH.read_text())
+    data = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
     issues: dict[str, list[str]] = defaultdict(list)
     for tid, text in data.items():
         # Old "Zdający otrzymuje ........ N p." remnants
