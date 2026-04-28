@@ -461,15 +461,22 @@ i nie ma już quoty wypada cicho.
 
 ## Next concrete step (if I walked away right now)
 
-Tasks 7, 8, 9, 10, 11, 12 done. Self-grade core flow is fully wired and badges are
-visible in both list views. KaTeX wrap landed surgically.
+**2026-04-28** UX polish (CEO request): 5 changes to SelfGradeForm + shells:
+1. `onCancel` prop removed — "Anuluj" button removed from form; trening shell nav shows
+   "Powrót" button → `setPhase("intro")` when in self-grade phase (instead of "Lista zadań" link).
+2. "Dodaj notatkę" `<details>` section removed; `note` state removed, hardcoded `""` on submit.
+3. "Pokaż treść zadania" `<details>` block removed from both shells' self-grade phase.
+4. Rubric highlight changed from `=== selectedPoints` to `<= selectedPoints`
+   (highlights all tiers up to and including selected).
+5. tsc clean, PR to main pending.
 
-Remaining work before this task closes:
-1. **Verify build** — `npx tsc --noEmit && npm run lint && npm run test` after KaTeX wrap.
-2. **E2E manual checklist** (spec § 9.3) — verify the full flow on mobile viewport.
-3. **`safeLogEvent('attempt.self_graded', ...)` gate** — currently API route logs it;
+Next: open PR to main.
+
+Remaining before task closes:
+1. **E2E manual checklist** (spec § 9.3) — verify the full flow on mobile viewport.
+2. **`safeLogEvent('attempt.self_graded', ...)` gate** — currently API route logs it;
    confirm the shell path doesn't double-log for anon LS-only attempts.
-4. **Docs closure**: update `current.md`, add `changelog-daily.md` entry, mark task done.
+3. **Docs closure**: update `current.md`, add `changelog-daily.md` entry, mark task done.
 
 ## Open questions / needs user input
 

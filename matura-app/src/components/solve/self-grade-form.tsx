@@ -11,17 +11,15 @@ const CLEANED: Record<string, string> = cleanedRubrics as Record<string, string>
 export interface SelfGradeFormProps {
   task: Task;
   onSubmit: (result: SelfGradeResult) => void;
-  onCancel: () => void;
 }
 
-export function SelfGradeForm({ task, onSubmit, onCancel }: SelfGradeFormProps) {
+export function SelfGradeForm({ task, onSubmit }: SelfGradeFormProps) {
   if (task.max_points < 1) return null;
-  return <SelfGradeFormInner task={task} onSubmit={onSubmit} onCancel={onCancel} />;
+  return <SelfGradeFormInner task={task} onSubmit={onSubmit} />;
 }
 
-function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
+function SelfGradeFormInner({ task, onSubmit }: SelfGradeFormProps) {
   const [selectedPoints, setSelectedPoints] = useState<number | null>(null);
-  const [note, setNote] = useState("");
 
   const chipValues = useMemo(
     () => Array.from({ length: task.max_points + 1 }, (_, i) => i),
@@ -44,7 +42,7 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
     onSubmit({
       points_awarded: selectedPoints,
       max_points: task.max_points,
-      note,
+      note: "",
       rubric_tier_index: null,
       graded_at: new Date().toISOString(),
     });
@@ -72,25 +70,16 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
       </div>
 
       {/* Action row immediately after chips — no scroll-to-find on mobile. */}
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex-1 py-2.5 rounded-md text-[12.5px] text-ink-subtle bg-transparent border border-[#d1d1d6] hover:bg-[#f7f7f4] dark:hover:bg-surface dark:border-border"
-        >
-          Anuluj
-        </button>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={selectedPoints === null}
-          className="flex-[1.5] py-2.5 rounded-md text-[12.5px] font-semibold text-white bg-[#16a34a] disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {selectedPoints === null
-            ? "Wybierz liczbę punktów"
-            : `Zapisz ocenę ${selectedPoints}/${task.max_points}`}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={handleSubmit}
+        disabled={selectedPoints === null}
+        className="w-full py-2.5 rounded-md text-[12.5px] font-semibold text-white bg-[#16a34a] disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {selectedPoints === null
+          ? "Wybierz liczbę punktów"
+          : `Zapisz ocenę ${selectedPoints}/${task.max_points}`}
+      </button>
 
       {/* Multi-etap notice — chip 0..max sums across all etaps. */}
       {isMultiEtap && (
@@ -132,21 +121,6 @@ function SelfGradeFormInner({ task, onSubmit, onCancel }: SelfGradeFormProps) {
         </a>
       )}
 
-      {/* Note (optional) — collapsed default. */}
-      <details className="group">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] text-ink-subtle hover:text-ink-muted">
-          <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
-          Dodaj notatkę (opcjonalnie)
-        </summary>
-        <textarea
-          rows={2}
-          maxLength={2000}
-          placeholder="Co zapamiętać?"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className="mt-2 w-full rounded-md border border-[#d1d1d6] dark:border-border bg-white dark:bg-surface dark:text-ink p-2 text-[12px] resize-vertical placeholder:text-ink-subtle focus:outline-none focus:ring-1 focus:ring-[#16a34a] focus:border-[#16a34a]"
-        />
-      </details>
     </div>
   );
 }
@@ -229,7 +203,7 @@ function RubricBody({
     <>
       {blocks.map((b, i) => {
         if (b.kind === "tier") {
-          const isSelected = selectedPoints === b.pts;
+          const isSelected = selectedPoints !== null && b.pts <= selectedPoints;
           return (
             <div
               key={i}
