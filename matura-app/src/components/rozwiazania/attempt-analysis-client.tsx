@@ -12,6 +12,7 @@ import { normalizeGradeResult } from "@/lib/grade-result-normalize";
 import { extractScore } from "@/lib/score";
 import { levelLabel } from "@/lib/task-presentation";
 import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
+import { CkeZasadyLink } from "@/components/ui/cke-zasady-link";
 import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-image";
 import { TaskDetailsModal } from "@/components/solve/task-details-modal";
 import type { Task } from "@/lib/types";
@@ -251,23 +252,11 @@ function CkeLinkSection({
       ? `${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`
       : task.pdf_urls.arkusz;
 
-  const zasadyHref =
-    task.zasady_pdf_page && task.zasady_pdf_page > 0
-      ? `${task.pdf_urls.zasady}#page=${task.zasady_pdf_page}`
-      : task.pdf_urls.zasady;
-
   return (
     <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-2">
       <h2 className="font-serif text-lg text-ink">Źródła CKE</h2>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <a
-          href={zasadyHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-chip px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted"
-        >
-          Schemat oceniania CKE →
-        </a>
+        <CkeZasadyLink task={task} />
         <a
           href={arkuszHref}
           target="_blank"

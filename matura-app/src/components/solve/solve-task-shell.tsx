@@ -454,8 +454,6 @@ export function SolveTaskShell({
     [searchParams, task.id],
   );
 
-  const taskContentHref = `/solve/${task.id}`;
-
   /** Deep-link to a saved submission on this task (mirrors /progress list). */
   const buildAttemptHref = useCallback(
     (attemptId: string) => {
@@ -1348,13 +1346,14 @@ export function SolveTaskShell({
 
       <div className="mx-auto max-w-xl space-y-3">
         <div className="pb-1">
-          <Link
-            href={taskContentHref}
+          <button
+            type="button"
+            onClick={() => setPhase("intro")}
             className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-sm px-1.5 text-xs text-ink-subtle transition-colors hover:text-ink-muted"
           >
             <BackIcon aria-hidden="true" width={12} height={12} />
             Treść zadania
-          </Link>
+          </button>
         </div>
 
         {/* Invariant G: the single `<input type="file">` with

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { Task } from "@/lib/types";
 import type { SelfGradeResult } from "@/lib/attempts";
 import { MathText } from "@/components/math-text";
+import { CkeZasadyLink } from "@/components/ui/cke-zasady-link";
 import cleanedRubrics from "@/data/cleaned-rubrics-v2.json";
 
 const CLEANED: Record<string, string> = cleanedRubrics as Record<string, string>;
@@ -110,16 +111,7 @@ function SelfGradeFormInner({ task, onSubmit }: SelfGradeFormProps) {
       </div>
 
       {/* PDF link — escape hatch for math-heavy or multi-etap tasks. */}
-      {task.pdf_urls.zasady && (
-        <a
-          href={task.pdf_urls.zasady}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[11px] text-ink-subtle hover:text-ink-muted underline decoration-dotted self-start"
-        >
-          📄 Otwórz oryginalne zasady oceniania (PDF CKE)
-        </a>
-      )}
+      <CkeZasadyLink task={task} />
 
     </div>
   );
