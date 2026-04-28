@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { SearchIcon, ChevronDownIcon } from "@/components/ui/icons";
+import { ChevronDownIcon } from "@/components/ui/icons";
 import { formatSubTag } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
@@ -162,6 +162,7 @@ export function FilterBar(props: FilterBarProps) {
   const [inputValue, setInputValue] = useState(query);
   const [prevQuery, setPrevQuery] = useState(query);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showFilters, setShowFilters] = useState(hasActiveFilters);
 
   if (query !== prevQuery) {
     setPrevQuery(query);
@@ -177,22 +178,46 @@ export function FilterBar(props: FilterBarProps) {
     }, 200);
   }
 
-  return (
-    <div className="space-y-3 w-full">
-      {/* SEARCH */}
-      {/* <label className="flex flex-1 items-center gap-2 rounded-md border border-border bg-surface px-3 py-2.5">
-        <SearchIcon width={16} height={16} />
-        <input
-          type="search"
-          value={inputValue}
-          onChange={(e) => handleQueryChange(e.target.value)}
-          placeholder="Szukaj zadania…"
-          className="w-full bg-transparent outline-none text-sm"
-        />
-      </label> */}
+  const activeCount =
+    (year !== "all" ? 1 : 0) +
+    (subTag !== "all" ? 1 : 0) +
+    (taskType !== "all" ? 1 : 0) +
+    (ratingMin !== (ratingPresets[0]?.min ?? 800) ||
+    ratingMax !== (ratingPresets[0]?.max ?? 2200)
+      ? 1
+      : 0) +
+    (sort !== "year" || dir !== "desc" ? 1 : 0);
 
-      {/* FILTER CARD */}
-      <div className="outline outline-border rounded-md bg-surface p-4 flex flex-col gap-3">
+  return (
+    <div className="space-y-2 w-full">
+      {/* Mobile toggle — hidden on lg+ where the card is always visible */}
+      <button
+        type="button"
+        onClick={() => setShowFilters((v) => !v)}
+        className="lg:hidden flex w-full items-center justify-between rounded-md border border-border bg-surface px-3 py-2.5"
+      >
+        <span className="flex items-center gap-2 text-sm font-medium text-ink">
+          Filtry
+          {activeCount > 0 && (
+            <span className="inline-flex items-center rounded-full bg-ink px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-surface">
+              {activeCount}
+            </span>
+          )}
+        </span>
+        <ChevronDownIcon
+          width={16}
+          height={16}
+          aria-hidden="true"
+          className={`text-ink-muted transition-transform ${showFilters ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {/* FILTER CARD — always visible on lg+, toggled on mobile */}
+      <div
+        className={`outline outline-border rounded-md bg-surface p-4 flex-col gap-3 ${
+          showFilters ? "flex" : "hidden"
+        } lg:flex`}
+      >
         {/* TYPE */}
         <section className="flex flex-col gap-1.5">
           <label className="text-[11px] uppercase text-ink-subtle">
