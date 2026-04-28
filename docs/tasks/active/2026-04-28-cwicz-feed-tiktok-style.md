@@ -353,6 +353,15 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
   `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
   patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **Tinder-style fast-swipe-down → exit feed**:
+  [HUMAN] "zeby dalo sie zarowno scrollnac w dol i nowe zadanie, jak
+  i scorllnac w dol szybciutko co powoduje otworzenie dolnego
+  navbaru ... cos jak w tinderze i guess?". Wprowadzony osobny próg
+  `DISMISS_DISTANCE_PX=180 + DISMISS_VELOCITY=900` w `handleDragEnd`
+  PRZED zwykłym swipedDown. Strong fast pull-down (≥180px AND ≥900
+  vy) → `router.push("/")`. Zwykły back-nav (≥40px floor + 90px lub
+  300vy) niezmieniony. Wymaga celowego mocnego flicka żeby przypadkowy
+  back-nav nie wyrzucał z feeda.
 - 2026-04-29 — [AGENT] **Rail icons + visible captions**: [HUMAN]
   "na mobile to jest wgl nie czytelne do czego tamte przyciski sluza".
   `IconButton` w `feed-rail-actions.tsx` rozszerzony o `caption` prop —
