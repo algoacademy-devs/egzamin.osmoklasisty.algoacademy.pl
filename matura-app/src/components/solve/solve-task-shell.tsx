@@ -446,6 +446,7 @@ export function SolveTaskShell({
   const router = useRouter();
   const attemptIdFromUrl = searchParams.get("attempt");
   const backToProgressList = searchParams.get("from") === "progress";
+  const fromTrening = searchParams.get("from") === "trening";
   const buildSolveHref = useCallback(
     (taskId: string) => {
       const next = new URLSearchParams(searchParams.toString());
@@ -1327,13 +1328,15 @@ export function SolveTaskShell({
               href={
                 backToProgressList
                   ? "/progress"
-                  : hrefToZadaniaList(searchParams)
+                  : fromTrening
+                    ? "/zadania?view=trening"
+                    : hrefToZadaniaList(searchParams)
               }
               className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
               style={{ transition: "color var(--motion-fast) ease-out" }}
             >
               <BackIcon width={14} height={14} aria-hidden="true" />
-              {backToProgressList ? "Postępy" : "Lista zadań"}
+              {backToProgressList ? "Postępy" : fromTrening ? "Ćwicz" : "Lista zadań"}
             </Link>
           </div>
         ) : null}
@@ -1387,6 +1390,7 @@ export function SolveTaskShell({
             sequentialPrev={sequentialPrev}
             sequentialNext={sequentialNext}
             buildSolveHref={buildSolveHref}
+            fromTrening={fromTrening}
           />
         ) : null}
 
@@ -1750,6 +1754,7 @@ function SolveIntro({
   sequentialPrev,
   sequentialNext,
   buildSolveHref,
+  fromTrening,
 }: {
   task: Task;
   isInstantGrade: boolean;
@@ -1781,6 +1786,7 @@ function SolveIntro({
   sequentialPrev: TaskListItem | null;
   sequentialNext: TaskListItem | null;
   buildSolveHref: (taskId: string) => string;
+  fromTrening: boolean;
 }) {
   return (
     <div className="space-y-3">
@@ -2007,6 +2013,15 @@ function SolveIntro({
               <span aria-hidden="true">✏️</span>
               <span>Oceń samodzielnie</span>
             </button>
+          ) : null}
+
+          {fromTrening ? (
+            <Link
+              href={`/zadania?view=trening&skip=${task.id}`}
+              className="block text-center text-sm text-ink-subtle hover:text-ink-muted py-1"
+            >
+              Pomiń to zadanie →
+            </Link>
           ) : null}
 
           <SequentialTaskNav
