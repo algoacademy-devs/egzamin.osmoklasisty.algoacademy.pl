@@ -34,6 +34,10 @@ SequentialTaskNav: zmiana z justify-between/grid-cols-2 na justify-center gap-2,
 
 Na mobile przyciski prev/next są teraz wyższe 36px zamiast 44px, a ikona 14px zamiast 16px; desktop bez zmian.
 
+## 2026-04-28 — usunięto "Lista zadań" i "Pomiń" z widoku Ćwicz / solve
+
+Nav-row back-link (Lista zadań/Postępy/Ćwicz) wycięty z solve-task-shell; link "Pomiń to zadanie" w SolveIntro (`fromTrening`) wycięty; dead vars `backToProgressList`/`fromTrening` usunięte.
+
 ## 2026-04-27 — baza zadań: filtry zwinięte za przyciskiem "Filtry" na mobile z badge liczby aktywnych, usunięto sort po % rozwiązań, naprawiono sort po numerze zadania, usunięto "Masz nieczytelne pismo..." z solve flow
 
 Na mobile (< lg) cały blok filtrów domyślnie ukryty, przycisk z odznaczką otwiera/zamyka; opcja „% rozwiązań" usunięta z sortowania (niezrozumiała dla studentów); sort po numerze naprawiony (był de facto sortem po roku); `<details>` z podpowiedzią dla nieczytelnego pisma usunięty ze strony rozwiązywania (stan `studentText` + API niezmienione).
