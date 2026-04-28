@@ -841,6 +841,7 @@ export function SolveTaskShell({
         raw: {
           points_awarded: correct ? 1 : 0,
           max_points: 1,
+          selected_answer: chosen,
           selected_tf: chosen,
           correct_tf: task.answer_key,
           instant_kind: "closed_tf",
@@ -922,6 +923,7 @@ export function SolveTaskShell({
         raw: {
           points_awarded: correct ? 2 : 0,
           max_points: 2,
+          selected_answer: joined,
           selected_three_digit: joined,
           instant_kind: "three_digit",
         },

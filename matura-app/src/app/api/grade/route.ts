@@ -711,6 +711,18 @@ export async function POST(request: Request) {
       // footprint is the `anon_grade_counters` row + `events` audit trail).
       // Logged users (free + premium) get the full attempts row.
       if (tier !== "anon" && userId) {
+        // Extract JPEG bytes from data URL for photo_data column.
+        // Never log the buffer (PII — student handwriting).
+        let photoBuffer: Buffer | null = null;
+        try {
+          const commaIdx = photoDataUrl.indexOf(",");
+          if (commaIdx !== -1) {
+            photoBuffer = Buffer.from(photoDataUrl.slice(commaIdx + 1), "base64");
+          }
+        } catch {
+          // Non-fatal — attempt persists without photo
+        }
+
         insertAttempt({
           id: attemptId,
           userId,
@@ -732,6 +744,7 @@ export async function POST(request: Request) {
           isPremiumGrade: isPremium,
           durationMs,
           result: result as unknown as Record<string, unknown>,
+          photoData: photoBuffer ?? undefined,
         })
           .then(() => {
             safeLogEvent("grading.succeeded", userId, {

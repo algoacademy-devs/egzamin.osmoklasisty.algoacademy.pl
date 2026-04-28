@@ -227,10 +227,7 @@ export function ProgressRecentAttempts() {
               return (
                 <li key={a.id}>
                   <Link
-                    href={`/solve/${a.taskId}?${new URLSearchParams({
-                      attempt: a.id,
-                      from: "rozwiazania",
-                    }).toString()}`}
+                    href={`/rozwiazania/${a.taskId}/${a.id}`}
                     className={
                       "flex flex-col gap-1 rounded-md border px-4 py-3 transition sm:flex-row sm:items-baseline sm:justify-between " +
                       `${cardBgByTone[tone]} ` +
