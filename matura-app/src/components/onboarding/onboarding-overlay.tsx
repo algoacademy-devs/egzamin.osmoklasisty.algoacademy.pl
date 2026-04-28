@@ -48,21 +48,21 @@ const STEPS: StepConfig[] = [
     index: 3,
     eyebrow: "3 z 5 — Progres",
     title: "Pamiętamy, w czym jesteś dobry.",
-    body: "Każde rozwiązane zadanie zasila Twój ranking po temacie. System dobiera kolejne zadania pod Twoje słabe miejsca, żebyś nie tracił czasu na to, co już umiesz.",
+    body: "Każde rozwiązane zadanie zasila Twój ranking po temacie. System dobiera kolejne zadania pod Twoje słabe miejsca. Dzięki temu nie tracisz czasu na to, co już umiesz.",
     visual: "progres",
   },
   {
     index: 4,
     eyebrow: "4 z 5 — Trening",
     title: "Zrób zdjęcie. Dostaniesz punkty.",
-    body: "Robisz zdjęcie rozwiązania na kartce i w ~30 sekund widzisz, ile punktów dostałoby się na maturze — z komentarzem do każdego kryterium z rubryki CKE.",
+    body: "Robisz zdjęcie rozwiązania na kartce i w ~30 sekund widzisz, ile punktów dostałoby Twoje rozwiązanie na maturze — z komentarzem do każdego kryterium z rubryki CKE.",
     visual: "trening",
   },
   {
     index: 5,
     eyebrow: "5 z 5 — Konto",
     title: "Załóż konto, żeby odsyłać rozwiązania.",
-    body: "Bez konta przeglądasz bazę i progres. Z kontem odsyłasz zdjęcia rozwiązań do oceny i zapisujesz postępy między urządzeniami.",
+    body: "Bez konta możesz sprawdzać swoje rozwiązania manualnie, a progres zapisuje się tylko na urządzeniu, na którym aktualnie jesteś. Zakładając konto możesz odsyłać za darmo rozwiązania do oceny za pomocą AI oraz zapisujesz postępy między urządzeniami.",
     visual: "konto",
   },
 ];
@@ -175,6 +175,11 @@ export function OnboardingOverlay() {
         >
           {config.body}
         </p>
+        {step === 1 && (
+          <p className="mt-2 text-xs text-ink-subtle">
+            Później możesz zmienić swój wybór w zakładce &bdquo;Profil&rdquo;.
+          </p>
+        )}
 
         <div className="mt-5">
           <StepVisual
@@ -348,12 +353,7 @@ function StepVisual({ visual, selectedLevel, onSelectLevel }: StepVisualProps) {
       </div>
     );
   }
-  return (
-    <div className="rounded-md border border-border bg-ground p-4 text-xs text-ink-muted">
-      Konto przenosi Twoje postępy między telefonem a laptopem i odblokowuje
-      odsyłanie rozwiązań do oceny.
-    </div>
-  );
+  return null;
 }
 
 export default OnboardingOverlay;
