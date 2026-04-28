@@ -1,0 +1,228 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useTransform,
+  type PanInfo,
+} from "framer-motion";
+import type { FeedTaskItem } from "@/lib/feed/feed-task";
+import { findFeedTask } from "@/lib/feed/feed-task";
+import { useFeedQueue } from "@/lib/feed/use-feed-queue";
+import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
+import { FeedCard } from "@/components/feed/feed-card";
+import { FeedHud, loadAutoAdvance } from "@/components/feed/feed-hud";
+import { FeedRailActions } from "@/components/feed/feed-rail-actions";
+import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
+
+export interface FeedShellProps {
+  tasks: FeedTaskItem[];
+}
+
+const SWIPE_DISTANCE_PX = 90;
+const SWIPE_VELOCITY = 500;
+const AUTO_ADVANCE_MS = 2000;
+
+type ExitDirection = "up" | "down" | null;
+
+export function FeedShell({ tasks }: FeedShellProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialFromUrl = searchParams.get("t");
+  const initialTaskId =
+    initialFromUrl && findFeedTask(tasks, initialFromUrl)
+      ? initialFromUrl
+      : null;
+
+  const queue = useFeedQueue(tasks, initialTaskId);
+  const [exit, setExit] = useState<ExitDirection>(null);
+  const [hasResultForCurrent, setHasResultForCurrent] = useState(false);
+  const autoTimerRef = useRef<number | null>(null);
+
+  const dragY = useMotionValue(0);
+  const dragOpacity = useTransform(dragY, [-200, 0, 200], [0.4, 1, 0.4]);
+
+  // Reset per-card state when card changes — legitimate state-from-prop
+  // reset; alternative (key on a child wrapper) would need restructuring.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHasResultForCurrent(false);
+    if (autoTimerRef.current !== null) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+  }, [queue.currentTaskId]);
+
+  // Cleanup pending auto-advance on unmount.
+  useEffect(() => {
+    return () => {
+      if (autoTimerRef.current !== null) {
+        window.clearTimeout(autoTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleAdvance = useCallback(() => {
+    if (autoTimerRef.current !== null) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+    queue.advance();
+  }, [queue]);
+
+  const handleBack = useCallback(() => {
+    if (autoTimerRef.current !== null) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+    queue.back();
+  }, [queue]);
+
+  const handleSolved = useCallback(() => {
+    setHasResultForCurrent(true);
+    if (loadAutoAdvance()) {
+      autoTimerRef.current = window.setTimeout(() => {
+        handleAdvance();
+      }, AUTO_ADVANCE_MS);
+    }
+  }, [handleAdvance]);
+
+  useKeyboardNavigation({
+    onUp: handleAdvance,
+    onDown: queue.canGoBack ? handleBack : undefined,
+  });
+
+  // Sync URL with current task — back/refresh resumes the same card.
+  useEffect(() => {
+    if (!queue.currentTaskId) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("t") === queue.currentTaskId) return;
+    url.searchParams.set("t", queue.currentTaskId);
+    window.history.replaceState({}, "", url.toString());
+  }, [queue.currentTaskId]);
+
+  const handleDragEnd = (
+    _event: PointerEvent | MouseEvent | TouchEvent,
+    info: PanInfo,
+  ) => {
+    const dy = info.offset.y;
+    const vy = info.velocity.y;
+
+    const swipedUp = dy < -SWIPE_DISTANCE_PX || vy < -SWIPE_VELOCITY;
+    const swipedDown = dy > SWIPE_DISTANCE_PX || vy > SWIPE_VELOCITY;
+
+    if (swipedUp) {
+      setExit("up");
+      window.setTimeout(() => {
+        handleAdvance();
+        setExit(null);
+        dragY.set(0);
+      }, 180);
+      return;
+    }
+
+    if (swipedDown && queue.canGoBack) {
+      setExit("down");
+      window.setTimeout(() => {
+        handleBack();
+        setExit(null);
+        dragY.set(0);
+      }, 180);
+      return;
+    }
+
+    dragY.set(0);
+  };
+
+  const exitY =
+    exit === null
+      ? 0
+      : exit === "up"
+        ? -(typeof window === "undefined" ? 800 : window.innerHeight)
+        : typeof window === "undefined"
+          ? 800
+          : window.innerHeight;
+
+  const handleShare = async () => {
+    if (!queue.currentTask) return;
+    const url = `${window.location.origin}/task/${queue.currentTask.id}`;
+    if (typeof navigator !== "undefined" && "share" in navigator) {
+      try {
+        await navigator.share({
+          title: `Zadanie ${queue.currentTask.number}`,
+          url,
+        });
+        return;
+      } catch {
+        // User cancelled or unsupported — fall through to clipboard.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // ignore — share simply unavailable on this device.
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ground">
+      <FeedHud onClose={() => router.push("/")} />
+
+      <div className="relative flex flex-1 flex-col overflow-hidden">
+        <AnimatePresence mode="wait" initial={false}>
+          {queue.currentTask ? (
+            <motion.div
+              key={queue.currentTask.id}
+              className="absolute inset-0 flex flex-col touch-none"
+              style={{ y: dragY, opacity: dragOpacity }}
+              drag="y"
+              dragElastic={0.3}
+              dragMomentum={false}
+              onDragEnd={handleDragEnd}
+              initial={{ y: 60, opacity: 0 }}
+              animate={
+                exit === null
+                  ? { y: 0, opacity: 1 }
+                  : { y: exitY, opacity: 0, transition: { duration: 0.18 } }
+              }
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+            >
+              <FeedCard
+                task={queue.currentTask}
+                onSolved={handleSolved}
+                onAdvance={handleAdvance}
+              />
+            </motion.div>
+          ) : (
+            <div className="flex flex-1 items-center justify-center text-sm text-ink-muted">
+              Ładowanie feed&hellip;
+            </div>
+          )}
+        </AnimatePresence>
+
+        {queue.currentTask && (
+          <FeedRailActions
+            taskId={queue.currentTask.id}
+            showAfterSubmit={hasResultForCurrent}
+            canSkip={queue.canSkip}
+            onSkip={queue.skipCurrent}
+            onShare={handleShare}
+          />
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+        <span className="rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
+          {queue.canGoBack ? "↑ wstecz · ↓ następne" : "↓ następne"}
+        </span>
+      </div>
+
+      <FeedOnboardingOverlay />
+    </div>
+  );
+}
+
+export default FeedShell;

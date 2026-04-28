@@ -19,6 +19,7 @@
   "dependencies": {
     "@google/genai": "^1.49.0",
     "drizzle-orm": "^0.45.2",
+    "framer-motion": "^12.38.0",
     "katex": "^0.16.45",
     "next": "16.2.3",
     "pg": "^8.20.0",
