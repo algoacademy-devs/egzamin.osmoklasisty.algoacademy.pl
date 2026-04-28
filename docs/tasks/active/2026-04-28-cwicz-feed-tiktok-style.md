@@ -271,7 +271,31 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     401 dla anon, BG hook → error → "Spróbuj ponownie" UI. Proper
     RegistrationPromptModal trigger to follow-up.
   - `tsc` + lint clean (15 warnings, all pre-existing). Forbidden-
-    paths diff vs origin/main = empty.
+    paths diff vs origin/main = empty. Commit `0e7a61b`, pushed.
+- 2026-04-29 — [AGENT] **Polish iter 1** (live dev feedback):
+  - **One-tap photo**: AI intro button driving plain `setPhase("capture")`
+    nadal pokazywało drugi button "Zrób zdjęcie rozwiązania" w
+    kapture phase. [HUMAN] "klikam sprawdz z AI i to mi natychmiast
+    robi zdjecie do ai". Restruktura: hidden file input osadzony w
+    grader (intro phase), AI button woła `introFileInputRef.click()`,
+    onChange ustawia `pickedPhoto` + setPhase("capture"). 
+    `FeedCardInputPhoto` przyjmuje teraz `initialFile?: File | null`
+    i lazy-init `picked` z niego — preview + studentText + send od
+    razu, bez extra tapu. Re-picking obsługiwany przez ucisz inputu
+    (`value=""`) po każdym onChange.
+  - **Self-grade chips no-wrap**: [HUMAN] "kafelki z punktami
+    powinny constantly zawsze sie miescic w 1 row" + "kazdy zajmuje
+    tyle samo miejsca". Usunięcie `flex-wrap` + `min-w-[56px]` na
+    rzecz `flex` (no wrap) + `flex-1 min-w-0` + skrócenie label do
+    samej cyfry (zamiast "n pkt"). Wszystkie chipy równa szerokość
+    niezależnie od liczby (0..6 = 7 chipów na ~46px każdy na 390px).
+  - **Bottom pill onboarding-only**: [HUMAN] "↑ wstecz · ↓ nastepne
+    powinno wyswietlac sie co najwyzej na samym poczatku, nie pozniej
+    ... wkurzajace juz dla usera". Stan `hintConsumed` w shellu —
+    flipowany na true przez `handleAdvance` / `handleBack` (pierwszy
+    swipe), pillem ukrywanym po. Wyjątek: dot indicator BG pozostaje
+    widoczny (renderowany na pillu nawet gdy "consumed", bo to inny
+    sygnał niż hint).
 - 2026-04-28 EOD — [AGENT] **Edge case discovered**: arkusz-image 404
   na `/api/solve/arkusz-image?id=...` na świeżym dev (PDFy gitignored,
   ~190MB, one-time download). Nie blokuje funkcjonalności feed (placeholder

@@ -148,20 +148,25 @@ function FeedSelfGradeReady({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      {/* Equal-width chips, single row regardless of count. flex-1 +
+          min-w-0 + flex (no wrap) gives every chip the exact same
+          fraction of the row, so 5/6 don't suddenly grow when the
+          earlier chips fit one set of widths and 5/6 wrap to a wider
+          second row ([HUMAN] 2026-04-29). */}
+      <div className="flex gap-1.5">
         {chipValues.map((n) => (
           <button
             key={n}
             type="button"
             onClick={() => setSelectedPoints(n)}
             className={[
-              "min-w-[56px] flex-1 rounded-md border py-2.5 text-[14px] font-bold transition-colors",
+              "flex-1 min-w-0 rounded-md border py-2.5 text-[13.5px] font-bold transition-colors",
               selectedPoints === n
                 ? "border-[#16a34a] bg-[#16a34a] text-white"
                 : "border-border bg-surface text-ink",
             ].join(" ")}
           >
-            {n} pkt
+            {n}
           </button>
         ))}
       </div>

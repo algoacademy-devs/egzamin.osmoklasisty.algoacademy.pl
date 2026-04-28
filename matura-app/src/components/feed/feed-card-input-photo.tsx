@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from "react";
 
 export interface FeedCardInputPhotoProps {
   taskId: string;
+  /**
+   * Pre-picked file from the intro tap. The intro AI button drives the
+   * file picker directly so the user only takes one tap to start; this
+   * component then shows preview + send. May be null if the user lands
+   * here some other way (programmatic phase change, retry path).
+   */
+  initialFile: File | null;
   onSubmit: (formData: FormData) => void;
   onCancel: () => void;
 }
@@ -15,10 +22,14 @@ interface PickedFile {
 
 export function FeedCardInputPhoto({
   taskId,
+  initialFile,
   onSubmit,
   onCancel,
 }: FeedCardInputPhotoProps) {
-  const [picked, setPicked] = useState<PickedFile | null>(null);
+  const [picked, setPicked] = useState<PickedFile | null>(() => {
+    if (!initialFile) return null;
+    return { file: initialFile, previewUrl: URL.createObjectURL(initialFile) };
+  });
   const [studentText, setStudentText] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -51,15 +62,6 @@ export function FeedCardInputPhoto({
 
   return (
     <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
-      {!picked && (
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="rounded-pill bg-accent px-4 py-3 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
-        >
-          📷 Zrób zdjęcie rozwiązania
-        </button>
-      )}
       <input
         ref={fileInputRef}
         type="file"
@@ -68,6 +70,19 @@ export function FeedCardInputPhoto({
         onChange={handlePicked}
         className="hidden"
       />
+      {!picked && (
+        // Fallback path — initialFile from intro tap should always carry
+        // us straight to the preview branch. This branch fires only if
+        // the user reaches capture phase without a pre-picked file
+        // (e.g. retry after error, programmatic phase change).
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="rounded-pill bg-accent px-4 py-3 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+        >
+          📷 Zrób zdjęcie rozwiązania
+        </button>
+      )}
       {picked && (
         <>
           <div className="overflow-hidden rounded-sm border border-border bg-surface">

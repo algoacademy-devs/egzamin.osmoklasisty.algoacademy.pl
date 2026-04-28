@@ -66,6 +66,10 @@ export function FeedShell({ tasks }: FeedShellProps) {
   const queue = useFeedQueue(tasks, initialTaskId);
   const [exit, setExit] = useState<ExitDirection>(null);
   const [hasResultForCurrent, setHasResultForCurrent] = useState(false);
+  // Bottom pill is an onboarding hint — show on the very first card
+  // only, hide as soon as the user does a swipe ([HUMAN] 2026-04-29:
+  // "co najwyzej na samym poczatku, nie pozniej").
+  const [hintConsumed, setHintConsumed] = useState(false);
   const autoTimerRef = useRef<number | null>(null);
 
   // Q1 + Q8 [HUMAN]: AI grading runs in background. Toast pings the user
@@ -145,6 +149,7 @@ export function FeedShell({ tasks }: FeedShellProps) {
       window.clearTimeout(autoTimerRef.current);
       autoTimerRef.current = null;
     }
+    setHintConsumed(true);
     queue.advance();
   }, [queue]);
 
@@ -153,6 +158,7 @@ export function FeedShell({ tasks }: FeedShellProps) {
       window.clearTimeout(autoTimerRef.current);
       autoTimerRef.current = null;
     }
+    setHintConsumed(true);
     queue.back();
   }, [queue]);
 
@@ -295,17 +301,23 @@ export function FeedShell({ tasks }: FeedShellProps) {
         )}
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-        <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
-          {queue.canGoBack ? "↑ wstecz · ↓ następne" : "↓ następne"}
-          {unseenBg && (
-            <span
-              aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
-            />
-          )}
-        </span>
-      </div>
+      {(!hintConsumed || unseenBg) && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+          <span className="relative rounded-pill bg-ground/80 px-2 text-[11px] text-ink-subtle backdrop-blur-sm">
+            {hintConsumed
+              ? ""
+              : queue.canGoBack
+                ? "↑ wstecz · ↓ następne"
+                : "↓ następne"}
+            {unseenBg && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-accent"
+              />
+            )}
+          </span>
+        </div>
+      )}
 
       <FeedBgToast visible={Boolean(toastMessage)} message={toastMessage ?? ""} />
 

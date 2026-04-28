@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   saveAttempt,
   type SelfGradeResult,
@@ -128,6 +128,22 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     message: string;
     quotaExceeded: boolean;
   } | null>(null);
+  // Pre-picked file from the intro AI button. Click intro → opens the
+  // OS camera/picker directly, on file pick we drop into capture phase
+  // with the file already loaded (preview + send, no extra tap to pick).
+  const [pickedPhoto, setPickedPhoto] = useState<File | null>(null);
+  const introFileInputRef = useRef<HTMLInputElement>(null);
+
+  function handleIntroFilePick(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ): void {
+    const f = event.target.files?.[0] ?? null;
+    // Reset so re-picking the same file fires another change event.
+    if (introFileInputRef.current) introFileInputRef.current.value = "";
+    if (!f) return;
+    setPickedPhoto(f);
+    setPhase("capture");
+  }
 
   // Re-attach to module-singleton BG store when this card mounts (swipe-back
   // to a task we previously submitted, or HMR). Subscribes to state events
@@ -346,14 +362,19 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
     return (
       <FeedCardInputPhoto
         taskId={task.id}
+        initialFile={pickedPhoto}
         onSubmit={(formData) => {
           bgSubmit(task.id, formData);
           // The subscribe effect will flip us to grading-bg when the
           // store emits its first pending event, but flip preemptively
           // to avoid a one-render flash of intro.
           setPhase("grading-bg");
+          setPickedPhoto(null);
         }}
-        onCancel={() => setPhase("intro")}
+        onCancel={() => {
+          setPickedPhoto(null);
+          setPhase("intro");
+        }}
       />
     );
   }
@@ -387,9 +408,17 @@ export function FeedCardGrader({ task, onSolved, onAdvance }: FeedCardGraderProp
       <p className="text-xs text-ink-muted">
         Rozwiąż na papierze, potem wybierz, jak chcesz sprawdzić.
       </p>
+      <input
+        ref={introFileInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={handleIntroFilePick}
+        className="hidden"
+      />
       <button
         type="button"
-        onClick={() => setPhase("capture")}
+        onClick={() => introFileInputRef.current?.click()}
         className="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
       >
         <span aria-hidden="true">📷</span> Sprawdź z AI
