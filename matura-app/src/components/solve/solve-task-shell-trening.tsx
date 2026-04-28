@@ -1330,7 +1330,7 @@ export function SolveTaskShellTrening({
   // ═════════════════════════════════════════════════════════════════════
 
   return (
-    <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
+    <main className="min-h-screen bg-ground px-4 pt-5 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8 lg:pb-8">
       {showConfetti ? (
         <Confetti
           recycle={false}

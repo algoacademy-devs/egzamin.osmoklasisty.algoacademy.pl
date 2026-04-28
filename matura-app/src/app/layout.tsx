@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
 import { Nunito, Fraunces } from "next/font/google";
 import "./globals.css";
-import { AttemptToast } from "@/components/shell/attempt-toast";
-import { GradingNavCapture } from "@/components/shell/grading-nav-capture";
-import { BottomTabBar } from "@/components/shell/bottom-tab-bar";
-import { DesktopTopBar } from "@/components/shell/desktop-top-bar";
-import { MobileTopBar } from "@/components/shell/mobile-top-bar";
-import { Sidebar } from "@/components/shell/sidebar";
+import { AppShell } from "@/components/shell/app-shell";
 import { BreadcrumbTracker } from "@/components/feedback/breadcrumb-tracker";
 import { FeedbackWidget } from "@/components/feedback/feedback-widget";
 import { getUser } from "@/lib/auth/get-user";
 import { buildLogoutUrl, buildLoginUrl } from "@/lib/auth/auth-urls";
-import { headers } from "next/headers";
 import { SessionProvider } from "@/lib/auth/session-context";
 import { AttemptsHydrator } from "@/components/shell/attempts-hydrator";
 import { PaymentCelebration } from "@/components/shell/payment-celebration";
@@ -70,18 +64,11 @@ export default async function RootLayout({
   // The session cookie lives on `.algoacademy.pl` and is owned by
   // algoacademy.pl's better-auth.
   //
-  // Shell visibility: anon users see the nav shell on every page EXCEPT "/"
-  // (landing) and "/cwicz/feed" (TikTok-style full-bleed feed). Both keep
-  // a single-viewport design where the shell's <main min-h-screen> would
-  // produce visible page-scroll under a fixed-dvh overlay on iOS Safari
-  // (100vh = largest viewport with toolbar collapsed > visible viewport).
-  // Middleware sets "x-pathname" on every page request so we can check
-  // here without a client-side usePathname() call.
-  const headersList = await headers();
-  const currentPathname = headersList.get("x-pathname") ?? "/";
-  const showShell =
-    currentPathname !== "/" && !currentPathname.startsWith("/cwicz/feed");
-
+  // Shell visibility (hidden on "/" landing + "/cwicz/feed*") is decided in
+  // `<AppShell>` via usePathname() — root layouts are rendered once per
+  // request and reused across client-side navigations, so a server-only
+  // pathname check stays stale until reload (e.g. /cwicz/feed → /solve/[id]
+  // used to leave the bottom nav hidden).
   const user = await getUser();
   const displayName = user?.name?.trim() || user?.email || null;
   const logoutUrl = buildLogoutUrl();
@@ -106,37 +93,13 @@ export default async function RootLayout({
     >
       <body className="min-h-ful bg-ground text-ink">
         <SessionProvider user={user} isPremium={isPremium}>
-        {showShell ? (
-          // App shell — shown on all pages except "/" (landing).
-          // Anon users get the same shell as logged-in; sidebar differs:
-          // logged-in → display name + "Wyloguj", anon → "Zaloguj się" CTA.
-          //   Mobile (<1024px): single flex column — MobileTopBar + main +
-          //     BottomTabBar. Sidebar + DesktopTopBar hidden.
-          //   Desktop (≥1024px): 2-col grid [248px sidebar | 1fr right col].
-          //     Sidebar spans full height. Right col is a flex column:
-          //     DesktopTopBar (sticky, h-10) above main content.
-          <div className="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-            <div className="hidden lg:block">
-              <Sidebar
-                displayName={displayName}
-                logoutUrl={user ? logoutUrl : undefined}
-                loginUrl={loginUrl ?? undefined}
-              />
-            </div>
-            <div className="flex min-h-screen bg-white flex-col lg:min-h-screen">
-              <MobileTopBar />
-              <DesktopTopBar />
-              <main className="flex-1 pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0">
-                {children}
-              </main>
-              <BottomTabBar />
-            </div>
-            <GradingNavCapture />
-            <AttemptToast />
-          </div>
-        ) : (
-          children
-        )}
+        <AppShell
+          displayName={displayName}
+          logoutUrl={user ? logoutUrl : null}
+          loginUrl={loginUrl ?? null}
+        >
+          {children}
+        </AppShell>
         <BreadcrumbTracker />
         <FeedbackWidget />
         <AttemptsHydrator />
