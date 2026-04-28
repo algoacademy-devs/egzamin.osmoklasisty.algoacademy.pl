@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — usunięto "Lista zadań" i "Pomiń" z widoku Ćwicz
+
+Back-link "Lista zadań"/"Postępy" wycięty z solve-task-shell (fazy intro/result/self-grade); przycisk "Pomiń" + cały mechanizm skip-set wycięty z TreningSingleTask; dead imports/state posprzątane.
+
 ## 2026-04-27 — baza zadań: filtry zwinięte za przyciskiem "Filtry" na mobile z badge liczby aktywnych, usunięto sort po % rozwiązań, naprawiono sort po numerze zadania, usunięto "Masz nieczytelne pismo..." z solve flow
 
 Na mobile (< lg) cały blok filtrów domyślnie ukryty, przycisk z odznaczką otwiera/zamyka; opcja „% rozwiązań" usunięta z sortowania (niezrozumiała dla studentów); sort po numerze naprawiony (był de facto sortem po roku); `<details>` z podpowiedzią dla nieczytelnego pisma usunięty ze strony rozwiązywania (stan `studentText` + API niezmienione).

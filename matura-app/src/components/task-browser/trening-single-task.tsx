@@ -29,15 +29,11 @@ import type { TaskListItem } from "@/lib/types";
 import { ArrowRightIcon } from "@/components/ui/icons";
 
 /**
- * Trening single-task view — replaces the 3-card RecommendedTaskCard +
- * WorstTopicsWidget surface. Per [HUMAN] 2026-04-27: one task at a time,
- * one primary action ("Oceń za pomocą AI" → `/solve/[id]`), one escape
- * hatch ("Pomiń" — session-local skip set; refresh restores the full pool).
+ * Trening single-task view — one task at a time, one primary action
+ * ("Oceń za pomocą AI" → `/solve/[id]`).
  *
  * Pick is computed via `selectNextTask` (Elo-driven, weakest-subtag-first,
  * least-recently-practiced tiebreak) on the filtered candidate pool.
- * Skips are in-memory only (Set<string>), not persisted — the student can
- * always start fresh by reloading.
  */
 
 export interface TreningSingleTaskProps {
@@ -69,7 +65,6 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
     getServerStudyMode,
   );
 
-  const [skipped, setSkipped] = useState<Set<string>>(() => new Set());
   const [topicFilter] = useState<string>(() => loadTopicFilter());
   const [yearFilter] = useState<string>(() => loadYearFilter());
 
@@ -77,7 +72,6 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
     const taskLookup = buildTaskLookup(tasks);
     const eloRatings = computeEloRatings(attempts, taskLookup);
     const pool = tasks.filter((t) => {
-      if (skipped.has(t.id)) return false;
       if (targetLevel !== "all" && t.source_level !== targetLevel) return false;
       if (mode === "by_topic" && topicFilter !== "all" && t.sub_tag !== topicFilter)
         return false;
@@ -93,20 +87,7 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
     const selection = selectNextTask(selectable, eloRatings, attempts);
     if (selection === null) return null;
     return pool.find((t) => t.id === selection.taskId) ?? null;
-  }, [tasks, attempts, targetLevel, skipped, mode, topicFilter, yearFilter]);
-
-  function onSkip() {
-    if (!pick) return;
-    setSkipped((prev) => {
-      const next = new Set(prev);
-      next.add(pick.id);
-      return next;
-    });
-  }
-
-  function onResetSkips() {
-    setSkipped(new Set());
-  }
+  }, [tasks, attempts, targetLevel, mode, topicFilter, yearFilter]);
 
   return (
     <section aria-labelledby="trening-heading" className="space-y-4">
@@ -114,36 +95,17 @@ export function TreningSingleTask({ tasks }: TreningSingleTaskProps) {
         <h2 id="trening-heading" className="sr-only">
           Trening
         </h2>
-        <p className="text-sm text-ink-muted">
-          {pick
-            ? null
-            : skipped.size > 0
-              ? "Pomijasz wszystkie pasujące zadania."
-              : "Brak zadań w tym poziomie."}
-        </p>
-        {skipped.size > 0 ? (
-          <button
-            type="button"
-            onClick={onResetSkips}
-            className="text-xs text-ink-subtle transition hover:text-ink-muted"
-          >
-            Pokaż pominięte ({skipped.size})
-          </button>
+        {!pick ? (
+          <p className="text-sm text-ink-muted">Brak zadań w tym poziomie.</p>
         ) : null}
       </div>
 
-      {pick ? <SingleTaskCard task={pick} onSkip={onSkip} /> : null}
+      {pick ? <SingleTaskCard task={pick} /> : null}
     </section>
   );
 }
 
-function SingleTaskCard({
-  task,
-  onSkip,
-}: {
-  task: TaskListItem;
-  onSkip: () => void;
-}) {
+function SingleTaskCard({ task }: { task: TaskListItem }) {
   return (
     <div className="rounded-md border border-(--color-accent-soft) bg-surface p-5">
       <h3 className="font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
@@ -154,21 +116,14 @@ function SingleTaskCard({
         {stripTaskPrefix(task.title)}
       </p>
 
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+      <div className="mt-5">
         <Link
           href={`/solve/${task.id}`}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-md bg-accent px-5 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-md bg-accent px-5 text-base font-semibold text-surface transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Oceń za pomocą AI
           <ArrowRightIcon width={16} height={16} />
         </Link>
-        <button
-          type="button"
-          onClick={onSkip}
-          className="inline-flex h-12 items-center justify-center rounded-md border border-border bg-surface px-5 text-sm font-medium text-ink-muted transition hover:bg-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-6"
-        >
-          Pomiń
-        </button>
       </div>
     </div>
   );

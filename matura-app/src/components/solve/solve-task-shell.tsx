@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { hrefToZadaniaList } from "@/lib/zadania-href";
 import {
   useCallback,
   useEffect,
@@ -445,7 +444,6 @@ export function SolveTaskShell({
   const pathname = usePathname();
   const router = useRouter();
   const attemptIdFromUrl = searchParams.get("attempt");
-  const backToProgressList = searchParams.get("from") === "progress";
   const buildSolveHref = useCallback(
     (taskId: string) => {
       const next = new URLSearchParams(searchParams.toString());
@@ -1318,26 +1316,6 @@ export function SolveTaskShell({
       ) : null}
 
       <div className="mx-auto max-w-xl space-y-3">
-        {/* Nav row — stays visible across phases except capture/grading
-            (those take the full viewport for focus). self-grade also shows
-            the nav so the user always has a route back to the task list. */}
-        {phase === "intro" || phase === "result" || phase === "self-grade" ? (
-          <div className="flex items-center justify-between">
-            <Link
-              href={
-                backToProgressList
-                  ? "/progress"
-                  : hrefToZadaniaList(searchParams)
-              }
-              className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
-              style={{ transition: "color var(--motion-fast) ease-out" }}
-            >
-              <BackIcon width={14} height={14} aria-hidden="true" />
-              {backToProgressList ? "Postępy" : "Lista zadań"}
-            </Link>
-          </div>
-        ) : null}
-
         {/* Invariant G: the single `<input type="file">` with
             accept="image/*" + capture="environment" is rendered once at the
             shell level so tapping the CTA in any phase wires through to the
