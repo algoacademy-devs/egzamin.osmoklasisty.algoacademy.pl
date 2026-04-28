@@ -911,6 +911,9 @@ function TaskCard({
   const diffColor = difficultyColor(task);
   const diffAria = difficultyLabel(task);
 
+  const hasAttempt =
+    attemptMeta != null &&
+    typeof attemptMeta.awardedPoints === "number";
   const awarded =
     attemptMeta &&
     typeof attemptMeta.awardedPoints === "number" &&
@@ -919,9 +922,6 @@ function TaskCard({
       : 0;
   const scoreMax = task.max_points;
   const scoreRatio = scoreMax > 0 ? awarded / scoreMax : 0;
-  const hasAttempt =
-    attemptMeta != null &&
-    typeof attemptMeta.awardedPoints === "number";
 
   const scoreFillColor =
     !hasAttempt
@@ -1002,9 +1002,13 @@ function TaskCard({
           </div>
           <span
             className="text-xs font-medium tabular-nums text-ink-muted"
-            aria-label={`Wynik: ${awarded} z ${scoreMax} punktów`}
+            aria-label={
+              hasAttempt
+                ? `Wynik: ${awarded} z ${scoreMax} punktów`
+                : `Maks. punktów: ${scoreMax}`
+            }
           >
-            {awarded}/{scoreMax} pkt
+            {hasAttempt ? `${awarded}/${scoreMax} pkt` : `${scoreMax} pkt`}
           </span>
         </div>
       </div>

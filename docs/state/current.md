@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / daily changelog / scraper note). Prior EOD snapshot 2026-04-25: three-tier grading quota PR `feat/three-tier-grading-quota` code-complete + post-audit; locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded; founder-requested deep audit complete — 3 small fixes applied + 1 [HUMAN] decision deferred to post-launch)_
+_Updated: 2026-04-28 (browser score display fix: „0/2 pkt" → „2 pkt" gdy brak próby, PR pending). Prior: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / daily changelog / scraper note)._
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -12,6 +12,10 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
 > commit. Enforced by `scripts/check-docs-discipline.sh`.
 
 ## In progress (active work, parallelised across branches/worktrees)
+
+- [`browser-score-no-attempt`](../tasks/active/2026-04-28-browser-score-no-attempt.md) —
+  **DONE 2026-04-28**: w task browser, brak próby → „2 pkt" zamiast „0/2 pkt";
+  po próbie → „wynik/max pkt". Branch `fix/browser-score-display-no-attempt`, PR pending.
 
 - [`self-grade`](../tasks/active/2026-04-26-self-grade.md) —
   **P1 pre-launch**, 2026-04-26 CEO request. Self-grade dla zadań
