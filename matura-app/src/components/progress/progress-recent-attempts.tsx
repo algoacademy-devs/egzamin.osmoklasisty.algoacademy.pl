@@ -229,7 +229,7 @@ export function ProgressRecentAttempts() {
                   <Link
                     href={`/solve/${a.taskId}?${new URLSearchParams({
                       attempt: a.id,
-                      from: "progress",
+                      from: "rozwiazania",
                     }).toString()}`}
                     className={
                       "flex flex-col gap-1 rounded-md border px-4 py-3 transition sm:flex-row sm:items-baseline sm:justify-between " +

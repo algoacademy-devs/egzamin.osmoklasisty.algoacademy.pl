@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz-endless-trening + browser-score-no-attempt z maina)_
+_Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz-endless-trening + browser-score-no-attempt z maina; fix: Rozwiązania nav tab nie podświetlało się po kliknięciu rozwiązania z /rozwiazania — PR #73 pending)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -25,6 +25,12 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
   sessionStorage skip set). Landing CTA + sidebar „Ćwicz" → `/trening`.
   Branch `feat/cwicz-endless-trening`. Ready for build verification +
   PR-do-main.
+
+- [`fix-rozwiazania-nav-from-param`](../tasks/active/2026-04-28-fix-rozwiazania-nav-from-param.md) —
+  **DONE 2026-04-28**: kliknięcie rozwiązania z `/rozwiazania` aktywowało tab "Postępy"
+  zamiast "Rozwiązania" (link generował `from=progress`). Fix: `from=rozwiazania`,
+  rozszerzony matcher w nav-items. Branch `fix/rozwiazania-nav-from-param`, PR #73 pending.
+
 - [`browser-score-no-attempt`](../tasks/active/2026-04-28-browser-score-no-attempt.md) —
   **DONE 2026-04-28**: w task browser, brak próby → „2 pkt" zamiast „0/2 pkt";
   po próbie → „wynik/max pkt". Branch `fix/browser-score-display-no-attempt`, PR pending.
