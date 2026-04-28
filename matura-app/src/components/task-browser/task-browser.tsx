@@ -36,7 +36,9 @@ import {
   levelLabel,
   stripTaskPrefix,
   formatTaskType,
+  matchesDifficultyBand,
   type DifficultyClass,
+  type DifficultyBandId,
 } from "@/lib/task-presentation";
 import Chip from "@/components/ui/chip";
 import ProgressBar from "@/components/ui/progress-bar";
@@ -66,16 +68,6 @@ type SortKey =
   | "task_type";
 type SortDir = "asc" | "desc";
 
-const RATING_MIN = 800;
-const RATING_MAX = 2200;
-const RATING_PRESETS = [
-  { label: "Wszystkie", max: RATING_MAX, min: RATING_MIN },
-  { label: "Bardzo łatwe", max: 1079, min: RATING_MIN },
-  { label: "Łatwe", max: 1429, min: 1080 },
-  { label: "Średnie", max: 1709, min: 1430 },
-  { label: "Trudne", max: 1989, min: 1710 },
-  { label: "Bardzo trudne", max: RATING_MAX, min: 1990 },
-] as const;
 
 const TASKS_PER_PAGE = 24;
 
@@ -98,30 +90,15 @@ function isAttemptFilter(value: string | null): value is AttemptFilter {
   return value === "all" || value === "attempted" || value === "not_attempted";
 }
 
-function parseRating(value: string | null, fallback: number): number {
-  if (!value) return fallback;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-function clampRating(value: number): number {
-  // Preset bucket boundaries (1079, 1429, 1709, 1989) are NOT multiples
-  // of any step, so we must not step-round here — otherwise preset values
-  // shift on URL round-trip and `activeRatingPresetKey` can't match them,
-  // making the Trudność <select> always display "Wszystkie" regardless
-  // of the actual filter. Clamp to range only.
-  return Math.min(RATING_MAX, Math.max(RATING_MIN, value));
-}
-
-function normalizeRatingRange(min: number, max: number): [number, number] {
-  const normalizedMin = clampRating(min);
-  const normalizedMax = clampRating(max);
-
-  if (normalizedMin <= normalizedMax) {
-    return [normalizedMin, normalizedMax];
-  }
-
-  return [normalizedMax, normalizedMin];
+function isDifficultyBandId(value: string | null): value is DifficultyBandId {
+  return (
+    value === "all" ||
+    value === "very_easy" ||
+    value === "easy" ||
+    value === "medium" ||
+    value === "hard" ||
+    value === "very_hard"
+  );
 }
 
 function isSortKey(value: string | null): value is SortKey {
@@ -347,10 +324,9 @@ export function TaskBrowser({
   const attemptFilter = isAttemptFilter(searchParams.get("attempt_status"))
     ? (searchParams.get("attempt_status") as AttemptFilter)
     : "all";
-  const [ratingMin, ratingMax] = normalizeRatingRange(
-    parseRating(searchParams.get("rating_min"), RATING_MIN),
-    parseRating(searchParams.get("rating_max"), RATING_MAX),
-  );
+  const difficulty: DifficultyBandId = isDifficultyBandId(searchParams.get("difficulty"))
+    ? (searchParams.get("difficulty") as DifficultyBandId)
+    : "all";
   // Default sort policy — founder 2026-04-24: cold visit should open on
   // "easiest first" so a first-time student sees tasks they can actually
   // attempt at the top. Paired with the closed-before-open rule in
@@ -455,7 +431,7 @@ export function TaskBrowser({
           if (attemptFilter === "attempted" && !attemptScore) return false;
           if (attemptFilter === "not_attempted" && attemptScore) return false;
           if (!matchesTaskSearch(taskHaystacks.get(task.id) ?? "", normalizedTaskQuery)) return false;
-          if (task.difficulty_rating < ratingMin || task.difficulty_rating > ratingMax) return false;
+          if (!matchesDifficultyBand(task, difficulty)) return false;
           return true;
         })
         .sort((left, right) => {
@@ -487,8 +463,7 @@ export function TaskBrowser({
       taskType,
       attemptFilter,
       normalizedTaskQuery,
-      ratingMin,
-      ratingMax,
+      difficulty,
       sort,
       dir,
       taskHaystacks,
@@ -546,8 +521,7 @@ export function TaskBrowser({
     yearParamPresent ||
     taskType !== "all" ||
     attemptFilter !== "all" ||
-    ratingMin !== RATING_MIN ||
-    ratingMax !== RATING_MAX ||
+    difficulty !== "all" ||
     sort !== defaultSort ||
     dir !== defaultDir;
 
@@ -581,10 +555,9 @@ export function TaskBrowser({
   ) {
     // Invariant E — URL search params are the source of truth for filter state.
     // Only the allowed param names are read/written here: mega_tag, sub_tag,
-    // level, year, task_type, attempt_status, rating_min, rating_max, sort,
-    // dir, page, q. The Chunk 3-B `view` param is owned by the page, not this
-    // component — we pass it through untouched via the `URLSearchParams(...)`
-    // clone below.
+    // level, year, task_type, attempt_status, difficulty, sort, dir, page, q.
+    // The Chunk 3-B `view` param is owned by the page, not this component —
+    // we pass it through untouched via the `URLSearchParams(...)` clone below.
     const nextParams = new URLSearchParams(searchParams.toString());
     const shouldResetPage = Object.keys(updates).some((key) => key !== "page");
 
@@ -610,9 +583,7 @@ export function TaskBrowser({
         value.trim() === "" ||
         matchesColdDefault ||
         isOtherAllLikeReset ||
-        (name === "page" && value === "1") ||
-        (name === "rating_min" && value === String(RATING_MIN)) ||
-        (name === "rating_max" && value === String(RATING_MAX))
+        (name === "page" && value === "1")
       ) {
         nextParams.delete(name);
       } else {
@@ -653,8 +624,7 @@ export function TaskBrowser({
       dir: "",
       level: "all",
       mega_tag: "all",
-      rating_max: String(RATING_MAX),
-      rating_min: String(RATING_MIN),
+      difficulty: "all",
       sub_tag: "all",
       attempt_status: "all",
       task_type: "all",
@@ -734,11 +704,9 @@ export function TaskBrowser({
         level={level}
         subTag={subTag}
         year={year}
-        ratingMin={ratingMin}
-        ratingMax={ratingMax}
+        difficulty={difficulty}
         availableSubTags={availableSubTags}
         years={years}
-        ratingPresets={RATING_PRESETS}
         hasActiveFilters={hasActiveFilters}
         onQueryChange={(value) => updateSearchParam("q", value)}
         onLevelChange={(value) => updateSearchParam("level", value)}
@@ -746,12 +714,8 @@ export function TaskBrowser({
           navigateSearchParams({ sub_tag: value, page: "1" });
         }}
         onYearChange={(value) => updateSearchParam("year", value)}
-        onRatingPresetChange={(min, max) => {
-          navigateSearchParams({
-            rating_min: String(min),
-            rating_max: String(max),
-            page: "1",
-          });
+        onDifficultyChange={(value) => {
+          navigateSearchParams({ difficulty: value, page: "1" });
         }}
         onResetFilters={clearFilters}
       />

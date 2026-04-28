@@ -1,4 +1,6 @@
-import type { Level, MegaTag, SubTag, Task, TaskType } from "@/lib/types";
+import type { DifficultyClass, Level, MegaTag, SubTag, Task, TaskType } from "@/lib/types";
+
+export type { DifficultyClass };
 
 export const MEGA_TAG_LABELS: Record<MegaTag, string> = {
   Algebra: "Algebra",
@@ -74,8 +76,6 @@ export function formatTaskIdentity(task: {
 const RATING_FLOOR = 800;
 const RATING_CEIL = 2200;
 
-export type DifficultyClass = "very_easy" | "easy" | "medium" | "hard" | "very_hard";
-
 export type DifficultyBandId = "all" | DifficultyClass;
 
 export type DifficultyBand = {
@@ -91,29 +91,39 @@ export function difficultyTo100(rating: number): number {
   return Math.max(0, Math.min(100, Math.round(pct)));
 }
 
-// PR tasks classify by raw CKE solve rate — founder 2026-04-24: "po ile %
-// rozwiązało". PP keeps the legacy rating-based bins because the PP and PR
-// populations aren't directly comparable on raw %.
-export type DifficultyInput = Pick<
-  Task,
-  "difficulty_rating" | "cke_percent" | "source_level"
->;
+// difficulty_class is precomputed at load time via computePercentileClasses().
+// Percentile bands within each level (PP and PR ranked separately by
+// difficulty_rating): 0–15% very_easy, 15–40% easy, 40–70% medium,
+// 70–90% hard, 90–100% very_hard.
+export type DifficultyInput = { difficulty_class: DifficultyClass };
 
 export function difficultyClass(input: DifficultyInput): DifficultyClass {
-  if (input.source_level === "PR") {
-    const p = input.cke_percent;
-    if (p < 15) return "very_hard";
-    if (p < 30) return "hard";
-    if (p < 50) return "medium";
-    if (p < 70) return "easy";
-    return "very_easy";
+  return input.difficulty_class;
+}
+
+// Computes percentile-based difficulty class for every task within its level
+// (PP and PR ranked separately). Pass the full task list — one call covers all.
+export function computePercentileClasses(
+  tasks: Pick<Task, "id" | "difficulty_rating" | "source_level">[],
+): Map<string, DifficultyClass> {
+  const result = new Map<string, DifficultyClass>();
+  for (const level of ["PP", "PR"] as const) {
+    const levelTasks = [...tasks.filter((t) => t.source_level === level)].sort(
+      (a, b) => a.difficulty_rating - b.difficulty_rating,
+    );
+    const n = levelTasks.length;
+    levelTasks.forEach((task, idx) => {
+      const pct = n > 1 ? idx / (n - 1) : 0.5;
+      let cls: DifficultyClass;
+      if (pct < 0.15) cls = "very_easy";
+      else if (pct < 0.4) cls = "easy";
+      else if (pct < 0.7) cls = "medium";
+      else if (pct < 0.9) cls = "hard";
+      else cls = "very_hard";
+      result.set(task.id, cls);
+    });
   }
-  const score = difficultyTo100(input.difficulty_rating);
-  if (score < 20) return "very_easy";
-  if (score < 45) return "easy";
-  if (score < 65) return "medium";
-  if (score < 85) return "hard";
-  return "very_hard";
+  return result;
 }
 
 const DIFFICULTY_LABELS: Record<DifficultyClass, string> = {

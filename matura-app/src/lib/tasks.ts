@@ -1,10 +1,18 @@
 import fs from "fs";
 import path from "path";
-import type { MegaTag, SubTag, Task, TaskListItem, TaskSet } from "./types";
+import type { DifficultyClass, MegaTag, SubTag, Task, TaskListItem, TaskSet } from "./types";
+import { computePercentileClasses } from "./task-presentation";
 
 const DATA_DIR = path.join(process.cwd(), "src/data/tasks");
 
 let _cache: TaskSet[] | null = null;
+let _difficultyClassMap: Map<string, DifficultyClass> | null = null;
+
+function getDifficultyClassMap(): Map<string, DifficultyClass> {
+  if (_difficultyClassMap) return _difficultyClassMap;
+  _difficultyClassMap = computePercentileClasses(getAllTasks());
+  return _difficultyClassMap;
+}
 
 /** Load all TaskSet JSON files. Cached after first call. */
 export function getAllTaskSets(): TaskSet[] {
@@ -28,9 +36,11 @@ export function getAllTasks(): Task[] {
   return getAllTaskSets().flatMap((ts) => ts.tasks);
 }
 
-/** Lightweight task summaries for browser views. */
+/** Lightweight task summaries for browser views. Includes precomputed difficulty_class. */
 export function getTaskListItems(): TaskListItem[] {
-  return getAllTasks().map(
+  const allTasks = getAllTasks();
+  const difficultyClasses = getDifficultyClassMap();
+  return allTasks.map(
     ({
       id,
       number,
@@ -59,13 +69,16 @@ export function getTaskListItems(): TaskListItem[] {
       source_year,
       source_level,
       arkusz_pdf_page,
+      difficulty_class: difficultyClasses.get(id) ?? "medium",
     }),
   );
 }
 
-/** Find a single task by its unique id. */
-export function getTaskById(id: string): Task | undefined {
-  return getAllTasks().find((t) => t.id === id);
+/** Find a single task by its unique id. Includes precomputed difficulty_class. */
+export function getTaskById(id: string): (Task & { difficulty_class: DifficultyClass }) | undefined {
+  const task = getAllTasks().find((t) => t.id === id);
+  if (!task) return undefined;
+  return { ...task, difficulty_class: getDifficultyClassMap().get(id) ?? "medium" };
 }
 
 /** All task ids for static route generation. */

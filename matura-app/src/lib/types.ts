@@ -32,6 +32,8 @@ export type SubTag =
 
 export type TaskType = "closed_abcd" | "closed_tf" | "open";
 
+export type DifficultyClass = "very_easy" | "easy" | "medium" | "hard" | "very_hard";
+
 export type Level = "PP" | "PR";
 
 export type Formula = "F2015" | "F2023";
@@ -114,7 +116,7 @@ export type TaskListItem = Pick<
   | "source_year"
   | "source_level"
   | "arkusz_pdf_page"
->;
+> & { difficulty_class: DifficultyClass };
 
 export interface TaskSet {
   source: string;

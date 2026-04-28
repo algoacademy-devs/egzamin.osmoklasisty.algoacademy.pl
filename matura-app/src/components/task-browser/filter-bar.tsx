@@ -29,34 +29,26 @@ import { useEffect, useRef, useState } from "react";
  */
 
 import { SearchIcon, CloseIcon } from "@/components/ui/icons";
-import { formatSubTag } from "@/lib/task-presentation";
+import { formatSubTag, DIFFICULTY_BANDS, type DifficultyBandId } from "@/lib/task-presentation";
 import type { TaskListItem } from "@/lib/types";
 
 type LevelFilter = "all" | "PP" | "PR";
 type SubFilter = TaskListItem["sub_tag"] | "all";
-
-interface RatingPreset {
-  label: string;
-  min: number;
-  max: number;
-}
 
 export interface FilterBarProps {
   query: string;
   level: LevelFilter;
   subTag: SubFilter;
   year: string;
-  ratingMin: number;
-  ratingMax: number;
+  difficulty: DifficultyBandId;
   availableSubTags: TaskListItem["sub_tag"][];
   years: number[];
-  ratingPresets: readonly RatingPreset[];
   hasActiveFilters: boolean;
   onQueryChange: (value: string) => void;
   onLevelChange: (level: LevelFilter) => void;
   onSubTagChange: (sub: SubFilter) => void;
   onYearChange: (year: string) => void;
-  onRatingPresetChange: (min: number, max: number) => void;
+  onDifficultyChange: (value: DifficultyBandId) => void;
   onResetFilters: () => void;
 }
 
@@ -65,17 +57,15 @@ export function FilterBar({
   level,
   subTag,
   year,
-  ratingMin,
-  ratingMax,
+  difficulty,
   availableSubTags,
   years,
-  ratingPresets,
   hasActiveFilters,
   onQueryChange,
   onLevelChange,
   onSubTagChange,
   onYearChange,
-  onRatingPresetChange,
+  onDifficultyChange,
   onResetFilters,
 }: FilterBarProps) {
   const [inputValue, setInputValue] = useState(query);
@@ -266,16 +256,14 @@ export function FilterBar({
             Trudność:
           </span>
           <select
-            value={activeRatingPresetKey(ratingPresets, ratingMin, ratingMax)}
-            onChange={(event) => {
-              const preset = ratingPresets[Number(event.target.value)];
-              if (preset) onRatingPresetChange(preset.min, preset.max);
-            }}
+            value={difficulty}
+            onChange={(event) => onDifficultyChange(event.target.value as DifficultyBandId)}
             className="min-h-8 rounded-md border border-border bg-surface px-2.5 pr-7 text-xs font-medium text-ink transition hover:border-border-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {ratingPresets.map((preset, idx) => (
-              <option key={preset.label} value={String(idx)}>
-                {preset.label}
+            <option value="all">Wszystkie</option>
+            {DIFFICULTY_BANDS.map((band) => (
+              <option key={band.id} value={band.id}>
+                {band.label}
               </option>
             ))}
           </select>
@@ -295,11 +283,3 @@ export function FilterBar({
   );
 }
 
-function activeRatingPresetKey(
-  presets: readonly RatingPreset[],
-  min: number,
-  max: number,
-): string {
-  const index = presets.findIndex((p) => p.min === min && p.max === max);
-  return index >= 0 ? String(index) : "0";
-}
