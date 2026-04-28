@@ -272,45 +272,46 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
         ref={containerRef}
         className="h-dvh snap-y snap-mandatory overflow-y-scroll overscroll-none"
       >
-        {list.items.map((task, idx) => (
-          <div
-            key={`${task.id}-${idx}`}
-            data-feed-index={idx}
-            className="h-dvh w-full snap-start snap-always"
-          >
-            <div className="mx-auto flex h-full w-full max-w-md flex-col">
-              <FeedCard
-                task={task}
-                userId={userId}
-                onSolved={
-                  idx === list.currentIndex ? handleSolved : undefined
-                }
-                onAdvance={
-                  idx === list.currentIndex ? handleAdvance : undefined
-                }
-                onPhaseChange={
-                  idx === list.currentIndex ? setGraderPhase : undefined
-                }
-                onClose={handleClose}
-              />
+        {list.items.map((task, idx) => {
+          const isActive = idx === list.currentIndex;
+          const showRail =
+            isActive && (graderPhase === "intro" || graderPhase === "result");
+          return (
+            <div
+              key={`${task.id}-${idx}`}
+              data-feed-index={idx}
+              className="relative h-dvh w-full snap-start snap-always"
+            >
+              <div className="mx-auto flex h-full w-full max-w-md flex-col">
+                <FeedCard
+                  task={task}
+                  userId={userId}
+                  onSolved={isActive ? handleSolved : undefined}
+                  onAdvance={isActive ? handleAdvance : undefined}
+                  onPhaseChange={isActive ? setGraderPhase : undefined}
+                  onClose={handleClose}
+                />
+              </div>
+              {/* Right rail — rendered inside the snap-card so it
+                  scrolls with the active card during a swipe-snap
+                  transition (rather than staying pinned to the
+                  viewport). Final resting position is identical to
+                  before because each snap card is h-dvh w-full
+                  ([HUMAN] 2026-04-29: rail powinien jechać z kartą,
+                  pozycja końcowa bez zmian). */}
+              {showRail && (
+                <FeedRailActions
+                  taskId={task.id}
+                  showAfterSubmit={hasResultForCurrent}
+                  canSkip={list.canSkip}
+                  onSkip={list.skipCurrent}
+                  onShare={handleShare}
+                />
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-
-      {/* Right rail — fixed, outside scroll container so it doesn't
-          snap-scroll with the cards. Only visible on intro/result
-          phases ([HUMAN] 2026-04-29). */}
-      {currentTask &&
-        (graderPhase === "intro" || graderPhase === "result") && (
-          <FeedRailActions
-            taskId={currentTask.id}
-            showAfterSubmit={hasResultForCurrent}
-            canSkip={list.canSkip}
-            onSkip={list.skipCurrent}
-            onShare={handleShare}
-          />
-        )}
 
       {(!hintConsumed || unseenBg) && (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
