@@ -1342,18 +1342,30 @@ export function SolveTaskShellTrening({
             the nav so the user always has a route back to the task list. */}
         {phase === "intro" || phase === "result" || phase === "self-grade" ? (
           <div className="flex items-center justify-between">
-            <Link
-              href={
-                backToProgressList
-                  ? "/progress"
-                  : hrefToZadaniaList(searchParams)
-              }
-              className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
-              style={{ transition: "color var(--motion-fast) ease-out" }}
-            >
-              <BackIcon width={14} height={14} aria-hidden="true" />
-              {backToProgressList ? "Postępy" : "Lista zadań"}
-            </Link>
+            {phase === "self-grade" ? (
+              <button
+                type="button"
+                onClick={() => setPhase("intro")}
+                className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
+                style={{ transition: "color var(--motion-fast) ease-out" }}
+              >
+                <BackIcon width={14} height={14} aria-hidden="true" />
+                Powrót
+              </button>
+            ) : (
+              <Link
+                href={
+                  backToProgressList
+                    ? "/progress"
+                    : hrefToZadaniaList(searchParams)
+                }
+                className="-ml-2 inline-flex min-h-[44px] items-center gap-1 rounded-sm px-2 text-sm text-ink-muted hover:text-ink"
+                style={{ transition: "color var(--motion-fast) ease-out" }}
+              >
+                <BackIcon width={14} height={14} aria-hidden="true" />
+                {backToProgressList ? "Postępy" : "Lista zadań"}
+              </Link>
+            )}
             {phase === "intro" ? (
               <button
                 type="button"
@@ -1440,24 +1452,10 @@ export function SolveTaskShellTrening({
         ) : null}
 
         {phase === "self-grade" ? (
-          <>
-            {/* Task content collapsible — student saw it on intro, defaults closed
-                during self-grade to minimize mobile scroll. Click to peek if needed. */}
-            <details className="group rounded-md border border-border bg-surface">
-              <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-[12px] text-ink-subtle hover:text-ink">
-                <span aria-hidden="true" className="text-[10px] transition-transform group-open:rotate-90">▶</span>
-                Pokaż treść zadania
-              </summary>
-              <div className="border-t border-border p-2">
-                <ArkuszTaskStemImage task={task} topSpaced={false} />
-              </div>
-            </details>
-            <SelfGradeForm
-              task={task}
-              onSubmit={handleSelfGradeSubmit}
-              onCancel={() => setPhase("intro")}
-            />
-          </>
+          <SelfGradeForm
+            task={task}
+            onSubmit={handleSelfGradeSubmit}
+          />
         ) : null}
 
         {phase === "result" && currentResult ? (
