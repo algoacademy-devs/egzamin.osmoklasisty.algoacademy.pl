@@ -38,6 +38,16 @@ import {
   prepareBackgroundGradeToast,
   clearExpectBackgroundGradeForTask,
 } from "@/lib/grading-in-flight";
+import {
+  buildTaskSearchIndices,
+  compareTasks,
+  matchesTagFilters,
+  matchesTaskSearch,
+  resolveAttemptScoreMeta,
+  tokenizeSearchValue,
+  type SortDir,
+  type SortKey,
+} from "@/lib/task-filter";
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
@@ -80,14 +90,6 @@ import {
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
 // ═════════════════════════════════════════════════════════════════════════════
-
-const CONFETTI_STORAGE_KEY = "matura:confetti-enabled";
-
-function isConfettiEnabled(): boolean {
-  if (typeof window === "undefined") return true;
-  const stored = window.localStorage.getItem(CONFETTI_STORAGE_KEY);
-  return stored !== "false";
-}
 
 // Mirror of BLOCKING_REJECTIONS in src/lib/grading.ts — kept inline so the client
 // bundle doesn't pull in the server-side Gemini SDK via grading.ts.
@@ -409,7 +411,6 @@ export function SolveTaskShell({
   const [attempts, setAttempts] = useState<StoredAttempt[]>([]);
   const [studentText, setStudentText] = useState("");
   const [showConfetti, setShowConfetti] = useState(false);
-  const [confettiEnabled, setConfettiEnabled] = useState(true);
   // Anon submission gate — opens whenever an unauthed visitor tries to grade
   // (photo upload, ABCD/PF/3-digit click). Per [HUMAN] 2026-04-27.
   const [showRegPrompt, setShowRegPrompt] = useState(false);
@@ -467,41 +468,93 @@ export function SolveTaskShell({
     [searchParams, pathname],
   );
 
-  const subTagParam = searchParams.get("sub_tag");
-
-  /** Neighbors in corpus order; scoped to sub_tag when that param is present (wg tematu navigation). */
-  const { sequentialPrev, sequentialNext } = useMemo(() => {
-    const taskList = subTagParam
-      ? [...allTasks.filter((t) => t.sub_tag === subTagParam)].sort((a, b) => {
-          if (a.source_year !== b.source_year) return b.source_year - a.source_year;
-          if (a.source_level !== b.source_level) return a.source_level === "PP" ? -1 : 1;
-          return Number.parseFloat(a.number) - Number.parseFloat(b.number);
-        })
-      : allTasks;
-    const idx = taskList.findIndex((t) => t.id === task.id);
-    if (idx < 0) {
-      return {
-        sequentialPrev: null as TaskListItem | null,
-        sequentialNext: null as TaskListItem | null,
-      };
-    }
-    return {
-      sequentialPrev: idx > 0 ? (taskList[idx - 1] ?? null) : null,
-      sequentialNext:
-        idx < taskList.length - 1 ? (taskList[idx + 1] ?? null) : null,
-    };
-  }, [allTasks, task.id, subTagParam]);
-
-  // All attempts across all tasks — Elo-based next-task selection
+  // All attempts across all tasks — used for both nav filtering and Elo-based next-task selection.
+  // Must be declared before the nav useMemo so the closure can capture it.
   const allAttempts = useSyncExternalStore(
     subscribeToAttempts,
     loadAttempts,
     getServerSnapshot,
   );
 
-  useEffect(() => {
-    setConfettiEnabled(isConfettiEnabled());
-  }, []);
+  // Search index is expensive to build (541 tasks × tokenisation) but allTasks never
+  // changes at runtime, so this useMemo runs exactly once per mount.
+  const { taskSearchIndices, globalTagWords } = useMemo(
+    () => buildTaskSearchIndices(allTasks),
+    [allTasks],
+  );
+
+  /** Neighbors scoped to the same filtered + sorted set the student was browsing. */
+  const { sequentialPrev, sequentialNext } = useMemo(() => {
+    const megaTag  = searchParams.get("mega_tag") ?? "all";
+    const subTag   = searchParams.get("sub_tag")  ?? "all";
+    const level    = searchParams.get("level")    ?? "all";
+    const year     = searchParams.get("year")     ?? "all";
+    const taskType = searchParams.get("task_type") ?? "all";
+    const attemptFilter = searchParams.get("attempt_status") ?? "all";
+    const rMinRaw  = Number(searchParams.get("rating_min") ?? 800);
+    const rMaxRaw  = Number(searchParams.get("rating_max") ?? 2200);
+    const rMin = Number.isFinite(rMinRaw) ? Math.min(2200, Math.max(800, rMinRaw)) : 800;
+    const rMax = Number.isFinite(rMaxRaw) ? Math.min(2200, Math.max(800, rMaxRaw)) : 2200;
+    const rawSort  = searchParams.get("sort") ?? "year";
+    const SORT_KEYS: SortKey[] = ["none","year","difficulty","points",
+                                   "worst_score","number","topic","task_type"];
+    const sort: SortKey = (SORT_KEYS as string[]).includes(rawSort)
+      ? (rawSort as SortKey)
+      : "year";
+    const dir: SortDir  = searchParams.get("dir") === "asc" ? "asc" : "desc";
+    const queryTokens   = tokenizeSearchValue(searchParams.get("q")?.trim() ?? "");
+
+    const latestAttempt = new Map<string, StoredAttempt>();
+    for (const a of allAttempts) {
+      const prev = latestAttempt.get(a.taskId);
+      if (!prev || a.createdAt > prev.createdAt) latestAttempt.set(a.taskId, a);
+    }
+
+    const list = allTasks
+      .filter((t) => {
+        const score = resolveAttemptScoreMeta(latestAttempt, t.id);
+        if (!matchesTagFilters(
+          t,
+          megaTag as TaskListItem["mega_tag"] | "all",
+          subTag as TaskListItem["sub_tag"] | "all",
+        )) return false;
+        if (level !== "all" && t.source_level !== level) return false;
+        if (year  !== "all" && String(t.source_year) !== year) return false;
+        if (taskType === "closed" && t.task_type === "open")  return false;
+        if (taskType === "open"   && t.task_type !== "open")  return false;
+        if (attemptFilter === "attempted"     && !score) return false;
+        if (attemptFilter === "not_attempted" &&  score) return false;
+        const idx = taskSearchIndices.get(t.id);
+        if (idx && !matchesTaskSearch(idx, queryTokens, globalTagWords)) return false;
+        if (t.difficulty_rating < rMin || t.difficulty_rating > rMax) return false;
+        return true;
+      })
+      .sort((l, r) => {
+        if (sort === "none") return 0;
+        if (sort === "worst_score") {
+          const ls = resolveAttemptScoreMeta(latestAttempt, l.id);
+          const rs = resolveAttemptScoreMeta(latestAttempt, r.id);
+          const d  = dir === "desc" ? 1 : -1;
+          if (ls && rs) {
+            const diff = (ls.ratio ?? 1) - (rs.ratio ?? 1);
+            if (diff !== 0) return diff * d;
+          } else if (ls || rs) return ls ? -d : d;
+        }
+        return compareTasks(l, r, sort, dir);
+      });
+
+    const i = list.findIndex((t) => t.id === task.id);
+    if (i < 0) {
+      return {
+        sequentialPrev: null as TaskListItem | null,
+        sequentialNext: null as TaskListItem | null,
+      };
+    }
+    return {
+      sequentialPrev:  i > 0              ? (list[i - 1] ?? null) : null,
+      sequentialNext:  i < list.length - 1 ? (list[i + 1] ?? null) : null,
+    };
+  }, [allTasks, task.id, searchParams, allAttempts, taskSearchIndices, globalTagWords]);
 
   useEffect(() => {
     if (phase === "grading") {
@@ -735,7 +788,7 @@ export function SolveTaskShell({
       // here would always be false; we keep our phase state machine and
       // apply the gate on the LLM grading path instead.
 
-      if (confettiEnabled && correct) {
+      if (correct) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 5000);
       }
@@ -770,7 +823,6 @@ export function SolveTaskShell({
       task.title,
       task.source_year,
       task.source_level,
-      confettiEnabled,
     ],
   );
 
@@ -801,7 +853,7 @@ export function SolveTaskShell({
       setResult(normalized);
       setPhase("result");
 
-      if (confettiEnabled && correct) {
+      if (correct) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 5000);
       }
@@ -827,7 +879,6 @@ export function SolveTaskShell({
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
     },
     [
-      confettiEnabled,
       task.answer_key,
       task.id,
       task.number,
@@ -889,7 +940,7 @@ export function SolveTaskShell({
       setResult(normalized);
       setPhase("result");
 
-      if (confettiEnabled && correct) {
+      if (correct) {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 5000);
       }
@@ -914,7 +965,7 @@ export function SolveTaskShell({
       const nextAttempts = saveAttempt(attempt);
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
     },
-    [confettiEnabled, task, threeDigitAccepted],
+    [task, threeDigitAccepted],
   );
 
   const handleThreeDigitInput = useCallback(
@@ -1061,7 +1112,6 @@ export function SolveTaskShell({
         setPhase("result");
 
         if (
-          confettiEnabled &&
           typeof normalized.pointsAwarded === "number" &&
           typeof normalized.maxPoints === "number" &&
           normalized.maxPoints > 0 &&
@@ -1139,7 +1189,6 @@ export function SolveTaskShell({
       task.source_year,
       task.source_level,
       studentText,
-      confettiEnabled,
       freeTierAiQuotaExhausted,
     ],
   );
@@ -1195,7 +1244,6 @@ export function SolveTaskShell({
       setAttempts(nextAttempts.filter((item) => item.taskId === task.id));
 
       if (
-        confettiEnabled &&
         selfResult.max_points > 0 &&
         selfResult.points_awarded / selfResult.max_points >= 0.8
       ) {
@@ -1211,7 +1259,6 @@ export function SolveTaskShell({
       task.title,
       task.source_year,
       task.source_level,
-      confettiEnabled,
     ],
   );
 
@@ -1248,14 +1295,6 @@ export function SolveTaskShell({
     setPhoto(null);
     fileInputRef.current?.click();
   }, []);
-
-  const toggleConfetti = useCallback(() => {
-    const next = !confettiEnabled;
-    setConfettiEnabled(next);
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(CONFETTI_STORAGE_KEY, String(next));
-    }
-  }, [confettiEnabled]);
 
   // ═════════════════════════════════════════════════════════════════════
   // Render — explicit switch over phase (per IMPLEMENTATION_PLAN §9 Risk 2)
@@ -1299,19 +1338,6 @@ export function SolveTaskShell({
               <BackIcon width={14} height={14} aria-hidden="true" />
               {backToProgressList ? "Postępy" : fromTrening ? "Ćwicz" : "Lista zadań"}
             </Link>
-            <button
-              aria-label={
-                confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"
-              }
-              aria-pressed={confettiEnabled}
-              className="-mr-2 inline-flex min-h-11 items-center rounded-sm px-2 text-xs text-ink-subtle hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              style={{ transition: "color var(--motion-fast) ease-out" }}
-              onClick={toggleConfetti}
-              title={confettiEnabled ? "Wyłącz konfetti" : "Włącz konfetti"}
-              type="button"
-            >
-              {confettiEnabled ? "🎉" : "konfetti wył."}
-            </button>
           </div>
         ) : null}
 
@@ -1468,91 +1494,98 @@ export function SolveTaskShell({
                   />
                 ) : null
               }
-            />
-
-            {/* Attempt history — cross-tab sync preserved via saveAttempt/attempts store */}
-            {attempts.length > 0 ? (
-              <details className="group bg-surface border border-border rounded-md">
-                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
-                  <span className="text-sm font-semibold text-ink">
-                    {/* Polish: 1 → próba, 2-4 (excl. 12-14) → próby, else → prób */}
-                    {(() => {
-                      const n = attempts.length;
-                      const lastDigit = n % 10;
-                      const lastTwo = n % 100;
-                      const word =
-                        n === 1
-                          ? "próba"
-                          : lastDigit >= 2 &&
-                              lastDigit <= 4 &&
-                              !(lastTwo >= 12 && lastTwo <= 14)
-                            ? "próby"
-                            : "prób";
-                      return `Historia · ${n} ${word}`;
-                    })()}
-                  </span>
-                  <span className="text-xs text-ink-subtle transition-transform group-open:rotate-90">
-                    ▶
-                  </span>
-                </summary>
-                <div className="space-y-2 border-t border-border px-4 py-3">
-                  {attempts.map((attempt) => {
-                    const normalizedResult = normalizeGradeResult(
-                      attempt.result,
-                    );
-                    const pct = scorePercent(normalizedResult);
-                    const isActive = attempt.id === currentAttemptId;
-
-                    return (
-                      <Link
-                        key={attempt.id}
-                        href={buildAttemptHref(attempt.id)}
-                        scroll={false}
-                        aria-current={isActive ? "true" : undefined}
-                        onClick={() => {
-                          setResult(null);
-                        }}
-                        className={
-                          "flex items-center justify-between rounded-sm px-3 py-2.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                          (isActive
-                            ? "bg-surface ring-1 ring-inset ring-border-strong"
-                            : "bg-chip hover:bg-chip/70")
-                        }
+              historySlot={
+                /* Attempt history — rendered directly under the
+                   Treść/ocena accordion. Cross-tab sync preserved via
+                   saveAttempt/attempts store. */
+                attempts.length > 0 ? (
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-ink-muted hover:text-ink">
+                      <span
+                        aria-hidden="true"
+                        className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
                       >
-                        <div className="min-w-0">
-                          <div className="text-sm tabular-nums text-ink">
-                            {formatTimestamp(attempt.createdAt)}
-                          </div>
-                          {normalizedResult.summary ? (
-                            <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
-                              {normalizedResult.summary}
-                            </p>
-                          ) : null}
-                        </div>
-                        {pct !== null ? (
-                          <span
-                            className={`ml-3 shrink-0 rounded-pill px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
-                              pct >= 80
-                                ? "bg-ok-soft text-ok"
-                                : pct >= 40
-                                  ? "bg-warn-soft text-warn"
-                                  : "bg-bad-soft text-bad"
-                            }`}
+                        ▶
+                      </span>
+                      <span className="font-medium text-ink">
+                        {(() => {
+                          const n = attempts.length;
+                          const lastDigit = n % 10;
+                          const lastTwo = n % 100;
+                          const word =
+                            n === 1
+                              ? "próba"
+                              : lastDigit >= 2 &&
+                                  lastDigit <= 4 &&
+                                  !(lastTwo >= 12 && lastTwo <= 14)
+                                ? "próby"
+                                : "prób";
+                          return `Historia · ${n} ${word}`;
+                        })()}
+                      </span>
+                    </summary>
+
+                    <div className="mt-2 space-y-1 border-l border-border pl-3">
+                      {attempts.map((attempt) => {
+                        const normalizedResult = normalizeGradeResult(
+                          attempt.result,
+                        );
+                        const pct = scorePercent(normalizedResult);
+                        const isActive = attempt.id === currentAttemptId;
+                        const scoreToneClass =
+                          pct === null
+                            ? "text-ink-subtle"
+                            : pct >= 80
+                              ? "text-ok"
+                              : pct >= 40
+                                ? "text-warn"
+                                : "text-bad";
+
+                        return (
+                          <Link
+                            key={attempt.id}
+                            href={buildAttemptHref(attempt.id)}
+                            scroll={false}
+                            aria-current={isActive ? "true" : undefined}
+                            onClick={() => setResult(null)}
+                            className="flex items-center justify-between py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
-                            {normalizedResult.pointsAwarded}/
-                            {normalizedResult.maxPoints}
-                          </span>
-                        ) : (
-                          <span className="ml-3 text-xs text-ink-subtle">
-                            brak wyniku
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </details>
-            ) : null}
+                            <div className="min-w-0">
+                              <div
+                                className={`text-xs tabular-nums ${scoreToneClass}`}
+                              >
+                                {formatTimestamp(attempt.createdAt)}
+                              </div>
+
+                              {normalizedResult.summary ? (
+                                <p className="mt-0.5 line-clamp-1 text-xs text-ink-muted">
+                                  {normalizedResult.summary}
+                                </p>
+                              ) : null}
+                            </div>
+
+                            {pct !== null ? (
+                              <span
+                                className={`ml-3 shrink-0 text-xs font-medium tabular-nums ${scoreToneClass}`}
+                              >
+                                {normalizedResult.pointsAwarded}/
+                                {normalizedResult.maxPoints}
+                              </span>
+                            ) : (
+                              <span
+                                className={`ml-3 text-xs ${scoreToneClass}`}
+                              >
+                                —
+                              </span>
+                            )}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </details>
+                ) : null
+              }
+            />
           </div>
         ) : null}
       </div>
@@ -1667,7 +1700,7 @@ function SequentialTaskNav({
             }}
           >
             <BackIcon width={16} height={16} aria-hidden="true" />
-            <span className="text-center leading-snug">Poprzednie zadanie</span>
+            <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
           </Link>
         ) : (
           <span className="block min-h-11" aria-hidden="true" />
@@ -1682,7 +1715,7 @@ function SequentialTaskNav({
               transition: "background-color var(--motion-fast) ease-out",
             }}
           >
-            <span className="text-center leading-snug">Następne zadanie</span>
+            <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
             <ArrowRightIcon width={16} height={16} aria-hidden="true" />
           </Link>
         ) : (
@@ -1766,28 +1799,7 @@ function SolveIntro({
         {isInstantGrade ? " — wybór odpowiedzi" : " — rozwiązywanie"}
       </h1>
 
-      {/* Task card */}
-      {/* <section className="bg-surface border border-border rounded-md p-4"> */}
-      {/* <div className="flex flex-wrap items-center gap-1.5">
-          <Chip variant="neutral" size="sm">
-            {task.source_year} {task.source_level}
-          </Chip>
-        </div> */}
-      {/* <h2 className="mt-3 font-serif text-xl font-semibold leading-tight text-ink sm:text-2xl">
-          Zadanie {task.number}. (0–{task.max_points})
-        </h2> */}
       <ArkuszTaskStemImage task={task} />
-      {/* <a
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm bg-chip px-4 py-2.5 text-sm text-ink-muted hover:bg-ground-2"
-          style={{ transition: "background-color var(--motion-fast) ease-out" }}
-          href={`${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Otwórz treść zadania — str. {task.arkusz_pdf_page}
-          <span className="text-ink-subtle text-xs">↗</span>
-        </a> */}
-      {/* </section> */}
 
       {/* Primary interaction zone — ABCD / P–F picker OR camera CTAs */}
       {isInstantGrade ? (
@@ -1977,55 +1989,10 @@ function SolveIntro({
             Prześlij rozwiązanie
           </Button>
 
-          {/* Optional student notes — default-closed <details>, grouped with the
-              AI button to signal it's an AI-path helper.
-              Label rewritten per audit #22: previously "Dodaj notatkę dla
-              AI (opcjonalnie)" hid motivation behind the ▶ expander, so
-              students didn't know *when* a note helps. The new label
-              surfaces the use cases (nieczytelne pismo, nietypowa metoda)
-              so the value proposition is visible before expanding — this
-              is the correct application of progressive disclosure (hide
-              input, not motivation). The `studentText` state + formData
-              wiring are unchanged (Invariant A). */}
-          <details className="group rounded-sm border border-border bg-surface">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm text-ink-muted hover:text-ink">
-              <span className="flex-1 leading-snug">
-                Masz nieczytelne pismo lub używasz nietypowej metody?{" "}
-                <span className="text-ink">Dodaj notatkę →</span>
-              </span>
-              <span
-                aria-hidden="true"
-                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
-              >
-                ▶
-              </span>
-            </summary>
-            <div className="border-t border-border px-4 py-3">
-              <label
-                className="mb-1.5 block text-xs text-ink-subtle"
-                htmlFor="student-text"
-              >
-                Opisz swój tok rozumowania, jeśli chcesz pomóc AI zrozumieć,
-                co masz na kartce.
-              </label>
-              <textarea
-                id="student-text"
-                className="w-full min-h-[88px] rounded-sm border border-border bg-ground px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-subtle focus:outline focus:outline-2 focus:outline-offset-[-2px] focus:outline-accent"
-                maxLength={2000}
-                onChange={(e) => onStudentTextChange(e.target.value)}
-                placeholder="Tok rozumowania, wynik, uwagi…"
-                value={studentText}
-              />
-              <div className="mt-1 text-right text-[11px] tabular-nums text-ink-subtle">
-                {studentText.length} / 2000
-              </div>
-            </div>
-          </details>
-
           {/* "albo" divider — separates the AI path above from the manual
               self-grade path below. Only shown when self-grade is available
-              (max_points >= 2) so the divider is never orphaned. */}
-          {task.max_points >= 2 ? (
+              (max_points >= 1) so the divider is never orphaned. */}
+          {task.max_points >= 1 ? (
             <div className="my-3 flex items-center gap-3 text-xs text-ink-subtle">
               <hr className="flex-1 border-border" />
               <span>albo</span>
@@ -2035,8 +2002,9 @@ function SolveIntro({
 
           {/* Secondary CTA — self-grade path, gated on !isInstantGrade (instant-grade
               ABCD/TF tasks don't need rubric-based self-assessment; they have exact
-              letter/key matching). Only multi-point open tasks qualify. */}
-          {task.max_points >= 2 ? (
+              letter/key matching). 1+ pkt open tasks qualify (lowered from >= 2 per
+              [HUMAN] 2026-04-28 — pp 1-pkt open tasks were stuck without grading path). */}
+          {task.max_points >= 1 ? (
             <button
               type="button"
               onClick={onSelfGrade}
@@ -2216,7 +2184,7 @@ function GradingErrorActions({
           className={
             "btn-chunky btn-primary inline-flex h-10 w-full items-center " +
             "justify-center gap-2 rounded-sm px-4 text-sm font-bold " +
-            "whitespace-nowrap focus-visible:outline focus-visible:outline-2 " +
+            "whitespace-nowrap focus-visible:outline-2 " +
             "focus-visible:outline-offset-2 focus-visible:outline-accent"
           }
         >
@@ -2701,6 +2669,7 @@ function SolveResultView({
   sequentialNext,
   buildSolveHref,
   feedbackSlot,
+  historySlot,
 }: {
   task: Task;
   result: NormalizedGradeResult;
@@ -2724,6 +2693,8 @@ function SolveResultView({
    * present) — dispute CTA etc. Typed as ReactNode so parent owns lifecycle.
    */
   feedbackSlot?: ReactNode;
+  /** Attempt history accordion — rendered directly under the Treść/ocena accordion. */
+  historySlot?: ReactNode;
 }) {
   const tone = deriveResultTone(result);
   const pct = scorePercent(result);
@@ -2735,7 +2706,13 @@ function SolveResultView({
   const reducedMotion = useReducedMotion();
   const targetPoints =
     typeof result.pointsAwarded === "number" ? result.pointsAwarded : 0;
-  const animatedPoints = useCountUp(targetPoints, 800, !reducedMotion);
+  // Only animate on fresh just-graded results — for hydrated/historic attempts
+  // the count-up flashes 0 → final, which feels like a glitch.
+  const animatedPoints = useCountUp(
+    targetPoints,
+    800,
+    !reducedMotion && hasPhotoContext,
+  );
   const animatedPct =
     typeof result.maxPoints === "number" && result.maxPoints > 0
       ? Math.round((animatedPoints / result.maxPoints) * 100)
@@ -2747,6 +2724,13 @@ function SolveResultView({
     ok: "bg-ok-soft",
     warn: "bg-warn-soft",
     bad: "bg-bad-soft",
+    neutral: "bg-chip",
+  };
+
+  const textColor: Record<ResultTone, string> = {
+    ok: "text-green-600",
+    warn: "text-amber-600",
+    bad: "text-red-600",
     neutral: "bg-chip",
   };
 
@@ -2765,259 +2749,159 @@ function SolveResultView({
   };
 
   return (
-    <div className="overflow-hidden bg-surface border border-border rounded-md">
-      {/* Color-coded hero — short scale-in so the score feels like it "lands"
-          rather than flashing in. 300ms ease-out, CSS-only, reduced-motion-safe
-          (users with `prefers-reduced-motion: reduce` get the final state). */}
-      <div
-        className={`px-5 pt-5 pb-6 ${heroBg[tone]}`}
-        style={{ animation: "score-in 300ms ease-out both" }}
-      >
+    <div className="space-y-5">
+
+      {/* HERO */}
+      <div className={`rounded-md px-5 pt-5 pb-4 shadow-sm ${heroBg[tone]}`}>
         <div className="text-xs text-ink-muted">
           Zadanie {task.number} · {task.source_year} {levelLabel(task.source_level)}
         </div>
-        <h2 className="mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink text-pretty sm:text-[26px]">
+
+        <h2 className={`mt-1 font-serif text-[22px] leading-tight tracking-[-0.01em] sm:text-[26px] ${textColor[tone]}`}>
           {headline[tone]}
         </h2>
 
         {typeof result.pointsAwarded === "number" &&
         typeof result.maxPoints === "number" ? (
-          <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-serif tabular-nums text-4xl leading-none text-ink sm:text-5xl">
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className={`font-serif text-4xl tabular-nums leading-none sm:text-5xl ${textColor[tone]}`}>
               {animatedPoints}
             </span>
-            <span className="font-serif tabular-nums text-lg text-ink-subtle sm:text-xl">
+            <span className="text-sm text-ink-muted">
               / {result.maxPoints} pkt
             </span>
+
             {pct !== null ? (
-              <span
-                className={`ml-auto text-sm font-medium tabular-nums ${pctColor[tone]}`}
-              >
+              <span className={`ml-auto text-sm tabular-nums ${textColor[tone]}`}>
                 {animatedPct ?? pct}%
               </span>
             ) : null}
           </div>
         ) : null}
-
       </div>
 
-      {/* Body — 2026-04-23 round-2 redesign. The earlier layout stacked
-          Kluczowy błąd + Podsumowanie + Uzasadnienie + Kryteria + Błędy +
-          Co-było-dobre as five parallel sections, which the founder
-          flagged as "5 razy powtarzana" verbosity (the LLM tends to
-          restate the same insight across these fields). New rule:
-          criteria accordion is the primary artifact (pass/fail + points
-          + expandable rationale per item); keyMistake sits above as a
-          single lightweight line; everything else collapses behind
-          "Szczegóły oceny". */}
-      <div className="space-y-3 px-5 py-4">
-        {showArkuszStem ? (
-          <TaskStemAccordion task={task} defaultOpen={isInstantGrade} />
-        ) : null}
+      {result.keyMistake ? (
+        <p className="text-sm leading-relaxed text-ink">
+          <span className="font-semibold text-bad">Kluczowy błąd:</span>{" "}
+          <MathText text={result.keyMistake} />
+        </p>
+      ) : null}
 
-        {result.keyMistake ? (
-          <p className="border-l-2 border-bad pl-3 text-sm leading-relaxed text-ink">
-            <span className="font-semibold text-bad">Kluczowy błąd: </span>
-            <MathText text={result.keyMistake} />
+      <details className="group">
+  <summary className="flex cursor-pointer list-none items-center gap-2 py-2 text-sm text-ink-muted hover:text-ink">
+    <span
+      aria-hidden="true"
+      className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
+    >
+      ▶
+    </span>
+
+    <span className="font-medium text-ink">
+      Treść zadania
+    </span>
+  </summary>
+
+  {/* EXACT SAME PATTERN AS HISTORY */}
+  <div className="mt-2 space-y-4 border-l border-border pl-3">
+
+    {showArkuszStem ? (
+      <div>
+        <ArkuszTaskStemImage task={task} />
+      </div>
+    ) : null}
+
+    {result.criteria.length > 0 ? (
+      <div className="space-y-2">
+        <div className="text-[11px] uppercase tracking-widest text-ink-subtle">
+          Kryteria
+        </div>
+
+        <div className="space-y-1">
+          {result.criteria.map((criterion, index) => (
+            <CriterionRow
+              key={`${criterion.criterion ?? "c"}-${index}`}
+              criterion={criterion}
+              index={index}
+            />
+          ))}
+        </div>
+      </div>
+    ) : null}
+
+    {(result.summary ||
+      result.scoreRationale ||
+      result.mistakesFound.length > 0 ||
+      result.strengths.length > 0) && (
+      <div className="space-y-3 text-sm text-ink-muted">
+
+        {result.summary ? (
+          <p>
+            <MathText text={result.summary} />
           </p>
         ) : null}
 
-        {result.criteria.length > 0 ? (
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-              Oceniane kryteria — zgodnie z rubryką CKE
-            </div>
-            <div className="mt-2 space-y-1.5">
-              {result.criteria.map((criterion, index) => (
-                <CriterionRow
-                  key={`${criterion.criterion ?? "c"}-${index}`}
-                  criterion={criterion}
-                  index={index}
-                />
-              ))}
-            </div>
-          </div>
+        {result.scoreRationale ? (
+          <p>
+            <MathText text={result.scoreRationale} />
+          </p>
         ) : null}
 
-        {/* Szczegóły oceny — collapses Podsumowanie + Uzasadnienie + Błędy +
-            Co-było-dobre into one expander. Each of those echoes what's
-            already in the criteria accordion but sometimes adds nuance,
-            so we keep them available without forcing the student to read
-            a wall of redundant text. Placed before feedback / support so
-            the expandable grade narrative sits above the Stripe CTA. */}
-        {result.summary ||
-        result.scoreRationale ||
-        result.mistakesFound.length > 0 ||
-        result.strengths.length > 0 ? (
-          <details className="group rounded-sm border border-border bg-surface">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 py-2.5 text-sm font-medium text-ink-muted hover:text-ink">
-              <span>
-                {isInstantGrade ? "Prawidłowa odpowiedź" : "Szczegóły oceny"}
-              </span>
-              <span
-                aria-hidden="true"
-                className="text-xs text-ink-subtle transition-transform group-open:rotate-90"
-              >
-                ▶
-              </span>
-            </summary>
-            <div className="space-y-4 border-t border-border px-4 py-3">
-              {result.summary ? (
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-                    Podsumowanie
-                  </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink">
-                    <MathText text={result.summary} />
-                  </p>
-                </div>
-              ) : null}
-
-              {result.scoreRationale ? (
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
-                    Uzasadnienie
-                  </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                    <MathText text={result.scoreRationale} />
-                  </p>
-                </div>
-              ) : null}
-
-              {result.mistakesFound.length > 0 ? (
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.08em] text-bad">
-                    Błędy
-                  </div>
-                  <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
-                    {result.mistakesFound.map((item) => (
-                      <li key={item}>• <MathText text={item} /></li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              {result.strengths.length > 0 ? (
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.08em] text-ok">
-                    Co było dobre
-                  </div>
-                  <ul className="mt-1.5 space-y-1 text-sm text-ink-muted">
-                    {result.strengths.map((item) => (
-                      <li key={item}>• <MathText text={item} /></li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          </details>
+        {result.mistakesFound.length > 0 ? (
+          <ul className="list-disc pl-4 space-y-1">
+            {result.mistakesFound.map((m, i) => (
+              <li key={i}>
+                <MathText text={m} />
+              </li>
+            ))}
+          </ul>
         ) : null}
 
-        {/*
-         * After **photo AI grading** (`!isInstantGrade`): dispute CTA (feedbackSlot) and
-         * voluntary Stripe support (`BetterModelSupportCard`) follow grade details.
-         * Instant “typing only” path skips the support card.
-         */}
-        {feedbackSlot || !isInstantGrade ? (
-          <div className="space-y-3">
-            {feedbackSlot}
-            {!isInstantGrade ? <BetterModelSupportCard /> : null}
-          </div>
+        {result.strengths.length > 0 ? (
+          <ul className="list-disc pl-4 space-y-1 text-ok">
+            {result.strengths.map((s, i) => (
+              <li key={i}>
+                <MathText text={s} />
+              </li>
+            ))}
+          </ul>
         ) : null}
-
-        {/* Diagnostic fields (AI transcription, matched rubric clause,
-            model confidence) — team-facing, hidden from students by
-            default per audit #26: they are designed for prompt-quality
-            monitoring, not for student value. Toggled via the
-            NEXT_PUBLIC_SHOW_DIAG_FIELDS env var so dev/debug builds can
-            still see them. When the thumbs-down feedback loop (PR-I)
-            lands, the transcription will also be revealed contextually
-            for students who signal "źle odczytał pismo". */}
-        {process.env.NEXT_PUBLIC_SHOW_DIAG_FIELDS === "true" ? (
-          <>
-            {result.extractedSolution ? (
-              <details>
-                <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
-                  Co odczytał AI z Twojego zdjęcia
-                </summary>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">
-                  {result.extractedSolution}
-                </p>
-              </details>
-            ) : null}
-
-            {result.matchedRubricClause ? (
-              <details>
-                <summary className="cursor-pointer text-xs text-ink-subtle hover:text-ink-muted">
-                  Trafiona rubryka CKE
-                </summary>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                  {result.matchedRubricClause}
-                </p>
-              </details>
-            ) : null}
-
-            {typeof result.confidence === "number" ? (
-              <div className="text-xs tabular-nums text-ink-subtle">
-                Pewność modelu: {Math.round(result.confidence * 100)}%
-              </div>
-            ) : null}
-          </>
-        ) : null}
-
-        {/* A-017 — "Podobny temat" similar-task card. Uses the Elo-adaptive
-            selection from lib/task-selection.ts (selectNextTask). The chip
-            flips to "Słabe miejsce" when the suggestion is a retry-for-lower-
-            mastery sub_tag (weak-spot path) vs "Podobny temat" for the
-            level-matched exploration path. Hidden gracefully when there's
-            no next task (all-done edge case). */}
-        {nextTaskId && nextTaskItem ? (
-          <SimilarTaskCard
-            nextTask={nextTaskItem}
-            nextTaskId={nextTaskId}
-            isWeakSpot={nextTaskIsWeakSpot}
-            buildSolveHref={buildSolveHref}
-          />
-        ) : null}
-
-        {/* Actions — all CTAs min-h-11 for 44px tap targets. Adaptive next is
-            the SimilarTaskCard above (no duplicate accent CTA). Retry label
-            switches between "Spróbuj jeszcze raz" (ABCD instant-grade) and
-            "Prześlij inne zdjęcie tego samego zadania" for photo grading. */}
-        <div className="flex flex-col gap-2 pt-2">
-          <SequentialTaskNav
-            buildSolveHref={buildSolveHref}
-            nextTask={sequentialNext}
-            prevTask={sequentialPrev}
-          />
-          <button
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface py-3 text-sm text-ink-muted hover:bg-chip"
-            style={{
-              transition: "background-color var(--motion-fast) ease-out",
-            }}
-            onClick={onRetry}
-            type="button"
-          >
-            {hasPhotoContext ? "Rozwiąż jeszcze raz — nowe zdjęcie" : "Spróbuj ponownie"}
-          </button>
-          <Link
-            href={`/task/${task.id}`}
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm py-2 text-sm text-ink-subtle hover:text-ink-muted"
-            style={{ transition: "color var(--motion-fast) ease-out" }}
-          >
-            Szczegóły zadania
-          </Link>
-        </div>
       </div>
-      <style>{`
-        @keyframes score-in {
-          from { opacity: 0; transform: scale(0.94) }
-          to { opacity: 1; transform: scale(1) }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          [style*="score-in"] { animation: none !important }
-        }
-      `}</style>
+    )}
+  </div>
+</details>
+
+      {historySlot}
+
+      <Link
+          href={`/task/${task.id}`}
+          className="block text-left text-sm font-semibold text-ink hover:text-ink-muted"
+        >
+          Szczegóły zadania →
+        </Link>
+
+      {/* Minimalist footer — task meta link, prev/next nav, retry */}
+      <div className="space-y-3 border-t border-border pt-4">
+        <SequentialTaskNav
+          buildSolveHref={buildSolveHref}
+          nextTask={sequentialNext}
+          prevTask={sequentialPrev}
+        />
+
+        <button
+          className="w-full min-h-11 text-sm text-ink-muted hover:text-ink"
+          onClick={onRetry}
+          type="button"
+        >
+          {hasPhotoContext ? "Rozwiąż jeszcze raz (nowe zdjęcie)" : "Spróbuj ponownie"}
+        </button>
+      </div>
+
+      {/* DEBUG */}
+      {process.env.NEXT_PUBLIC_SHOW_DIAG_FIELDS === "true" && (
+        <div className="text-xs text-ink-subtle">
+          Tryb diagnostyczny aktywny
+        </div>
+      )}
     </div>
   );
 }

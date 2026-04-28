@@ -115,21 +115,36 @@ function formatRelativeOrDate(timestamp: string): string {
   }
 }
 
-/** Left stripe on each row: green = max points, yellow = ≥50%, red = <50%. */
-function leftStripeClass(attempt: StoredAttempt): string {
+/**
+ * Per-row tone derived from score ratio. Mirrors the colored-card pattern
+ * used on the task-browser and the solve result history (bg-{tone}-soft/20
+ * + border-{tone} + text-{tone}). Ranges match site-wide convention:
+ * ok ≥ 80%, warn ≥ 40%, bad below.
+ */
+function attemptTone(
+  attempt: StoredAttempt,
+): "ok" | "warn" | "bad" | "neutral" {
   const score = extractScore(attempt);
-  if (!score || score.max <= 0) {
-    return "border-l-2 border-l-border";
-  }
-  if (score.awarded >= score.max) {
-    return "border-l-2 border-l-ok";
-  }
-  const ratio = score.awarded / score.max;
-  if (ratio >= 0.5) {
-    return "border-l-2 border-l-warn";
-  }
-  return "border-l-2 border-l-bad";
+  if (!score || score.max <= 0) return "neutral";
+  const pct = (score.awarded / score.max) * 100;
+  if (pct >= 80) return "ok";
+  if (pct >= 40) return "warn";
+  return "bad";
 }
+
+const cardBgByTone: Record<"ok" | "warn" | "bad" | "neutral", string> = {
+  ok: "bg-ok-soft/20 border-ok",
+  warn: "bg-warn-soft/20 border-warn",
+  bad: "bg-bad-soft/20 border-bad",
+  neutral: "bg-surface border-border",
+};
+
+const scoreTextByTone: Record<"ok" | "warn" | "bad" | "neutral", string> = {
+  ok: "text-ok",
+  warn: "text-warn",
+  bad: "text-bad",
+  neutral: "text-ink",
+};
 
 export function ProgressRecentAttempts() {
   const level = useTargetLevel();
@@ -201,23 +216,25 @@ export function ProgressRecentAttempts() {
         </p>
       ) : (
         <>
-          <ul className="divide-y divide-border rounded-sm border border-border bg-surface">
+          <ul className="space-y-2">
             {pageRows.map((a) => {
               const score = extractScore(a);
               const showCheckGradeBadge =
                 isAttemptGradeResultUnseen(a.id) && isAiModelGradedAttempt(a);
               void gradeSeenVersion;
+              const tone = attemptTone(a);
 
               return (
-                <li key={a.id} className={leftStripeClass(a)}>
+                <li key={a.id}>
                   <Link
                     href={`/solve/${a.taskId}?${new URLSearchParams({
                       attempt: a.id,
                       from: "progress",
                     }).toString()}`}
                     className={
-                      "flex flex-col gap-1 px-4 py-3 transition-colors sm:flex-row sm:items-baseline sm:justify-between " +
-                      "hover:bg-chip/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      "flex flex-col gap-1 rounded-md border px-4 py-3 transition sm:flex-row sm:items-baseline sm:justify-between " +
+                      `${cardBgByTone[tone]} ` +
+                      "hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     }
                   >
                     <div className="min-w-0 space-y-0.5">
@@ -249,7 +266,9 @@ export function ProgressRecentAttempts() {
                     </div>
                     <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-3 sm:flex-col sm:items-end sm:text-right">
                       {score ? (
-                        <span className="font-serif text-lg tabular-nums text-ink">
+                        <span
+                          className={`font-serif text-lg tabular-nums ${scoreTextByTone[tone]}`}
+                        >
                           {score.awarded}/{score.max} pkt
                         </span>
                       ) : (
@@ -273,17 +292,17 @@ export function ProgressRecentAttempts() {
 
           {totalPages > 1 ? (
             <nav
-              className="grid w-full min-w-0 max-sm:grid-cols-2 sm:grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-2 gap-y-2 sm:gap-x-3"
+              className="grid w-full min-w-0 sm:grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-x-2 gap-y-2 sm:gap-x-3"
               aria-label="Paginacja listy"
             >
-              <div className="min-w-0 justify-self-start max-sm:row-start-1 max-sm:col-start-1">
+              <div className="hidden sm:block min-w-0 justify-self-start">
                 {currentPage > 1 ? (
                   <Link
                     href={buildProgressListHref(
                       new URLSearchParams(queryString),
                       currentPage - 1,
                     )}
-                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
                     scroll={false}
                     aria-label="Poprzednia strona"
                   >
@@ -300,7 +319,7 @@ export function ProgressRecentAttempts() {
               </div>
 
               <div
-                className="flex min-h-11 min-w-0 max-sm:col-span-2 max-sm:row-start-2 max-sm:max-w-full max-sm:overflow-x-auto max-sm:justify-center max-sm:pb-0.5 sm:col-start-2 sm:row-start-1 sm:px-1"
+                className="flex min-h-11 min-w-0 max-w-full overflow-x-auto justify-center pb-0.5 sm:col-start-2 sm:row-start-1 sm:px-1"
                 role="list"
                 aria-label="Wybierz stronę"
               >
@@ -329,7 +348,7 @@ export function ProgressRecentAttempts() {
                           ) : (
                             <Link
                               href={buildProgressListHref(qs, item)}
-                              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-border bg-surface text-sm font-semibold tabular-nums text-ink-muted transition-colors hover:border-border-strong hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-border bg-surface text-sm font-semibold tabular-nums text-ink-muted transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                               scroll={false}
                               aria-label={`Strona ${item}`}
                             >
@@ -343,14 +362,14 @@ export function ProgressRecentAttempts() {
                 </div>
               </div>
 
-              <div className="min-w-0 justify-self-end max-sm:row-start-1 max-sm:col-start-2">
+              <div className="hidden sm:block min-w-0 justify-self-end">
                 {currentPage < totalPages ? (
                   <Link
                     href={buildProgressListHref(
                       new URLSearchParams(queryString),
                       currentPage + 1,
                     )}
-                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
+                    className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-2.5 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3"
                     scroll={false}
                     aria-label="Następna strona"
                   >

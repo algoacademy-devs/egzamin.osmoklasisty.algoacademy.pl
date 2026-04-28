@@ -13,11 +13,13 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
 
 ## In progress (active work, parallelised across branches/worktrees)
 
-- [`trening-task-visible-immediately`](../tasks/active/2026-04-27-trening-task-visible-immediately.md) —
-  **P1**, 2026-04-27 founder request. Obraz arkusza widoczny od razu w `SingleTaskCard`
-  na stronie trening — bez konieczności klikania "Prześlij rozwiązanie". Zaimplementowane:
-  `arkusz_pdf_page` dodane do `TaskListItem`, `<img>` z `getSolveArkuszImagePublicUrl`
-  w `SingleTaskCard`, fallback do pełnego tytułu. TS/lint clean. Gotowe do commitu.
+- [`filter-aware-nav`](../tasks/active/2026-04-28-filter-aware-nav.md) —
+  **2026-04-28**, branch `feat/task-card-v2`. Dwie poprawki do prev/next na
+  `/solve/[id]`: (1) mobile icon-only (`hidden sm:inline` na tekstach), (2) nav
+  respektuje wszystkie filtry z Bazy zadań (level, year, mega_tag, sub_tag,
+  task_type, attempt_status, rating_min/max, q, sort, dir). Ekstrakcja
+  shared utilities do `src/lib/task-filter.ts`. Kod kompletny — tsc/lint/build
+  pending, potem PR do main.
 
 - [`self-grade`](../tasks/active/2026-04-26-self-grade.md) —
   **P1 pre-launch**, 2026-04-26 CEO request. Self-grade dla zadań

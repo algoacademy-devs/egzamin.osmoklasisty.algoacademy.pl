@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 // this card needs a single-number display. Keeping the source-of-truth here
 // co-located avoids a cross-imports coupling between shell and landing.
 const MATURA_PP_DATE = new Date("2026-05-05T09:00:00+02:00");
+const MATURA_PR_DATE = new Date("2026-05-11T09:00:00+02:00");
 
 function subscribe(listener: () => void) {
   // Re-ticks every hour — day number changes at most once per day, hourly is
@@ -31,20 +32,52 @@ function daysUntil(target: Date, now: number): number | null {
 
 export function SidebarCountdown() {
   const tick = useSyncExternalStore(subscribe, getCurrentTick, getServerTick);
-  const days = tick === 0 ? null : daysUntil(MATURA_PP_DATE, tick * 1000 * 60 * 60);
+  const now = tick * 1000 * 60 * 60;
+  const dayspp = tick === 0 ? null : daysUntil(MATURA_PP_DATE, now);
+  const dayspr = tick === 0 ? null : daysUntil(MATURA_PR_DATE, now);
 
   return (
-    <div className="rounded-md bg-accent-soft px-3.5 py-3 text-accent-ink">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+    <div className="rounded-sm bg-accent-soft p-4 text-accent-ink shadow-sm ring-1 ring-accent-ink/10">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-ink/80">
         Do matury zostało
       </div>
-      <div className="mt-1 flex items-baseline gap-1.5">
-        <span className="font-serif text-2xl leading-none tabular-nums">
-          {days === null ? "—" : days}
-        </span>
-        <span className="text-xs text-ink-muted">dni</span>
+  
+      <div className="mt-3 space-y-3">
+        {/* PODSTAWOWA */}
+        <div className="flex items-end justify-between">
+          <div className="flex items-baseline gap-2">
+            <span className="font-serif text-3xl leading-none tabular-nums">
+              {dayspp === null ? "—" : dayspp}
+            </span>
+            <span className="text-xs font-semibold text-accent-ink/80">
+              dni
+            </span>
+          </div>
+  
+          <span className="text-[11px] text-accent-ink/70">
+            Podstawowa · 5 V
+          </span>
+        </div>
+  
+        {/* separator */}
+        <div className="h-px w-full bg-accent-ink/10" />
+  
+        {/* ROZSZERZONA */}
+        <div className="flex items-end justify-between">
+          <div className="flex items-baseline gap-2">
+            <span className="font-serif text-3xl leading-none tabular-nums">
+              {dayspr === null ? "—" : dayspr}
+            </span>
+            <span className="text-xs font-semibold text-accent-ink/80">
+              dni
+            </span>
+          </div>
+  
+          <span className="text-[11px] text-accent-ink/70">
+            Rozszerzona · 11 V
+          </span>
+        </div>
       </div>
-      <div className="mt-1 text-[11px] text-ink-muted">Matura podstawowa · 5 V</div>
     </div>
   );
 }

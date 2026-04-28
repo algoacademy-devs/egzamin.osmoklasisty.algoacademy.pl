@@ -13,7 +13,6 @@ import {
   ProgressViewToggle,
   type ProgressView,
 } from "@/components/progress/view-toggle";
-import { LevelFilterToggle } from "@/components/progress/level-toggle";
 import { MasteryLegend } from "@/components/progress/task-tile";
 import type { MegaTag, SubTag } from "@/lib/types";
 
@@ -38,25 +37,26 @@ export default async function ProgressPage({
   );
 
   return (
-    <main className="min-h-screen bg-ground px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="space-y-2">
+    <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl flex flex-col gap-6">
+        <header className="hidden sm:block space-y-2">
           <Link
             href="/zadania"
             className="text-xs font-medium text-ink-muted hover:text-ink"
           >
             ← Wróć do bazy zadań
           </Link>
-          <h1 className="font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
+          <h1 className="hidden lg:block font-serif text-3xl leading-tight tracking-tight text-ink text-pretty sm:text-4xl">
             Postępy
           </h1>
         </header>
 
-        <MasteryLegend />
+        <div className="hidden sm:block">
+          <MasteryLegend />
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <ProgressViewToggle active={view} />
-          <LevelFilterToggle />
         </div>
 
         {view === "tematy" ? (

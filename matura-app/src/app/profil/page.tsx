@@ -23,16 +23,16 @@ export default async function ProfilePage() {
     : false;
 
   return (
-    <main className="min-h-screen bg-ground px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-xl">
         <Link
           href="/zadania"
-          className="text-xs font-medium text-ink-muted hover:text-ink"
+          className="hidden sm:block text-xs font-medium text-ink-muted hover:text-ink"
         >
           ← Wróć do bazy zadań
         </Link>
 
-        <div className="mt-6 flex items-center gap-4">
+        <div className="sm:mt-6 flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-2xl font-bold text-surface">
             {initial}
           </div>
@@ -74,27 +74,35 @@ export default async function ProfilePage() {
         <div className="mt-6 space-y-2 text-sm">
           <Link
             href="/progress"
-            className="flex items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong"
+            className="hidden items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong sm:flex"
           >
-            <span className="font-medium text-ink">Postęp i tematy</span>
-            <span aria-hidden="true" className="text-ink-subtle">
-              →
-            </span>
-          </Link>
-          <Link
-            href="/stats"
-            className="flex items-center justify-between rounded-md border border-border bg-surface px-4 py-3 transition hover:border-border-strong"
-          >
-            <span className="font-medium text-ink">Statystyki bazy CKE</span>
+            <span className="font-medium text-ink">Twoje postępy</span>
             <span aria-hidden="true" className="text-ink-subtle">
               →
             </span>
           </Link>
           <a
             href={logoutUrl}
-            className="block w-full rounded-md border border-border bg-surface px-4 py-3 text-left text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
+            className="flex w-full items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
           >
-            Wyloguj
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0 opacity-60"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Wyloguj się
           </a>
         </div>
       </div>

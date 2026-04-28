@@ -46,7 +46,7 @@ const STEPS: StepConfig[] = [
     index: 3,
     eyebrow: "3 z 4 — Trening",
     title: "Zrób zdjęcie. Dostaniesz punkty.",
-    body: "Robisz zdjęcie rozwiązania na kartce i w ~30 sek widzisz, ile punktów dostałoby się na maturze — z komentarzem do każdego kryterium z rubryki CKE.",
+    body: "Robisz zdjęcie rozwiązania na kartce i w ~30 sekund widzisz, ile punktów dostałoby się na maturze — z komentarzem do każdego kryterium z rubryki CKE.",
     visual: "trening",
   },
   {

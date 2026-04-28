@@ -26,7 +26,7 @@ import Button from "@/components/ui/button";
 type LevelFilter = "all" | "PP" | "PR";
 type TaskTypeFilter = "all" | "closed" | "open";
 type AttemptFilter = "all" | "attempted" | "not_attempted";
-type SortKey = "year" | "difficulty" | "solve_rate" | "points" | "worst_score" | "number";
+type SortKey = "year" | "difficulty" | "points" | "worst_score" | "number";
 type SortDir = "asc" | "desc";
 
 export interface RatingPreset {
@@ -178,7 +178,6 @@ export function FilterPanel({
             <option value="number">Kolejność w arkuszu</option>
             <option value="year">Rok</option>
             <option value="difficulty">Trudność</option>
-            <option value="solve_rate">Rozwiązało</option>
             <option value="points">Punkty</option>
             <option value="worst_score">Najsłabszy wynik</option>
           </select>

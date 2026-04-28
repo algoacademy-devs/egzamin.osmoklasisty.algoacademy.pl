@@ -27,6 +27,8 @@ Studenci widzą 6 zadań z 5 gwiazdkami przy sortowaniu, ale filtr "Bardzo trudn
 - 2026-04-28 18:25 — tasks.ts: getDifficultyClassMap() (lazy cache), getTaskListItems() dołącza difficulty_class, getTaskById() zwraca Task & {difficulty_class}. types.ts: difficulty_class dodane do TaskListItem.
 - 2026-04-28 18:30 — task-browser.tsx: kompletna podmiana — RATING_* usunięte, isDifficultyBandId dodane, URL param difficulty, filtr matchesDifficultyBand, hasActiveFilters, clearFilters, navigateSearchParams, FilterBar props — wszystko zaktualizowane.
 - 2026-04-28 18:35 — filter-bar.tsx: nowe props (difficulty, onDifficultyChange), select podmieniony na DIFFICULTY_BANDS, usunięte RatingPreset interface + activeRatingPresetKey. tsc czyste, lint czyste, build czysty.
+- 2026-04-28 18:45 — PR #59 otwarte. Main miał znaczące zmiany od momentu brancha (PR #57, #58: card view, task-filter lib, nowy filter-bar design z Sort/TaskType). Rozwiązuję konflikty biorąc origin/main jako bazę i nakładam zmiany percentylowe na wierzchu.
+- 2026-04-28 19:10 — Konflikty rozwiązane. task-browser.tsx: ratingMin/ratingMax → difficulty, normalizeRatingRange/parseRating → isDifficultyBandId, hasActiveFilters, clearFilters, navigateSearchParams, FilterBar props — wszystko podmienione. filter-bar.tsx: RatingPreset usunięte, ratingPresets/onRatingPresetChange → difficulty/onDifficultyChange, activeCount zaktualizowane, Trudność SelectField → DIFFICULTY_BANDS. Dodatkowy caller stats-charts.tsx naprawiony (DifficultyInput shape changed → inline score→class mapping). tsc czyste, lint czyste (0 errors, tylko pre-existing warnings), build czysty.
 
 ## Edge cases / gotchas odkryte podczas pracy
 
@@ -34,6 +36,7 @@ Studenci widzą 6 zadań z 5 gwiazdkami przy sortowaniu, ale filtr "Bardzo trudn
 - **getTaskById vs TaskListItem**: `getTaskById()` zwraca `Task` (z JSON, bez `difficulty_class`). Funkcje `difficultyLabel/Color` są wywoływane z `Task` w `task/[id]/page.tsx`. Rozwiązanie: `getTaskById()` zwraca `Task & { difficulty_class: DifficultyClass }` z precomputed map.
 - **difficultyTo100() zostaje**: używane w `task/[id]/page.tsx` do wyświetlania numerycznego score 0-100 — NIE usuwać mimo że `difficultyClass()` już go nie używa.
 - **DIFFICULTY_BANDS.min/max** są teraz vestigial (stare progi ratingowe) — zostawione żeby nie rozszerzać scope.
+- **stats-charts.tsx caller**: `difficultyLabel()` wywoływane z agregowanymi statystykami (avgDifficulty, avgSolveRate) — nie mają `difficulty_class`. Rozwiązanie: inline konwersja score (0-100 z difficultyTo100()) → DifficultyClass używając tych samych progów co percentyle (0-15/15-40/40-70/70-90/90-100). Dla wyświetlania etykiet to wystarczy.
 
 ## Decyzje podjęte w trakcie (inline)
 
@@ -50,6 +53,7 @@ Studenci widzą 6 zadań z 5 gwiazdkami przy sortowaniu, ale filtr "Bardzo trudn
 - [ ] "Wyczyść filtry" zeruje filtr trudności
 - [ ] URL param `difficulty=very_hard` pojawia i znika poprawnie
 - [x] `npx tsc --noEmit && npm run lint && npm run build` przechodzi
+- [x] Merge conflict z origin/main rozwiązany, PR #59 gotowy do push
 
 ## Next concrete step (if I walked away right now)
 
