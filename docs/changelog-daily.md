@@ -14,7 +14,7 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
-## 2026-04-28 — zmniejszono ikonki nawigacji poprzednie/następne zadanie na mobile w solve flow
+## 2026-04-28 — usunięto podpowiedź "Pisz czytelnie" przed uploadem zdjęcia, zmniejszono ikonki nawigacji na mobile w solve flow
 
 Na mobile przyciski prev/next są teraz wyższe 36px zamiast 44px, a ikona 14px zamiast 16px; desktop bez zmian.
 

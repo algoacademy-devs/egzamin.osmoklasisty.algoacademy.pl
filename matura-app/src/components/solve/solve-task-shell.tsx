@@ -1960,15 +1960,6 @@ function SolveIntro({
             />
           ) : null}
 
-          {/* Pre-solve reminder — one line placed right before the upload
-              CTA, not after. Temporal-correct per Norman §6 Mapping (see
-              audit #19, #20): these hints are useful *before* the student
-              goes to paper. Copy softened 2026-04-23 from the list-of-facts
-              variant to a warmer multi-clause sentence. */}
-          <p className="px-1 text-[13px] leading-relaxed text-ink-muted">
-            Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu.
-          </p>
-
           {/* Primary CTA — single button per audit #21: on desktop the
               old "Zrób zdjęcie" + "Załącz z galerii" pair did the same
               thing (both opened the file picker); on mobile the OS action
