@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+/* /cwicz/feed: hide the global AttemptToast ("Zapisano próbę") while
+   the TikTok-style feed is on screen. The feed shows results inline
+   on the card; the toast is redundant noise. FeedShell toggles
+   `body.feed-active` on mount/unmount via useEffect — using a body
+   class instead of :has() to keep the rule simple and predictable.
+   Other routes keep the toast unchanged. */
+body.feed-active [role="status"][aria-live="polite"] {
+  display: none !important;
+}
+
+/* Disable browser pull-to-refresh + scroll-chaining when the TikTok
+   feed is mounted. Without this, scrolling up at the top of the inner
+   image area on mobile triggers a full page refresh — wipes feed
+   state including the in-flight BG photo grade. */
+body.feed-active {
+  overscroll-behavior: none;
+}
+
 @theme inline {
   /* Fonts — Nunito (display/sans) + Fraunces (serif) loaded via next/font in
      src/app/layout.tsx. The --font-nunito / --font-fraunces CSS variables are

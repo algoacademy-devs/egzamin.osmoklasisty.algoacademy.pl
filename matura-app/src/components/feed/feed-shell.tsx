@@ -117,6 +117,17 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     };
   }, []);
 
+  // Toggle body.feed-active so globals.css can hide the global
+  // AttemptToast (shell, forbidden path) while the feed is mounted.
+  // Inline <style> in layout.tsx didn't ship reliably; this guarantees
+  // the rule is in the bundled stylesheet via PostCSS.
+  useEffect(() => {
+    document.body.classList.add("feed-active");
+    return () => {
+      document.body.classList.remove("feed-active");
+    };
+  }, []);
+
   // BG grading event handler — fires whenever any task transitions in the
   // module-singleton store. We toast only for non-current task completions
   // (current task's grader renders the result inline on swipe-back).
@@ -342,11 +353,17 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
       <FeedHud onClose={() => router.push("/")} />
 
       <div className="relative flex flex-1 flex-col overflow-hidden">
-        <AnimatePresence mode="wait" initial={false}>
-          {queue.currentTask ? (
-            <motion.div
-              key={queue.currentTask.id}
-              className="absolute inset-0 flex flex-col touch-none"
+        {/* Phone-width column on desktop ([HUMAN] 2026-04-29: "na
+            desktopie buttony nie powinny byc szerokie na sama strone").
+            mx-auto centers; max-w-md (~28rem) caps. Mobile viewports
+            are narrower so the cap is a no-op. Centering wrapper is
+            non-motion so it never fights framer's transform. */}
+        <div className="absolute inset-0 mx-auto w-full max-w-md">
+          <AnimatePresence mode="wait" initial={false}>
+            {queue.currentTask ? (
+              <motion.div
+                key={queue.currentTask.id}
+                className="absolute inset-0 flex flex-col touch-none"
               style={{ y: dragY, opacity: dragOpacity }}
               drag="y"
               dragElastic={0.3}
@@ -375,16 +392,17 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
           )}
         </AnimatePresence>
 
-        {queue.currentTask &&
-          (graderPhase === "intro" || graderPhase === "result") && (
-            <FeedRailActions
-              taskId={queue.currentTask.id}
-              showAfterSubmit={hasResultForCurrent}
-              canSkip={queue.canSkip}
-              onSkip={queue.skipCurrent}
-              onShare={handleShare}
-            />
-          )}
+          {queue.currentTask &&
+            (graderPhase === "intro" || graderPhase === "result") && (
+              <FeedRailActions
+                taskId={queue.currentTask.id}
+                showAfterSubmit={hasResultForCurrent}
+                canSkip={queue.canSkip}
+                onSkip={queue.skipCurrent}
+                onShare={handleShare}
+              />
+            )}
+        </div>
       </div>
 
       {(!hintConsumed || unseenBg) && (

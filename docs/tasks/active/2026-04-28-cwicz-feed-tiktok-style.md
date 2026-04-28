@@ -323,13 +323,15 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   tiktok feed wysle rozw zad nie ma absolutnie sensu" + ("ikonka po
   prawej stronie nie powinna sie tam pojawiac przy ocenianiu
   samodzielnie") + (strictly /cwicz/feed, nic nie usuwac).
-  - **Toast suppression** (forbidden path): feed/layout.tsx wstrzykuje
-    `<style>{` body:has([data-feed-overlay="true"]) [role="status"]...
-    { display:none } `}</style>`. Feed-shell ma teraz `data-feed-overlay`
-    na zewnętrznym divie. Toast wciąż renderuje globalnie, tylko
-    niewidoczny gdy feed mounted. Inne route'y bez zmian. Selector
-    `[role="status"][aria-live="polite"]` celuje TYLKO w AttemptToast
-    (FeedBgToast nie ma roli="status").
+  - **Toast suppression** (forbidden path): pierwsza próba — inline
+    `<style>` w feed/layout.tsx z `body:has([data-feed-overlay="true"])`
+    — NIE zadziałała na proda ([HUMAN] frustracja "10 raz mowie").
+    Pivot: regułę przeniesiona do `src/app/globals.css`
+    (`body.feed-active [role="status"][aria-live="polite"] { display:none }`)
+    + FeedShell useEffect toggluje `body.feed-active` na mount/unmount.
+    Bardziej niezawodne niż `:has()` + inline style; CSS przechodzi
+    przez Tailwind/PostCSS gwarantowanie. Selector ciągle celuje TYLKO
+    w AttemptToast (FeedBgToast nie ma role="status").
   - **Right-rail hide**: `FeedCardGrader` dostał `onPhaseChange?:
     (phase) => void` prop, propagowany przez FeedCard do FeedShell.
     Shell trzyma `currentPhase` state, renderuje FeedRailActions
@@ -338,15 +340,35 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     do rubryki + chip picker). Implementacja: useEffect w grader
     woła onPhaseChange(phase) przy każdej zmianie, prop propaguje
     przez FeedCard do FeedShell, shell trzyma `graderPhase` state.
-- 2026-04-29 — [AGENT] **Endless feed (10-task limit bug)**: [HUMAN]
-  "tez sa 10 zadan przy scrollowaniu, a chcemy zeby w dol caly czas
-  lecialy coraz nowe". Inwestygacja: `FEED_HISTORY_LIMIT=10` to cap
-  na BACKWARD historię (swipe-down), forward (swipe-up) idzie przez
-  Elo z całego poola (~540 tasków). Coś musi limitować forward path —
-  do sprawdzenia w use-feed-queue.advance() / select-next-for-feed.
-  Plan: trace logic, prawdopodobnie blockedIds (skip-cooldown) +
-  recentSubTags antimonotonia za agresywne i pool się wyczerpuje, albo
-  jest bug w wyborze.
+- 2026-04-29 — [AGENT] **Endless feed fix**: [HUMAN] "sa 10 zadan przy
+  scrollowaniu, a chcemy zeby w dol caly czas lecialy coraz nowe".
+  Root cause: `selectNextForFeed` excluded tylko `currentTaskId`,
+  nie historii. `selectNextTask` (z task-selection.ts) preferuje
+  unattempted ze 5 weakest sub_tagów blisko Elo studenta — ten sam
+  zestaw kandydatów wraca w pętli po kilku advance'ach bez nowych
+  attempts (Elo nie aktualizuje). Loop ~10-15 tasków.
+  Fix: `useFeedQueue` trzyma `shownIds: string[]` (cap 60) — każdy
+  advance prepends current, propagates do `excludeIds` razem z
+  `currentTaskId`. Po wyczerpaniu poola (>60 zadań w sesji) cap się
+  zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
+  `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
+  patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **Desktop max-width column**: [HUMAN] "na
+  desktopie buttony nie powinny byc szerokie na sama strone". Karta
+  + rail-icons centrowane w `max-w-md` (~448px) na desktopie. Wrapper
+  `<div absolute inset-0 mx-auto w-full max-w-md>` wokół AnimatePresence
+  + FeedRailActions; wrapper jest non-motion żeby framer transformy
+  (drag y / opacity) nie kolidowały. Mobile viewports < 448px → cap
+  jest no-opem, karta nadal full-width. Rail-icons (absolute right-2
+  bottom-24) automatycznie pozycjonują się względem wrappera (absolute
+  ustanawia containing block) → na desktopie ikony tuż obok karty
+  zamiast przyklejone do prawej krawędzi viewportu.
+- 2026-04-29 — [AGENT] **Pull-to-refresh fix**: [HUMAN] "jak
+  scrollujemy w gore to sie odswieza cala strona". Dodana reguła
+  `body.feed-active { overscroll-behavior: none; }` w globals.css.
+  Wyłącza browser pull-to-refresh + scroll-chaining gdy feed
+  mounted. Bez tego scroll-up na mobile odświeżał stronę i tracił
+  in-flight BG photo grade. Inne route'y bez zmian (no class).
 - 2026-04-29 — [AGENT] **Self-grade rubric collapse**: [HUMAN] "fajnie
   by bylo jakby sie dalo schowac zasady oceniania np krzyzykiem i
   wrocic do tego jakby chcial zamknac X". Stan `rubricOpen` (default

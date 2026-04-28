@@ -98,6 +98,16 @@ export function useFeedQueue(
     return () => window.clearInterval(id);
   }, []);
 
+  // Tracks tasks shown in this session so the forward-direction selector
+  // doesn't keep returning the same handful — without this the Elo
+  // selector picks the closest-to-rating unattempted task in the weakest
+  // sub_tag every advance, and that loops a small set ([HUMAN] 2026-04-29:
+  // "sa 10 zadan przy scrollowaniu, a chcemy zeby w dol caly czas lecialy
+  // coraz nowe"). Capped at SHOWN_LIMIT so when the actual task pool
+  // runs out we let retries through (long sessions still keep going).
+  const [shownIds, setShownIds] = useState<string[]>([]);
+  const SHOWN_LIMIT = 60;
+
   const advance = useCallback(() => {
     if (!currentTaskId) return;
     pushHistory(currentTaskId);
@@ -111,6 +121,12 @@ export function useFeedQueue(
     const nextAdvanceCount = advanceCount + 1;
     setAdvanceCount(nextAdvanceCount);
 
+    const nextShown = [currentTaskId, ...shownIds.filter((id) => id !== currentTaskId)].slice(
+      0,
+      SHOWN_LIMIT,
+    );
+    setShownIds(nextShown);
+
     const attempts = loadAttempts();
     const lookup = buildTaskLookup(
       tasks.map((t) => ({
@@ -121,7 +137,7 @@ export function useFeedQueue(
     );
     const elo = computeEloRatings(attempts, lookup);
     const blocked = getBlockedSkipIds(nextAdvanceCount);
-    const exclude = new Set<string>([currentTaskId]);
+    const exclude = new Set<string>([currentTaskId, ...nextShown]);
 
     const selection = selectNextForFeed(tasks, elo, attempts, {
       recentSubTags: newRecent,
@@ -131,7 +147,7 @@ export function useFeedQueue(
     if (selection) {
       setCurrentTaskId(selection.taskId);
     }
-  }, [advanceCount, currentTaskId, recentSubTags, tasks]);
+  }, [advanceCount, currentTaskId, recentSubTags, shownIds, tasks]);
 
   const back = useCallback(() => {
     if (!currentTaskId) return;
