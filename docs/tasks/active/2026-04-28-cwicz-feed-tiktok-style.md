@@ -502,8 +502,27 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
     max-points chipów flex-1 musi mieć pełną szerokość żeby utrzymać
     44px tap-target.
   Tap-target ABCD na 320px phone: 306-64=242 / 4 ≈ 52px (≥44 OK).
-  Branch `feat/feed-grader-compact-cta`, tsc/lint/build clean,
-  ready-to-PR.
+  Branch `feat/feed-grader-compact-cta`, **MERGED jako #115**.
+- 2026-04-28 — [AGENT] **Pivot: rail rounded-pill tray** (response do
+  [HUMAN] „dziwnie to wygląda" po #115 merge). Approach: revert chip-row
+  pr-16 + compact CTAs → przyciski na dole "tak jak były" pre-#115.
+  Zamiast tego rail dostaje own translucent backdrop (`rounded-pill
+  border bg-ground/85 backdrop-blur-sm px-2 py-3`) wokół istniejącego
+  flex-col stacka. Backdrop daje icons wystarczający kontrast nad
+  chip-rows / CTAs / image content bez konieczności rezerwacji
+  prawej kolumny. Same radius family (`rounded-pill`) co inner icons
+  → brand "max 2 radii" trzyma się.
+  - REVERT (back to pre-#115): `feed-card-input-abcd.tsx`,
+    `feed-card-input-three-digit.tsx`, `feed-card-grader.tsx` (intro
+    + result-error), `feed-card-result.tsx` — przez `git checkout
+    206f6fe^ -- ...`.
+  - EDIT: `feed-rail-actions.tsx` outer container className —
+    +`rounded-pill border border-border bg-ground/85 px-2 py-3 backdrop-blur-sm`.
+  Cena: rail visually "fattens" (capsule width depends na widest
+  caption "Udostępnij" ~65px, plus padding → ~80px footprint right
+  side). Mniej "thin TT-rail", bardziej "frosted tray". Trade-off
+  akceptowany — vs nieczytelne icons nad chipsami.
+  Branch `fix/feed-rail-rounded-bg` off origin/main, in progress.
 - 2026-04-29 — [AGENT] **Status detection w BG hook + grader error UI**:
   [HUMAN] zgłosił "OCENA NIE DOSZLO - blad http 502" — w rzeczywistości
   serwer zwracał 402 (anon_quota_exceeded po 1 grade), BG hook traktował

@@ -85,8 +85,14 @@ export function FeedRailActions({
   // (instead of appending it after Share) keeps the bottom three buttons
   // pinned in stable positions when transitioning intro → result, so
   // muscle memory holds.
+  //
+  // The whole stack sits inside a translucent cream `rounded-pill` tray
+  // — that backdrop gives the icons enough contrast to sit on top of
+  // chip rows / CTAs / image content without needing the chip rows to
+  // reserve right padding. Same radius family (`rounded-pill`) as the
+  // inner icon circles so the brand "max 2 radii" rule still holds.
   return (
-    <div className="pointer-events-auto absolute right-3 bottom-16 z-10 flex flex-col gap-4 sm:bottom-20">
+    <div className="pointer-events-auto absolute right-3 bottom-16 z-10 flex flex-col gap-4 rounded-pill border border-border bg-ground/85 px-2 py-3 backdrop-blur-sm sm:bottom-20">
       {showAfterSubmit && (
         <a
           href={`/task/${taskId}`}

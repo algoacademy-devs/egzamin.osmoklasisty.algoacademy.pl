@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — feed: revert compact CTA + rail dostaje translucent rounded-pill tray
+
+[HUMAN] „dziwnie to wygląda" po #115 merge — przyciski na dole wracają do pre-#115 layout (full-width Sprawdź, full-width chipy, brak pr-16). Konflikt rail-vs-chips rozwiązany przez rounded backdrop NA RAILU: outer container w `feed-rail-actions.tsx` dostaje `rounded-pill border border-border bg-ground/85 px-2 py-3 backdrop-blur-sm`. Icons sit on translucent cream tray, kontrast nad chipsami / CTAs / obrazem zadania bez rezerwacji kolumny. Same radius family (`rounded-pill`) co inner icons — brand "max 2 radii" trzyma się. Cena: rail visually fattens (~80px footprint) — trade-off vs nieczytelność.
+
 ## 2026-04-28 — feed: compact CTA + rail clearance (chip rows + Sprawdź nie zachodzą pod rail)
 
 ABCD/3-digit/photo-intro/result containers w `/cwicz/feed` dostały `pr-16 sm:pr-20` (rezerwacja kolumny pod rail), Sprawdź → centered compact pill `max-w-[220px] mx-auto`, photo intro buttons (Sprawdź AI / Oceń samodzielnie) → `max-w-[260px]`. Self-grade + photo capture skipped (rail tam i tak hidden — `feed-shell.tsx`). Visual: bardziej premium, mniej "form-app", chipy nigdy pod tappable rail icons. Tap-target ABCD na 320px phone = 4×~52px (≥44 OK).
