@@ -353,6 +353,15 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   zsuwa i dawno-niepokazywane wracają. Nie modyfikuje
   `select-next-for-feed.ts` ani `task-selection.ts` (forbidden) —
   patch tylko w wrapper-side queue state.
+- 2026-04-29 — [AGENT] **Viewport unit demo page** (`/cwicz/feed/
+  viewport-test`): [HUMAN] "odpal mi wszystkie w jakiejs makiete bo
+  wgl nie wiem o co chodzi". Toggle svh / dvh / lvh, pełen prostokąt
+  z zielonym top + czerwonym bottom paskiem żeby było widać co się
+  ucina. Plus live readout `window.innerHeight` /
+  `window.visualViewport.height` / faktyczny rendered height boxa
+  — szybko widać różnicę w iOS Safari przy chowaniu paska. Pokażę
+  user'owi do testów i zdecydujemy czy zostać przy `dvh` (current)
+  czy switch na `svh`.
 - 2026-04-29 — [AGENT] **iOS dvh fix**: [HUMAN] "NA IOS — scroll
   widoczny, proboje scrollowac, max height viewport port height bo
   na ios jest viewport high i przez to height jest zly ze musi byc
