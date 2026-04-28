@@ -95,7 +95,7 @@ export function TreningRedirect({ tasks }: TreningRedirectProps) {
           style={{ animationDuration: "1.2s" }}
         />
       </div>
-      <p className="text-sm text-ink-muted">Dobieram zadanie pod Twoje słabe miejsca…</p>
+      <p className="text-sm text-ink-muted">Dobieram zadania dostosowane pod Ciebie…</p>
     </div>
   );
 }
