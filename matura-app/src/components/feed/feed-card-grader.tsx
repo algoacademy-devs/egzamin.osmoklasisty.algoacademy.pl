@@ -357,7 +357,7 @@ export function FeedCardGrader({
           ? { label: "Odblokuj więcej ocen", href: "/profil" }
           : null;
       return (
-        <div className="flex flex-col gap-3 px-5 pr-16 pb-5 sm:px-8 sm:pr-20">
+        <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
           <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
             {headline}
           </div>
@@ -457,11 +457,8 @@ export function FeedCardGrader({
   // training"). Anon gating (Q5) lives in Commit 5 follow-up; for now,
   // unauth users hit the same flow and the API route returns 401 which
   // the BG store surfaces as a regular error.
-  // Right padding reserves rail column. Buttons are centered compact
-  // pills (`mx-auto max-w-[260px]`) — slightly wider than the closed-form
-  // CTAs because labels include emoji + 2-3 words.
   return (
-    <div className="flex flex-col items-stretch gap-2.5 px-5 pr-16 pb-5 sm:px-8 sm:pr-20">
+    <div className="flex flex-col items-stretch gap-2.5 px-5 pb-5 sm:px-8">
       <p className="text-xs text-ink-muted">
         Rozwiąż na papierze, potem wybierz, jak chcesz sprawdzić.
       </p>
@@ -476,14 +473,14 @@ export function FeedCardGrader({
       <button
         type="button"
         onClick={() => introFileInputRef.current?.click()}
-        className="mx-auto inline-flex w-full max-w-[260px] items-center justify-center gap-2 rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+        className="inline-flex items-center justify-center gap-2 rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
       >
         <span aria-hidden="true">📷</span> Sprawdź z AI
       </button>
       <button
         type="button"
         onClick={() => setPhase("self-grade")}
-        className="mx-auto inline-flex w-full max-w-[260px] items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+        className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
       >
         <span aria-hidden="true">✏️</span> Oceń samodzielnie
       </button>
