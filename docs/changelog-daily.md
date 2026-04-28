@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — strzałki prev/next zadania na środku w solve, usunięto separator między przyciskami oceny
+
+SequentialTaskNav: zmiana z justify-between/grid-cols-2 na justify-center gap-2, usunięto placeholder-spany; usunięto `<hr>` między "Oceń za pomocą AI" a "Oceń samodzielnie".
+
 ## 2026-04-28 — zmniejszono ikonki nawigacji poprzednie/następne zadanie na mobile w solve flow
 
 Na mobile przyciski prev/next są teraz wyższe 36px zamiast 44px, a ikona 14px zamiast 16px; desktop bez zmian.
