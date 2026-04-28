@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — feed: TikTok-style right-rail (większe tap-targety, niżej, spread, reorder pod kciuk)
+
+Rail-icony w `/cwicz/feed` przesunięte na układ TikToka: ikony 40 → 44px (Apple HIG), gap 8 → 16px, `bottom-24` → `bottom-16` (sm:bottom-20), `right-2` → `right-3`, caption 10 → 11px, SVG 16 → 18px. Reorder top→bottom: Szczegóły (conditional, na górze — slot „avatar" w TT), Pomiń, Zapisz, Udostępnij (na samym dole — kanoniczny last-button TT). Kluczowa zmiana UX: wstawienie Szczegóły na górę zamiast doklejania na dole oznacza, że dolne 3 ikony nie skaczą przy intro → result, więc muscle memory działa.
+
 ## 2026-04-28 — UX wyników instant-grade (ABCD/TF/kratki): accent CTA, modal szczegółów, ukrycie zbędnych elementów; fix licznika „Do matury zostało" (off-by-one); onboarding step 1: hint o Profilu, poprawka kopii w step 2; modal „Sprawdź statystyki zadania" zastąpiony treścią (dział, trudność, % uczniów); usunięto link „Otwórz pełną stronę zadania" z modalu statystyk; link „Treść zadania" w widoku attempt celuje teraz w `/solve/[id]` zamiast `/task/[id]`; button „Szczegóły zadania" na stronie analizy attemptu (przedtem mały link „Szczegóły zadania →") otwiera ten sam `TaskDetailsModal` co na solve, zamiast redirectu na `/task/[id]` — styl ujednolicony z solve (full-width border + bg-surface, `min-h-11`), strzałka usunięta bo sugerowała redirect; `AttemptSourceBadge` wariant `instant` (zadania zamknięte, automatycznie sprawdzane): label „Auto" → „Automatyczna", ikona ⚡ → ⚙️; rozwiązania-analizy: usunięto kartę Samoocena (notatka jako slim card jeśli istnieje), karta „Twoja odpowiedź" pokazuje obie linie z kolorem zielony/czerwony, fix multi-version PP („A / B / C" rendered raw → tylko litera dla wersji ucznia)
 
 `Math.ceil` na różnicy czasu zawyżał wynik o 1 dzień rano (przed godziną egzaminu); zastąpiono porównaniem UTC-midnight do UTC-midnight.
