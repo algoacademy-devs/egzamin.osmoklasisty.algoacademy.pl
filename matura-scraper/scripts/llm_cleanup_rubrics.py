@@ -95,6 +95,16 @@ Rules:
 5. Empty section / metadata-only → output `""`. Don't hallucinate.
 6. Multi-method tasks (multiple "Zasady oceniania (dla sposobu I/II/III)"):
    take FIRST block only (sposób I i II = most common methods).
+7. Tier completeness (CRITICAL — no etap headers allowed):
+   - NEVER output etap/section headers ("Pierwszy etap", "Drugi etap", etc.).
+     ALWAYS use "N pkt – opis" tier format, even for multi-step tasks.
+   - For every distinct score level in original rubric (N p., N pkt,
+     "otrzymuje N punkt"), output exactly one "N pkt – ..." block.
+     Exception: Uwagi/notes inside parenthetical conditions
+     ("jeśli zdający X, otrzymuje N punktów" = a note, not a tier).
+   - Always include a "0 pkt – ..." tier when max_points >= 2.
+   - Self-check before returning: count "N pkt –" lines in your output;
+     if max_points >= 3 and tier count < 3, reconsider — you missed lower tiers.
 """
 
 
@@ -191,7 +201,7 @@ def audit() -> None:
     if not OUTPUT_PATH.exists():
         print(f"No output yet at {OUTPUT_PATH}. Run merge first.", file=sys.stderr)
         return
-    data = json.loads(OUTPUT_PATH.read_text())
+    data = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
     issues: dict[str, list[str]] = defaultdict(list)
     for tid, text in data.items():
         # Old "Zdający otrzymuje ........ N p." remnants
@@ -212,15 +222,15 @@ def audit() -> None:
         # Leaked alternative method markers
         if re.search(r"\(dla\s+sposobu\b", text, re.IGNORECASE):
             issues["sposob_marker_leakage"].append(tid)
+        # Etap headers in cleaned output (forbidden — must use tier format)
+        if _ETAP_LINESTART.search(text):
+            issues["etap_headers_in_cleaned"].append(tid)
         # Duplicate tiers (multi-method scoring not deduped)
         tiers = [
             int(m.group(1))
             for m in re.finditer(r"^(\d+)\s*pkt\s*[–\-]", text, re.MULTILINE)
         ]
-        if (
-            len(tiers) != len(set(tiers))
-            and not _ETAP_LINESTART.search(text)
-        ):
+        if len(tiers) != len(set(tiers)):
             issues["duplicate_tiers"].append(f"{tid} (tiers={tiers})")
 
     print(f"=== AUDIT — {OUTPUT_PATH.name} ({len(data)} entries) ===\n")

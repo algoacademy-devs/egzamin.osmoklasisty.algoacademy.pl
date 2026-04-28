@@ -12,8 +12,10 @@ import { normalizeGradeResult } from "@/lib/grade-result-normalize";
 import { extractScore } from "@/lib/score";
 import { levelLabel } from "@/lib/task-presentation";
 import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
+import { CkeZasadyLink } from "@/components/ui/cke-zasady-link";
 import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-image";
 import { TaskDetailsModal } from "@/components/solve/task-details-modal";
+import { getInstantThreeDigitAcceptedAnswers } from "@/lib/instant-three-digit-answer";
 import type { Task } from "@/lib/types";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -34,16 +36,24 @@ function toneText(pct: number | undefined): string {
 
 // ── Sections ─────────────────────────────────────────────────────────────────
 
+function formatThreeDigit(s: string): string {
+  if (s.length !== 3) return s;
+  return `(${s[0]}, ${s[1]}, ${s[2]})`;
+}
+
 function ClosedAnswerSection({
   selectedAnswer,
   correctAnswer,
   taskType,
+  threeDigitAnswers,
 }: {
   selectedAnswer: string | undefined;
   correctAnswer: string;
   taskType: string;
+  threeDigitAnswers?: readonly string[];
 }) {
   const isTf = taskType === "closed_tf";
+  const isMultiThreeDigit = threeDigitAnswers && threeDigitAnswers.length > 1;
 
   // CKE answer keys for multi-version PP arkusze are stored as a single string
   // separated by "/" — e.g. "D / A" or "PFP / FPP" — one entry per exam version.
@@ -63,13 +73,20 @@ function ClosedAnswerSection({
 
   const displaySelected = firstVersion(selectedAnswer ?? "").toUpperCase();
   const displayCorrect = firstVersion(correctAnswer).toUpperCase();
-  const isCorrect =
-    displaySelected.length > 0 && displaySelected === displayCorrect;
+  const isCorrect = isMultiThreeDigit
+    ? (selectedAnswer ? threeDigitAnswers.includes(selectedAnswer) : false)
+    : displaySelected.length > 0 && displaySelected === displayCorrect;
   const userTone = selectedAnswer
     ? isCorrect
       ? "text-ok"
       : "text-bad"
     : "text-ink";
+
+  const correctDisplay = isMultiThreeDigit
+    ? threeDigitAnswers.map(formatThreeDigit).join(" albo ")
+    : isTf
+      ? formatTfSequence(correctAnswer)
+      : displayCorrect;
 
   return (
     <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-2">
@@ -90,7 +107,7 @@ function ClosedAnswerSection({
             {"Prawidłowa odpowiedź:"}
           </dt>
           <dd className="text-sm font-medium tabular-nums text-ok">
-            {isTf ? formatTfSequence(correctAnswer) : displayCorrect}
+            {correctDisplay}
           </dd>
         </div>
       </dl>
@@ -251,23 +268,11 @@ function CkeLinkSection({
       ? `${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`
       : task.pdf_urls.arkusz;
 
-  const zasadyHref =
-    task.zasady_pdf_page && task.zasady_pdf_page > 0
-      ? `${task.pdf_urls.zasady}#page=${task.zasady_pdf_page}`
-      : task.pdf_urls.zasady;
-
   return (
     <div className="rounded-sm border border-border bg-surface px-4 py-4 space-y-2">
       <h2 className="font-serif text-lg text-ink">Źródła CKE</h2>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <a
-          href={zasadyHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-sm border border-border bg-chip px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:text-ink-muted"
-        >
-          Schemat oceniania CKE →
-        </a>
+        <CkeZasadyLink task={task} />
         <a
           href={arkuszHref}
           target="_blank"
@@ -360,7 +365,12 @@ export function AttemptAnalysisClient({
   // Prefer the version-specific correct answer stored on the attempt; fall
   // back to task.answer_key (the full multi-version string) only for legacy
   // attempts saved before correct_answer was persisted per-version.
-  const correctAnswer = result.correctAnswer ?? task.answer_key ?? "";
+  const threeDigitAnswers = getInstantThreeDigitAcceptedAnswers(task) ?? undefined;
+  const correctAnswer =
+    result.correctAnswer ||
+    task.answer_key ||
+    threeDigitAnswers?.[0] ||
+    "";
 
   const selfNote: string | undefined =
     typeof (attempt.result as Record<string, unknown>)?.note === "string"
@@ -409,6 +419,7 @@ export function AttemptAnalysisClient({
             selectedAnswer={result.selectedAnswer}
             correctAnswer={correctAnswer}
             taskType={task.task_type}
+            threeDigitAnswers={threeDigitAnswers}
           />
         )}
 

@@ -24,6 +24,10 @@ Link „Treść zadania" na górze widoku attempt (`/solve/[id]?attempt=…`) wy
 
 Strona `/rozwiazania/[taskId]/[attemptId]`: karta „Samoocena" duplikowała wynik z headera — usunięta; jeśli student zostawił notatkę, renderuje się slim card „Notatka" zamiast tego. Karta odpowiedzi zamkniętej („Twoja odpowiedź") ma teraz dwa wiersze zawsze (wybrana + prawidłowa), wybrana koloruje się na zielono jeśli punkty=max, czerwono jeśli nie. Fix multi-version PP: instant submissions zapisują teraz `correct_answer: effectiveKey` (literę dla wersji ucznia) zamiast `task.answer_key` (full „A / B / C" string) — historyczne attempty nadal działają via fallback do `task.answer_key`.
 
+## 2026-04-28 — fix Oceń samodzielnie: usunięto amber notice + collapse dla zadań wieloetapowych, 3 rubryki PR przepisane na tier-based
+
+Amber notice „Zadanie wieloetapowe" + collapsible `▶ Zasady oceniania` triggerowało dla 18/220 rubryk (15 pre-existing LLM + 3 napisane poprzedniej sesji); usunięto `isMultiEtap` z `self-grade-form.tsx` — rubryki zawsze inline; `pr_2017_15`, `pr_2021_14`, `pr_2022_15` przebudowane z `Za N pkt zdający...` na `N pkt – ...` (chip highlighting działa); `llm_cleanup_rubrics.py` — reguła 7 (zakaz etap-nagłówków) + check `etap_headers_in_cleaned` w audit.
+
 ## 2026-04-28 — per-user target level (PP/PR) persistowany w DB, default rozszerzona
 
 Nowa tabela `user_settings` (1:1 z `users`, FK CASCADE) trzyma wybór poziomu matury; endpoint `/api/profile/target-level` GET+POST; hydrator `TargetLevelSync` w root layoucie seeds localStorage z DB i forwarduje zmiany przez fire-and-forget POST, więc wszystkie 9 LS-konsumujących powierzchni (browser, recommender, progress, trening, toggle) reaguje natychmiast; default ustawiony na "PR" w `loadTargetLevel`/profile toggle/inline copies — anon i unset users widzą rozszerzoną.

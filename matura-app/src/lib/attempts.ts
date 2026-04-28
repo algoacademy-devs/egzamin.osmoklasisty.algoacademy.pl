@@ -222,10 +222,10 @@ export function saveAttempt(attempt: StoredAttempt): StoredAttempt[] {
 export async function hydrateAttemptsFromDb(userId: string): Promise<void> {
   if (typeof window === "undefined") return;
 
-  // Cross-user defense: if the previous LS owner was someone else (or unknown
-  // = anon), wipe the attempts before we start — otherwise we'd mis-push them.
+  // Cross-user defense: if the previous LS owner was a different logged-in
+  // user, wipe the attempts before we start — otherwise we'd mis-push them.
   const previousOwner = window.localStorage.getItem(ATTEMPTS_OWNER_KEY);
-  const ownerChanged = previousOwner !== userId;
+  const ownerChanged = previousOwner !== null && previousOwner !== userId;
   if (ownerChanged) {
     clearGradeSeenForUserSwitch();
     writeRawAttempts([]);
