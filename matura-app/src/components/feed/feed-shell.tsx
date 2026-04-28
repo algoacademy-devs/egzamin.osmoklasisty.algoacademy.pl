@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
 import { findFeedTask } from "@/lib/feed/feed-task";
@@ -12,6 +19,18 @@ import {
 import { useFeedList } from "@/lib/feed/use-feed-list";
 import { useKeyboardNavigation } from "@/lib/feed/use-swipe-navigation";
 import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
+import {
+  isAiModelGradedAttempt,
+  loadAttempts,
+  subscribeToAttempts,
+  getServerSnapshot as getAttemptsServerSnapshot,
+} from "@/lib/attempts";
+import {
+  isAttemptGradeResultUnseen,
+  getGradeSeenServerSnapshot,
+  getGradeSeenVersion,
+  subscribeAttemptGradeSeen,
+} from "@/lib/attempt-grade-seen";
 import { FeedCard } from "@/components/feed/feed-card";
 import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
@@ -76,6 +95,32 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
 
   const bg = useBackgroundGrading();
   const [unseenBg, setUnseenBg] = useState(false);
+
+  // Powiadomienia (right-rail bell) — count of AI-graded attempts the user
+  // hasn't opened yet. Same source-of-truth pair the "Sprawdź ocenę" badge
+  // on /rozwiazania uses (see progress-recent-attempts.tsx). Live-updates
+  // via useSyncExternalStore so the dot clears the moment a result is
+  // opened, no remount needed.
+  const attempts = useSyncExternalStore(
+    subscribeToAttempts,
+    loadAttempts,
+    getAttemptsServerSnapshot,
+  );
+  const gradeSeenVersion = useSyncExternalStore(
+    subscribeAttemptGradeSeen,
+    getGradeSeenVersion,
+    getGradeSeenServerSnapshot,
+  );
+  const unseenGradeCount = useMemo(() => {
+    void gradeSeenVersion;
+    let count = 0;
+    for (const a of attempts) {
+      if (!isAiModelGradedAttempt(a)) continue;
+      if (!isAttemptGradeResultUnseen(a.id)) continue;
+      count += 1;
+    }
+    return count;
+  }, [attempts, gradeSeenVersion]);
 
   const currentTask = list.items[list.currentIndex] ?? null;
 
@@ -260,6 +305,10 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
     router.push("/zadania");
   }, [router]);
 
+  const handleOpenNotifications = useCallback(() => {
+    router.push("/rozwiazania");
+  }, [router]);
+
   return (
     <div data-feed-overlay="true" className="fixed inset-0 z-50 bg-ground">
       {/* Native scroll-snap container. iOS Safari handles vertical pans
@@ -306,8 +355,8 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
           <FeedRailActions
             taskId={currentTask.id}
             showAfterSubmit={hasResultForCurrent}
-            canSkip={list.canSkip}
-            onSkip={list.skipCurrent}
+            unseenGradeCount={unseenGradeCount}
+            onOpenNotifications={handleOpenNotifications}
             onShare={handleShare}
           />
         )}

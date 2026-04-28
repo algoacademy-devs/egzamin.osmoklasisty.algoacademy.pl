@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { loadSaved, toggleSaved } from "@/lib/feed/feed-storage";
+import { ProgressIcon } from "@/components/ui/icons";
 
 interface IconButtonProps {
   label: string;
@@ -50,41 +49,34 @@ function IconButton({
 export interface FeedRailActionsProps {
   taskId: string;
   showAfterSubmit: boolean;
-  canSkip: boolean;
-  onSkip: () => void;
+  /**
+   * Number of AI-graded attempts the user has not yet opened in /solve
+   * (result view). Drives the bell's accent dot — > 0 = colored marker,
+   * 0 = nothing. Source-of-truth lives in `lib/attempt-grade-seen` +
+   * `lib/attempts` (same pair powers the "Sprawdź ocenę" badge on
+   * /rozwiazania), so the dot clears live as soon as the user opens any
+   * outstanding result.
+   */
+  unseenGradeCount: number;
+  onOpenNotifications: () => void;
   onShare: () => void;
 }
 
 export function FeedRailActions({
   taskId,
   showAfterSubmit,
-  canSkip,
-  onSkip,
+  unseenGradeCount,
+  onOpenNotifications,
   onShare,
 }: FeedRailActionsProps) {
-  const [savedSet, setSavedSet] = useState<Set<string>>(() => new Set());
+  const hasUnseen = unseenGradeCount > 0;
 
-  useEffect(() => {
-    // localStorage hydration on task change — needs setState after mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSavedSet(new Set(loadSaved()));
-  }, [taskId]);
-
-  const isSaved = savedSet.has(taskId);
-
-  const handleSave = () => {
-    const next = toggleSaved(taskId);
-    setSavedSet(new Set(next));
-  };
-
-  // Order top → bottom mirrors TikTok's right rail: secondary/contextual
-  // affordance up top (avatar slot ↔ Szczegóły, only after submit), then
-  // intentional actions, with the most-frequent positive engagement
-  // (Save) closest to the thumb, and Share at the very bottom — the
-  // canonical TikTok last-button slot. Putting Szczegóły at the top
-  // (instead of appending it after Share) keeps the bottom three buttons
-  // pinned in stable positions when transitioning intro → result, so
-  // muscle memory holds.
+  // Order top → bottom: Szczegóły (only after submit, sits at the top
+  // because it's contextual), then Postępy (link to /progress), then the
+  // Powiadomienia bell, with Udostępnij at the very bottom — the canonical
+  // TikTok last-button slot. Powiadomienia sits second-from-bottom (the
+  // old Zapisz slot) so muscle memory for Share holds when transitioning
+  // intro → result.
   //
   // The whole stack sits inside a translucent cream `rounded-pill` tray
   // — that backdrop gives the icons enough contrast to sit on top of
@@ -108,22 +100,38 @@ export function FeedRailActions({
         </a>
       )}
 
-      <IconButton
-        label={canSkip ? "Pomiń zadanie" : "Pomiń zadanie (zaczekaj)"}
-        caption="Pomiń"
-        disabled={!canSkip}
-        onClick={onSkip}
+      <a
+        href="/progress"
+        aria-label="Twoje postępy"
+        className="flex flex-col items-center gap-1"
       >
-        <SkipIcon />
-      </IconButton>
+        <span className="flex h-11 w-11 items-center justify-center rounded-pill border border-border bg-surface text-ink-muted">
+          <ProgressIcon width={18} height={18} />
+        </span>
+        <span className="text-[11px] leading-none text-ink-subtle">
+          Postępy
+        </span>
+      </a>
 
       <IconButton
-        label={isSaved ? "Usuń z zapisanych" : "Zapisz na potem"}
-        caption="Zapisz"
-        active={isSaved}
-        onClick={handleSave}
+        label={
+          hasUnseen
+            ? `Powiadomienia (${unseenGradeCount} nowych ocen)`
+            : "Powiadomienia"
+        }
+        caption="Powiadomienia"
+        active={hasUnseen}
+        onClick={onOpenNotifications}
       >
-        <BookmarkIcon filled={isSaved} />
+        <span className="relative flex items-center justify-center">
+          <BellIcon />
+          {hasUnseen && (
+            <span
+              aria-hidden="true"
+              className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-accent"
+            />
+          )}
+        </span>
       </IconButton>
 
       <IconButton label="Udostępnij" caption="Udostępnij" onClick={onShare}>
@@ -133,30 +141,25 @@ export function FeedRailActions({
   );
 }
 
-function BookmarkIcon({ filled }: { filled?: boolean }) {
+function BellIcon() {
+  // Stroke-based bell, matches the line-art style of the other inline
+  // icons in this file (ShareIcon / TagIcon) and the icon library in
+  // `components/ui/icons.tsx`.
   return (
     <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
       <path
-        d="M3.5 2h9a.5.5 0 0 1 .5.5v11.293a.5.5 0 0 1-.823.384L8 10.5l-4.177 3.677A.5.5 0 0 1 3 13.793V2.5A.5.5 0 0 1 3.5 2Z"
-        fill={filled ? "currentColor" : "none"}
+        d="M4 11V7.5a4 4 0 1 1 8 0V11l1 1.5H3L4 11Z"
+        fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-
-function SkipIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
       <path
-        d="M3 3.5v9l6-4.5-6-4.5Zm9 0v9"
+        d="M6.5 13a1.5 1.5 0 0 0 3 0"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   );
