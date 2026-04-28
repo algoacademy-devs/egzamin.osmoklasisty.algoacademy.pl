@@ -14,6 +14,10 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — usunięto podpowiedź "Pisz czytelnie" przed uploadem zdjęcia
+
+Paragraf "Pisz czytelnie, zadbaj o dobre światło, jedno zadanie na zdjęciu" usunięty z widoku solve flow.
+
 ## 2026-04-28 — strzałki prev/next zadania na środku w solve, usunięto separator między przyciskami oceny
 
 SequentialTaskNav: zmiana z justify-between/grid-cols-2 na justify-center gap-2, usunięto placeholder-spany; usunięto `<hr>` między "Oceń za pomocą AI" a "Oceń samodzielnie".
