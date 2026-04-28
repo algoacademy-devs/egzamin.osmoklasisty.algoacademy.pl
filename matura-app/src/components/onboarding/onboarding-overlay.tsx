@@ -5,53 +5,62 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { CloseIcon } from "@/components/ui/icons";
 import { buildRegisterUrl } from "@/lib/auth/auth-urls";
 import { loadOnboarded, markOnboarded } from "@/lib/onboarding-state";
+import { writeTargetLevel, type TargetLevel } from "@/lib/target-level";
 
 /**
- * 4-step onboarding overlay shown when a visitor lands on
- * `/zadania?onboarding=1`. Walks through Baza, Progres, Trening (static
- * mock result), and Konto. On completion writes the localStorage flag and
- * removes `?onboarding=1` from the URL so reload doesn't re-open it.
+ * 5-step onboarding overlay shown when a visitor lands on
+ * `/zadania?onboarding=1`. Step 1 asks for exam level (PP/PR) and saves the
+ * choice to localStorage. Steps 2–5 walk through Baza, Progres, Trening
+ * (static mock result), and Konto. On completion writes the localStorage flag
+ * and removes `?onboarding=1` from the URL so reload doesn't re-open it.
  *
- * Per [HUMAN] 2026-04-27: anon = zero grades. Step 3 result is a STATIC
- * mock — never calls `/api/grade`. Step 4 has Załóż konto + Zaloguj się
+ * Per [HUMAN] 2026-04-27: anon = zero grades. Step 4 result is a STATIC
+ * mock — never calls `/api/grade`. Step 5 has Załóż konto + Zaloguj się
  * + "Zaczynam przeglądać".
  */
 
-type Step = 1 | 2 | 3 | 4;
+type Step = 1 | 2 | 3 | 4 | 5;
 
 interface StepConfig {
   index: Step;
   eyebrow: string;
   title: string;
   body: string;
-  visual: "baza" | "progres" | "trening" | "konto";
+  visual: "poziom" | "baza" | "progres" | "trening" | "konto";
 }
 
 const STEPS: StepConfig[] = [
   {
     index: 1,
-    eyebrow: "1 z 4 — Baza zadań",
+    eyebrow: "1 z 5 — Poziom",
+    title: "Do której matury chcesz się przygotować?",
+    body: "Wybierz poziom, żebyśmy mogli dopasować zadania i trudność do Twoich potrzeb.",
+    visual: "poziom",
+  },
+  {
+    index: 2,
+    eyebrow: "2 z 5 — Baza zadań",
     title: "541 zadań z lat 2015–2025.",
     body: "Każde z oficjalnym kluczem CKE — podstawa i rozszerzenie. Filtruj po roku, temacie, trudności i typie zadania.",
     visual: "baza",
   },
   {
-    index: 2,
-    eyebrow: "2 z 4 — Progres",
+    index: 3,
+    eyebrow: "3 z 5 — Progres",
     title: "Pamiętamy, w czym jesteś dobry.",
     body: "Każde rozwiązane zadanie zasila Twój ranking po temacie. System dobiera kolejne zadania pod Twoje słabe miejsca, żebyś nie tracił czasu na to, co już umiesz.",
     visual: "progres",
   },
   {
-    index: 3,
-    eyebrow: "3 z 4 — Trening",
+    index: 4,
+    eyebrow: "4 z 5 — Trening",
     title: "Zrób zdjęcie. Dostaniesz punkty.",
     body: "Robisz zdjęcie rozwiązania na kartce i w ~30 sekund widzisz, ile punktów dostałoby się na maturze — z komentarzem do każdego kryterium z rubryki CKE.",
     visual: "trening",
   },
   {
-    index: 4,
-    eyebrow: "4 z 4 — Konto",
+    index: 5,
+    eyebrow: "5 z 5 — Konto",
     title: "Załóż konto, żeby odsyłać rozwiązania.",
     body: "Bez konta przeglądasz bazę i progres. Z kontem odsyłasz zdjęcia rozwiązań do oceny i zapisujesz postępy między urządzeniami.",
     visual: "konto",
@@ -64,6 +73,7 @@ export function OnboardingOverlay() {
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>(1);
+  const [selectedLevel, setSelectedLevel] = useState<TargetLevel | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,6 +81,7 @@ export function OnboardingOverlay() {
     if (param === "1" && !loadOnboarded()) {
       setOpen(true);
       setStep(1);
+      setSelectedLevel(null);
     }
   }, [searchParams]);
 
@@ -108,7 +119,10 @@ export function OnboardingOverlay() {
   }
 
   function next() {
-    if (step < 4) {
+    if (step === 1) {
+      if (selectedLevel) writeTargetLevel(selectedLevel);
+      setStep(2);
+    } else if (step < 5) {
       setStep((s) => (s + 1) as Step);
     } else {
       close();
@@ -122,6 +136,8 @@ export function OnboardingOverlay() {
   if (!open) return null;
   const config = STEPS[step - 1];
   if (!config) return null;
+
+  const nextDisabled = step === 1 && selectedLevel === null;
 
   return (
     <div
@@ -161,10 +177,14 @@ export function OnboardingOverlay() {
         </p>
 
         <div className="mt-5">
-          <StepVisual visual={config.visual} />
+          <StepVisual
+            visual={config.visual}
+            selectedLevel={selectedLevel}
+            onSelectLevel={setSelectedLevel}
+          />
         </div>
 
-        {step < 4 ? (
+        {step < 5 ? (
           <div className="mt-6 flex items-center justify-between gap-3">
             {step > 1 ? (
               <button
@@ -180,7 +200,8 @@ export function OnboardingOverlay() {
             <button
               type="button"
               onClick={next}
-              className="inline-flex h-11 items-center rounded-md bg-accent px-5 text-sm font-semibold text-surface transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              disabled={nextDisabled}
+              className="inline-flex h-11 items-center rounded-md bg-accent px-5 text-sm font-semibold text-surface transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
             >
               Dalej
             </button>
@@ -209,7 +230,43 @@ export function OnboardingOverlay() {
   );
 }
 
-function StepVisual({ visual }: { visual: StepConfig["visual"] }) {
+interface StepVisualProps {
+  visual: StepConfig["visual"];
+  selectedLevel: TargetLevel | null;
+  onSelectLevel: (level: TargetLevel) => void;
+}
+
+function StepVisual({ visual, selectedLevel, onSelectLevel }: StepVisualProps) {
+  if (visual === "poziom") {
+    return (
+      <div className="grid grid-cols-2 gap-3">
+        {(["PP", "PR"] as TargetLevel[]).map((level) => {
+          const isSelected = selectedLevel === level;
+          return (
+            <button
+              key={level}
+              type="button"
+              onClick={() => onSelectLevel(level)}
+              aria-pressed={isSelected}
+              className={[
+                "flex flex-col items-center gap-2 rounded-md border px-4 py-5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                isSelected
+                  ? "border-accent bg-accent/10 text-ink"
+                  : "border-border bg-ground text-ink hover:bg-chip",
+              ].join(" ")}
+            >
+              <span className="font-serif text-2xl font-semibold tabular-nums">
+                {level}
+              </span>
+              <span className="text-center text-xs text-ink-muted">
+                {level === "PP" ? "Podstawowa" : "Rozszerzona"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   if (visual === "baza") {
     return (
       <div className="rounded-md border border-border bg-ground p-4">
