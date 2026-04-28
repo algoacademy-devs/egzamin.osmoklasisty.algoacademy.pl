@@ -2804,35 +2804,71 @@ function SolveResultView({
 
       {historySlot}
 
-      {/* Footer — two buttons for all tasks: tone-based primary + stats modal */}
+      {/* Footer — two buttons. Instant-grade: tone-based primary + stats modal.
+          Non-instant: ok → Następne zadanie + Statystyki zadania modal;
+          not-ok → Spróbuj jeszcze raz + Następne zadanie. */}
       <div className="space-y-3 border-t border-border pt-4">
-        {tone === "ok" ? (
-          <Link
-            href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
-            className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-          >
-            Następne zadanie
-            <ArrowRightIcon width={16} height={16} />
-          </Link>
+        {isInstantGrade ? (
+          <>
+            {tone === "ok" ? (
+              <Link
+                href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
+                className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+              >
+                Następne zadanie
+                <ArrowRightIcon width={16} height={16} />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+              >
+                Spróbuj ponownie
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setTaskDetailsOpen(true)}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+            >
+              Sprawdź statystyki zadania
+            </button>
+          </>
+        ) : tone === "ok" ? (
+          <>
+            <Link
+              href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
+              className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+            >
+              Następne zadanie
+              <ArrowRightIcon width={16} height={16} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setTaskDetailsOpen(true)}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+            >
+              Statystyki zadania
+            </button>
+          </>
         ) : (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-          >
-            {!isInstantGrade && hasPhotoContext
-              ? "Spróbuj ponownie z nowym zdjęciem"
-              : "Spróbuj ponownie"}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+            >
+              Spróbuj jeszcze raz
+            </button>
+            <Link
+              href={nextTaskId ? buildSolveHref(nextTaskId) : "/zadania"}
+              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+            >
+              Następne zadanie
+            </Link>
+          </>
         )}
-
-        <button
-          type="button"
-          onClick={() => setTaskDetailsOpen(true)}
-          className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
-        >
-          Sprawdź statystyki zadania
-        </button>
       </div>
 
       <TaskDetailsModal

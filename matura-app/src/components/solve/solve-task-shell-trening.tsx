@@ -2864,42 +2864,74 @@ function SolveResultView({
           </>
         ) : null}
 
-        {/* A-017 — "Podobny temat" similar-task card. Uses the Elo-adaptive
-            selection from lib/task-selection.ts (selectNextTask). The chip
-            flips to "Słabe miejsce" when the suggestion is a retry-for-lower-
-            mastery sub_tag (weak-spot path) vs "Podobny temat" for the
-            level-matched exploration path. Hidden gracefully when there's
-            no next task (all-done edge case). */}
-        {/* Actions — two buttons for all tasks: tone-based primary + stats modal */}
+        {/* Actions — two buttons. Instant: tone-based primary + stats modal.
+            Non-instant: ok → Następne zadanie + Statystyki zadania modal;
+            not-ok → Spróbuj jeszcze raz + Następne zadanie. */}
         <div className="flex flex-col gap-2 pt-2">
-          {tone === "ok" ? (
-            <Link
-              href={nextTaskId ? buildSolveHref(nextTaskId) : "/trening"}
-              className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-            >
-              Następne zadanie
-              <ArrowRightIcon width={16} height={16} />
-            </Link>
+          {isInstantGrade ? (
+            <>
+              {tone === "ok" ? (
+                <Link
+                  href={nextTaskId ? buildSolveHref(nextTaskId) : "/trening"}
+                  className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+                >
+                  Następne zadanie
+                  <ArrowRightIcon width={16} height={16} />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+                >
+                  Spróbuj ponownie
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setTaskDetailsOpen(true)}
+                className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+                style={{ transition: "background-color var(--motion-fast) ease-out" }}
+              >
+                Sprawdź statystyki zadania
+              </button>
+            </>
+          ) : tone === "ok" ? (
+            <>
+              <Link
+                href={nextTaskId ? buildSolveHref(nextTaskId) : "/trening"}
+                className="inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+              >
+                Następne zadanie
+                <ArrowRightIcon width={16} height={16} />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setTaskDetailsOpen(true)}
+                className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+                style={{ transition: "background-color var(--motion-fast) ease-out" }}
+              >
+                Statystyki zadania
+              </button>
+            </>
           ) : (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
-            >
-              {!isInstantGrade && hasPhotoContext
-                ? "Spróbuj ponownie z nowym zdjęciem"
-                : "Spróbuj ponownie"}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onRetry}
+                className="inline-flex w-full min-h-11 items-center justify-center rounded-sm bg-accent px-5 text-sm font-semibold text-white hover:brightness-105"
+              >
+                Spróbuj jeszcze raz
+              </button>
+              <Link
+                href={nextTaskId ? buildSolveHref(nextTaskId) : "/trening"}
+                className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
+                style={{ transition: "background-color var(--motion-fast) ease-out" }}
+              >
+                Następne zadanie
+              </Link>
+            </>
           )}
-
-          <button
-            type="button"
-            onClick={() => setTaskDetailsOpen(true)}
-            className="inline-flex w-full min-h-11 items-center justify-center rounded-sm border border-border bg-surface text-sm text-ink hover:bg-chip"
-            style={{ transition: "background-color var(--motion-fast) ease-out" }}
-          >
-            Sprawdź statystyki zadania
-          </button>
         </div>
 
         <TaskDetailsModal
