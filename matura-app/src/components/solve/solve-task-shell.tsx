@@ -38,6 +38,16 @@ import {
   prepareBackgroundGradeToast,
   clearExpectBackgroundGradeForTask,
 } from "@/lib/grading-in-flight";
+import {
+  buildTaskSearchIndices,
+  compareTasks,
+  matchesTagFilters,
+  matchesTaskSearch,
+  resolveAttemptScoreMeta,
+  tokenizeSearchValue,
+  type SortDir,
+  type SortKey,
+} from "@/lib/task-filter";
 import { selectNextTask, type SelectableTask } from "@/lib/task-selection";
 import { computeEloRatings, buildTaskLookup } from "@/lib/ratings";
 import { validateSubmissionFile } from "@/lib/file-validation";
@@ -457,37 +467,93 @@ export function SolveTaskShell({
     [searchParams, pathname],
   );
 
-  const subTagParam = searchParams.get("sub_tag");
+  // All attempts across all tasks — used for both nav filtering and Elo-based next-task selection.
+  // Must be declared before the nav useMemo so the closure can capture it.
+  const allAttempts = useSyncExternalStore(
+    subscribeToAttempts,
+    loadAttempts,
+    getServerSnapshot,
+  );
 
-  /** Neighbors in corpus order; scoped to sub_tag when that param is present (wg tematu navigation). */
+  // Search index is expensive to build (541 tasks × tokenisation) but allTasks never
+  // changes at runtime, so this useMemo runs exactly once per mount.
+  const { taskSearchIndices, globalTagWords } = useMemo(
+    () => buildTaskSearchIndices(allTasks),
+    [allTasks],
+  );
+
+  /** Neighbors scoped to the same filtered + sorted set the student was browsing. */
   const { sequentialPrev, sequentialNext } = useMemo(() => {
-    const taskList = subTagParam
-      ? [...allTasks.filter((t) => t.sub_tag === subTagParam)].sort((a, b) => {
-          if (a.source_year !== b.source_year) return b.source_year - a.source_year;
-          if (a.source_level !== b.source_level) return a.source_level === "PP" ? -1 : 1;
-          return Number.parseFloat(a.number) - Number.parseFloat(b.number);
-        })
-      : allTasks;
-    const idx = taskList.findIndex((t) => t.id === task.id);
-    if (idx < 0) {
+    const megaTag  = searchParams.get("mega_tag") ?? "all";
+    const subTag   = searchParams.get("sub_tag")  ?? "all";
+    const level    = searchParams.get("level")    ?? "all";
+    const year     = searchParams.get("year")     ?? "all";
+    const taskType = searchParams.get("task_type") ?? "all";
+    const attemptFilter = searchParams.get("attempt_status") ?? "all";
+    const rMinRaw  = Number(searchParams.get("rating_min") ?? 800);
+    const rMaxRaw  = Number(searchParams.get("rating_max") ?? 2200);
+    const rMin = Number.isFinite(rMinRaw) ? Math.min(2200, Math.max(800, rMinRaw)) : 800;
+    const rMax = Number.isFinite(rMaxRaw) ? Math.min(2200, Math.max(800, rMaxRaw)) : 2200;
+    const rawSort  = searchParams.get("sort") ?? "year";
+    const SORT_KEYS: SortKey[] = ["none","year","difficulty","points",
+                                   "worst_score","number","topic","task_type"];
+    const sort: SortKey = (SORT_KEYS as string[]).includes(rawSort)
+      ? (rawSort as SortKey)
+      : "year";
+    const dir: SortDir  = searchParams.get("dir") === "asc" ? "asc" : "desc";
+    const queryTokens   = tokenizeSearchValue(searchParams.get("q")?.trim() ?? "");
+
+    const latestAttempt = new Map<string, StoredAttempt>();
+    for (const a of allAttempts) {
+      const prev = latestAttempt.get(a.taskId);
+      if (!prev || a.createdAt > prev.createdAt) latestAttempt.set(a.taskId, a);
+    }
+
+    const list = allTasks
+      .filter((t) => {
+        const score = resolveAttemptScoreMeta(latestAttempt, t.id);
+        if (!matchesTagFilters(
+          t,
+          megaTag as TaskListItem["mega_tag"] | "all",
+          subTag as TaskListItem["sub_tag"] | "all",
+        )) return false;
+        if (level !== "all" && t.source_level !== level) return false;
+        if (year  !== "all" && String(t.source_year) !== year) return false;
+        if (taskType === "closed" && t.task_type === "open")  return false;
+        if (taskType === "open"   && t.task_type !== "open")  return false;
+        if (attemptFilter === "attempted"     && !score) return false;
+        if (attemptFilter === "not_attempted" &&  score) return false;
+        const idx = taskSearchIndices.get(t.id);
+        if (idx && !matchesTaskSearch(idx, queryTokens, globalTagWords)) return false;
+        if (t.difficulty_rating < rMin || t.difficulty_rating > rMax) return false;
+        return true;
+      })
+      .sort((l, r) => {
+        if (sort === "none") return 0;
+        if (sort === "worst_score") {
+          const ls = resolveAttemptScoreMeta(latestAttempt, l.id);
+          const rs = resolveAttemptScoreMeta(latestAttempt, r.id);
+          const d  = dir === "desc" ? 1 : -1;
+          if (ls && rs) {
+            const diff = (ls.ratio ?? 1) - (rs.ratio ?? 1);
+            if (diff !== 0) return diff * d;
+          } else if (ls || rs) return ls ? -d : d;
+        }
+        return compareTasks(l, r, sort, dir);
+      });
+
+    const i = list.findIndex((t) => t.id === task.id);
+    if (i < 0) {
       return {
         sequentialPrev: null as TaskListItem | null,
         sequentialNext: null as TaskListItem | null,
       };
     }
     return {
-      sequentialPrev: idx > 0 ? (taskList[idx - 1] ?? null) : null,
-      sequentialNext:
-        idx < taskList.length - 1 ? (taskList[idx + 1] ?? null) : null,
+      sequentialPrev:  i > 0              ? (list[i - 1] ?? null) : null,
+      sequentialNext:  i < list.length - 1 ? (list[i + 1] ?? null) : null,
     };
-  }, [allTasks, task.id, subTagParam]);
-
-  // All attempts across all tasks — Elo-based next-task selection
-  const allAttempts = useSyncExternalStore(
-    subscribeToAttempts,
-    loadAttempts,
-    getServerSnapshot,
-  );
+  }, [allTasks, task.id, searchParams, allAttempts, taskSearchIndices, globalTagWords]);
 
   useEffect(() => {
     if (phase === "grading") {
@@ -1623,7 +1689,7 @@ function SequentialTaskNav({
             }}
           >
             <BackIcon width={16} height={16} aria-hidden="true" />
-            <span className="text-center leading-snug">Poprzednie zadanie</span>
+            <span className="hidden sm:inline text-center leading-snug">Poprzednie zadanie</span>
           </Link>
         ) : (
           <span className="block min-h-11" aria-hidden="true" />
@@ -1638,7 +1704,7 @@ function SequentialTaskNav({
               transition: "background-color var(--motion-fast) ease-out",
             }}
           >
-            <span className="text-center leading-snug">Następne zadanie</span>
+            <span className="hidden sm:inline text-center leading-snug">Następne zadanie</span>
             <ArrowRightIcon width={16} height={16} aria-hidden="true" />
           </Link>
         ) : (
