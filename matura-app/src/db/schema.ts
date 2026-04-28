@@ -111,6 +111,11 @@ export const attempts = pgTable(
     // Full GradingResult JSONB (minus raw_response_text — too large, goes to events).
     result: jsonb("result").notNull(),
 
+    // JPEG bytes of the submitted solution photo. NULL for pre-2026-04-28
+    // attempts and for instant/self-grade attempts (no photo involved).
+    // Only set by /api/grade; /api/attempts POST (self/instant) never carries a photo.
+    photoData: pgBytea("photo_data"),
+
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
