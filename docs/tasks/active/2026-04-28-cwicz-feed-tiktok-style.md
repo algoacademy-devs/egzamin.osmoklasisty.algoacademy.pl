@@ -318,6 +318,35 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
   przeniesiony z up-front modal na inline error message. `userId`
   prop pozostaje przekazywany — będzie potrzebny do detekcji
   needsAuth w error UI w follow-upie. Commit `7d669b5`, pushed.
+- 2026-04-29 — [AGENT] **Hide global toast + right-rail in feed**:
+  [HUMAN] "WYPIERDOL MODAL - Zapisano probe po tym gdy ktos w tym
+  tiktok feed wysle rozw zad nie ma absolutnie sensu" + ("ikonka po
+  prawej stronie nie powinna sie tam pojawiac przy ocenianiu
+  samodzielnie") + (strictly /cwicz/feed, nic nie usuwac).
+  - **Toast suppression** (forbidden path): feed/layout.tsx wstrzykuje
+    `<style>{` body:has([data-feed-overlay="true"]) [role="status"]...
+    { display:none } `}</style>`. Feed-shell ma teraz `data-feed-overlay`
+    na zewnętrznym divie. Toast wciąż renderuje globalnie, tylko
+    niewidoczny gdy feed mounted. Inne route'y bez zmian. Selector
+    `[role="status"][aria-live="polite"]` celuje TYLKO w AttemptToast
+    (FeedBgToast nie ma roli="status").
+  - **Right-rail hide**: `FeedCardGrader` dostał `onPhaseChange?:
+    (phase) => void` prop, propagowany przez FeedCard do FeedShell.
+    Shell trzyma `currentPhase` state, renderuje FeedRailActions
+    tylko gdy `phase === "intro" || phase === "result"`. Self-grade
+    / capture / grading-bg → bez prawej kolumny (uwolnienie ekranu
+    do rubryki + chip picker). Implementacja: useEffect w grader
+    woła onPhaseChange(phase) przy każdej zmianie, prop propaguje
+    przez FeedCard do FeedShell, shell trzyma `graderPhase` state.
+- 2026-04-29 — [AGENT] **Endless feed (10-task limit bug)**: [HUMAN]
+  "tez sa 10 zadan przy scrollowaniu, a chcemy zeby w dol caly czas
+  lecialy coraz nowe". Inwestygacja: `FEED_HISTORY_LIMIT=10` to cap
+  na BACKWARD historię (swipe-down), forward (swipe-up) idzie przez
+  Elo z całego poola (~540 tasków). Coś musi limitować forward path —
+  do sprawdzenia w use-feed-queue.advance() / select-next-for-feed.
+  Plan: trace logic, prawdopodobnie blockedIds (skip-cooldown) +
+  recentSubTags antimonotonia za agresywne i pool się wyczerpuje, albo
+  jest bug w wyborze.
 - 2026-04-29 — [AGENT] **Self-grade rubric collapse**: [HUMAN] "fajnie
   by bylo jakby sie dalo schowac zasady oceniania np krzyzykiem i
   wrocic do tego jakby chcial zamknac X". Stan `rubricOpen` (default

@@ -77,6 +77,12 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
   // only, hide as soon as the user does a swipe ([HUMAN] 2026-04-29:
   // "co najwyzej na samym poczatku, nie pozniej").
   const [hintConsumed, setHintConsumed] = useState(false);
+  // Grader's current phase — used to hide right-rail Save/Skip/Share
+  // during interactive grading ([HUMAN] 2026-04-29: "ikonka po prawej
+  // stronie nie powinna sie tam pojawiac przy ocenianiu samodzielnie").
+  const [graderPhase, setGraderPhase] = useState<
+    "intro" | "capture" | "grading-bg" | "self-grade" | "result"
+  >("intro");
   const autoTimerRef = useRef<number | null>(null);
 
   // Q1 + Q8 [HUMAN]: AI grading runs in background. Toast pings the user
@@ -329,6 +335,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
 
   return (
     <div
+      data-feed-overlay="true"
       className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ground"
       onWheel={handleWheel}
     >
@@ -358,6 +365,7 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
                 userId={userId}
                 onSolved={handleSolved}
                 onAdvance={handleAdvance}
+                onPhaseChange={setGraderPhase}
               />
             </motion.div>
           ) : (
@@ -367,15 +375,16 @@ export function FeedShell({ tasks, userId }: FeedShellProps) {
           )}
         </AnimatePresence>
 
-        {queue.currentTask && (
-          <FeedRailActions
-            taskId={queue.currentTask.id}
-            showAfterSubmit={hasResultForCurrent}
-            canSkip={queue.canSkip}
-            onSkip={queue.skipCurrent}
-            onShare={handleShare}
-          />
-        )}
+        {queue.currentTask &&
+          (graderPhase === "intro" || graderPhase === "result") && (
+            <FeedRailActions
+              taskId={queue.currentTask.id}
+              showAfterSubmit={hasResultForCurrent}
+              canSkip={queue.canSkip}
+              onSkip={queue.skipCurrent}
+              onShare={handleShare}
+            />
+          )}
       </div>
 
       {(!hintConsumed || unseenBg) && (

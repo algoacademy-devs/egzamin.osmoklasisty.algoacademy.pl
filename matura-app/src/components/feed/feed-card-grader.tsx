@@ -45,6 +45,13 @@ export interface FeedCardGraderProps {
   userId: string | null;
   onSolved?: (opts: { isMax: boolean }) => void;
   onAdvance?: () => void;
+  /**
+   * Bubble the grader's phase up so the shell can hide things that
+   * compete for screen space during active grading (right-rail
+   * Save/Skip/Share buttons during self-grade especially). Emitted
+   * on every phase transition.
+   */
+  onPhaseChange?: (phase: FeedGradePhase) => void;
 }
 
 function newAttemptId(taskId: string): string {
@@ -114,6 +121,7 @@ export function FeedCardGrader({
   userId,
   onSolved,
   onAdvance,
+  onPhaseChange,
 }: FeedCardGraderProps) {
   // Mount-time storage probe: feed-shell remounts the grader per task (motion
   // div is keyed on task id), so this lazy init runs fresh whenever the user
@@ -142,6 +150,12 @@ export function FeedCardGrader({
     needsAuth: boolean;
     loginUrl?: string;
   } | null>(null);
+
+  // Bubble phase up so the shell can hide things that compete for screen
+  // space during interactive grading (right-rail icons in particular).
+  useEffect(() => {
+    onPhaseChange?.(phase);
+  }, [phase, onPhaseChange]);
   // Pre-picked file from the intro AI button. Click intro → opens the
   // OS camera/picker directly, on file pick we drop into capture phase
   // with the file already loaded (preview + send, no extra tap to pick).

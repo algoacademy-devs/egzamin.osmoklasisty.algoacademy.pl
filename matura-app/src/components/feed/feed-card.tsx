@@ -56,9 +56,18 @@ export interface FeedCardProps {
   userId: string | null;
   onAdvance?: () => void;
   onSolved?: (opts: { isMax: boolean }) => void;
+  onPhaseChange?: (
+    phase: "intro" | "capture" | "grading-bg" | "self-grade" | "result",
+  ) => void;
 }
 
-export function FeedCard({ task, userId, onAdvance, onSolved }: FeedCardProps) {
+export function FeedCard({
+  task,
+  userId,
+  onAdvance,
+  onSolved,
+  onPhaseChange,
+}: FeedCardProps) {
   const cke = Math.round(task.cke_percent);
   // DB-backed stem render (matches /solve/[id] image source). Endpoint
   // expects year/level/problemNr/page; the earlier `?id=...` form was a
@@ -120,6 +129,7 @@ export function FeedCard({ task, userId, onAdvance, onSolved }: FeedCardProps) {
           userId={userId}
           onAdvance={onAdvance}
           onSolved={onSolved}
+          onPhaseChange={onPhaseChange}
         />
       </div>
     </article>
