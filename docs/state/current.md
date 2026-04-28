@@ -1,6 +1,6 @@
 # Current state — what's in flight right now
 
-_Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / daily changelog / scraper note). Prior EOD snapshot 2026-04-25: three-tier grading quota PR `feat/three-tier-grading-quota` code-complete + post-audit; locked as [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon=1 by hashed IP on gpt-5.4, logged-free=20 on gpt-5-mini, premium=unlimited+5/min+50/day on gpt-5.4; ADR 0006 anon-zero-DB clause partially superseded; founder-requested deep audit complete — 3 small fixes applied + 1 [HUMAN] decision deferred to post-launch)_
+_Updated: 2026-04-28 (landing single-viewport + compact countdown — code complete, pending user approval + commit)_
 
 > This file is the 30-second brief on what's happening. Every session should
 > read this BEFORE touching code, and update it whenever in-progress / blocked /
@@ -12,6 +12,11 @@ _Updated: 2026-04-27 (handoff: `katex` branch — task file + GRADING_FLOW / dai
 > commit. Enforced by `scripts/check-docs-discipline.sh`.
 
 ## In progress (active work, parallelised across branches/worktrees)
+
+- [`landing-single-viewport`](../tasks/active/2026-04-28-landing-single-viewport.md) —
+  **2026-04-28**, branch `feat/task-card-v2`. Strona główna w jednym viewporcie; compact
+  countdown (text-2xl) PP + PR side-by-side pod CTA; footer jednolinijkowy. tsc czyste.
+  Oczekuje na user approval przed commit (public page rule).
 
 - [`filter-aware-nav`](../tasks/active/2026-04-28-filter-aware-nav.md) —
   **2026-04-28**, branch `feat/task-card-v2`. Dwie poprawki do prev/next na
