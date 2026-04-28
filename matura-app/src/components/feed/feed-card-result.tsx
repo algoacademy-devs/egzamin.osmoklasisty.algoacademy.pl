@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import Confetti from "react-confetti";
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 
 export interface FeedCardResultProps {
   result: NormalizedGradeResult;
-  taskId: string;
   onContinue?: () => void;
   /**
    * `true` only on the mount where the result transitioned in from a fresh
@@ -16,6 +14,19 @@ export interface FeedCardResultProps {
    * page reload — Q12 [HUMAN] 2026-04-28: confetti is one-shot.
    */
   isFresh?: boolean;
+  /**
+   * Optional escape hatch back to the rubric-based self-grade flow.
+   * Passed in only when the displayed result came from AI photo grading
+   * ([HUMAN] 2026-04-28) — gives the student a way to override the AI
+   * verdict without leaving the feed. Hidden for instant / already-self
+   * results where it would be redundant.
+   */
+  onSelfGrade?: () => void;
+  /**
+   * When true, hides the "Następne zadanie" button. Used for closed instant
+   * tasks (ABCD / T-F / three-digit) where swipe is the natural navigation.
+   */
+  hideNavButtons?: boolean;
 }
 
 function tone(awarded: number, max: number): "ok" | "warn" | "bad" {
@@ -46,9 +57,10 @@ function useViewportSize() {
 
 export function FeedCardResult({
   result,
-  taskId,
   onContinue,
   isFresh = false,
+  onSelfGrade,
+  hideNavButtons = false,
 }: FeedCardResultProps) {
   const awarded = result.pointsAwarded ?? 0;
   const max = result.maxPoints ?? 0;
@@ -91,19 +103,24 @@ export function FeedCardResult({
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onContinue}
-          className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
-        >
-          Następne zadanie
-        </button>
-        <Link
-          href={`/task/${taskId}`}
-          className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
-        >
-          Szczegóły zadania
-        </Link>
+        {!hideNavButtons && (
+          <button
+            type="button"
+            onClick={onContinue}
+            className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+          >
+            Następne zadanie
+          </button>
+        )}
+        {onSelfGrade && (
+          <button
+            type="button"
+            onClick={onSelfGrade}
+            className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+          >
+            <span aria-hidden="true">✏️</span> Oceń samodzielnie
+          </button>
+        )}
       </div>
     </div>
   );

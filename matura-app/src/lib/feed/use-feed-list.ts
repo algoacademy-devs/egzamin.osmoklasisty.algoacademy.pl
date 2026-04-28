@@ -38,6 +38,9 @@ const LOOKAHEAD = 3;
 const HISTORY_PREFILL = 2;
 const MAX_LIST_LENGTH = 50;
 
+/** Bias rarely surfacing `closed_tf` tasks (~1% of corpus) so Elo + weakest-subtag selection does not starve them indefinitely. */
+const CLOSED_TF_FEED_FAIRNESS_EVERY_ADVANCES = 25;
+
 function buildLookup(tasks: FeedTaskItem[]) {
   return buildTaskLookup(
     tasks.map((t) => ({
@@ -72,6 +75,25 @@ function pickNext(
   advanceCount: number,
 ): FeedTaskItem | null {
   const attempts = loadAttempts();
+  const attemptedIds = new Set(attempts.map((a) => a.taskId));
+
+  if (
+    advanceCount > 0 &&
+    advanceCount % CLOSED_TF_FEED_FAIRNESS_EVERY_ADVANCES === 0
+  ) {
+    const tfPool = tasks
+      .filter(
+        (t) =>
+          t.task_type === "closed_tf" &&
+          !excludeIds.has(t.id) &&
+          !attemptedIds.has(t.id),
+      )
+      .sort((a, b) => a.id.localeCompare(b.id));
+    if (tfPool.length > 0) {
+      return tfPool[0] ?? null;
+    }
+  }
+
   const elo = computeEloRatings(attempts, buildLookup(tasks));
   const blocked = getBlockedSkipIds(advanceCount);
   const selection = selectNextForFeed(tasks, elo, attempts, {
@@ -167,9 +189,7 @@ export function useFeedList(
           setAdvanceCount((c) => c + 1);
           const prevTask = items[prev];
           if (prevTask) {
-            setRecentSubTags((rs) =>
-              [prevTask.sub_tag, ...rs].slice(0, 5),
-            );
+            setRecentSubTags((rs) => [prevTask.sub_tag, ...rs].slice(0, 5));
           }
           const newId = items[idx]?.id;
           if (newId) {
@@ -188,12 +208,11 @@ export function useFeedList(
   const extend = useCallback(() => {
     setItems((prev) => {
       if (prev.length >= MAX_LIST_LENGTH) return prev;
-      const exclude = new Set<string>([
-        ...prev.map((t) => t.id),
-        ...shownIds,
-      ]);
+      const exclude = new Set<string>([...prev.map((t) => t.id), ...shownIds]);
       const lastTask = prev[prev.length - 1];
-      const nextRecent = lastTask ? [lastTask.sub_tag, ...recentSubTags] : recentSubTags;
+      const nextRecent = lastTask
+        ? [lastTask.sub_tag, ...recentSubTags]
+        : recentSubTags;
       const next = pickNext(tasks, exclude, nextRecent, advanceCount);
       if (!next) return prev;
       return [...prev, next];

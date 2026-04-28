@@ -13,6 +13,12 @@ _Updated: 2026-04-28 (landing single-viewport + compact countdown shipped; cwicz
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-28 — [`feed-header-polish`](../tasks/active/2026-04-28-feed-header-polish.md):
+  branch `feat/feed-header-polish`. Header karty `/cwicz/feed`: jawny przycisk
+  "← Baza zadań" top-left (zamiast `✕` top-right), chip `X% maturzystów rozwiązało`,
+  tytuł `Matura Podstawowa YYYY` / `Rozszerzona YYYY`, wyrzucona linia "otwarte · 2 pkt".
+  `handleClose` + `Esc` przerouted na `/zadania`. tsc/lint/build zielone.
+
 - 2026-04-29 — [`fix-feed-ios-swipe`](../tasks/active/2026-04-29-fix-feed-ios-swipe.md):
   PR #111 merged (60b0c26). Wykluczenie `/cwicz/feed` z shellu, niżej swipe thresholdy,
   inner scroll containment. **NOTE:** quick fix nie wystarczył — `touch-pan-y` zablokował

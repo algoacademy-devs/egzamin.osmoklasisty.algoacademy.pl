@@ -14,6 +14,30 @@ przypomnieć szczegół za miesiąc.
 
 ---
 
+## 2026-04-28 — feed: P/F jak w solve + rotacja closed_tf w kolejce (wcześniej Elo głodził rzadki typ)
+
+`/cwicz/feed`: instant prawda/fałsz (`FeedInputTf` + `@/lib/instant-tf-answer`) zamiast ścieżki zdjęcie/self-grade; co ~25 przodów w kolejce, jeśli w puli jest niepokonany jeszcze `closed_tf`, wybierany jest na pierwszy plan — w danych jest tylko kilka takich zadań i czysty selektor „najsłabsze 5 sub_tagów” sprawiał, że prawie się nie trafiały.
+
+## 2026-04-28 — feed self-grade fallback: „Oceń samodzielnie" po wyniku AI i po wyczerpaniu limitu
+
+`/cwicz/feed` po wysłaniu zdjęcia: dwie nowe escape hatches do rubryki self-grade. (1) `feed-card-grader.tsx` w gałęzi `bgError.quotaExceeded` (402/429) obok `Odblokuj więcej ocen` rendreuje teraz tertiary `Oceń samodzielnie` → `bgClear` + `setPhase("self-grade")`, więc student z wyczerpanym free-capem dostaje natychmiastowy alternatywny tor zamiast wracać na intro. (2) `FeedCardResult` dostał opcjonalny `onSelfGrade` prop — pokazany tylko gdy nowy `resultSource` state w graderze = `"ai-photo"`, więc po AI grade widzisz trzeci button (po `Następne zadanie` + `Szczegóły zadania`) który przechodzi w rubric self-grade i nadpisuje wynik (drugi atomowy `attempt` zapisany osobno przez istniejącą `persist`). Świadomie pominięte: `needsAuth` i generic błędy (out-of-scope per [HUMAN] 2026-04-28) i instant/self-grade results (button byłby redundantny).
+
+## 2026-04-28 — feed photo preview: broken-image fix (Strict Mode + URL.createObjectURL w useState lazy init)
+
+`feed-card-input-photo.tsx` po wybraniu zdjęcia w fazie `capture` pokazywał broken-image icon (zgłoszone na desktop DevTools mobile emulation). Root cause: `URL.createObjectURL` był wywoływany w `useState` lazy initializerze + cleanup zamykał się nad `state.previewUrl` zamiast nad lokalnym `const`. React 19 Strict Mode wywołuje lazy initializer 2x (URL_A leak, URL_B w state'ie) i symuluje unmount/remount efektu → cleanup revokował URL_B który `<img>` jeszcze używał. Fix: rozdzielenie state'a (`file` + `previewUrl`), URL przeniesiony do `useEffect([file])` z cleanup po lokalnym `nextUrl` (parytet z działającym `solve-task-shell.tsx` lines 615-623). Plus reset `event.target.value` w `handlePicked` żeby ten sam plik dało się wybrać dwa razy z rzędu.
+
+## 2026-04-28 — feed self-grade: rubric zawsze otwarty, dolny Anuluj usunięty, top-right kontrol = czytelny X (po krótkiej iteracji okrągłego back-arrow)
+
+`FeedCardInputSelfGrade` w `/cwicz/feed`: w jednej sesji zrobione w dwóch krokach na życzenie [HUMAN]. Krok 1: `✕` (zwijał rubrykę → „Pokaż zasady oceniania") wymieniony na okrągły 40×40 back-arrow → `onCancel` → `setPhase("intro")`; stan `rubricOpen` + gałąź collapsed + dolny tekstowy „Anuluj" wycięte. Krok 2 (~30 min później): okrągły back-arrow zastąpiony **gołym, dobrze widocznym X** (`CloseIcon` 22×22 z `@/components/ui/icons`, `text-ink-muted hover:text-ink`, bez bordera/bg/circle, padding `p-1.5` daje ~34px tap area obok eyebrow „Zasady oceniania") — zachowuje semantykę „cofnij do intro", odzyskuje znajomy close-glyph bez wracania do nieintuicyjnego dwuznacznego ✕ z ery collapse'u. Iteracja zaprotokołowana w komentarzu komponentu jako trail [HUMAN] 2026-04-29 → 2026-04-28 20:15 → 2026-04-28 20:44.
+
+## 2026-04-28 — feed rail: Postępy + Powiadomienia zastępują Pomiń + Zapisz (link do /progress, bell z accent-dot dla nieobejrzanych ocen AI)
+
+`feed-rail-actions.tsx` wymieniony: `Pomiń` (skip) → `Postępy` jako `<a href="/progress">` z `ProgressIcon` (trend-up); `Zapisz` (bookmark) → `Powiadomienia` (bell) podpięte do `/rozwiazania`. Stos top→bottom: Szczegóły (after submit) · Postępy · Powiadomienia · Udostępnij — Udostępnij w stałym dolnym slocie, więc muscle memory dla share trzyma. `unseenGradeCount` liczone w `feed-shell.tsx` przez `useSyncExternalStore(subscribeToAttempts) + subscribeAttemptGradeSeen` (ten sam pair co „Sprawdź ocenę" badge na `/rozwiazania`), więc accent-dot na bellu znika live gdy user otworzy outstanding result. `loadSaved`/`toggleSaved` w `feed-storage.ts` zostają (dead code dla teraz — separate cleanup). `useFeedList.skipCurrent` zostaje (jeszcze użyteczny dla keyboard / future).
+
+## 2026-04-28 — feed: compact CTA + rail clearance (chip rows + Sprawdź nie zachodzą pod rail)
+
+ABCD/3-digit/photo-intro/result containers w `/cwicz/feed` dostały `pr-16 sm:pr-20` (rezerwacja kolumny pod rail), Sprawdź → centered compact pill `max-w-[220px] mx-auto`, photo intro buttons (Sprawdź AI / Oceń samodzielnie) → `max-w-[260px]`. Self-grade + photo capture skipped (rail tam i tak hidden — `feed-shell.tsx`). Visual: bardziej premium, mniej "form-app", chipy nigdy pod tappable rail icons. Tap-target ABCD na 320px phone = 4×~52px (≥44 OK).
+
 ## 2026-04-28 — feed: TikTok-style right-rail (większe tap-targety, niżej, spread, reorder pod kciuk)
 
 Rail-icony w `/cwicz/feed` przesunięte na układ TikToka: ikony 40 → 44px (Apple HIG), gap 8 → 16px, `bottom-24` → `bottom-16` (sm:bottom-20), `right-2` → `right-3`, caption 10 → 11px, SVG 16 → 18px. Reorder top→bottom: Szczegóły (conditional, na górze — slot „avatar" w TT), Pomiń, Zapisz, Udostępnij (na samym dole — kanoniczny last-button TT). Kluczowa zmiana UX: wstawienie Szczegóły na górę zamiast doklejania na dole oznacza, że dolne 3 ikony nie skaczą przy intro → result, więc muscle memory działa.

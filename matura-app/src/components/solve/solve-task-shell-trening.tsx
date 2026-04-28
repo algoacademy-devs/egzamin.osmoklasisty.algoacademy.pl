@@ -75,6 +75,10 @@ import {
   type GradeCriterion,
 } from "@/lib/grade-result-normalize";
 import { TaskDetailsModal } from "@/components/solve/task-details-modal";
+import {
+  formatTfKeyForSummary,
+  parseInstantTfAnswerVersions,
+} from "@/lib/instant-tf-answer";
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Storage / helpers (unchanged from pre-3D implementation)
@@ -147,28 +151,6 @@ function deriveResultTone(result: NormalizedGradeResult): ResultTone {
 
 const INSTANT_GRADE_LETTERS = ["A", "B", "C", "D"] as const;
 type AnswerLetter = (typeof INSTANT_GRADE_LETTERS)[number];
-
-/**
- * Prawda/Fałsz instant tasks use `answer_key` like "FF" or "PF / FP"
- * (Wersja A / B). All versions must be the same length, only P and F.
- */
-function parseInstantTfAnswerVersions(answerKey: string): string[] | null {
-  const parts = answerKey.split(" / ").map((s) => s.trim().toUpperCase());
-  if (parts.length === 0) return null;
-  const n = parts[0]!.length;
-  if (n === 0) return null;
-  for (const p of parts) {
-    if (p.length !== n) return null;
-    for (const ch of p) {
-      if (ch !== "P" && ch !== "F") return null;
-    }
-  }
-  return parts;
-}
-
-function formatTfKeyForSummary(s: string): string {
-  return [...s].join(" – ");
-}
 
 // ═════════════════════════════════════════════════════════════════════════════
 // Phase state machine
@@ -816,6 +798,7 @@ export function SolveTaskShellTrening({
       sourceLevel: task.source_level,
       fileName: "",
       fileSize: 0,
+      userAnswer: selectedAnswer,
       createdAt: new Date().toISOString(),
       source: "instant",
       result: normalized,
@@ -882,6 +865,7 @@ export function SolveTaskShellTrening({
         sourceLevel: task.source_level,
         fileName: "",
         fileSize: 0,
+        userAnswer: chosen,
         createdAt: new Date().toISOString(),
         source: "instant",
         result: normalized,
@@ -964,6 +948,7 @@ export function SolveTaskShellTrening({
         sourceLevel: task.source_level,
         fileName: "",
         fileSize: 0,
+        userAnswer: joined,
         createdAt: new Date().toISOString(),
         source: "instant",
         result: normalized,
@@ -1327,7 +1312,7 @@ export function SolveTaskShellTrening({
   // ═════════════════════════════════════════════════════════════════════
 
   return (
-    <main className="min-h-screen bg-ground px-4 py-5 sm:px-6 sm:py-8">
+    <main className="min-h-screen bg-ground px-4 pt-5 pb-[calc(4rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8 lg:pb-8">
       {showConfetti ? (
         <Confetti
           recycle={false}

@@ -40,15 +40,13 @@ function ImageOrTitleFallback({
   );
 }
 
-const LEVEL_LABEL: Record<string, string> = {
-  PP: "poziom podstawowy",
-  PR: "poziom rozszerzony",
-};
-
-const TYPE_LABEL: Record<string, string> = {
-  closed_abcd: "ABCD",
-  closed_tf: "Prawda / Fałsz",
-  open: "otwarte",
+// Header-row labels. Type + max_points were dropped on purpose ([HUMAN]
+// 2026-04-28) — the metadata noise ("otwarte · 2 pkt") fights with the
+// stem image directly underneath. The grader area below already
+// communicates max points via the score chip after submit.
+const LEVEL_NAME: Record<string, string> = {
+  PP: "Podstawowa",
+  PR: "Rozszerzona",
 };
 
 export interface FeedCardProps {
@@ -60,10 +58,10 @@ export interface FeedCardProps {
     phase: "intro" | "capture" | "grading-bg" | "self-grade" | "result",
   ) => void;
   /**
-   * Close affordance — replaces the [HUMAN] swipe-down dismiss gesture
-   * that lived on the framer-motion drag handler. Always rendered as an
-   * X button in the card header so users have an explicit, accessible
-   * exit path.
+   * Explicit return-to-baza-zadań affordance. Rendered as a chevron + text
+   * link in the top-left of the card header so the exit path is obvious
+   * (replaces the earlier X icon in the top-right, which read as "dismiss
+   * card", not "leave feed mode").
    */
   onClose: () => void;
 }
@@ -90,31 +88,29 @@ export function FeedCard({
         })
       : null;
 
+  const levelName = LEVEL_NAME[task.source_level] ?? task.source_level;
+
   return (
     <article className="flex h-full flex-1 flex-col overflow-hidden">
-      <header className="flex items-baseline justify-between gap-3 px-5 pt-6 pb-3 sm:px-8">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs uppercase tracking-wide text-ink-subtle">
-            Zadanie {task.number} · {task.source_year} ·{" "}
-            {LEVEL_LABEL[task.source_level] ?? task.source_level}
-          </span>
-          <span className="text-xs text-ink-muted">
-            {TYPE_LABEL[task.task_type] ?? task.task_type} · {task.max_points} pkt
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-pill border border-border bg-chip px-2 py-0.5 text-xs tabular-nums text-ink-muted">
-            {cke}% maturzystów
-          </span>
+      <header className="flex flex-col gap-2 px-5 pt-4 pb-3 sm:px-8">
+        <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Zamknij feed"
-            className="rounded-pill border border-border bg-chip px-2 py-0.5 text-sm leading-none text-ink-subtle hover:text-ink-muted"
+            aria-label="Wróć do bazy zadań"
+            className="-ml-1 inline-flex items-center gap-1 rounded-pill px-1.5 py-1 text-xs text-ink-muted hover:text-ink"
           >
-            ✕
+            <ChevronLeftIcon />
+            <span>Baza zadań</span>
           </button>
+          <span className="rounded-pill border border-border bg-chip px-2 py-0.5 text-xs text-ink-muted">
+            <span className="font-medium tabular-nums text-ink">{cke}%</span>{" "}
+            maturzystów rozwiązało
+          </span>
         </div>
+        <h1 className="font-serif text-lg leading-tight text-ink">
+          Matura {levelName} {task.source_year}
+        </h1>
       </header>
 
       {/* Top — image+title. Grows to fill remaining space when the
@@ -154,6 +150,21 @@ export function FeedCard({
         />
       </div>
     </article>
+  );
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path
+        d="M10 3 5 8l5 5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

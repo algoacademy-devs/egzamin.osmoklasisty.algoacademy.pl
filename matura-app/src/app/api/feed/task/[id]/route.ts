@@ -20,6 +20,7 @@ export async function GET(
     title: task.title,
     max_points: task.max_points,
     grading_rubric: task.grading_rubric,
+    zasady_pdf_page: task.zasady_pdf_page,
     pdf_urls: { zasady: task.pdf_urls.zasady ?? "" },
   });
 }

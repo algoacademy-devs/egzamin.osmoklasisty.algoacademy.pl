@@ -23,10 +23,12 @@ type StoredAttemptDto = {
   sourceLevel: Level;
   fileName: string;
   fileSize: number;
+  userAnswer?: string;
   createdAt: string;
   // Self-grade attempts persist with provider='self'; instant ABCD/TF never
-  // hit DB (LS-only). So inferring source from provider on read is safe:
-  // 'self' → "self", anything else (typically 'openai') → "ai".
+  // hit DB (legacy) but now may also be mirrored for authed users. We persist
+  // instant attempts with provider='instant' so the client can label them.
+  // 'self' → "self", 'instant' → "instant", otherwise (typically 'openai') → "ai".
   source: "ai" | "self" | "instant";
   result: unknown;
 };
@@ -66,12 +68,14 @@ export async function GET(request: Request) {
       sourceLevel: r.sourceLevel as Level,
       fileName: r.imageFilename ?? "",
       fileSize: r.imageSizeBytes ?? 0,
+      userAnswer: r.userAnswer ?? undefined,
       createdAt: r.createdAt.toISOString(),
       // Self-grade rows have provider='self'; AI rows have provider='openai'.
       // Without this explicit tag, LS backfill on the client mis-classifies
       // self-grades as 'instant' (because fileName=""+fileSize=0), and the
       // AttemptSourceBadge then renders ⚡ Auto instead of ✏️ Własna.
-      source: r.provider === "self" ? "self" : "ai",
+      source:
+        r.provider === "self" ? "self" : r.provider === "instant" ? "instant" : "ai",
       result: r.result,
     }));
 
@@ -101,6 +105,7 @@ type PostBody = {
   sourceLevel?: unknown;
   fileName?: unknown;
   fileSize?: unknown;
+  userAnswer?: unknown;
   createdAt?: unknown;
   source?: unknown;
   note?: unknown;
@@ -140,6 +145,7 @@ export async function POST(request: Request) {
   const sourceYear = typeof body.sourceYear === "number" ? body.sourceYear : null;
   const sourceLevel =
     body.sourceLevel === "PP" || body.sourceLevel === "PR" ? body.sourceLevel : null;
+  const userAnswer = typeof body.userAnswer === "string" ? body.userAnswer : null;
 
   if (!id || !taskId || !taskNumber || !taskTitle || sourceYear === null || !sourceLevel) {
     safeLogEvent("attempts.rejected_invalid_attempt", user.id, {
@@ -229,6 +235,16 @@ export async function POST(request: Request) {
     rejectionReason = "none";
     inputTokens = null;
     outputTokens = null;
+  } else if (source === "instant") {
+    // Instant-grade closed tasks (ABCD/TF/3-digit) are computed client-side.
+    // Persist with provider='instant' so reads can distinguish them from self-grade.
+    provider = "instant";
+    model = "instant";
+    confidence = 1.0;
+    needHumanReview = false;
+    rejectionReason = "none";
+    inputTokens = null;
+    outputTokens = null;
   } else {
     confidence = clamp01(numOr(result.confidence, 1));
     needHumanReview = Boolean(result.need_human_review ?? result.needHumanReview);
@@ -253,6 +269,7 @@ export async function POST(request: Request) {
         sourceLevel,
         imageFilename: typeof body.fileName === "string" ? body.fileName : null,
         imageSizeBytes: typeof body.fileSize === "number" ? body.fileSize : null,
+        userAnswer,
         provider,
         model,
         pointsAwarded,

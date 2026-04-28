@@ -90,6 +90,10 @@ export const attempts = pgTable(
     imageFilename: text("image_filename"),
     imageSizeBytes: integer("image_size_bytes"),
 
+    // For instant-grade closed tasks (ABCD/TF/3-digit) and self-grade flows:
+    // the user's submitted answer/entry, stored as plain text.
+    userAnswer: text("user_answer"),
+
     // AI provider used.
     provider: text("provider").notNull(),
     model: text("model").notNull(),

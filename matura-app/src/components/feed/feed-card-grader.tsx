@@ -1,12 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   saveAttempt,
   type SelfGradeResult,
   type StoredAttempt,
 } from "@/lib/attempts";
 import { getInstantThreeDigitAcceptedAnswers, instantThreeDigitSummary } from "@/lib/instant-three-digit-answer";
+import {
+  formatTfKeyForSummary,
+  parseInstantTfAnswerVersions,
+} from "@/lib/instant-tf-answer";
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 import type { Task } from "@/lib/types";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
@@ -21,6 +31,7 @@ import {
   type BgGradeState,
 } from "@/lib/feed/use-background-grading";
 import { FeedInputAbcd } from "./feed-card-input-abcd";
+import { FeedInputTf } from "./feed-card-input-tf";
 import { FeedInputThreeDigit } from "./feed-card-input-three-digit";
 import { FeedCardInputSelfGrade } from "./feed-card-input-self-grade";
 import { FeedCardInputPhoto } from "./feed-card-input-photo";
@@ -123,20 +134,36 @@ export function FeedCardGrader({
   onAdvance,
   onPhaseChange,
 }: FeedCardGraderProps) {
-  // Mount-time storage probe: feed-shell remounts the grader per task (motion
-  // div is keyed on task id), so this lazy init runs fresh whenever the user
-  // swipes to a card we already have a result for. Both useState calls read
-  // from the same underlying map; cheap localStorage reads, fine to repeat.
-  // Pending BG grade re-attaches to the in-flight fetch via subscription.
-  const [phase, setPhase] = useState<FeedGradePhase>(() => {
-    if (getResult(task.id)) return "result";
-    const bg = bgGetState(task.id);
-    if (bg?.status === "pending") return "grading-bg";
-    return "intro";
-  });
-  const [result, setResult] = useState<NormalizedGradeResult | null>(
-    () => getResult(task.id)?.result ?? null,
+  // Always start with "intro" on both server and client so SSR HTML matches
+  // the initial client render (no hydration mismatch). A useEffect below
+  // restores any stored result from localStorage after hydration.
+  const [phase, setPhase] = useState<FeedGradePhase>("intro");
+  const [result, setResult] = useState<NormalizedGradeResult | null>(null);
+  // Tracks the provenance of the currently displayed result so the result
+  // UI can offer "Oceń samodzielnie" only on AI-graded cards (rubric-based
+  // override) and not on instant / already-self-graded results where it
+  // would be redundant.
+  const [resultSource, setResultSource] = useState<FeedResultSource | null>(
+    null,
   );
+
+  // Post-hydration restore: read localStorage after mount so SSR and the
+  // initial client render agree on "intro", then immediately correct if
+  // there's a stored result or a pending BG grade for this task.
+  useEffect(() => {
+    const stored = getResult(task.id);
+    if (stored) {
+      setResult(stored.result);
+      setResultSource(stored.source);
+      setPhase("result");
+      return;
+    }
+    const bg = bgGetState(task.id);
+    if (bg?.status === "pending") {
+      setPhase("grading-bg");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [task.id]);
   // Q12 [HUMAN] one-shot confetti. Toggled true alongside setResult on
   // THIS mount's grading action. Defaults false, so swipe-back (which fully
   // remounts the grader — feed-shell keys the card on task id) lands on a
@@ -192,6 +219,7 @@ export function FeedCardGrader({
       } else if (state.status === "done" && state.result) {
         setFreshResult(true);
         setResult(state.result);
+        setResultSource("ai-photo");
         setPhase("result");
         setBgError(null);
         onSolved?.({ isMax: isMaxResult(state.result) });
@@ -224,6 +252,14 @@ export function FeedCardGrader({
     return unsubscribe;
   }, [task.id, onSolved]);
 
+  const maybeTfVersions = useMemo((): string[] | null => {
+    if (task.task_type !== "closed_tf" || task.max_points !== 1)
+      return null;
+    return parseInstantTfAnswerVersions(task.answer_key);
+  }, [task.task_type, task.max_points, task.answer_key]);
+
+  const isInstantTf = maybeTfVersions !== null;
+
   const isInstantAbcd =
     task.task_type === "closed_abcd" && task.max_points === 1;
 
@@ -238,14 +274,28 @@ export function FeedCardGrader({
 
   const handleAbcd = useCallback(
     (letter: string) => {
-      const correct = letter === task.answer_key.trim().toUpperCase();
+      // Multi-version PP arkusze ship a single answer_key string like
+      // "D / C" — one letter per exam wersja. The feed has no version
+      // picker (would add a tap on every multi-version card), so we
+      // canonicalize to the first version's letter — same convention as
+      // /solve (selectedVersion pinned to 0 for ABCD) and /rozwiazania
+      // (`firstVersion()` in attempt-analysis-client.tsx). Without this
+      // the comparison was "A" === "D / C" → always wrong, and the
+      // result card displayed the raw "D / C" string instead of a
+      // single letter ([HUMAN] 2026-04-28).
+      const effectiveKey =
+        task.answer_key.split(" / ")[0]?.trim().toUpperCase() ??
+        task.answer_key.trim().toUpperCase();
+      const correct = letter === effectiveKey;
       const normalized: NormalizedGradeResult = {
         pointsAwarded: correct ? 1 : 0,
         maxPoints: 1,
         needHumanReview: false,
         summary: correct
-          ? `Prawidłowa odpowiedź: ${task.answer_key.trim().toUpperCase()}.`
-          : `Błąd — prawidłowa odpowiedź to ${task.answer_key.trim().toUpperCase()}.`,
+          ? `Prawidłowa odpowiedź: ${effectiveKey}.`
+          : `Błąd — prawidłowa odpowiedź to ${effectiveKey}.`,
+        selectedAnswer: letter,
+        correctAnswer: effectiveKey,
         mistakesFound: [],
         strengths: [],
         criteria: [],
@@ -253,13 +303,49 @@ export function FeedCardGrader({
           points_awarded: correct ? 1 : 0,
           max_points: 1,
           selected_answer: letter,
-          correct_answer: task.answer_key,
+          correct_answer: effectiveKey,
           instant_kind: "closed_abcd",
         },
       };
       persist(task, normalized, "instant", null);
       setFreshResult(true);
       setResult(normalized);
+      setResultSource("instant");
+      setPhase("result");
+      onSolved?.({ isMax: isMaxResult(normalized) });
+    },
+    [onSolved, task],
+  );
+
+  const handleTf = useCallback(
+    (chosen: string, effectiveKey: string) => {
+      const correct = chosen === effectiveKey;
+      const normalized: NormalizedGradeResult = {
+        pointsAwarded: correct ? 1 : 0,
+        maxPoints: 1,
+        needHumanReview: false,
+        summary: correct
+          ? `Prawidłowa odpowiedź: ${formatTfKeyForSummary(effectiveKey)}.`
+          : `Błąd — poprawna kolejność: ${formatTfKeyForSummary(effectiveKey)}. Twoja odpowiedź: ${formatTfKeyForSummary(chosen)}.`,
+        selectedAnswer: chosen,
+        correctAnswer: effectiveKey,
+        mistakesFound: [],
+        strengths: [],
+        criteria: [],
+        raw: {
+          points_awarded: correct ? 1 : 0,
+          max_points: 1,
+          selected_answer: chosen,
+          selected_tf: chosen,
+          correct_answer: effectiveKey,
+          correct_tf: effectiveKey,
+          instant_kind: "closed_tf",
+        },
+      };
+      persist(task, normalized, "instant", null);
+      setFreshResult(true);
+      setResult(normalized);
+      setResultSource("instant");
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
     },
@@ -291,6 +377,7 @@ export function FeedCardGrader({
       persist(task, normalized, "self-grade", selfResult);
       setFreshResult(true);
       setResult(normalized);
+      setResultSource("self-grade");
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
     },
@@ -325,6 +412,7 @@ export function FeedCardGrader({
       persist(task, normalized, "instant", null);
       setFreshResult(true);
       setResult(normalized);
+      setResultSource("instant");
       setPhase("result");
       onSolved?.({ isMax: isMaxResult(normalized) });
     },
@@ -337,8 +425,17 @@ export function FeedCardGrader({
         <FeedCardResult
           result={result}
           onContinue={onAdvance}
-          taskId={task.id}
           isFresh={freshResult}
+          hideNavButtons={resultSource === "instant"}
+          onSelfGrade={
+            resultSource === "ai-photo"
+              ? () => {
+                  bgClear(task.id);
+                  setBgError(null);
+                  setPhase("self-grade");
+                }
+              : undefined
+          }
         />
       );
     }
@@ -361,11 +458,11 @@ export function FeedCardGrader({
           <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
             {headline}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col items-stretch gap-2.5">
             {primaryCta && (
               <a
                 href={primaryCta.href}
-                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+                className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
               >
                 {primaryCta.label}
               </a>
@@ -377,22 +474,24 @@ export function FeedCardGrader({
                   setBgError(null);
                   bgRetry(task.id);
                 }}
-                className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
+                className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
               >
                 Spróbuj ponownie
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setBgError(null);
-                bgClear(task.id);
-                setPhase("intro");
-              }}
-              className="rounded-pill border border-border bg-surface px-4 py-2.5 text-sm text-ink-muted hover:text-ink"
-            >
-              Wróć
-            </button>
+            {bgError.quotaExceeded && (
+              <button
+                type="button"
+                onClick={() => {
+                  bgClear(task.id);
+                  setBgError(null);
+                  setPhase("self-grade");
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+              >
+                <span aria-hidden="true">✏️</span> Oceń samodzielnie
+              </button>
+            )}
           </div>
         </div>
       );
@@ -439,6 +538,15 @@ export function FeedCardGrader({
         taskId={task.id}
         onSubmit={handleSelfGrade}
         onCancel={() => setPhase("intro")}
+      />
+    );
+  }
+
+  if (isInstantTf && maybeTfVersions) {
+    return (
+      <FeedInputTf
+        answerVersions={maybeTfVersions}
+        onSubmit={handleTf}
       />
     );
   }
