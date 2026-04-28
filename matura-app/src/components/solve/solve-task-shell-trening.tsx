@@ -1708,7 +1708,7 @@ function SequentialTaskNav({
   return (
     <nav
       aria-label="Sąsiednie zadania w bazie"
-      className="flex items-center justify-center gap-2"
+      className="flex items-center justify-center gap-4"
     >
       {prevTask ? (
         <Link
@@ -1985,7 +1985,7 @@ function SolveIntro({
               </Button>
             ) : null;
           })()}
-          <div className="mt-3">
+          <div className="pt-2">
             <SequentialTaskNav
               buildSolveHref={buildSolveHref}
               nextTask={sequentialNext}
@@ -2043,11 +2043,13 @@ function SolveIntro({
             </button>
           ) : null}
 
-          <SequentialTaskNav
-            buildSolveHref={buildSolveHref}
-            nextTask={sequentialNext}
-            prevTask={sequentialPrev}
-          />
+          <div className="pt-2">
+            <SequentialTaskNav
+              buildSolveHref={buildSolveHref}
+              nextTask={sequentialNext}
+              prevTask={sequentialPrev}
+            />
+          </div>
 
           {error ? (
             <div className="rounded-sm border border-bad/30 bg-bad-soft px-4 py-3 text-sm text-bad">
