@@ -706,7 +706,7 @@ function TaskCard({
       <div className="mb-1 flex items-start justify-between gap-3">
         <section>
         <span className="text-xs font-medium text-ink-muted">
-          Matura {levelFull} · {task.source_year}
+          {levelFull} · {task.source_year}
         </span>
         <div className="font-serif text-[20px] font-semibold leading-tight text-ink">
           Zadanie {task.number}
