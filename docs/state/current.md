@@ -70,6 +70,15 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`onboarding-feed-flow`](../tasks/active/2026-04-29-onboarding-feed-flow.md) —
+  **2026-04-29**, branch `feat/onboarding-feed-flow`. Replaces modal
+  `OnboardingOverlay` with `/onboarding` route — 4-card vertical
+  scroll-snap (intro → ABCD `matura_pp_2017_24` instant → open
+  `matura_pp_2019_27` AI photo via anon-1-grade quota → register card).
+  Landing CTA repointed from `/trening?onboarding=1` to `/onboarding`.
+  FeedCard gets new optional `closeLabel` prop (default unchanged). PR
+  pending.
+
 - [`feedback-prefill-email-from-session`](../tasks/active/2026-04-29-feedback-prefill-email-from-session.md) —
   branch `feat/feedback-prefill-email-from-session`. Feedback popover
   (`feedback-widget.tsx`) reads `useSession()`; authed users no longer

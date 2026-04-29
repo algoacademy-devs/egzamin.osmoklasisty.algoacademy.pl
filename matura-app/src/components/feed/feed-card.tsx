@@ -78,6 +78,12 @@ export interface FeedCardProps {
    * card", not "leave feed mode").
    */
   onClose: () => void;
+  /**
+   * Label for the top-left close affordance. Defaults to "Baza zadań" for
+   * the trening + zadania feed contexts. Onboarding overrides to "Pomiń"
+   * since "back to baza" makes no sense before the user has been there.
+   */
+  closeLabel?: string;
 }
 
 export function FeedCard({
@@ -89,6 +95,7 @@ export function FeedCard({
   onSolved,
   onPhaseChange,
   onClose,
+  closeLabel = "Baza zadań",
 }: FeedCardProps) {
   const cke = Math.round(task.cke_percent);
   // DB-backed stem render (matches /solve/[id] image source). Endpoint
@@ -113,11 +120,11 @@ export function FeedCard({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Wróć do bazy zadań"
+            aria-label={closeLabel}
             className="-ml-1 inline-flex items-center gap-1 rounded-pill px-1.5 py-1 text-xs text-ink-muted hover:text-ink"
           >
             <ChevronLeftIcon />
-            <span>Baza zadań</span>
+            <span>{closeLabel}</span>
           </button>
           <span className="rounded-pill border border-border bg-chip px-2 py-0.5 text-xs text-ink-muted">
             <span className="font-medium tabular-nums text-ink">{cke}%</span>{" "}
