@@ -80,7 +80,16 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   image — inline preview na kanale). Logowane meta: `has_screenshot`,
   `screenshot_size_bytes`, `screenshot_mime`; content pliku NIE
   logowany (zgodnie z observability rules). Branch
-  `feat/feedback-screenshot-upload`, tsc/lint/build zielone, PR pending.
+  `feat/feedback-screenshot-upload`, tsc/lint/build zielone, PR #140.
+
+- [`onboarding-feed-flow`](../tasks/active/2026-04-29-onboarding-feed-flow.md) —
+  **2026-04-29**, branch `feat/onboarding-feed-flow`. Replaces modal
+  `OnboardingOverlay` with `/onboarding` route — 4-card vertical
+  scroll-snap (intro → ABCD `matura_pp_2017_24` instant → open
+  `matura_pp_2019_27` AI photo via anon-1-grade quota → register card).
+  Landing CTA repointed from `/trening?onboarding=1` to `/onboarding`.
+  FeedCard gets new optional `closeLabel` prop (default unchanged). PR
+  pending.
 
 - [`feedback-prefill-email-from-session`](../tasks/active/2026-04-29-feedback-prefill-email-from-session.md) —
   branch `feat/feedback-prefill-email-from-session`. Feedback popover
