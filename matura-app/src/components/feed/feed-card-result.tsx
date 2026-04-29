@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Confetti from "react-confetti";
+import confetti from "canvas-confetti";
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 import type { FeedResultSource } from "@/lib/feed/feed-storage";
 import {
@@ -10,6 +10,34 @@ import {
 } from "@/components/ui/attempt-source-badge";
 import { MathText } from "@/components/math-text";
 import { FeedCardResultDetails } from "./feed-card-result-details";
+
+// Two-cannon side-burst preset — mirrors the canvas-confetti "realistic"
+// example. Fires twice (left + right cannons) for symmetry, ~2-3s total
+// on screen. The library handles RAF + cleanup; we just call fire().
+function fireMaxScoreConfetti() {
+  const base = {
+    spread: 70,
+    startVelocity: 55,
+    ticks: 200,
+    gravity: 1,
+    scalar: 1,
+    disableForReducedMotion: true,
+  } as const;
+  // Left cannon angled up-right
+  confetti({
+    ...base,
+    particleCount: 80,
+    angle: 60,
+    origin: { x: 0, y: 0.85 },
+  });
+  // Right cannon angled up-left
+  confetti({
+    ...base,
+    particleCount: 80,
+    angle: 120,
+    origin: { x: 1, y: 0.85 },
+  });
+}
 
 // Mirrors the mapping in feed-card-grader.tsx — FeedResultSource uses
 // "self-grade"/"ai-photo" while AttemptSourceBadge takes "self"/"ai".
@@ -73,18 +101,6 @@ const TONE_BG: Record<"ok" | "warn" | "bad", string> = {
   bad: "bg-chip text-ink-muted",
 };
 
-function useViewportSize() {
-  const [size, setSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
-  useEffect(() => {
-    const update = () =>
-      setSize({ w: window.innerWidth, h: window.innerHeight });
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-  return size;
-}
-
 export function FeedCardResult({
   result,
   source,
@@ -119,35 +135,18 @@ export function FeedCardResult({
       Boolean(result.matchedRubricClause) ||
       Boolean(result.extractedSolution));
 
-  // One-shot gate: only the very first render with isFresh=true is allowed
-  // to spawn confetti. Setting active=false on completion keeps it off for
-  // the rest of this mount, AND any future swipe-back arrives with
-  // isFresh=false anyway (storage path = false).
-  const [confettiActive, setConfettiActive] = useState<boolean>(
-    () => isFresh && isMax,
-  );
-  const { w, h } = useViewportSize();
+  // One-shot fire on the first render where isFresh=true && max score.
+  // canvas-confetti renders to its own portal canvas + handles RAF cleanup,
+  // so there's nothing to render or unmount here. Storage-restored mounts
+  // arrive with isFresh=false, so the burst stays a true one-shot.
+  useEffect(() => {
+    if (isFresh && isMax) fireMaxScoreConfetti();
+    // Effect runs once per mount; downstream prop changes don't retrigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="flex flex-col gap-4 px-5 pb-5 sm:px-8">
-      {confettiActive && w > 0 && (
-        <Confetti
-          width={w}
-          height={h}
-          recycle={false}
-          numberOfPieces={240}
-          gravity={0.65}
-          initialVelocityY={{ min: 14, max: 32 }}
-          tweenDuration={400}
-          onConfettiComplete={() => setConfettiActive(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            pointerEvents: "none",
-            zIndex: 60,
-          }}
-        />
-      )}
       <div
         className={`rounded-sm border border-border px-4 py-3 ${TONE_BG[t]}`}
       >

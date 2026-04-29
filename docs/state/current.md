@@ -28,6 +28,13 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   `feat/abcd-pf-coding-show-solution-toggle`. tsc + build zielone.
   PR pending.
 
+- 2026-04-29 — [`difficulty-stars-on-task-view`](../tasks/active/2026-04-29-difficulty-stars-on-task-view.md):
+  reusable `<DifficultyStars>` ekstraktowany z `/zadania` i podpięty na
+  `/task/[id]` (MetaCard "Trudność" + sidebar "Statystyki CKE") oraz w
+  `solve/TaskDetailsModal`. Number /100 wycofany — band już echem
+  podpisu ("średnie", "trudne"). Branch
+  `feat/difficulty-stars-on-task-view`, PR pending.
+
 - 2026-04-29 — [`grading-result-details-sheet`](../tasks/active/2026-04-29-grading-result-details-sheet.md):
   V1 (PR #132, in-card phase swap) zmergowany. V2 follow-up po
   `[HUMAN]` "wyjeżdża z dołu i scrollable" feedback: refactor na
@@ -81,6 +88,18 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   na mobile w /task/[id]. tsc/lint zielone.
 
 ## In progress (active work, parallelised across branches/worktrees)
+
+- [`feedback-screenshot-upload`](../tasks/active/2026-04-29-feedback-screenshot-upload.md) —
+  **P2 2026-04-29 CEO request**: opcjonalny załącznik zdjęcia w widgecie
+  "Co możemy poprawić?". Klient: file picker + preview + clear, submit
+  przez `multipart/form-data` gdy plik obecny (JSON path bez zmian gdy
+  brak). Serwer: parsuje multipart, waliduje MIME (PNG/JPEG/WebP/GIF) +
+  size (≤5 MB), forwarduje do Discord webhooka jako native attachment
+  (`payload_json` + `files[0]` + `attachment://<filename>` w embed
+  image — inline preview na kanale). Logowane meta: `has_screenshot`,
+  `screenshot_size_bytes`, `screenshot_mime`; content pliku NIE
+  logowany (zgodnie z observability rules). Branch
+  `feat/feedback-screenshot-upload`, tsc/lint/build zielone, PR #140.
 
 - [`onboarding-feed-flow`](../tasks/active/2026-04-29-onboarding-feed-flow.md) —
   **2026-04-29**, branch `feat/onboarding-feed-flow`. Replaces modal

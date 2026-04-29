@@ -37,14 +37,11 @@ import {
   type SortKey,
 } from "@/lib/task-filter";
 import {
-  difficultyClass,
-  difficultyColor,
-  difficultyLabel,
   formatSubTag,
   matchesDifficultyBand,
-  type DifficultyClass,
   type DifficultyBandId,
 } from "@/lib/task-presentation";
+import { DifficultyStars } from "@/components/ui/difficulty-stars";
 import { FilterBar } from "@/components/task-browser/filter-bar";
 // FilterPanel + FilterSheet dropped from active imports 2026-04-23 with
 // the "Więcej filtrów" button deletion. Files retained as dead code
@@ -613,18 +610,6 @@ function TaskCard({
   const href = getSolveHref(task.id);
   const levelFull = task.source_level === "PP" ? "Podstawa" : "Rozszerzenie";
 
-  const diffTier = difficultyClass(task);
-  const diffFilledCount: Record<DifficultyClass, number> = {
-    very_easy: 1,
-    easy: 2,
-    medium: 3,
-    hard: 4,
-    very_hard: 5,
-  };
-  const filledCount = diffFilledCount[diffTier];
-  const diffColor = difficultyColor(task);
-  const diffAria = difficultyLabel(task);
-
   const hasAttempt =
     attemptMeta != null &&
     typeof attemptMeta.awardedPoints === "number";
@@ -681,22 +666,7 @@ function TaskCard({
             </span>
           ) : null}
           {/* Difficulty stars */}
-          <span
-            className="flex items-center gap-0.5"
-            aria-label={`Trudność: ${diffAria}`}
-            role="img"
-          >
-            {Array.from({ length: 5 }, (_, i) => (
-              <span
-                key={i}
-                className="text-[16px] leading-none"
-                style={{ color: i < filledCount ? diffColor : "var(--color-border-strong, #ccc)" }}
-                aria-hidden="true"
-              >
-                ★
-              </span>
-            ))}
-          </span>
+          <DifficultyStars task={task} />
         </div>
       </div>
 
