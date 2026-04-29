@@ -6,6 +6,7 @@ import { getBreadcrumb } from "@/lib/feedback/breadcrumb";
 import { readStoredEmail, writeStoredEmail } from "@/lib/feedback/identity";
 import { getPassiveContext } from "@/lib/feedback/session-context";
 import { getOrCreateSessionId } from "@/lib/feedback/session-id";
+import { useSession } from "@/lib/auth/session-context";
 
 /**
  * FeedbackWidget — persistent bottom-right trigger + popover.
@@ -15,9 +16,11 @@ import { getOrCreateSessionId } from "@/lib/feedback/session-id";
  *   miss. Sits above the mobile BottomTabBar (safe-area-inset aware) and
  *   at bottom-4 on desktop.
  * - Popover opens above the button. Single-type feedback: textarea + char
- *   counter, optional email (persisted in localStorage so returning users
- *   don't retype), submit. No category selector, no nickname, no visible
- *   disclosure line — CEO 2026-04-24, keep the UI to what the user types.
+ *   counter, optional email (auto-attached from the SSO session when the
+ *   user is logged in — input is hidden in that case; otherwise persisted
+ *   in localStorage so returning anon users don't retype), submit. No
+ *   category selector, no nickname, no visible disclosure line —
+ *   CEO 2026-04-24, keep the UI to what the user types.
  * - Friendly handle ("🦊 a4f2") is still computed server-side for the
  *   Discord embed so ops can group by session — we just don't surface it
  *   in the popover anymore.
@@ -104,6 +107,10 @@ export function FeedbackPopover({
   onClose,
   triggerRef,
 }: FeedbackPopoverProps) {
+  const sessionUser = useSession();
+  const sessionEmail = sessionUser?.email?.trim() ?? "";
+  const isAuthed = sessionEmail.length > 0;
+
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -115,9 +122,16 @@ export function FeedbackPopover({
 
   const canSubmit = message.trim().length >= MIN_LEN && !loading;
 
+  // Authed → use the SSO email directly, no input shown and no LS round-trip.
+  // Anon → fall back to the localStorage-persisted address from previous
+  // submissions so returning visitors don't retype.
   useEffect(() => {
+    if (isAuthed) {
+      setEmail(sessionEmail);
+      return;
+    }
     setEmail(readStoredEmail());
-  }, []);
+  }, [isAuthed, sessionEmail]);
 
   useEffect(() => {
     if (open) textareaRef.current?.focus();
@@ -162,6 +176,7 @@ export function FeedbackPopover({
 
     const passive = getPassiveContext();
     const sessionId = getOrCreateSessionId();
+    const submittedEmail = isAuthed ? sessionEmail : email.trim();
 
     try {
       const response = await fetch("/api/feedback", {
@@ -170,7 +185,7 @@ export function FeedbackPopover({
         body: JSON.stringify({
           message: message.trim(),
           category: "other",
-          email: email.trim() || undefined,
+          email: submittedEmail || undefined,
           pathname: window.location.pathname,
           breadcrumb: getBreadcrumb(),
           viewport: { w: window.innerWidth, h: window.innerHeight },
@@ -191,7 +206,10 @@ export function FeedbackPopover({
         return;
       }
 
-      writeStoredEmail(email);
+      // Only persist the locally-typed value for anon users — authed users
+      // get their email from the session every time, so the LS slot stays
+      // untouched (and their address never leaks into a shared-machine LS).
+      if (!isAuthed) writeStoredEmail(email);
 
       setMessage("");
       onClose();
@@ -257,14 +275,16 @@ export function FeedbackPopover({
                 </span>
               </div>
 
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Email (opcjonalnie, żebyśmy mogli odpisać)"
-                autoComplete="email"
-                className="w-full rounded-sm border border-border bg-surface px-2.5 py-1.5 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
-              />
+              {isAuthed ? null : (
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="Email (opcjonalnie, żebyśmy mogli odpisać)"
+                  autoComplete="email"
+                  className="w-full rounded-sm border border-border bg-surface px-2.5 py-1.5 text-base text-ink placeholder:text-ink-subtle focus:border-border-strong focus:outline-none sm:text-sm"
+                />
+              )}
 
               {error ? (
                 <p role="alert" className="text-xs text-bad">

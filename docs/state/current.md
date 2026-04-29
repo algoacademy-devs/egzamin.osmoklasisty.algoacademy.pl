@@ -70,6 +70,13 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`feedback-prefill-email-from-session`](../tasks/active/2026-04-29-feedback-prefill-email-from-session.md) —
+  branch `feat/feedback-prefill-email-from-session`. Feedback popover
+  (`feedback-widget.tsx`) reads `useSession()`; authed users no longer
+  see the email field — submission attaches `session.user.email`
+  automatically. Anon path unchanged (input + LS persist). tsc + build
+  zielone, lint state niezmieniony (pre-existing errors). PR pending.
+
 - [`quota-flatten-per-task-caps`](../tasks/active/2026-04-29-quota-flatten-per-task-caps.md) —
   **P0 pre-launch, 2026-04-29**, branch `feat/quota-flatten-per-task-caps`.
   Supersedes ADR 0010 with [ADR 0011](../adr/0011-flatten-quota-per-task-caps.md):
