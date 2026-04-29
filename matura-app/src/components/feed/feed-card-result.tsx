@@ -43,6 +43,12 @@ export interface FeedCardResultProps {
    */
   onSelfGrade?: () => void;
   /**
+   * Reset the grader back to intro so the student can attempt the task
+   * again. Only passed for open tasks with a non-max result — instant
+   * (ABCD/TF/three-digit) and perfect scores never show this button.
+   */
+  onRetry?: () => void;
+  /**
    * When true, hides the "Następne zadanie" button. Used whenever the result
    * is terminal and non-AI — closed instant tasks (ABCD / T-F / three-digit)
    * AND self-grade results — where swipe is the natural navigation and a
@@ -83,6 +89,7 @@ export function FeedCardResult({
   onContinue,
   isFresh = false,
   onSelfGrade,
+  onRetry,
   hideNavButtons = false,
 }: FeedCardResultProps) {
   const awarded = result.pointsAwarded ?? 0;
@@ -108,7 +115,12 @@ export function FeedCardResult({
           recycle={false}
           numberOfPieces={300}
           onConfettiComplete={() => setConfettiActive(false)}
-          style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 60 }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            pointerEvents: "none",
+            zIndex: 60,
+          }}
         />
       )}
       <div
@@ -150,6 +162,15 @@ export function FeedCardResult({
             className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
           >
             <span aria-hidden="true">✏️</span> Oceń samodzielnie
+          </button>
+        )}
+        {!isMax && onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center justify-center rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+          >
+            Spróbuj jeszcze raz
           </button>
         )}
       </div>

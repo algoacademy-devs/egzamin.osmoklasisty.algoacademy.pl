@@ -1,18 +1,15 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   saveAttempt,
   type SelfGradeResult,
   type StoredAttempt,
 } from "@/lib/attempts";
-import { getInstantThreeDigitAcceptedAnswers, instantThreeDigitSummary } from "@/lib/instant-three-digit-answer";
+import {
+  getInstantThreeDigitAcceptedAnswers,
+  instantThreeDigitSummary,
+} from "@/lib/instant-three-digit-answer";
 import {
   formatTfKeyForSummary,
   parseInstantTfAnswerVersions,
@@ -20,7 +17,11 @@ import {
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
 import type { Task } from "@/lib/types";
 import type { FeedTaskItem } from "@/lib/feed/feed-task";
-import { getResult, saveResult, type FeedResultSource } from "@/lib/feed/feed-storage";
+import {
+  getResult,
+  saveResult,
+  type FeedResultSource,
+} from "@/lib/feed/feed-storage";
 import {
   bgClear,
   bgGetState,
@@ -277,8 +278,7 @@ export function FeedCardGrader({
   }, [task.id, onSolved]);
 
   const maybeTfVersions = useMemo((): string[] | null => {
-    if (task.task_type !== "closed_tf" || task.max_points !== 1)
-      return null;
+    if (task.task_type !== "closed_tf" || task.max_points !== 1) return null;
     return parseInstantTfAnswerVersions(task.answer_key);
   }, [task.task_type, task.max_points, task.answer_key]);
 
@@ -465,6 +465,17 @@ export function FeedCardGrader({
                   bgClear(task.id);
                   setBgError(null);
                   setPhase("self-grade");
+                }
+              : undefined
+          }
+          onRetry={
+            resultSource !== "instant"
+              ? () => {
+                  bgClear(task.id);
+                  setResult(null);
+                  setResultSource(null);
+                  setFreshResult(false);
+                  setPhase("intro");
                 }
               : undefined
           }
@@ -677,12 +688,7 @@ export function FeedCardGrader({
   }
 
   if (isInstantTf && maybeTfVersions) {
-    return (
-      <FeedInputTf
-        answerVersions={maybeTfVersions}
-        onSubmit={handleTf}
-      />
-    );
+    return <FeedInputTf answerVersions={maybeTfVersions} onSubmit={handleTf} />;
   }
 
   if (isInstantAbcd) {
