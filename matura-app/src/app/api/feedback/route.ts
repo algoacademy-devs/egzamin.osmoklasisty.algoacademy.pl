@@ -14,6 +14,14 @@ const ROUTE = "/api/feedback";
 const RATE_LIMIT_MAX = 10;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 
+const SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024;
+const SCREENSHOT_MIME_TO_EXT: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
+
 interface RateBucket {
   count: number;
   resetAt: number;
@@ -242,7 +250,7 @@ function formatWho(p: FeedbackPayload, handle: string): string {
   return handle;
 }
 
-function buildDiscordPayload(p: FeedbackPayload) {
+function buildDiscordPayload(p: FeedbackPayload, screenshotFilename?: string) {
   const meta = CATEGORY_META[p.category];
   const handle = getFriendlyHandle(p.sessionId);
   const crumb = p.breadcrumb.length > 0 ? p.breadcrumb.join(" → ") : "—";
@@ -284,17 +292,24 @@ function buildDiscordPayload(p: FeedbackPayload) {
     inline: false,
   });
 
+  const embed: Record<string, unknown> = {
+    title: `${meta.emoji} ${meta.label}`,
+    description: p.message.length > 1800 ? `${p.message.slice(0, 1800)}…` : p.message,
+    color: meta.color,
+    timestamp: p.timestamp,
+    fields,
+  };
+
+  // Discord renders an inline preview when the embed image references a
+  // file attached in the same multipart body via the magic
+  // `attachment://<filename>` URL.
+  if (screenshotFilename) {
+    embed.image = { url: `attachment://${screenshotFilename}` };
+  }
+
   return {
     username: "matura-feedback",
-    embeds: [
-      {
-        title: `${meta.emoji} ${meta.label}`,
-        description: p.message.length > 1800 ? `${p.message.slice(0, 1800)}…` : p.message,
-        color: meta.color,
-        timestamp: p.timestamp,
-        fields,
-      },
-    ],
+    embeds: [embed],
   };
 }
 
@@ -319,9 +334,63 @@ export async function POST(request: Request) {
     );
   }
 
+  // Two wire formats:
+  //  - JSON (legacy / no screenshot) — Content-Type: application/json
+  //  - multipart/form-data with `payload` (JSON string) + `screenshot` (File)
+  //    when the user attaches an image. We forward the file straight to
+  //    Discord as a real attachment so it renders inline in the channel.
+  const contentType = request.headers.get("content-type") ?? "";
+  const isMultipart = contentType.includes("multipart/form-data");
+
   let rawBody: unknown;
+  let screenshot: File | null = null;
   try {
-    rawBody = await request.json();
+    if (isMultipart) {
+      const form = await request.formData();
+      const payloadField = form.get("payload");
+      if (typeof payloadField !== "string") {
+        safeLogEvent("feedback.rejected_invalid_payload", userId, {
+          ...ctx(),
+          validation_error: "missing_payload_field",
+        });
+        return errorResponse(400, "invalid_request", "Brakuje treści.");
+      }
+      try {
+        rawBody = JSON.parse(payloadField);
+      } catch (e) {
+        safeLogEvent("feedback.rejected_invalid_json", userId, {
+          ...ctx(),
+          ...errorPayload(e),
+        });
+        return errorResponse(400, "invalid_json", "Nie udało się odczytać treści.");
+      }
+      const file = form.get("screenshot");
+      if (file instanceof File && file.size > 0) {
+        if (!SCREENSHOT_MIME_TO_EXT[file.type]) {
+          safeLogEvent("feedback.rejected_invalid_payload", userId, {
+            ...ctx(),
+            validation_error: "screenshot_unsupported_mime",
+            screenshot_mime: file.type || "unknown",
+          });
+          return errorResponse(
+            400,
+            "invalid_request",
+            "Obsługujemy tylko PNG, JPEG, WebP albo GIF.",
+          );
+        }
+        if (file.size > SCREENSHOT_MAX_BYTES) {
+          safeLogEvent("feedback.rejected_invalid_payload", userId, {
+            ...ctx(),
+            validation_error: "screenshot_too_large",
+            screenshot_size_bytes: file.size,
+          });
+          return errorResponse(400, "invalid_request", "Plik jest za duży (max 5 MB).");
+        }
+        screenshot = file;
+      }
+    } else {
+      rawBody = await request.json();
+    }
   } catch (e) {
     safeLogEvent("feedback.rejected_invalid_json", userId, {
       ...ctx(),
@@ -356,6 +425,10 @@ export async function POST(request: Request) {
   // We DO NOT log the message body itself, email, or nickname — those are PII
   // and are already in Discord (the primary destination). Events table just
   // gets enough to answer "did it reach Discord?" and "who/where/when".
+  const screenshotFilename = screenshot
+    ? `screenshot.${SCREENSHOT_MIME_TO_EXT[screenshot.type]}`
+    : undefined;
+
   const feedbackMeta = {
     category: parsed.category,
     session_id: parsed.sessionId,
@@ -365,14 +438,32 @@ export async function POST(request: Request) {
     has_nickname: Boolean(parsed.nickname),
     breadcrumb_length: parsed.breadcrumb.length,
     recent_js_errors: parsed.passive?.recentErrors?.length ?? 0,
+    has_screenshot: Boolean(screenshot),
+    screenshot_size_bytes: screenshot?.size ?? 0,
+    screenshot_mime: screenshot?.type ?? null,
   };
 
   try {
-    const discordResponse = await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildDiscordPayload(parsed)),
-    });
+    const discordPayload = buildDiscordPayload(parsed, screenshotFilename);
+
+    let webhookInit: RequestInit;
+    if (screenshot && screenshotFilename) {
+      // Discord multipart upload: `payload_json` carries the embed,
+      // `files[0]` carries the binary. The embed references it via
+      // `attachment://<filename>` so Discord renders inline.
+      const form = new FormData();
+      form.append("payload_json", JSON.stringify(discordPayload));
+      form.append("files[0]", screenshot, screenshotFilename);
+      webhookInit = { method: "POST", body: form };
+    } else {
+      webhookInit = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(discordPayload),
+      };
+    }
+
+    const discordResponse = await fetch(webhookUrl, webhookInit);
 
     if (!discordResponse.ok) {
       const bodyText = await discordResponse.text().catch(() => "");
