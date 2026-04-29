@@ -468,17 +468,13 @@ export function FeedCardGrader({
                 }
               : undefined
           }
-          onRetry={
-            resultSource !== "instant"
-              ? () => {
-                  bgClear(task.id);
-                  setResult(null);
-                  setResultSource(null);
-                  setFreshResult(false);
-                  setPhase("intro");
-                }
-              : undefined
-          }
+          onRetry={() => {
+            bgClear(task.id);
+            setResult(null);
+            setResultSource(null);
+            setFreshResult(false);
+            setPhase("intro");
+          }}
         />
       );
     }
