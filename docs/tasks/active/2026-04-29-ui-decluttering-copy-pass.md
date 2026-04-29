@@ -94,15 +94,26 @@ zbiorczy PDF). Workflow narzucony przez foundera; agent wykonuje 1:1.
 - ✅ **ZMIANA 3c rollback** — commit `c677424`. Mobile pagination wraca
   do statusu quo (sama lista numerów strony, brak prev/next). Decyzja A
   potwierdzona przez [HUMAN] w realtime.
-- 🔄 **ZMIANA 5 in review** — `better-model-support-card.tsx`. 4 edycje
-  jednym commitem: 5a usunięto `<p>` "Wykup konto premium i uzyskaj:";
-  5b wycięto cały `<p>` "Jesteśmy małą grupą pasjonatów…" (4 linie);
-  5c CTA "Wesprzyj rozwój" → "Aktywuj Premium · 50 zł / rok"
-  ([HUMAN] potwierdził `/api/payment` aktywuje Premium na rok, więc CTA
-  legalne); 5d "Bezpieczna płatność Stripe" → "Bezpieczna płatność BLIK"
-  (BLIK jest payment method w Stripe Checkout w PL = produktowo prawda,
-  bardziej rozpoznawalne dla maturzystów). Karta krótsza ~150px.
-  Component teraz mounted TYLKO na `/profil`, nie w solve flow.
+- ✅ **ZMIANA 5 done** — `better-model-support-card.tsx`. 4 edycje:
+  5a usunięto `<p>` "Wykup konto premium i uzyskaj:"; 5b wycięto cały
+  `<p>` "Jesteśmy małą grupą pasjonatów…" (4 linie); 5c CTA "Wesprzyj
+  rozwój" → "Aktywuj Premium · 50 zł / rok" ([HUMAN] potwierdził
+  `/api/payment` aktywuje Premium na rok); 5d "Bezpieczna płatność
+  Stripe" → "Bezpieczna płatność BLIK". Karta krótsza ~150px.
+  Component mounted TYLKO na `/profil`, nie w solve flow.
+  Commit `82e6f3e`.
+- ✅ **ZMIANA 6 done** — `feed-onboarding-overlay.tsx`. Body changed
+  from "Twój feed zadań — Elo dobiera kolejne pod Twoje słabe miejsca."
+  to "Algorytm dobiera zadania, które najszybciej podniosą Twój wynik
+  na maturze." Header "Przesuń w górę, gdy skończysz" zachowany ([HUMAN]
+  Q5). Pierwsza wersja miała sub-header "Twój feed" — wycięty po feedbacku
+  [HUMAN] ("beznadziejny"). Final: 1 serif title + 1 muted body.
+- ❌ **all_changes.pdf wycofane z scope** — [HUMAN] 2026-04-29 zmienił
+  zdanie: "tylko po prostu te 6 screenów które mogę wkleić na discorda".
+  Workflow narzucony w briefie wymagał PDF — odpada, fp 6 PNG-ów
+  starczy. Helper scripty (`screenshot.mjs`, `compose.mjs`, `_locate.mjs`)
+  per [HUMAN] również NIE mają być commitowane — finalny cleanup commit
+  rm --cached + .gitignore.
 
 ## Edge cases / gotchas
 
