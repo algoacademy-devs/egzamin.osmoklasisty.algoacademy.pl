@@ -169,7 +169,7 @@ export function FeedCardGrader({
   // there's a stored result or a pending BG grade for this task. The
   // setState-in-effect lint rule false-positives here — this IS the
   // legitimate "subscribe to external state on mount" pattern.
-  /* eslint-disable react-hooks/set-state-in-effect */
+  /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
   useEffect(() => {
     if (allowRestore) {
       const stored = getResult(task.id);
@@ -185,7 +185,7 @@ export function FeedCardGrader({
       setPhase("grading-bg");
     }
   }, [task.id]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  /* eslint-enable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
   // Q12 [HUMAN] one-shot confetti. Toggled true alongside setResult on
   // THIS mount's grading action. Defaults false, so swipe-back (which fully
   // remounts the grader — feed-shell keys the card on task id) lands on a
@@ -702,7 +702,7 @@ export function FeedCardGrader({
   return (
     <div className="flex flex-col items-stretch gap-2.5 px-5 pb-5 sm:px-8">
       <p className="text-xs text-ink-muted">
-        Rozwiąż na papierze, potem wybierz, jak chcesz sprawdzić.
+        Rozwiąż na kartce i oceń.
       </p>
       <input
         ref={introFileInputRef}
