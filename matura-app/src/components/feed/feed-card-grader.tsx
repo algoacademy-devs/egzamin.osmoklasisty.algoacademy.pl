@@ -39,15 +39,13 @@ import { FeedCardInputSelfGrade } from "./feed-card-input-self-grade";
 import { FeedCardInputPhoto } from "./feed-card-input-photo";
 import { FeedCardGradingBg } from "./feed-card-grading-bg";
 import { FeedCardResult } from "./feed-card-result";
-import { FeedCardResultDetails } from "./feed-card-result-details";
 
 export type FeedGradePhase =
   | "intro"
   | "capture"
   | "grading-bg"
   | "self-grade"
-  | "result"
-  | "result-details";
+  | "result";
 
 export interface FeedCardGraderProps {
   task: FeedTaskItem;
@@ -461,11 +459,6 @@ export function FeedCardGrader({
           hideNavButtons={
             resultSource === "instant" || resultSource === "self-grade"
           }
-          onShowDetails={
-            resultSource === "ai-photo"
-              ? () => setPhase("result-details")
-              : undefined
-          }
           onSelfGrade={
             resultSource === "ai-photo"
               ? () => {
@@ -648,19 +641,6 @@ export function FeedCardGrader({
         </div>
       );
     }
-  }
-
-  if (phase === "result-details" && result) {
-    // Entry path: a button rendered inside FeedCardResult, which only
-    // renders when result + resultSource are both set. The narrow here
-    // is just for TS — if state somehow desyncs we render nothing and
-    // rely on the user to swipe.
-    return (
-      <FeedCardResultDetails
-        result={result}
-        onClose={() => setPhase("result")}
-      />
-    );
   }
 
   if (phase === "grading-bg") {

@@ -45,23 +45,29 @@ nowego użytkownika. Trzeba to odsłonić bez wypychania go z feeda.
 
 ## Stan pracy
 
-- 2026-04-29 — agent: branch `feat/grading-result-details-sheet`
-  off `1037dda` main. Nowy komponent
-  `matura-app/src/components/feed/feed-card-result-details.tsx`
-  mirroring layout `feed-card-input-self-grade.tsx` (header
-  eyebrow + X, scrollable bounded panel `min-h-0 flex-1
-  overflow-y-auto`).
-- Dodany phase `"result-details"` w `FeedGradePhase` w
-  `feed-card-grader.tsx`. Render branch wyżej `grading-bg`,
-  guard `result &&` (TS-narrowing — entry tylko z FeedCardResult
-  klika, więc desync nie ma jak nastąpić).
-- `FeedCardResult` rozszerzony o `onShowDetails`. Przycisk
-  "📋 Zobacz szczegóły" pokazany tylko gdy callback jest podany;
-  grader podaje go tylko dla `resultSource === "ai-photo"`.
-- `feed-card.tsx` `onPhaseChange` literal union extended o
-  `"result-details"` (gotcha: ten typ jest duplikowany inline,
-  nie używa `FeedGradePhase`).
-- Next: tsc/lint/build, commit, push, PR do main.
+- 2026-04-29 — V1 zmergowany w PR #132. Phase-swap approach
+  (in-card panel zastępuje wynik). Feedback `[HUMAN]`: "wyjeżdża
+  z dołu i scrollable" — czyli prawdziwy slide-up overlay,
+  spójny TikTok-feel.
+- 2026-04-29 — V2 branch `feat/grading-result-details-overlay`.
+  Refactor `feed-card-result-details.tsx` → portal-rendered
+  bottom-sheet overlay z framer-motion (`createPortal(..., document.body)`):
+  - fixed inset-0, justify-end → sheet anchored to bottom
+  - backdrop `bg-ink/40` (lower than modal — feed widoczny za)
+  - `motion.div` slide-up (spring damping=32 stiffness=320)
+  - drag y constraints, swipe-down past 120px / velocity 600 → close
+  - drag handle (visual cue) + sticky header + X
+  - max-h `85dvh`, scrollable inner z safe-area pb
+  - Esc + body scroll-lock w useEffect
+- Phase `"result-details"` zdjęty z `FeedGradePhase` /
+  `feed-card.tsx` / `feed-shell.tsx` (V1 cruft). `FeedCardResult`
+  trzyma local `showDetails` + renderuje overlay; `onShowDetails`
+  prop usunięty. Gating "czy pokazać przycisk" przeniesiony do
+  `FeedCardResult` (`hasAiDetails`: source ai-photo + nie-pusty
+  jakikolwiek field z normalized result).
+- tsc/lint/build clean (npx tsc + npx eslint na touched files +
+  npm run build). Dev smoke skipped (denied — sandbox).
+- Next: commit, push, PR do main.
 
 ## Edge cases / gotchas
 

@@ -16,6 +16,16 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-29 — [`grading-result-details-sheet`](../tasks/active/2026-04-29-grading-result-details-sheet.md):
+  V1 (PR #132, in-card phase swap) zmergowany. V2 follow-up po
+  `[HUMAN]` "wyjeżdża z dołu i scrollable" feedback: refactor na
+  prawdziwy slide-up overlay portal-rendered do `document.body`,
+  framer-motion spring slide + drag-down dismiss + backdrop click +
+  Esc + body scroll-lock. Phase `"result-details"` cofnięte z
+  grader/shell/card; `FeedCardResult` trzyma local `showDetails` +
+  renderuje overlay. Branch `feat/grading-result-details-overlay`,
+  PR pending.
+
 - 2026-04-29 — [`feed-elo-repick-no-restore`](../tasks/active/2026-04-29-feed-elo-repick-no-restore.md):
   feed `/trening` przestał pokazywać archiwalną submisję ("Błąd, prawidłowa
   to D") gdy Elo wrzuca już rozwiązane zadanie do feeda jako re-pick. Origin-aware
@@ -59,19 +69,6 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   na mobile w /task/[id]. tsc/lint zielone.
 
 ## In progress (active work, parallelised across branches/worktrees)
-
-- [`grading-result-details-sheet`](../tasks/active/2026-04-29-grading-result-details-sheet.md) —
-  **2026-04-29**, branch `feat/grading-result-details-sheet`. Nowy
-  przycisk "📋 Zobacz szczegóły" na karcie wyniku AI w feedzie →
-  inline bottom-sheet w tej samej dolnej części karty co rubryka
-  self-grade, z X w nagłówku do zamknięcia. Pokazuje per-criterion
-  AI reasoning, key_mistake, score_rationale, matched_rubric_clause,
-  mistakes_found, strengths, extracted_solution — wszystko już zwraca
-  `/api/grade` i jest persisted, tylko wcześniej widoczne dopiero na
-  `/rozwiazania/[id]`. Phase `"result-details"` dodany do
-  `FeedGradePhase`, gated tylko dla `source === "ai-photo"` (instant
-  + self-grade nie mają komentarza AI). Mirror layout
-  `feed-card-input-self-grade.tsx`. tsc/lint/build clean. PR pending.
 
 - [`quota-flatten-per-task-caps`](../tasks/active/2026-04-29-quota-flatten-per-task-caps.md) —
   **P0 pre-launch, 2026-04-29**, branch `feat/quota-flatten-per-task-caps`.
