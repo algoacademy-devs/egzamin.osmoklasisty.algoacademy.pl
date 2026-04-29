@@ -207,7 +207,7 @@ export function ProgressRecentAttempts() {
             Tu pojawią się twoje rozwiązania
           </div>
           <p className="mx-auto mt-2 max-w-md text-pretty text-sm text-ink-muted">
-            Rozwiąż zadanie i prześlij zdjęcie do oceny.
+            Rozwiąż zadanie i prześlij rozwiązanie do oceny.
           </p>
           <Link
             href="/zadania"
