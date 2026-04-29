@@ -26,6 +26,7 @@ Pre-launch (May 2026) — jest to user-visible surface w stałej nawigacji.
 ## Stan pracy (rolling log — append, never rewrite history)
 
 - 2026-04-29 15:00 — worktree `fix/rozwiazania-empty-copy` z `origin/main` (b520a82); zmiana w `matura-app/src/components/progress/progress-recent-attempts.tsx`: `<p>` → wycentrowany card (rounded-md, border, bg-surface) z tytułem (`text-base font-semibold`), opisem (`text-ink-muted`, max-md) i primary CTA `Wybierz zadanie` → `/zadania` (klasa `btn-chunky btn-primary` zgodnie z konwencją `src/components/ui/button.tsx`).
+- 2026-04-29 15:30 — kopia skrócona po review użytkownika ([HUMAN] „za długi tekst"): tytuł `Tu pojawią się twoje rozwiązania`, body jednozdaniowe `Rozwiąż zadanie i prześlij zdjęcie do oceny.`, CTA bez zmian.
 
 ## Edge cases / gotchas odkryte podczas pracy
 

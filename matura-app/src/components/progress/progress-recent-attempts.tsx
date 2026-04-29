@@ -204,12 +204,10 @@ export function ProgressRecentAttempts() {
       {rows.length === 0 ? (
         <div className="rounded-md border border-border bg-surface px-5 py-8 text-center sm:py-10">
           <div className="text-pretty text-base font-semibold text-ink">
-            Nie masz jeszcze ocenionych rozwiązań
+            Tu pojawią się twoje rozwiązania
           </div>
           <p className="mx-auto mt-2 max-w-md text-pretty text-sm text-ink-muted">
-            Wybierz zadanie, prześlij zdjęcie swojego rozwiązania i pozwól AI
-            sprawdzić punkty według oryginalnej rubryki CKE. Wszystkie próby —
-            ocenione przez AI lub ręcznie — wylądują tutaj.
+            Rozwiąż zadanie i prześlij zdjęcie do oceny.
           </p>
           <Link
             href="/zadania"
