@@ -16,6 +16,13 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-29 — [`landing-redirect-to-zadania`](../tasks/active/2026-04-29-landing-redirect-to-zadania.md):
+  authed `/` middleware redirect target zmieniony z `/trening` na
+  `/zadania` (Baza zadań). `[HUMAN]` request — Baza zadań to
+  domyślny landing dla zalogowanych, endless feed (`/trening`) zostaje
+  jako jeden z trybów, nie default. Branch
+  `fix/landing-redirect-to-zadania`, PR pending.
+
 - 2026-04-29 — [`instant-result-show-solution-toggle`](../tasks/active/2026-04-29-instant-result-show-solution-toggle.md):
   Karta wyniku dla instant-grade (ABCD / closed_tf / 3-cyfrowe „kratki")
   ukrywa `result.summary` (które zawiera reveal poprawnej odpowiedzi)
