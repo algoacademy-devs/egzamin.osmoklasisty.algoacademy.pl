@@ -5,8 +5,11 @@ import Confetti from "react-confetti";
 
 // Fireworks-level celebration when a user returns from a successful Stripe
 // Checkout. We detect the `?payment=success` marker that /api/payment appends
-// only to the success_url (cancel_url stays clean), fire confetti for ~8s,
-// then scrub the marker from the URL so a reload doesn't re-trigger.
+// only to the success_url (cancel_url stays clean), fire confetti, then scrub
+// the marker from the URL so a reload doesn't re-trigger. Confetti hides via
+// react-confetti's onConfettiComplete (pieces fall off-screen ~4s later) — no
+// hard setTimeout cut. A 6s safety upper bound covers the case where the
+// callback never fires (tab backgrounded mid-flight, library bug).
 export function PaymentCelebration() {
   const [show, setShow] = useState(false);
   const [size, setSize] = useState({ w: 1024, h: 768 });
@@ -27,14 +30,15 @@ export function PaymentCelebration() {
 
     // Legitimate one-shot mount setState (Stripe-return celebration); the
     // new react-hooks/set-state-in-effect rule is over-strict for this
-    // pattern. Confetti runs for 8s then hides; no resize handler because
-    // resize mid-celebration isn't a real user scenario.
+    // pattern. No resize handler because resize mid-celebration isn't a
+    // real user scenario.
     /* eslint-disable react-hooks/set-state-in-effect */
     setSize({ w: window.innerWidth, h: window.innerHeight });
     setShow(true);
-    const timeout = window.setTimeout(() => setShow(false), 8000);
+    // Safety net only — primary teardown is onConfettiComplete (~4s).
+    const safety = window.setTimeout(() => setShow(false), 6000);
     /* eslint-enable react-hooks/set-state-in-effect */
-    return () => window.clearTimeout(timeout);
+    return () => window.clearTimeout(safety);
   }, []);
 
   if (!show) return null;
@@ -47,11 +51,12 @@ export function PaymentCelebration() {
       <Confetti
         width={size.w}
         height={size.h}
-        numberOfPieces={600}
-        gravity={0.18}
+        numberOfPieces={260}
+        gravity={0.32}
+        initialVelocityY={{ min: 10, max: 26 }}
         wind={0.01}
         recycle={false}
-        tweenDuration={8000}
+        onConfettiComplete={() => setShow(false)}
       />
       <div className="absolute left-1/2 top-10 -translate-x-1/2 transform">
         <div className="rounded-pill bg-ink px-5 py-2.5 text-sm font-bold text-surface shadow-lg">
