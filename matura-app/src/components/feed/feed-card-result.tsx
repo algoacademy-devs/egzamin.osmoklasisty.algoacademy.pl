@@ -9,6 +9,7 @@ import {
   type AttemptSource,
 } from "@/components/ui/attempt-source-badge";
 import { MathText } from "@/components/math-text";
+import { FeedCardResultDetails } from "./feed-card-result-details";
 
 // Mirrors the mapping in feed-card-grader.tsx — FeedResultSource uses
 // "self-grade"/"ai-photo" while AttemptSourceBadge takes "self"/"ai".
@@ -43,13 +44,6 @@ export interface FeedCardResultProps {
    * results where it would be redundant.
    */
   onSelfGrade?: () => void;
-  /**
-   * Open the inline "Komentarz AI" detail sheet (per-criterion reasoning,
-   * key mistake, score rationale). Passed only on AI-graded results
-   * ([HUMAN] 2026-04-29) — instant + self-grade results have no model
-   * commentary to surface, so the button is hidden.
-   */
-  onShowDetails?: () => void;
   /**
    * Reset the grader back to intro so the student can attempt the task
    * again. Only passed for open tasks with a non-max result — instant
@@ -97,7 +91,6 @@ export function FeedCardResult({
   onContinue,
   isFresh = false,
   onSelfGrade,
-  onShowDetails,
   onRetry,
   hideNavButtons = false,
 }: FeedCardResultProps) {
@@ -105,6 +98,20 @@ export function FeedCardResult({
   const max = result.maxPoints ?? 0;
   const t = tone(awarded, max);
   const isMax = max > 0 && awarded >= max;
+  const [detailsOpen, setDetailsOpen] = useState(false);
+
+  // Show "Zobacz szczegóły" only when there's actual AI commentary to
+  // surface (covers ai-photo source — instant + self-grade carry none).
+  const hasAiDetails =
+    source === "ai-photo" &&
+    (Boolean(result.summary) ||
+      Boolean(result.keyMistake) ||
+      result.criteria.length > 0 ||
+      result.mistakesFound.length > 0 ||
+      result.strengths.length > 0 ||
+      Boolean(result.scoreRationale) ||
+      Boolean(result.matchedRubricClause) ||
+      Boolean(result.extractedSolution));
 
   // One-shot gate: only the very first render with isFresh=true is allowed
   // to spawn confetti. Setting active=false on completion keeps it off for
@@ -166,10 +173,10 @@ export function FeedCardResult({
             Następne zadanie
           </button>
         )}
-        {onShowDetails && (
+        {hasAiDetails && (
           <button
             type="button"
-            onClick={onShowDetails}
+            onClick={() => setDetailsOpen(true)}
             className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
           >
             <span aria-hidden="true">📋</span> Zobacz szczegóły
@@ -194,6 +201,13 @@ export function FeedCardResult({
           </button>
         )}
       </div>
+      {hasAiDetails && (
+        <FeedCardResultDetails
+          open={detailsOpen}
+          result={result}
+          onClose={() => setDetailsOpen(false)}
+        />
+      )}
     </div>
   );
 }
