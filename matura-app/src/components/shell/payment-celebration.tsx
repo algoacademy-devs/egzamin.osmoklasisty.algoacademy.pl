@@ -7,8 +7,8 @@ import Confetti from "react-confetti";
 // Checkout. We detect the `?payment=success` marker that /api/payment appends
 // only to the success_url (cancel_url stays clean), fire confetti, then scrub
 // the marker from the URL so a reload doesn't re-trigger. Confetti hides via
-// react-confetti's onConfettiComplete (pieces fall off-screen ~4s later) — no
-// hard setTimeout cut. A 6s safety upper bound covers the case where the
+// react-confetti's onConfettiComplete (pieces fall off-screen ~2-3s later) —
+// no hard setTimeout cut. A 5s safety upper bound covers the case where the
 // callback never fires (tab backgrounded mid-flight, library bug).
 export function PaymentCelebration() {
   const [show, setShow] = useState(false);
@@ -35,8 +35,8 @@ export function PaymentCelebration() {
     /* eslint-disable react-hooks/set-state-in-effect */
     setSize({ w: window.innerWidth, h: window.innerHeight });
     setShow(true);
-    // Safety net only — primary teardown is onConfettiComplete (~4s).
-    const safety = window.setTimeout(() => setShow(false), 6000);
+    // Safety net only — primary teardown is onConfettiComplete (~2-3s).
+    const safety = window.setTimeout(() => setShow(false), 5000);
     /* eslint-enable react-hooks/set-state-in-effect */
     return () => window.clearTimeout(safety);
   }, []);
@@ -51,11 +51,12 @@ export function PaymentCelebration() {
       <Confetti
         width={size.w}
         height={size.h}
-        numberOfPieces={260}
-        gravity={0.32}
-        initialVelocityY={{ min: 10, max: 26 }}
+        numberOfPieces={320}
+        gravity={0.65}
+        initialVelocityY={{ min: 14, max: 32 }}
         wind={0.01}
         recycle={false}
+        tweenDuration={400}
         onConfettiComplete={() => setShow(false)}
       />
       <div className="absolute left-1/2 top-10 -translate-x-1/2 transform">
