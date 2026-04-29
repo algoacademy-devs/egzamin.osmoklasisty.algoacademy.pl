@@ -46,8 +46,8 @@ export interface FeedCardResultProps {
   onSelfGrade?: () => void;
   /**
    * Reset the grader back to intro so the student can attempt the task
-   * again. Only passed for open tasks with a non-max result — instant
-   * (ABCD/TF/three-digit) and perfect scores never show this button.
+   * again. Wired for all sources; the button only renders when the score
+   * is below max (perfect scores never show retry).
    */
   onRetry?: () => void;
   /**
@@ -99,6 +99,12 @@ export function FeedCardResult({
   const t = tone(awarded, max);
   const isMax = max > 0 && awarded >= max;
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // Instant (ABCD / T-F / three-digit) reveals the correct answer
+  // inside `summary`. Hide by default so the student can re-attempt
+  // without already seeing the key; "Pokaż rozwiązanie" reveals it
+  // in a card.
+  const isInstant = source === "instant";
+  const [solutionOpen, setSolutionOpen] = useState(false);
 
   // Show "Zobacz szczegóły" only when there's actual AI commentary to
   // surface (covers ai-photo source — instant + self-grade carry none).
@@ -160,12 +166,22 @@ export function FeedCardResult({
             />
           )}
         </div>
-        {result.summary && (
+        {result.summary && !isInstant && (
           <p className="mt-1 text-sm leading-relaxed">
             <MathText text={result.summary} />
           </p>
         )}
       </div>
+      {isInstant && result.summary && solutionOpen && (
+        <div className="rounded-sm border border-border bg-surface px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            Rozwiązanie
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-ink">
+            <MathText text={result.summary} />
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {!hideNavButtons && !onRetry && (
           <button
@@ -201,6 +217,15 @@ export function FeedCardResult({
             className="w-full inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
           >
             Spróbuj jeszcze raz
+          </button>
+        )}
+        {isInstant && result.summary && !solutionOpen && (
+          <button
+            type="button"
+            onClick={() => setSolutionOpen(true)}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+          >
+            Pokaż rozwiązanie
           </button>
         )}
       </div>
