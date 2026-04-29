@@ -44,6 +44,13 @@ export interface FeedCardResultProps {
    */
   onSelfGrade?: () => void;
   /**
+   * Open the inline "Komentarz AI" detail sheet (per-criterion reasoning,
+   * key mistake, score rationale). Passed only on AI-graded results
+   * ([HUMAN] 2026-04-29) — instant + self-grade results have no model
+   * commentary to surface, so the button is hidden.
+   */
+  onShowDetails?: () => void;
+  /**
    * Reset the grader back to intro so the student can attempt the task
    * again. Only passed for open tasks with a non-max result — instant
    * (ABCD/TF/three-digit) and perfect scores never show this button.
@@ -90,6 +97,7 @@ export function FeedCardResult({
   onContinue,
   isFresh = false,
   onSelfGrade,
+  onShowDetails,
   onRetry,
   hideNavButtons = false,
 }: FeedCardResultProps) {
@@ -156,6 +164,15 @@ export function FeedCardResult({
             className="rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
           >
             Następne zadanie
+          </button>
+        )}
+        {onShowDetails && (
+          <button
+            type="button"
+            onClick={onShowDetails}
+            className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+          >
+            <span aria-hidden="true">📋</span> Zobacz szczegóły
           </button>
         )}
         {onSelfGrade && (

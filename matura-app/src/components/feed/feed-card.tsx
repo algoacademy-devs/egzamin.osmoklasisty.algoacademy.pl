@@ -69,7 +69,13 @@ export interface FeedCardProps {
   onAdvance?: () => void;
   onSolved?: (opts: { isMax: boolean }) => void;
   onPhaseChange?: (
-    phase: "intro" | "capture" | "grading-bg" | "self-grade" | "result",
+    phase:
+      | "intro"
+      | "capture"
+      | "grading-bg"
+      | "self-grade"
+      | "result"
+      | "result-details",
   ) => void;
   /**
    * Explicit return-to-baza-zadań affordance. Rendered as a chevron + text

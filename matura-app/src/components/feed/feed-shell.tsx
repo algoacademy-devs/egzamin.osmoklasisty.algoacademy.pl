@@ -114,7 +114,12 @@ export function FeedShell({ source, userId }: FeedShellProps) {
   // Grader's current phase — used to hide right-rail Save/Skip/Share
   // during interactive grading ([HUMAN] 2026-04-29).
   const [graderPhase, setGraderPhase] = useState<
-    "intro" | "capture" | "grading-bg" | "self-grade" | "result"
+    | "intro"
+    | "capture"
+    | "grading-bg"
+    | "self-grade"
+    | "result"
+    | "result-details"
   >("intro");
 
   const bg = useBackgroundGrading();
