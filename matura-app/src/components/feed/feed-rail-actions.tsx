@@ -80,8 +80,8 @@ export function FeedRailActions({
 
       <IconButton
         ref={feedbackTriggerRef}
-        label="Daj znać co myślisz"
-        caption="Daj opinię"
+        label="Daj znać, co możemy poprawić"
+        caption="Co poprawić?"
         onClick={onOpenFeedback}
       >
         <ChatBubbleIcon />
