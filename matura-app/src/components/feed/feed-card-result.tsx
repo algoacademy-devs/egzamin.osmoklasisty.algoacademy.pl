@@ -146,7 +146,7 @@ export function FeedCardResult({
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        {!hideNavButtons && (
+        {!hideNavButtons && !onRetry && (
           <button
             type="button"
             onClick={onContinue}
@@ -168,7 +168,7 @@ export function FeedCardResult({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center justify-center rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+            className="w-full inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
           >
             Spróbuj jeszcze raz
           </button>
