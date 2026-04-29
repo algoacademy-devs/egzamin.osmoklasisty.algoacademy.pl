@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { getTaskById } from "@/lib/tasks";
 import {
   ANON_TIER_GRADE_QUOTA,
-  FREE_TIER_GRADE_QUOTA,
-  PREMIUM_PER_DAY,
-  PREMIUM_PER_MINUTE,
+  LOGGED_IN_PER_MINUTE,
+  PER_TASK_AI_CAP,
+  PER_TASK_MAX_SCORE_CAP,
   callOpenAIGrader,
   fileToDataUrl,
   getProviderConfigsWithFallback,
@@ -19,9 +19,9 @@ import { buildLoginUrl } from "@/lib/auth/auth-urls";
 import { getClientIp, isPrivateOrLoopback } from "@/lib/client-ip";
 import { hashClientIp } from "@/lib/grading-quota";
 import {
-  checkFreeQuota,
+  countPerTaskAiAttempts,
+  countPerTaskMaxScoreAttempts,
   countUserGradesLastMinute,
-  countUserGradesToday,
   insertAttempt,
   isUserPremium,
   tryReserveAnonGrade,
@@ -63,25 +63,26 @@ type JsonSubmissionBody = {
 // "w events każda podejrzana zła rzecz musi mieć swój log z ful context".
 //
 // Event types:
-//   grading.requested                       — POST accepted, about to call AI
-//   grading.rejected_no_ip                  — anon path but X-Forwarded-For missing
-//   grading.rejected_no_pepper              — GRADING_IP_PEPPER env missing
-//   grading.rejected_anon_quota_exceeded    — anon used their 1 free grade
-//   grading.rejected_quota_exceeded         — logged-free hit FREE_TIER_GRADE_QUOTA
-//   grading.rejected_premium_rate_limit     — premium 5/min or 50/day cap
-//   grading.rejected_no_provider            — OPENAI_API_KEY missing
-//   grading.rejected_invalid_body           — multipart/JSON parse failed
-//   grading.rejected_invalid_content_type   — request shape invalid (STAGE 0)
-//   grading.rejected_task_not_found         — taskId doesn't match static data
-//   grading.rejected_no_photo               — photo param empty
-//   grading.provider_error                  — one provider failed (logged on fall-through)
-//   grading.failed                          — ALL providers failed (user sees 502)
-//   grading.succeeded                       — returned 200 + attempt row inserted
-//   grading.db_persist_failed               — grade returned but DB insert died
-//   grading.upsert_user_failed              — users-cache upsert raised
-//   grading.is_premium_check_failed         — payments lookup raised (fail-CLOSED 503)
-//   grading.quota_count_failed              — free-tier count raised (fail-CLOSED 503)
-//   grading.anon_reservation_failed         — tryReserveAnonGrade raised (fail-CLOSED 503)
+//   grading.requested                            — POST accepted, about to call AI
+//   grading.rejected_no_ip                       — anon path but X-Forwarded-For missing
+//   grading.rejected_no_pepper                   — GRADING_IP_PEPPER env missing
+//   grading.rejected_anon_quota_exceeded         — anon used their 1 free grade
+//   grading.rejected_per_minute_rate_limit       — logged-in user hit 5/min cap
+//   grading.rejected_per_task_quota_exceeded     — logged-in user hit 20 AI/task cap
+//   grading.rejected_per_task_max_score_exceeded — logged-in user hit 2 max-AI/task cap
+//   grading.rejected_no_provider                 — OPENAI_API_KEY missing
+//   grading.rejected_invalid_body                — multipart/JSON parse failed
+//   grading.rejected_invalid_content_type        — request shape invalid (STAGE 0)
+//   grading.rejected_task_not_found              — taskId doesn't match static data
+//   grading.rejected_no_photo                    — photo param empty
+//   grading.provider_error                       — one provider failed (logged on fall-through)
+//   grading.failed                               — ALL providers failed (user sees 502)
+//   grading.succeeded                            — returned 200 + attempt row inserted
+//   grading.db_persist_failed                    — grade returned but DB insert died
+//   grading.upsert_user_failed                   — users-cache upsert raised
+//   grading.is_premium_check_failed              — payments lookup raised (fail-CLOSED 503)
+//   grading.quota_count_failed                   — per-user/per-task count raised (fail-CLOSED 503)
+//   grading.anon_reservation_failed              — tryReserveAnonGrade raised (fail-CLOSED 503)
 
 function errorResponse(
   status: number,
@@ -268,11 +269,15 @@ export async function POST(request: Request) {
     );
   }
 
-  // ── STAGE 1: Tier resolution + quota gates ───────────────────────────────
-  // Three-tier model per ADR 0010:
-  //   no cookie       → anon, 1 lifetime grade by hashed IP
-  //   cookie + free   → 20 lifetime grades, gpt-5-mini
-  //   cookie + paid   → unlimited, 5/min + 50/day, gpt-5.4
+  // ── STAGE 1: Tier resolution + per-user gates ───────────────────────────
+  // Quota model per ADR 0011 (supersedes 0010):
+  //   no cookie       → anon, 1 lifetime grade by hashed IP, gpt-5.4
+  //   cookie + free   → 5/min, gpt-5-mini, no lifetime cap
+  //   cookie + paid   → 5/min, gpt-5.4, no lifetime cap
+  // Logged-in tiers share the same per-user gates here (5/min); per-task
+  // gates (20 AI submissions, 2 max-score AI grades) fire at STAGE 5b
+  // after taskId is verified to exist. Tier still drives model selection
+  // in STAGE 2.
   let tier: GradingTier;
   let userId: string | null = null;
   let user: MaturaUser | null = null;
@@ -433,7 +438,7 @@ export async function POST(request: Request) {
           error: {
             type: "anon_quota_exceeded",
             message:
-              "Darmowa ocena wykorzystana. Zaloguj się, żeby dostać 20 więcej.",
+              "Darmowa ocena wykorzystana. Zaloguj się, żeby kontynuować.",
             login_url: buildLoginUrl(),
           },
         },
@@ -477,105 +482,55 @@ export async function POST(request: Request) {
       );
     }
 
-    if (isPremium) {
-      // ── PREMIUM rate limit (50/day THEN 5/min) ────────────────────────
-      // Day cap checked FIRST: it's the harder constraint (resets in hours,
-      // not 60s). A user who hit 50/day getting "spróbuj za moment" (per-min
-      // copy) is misleading — surface the harder cap when both are tripped.
-      const [perMinute, perDay] = await Promise.all([
-        countUserGradesLastMinute(user.id),
-        countUserGradesToday(user.id),
-      ]);
-      if (perDay >= PREMIUM_PER_DAY) {
-        safeLogEvent("grading.rejected_premium_rate_limit", user.id, {
-          ...buildCtx({ request, requestId, userId: user.id }),
-          window: "day",
-          count: perDay,
-          cap: PREMIUM_PER_DAY,
-          tier: "premium",
-        });
-        return NextResponse.json(
-          {
-            error: {
-              type: "premium_rate_limit_day",
-              message:
-                "Limit dzienny (50/day) wyczerpany. Reset o północy (czas polski).",
-              retry_after_seconds: null,
-            },
-          },
-          { status: 429, headers: { "Cache-Control": "no-store" } },
-        );
-      }
-      if (perMinute >= PREMIUM_PER_MINUTE) {
-        safeLogEvent("grading.rejected_premium_rate_limit", user.id, {
-          ...buildCtx({ request, requestId, userId: user.id }),
-          window: "minute",
-          count: perMinute,
-          cap: PREMIUM_PER_MINUTE,
-          tier: "premium",
-        });
-        return NextResponse.json(
-          {
-            error: {
-              type: "premium_rate_limit_minute",
-              message: "Limit per-minute (5/min) wyczerpany. Spróbuj za moment.",
-              retry_after_seconds: 60,
-            },
-          },
-          {
-            status: 429,
-            headers: {
-              "Cache-Control": "no-store",
-              "Retry-After": "60",
-            },
-          },
-        );
-      }
-      tier = "premium";
-    } else {
-      // ── FREE 20-lifetime quota ───────────────────────────────────────
-      // Fail-CLOSED on count error (was: fail-open) — failing-open lets a
-      // malicious free user spam grades during a DB hiccup, blowing the
-      // OpenAI bill. 503 is recoverable; unlimited free grades is not.
-      let quota: { allowed: boolean; count: number };
-      try {
-        quota = await checkFreeQuota(user.id, FREE_TIER_GRADE_QUOTA);
-      } catch (e) {
-        safeLogEvent("grading.quota_count_failed", user.id, {
-          ...buildCtx({ request, requestId, userId: user.id }),
-          ...errorPayload(e),
-          tier: "free",
-        });
-        return errorResponse(
-          503,
-          "free_quota_unavailable",
-          "Sprawdzenie limitu chwilowo niedostępne. Spróbuj ponownie.",
-          null,
-          [],
-        );
-      }
-      if (!quota.allowed) {
-        safeLogEvent("grading.rejected_quota_exceeded", user.id, {
-          ...buildCtx({ request, requestId, userId: user.id }),
-          count: quota.count,
-          cap: FREE_TIER_GRADE_QUOTA,
-          tier: "free",
-        });
-        return NextResponse.json(
-          {
-            error: {
-              type: "free_tier_quota_exceeded",
-              message:
-                "Limit 20 darmowych ocen wykorzystany. Premium daje nieograniczone.",
-              details:
-                "Możesz dalej rozwiązywać i self-grade'ować — AI grading wraca z premium.",
-            },
-          },
-          { status: 402, headers: { "Cache-Control": "no-store" } },
-        );
-      }
-      tier = "free";
+    // ── Shared 5/min rate limit (free + premium) ────────────────────────
+    // Per ADR 0011: same rate limit applies to all logged-in users.
+    // Lifetime caps (formerly free=20) and per-day caps (formerly
+    // premium=50) are removed — per-task caps in STAGE 5b take their
+    // place. Tier (free/premium) is still resolved above for STAGE 2
+    // model selection.
+    let perMinute: number;
+    try {
+      perMinute = await countUserGradesLastMinute(user.id);
+    } catch (e) {
+      safeLogEvent("grading.quota_count_failed", user.id, {
+        ...buildCtx({ request, requestId, userId: user.id }),
+        ...errorPayload(e),
+        tier: isPremium ? "premium" : "free",
+        gate: "per_minute",
+      });
+      return errorResponse(
+        503,
+        "rate_limit_check_unavailable",
+        "Sprawdzenie limitu chwilowo niedostępne. Spróbuj ponownie.",
+        null,
+        [],
+      );
     }
+    if (perMinute >= LOGGED_IN_PER_MINUTE) {
+      safeLogEvent("grading.rejected_per_minute_rate_limit", user.id, {
+        ...buildCtx({ request, requestId, userId: user.id }),
+        count: perMinute,
+        cap: LOGGED_IN_PER_MINUTE,
+        tier: isPremium ? "premium" : "free",
+      });
+      return NextResponse.json(
+        {
+          error: {
+            type: "per_minute_rate_limit",
+            message: "Limit 5 ocen na minutę wykorzystany. Spróbuj za moment.",
+            retry_after_seconds: 60,
+          },
+        },
+        {
+          status: 429,
+          headers: {
+            "Cache-Control": "no-store",
+            "Retry-After": "60",
+          },
+        },
+      );
+    }
+    tier = isPremium ? "premium" : "free";
   }
 
   // ── STAGE 2: Provider config (tier-aware model selection) ────────────────
@@ -664,6 +619,80 @@ export async function POST(request: Request) {
       tier,
     });
     return errorResponse(400, "invalid_request", "Brakuje zdjęcia rozwiązania.");
+  }
+
+  // ── STAGE 5b: Per-task gates (logged-in only, ADR 0011) ──────────────────
+  // Two caps per (user_id, task_id):
+  //   1. PER_TASK_AI_CAP (20)        — total AI submissions on this task
+  //   2. PER_TASK_MAX_SCORE_CAP (2)  — max-scoring AI grades on this task
+  // After 2 max-scoring grades, AI is blocked for that task — token
+  // conservation on already-mastered tasks. Self-grade and closed-form
+  // retry stay open. Anon skips these gates: anon only ever gets 1 grade
+  // total (gated in STAGE 1), so per-task limits can't bind.
+  // Fail-CLOSED on count error: a malicious user retrying during a DB
+  // hiccup could otherwise blow past the cap. 503 is recoverable.
+  if (tier !== "anon" && userId) {
+    let perTaskAi: number;
+    let perTaskMaxScore: number;
+    try {
+      [perTaskAi, perTaskMaxScore] = await Promise.all([
+        countPerTaskAiAttempts(userId, task.id),
+        countPerTaskMaxScoreAttempts(userId, task.id),
+      ]);
+    } catch (e) {
+      safeLogEvent("grading.quota_count_failed", userId, {
+        ...buildCtx({ request, requestId, userId, taskId: task.id }),
+        ...errorPayload(e),
+        tier,
+        gate: "per_task",
+      });
+      return errorResponse(
+        503,
+        "rate_limit_check_unavailable",
+        "Sprawdzenie limitu chwilowo niedostępne. Spróbuj ponownie.",
+        null,
+        [],
+      );
+    }
+    // Max-score cap checked FIRST: it's the more specific signal.
+    // A user at 2 max-scores AND 19 submissions seeing "20 wykorzystanych"
+    // would be misled — the right message is "rozwiązałeś idealnie 2×".
+    if (perTaskMaxScore >= PER_TASK_MAX_SCORE_CAP) {
+      safeLogEvent("grading.rejected_per_task_max_score_exceeded", userId, {
+        ...buildCtx({ request, requestId, userId, taskId: task.id }),
+        count: perTaskMaxScore,
+        cap: PER_TASK_MAX_SCORE_CAP,
+        tier,
+      });
+      return NextResponse.json(
+        {
+          error: {
+            type: "per_task_max_score_exceeded",
+            message:
+              "Już rozwiązałeś to zadanie idealnie 2×. AI dla tego zadania zablokowane — przejdź do następnego.",
+          },
+        },
+        { status: 402, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    if (perTaskAi >= PER_TASK_AI_CAP) {
+      safeLogEvent("grading.rejected_per_task_quota_exceeded", userId, {
+        ...buildCtx({ request, requestId, userId, taskId: task.id }),
+        count: perTaskAi,
+        cap: PER_TASK_AI_CAP,
+        tier,
+      });
+      return NextResponse.json(
+        {
+          error: {
+            type: "per_task_quota_exceeded",
+            message:
+              "Limit 20 ocen AI dla tego zadania wykorzystany. Możesz dalej rozwiązywać i self-grade'ować.",
+          },
+        },
+        { status: 402, headers: { "Cache-Control": "no-store" } },
+      );
+    }
   }
 
   // ── STAGE 6: Valid request — mark started ────────────────────────────────

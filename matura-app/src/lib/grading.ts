@@ -169,15 +169,22 @@ const OPENAI_MODEL_PREMIUM_DEFAULT = "gpt-5.4";
 const OPENAI_DEFAULT_BASE_URL = "https://api.openai.com/v1";
 const OPENAI_DEFAULT_TIMEOUT_MS = 120_000;
 
-// Three-tier usage model ([HUMAN] 2026-04-25 — see ADR 0010 / 0009):
-//   anon (no cookie)    → 1 free AI grade, by hashed IP, gpt-5.4
-//   logged free         → FREE_TIER_GRADE_QUOTA lifetime grades, gpt-5-mini
-//   logged premium      → unlimited, rate-limited 5/min + 50/day, gpt-5.4
-// Quota counts ALL attempts rows (including rejects) — tokens were spent.
-export const FREE_TIER_GRADE_QUOTA = 20;
+// Quota model ([HUMAN] 2026-04-29 — see ADR 0011, supersedes ADR 0010).
+// Logged-in users (free + premium) share the same per-user 5/min rate
+// limit and the same per-task caps (20 AI submissions, 2 max-scoring
+// AI grades). Tier still drives model selection: free=gpt-5-mini,
+// premium=gpt-5.4. Anon path unchanged: 1 lifetime grade by hashed IP,
+// gpt-5.4. Per-user lifetime cap (formerly free=20) and per-day cap
+// (formerly premium=50) both removed.
+//
+// All counts EXCLUDE `provider='self'` (closed-form ABCD instant +
+// manual self-grade are zero-token, must not consume AI quota).
+// All counts INCLUDE rejected AI grades (rejection_reason ≠ 'none')
+// per ADR 0010 Q1 — tokens were spent.
 export const ANON_TIER_GRADE_QUOTA = 1;
-export const PREMIUM_PER_MINUTE = 5;
-export const PREMIUM_PER_DAY = 50;
+export const LOGGED_IN_PER_MINUTE = 5;
+export const PER_TASK_AI_CAP = 20;
+export const PER_TASK_MAX_SCORE_CAP = 2;
 
 const GRADING_RESPONSE_SCHEMA = {
   additionalProperties: false,

@@ -46,6 +46,21 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`quota-flatten-per-task-caps`](../tasks/active/2026-04-29-quota-flatten-per-task-caps.md) —
+  **P0 pre-launch, 2026-04-29**, branch `feat/quota-flatten-per-task-caps`.
+  Supersedes ADR 0010 with [ADR 0011](../adr/0011-flatten-quota-per-task-caps.md):
+  drops free-20-lifetime cap and premium-50/day cap, adds per-user
+  5/min for ALL logged-in users (was premium-only) and two per-task
+  caps (20 AI submissions, 2 max-scoring AI grades). Anon path
+  unchanged (1 lifetime by hashed IP, gpt-5.4). Free vs premium model
+  split preserved (gpt-5-mini vs gpt-5.4). No schema migration — uses
+  existing `provider <> 'self'` filter + `idx_attempts_user_task`.
+  Code-complete: `lib/grading.ts` constants, `db/queries.ts` helpers,
+  `route.ts` STAGE 1 + new STAGE 5b, `feed-card-grader.tsx`
+  per-quotaReason error branches, `use-background-grading.ts`
+  `BgGradeQuotaReason` enum. tsc + lint green; build + manual smoke
+  pending.
+
 - [`feed-scroll-snap`](../tasks/active/2026-04-29-feed-scroll-snap.md) —
   **P1, 2026-04-29**, branch `feat/feed-scroll-snap`. Real fix dla iOS swipe —
   zamienia framer-motion drag na native CSS `scroll-snap-type: y mandatory`.
@@ -146,22 +161,13 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   PR „kratki" (3 cyfry, 2 pkt) — instant lokalna ocena w `/solve`, lista lat
   2015–2022 wg spec użytkownika; PR 2019 = wiele kodowań z zasad CKE.
 - [`three-tier-grading-quota`](../tasks/active/2026-04-25-three-tier-grading-quota.md) —
-  **P0 pre-launch, code-complete + audited 2026-04-25 EOD**. PR branch
-  `feat/three-tier-grading-quota`, HEAD `90462a7`+ post-audit fixes,
-  ready-to-merge after 4-step deploy checklist (Traefik trustedIPs,
-  GRADING_IP_PEPPER env, paste BOTH manual SQL files, open PR). Locked
-  `[HUMAN]` 2026-04-25 as [ADR 0010](../adr/0010-three-tier-grading-quota.md):
-  anon=1 by SHA-256-hashed IP on `gpt-5.4`, logged-free=20 on
-  `gpt-5-mini`, premium unlimited on `gpt-5.4` (5/min + 50/day Warsaw
-  reset). Founder-requested deep audit identified 6 findings: 3 small
-  fixes applied (A1 = CREATE TABLE migration file added so schema is
-  repo-reproducible, A2 = IPv4 port-stripping in `getClientIp` defense,
-  A3 = JSDoc on premium overshoot), 3 accepted trade-offs (anon
-  slot-burn on OpenAI fail, Stripe webhook race, residual +1
-  overshoots). One [HUMAN] decision deferred (A4 = premium-downgrade
-  behaviour: do prior premium-period grades count against post-downgrade
-  free 20-cap?) — pre-launch zero impact, no premium users yet. Detail
-  in task file's LAUNCH STATUS block.
+  **SUPERSEDED 2026-04-29** by `quota-flatten-per-task-caps` (above) +
+  [ADR 0011](../adr/0011-flatten-quota-per-task-caps.md). Lifetime
+  caps (free=20, premium=50/day) removed; per-task caps replace them.
+  ADR 0010 marked superseded; the original task file remains for
+  history but is no longer the active spec. The deferred A4 question
+  (premium-downgrade behaviour) is now moot — there's no per-user
+  lifetime cap to carry over.
 - [`postgres-oauth-persistence`](../tasks/active/2026-04-24-postgres-oauth-persistence.md) —
   **P0 pre-launch, late 2026-04-24 CEO-driven pivot**: attempts z localStorage
   → Postgres na Dokployu (Drizzle Gateway na `db.algoacademy.pl`), 4 tabele
@@ -310,14 +316,9 @@ _Things agents flagged as "don't pick silently". Move to a task's
 
 ### Pending user decision (non-escalated)
 
-- **A4 — Premium-downgrade behaviour** (`three-tier-grading-quota`)
-  — does prior premium-period grading count against the post-downgrade
-  free 20-cap? Currently YES (plain `COUNT(*)` over user_id). Pre-launch
-  zero impact (no premium users), but needs a call before first premium
-  cancellation. Two stances: (a) strict (used trial, paid, cancelled —
-  no reset), (b) pragmatic (premium time excluded, add `is_premium_grade
-= false` filter — column already on schema). Detail in task file's
-  Open question section.
+- ~~A4 — Premium-downgrade behaviour~~ → **CLOSED 2026-04-29 by ADR
+  0011 supersede.** No per-user lifetime cap remains, so prior
+  premium-period grades have nothing to "carry over" against.
 - **Cost-eval accuracy floor** (`cost-efficiency-eval`) — 90% human
   agreement. If no cheaper model hits it, stick with Sonnet 4.6 as
   launched. Decision revisited post-eval, not pre-launch.
@@ -340,7 +341,7 @@ _Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
 - `[AGENT]` Kill switch: `GRADING_ENABLED` env flag. Not user-confirmed; agent picked based on simpler attack surface. → `launch-readiness-ops`
 - `[HUMAN]` Default model: `anthropic/claude-sonnet-4-6` ("chyba grading default chcielismy sonneta 4.6 bo zajebiscie ocenia" — 2026-04-22) → `openrouter-migration`
 - `[AGENT]` Deprecate `GEMINI_API_KEY` / `OPENAI_API_KEY` env vars: hard break. No user confirmation; pre-launch low-cost call. → `openrouter-migration`
-- ~~`[HUMAN]` Freemium: 30 free graded/account then paywall ("per konto 30 ocen za free a potem paywall zrobimy" — 2026-04-22)~~ → **SUPERSEDED 2026-04-25** by [ADR 0010](../adr/0010-three-tier-grading-quota.md): logged-free=20 lifetime, plus anon=1 + premium 5/min+50/day (three-tier model with model differentiation).
+- ~~`[HUMAN]` Freemium: 30 free graded/account then paywall ("per konto 30 ocen za free a potem paywall zrobimy" — 2026-04-22)~~ → **SUPERSEDED 2026-04-25** by ADR 0010 (three-tier model), then **SUPERSEDED AGAIN 2026-04-29** by [ADR 0011](../adr/0011-flatten-quota-per-task-caps.md): no per-user lifetime cap; logged-in 5/min + per-task 20-AI + per-task 2-max-AI; anon=1 unchanged; model split (free=gpt-5-mini, premium=gpt-5.4) preserved.
 - `[INFERRED]` Crops format: PNG, stored at `matura-app/public/task-figures/`. Derived from "model-friendly + Next static serve". User did not explicitly pick format. → `geometry-multimodal-crops`
 - `[HUMAN]` Postgres for persistence (user accounts + attempts): confirmed ("na pewno postgres uzywamy" — 2026-04-22). Task data stays in JSON files (unchanged from prior decision).
 - `[HUMAN]` X-Forwarded-For extraction is PRE-LAUNCH CRITICAL — user flagged "koniecznie musisz to tam gdzieś dopisać" 2026-04-22. → `docs/capacity-and-cost-model.md`, `launch-readiness-ops`
@@ -349,7 +350,7 @@ _Tagged with provenance (see `docs/tasks/README.md` § Provenance markers).
 
 - `[HUMAN]` **Ship approach**: ship-today, iterate-live. Zero multi-week critical path. Feedback loop already działa (Discord webhook z feedback widget + dispute button + grading rejection pipeline). → `launch-plan.md`
 - `[HUMAN]` **Base value principle**: app must be useful first-visit even when AI layer fails. Base = baza + progress + self-grade; AI grading = upgrade on top, not baseline. Triage: base-layer bugs P0, AI-layer bugs P1. → memory `project_base_value_non_ai.md` + `launch-plan.md`
-- ~~`[HUMAN]` **Anon flow**: 3 AI grades/IP lifetime~~ → **SUPERSEDED late 2026-04-24** by ADR 0006 (login-gated only, zero DB footprint), then **SUPERSEDED AGAIN 2026-04-25** by [ADR 0010](../adr/0010-three-tier-grading-quota.md): anon = 1 AI grade lifetime per hashed IP on `gpt-5.4`, server-enforced via `anon_grade_counters`.
+- ~~`[HUMAN]` **Anon flow**: 3 AI grades/IP lifetime~~ → **SUPERSEDED late 2026-04-24** by ADR 0006 (login-gated only, zero DB footprint), then **SUPERSEDED AGAIN 2026-04-25** by ADR 0010 (anon = 1 by hashed IP on `gpt-5.4`). Anon path **preserved verbatim** by [ADR 0011](../adr/0011-flatten-quota-per-task-caps.md) 2026-04-29 (only logged-in tiers changed).
 - `[HUMAN]` **Contact channel locked**: `kontakt@algoacademy.pl` w footer każdej publicznej strony, bez sztywnego <1h SLA (closes escalation from 2026-04-22 round). → `launch-plan.md`
 - `[AGENT]` **Landing relocation** (rec C): current countdown + hero content → `/o-projekcie` (link w footer + nav); thin countdown-only strip PP/PR nad task browserem na `/`. Resolves countdown-target + first-fold open questions from 2026-04-22 round.
 - `[HUMAN]` **Sentry out of MUST** — Discord webhook z feedback + disputów + grading-call logs wystarczają na starcie. Post-launch zostaje jako SHOULD. → `launch-plan.md`
