@@ -57,13 +57,8 @@ export function OnboardingRegisterCard({
           To wszystko jest za darmo
         </p>
         <h2 className="font-serif text-3xl leading-[1.1] tracking-tight text-ink sm:text-4xl">
-          Załóż konto, żeby <span className="italic">nie zaczynać</span> od zera.
+          Załóż konto, żeby otrzymać <span className="italic">pełen dostęp</span>.
         </h2>
-        <p className="max-w-sm text-sm leading-relaxed text-ink-muted">
-          Bez konta widzisz tylko fragment. Z kontem dostajesz pełną bazę,
-          AI bez limitu zadań i historię, która jedzie z Tobą między
-          urządzeniami.
-        </p>
       </header>
 
       <ul className="flex flex-col gap-3">
@@ -111,12 +106,6 @@ export function OnboardingRegisterCard({
             >
               Załóż konto za darmo
             </a>
-            <Link
-              href="/zadania"
-              className="inline-flex h-11 w-full items-center justify-center rounded-md border border-border bg-surface px-5 text-sm font-medium text-ink-muted transition hover:bg-chip"
-            >
-              Zaczynam przeglądać
-            </Link>
             <p className="mt-1 text-center text-xs text-ink-subtle">
               Masz już konto?{" "}
               <a

@@ -55,6 +55,12 @@ new flow.
   `closeHref` props (default unchanged so existing /zadania + /trening
   callers don't break).
 - 2026-04-29 14:40 — landing CTA `/trening?onboarding=1` → `/onboarding`.
+- 2026-04-29 16:30 — follow-up `[HUMAN]` request: register card too
+  busy on iOS. Trim — header → "Załóż konto, żeby otrzymać pełen
+  dostęp.", drop sub-paragraph ("Bez konta widzisz tylko fragment…"),
+  drop secondary CTA "Zaczynam przeglądać". Eyebrow + features list +
+  primary "Załóż konto za darmo" + "Masz już konto? Zaloguj się"
+  remain. Branch `fix/onboarding-register-card-trim`, PR pending.
 - 2026-04-29 15:05 — `/onboarding/page.tsx` route added (server, picks
   the 2 hand-picked tasks via `find()` on `getFeedTaskItems()`, hands off
   to `OnboardingFlow`). Landing CTA repointed. tsc + lint green (only my
