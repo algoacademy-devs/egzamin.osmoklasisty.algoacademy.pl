@@ -12,7 +12,7 @@ import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-im
 import { TaskDetailsModal } from "@/components/solve/task-details-modal";
 import { MathText } from "@/components/math-text";
 import { getInstantThreeDigitAcceptedAnswers } from "@/lib/instant-three-digit-answer";
-import type { Task } from "@/lib/types";
+import type { DifficultyClass, Task } from "@/lib/types";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -298,7 +298,7 @@ export function AttemptAnalysisClient({
   task,
   attemptId,
 }: {
-  task: Task;
+  task: Task & { difficulty_class: DifficultyClass };
   attemptId: string;
 }) {
   const [attempt, setAttempt] = useState<StoredAttempt | null | undefined>(
