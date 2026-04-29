@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { getUser } from "@/lib/auth/get-user";
 import { getFeedTaskItems } from "@/lib/feed/feed-task-server";
@@ -24,18 +24,27 @@ const OPEN_TASK_ID = "matura_pp_2019_27";
 export const dynamic = "force-dynamic";
 
 export default async function OnboardingPage() {
+  // Logged-in visitors skip the onboarding feed — they already have an
+  // account, the register-card pitch is moot. Send them straight to the
+  // task browser ([HUMAN] 2026-04-29: "Zobacz jak to działa" → baza
+  // zadań for logged-in). Done at the page level so direct hits on
+  // /onboarding (deep link, share link, history) honour it too — the
+  // landing CTA isn't the only way in.
+  const user = await getUser();
+  if (user) {
+    redirect("/zadania");
+  }
   const all = getFeedTaskItems();
   const abcdTask = all.find((t) => t.id === ABCD_TASK_ID);
   const openTask = all.find((t) => t.id === OPEN_TASK_ID);
   if (!abcdTask || !openTask) {
     notFound();
   }
-  const user = await getUser();
   return (
     <OnboardingFlow
       abcdTask={abcdTask}
       openTask={openTask}
-      userId={user?.id ?? null}
+      userId={null}
     />
   );
 }
