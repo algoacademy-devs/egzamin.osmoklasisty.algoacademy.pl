@@ -16,15 +16,25 @@ if (!url || !out) {
 }
 const waitMs = waitMsRaw ? Number(waitMsRaw) : 600;
 
+const VIEWPORT = process.env.VIEWPORT === "desktop" ? "desktop" : "mobile";
 const browser = await chromium.launch();
-const context = await browser.newContext({
-  viewport: { width: 390, height: 844 },
-  deviceScaleFactor: 2,
-  isMobile: true,
-  hasTouch: true,
-  userAgent:
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-});
+const context = await browser.newContext(
+  VIEWPORT === "desktop"
+    ? {
+        viewport: { width: 1280, height: 900 },
+        deviceScaleFactor: 2,
+        isMobile: false,
+        hasTouch: false,
+      }
+    : {
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        userAgent:
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+      },
+);
 
 // Pre-seed localStorage via INIT_LS env (JSON object: { key: jsonValueString }).
 // Each value is itself JSON-stringified once (matches writeLocal in feed-storage).
@@ -42,6 +52,14 @@ await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
 await page.waitForLoadState("load", { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(waitMs);
 
+// CLIP="x,y,w,h" — clip to a rectangle (post-page-load, in CSS pixels).
+const clipEnv = process.env.CLIP;
+const clip = clipEnv
+  ? Object.fromEntries(
+      ["x", "y", "width", "height"].map((k, i) => [k, Number(clipEnv.split(",")[i])]),
+    )
+  : null;
+
 if (selector) {
   const el = await page.$(selector);
   if (!el) {
@@ -50,6 +68,8 @@ if (selector) {
     process.exit(2);
   }
   await el.screenshot({ path: out, omitBackground: false });
+} else if (clip) {
+  await page.screenshot({ path: out, clip, omitBackground: false });
 } else {
   await page.screenshot({ path: out, fullPage: false, omitBackground: false });
 }

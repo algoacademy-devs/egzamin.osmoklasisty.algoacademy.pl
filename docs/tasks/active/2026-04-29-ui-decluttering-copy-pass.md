@@ -70,6 +70,13 @@ zbiorczy PDF). Workflow narzucony przez foundera; agent wykonuje 1:1.
   potem wybierz, jak chcesz sprawdzić." → "Rozwiąż na kartce i oceń."
   Test URL: `/zadania/matura_pp_2025_31`. Screenshot before/after +
   comparison_zmiana_1.png zaakceptowane przez [HUMAN] 2026-04-29.
+  Commit `03a9544`.
+- ✅ **ZMIANA 2 done** — `sidebar-countdown.tsx:53` "Do matury zostało"
+  → "Do matury". Sidebar widoczny ≥900px → screenshot przy
+  desktop viewport (1280×900) z CLIP="8,308,240,200".
+  Comparison_zmiana_2.png zaakceptowane przez [HUMAN] 2026-04-29
+  ("zajebiscie"). Plus screenshot.mjs rozszerzony o VIEWPORT=desktop +
+  CLIP env support; locator helper `_locate.mjs` (jednoraz).
 
 ## Edge cases / gotchas
 
