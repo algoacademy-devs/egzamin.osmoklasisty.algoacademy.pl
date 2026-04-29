@@ -8,6 +8,7 @@ import {
   AttemptSourceBadge,
   type AttemptSource,
 } from "@/components/ui/attempt-source-badge";
+import { MathText } from "@/components/math-text";
 
 // Mirrors the mapping in feed-card-grader.tsx — FeedResultSource uses
 // "self-grade"/"ai-photo" while AttemptSourceBadge takes "self"/"ai".
@@ -142,7 +143,9 @@ export function FeedCardResult({
           )}
         </div>
         {result.summary && (
-          <p className="mt-1 text-sm leading-relaxed">{result.summary}</p>
+          <p className="mt-1 text-sm leading-relaxed">
+            <MathText text={result.summary} />
+          </p>
         )}
       </div>
       <div className="flex flex-wrap gap-2">
