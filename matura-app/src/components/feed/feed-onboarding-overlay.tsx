@@ -41,8 +41,8 @@ export function FeedOnboardingOverlay() {
         </svg>
       </div>
       <p className="font-serif text-xl text-ink">Przesuń w górę, gdy skończysz</p>
-      <p className="text-sm text-ink-muted">
-        Twój feed zadań — Elo dobiera kolejne pod Twoje słabe miejsca.
+      <p className="max-w-xs text-sm text-ink-muted">
+        Algorytm dobiera zadania, które najszybciej podniosą Twój wynik na maturze.
       </p>
       <span className="mt-2 text-xs text-ink-subtle">Dotknij, aby zacząć</span>
     </button>

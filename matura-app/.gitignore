@@ -46,3 +46,10 @@ src/data/tasks/
 
 # synced arkusz stem PNGs (local extract-arkusz-images output)
 public/arkusz-images/
+
+# one-off helper scripts for the 2026-04-29 UI declutter copy pass
+# (Playwright screenshot + sharp comparison composer + locator probe).
+# Per [HUMAN] decision they should NOT live in the repo — kept locally
+# for the duration of the task only. See
+# docs/tasks/active/2026-04-29-ui-decluttering-copy-pass.md.
+scripts/ui-changes/

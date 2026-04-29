@@ -50,7 +50,7 @@ export function SidebarCountdown() {
   return (
     <div className="rounded-sm bg-accent-soft p-4 text-accent-ink shadow-sm ring-1 ring-accent-ink/10">
       <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-ink/80">
-        Do matury zostało
+        Do matury
       </div>
   
       <div className="mt-3 space-y-3">

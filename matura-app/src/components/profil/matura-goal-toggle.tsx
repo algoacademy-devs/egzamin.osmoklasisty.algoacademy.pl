@@ -24,8 +24,8 @@ function subscribeToLevel(cb: () => void): () => void {
 }
 
 const OPTIONS: Array<{ id: MaturaLevel; label: string }> = [
-  { id: "PP", label: "Matura podstawowa" },
-  { id: "PR", label: "Matura rozszerzona" },
+  { id: "PP", label: "Podstawowa" },
+  { id: "PR", label: "Rozszerzona" },
 ];
 
 export function MaturaGoalToggle() {
@@ -44,7 +44,7 @@ export function MaturaGoalToggle() {
   return (
     <div className="mt-6 rounded-md border border-border bg-surface px-4 py-4">
       <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">
-        Przygotuj się do
+        Poziom matury
       </p>
       <div
         role="tablist"
