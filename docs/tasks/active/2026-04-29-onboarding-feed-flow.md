@@ -55,6 +55,13 @@ new flow.
   `closeHref` props (default unchanged so existing /zadania + /trening
   callers don't break).
 - 2026-04-29 14:40 — landing CTA `/trening?onboarding=1` → `/onboarding`.
+- 2026-04-29 17:00 — second follow-up `[HUMAN]`: (a) logged-in
+  visitors hitting `/onboarding` redirect to `/zadania` (server-side
+  redirect in page.tsx, runs before fetching tasks — covers landing
+  CTA AND any direct/share link), (b) intro card copy rewrite — H1
+  "Zaraz pokażemy Ci dwa zadania z arkuszy CKE." + body explaining
+  closed-instant + open-self-or-AI-CKE flow. Branch
+  `fix/onboarding-logged-in-skip-and-intro-copy`.
 - 2026-04-29 16:30 — follow-up `[HUMAN]` request: register card too
   busy on iOS. Trim — header → "Załóż konto, żeby otrzymać pełen
   dostęp.", drop sub-paragraph ("Bez konta widzisz tylko fragment…"),

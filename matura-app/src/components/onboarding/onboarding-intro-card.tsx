@@ -10,14 +10,13 @@ export function OnboardingIntroCard({ onAdvance }: OnboardingIntroCardProps) {
       <p className="text-[11px] uppercase tracking-[0.3em] text-ink-subtle">
         Matura matematyka · 2026
       </p>
-      <h1 className="font-serif text-3xl leading-[1.1] tracking-tight text-ink sm:text-4xl">
-        Spróbuj <span className="italic">jednego</span> zadania.
-        <br />
-        Bez logowania.
+      <h1 className="font-serif text-2xl leading-[1.15] tracking-tight text-ink sm:text-3xl">
+        Zaraz pokażemy Ci dwa zadania z arkuszy CKE.
       </h1>
-      <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
-        Zaraz pokażemy Ci dwa zadania z arkuszy CKE. Pierwsze ocenisz w sekundę.
-        Drugie — z pomocą AI, jak na maturze.
+      <p className="max-w-md text-sm leading-relaxed text-ink-muted">
+        Pierwsze zamknięte, które ocenia się natychmiast. Drugie otwarte, które
+        możesz ocenić samodzielnie lub przesłać zdjęcie rozwiązania do AI,
+        które oceni rozwiązanie według oficjalnych zasad CKE.
       </p>
 
       <button
