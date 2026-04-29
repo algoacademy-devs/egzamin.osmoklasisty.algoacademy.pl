@@ -13,6 +13,16 @@ import { saveResult } from "@/lib/feed/feed-storage";
 
 export type BgGradeStatus = "pending" | "done" | "error";
 
+// Quota error sub-types from /api/grade — drives distinct UI per cap
+// per ADR 0011 (anon 1-lifetime, per-user 5/min, per-task 20-AI cap,
+// per-task 2-max-AI cap). Generic 402/429 with no recognised type
+// remains `null` (UI falls back to non-quota error treatment).
+export type BgGradeQuotaReason =
+  | "anon"
+  | "per_minute"
+  | "per_task_count"
+  | "per_task_max";
+
 export interface BgGradeState {
   taskId: string;
   status: BgGradeStatus;
@@ -21,9 +31,12 @@ export interface BgGradeState {
   result?: NormalizedGradeResult;
   error?: string;
   // 402 / 429 quota: surfaces as error with this flag so UI can render
-  // upgrade card instead of generic retry. Server returns 402 for
-  // anon (1 grade) + free (20 grades) caps, 429 for premium per-min.
+  // a quota-specific card instead of generic retry. Kept for back-compat
+  // alongside `quotaReason`; new UI should route on `quotaReason`.
   quotaExceeded?: boolean;
+  // Specific quota cap that fired. `null` = not a quota error or
+  // unrecognised quota type. UI uses this to pick the right copy + CTA.
+  quotaReason?: BgGradeQuotaReason | null;
   // 401 anon hitting an authed-only path. UI swaps the retry CTA for
   // a "Zaloguj się" link instead of an opaque error.
   needsAuth?: boolean;
@@ -79,27 +92,41 @@ async function runFetch(taskId: string): Promise<void> {
     });
     if (!res.ok) {
       // Status mapping:
-      //   401 → needs auth (anon hit a logged-only path or session expired)
-      //   402 → quota (anon 1-cap or free 20-cap exhausted)
-      //   429 → quota (premium per-minute / per-day rate limit)
+      //   401 → needs auth (session expired, /api/grade newly authed)
+      //   402 → quota (anon 1-cap, per-task 20-cap, per-task 2-max-cap)
+      //   429 → quota (per-user 5/min rate limit)
       //   else → generic, retry button
       const needsAuth = res.status === 401;
       const quota = res.status === 402 || res.status === 429;
       let message = `HTTP ${res.status}`;
       let loginUrl: string | undefined;
+      let errorType: string | undefined;
       try {
         const body = (await res.json()) as {
-          error?: { message?: string; login_url?: string };
+          error?: { type?: string; message?: string; login_url?: string };
         };
         if (body.error?.message) message = body.error.message;
         if (body.error?.login_url) loginUrl = body.error.login_url;
+        if (body.error?.type) errorType = body.error.type;
       } catch {
         // body wasn't JSON — keep status message
       }
+      const quotaReason: BgGradeQuotaReason | null = quota
+        ? errorType === "anon_quota_exceeded"
+          ? "anon"
+          : errorType === "per_minute_rate_limit"
+            ? "per_minute"
+            : errorType === "per_task_quota_exceeded"
+              ? "per_task_count"
+              : errorType === "per_task_max_score_exceeded"
+                ? "per_task_max"
+                : null
+        : null;
       setStateAndEmit(taskId, {
         status: "error",
         error: message,
         quotaExceeded: quota,
+        quotaReason,
         needsAuth,
         loginUrl,
         controller: undefined,
@@ -167,6 +194,7 @@ export function bgRetry(taskId: string): void {
     status: "pending",
     error: undefined,
     quotaExceeded: undefined,
+    quotaReason: undefined,
   });
   emit({ taskId, state: states.get(taskId)! });
   void runFetch(taskId);

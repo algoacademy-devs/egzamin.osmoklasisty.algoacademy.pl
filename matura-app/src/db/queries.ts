@@ -113,104 +113,20 @@ export async function upsertArkuszImageRows(rows: ImageRowInsert[]) {
 }
 
 /**
- * Lifetime count of this user's AI-graded attempts (no time filter). Used for
- * logged-free tier quota check: refuse on count >= FREE_TIER_GRADE_QUOTA.
- *
- * Counts ALL AI attempts including rejects (per Q1 lock — tokens were spent).
- * EXCLUDES `provider = 'self'` rows: closed-answer ABCD instant-grade and the
- * upcoming explicit self-grade UI both write `provider='self'` (zero token
- * cost), so they must not consume the AI quota — that was the 2026-04-26 bug
- * where users doing only ABCD got blocked from AI grading.
- *
- * NOTE: prefer `checkFreeQuota` for the gate check — this helper is kept
- * for callers that only need the count for display (e.g. progress UI).
- * Reason: read-then-write on the gate path races; two parallel free-tier
- * requests at count=19 can both pass and burn 21 OpenAI calls. See
- * `checkFreeQuota` JSDoc for the chosen mitigation.
- */
-export async function countUserGrades(userId: string): Promise<number> {
-  const result = await db.execute<{ count: number }>(sql`
-    SELECT COUNT(*)::int AS count FROM attempts
-    WHERE user_id = ${userId}
-      AND provider <> 'self'
-  `);
-  return result.rows[0]?.count ?? 0;
-}
-
-/**
- * Check if a free-tier user is below the lifetime grade cap. Returns
- * `{ allowed, count }` where `allowed=true` means the caller may proceed
- * with grading.
- *
- * Name history: was `checkFreeQuotaWithLock` until F6 — the name promised
- * a lock that does not exist. Renamed to `checkFreeQuota` so future
- * readers don't trust a non-existent guarantee.
- *
- * Concurrency model — accepted residual race:
- *   The cleaner pattern (Postgres advisory lock around COUNT + later
- *   INSERT in /api/grade) is non-trivial across our pg connection pool —
- *   advisory locks are session-scoped, and Drizzle's pool can hand the
- *   next query to a different connection unless we explicitly pin one.
- *   That added complexity buys us protection against a race window of a
- *   few hundred milliseconds (between COUNT and the post-OpenAI INSERT in
- *   route.ts STAGE 8).
- *
- *   Instead, we accept a bounded overshoot: if two parallel requests both
- *   pass at count=19, both grade, and the user lands at count=21. The cap
- *   is exceeded by AT MOST 1 per concurrency burst, regardless of how
- *   many tabs the user opens — the tabs all hit the SAME `attempts` row
- *   set; the second tab's COUNT reads the FIRST tab's already-inserted
- *   row only if the first tab finished its INSERT before the second tab's
- *   COUNT ran. In a tight race, both COUNTs see 19 and both proceed.
- *
- *   Per ADR 0010 Q1 lock ("counts ALL attempts including rejects"), this
- *   is the policy-consistent answer: the user "used" their slot the
- *   moment they made the request. One free overshoot is the price of not
- *   deploying advisory locks pre-launch. If this becomes a real cost
- *   issue post-launch, switch to advisory locks or move the gate INSIDE
- *   a transaction that pre-reserves the slot.
- *
- * The caller (route.ts) is expected to:
- *   1. Call this helper. If `!allowed`, return 402.
- *   2. Run the OpenAI call.
- *   3. INSERT INTO attempts on success path (existing logic).
- *
- * Counts ALL AI attempts including rejects (per Q1 lock — tokens were spent).
- * EXCLUDES `provider = 'self'`: closed-answer ABCD instant-grade and the
- * upcoming explicit self-grade UI write `provider='self'` (zero token cost),
- * so they must not consume the AI quota. Bug fix 2026-04-26 — see
- * docs/tasks/active/2026-04-26-quota-ai-only-filter.md.
- */
-export async function checkFreeQuota(
-  userId: string,
-  cap: number,
-): Promise<{ allowed: boolean; count: number }> {
-  // Single COUNT — no advisory lock for the reasons documented above.
-  const result = await db.execute<{ count: number }>(sql`
-    SELECT COUNT(*)::int AS count FROM attempts
-    WHERE user_id = ${userId}
-      AND provider <> 'self'
-  `);
-  const count = result.rows[0]?.count ?? 0;
-  return { allowed: count < cap, count };
-}
-
-/**
  * Count this user's AI-graded attempts in the last 60 seconds. Used for
- * premium per-minute rate limit (5/min cap per [HUMAN] 2026-04-25 / ADR 0010).
+ * the per-user 5/min rate limit applied to ALL logged-in users (free +
+ * premium) per [HUMAN] 2026-04-29 / ADR 0011 (supersedes 0010 which
+ * gated this only on premium).
  *
- * Counts ALL AI attempts including rejects (per Q1 lock — tokens were spent).
- * EXCLUDES `provider = 'self'`: zero-cost self/instant grades must not burn
- * the AI rate limit (bug fix 2026-04-26).
+ * Counts ALL AI attempts including rejects (tokens were spent).
+ * EXCLUDES `provider = 'self'`: closed-form ABCD instant-grade and
+ * manual self-grade write `provider='self'` (zero token cost), must
+ * not consume AI rate-limit budget.
  *
- * Same residual race window as `checkFreeQuota` — two parallel requests
- * at count=4 can both pass and INSERT, ending at 6/min. Overshoot is
- * bounded to +1 per concurrency burst (the extra attempt's COUNT reads
- * the prior request's INSERT only after that INSERT lands; tight races
- * see the lower count). Premium users pay for the service so the small
- * overshoot is a non-issue economically; deploying advisory locks to
- * close it would add pool-pinning complexity for sub-percent benefit.
- * See `checkFreeQuota` JSDoc for the full advisory-lock trade-off.
+ * Concurrency: two parallel requests at count=4 can both pass and
+ * INSERT, ending at 6/min. Bounded +1 overshoot per concurrency burst.
+ * No advisory locks — pool-pinning complexity not worth sub-percent
+ * benefit. See ADR 0011 implementation notes.
  */
 export async function countUserGradesLastMinute(
   userId: string,
@@ -225,21 +141,60 @@ export async function countUserGradesLastMinute(
 }
 
 /**
- * Count this user's AI-graded attempts since Europe/Warsaw 00:00 today. Used
- * for premium per-day rate limit (50/day cap per [HUMAN] 2026-04-25 / ADR 0010).
+ * Count this user's AI grades for a single task. Used for the per-task
+ * AI submission cap (PER_TASK_AI_CAP=20 per ADR 0011).
  *
- * EXCLUDES `provider = 'self'` for the same reason as the per-minute counter
- * (bug fix 2026-04-26 — self-grades are free, must not consume AI quota).
+ * Counts ALL AI attempts including rejects (rejection_reason ≠ 'none')
+ * per ADR 0010 Q1 — tokens were spent. EXCLUDES `provider='self'`
+ * (closed-form ABCD instant + manual self-grade are zero-token).
  *
- * Reset clock = Polish midnight (intuitive for matura students per Q2 lock).
+ * Concurrency: same bounded +1 overshoot as `countUserGradesLastMinute`.
+ * Two parallel requests at task-count=19 can both pass; user lands at 21
+ * on that task. Accepted trade per ADR 0011 — advisory locks would buy
+ * sub-percent protection at meaningful pool-pinning cost.
+ *
+ * Postgres uses `idx_attempts_user_task (user_id, task_id, created_at)`
+ * for this query — composite index covers the WHERE prefix.
  */
-export async function countUserGradesToday(userId: string): Promise<number> {
+export async function countPerTaskAiAttempts(
+  userId: string,
+  taskId: string,
+): Promise<number> {
   const result = await db.execute<{ count: number }>(sql`
     SELECT COUNT(*)::int AS count FROM attempts
     WHERE user_id = ${userId}
+      AND task_id = ${taskId}
       AND provider <> 'self'
-      AND created_at >= (date_trunc('day', NOW() AT TIME ZONE 'Europe/Warsaw')
-                         AT TIME ZONE 'Europe/Warsaw')
+  `);
+  return result.rows[0]?.count ?? 0;
+}
+
+/**
+ * Count this user's max-scoring AI grades for a single task — a grade
+ * counts as "max-scoring" when `points_awarded = max_points`. Used for
+ * the per-task max-score AI cap (PER_TASK_MAX_SCORE_CAP=2 per ADR 0011).
+ *
+ * Strategic intent: don't burn tokens grading a task the user has
+ * already mastered. After 2 max-scoring AI grades on a task, AI is
+ * blocked for that task; self-grade and closed-form retry stay open.
+ *
+ * EXCLUDES `provider='self'` (only AI grades count toward the AI cap).
+ * Includes rejection_reason='none' filter implicitly: rejected grades
+ * have points_awarded=0, never equal max_points unless max_points=0
+ * (which would be an upstream task-data bug, not a quota concern).
+ *
+ * Same bounded +1 overshoot as the other counters.
+ */
+export async function countPerTaskMaxScoreAttempts(
+  userId: string,
+  taskId: string,
+): Promise<number> {
+  const result = await db.execute<{ count: number }>(sql`
+    SELECT COUNT(*)::int AS count FROM attempts
+    WHERE user_id = ${userId}
+      AND task_id = ${taskId}
+      AND provider <> 'self'
+      AND points_awarded = max_points
   `);
   return result.rows[0]?.count ?? 0;
 }

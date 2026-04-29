@@ -28,6 +28,7 @@ import {
   bgSubmit,
   bgSubscribe,
   bgCancel,
+  type BgGradeQuotaReason,
   type BgGradeState,
 } from "@/lib/feed/use-background-grading";
 import { FeedInputAbcd } from "./feed-card-input-abcd";
@@ -149,7 +150,10 @@ export function FeedCardGrader({
 
   // Post-hydration restore: read localStorage after mount so SSR and the
   // initial client render agree on "intro", then immediately correct if
-  // there's a stored result or a pending BG grade for this task.
+  // there's a stored result or a pending BG grade for this task. The
+  // setState-in-effect lint rule false-positives here — this IS the
+  // legitimate "subscribe to external state on mount" pattern.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const stored = getResult(task.id);
     if (stored) {
@@ -162,8 +166,8 @@ export function FeedCardGrader({
     if (bg?.status === "pending") {
       setPhase("grading-bg");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task.id]);
+  /* eslint-enable react-hooks/set-state-in-effect */
   // Q12 [HUMAN] one-shot confetti. Toggled true alongside setResult on
   // THIS mount's grading action. Defaults false, so swipe-back (which fully
   // remounts the grader — feed-shell keys the card on task id) lands on a
@@ -174,6 +178,7 @@ export function FeedCardGrader({
   const [bgError, setBgError] = useState<{
     message: string;
     quotaExceeded: boolean;
+    quotaReason: BgGradeQuotaReason | null;
     needsAuth: boolean;
     loginUrl?: string;
   } | null>(null);
@@ -233,6 +238,7 @@ export function FeedCardGrader({
         setBgError({
           message: state.error ?? "Błąd przy ocenianiu.",
           quotaExceeded: Boolean(state.quotaExceeded),
+          quotaReason: state.quotaReason ?? null,
           needsAuth: Boolean(state.needsAuth),
           loginUrl: state.loginUrl,
         });
@@ -440,59 +446,161 @@ export function FeedCardGrader({
       );
     }
     if (bgError) {
-      const headline = bgError.needsAuth
-        ? "Zaloguj się, żeby dostać ocenę."
-        : bgError.quotaExceeded
-          ? bgError.message
-          : `Ocena nie doszła: ${bgError.message}`;
-      const primaryCta = bgError.needsAuth
-        ? {
-            label: "Zaloguj się",
-            href: bgError.loginUrl ?? "/auth/login",
-          }
-        : bgError.quotaExceeded
-          ? { label: "Odblokuj więcej ocen", href: "/profil" }
-          : null;
-      return (
-        <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
-          <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
-            {headline}
+      // Route by quotaReason (ADR 0011) for distinct copy + CTAs per cap.
+      // needsAuth (401) takes precedence — session expired is not a quota
+      // story even if status overlaps.
+      const primaryAccentCls =
+        "inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark";
+      const secondarySurfaceCls =
+        "inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink";
+
+      if (bgError.needsAuth) {
+        return (
+          <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+            <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+              Zaloguj się, żeby dostać ocenę.
+            </div>
+            <a
+              href={bgError.loginUrl ?? "/auth/login"}
+              className={primaryAccentCls}
+            >
+              Zaloguj się
+            </a>
           </div>
-          <div className="flex flex-col items-stretch gap-2.5">
-            {primaryCta && (
-              <a
-                href={primaryCta.href}
-                className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
-              >
-                {primaryCta.label}
-              </a>
-            )}
-            {!bgError.quotaExceeded && !bgError.needsAuth && (
-              <button
-                type="button"
-                onClick={() => {
-                  setBgError(null);
-                  bgRetry(task.id);
-                }}
-                className="inline-flex items-center justify-center rounded-pill bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink-on-solid hover:bg-accent-dark"
-              >
-                Spróbuj ponownie
-              </button>
-            )}
-            {bgError.quotaExceeded && (
+        );
+      }
+
+      if (bgError.quotaReason === "anon") {
+        return (
+          <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+            <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+              {bgError.message}
+            </div>
+            <a
+              href={bgError.loginUrl ?? "/auth/login"}
+              className={primaryAccentCls}
+            >
+              Zaloguj się
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                bgClear(task.id);
+                setBgError(null);
+                setPhase("self-grade");
+              }}
+              className={secondarySurfaceCls}
+            >
+              <span aria-hidden="true">✏️</span> Oceń samodzielnie
+            </button>
+          </div>
+        );
+      }
+
+      if (bgError.quotaReason === "per_minute") {
+        return (
+          <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+            <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+              {bgError.message}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setBgError(null);
+                bgRetry(task.id);
+              }}
+              className={primaryAccentCls}
+            >
+              Spróbuj ponownie
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                bgClear(task.id);
+                setBgError(null);
+                setPhase("self-grade");
+              }}
+              className={secondarySurfaceCls}
+            >
+              <span aria-hidden="true">✏️</span> Oceń samodzielnie
+            </button>
+          </div>
+        );
+      }
+
+      if (bgError.quotaReason === "per_task_count") {
+        return (
+          <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+            <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+              {bgError.message}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                bgClear(task.id);
+                setBgError(null);
+                setPhase("self-grade");
+              }}
+              className={primaryAccentCls}
+            >
+              <span aria-hidden="true">✏️</span> Oceń samodzielnie
+            </button>
+            {onAdvance && (
               <button
                 type="button"
                 onClick={() => {
                   bgClear(task.id);
                   setBgError(null);
-                  setPhase("self-grade");
+                  onAdvance();
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-pill border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink-muted hover:text-ink"
+                className={secondarySurfaceCls}
               >
-                <span aria-hidden="true">✏️</span> Oceń samodzielnie
+                Następne zadanie
               </button>
             )}
           </div>
+        );
+      }
+
+      if (bgError.quotaReason === "per_task_max") {
+        return (
+          <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+            <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+              {bgError.message}
+            </div>
+            {onAdvance && (
+              <button
+                type="button"
+                onClick={() => {
+                  bgClear(task.id);
+                  setBgError(null);
+                  onAdvance();
+                }}
+                className={primaryAccentCls}
+              >
+                Następne zadanie
+              </button>
+            )}
+          </div>
+        );
+      }
+
+      // Generic non-quota error (network, 5xx, parse) — retry button.
+      return (
+        <div className="flex flex-col gap-3 px-5 pb-5 sm:px-8">
+          <div className="rounded-sm border border-border bg-chip px-3 py-2 text-sm text-ink">
+            Ocena nie doszła: {bgError.message}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setBgError(null);
+              bgRetry(task.id);
+            }}
+            className={primaryAccentCls}
+          >
+            Spróbuj ponownie
+          </button>
         </div>
       );
     }
