@@ -54,11 +54,34 @@ await page.waitForTimeout(waitMs);
 
 // CLIP="x,y,w,h" — clip to a rectangle (post-page-load, in CSS pixels).
 const clipEnv = process.env.CLIP;
-const clip = clipEnv
+let clip = clipEnv
   ? Object.fromEntries(
       ["x", "y", "width", "height"].map((k, i) => [k, Number(clipEnv.split(",")[i])]),
     )
   : null;
+
+// ANCHOR="<text>" + ANCHOR_PAD="left,top,right,bottom" — find an element by
+// text, scroll into view, clip a rect around its bbox with optional padding.
+// Overrides CLIP when set.
+if (process.env.ANCHOR) {
+  const anchor = page.locator(`text=${process.env.ANCHOR}`).first();
+  await anchor.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const bbox = await anchor.boundingBox();
+  if (!bbox) {
+    console.error(`anchor not found: ${process.env.ANCHOR}`);
+    await browser.close();
+    process.exit(2);
+  }
+  const pad = (process.env.ANCHOR_PAD || "20,20,20,20").split(",").map(Number);
+  const [pl, pt, pr, pb] = pad;
+  clip = {
+    x: Math.max(0, bbox.x - pl),
+    y: Math.max(0, bbox.y - pt),
+    width: bbox.width + pl + pr,
+    height: bbox.height + pt + pb,
+  };
+}
 
 if (selector) {
   const el = await page.$(selector);

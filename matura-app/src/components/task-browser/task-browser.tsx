@@ -549,6 +549,7 @@ export function TaskBrowser({
       {filteredTasks.length > 0 ? (
         <PaginationControls
           currentPage={currentPage}
+          filteredCount={filteredTasks.length}
           onPageChange={(page) =>
             navigateSearchParams({ page: String(page) }, "push")
           }
@@ -557,17 +558,6 @@ export function TaskBrowser({
           visibleRangeEnd={visibleRangeEnd}
           visibleRangeStart={visibleRangeStart}
         />
-      ) : null}
-
-      {/* Footer counter — always-last, scannable-as-context-not-content.
-          Founder 2026-04-23: "na samym dole pod tabelką". Stays tight so
-          it doesn't look like new UI, just the page's trailing "z X z Y". */}
-      {filteredTasks.length > 0 ? (
-        <div className="hidden pt-1 text-center text-[11px] text-ink-subtle tabular-nums sm:block">
-          Pokazuje{" "}
-          <span className="font-medium text-ink">{filteredTasks.length}</span>{" "}
-          z {tasks.length} zadań
-        </div>
       ) : null}
     </div>
   );
@@ -737,6 +727,7 @@ function TaskCard({
 
 type PaginationControlsProps = {
   currentPage: number;
+  filteredCount: number;
   onPageChange: (page: number) => void;
   paginationItems: Array<number | "ellipsis">;
   totalPages: number;
@@ -746,6 +737,7 @@ type PaginationControlsProps = {
 
 function PaginationControls({
   currentPage,
+  filteredCount,
   onPageChange,
   paginationItems,
   totalPages,
@@ -755,13 +747,11 @@ function PaginationControls({
   return (
     <div className="flex flex-col items-center gap-3 border-t border-border pt-4">
       <p className="hidden text-sm text-ink-muted sm:block">
-        Pokazujesz{" "}
         <span className="font-semibold text-ink tabular-nums">
-          {visibleRangeStart}-{visibleRangeEnd}
+          {visibleRangeStart}–{visibleRangeEnd}
         </span>{" "}
-        · strona{" "}
-        <span className="font-semibold text-ink tabular-nums">{currentPage}</span>{" "}
-        z <span className="font-semibold text-ink tabular-nums">{totalPages}</span>
+        z{" "}
+        <span className="font-semibold text-ink tabular-nums">{filteredCount}</span>
       </p>
 
       <nav
@@ -770,12 +760,12 @@ function PaginationControls({
       >
         <button
           aria-label="Poprzednia strona"
-          className="hidden sm:inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           type="button"
         >
-          ← Poprzednia
+          ←<span className="hidden sm:ml-1 sm:inline">Poprzednia</span>
         </button>
 
         {paginationItems.map((item, index) =>
@@ -807,12 +797,12 @@ function PaginationControls({
 
         <button
           aria-label="Następna strona"
-          className="hidden sm:inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 py-2 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           type="button"
         >
-          Następna →
+          <span className="hidden sm:mr-1 sm:inline">Następna</span>→
         </button>
       </nav>
     </div>

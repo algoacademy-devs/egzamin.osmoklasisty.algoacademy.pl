@@ -76,7 +76,34 @@ zbiorczy PDF). Workflow narzucony przez foundera; agent wykonuje 1:1.
   desktop viewport (1280×900) z CLIP="8,308,240,200".
   Comparison_zmiana_2.png zaakceptowane przez [HUMAN] 2026-04-29
   ("zajebiscie"). Plus screenshot.mjs rozszerzony o VIEWPORT=desktop +
-  CLIP env support; locator helper `_locate.mjs` (jednoraz).
+  CLIP env support; locator helper `_locate.mjs` (jednoraz). Commit `7f329d6`.
+- 🔄 **ZMIANA 3 in review** — `task-browser.tsx`. Trzy edycje:
+  3a top counter "Pokazujesz X-Y · strona K z N" → "X–Y z {filteredCount}"
+  (en-dash, filtered count zamiast page count); 3b footer counter
+  "Pokazuje X z Y zadań" wycięty całkowicie; 3c mobile prev/next
+  z `hidden sm:inline-flex` → `inline-flex` z tekstem "Poprzednia"/
+  "Następna" w `<span className="hidden sm:inline">` (arrows-only na
+  mobile, pełny label na desktop). Workflow gotcha: BEFORE+AFTER muszą
+  używać tego samego anchora dla porównywalnego framingu — wymaga
+  `git stash` dla BEFORE w HEAD state, pop dla AFTER. Anchor "Następna"
+  desktop, `nav[aria-label="Paginacja"]` selector dla mobile.
+  Screenshot.mjs dostał ANCHOR + ANCHOR_PAD env support. Awaiting
+  founder review.
+
+## Edge cases / gotchas
+
+- BEFORE/AFTER framing: anchor-based clip wymaga TEGO SAMEGO anchora
+  w obu screenshotach. Jeśli BEFORE używa anchora który nie istnieje
+  w AFTER (np. "Pokazujesz" w ZMIANIE 3a), trzeba przepiąć BEFORE na
+  stable anchor (np. "Następna" obecne w obu). Workflow: `git stash`
+  → BEFORE → `pop` → AFTER.
+- Screenshot.mjs cwd: skrypty wymagają cwd=matura-app (gdzie żyje
+  node_modules/playwright). Wywołania z root wkrzaczą się
+  ERR_MODULE_NOT_FOUND.
+- Filter target_level (PR default w localStorage przy pustym INIT_LS):
+  daje filteredTasks.length=163, nie 541. To jest oczekiwane: spec
+  ZMIANY 3 mówi "po filtrze, nie total" — czyli liczba w nowym counterze
+  reaguje na aktywny filter.
 
 ## Edge cases / gotchas
 
