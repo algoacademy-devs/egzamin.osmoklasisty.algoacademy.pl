@@ -202,10 +202,20 @@ export function ProgressRecentAttempts() {
   return (
     <section className="space-y-4" aria-label="Ostatnie rozwiązania">
       {rows.length === 0 ? (
-        <p className="rounded-sm border border-border bg-surface px-4 py-6 text-sm text-ink-muted">
-          Brak jeszcze ocenionych rozwiązań. Po ocenie w /solve pojawią się
-          tutaj.
-        </p>
+        <div className="rounded-md border border-border bg-surface px-5 py-8 text-center sm:py-10">
+          <div className="text-pretty text-base font-semibold text-ink">
+            Tu pojawią się twoje rozwiązania
+          </div>
+          <p className="mx-auto mt-2 max-w-md text-pretty text-sm text-ink-muted">
+            Rozwiąż zadanie i prześlij rozwiązanie do oceny.
+          </p>
+          <Link
+            href="/zadania"
+            className="btn-chunky btn-primary mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-sm px-4 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            Wybierz zadanie
+          </Link>
+        </div>
       ) : (
         <>
           <ul className="space-y-2">
