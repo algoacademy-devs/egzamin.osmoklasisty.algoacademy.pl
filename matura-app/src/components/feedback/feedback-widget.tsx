@@ -45,6 +45,21 @@ const TOAST_TTL_MS = 3000;
 const PLACEHOLDER =
   "Coś nie działa, jest nieintuicyjne, albo czegoś brakuje? Daj nam znać, postaramy się naprawić tak szybko, jak tylko jest to możliwe! :)";
 
+const SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024;
+const SCREENSHOT_MIME_ALLOWLIST = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+] as const;
+const SCREENSHOT_ACCEPT = SCREENSHOT_MIME_ALLOWLIST.join(",");
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function FeedbackWidget() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -116,11 +131,48 @@ export function FeedbackPopover({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState(false);
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState<string | null>(null);
 
   const popoverRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const canSubmit = message.trim().length >= MIN_LEN && !loading;
+
+  // Preview URL is created via URL.createObjectURL — must be revoked when
+  // file changes / unmounts to avoid leaking blob handles.
+  useEffect(() => {
+    if (!screenshot) {
+      setScreenshotPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(screenshot);
+    setScreenshotPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [screenshot]);
+
+  function pickScreenshot(file: File | null) {
+    setError(null);
+    if (!file) {
+      setScreenshot(null);
+      return;
+    }
+    if (!SCREENSHOT_MIME_ALLOWLIST.includes(file.type as (typeof SCREENSHOT_MIME_ALLOWLIST)[number])) {
+      setError("Obsługujemy tylko PNG, JPEG, WebP albo GIF.");
+      return;
+    }
+    if (file.size > SCREENSHOT_MAX_BYTES) {
+      setError(`Plik jest za duży (max ${formatBytes(SCREENSHOT_MAX_BYTES)}).`);
+      return;
+    }
+    setScreenshot(file);
+  }
+
+  function clearScreenshot() {
+    setScreenshot(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
 
   // Authed → use the SSO email directly, no input shown and no LS round-trip.
   // Anon → fall back to the localStorage-persisted address from previous
@@ -178,23 +230,39 @@ export function FeedbackPopover({
     const sessionId = getOrCreateSessionId();
     const submittedEmail = isAuthed ? sessionEmail : email.trim();
 
+    const payload = {
+      message: message.trim(),
+      category: "other" as const,
+      email: submittedEmail || undefined,
+      pathname: window.location.pathname,
+      breadcrumb: getBreadcrumb(),
+      viewport: { w: window.innerWidth, h: window.innerHeight },
+      userAgent: navigator.userAgent,
+      sessionId,
+      timestamp: new Date().toISOString(),
+      passive,
+    };
+
     try {
-      const response = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: message.trim(),
-          category: "other",
-          email: submittedEmail || undefined,
-          pathname: window.location.pathname,
-          breadcrumb: getBreadcrumb(),
-          viewport: { w: window.innerWidth, h: window.innerHeight },
-          userAgent: navigator.userAgent,
-          sessionId,
-          timestamp: new Date().toISOString(),
-          passive,
-        }),
-      });
+      // When a screenshot is attached we send multipart/form-data so the
+      // server can stream the file straight to Discord as a real
+      // attachment. Without one we keep the existing JSON contract — no
+      // wire-format change for the common path.
+      let requestInit: RequestInit;
+      if (screenshot) {
+        const form = new FormData();
+        form.append("payload", JSON.stringify(payload));
+        form.append("screenshot", screenshot);
+        requestInit = { method: "POST", body: form };
+      } else {
+        requestInit = {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        };
+      }
+
+      const response = await fetch("/api/feedback", requestInit);
 
       if (!response.ok) {
         const data = (await response.json().catch(() => null)) as {
@@ -212,6 +280,7 @@ export function FeedbackPopover({
       if (!isAuthed) writeStoredEmail(email);
 
       setMessage("");
+      clearScreenshot();
       onClose();
       setToast(true);
     } catch {
@@ -273,6 +342,51 @@ export function FeedbackPopover({
                 >
                   {message.length}/{MAX_LEN}
                 </span>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept={SCREENSHOT_ACCEPT}
+                  onChange={(event) =>
+                    pickScreenshot(event.target.files?.[0] ?? null)
+                  }
+                  className="sr-only"
+                  id="feedback-screenshot-input"
+                />
+                {screenshot && screenshotPreviewUrl ? (
+                  <div className="flex items-start gap-2 rounded-sm border border-border bg-chip/50 p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={screenshotPreviewUrl}
+                      alt=""
+                      className="h-14 w-14 flex-none rounded-sm object-cover"
+                    />
+                    <div className="min-w-0 flex-1 text-xs text-ink-muted">
+                      <div className="truncate text-ink">{screenshot.name}</div>
+                      <div className="tabular-nums">
+                        {formatBytes(screenshot.size)}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={clearScreenshot}
+                      aria-label="Usuń zdjęcie"
+                      className="inline-flex h-6 w-6 flex-none items-center justify-center rounded-pill text-ink-muted hover:bg-chip hover:text-ink"
+                    >
+                      <CloseSmIcon />
+                    </button>
+                  </div>
+                ) : (
+                  <label
+                    htmlFor="feedback-screenshot-input"
+                    className="inline-flex cursor-pointer items-center gap-2 self-start rounded-pill border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+                  >
+                    <PaperclipIcon />
+                    <span>Dodaj zdjęcie</span>
+                  </label>
+                )}
               </div>
 
               {isAuthed ? null : (
@@ -351,6 +465,24 @@ function CloseSmIcon() {
       strokeLinecap="round"
     >
       <path d="M5 5l10 10M15 5L5 15" />
+    </svg>
+  );
+}
+
+function PaperclipIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M14 6.5 7.5 13a2.5 2.5 0 0 0 3.5 3.5l7-7a4 4 0 0 0-5.7-5.7L4.8 11.3a5.5 5.5 0 0 0 7.8 7.8L18 13.6" />
     </svg>
   );
 }

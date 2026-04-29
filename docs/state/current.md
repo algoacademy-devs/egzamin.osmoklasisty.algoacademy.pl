@@ -70,6 +70,18 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`feedback-screenshot-upload`](../tasks/active/2026-04-29-feedback-screenshot-upload.md) —
+  **P2 2026-04-29 CEO request**: opcjonalny załącznik zdjęcia w widgecie
+  "Co możemy poprawić?". Klient: file picker + preview + clear, submit
+  przez `multipart/form-data` gdy plik obecny (JSON path bez zmian gdy
+  brak). Serwer: parsuje multipart, waliduje MIME (PNG/JPEG/WebP/GIF) +
+  size (≤5 MB), forwarduje do Discord webhooka jako native attachment
+  (`payload_json` + `files[0]` + `attachment://<filename>` w embed
+  image — inline preview na kanale). Logowane meta: `has_screenshot`,
+  `screenshot_size_bytes`, `screenshot_mime`; content pliku NIE
+  logowany (zgodnie z observability rules). Branch
+  `feat/feedback-screenshot-upload`, tsc/lint/build zielone, PR #140.
+
 - [`onboarding-feed-flow`](../tasks/active/2026-04-29-onboarding-feed-flow.md) —
   **2026-04-29**, branch `feat/onboarding-feed-flow`. Replaces modal
   `OnboardingOverlay` with `/onboarding` route — 4-card vertical
