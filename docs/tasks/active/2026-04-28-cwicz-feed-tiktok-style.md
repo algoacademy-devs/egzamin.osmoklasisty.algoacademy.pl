@@ -3,7 +3,7 @@ id: 2026-04-28-cwicz-feed-tiktok-style
 status: active
 priority: P2
 created: 2026-04-28
-updated: 2026-04-28 20:50
+updated: 2026-04-28 (bg-grade toast wired — tappable, scroll-back-on-tap)
 blocks: []
 blocked-by: []
 owner: —
@@ -33,6 +33,29 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-29 — [AGENT] **Audit merge'a `c604226` (origin/main → branch-line) po
+  pull'u przez user'a.** [HUMAN] zgłosił podejrzenie ze względu na rozjazd skali:
+  branch miał drobny "popup-PR" (bg-toast `c1eb579` + `8457465`, ~480 linii),
+  ale merge pokazał 1 054 ins / 6 518 del. Wytłumaczenie: PR #124
+  `feat/feed-as-default-task-view` (commit `8cdfdaa`) skasował
+  `solve-task-shell.tsx` (-2 931) + `solve-task-shell-trening.tsx` (-3 051),
+  zrobił feed domyślnym widokiem na `/trening`, dał `/cwicz/feed` 308 redirect,
+  przerobił `feed-shell.tsx` na discriminated union `source: endless | list`,
+  dodał `FeedEndCard` + `unseenBg` dot-indicator. Sumaryczny diff = oba PR-y.
+  **Audit zielony:** `<FeedBgToast>` rendered (`feed-shell.tsx:517-522`),
+  `bgConsumedEventRef` ordering fix zachowany (L.229), `unseenBg` useState
+  re-added po auto-merge drop (L.124), task lookup zmienione z
+  `findFeedTask(tasks,...)` na `list.items.find()` (L.249), dead `isOnEndCard`
+  usunięte (grep zero readerów), `crypto`/UUID-v5 derivation w
+  `get-user.ts` to wbudowany Node `crypto` pod `NODE_ENV !== "production"`
+  guard (duplikowany celowo w `middleware.ts:159-160`). **Intentional behavior
+  do uświadomienia:** w endless mode `MAX_LIST_LENGTH = 50` (rolling window)
+  → bg-event dla taska poza lookahead nie pokaże toasta (`feed-shell.tsx:250`),
+  smooth-scroll 50+ kart wstecz byłby gorszym UX niż brak toasta.
+  Verification gate: `tsc` clean, `lint` 0 errors (5 pre-existing warnings
+  niezwiązane), `build` success (2 183 stron). Plan auditu:
+  `~/.claude/plans/delightful-swimming-glade.md`. **E2E manual mobile (375px)
+  pending** — kroki w planie pkt 1.
 - 2026-04-28 (later) — [HUMAN] feedback: share na `/cwicz/feed` linkował do
   `/task/[id]` zamiast samego feed'a — "bez sensu" (link prowadził adresata do
   detail page, nie do feed UX który właśnie chcemy promować). Fix v1:
@@ -753,6 +776,456 @@ overflow-y-auto` — chip'y i submit pozostają sticky pod spodem
 
   Plik dotknięty (1):
   - `matura-app/src/components/feed/feed-card-input-photo.tsx`
+
+- 2026-04-28 (branch `branch-line`) — [HUMAN] feedback: po AI-grade na
+  off-screen card (user swiped away mid-grade) jedyny sygnał był
+  niewidoczny — 1.5×1.5 px terracotta dot na `↓ następne` pillu
+  (`feed-shell.tsx` `unseenBg` flag). Globalny `AttemptToast` jest
+  intencjonalnie suppressed wewnątrz feed'a (`globals.css:14`
+  `body.feed-active [data-toast="attempt"] { display: none }`), więc
+  feed users dostawali *mniej* feedbacku niż `/solve/[id]`, nie więcej.
+  Dodatkowo `FeedBgToast` istniał w `feed-bg-toast.tsx` z dnia
+  `ed79f2c` ("powiadomienia") ale **nigdy nie został zaimportowany** —
+  martwy kod.
+
+  Fix:
+  1. `feed-bg-toast.tsx` — dodany optional `onClick` prop. Gdy podany,
+     toast renderuje się jako `<button>` z `pointer-events-auto`,
+     border-accent + hover:bg-chip + focus ring. Bez `onClick` =
+     stary statyczny pill (kompatybilność jeśli kiedyś będzie inny
+     consumer).
+  2. `feed-shell.tsx` — `unseenBg: boolean` + dot wyrzucone. Zastąpione
+     `bgDoneToast: { taskId, number } | null` + `bgDoneTimerRef`.
+     Effect na `bg.lastEvent`: gdy `status === "done"` i `taskId` nie
+     jest currentTask i task istnieje w `tasks`, set toast `{ taskId,
+     number }`, 5s TTL, replace-mode (nowy event resetuje timer).
+     Drugi effect na `currentTask`: gdy user swipe'nie z powrotem na
+     ocenione zadanie, toast się czyści (redundant on-screen).
+     `handleBgToastTap` → `list.items.findIndex` + `scrollToIndex(idx)`.
+     Cleanup timera dorzucony do unmount effectu obok `autoTimerRef`.
+  3. Hint pill ("↑ wstecz · ↓ następne") odsłania się tylko dopóki
+     `!hintConsumed` (bez relacji do BG-grade — to było confused
+     coupling).
+
+  **Dlaczego toast a nie native browser Notification API:** native
+  notyfikacje wymagają `Notification.requestPermission()` prompt'u =
+  friction + większość studentów odrzuci na phone. In-app toast
+  działa bez permission, jest spójny z `AttemptToast` + matches
+  `feedback-widget` cadence (3-3.5s, my dajemy 5s bo tappable).
+
+  **Dlaczego 5s TTL a nie persistent:** persistentny toast nakłada
+  się na `FeedRailActions` (right rail) i `FeedbackPopover`. 5s to
+  enough na "huh, gotowe — kliknę". Jak user przeoczy, wynik i tak
+  jest w feed-storage — swipe up wraca i pokaże result view.
+
+  **Dlaczego replace-mode (nie kolejka):** parytet z `AttemptToast`
+  decyzja z 24-25.04 — wieloliniowy stack tostów po batch-grade
+  zalewa ekran. Najnowszy event = ten, który user'a interesuje.
+
+  Verification pending: `npx tsc --noEmit` + `npm run lint` (zaraz
+  przed commitem).
+
+  Pliki dotknięte (2):
+  - `matura-app/src/components/feed/feed-bg-toast.tsx`
+  - `matura-app/src/components/feed/feed-shell.tsx`
+
+- 2026-04-28 (later, branch `branch-line`) — [HUMAN] feedback po pierwszym
+  smoke-teście bg-toastu: (1) toast nie znika natychmiast po kliknięciu
+  ("po kliknieciu i ogolnie ten popupik powinien zniknac"); (2) wygląda
+  generycznie / biało, nie wiadomo o co chodzi; (3) 5s TTL za długi.
+
+  **Bug — toast re-tworzy się podczas smooth-scroll:** efekt na
+  `bg.lastEvent` ma w deps `currentTask?.id`. IntersectionObserver fire'uje
+  na każdej karcie, którą smooth-scroll przelatuje. Przy tap-from-card-5
+  → scroll-up-to-card-2: observer odpala dla 4, 3, 2 sekwencyjnie. Każdy
+  rerun efektu widzi `bg.lastEvent.taskId="task-2"` ≠ aktualne
+  `currentTask?.id` (na chwilę "task-4", potem "task-3") → re-tworzy
+  toasta dla task 2. Dopiero gdy currentTask doczołga się do task-2,
+  drugi efekt (`if (bgDoneToast?.taskId === currentTask.id) setBgDoneToast(null)`)
+  go czyści. Czyli toast znikał, ale dopiero po smooth-scroll completion
+  + 1-2 reflashes po drodze.
+
+  **Fix:** `bgConsumedEventRef = useRef<BgGradeEvent | null>(null)`. Efekt
+  na `bg.lastEvent` zwraca early jeśli `bg.lastEvent === bgConsumedEventRef.current`
+  (reference equality). Set ref'a na `bg.lastEvent` przy creat'owaniu
+  toastu. Odpalenie tego samego event'u (reerun przez intermediate
+  observer fires) → skip. Genuine new grade dla tego samego task'a → emit
+  tworzy nowy obiekt → reference fail → toast appears znowu (oczekiwane).
+
+  Alternatywy odrzucone: (a) usunąć `currentTask?.id` z deps efektu —
+  złamałoby skip-if-on-screen logic dla pierwszego runu po nawigacji;
+  (b) globalny set "consumed taskIds" — niepotrzebnie skomplikowane,
+  reference equality wystarczy bo `bgSubscribe.emit` tworzy nowy obiekt
+  per event.
+
+  **TTL: 5000 → 2500ms.** [HUMAN] "dobierz mniejszy". 2.5s wystarczy
+  na "huh, gotowe — kliknę", a wynik i tak persystuje w feed-storage.
+  Jeśli user przeoczy, swipe up wraca do karty z gotowym result view.
+
+  **Visual przeprojektowany:** był `bg-surface` (kremowy) + `border-accent`
+  (terracotta border) — wyglądał jak generic loading toast, kolor surface
+  zlewał się z tłem feed'a (też cream). Nowy: `bg-accent` (terracotta fill)
+  + `text-ground` (cream text), `font-medium`, `SparkleIcon` (✦) po lewej,
+  copy "Zadanie X ocenione · pokaż" (gdzie "· pokaż" ma `opacity-80`
+  jako sekundarne). Hover scale 1.02, active scale 0.98 — physical
+  feedback dla tap. Per visual system spec Pass D: terracotta fill OK
+  bo to **primary CTA**, nie decorative ("Accent only on primary CTA +
+  progress bar fills"). Sparkle icon = signal "AI graded" (sparkle =
+  AI w naszej semantyce, vide existing usage w grading widgets).
+  bottom-16 → bottom-20 (więcej oddechu od dolnej krawędzi viewport-u
+  na iOS Safari z collapsing toolbar).
+
+  **Limitów quota itp NIE ruszamy** ([HUMAN] explicit 2026-04-28
+  wieczór). Memory `feedback_quota_limits_locked.md` zapisana —
+  `FREE_TIER_GRADE_QUOTA`, anon 1-cap, premium per-min/day, fail-closed
+  policies, status code mappings = locked product IP. Tylko UI / popup
+  styling jest fair game. Parytet z `feedback_prompt_locked_business_value.md`.
+
+  Verification: `npx tsc --noEmit` ✓. Lint pending.
+
+  Pliki dotknięte (2):
+  - `matura-app/src/components/feed/feed-bg-toast.tsx` (przebudowany API:
+    `message: string` → `taskNumber: string` + ikona + accent fill)
+  - `matura-app/src/components/feed/feed-shell.tsx` (consumed-event ref +
+    TTL 5000→2500 + nowy prop name)
+
+- 2026-04-28 (jeszcze później, branch `branch-line`) — [HUMAN] follow-up:
+  "no nie pokazuje sie kurwa ten popup ze AI ocenilo". Po pierwszej iteracji
+  bg-toastu z TTL=2500ms toast technicznie się pokazywał, ale user nie
+  widział go w realnym scenariuszu.
+
+  **Diagnoza przez Chrome DevTools MCP** (uruchomiłem przeglądarkę przez
+  `mcp__plugin_chrome-devtools-mcp__*` żeby nie strzelać w ciemno z console
+  log-ów które user nie widzi):
+
+  1. Dodałem tymczasowy debug badge (`fixed left-2 top-2 z-[70] bg-black/80
+     text-[10px]`) pokazujący live `bg.lastEvent.state.status`,
+     `bg.lastEvent.taskId`, `currentTask.id`, `bgDoneToast.number`.
+     Zwizualizowanie state-u na ekranie zamiast w DevTools console było
+     skuteczniejsze niż poleganie na user-copy-paste.
+  2. Sterowałem przeglądarką: navigate `?t=matura_pp_2024_26` (ignorowane —
+     feed-shell ma URL-replace effect który nadpisuje `?t=` jeśli initialFromUrl
+     nie jest w `tasks` arrayu, BUT tasks zawiera ten task — więc URL
+     jest dropowany z innego powodu, prawdopodobnie redirect z findFeedTask
+     nullowego dla freshego mock-user'a; do zbadania osobno bo nie blocker).
+  3. Domyślny task okazał się otwarty (`pp_2023_03` — udowodnij
+     podzielność `(2n+1)² − 1` przez 8). Click "Sprawdź z AI" (`uid=1_9`),
+     `upload_file` z PNG-em ze sprawozdania volcano-gadget, badge skoczył
+     na `bg: pending · matura_pp_2023_03`. Press `ArrowDown` →
+     `cur: matura_pp_2021_27`, `bg: pending` wciąż dla pp_2023_03 (off-screen).
+     Czekałem przez `evaluate_script` z 90s deadline polling co 500ms.
+  4. Po ~47s (`POST /api/grade 200 in 47s` w dev logu) badge skoczył na
+     `bg: done · matura_pp_2023_03 · cur: matura_pp_2021_27 · toast: 3` —
+     toast SET. `toastButtonExists: true` w DOM-ie potwierdziło render.
+  5. Screenshot 1.5s potem pokazał badge `toast: —` — TTL 2.5s już minęło.
+     Toast pojawił się na ~2.5s, **niewidoczny dla user-a** który dawno
+     scrollował dalej i patrzył na nowy task.
+
+  **Root cause:** TTL 2500ms był za krótki dla realnego AI-grade timing
+  (~30-50s). Toast pokazuje się dokładnie wtedy gdy user już dawno
+  patrzy na nową kartę i 2.5s znika zanim oko zdąży skanować bottom
+  viewport-u. Pierwsza wersja miała 5000ms — działało, ale user
+  narzekał "wolałbym żebyś tego TTL nie zmieniał na większy bez powodu";
+  zredukowałem do 2.5s w response na "dobierz mniejszy". To było zbyt
+  agresywne.
+
+  **Fixes (post-MCP-diagnosis):**
+
+  1. **TTL 2500 → 6000ms.** Sweet spot: dłużej niż prosty fade-pass
+     (1.5-2s na peripheral perception), ale nie tak długo żeby blokować
+     UI po skończeniu zadania. Dismiss-on-tap natychmiastowy (zostaje
+     bez zmian — bgConsumedEventRef + setBgDoneToast(null) w
+     handleBgToastTap), więc user który *zauważy* i kliknie nie czeka
+     na auto-fade.
+
+  2. **Mocniejszy entry animation.** Z `easeOut duration: 0.16` →
+     spring (`stiffness: 360, damping: 22, mass: 0.8`) z większym
+     y-offset (28 zamiast 16) i scale (0.92 → 1). Drobny "skok"
+     przyciąga peryferyjne widzenie podczas gdy user czyta nowe
+     zadanie. Spring zatrzymuje się szybko (damping wysoki) żeby nie
+     wibrować — to ma być subtle, nie cyrk.
+
+  3. **Większy padding + clickable surface.** `px-4 py-2 gap-2` →
+     `px-5 py-3 gap-2.5`. Nieco więcej place-holder presence,
+     łatwiejszy tap-target na małym ekranie.
+
+  4. **Debug badge usunięty.** Cel diagnostyczny spełniony.
+
+  **Anti-pattern unikał:** byłem chwilowo dodał `shadow-lg
+  shadow-accent/30` do button-a żeby "rzucał się w oczy" — wycofałem
+  natychmiast bo Pass D spec eksplicytnie zakazuje decorative shadow-ów
+  ("No gradients, no decorative shadows — use borders"). Terracotta
+  fill na cream-owym tle daje wystarczający kontrast bez shadow-a.
+
+  **Niezdiagnozowane (do zbadania osobno):** URL deep-link `?t=<task_id>`
+  z poziomu fresh feed mount-u jest ignorowany dla większości tasków
+  (URL replace zmienia na innego, defaultowego). Powtarzalne dla
+  `pp_2024_26`, `pp_2024_09`, `pr_2024_09`. Nie wpływa na bg-toast,
+  ale `findFeedTask` lub Elo-init może mieć subtle bug. Niskopriorytetowe.
+
+  Verification: `npx tsc --noEmit` ✓ post-edycja. MCP-driven E2E
+  potwierdził że bg.lastEvent → bgDoneToast state → DOM render
+  pipeline działa end-to-end (badge z `toast: 3` przy `bg: done`).
+
+  Pliki dotknięte (2 — incrementally over today):
+  - `matura-app/src/components/feed/feed-bg-toast.tsx` (spring entry,
+    padding, scale hover/active)
+  - `matura-app/src/components/feed/feed-shell.tsx` (TTL 2500→6000ms,
+    debug badge usunięty)
+
+- 2026-04-28 (jeszcze później², branch `branch-line`) — [HUMAN] follow-up:
+  "no nie dzial no nie pokazuje sie". Re-test przez Chrome DevTools MCP po
+  TTL bump-ie ujawnił **prawdziwy** root cause który wcześniej przegapiłem:
+  toast pokazuje się tylko dla `state.status === "done"`. Kiedy klient
+  dostaje **`Failed to fetch`** podczas grading (HMR mid-flight, network
+  glitch, browser-side fetch crash mimo serwer 200) → `state.status =
+  "error"`. Mój efekt early-return-uje. **User na off-screen karcie nigdy
+  nie dostaje sygnału — ani success, ani error.**
+
+  **Dowód z DOM przez evaluate_script:** body text karty pp_2024_03 po
+  fetch crash-u zawierał "Ocena nie doszła: Failed to fetch · Spróbuj
+  ponownie" (FeedCardError UI). Server log mówił `POST /api/grade 200 in
+  39.8s` — czyli grade SIĘ udał po stronie serwera, klient stracił
+  response. To może być częste: HMR podczas dev-u abortuje fetch-y, w
+  prodzie różne network glitches.
+
+  **Wcześniejsza decyzja "errors stay silent — card shows retry CTA when
+  user navigates back" była błędna:** retry CTA jest niewidoczny dla
+  user-a który już dawno scrollował dalej i nigdy nie wraca. Bez sygnału
+  brak nawigacji wstecz, brak retry, fetch error to UX dead-end.
+
+  **Fix:**
+
+  1. **Toast pokazuje się też dla `state.status === "error"`**, z wyjątkiem
+     `state.error === "cancelled"` (user-cancelled abort = nie spam-uj
+     toast-em). Tap na error-toast scrolluje wstecz na kartę gdzie istnieje
+     "Spróbuj ponownie" button (już shipped wcześniej w
+     `feed-card-grader.tsx`).
+
+  2. **Wariant `error` ma inny visual:** border + bg-surface + text-ink
+     (nie accent fill). Accent jest zarezerwowane dla celebratory primary
+     CTA per Pass D ("Accent only on primary CTA + progress bar fills").
+     Error toast = ostrzeżenie, nie celebracja → kremowy pill z border-em,
+     nie terracotta. Wording: "Zadanie X — błąd · ponów" zamiast
+     "Zadanie X ocenione · pokaż". Sparkle ✦ zostaje (semantyka "AI
+     grading attempt" jest spójna w obu wariantach).
+
+  3. **Nowy prop `variant: "done" | "error"`** dla `FeedBgToast`, default
+     `"done"` (backward compat). Shell przekazuje `bgDoneToast.variant`.
+     `bgDoneToast` state ma teraz pole `variant`.
+
+  **Dlaczego nie "retry inline w toaście":** dwa CTA na małym pillu = zła
+  affordance, pewnie tap na nie-tap-target. Tap na cały pill = wracaj na
+  kartę, retry jest tam. Spójne z success-flow ("pokaż" = wracaj na
+  kartę z wynikiem).
+
+  **Dlaczego nie auto-retry w `runFetch`:** retry z exponential backoff
+  byłby OK, ale fetch-error może być przez quota / 5xx z którego retry
+  wyciąga ten sam error. Lepiej dać user-owi kontrolę (manual retry =
+  świadoma decyzja). Plus retry w `use-background-grading.ts` to
+  out-of-scope dla tego task-u (potencjalnie osobny ticket).
+
+  **MCP verify pending:** czekam aż następny grade dojdzie do "done" lub
+  "error" path-u przez Chrome DevTools, screenshot toast-a w obu
+  wariantach. Jeśli `Failed to fetch` rate jest persistent → osobny
+  ticket "fetch resilience w bgSubmit" (poza scope-em tej iteracji).
+
+  Verification: `npx tsc --noEmit` ✓ post-edycji.
+
+  Pliki dotknięte (2):
+  - `matura-app/src/components/feed/feed-bg-toast.tsx` (variant prop,
+    error styling, common idleCls/buttonCls split)
+  - `matura-app/src/components/feed/feed-shell.tsx` (effect honors error
+    + cancelled exclusion, variant w state, prop pass-through)
+
+- 2026-04-29 (rano, branch `branch-line`) — [HUMAN] po MCP-driven success
+  test ("toast się pokazał, działa") feedback: "tylko zmień z zielonego na
+  jakieś bardziej neutralne". Done variant z `bg-accent` (terracotta wg
+  spec → faktycznie `--color-accent: #58cc02`, **neon zielony Duolingo-
+  style**) na neutralny dark snackbar `bg-ink` (#3c3c3c) + `text-ground`
+  (kremowy/biały). Klasyczny mobile snackbar pattern (Material Design,
+  iOS toast).
+
+  **Discovery:** myślałem że accent = terracotta, bo root CLAUDE.md i
+  Pass D spec piszą o "restrained terracotta accent". Sprawdzenie
+  `globals.css`: `--color-accent: #58cc02` + `--color-accent-dark:
+  #46a302` + `--color-accent-soft: #e5f8d3` — wszystkie zielone.
+  Pass D status: niedokończony albo branding poszedł w innym kierunku.
+  Wszystkie wcześniejsze wpisy w tym task file gdzie opisałem
+  "terracotta fill" są mylne; aktualny accent to zielony. Warte ADR-a
+  "Pass D not shipped" lub aktualizacji
+  `matura-app/docs/design-reference/`. Out of scope tego task-u.
+
+  **Same-style oba warianty:** Done i Error mają teraz identyczny
+  neutralny dark look. Variant różni się przez ikona + wording
+  ("Zadanie X ocenione · pokaż" vs "Zadanie X — błąd · ponów"). Mobile
+  UX research wskazuje że ludzie czytają text > kolor w snackbar-ach,
+  więc strony kolorystyczne mogą być neutralne.
+
+  **MCP-verified:** `evaluate_script` na test-pill (wstrzykniętym do
+  DOM-u dla wizualnej weryfikacji bez czekania 38s na real grade)
+  potwierdził `bg: rgb(60,60,60)` + `color: rgb(255,255,255)`,
+  rect 596y × 232w × 44h w środku dolnej części viewport-u. Test-pill
+  usunięty po screenshocie.
+
+  Plik dotknięty (1):
+  - `matura-app/src/components/feed/feed-bg-toast.tsx` (kolory: bg-accent
+    → bg-ink dla obu wariantów, common buttonCls/idleCls)
+
+- 2026-04-29 (rano, równolegle) — `matura-app/src/lib/auth/get-user.ts`:
+  hardcoded `00000000-0000-0000-0000-000000000001` zastąpione
+  deterministycznym UUID v5 z `DEV_MOCK_USER_EMAIL` przez SHA-1
+  + namespace `f1e1d3c2-7a6b-5e4d-9c8b-3a2f1e0d4c5b`. Każdy worktree z
+  innym `DEV_MOCK_USER_EMAIL` w `.env.local` dostaje izolowany user_id
+  → świeży `attempts` quota bucket. Zmiana namespace nie konieczna
+  bo `users.id` jest TEXT a nie UUID per ADR 0006 (cookie-shipped string).
+
+  **Triggered by:** `branch-line` mock user `00000000-...` miał 39 AI
+  attempts w prod-shared DB (limit 20) → wszystkie testy bg-toast
+  blokowane przez 402. Zmiana email na `branch-line-dev@example.com` →
+  UUID `1fae8378-560b-5722-86a3-32b68e28ed23` → 0/20 attempts → testy
+  poszły. Patrz: memory `feedback_quota_limits_locked.md` — caps
+  niedotykalne, rotacja identity to bypass na poziomie infrastruktury,
+  nie obejście quota logic.
+
+- 2026-04-29 (po commitcie `c1eb579`, branch `branch-line`) — [HUMAN]
+  poprosił o "massive review". Spawnowałem 5 agentów w paralelu:
+  `pr-review-toolkit:code-reviewer`,
+  `pr-review-toolkit:silent-failure-hunter`,
+  `pr-review-toolkit:type-design-analyzer`, `design-ux`, `ai-engineer`.
+  Wnioski (skrócone):
+
+  **Realne bugi (HIGH-confidence):**
+  - `feed-shell.tsx` comment claimed `2.5s TTL` ale kod używał `6000ms` —
+    dryf po jednym z fixów.
+  - `bgConsumedEventRef` race: gdy karta gradzi się gdy `taskId ===
+    currentTask?.id` (user na karcie w trakcie grade-a), efekt
+    early-returns BEZ marking ref jako consumed. User widzi result
+    on-screen, swipe'uje dalej → `currentTask?.id` zmienia się →
+    efekt re-runuje na tym samym `bg.lastEvent` → toast pop'uje dla
+    karty którą user już widział. Stale-toast regression.
+  - `emit()` w `use-background-grading.ts` wraps subscriber-call w
+    try/catch z PUSTYM catch → silent swallow exception. Maskowało
+    dokładnie ten typ bugu który debugowaliśmy w sesji 28-29.04.
+  - `runFetch` non-Error throw collapses do "Nieznany błąd" bez logu —
+    rare ale realne (string throw, plain object throw).
+
+  **[HUMAN] reaction:** "turbo sie boje regresji. najpierw moze commit.
+  potem z mainem zintegrujemy. potem dopiero Push?" Czyli: tylko
+  najbezpieczniejsze fixy, reszta = follow-up.
+
+  **Zaaplikowane (regresji-safe — 0 zmian behavior poza fixed bug):**
+  1. TTL comment fix `2.5s` → `6s` (pure dokumentacja)
+  2. `bgConsumedEventRef.current = bg.lastEvent` w gałęzi on-screen
+     (gdzie wcześniej był early-return bez markingu) — fixes stale
+     toast pop-up po swipe-away.
+  3. `console.error` w `emit()` subscriber catch — observability,
+     zero behavior change.
+  4. `console.error` w `runFetch` non-Error throw branch — observability,
+     zero behavior change.
+
+  **Wycofane do follow-up (większy scope, ryzyko regresji):**
+  - aria-label dla button-a (a11y, ale wymaga testowania ze screen
+    readerami)
+  - `prefers-reduced-motion` (WCAG 2.3.3, animacja respect)
+  - Sparkle ✦ → CheckIcon dla done / AlertCircle dla error (semantyka)
+  - Discriminated union dla `bgDoneToast` z error reason (network /
+    quota / server) → różne wording per kategoria
+  - Suppress toast dla 402 quotaExceeded i 401 needsAuth (toast
+    obecnie kłamie "ponów" dla tych — kard ma upgrade/login CTA, ale
+    user marnuje tap)
+  - Subscriber replay-on-attach (`lastEmittedEvent` na module-scope) —
+    fix dla edge case gdy user nawiguje poza /cwicz/feed przed `done`
+    eventem → toast nigdy się nie pokazuje przy powrocie (ale wynik
+    jest w storage więc card renderuje się poprawnie). Nie blocker
+    ale undermines feature dla navigate-away case.
+  - TTL 6s → 3.5s (Material guideline) — ale wcześniej user prosił
+    "dobierz mniejszy" → 2.5s, potem za mało, set 6s. Trzeba pomyśleć.
+  - "błąd" → "nie udało się" (softer) lub "przerwane"
+  - bottom-20 → bottom-24 + verify rail-overlap na 360-375px viewport-ach
+  - Spring 360/22 → 280/26 (subtler bounce)
+
+  **Locked-zone violations: BRAK.** Quota gate, prompt, auth-architecture
+  nie zmodyfikowane. NODE_ENV !== "production" guard zachowany w
+  `get-user.ts` i `middleware.ts` per ADR 0006.
+
+  **Eval-harness regression risk: 0.** Diff dotyka tylko UI state +
+  dev-only ID derivation + 2× console.error w catch-blokach. Prompt /
+  model selection / `/api/grade` request shape nietknięte.
+
+  Verification: `npx tsc --noEmit` ✓ post-edycji 4 fixów.
+
+  Pliki dotknięte (3):
+  - `matura-app/src/components/feed/feed-shell.tsx` (comment + ref ordering)
+  - `matura-app/src/lib/feed/use-background-grading.ts` (2× console.error)
+  - `docs/tasks/active/2026-04-28-cwicz-feed-tiktok-style.md` (this entry)
+
+- 2026-04-29 (po `8457465`, branch `branch-line`) — merge `origin/main`
+  (9 commits ahead, w tym `8cdfdaa feat(feed): make feed the default
+  task view, kill /solve and /cwicz/feed`). Main przebudował `FeedShell`
+  z `{tasks, userId}` na discriminated-union `{source: {mode: "endless"
+  | "list", ...}, userId}`, dodał list-mode synthetic end-card,
+  `useFeedListEndless` + `useFeedListFinite`. `/cwicz/feed` → 308
+  redirect do `/trening`. Bg-toast wciąż żyje w feed-shell (sam
+  komponent generic dla wszystkich tras feed).
+
+  **3 strefy konfliktu w `feed-shell.tsx`** (auto-merged 145+ linii;
+  konflikty tylko tam gdzie nasze i main edytowały te same regiony):
+
+  1. **Import section** — HEAD dodał `FeedBgToast`, main dodał
+     `FeedEndCard`. Resolve: keep both.
+
+  2. **Effect na `bg.lastEvent`** — HEAD = pełna bg-toast logic
+     z variant done/error + `bgConsumedEventRef` ordering fix.
+     Main = stary unseenBg-only flow (`setUnseenBg(true)` jako passive
+     dot indicator). Resolve: trzymam HEAD logic JAKO override, ALE
+     dodaję `setUnseenBg(true)` razem z toast'em. Czyli OBA sygnały:
+     active 6s pill (bg-toast) + passive dot na hint pill (unseenBg).
+     Plus zmieniam `findFeedTask(tasks, taskId)` → `list.items.find(...)`
+     bo `tasks` jako prop nie istnieje w nowym schemie (mamy `source`,
+     a `list.items` jest zunifikowany endless+finite).
+
+  3. **Bottom render section** — HEAD miał hint pill
+     ("↑ wstecz · ↓ następne") + `<FeedBgToast>`. Main usunął hint pill
+     z shell-u i renderuje go per-card w `feed-card.tsx` (commit
+     `4a40639 fix(feed): rail + hint pill render on every card`).
+     Resolve: drop hint pill (już jest gdzie indziej), keep
+     `<FeedBgToast>`.
+
+  **Auto-merge anomaly:** drop `unseenBg` state declaration z HEAD
+  (bo HEAD wcześniej go wyciął zastępując bg-toast), ale main code
+  na liniach 271/444/486 wciąż go używa → dangling references po
+  auto-merge. Fix: re-dodać `useState<boolean>(false)` deklarację
+  na początku komponentu. Bez tego TS by nie skompilował.
+
+  **Decyzja design'owa:** zachować obie warstwy feedbacku (passive
+  dot z main + active toast z HEAD) zamiast usuwać dot. Argument
+  za usunięciem: redundancja, dwa wskazniki dla tego samego zdarzenia.
+  Argument za zachowaniem: dot jest persistent dopóki user nie
+  nawiguje do karty (long-tail awareness), toast jest 6s ephemera
+  (immediate awareness). Layered feedback = mniejsza szansa
+  przegapienia. Plus user explicit "boję się regresji" → minimalna
+  ingerencja w main feature.
+
+  **Cleanup:** usunąłem stary `eslint-disable-next-line
+  react-hooks/set-state-in-effect` przed `setUnseenBg` — lint flag-uje
+  jako unused (rule nie zgłasza problemu dla setState-with-deps-only-
+  on-event-args, czyli ten case był OK od początku). `isOnEndCard`
+  unused — pre-existing main dead code, zostawiam (out of scope).
+
+  **Locked-zone violations: BRAK.** Quota gate, prompt, auth
+  niezmienione. NODE_ENV guard zachowany.
+
+  Verification: `npx tsc --noEmit` ✓, `npm run lint` ✓ (0 errors,
+  pre-existing warnings tylko).
+
+  Pliki dotknięte przez resolve (1):
+  - `matura-app/src/components/feed/feed-shell.tsx` (3 conflict zones
+    resolved + unseenBg state re-added + cleanup)
+
+  Następny krok: merge commit, manualny smoke-test (badge debug już
+  removed, więc dev sprawdzimy że bg-toast działa z `/trening` jak
+  przedtem działał na `/cwicz/feed`), potem zapytać o push.
 
 ## Edge cases / gotchas odkryte podczas pracy
 

@@ -49,8 +49,11 @@ function emit(event: BgGradeEvent): void {
   subscribers.forEach((fn) => {
     try {
       fn(event);
-    } catch {
-      // never let one bad subscriber break the rest
+    } catch (err) {
+      // Never let one bad subscriber break the rest, but DO log —
+      // silently swallowing made the missing-toast bug invisible
+      // during the 2026-04-29 debug session.
+      console.error("[bg-grading] subscriber threw", err);
     }
   });
 }
@@ -130,6 +133,11 @@ async function runFetch(taskId: string): Promise<void> {
         },
       });
       return;
+    }
+    if (!(err instanceof Error)) {
+      // Non-Error throw is rare but real (string throws, plain objects).
+      // Log so it's diagnosable from devtools.
+      console.error("[bg-grading] runFetch non-Error throw", err);
     }
     const message =
       err instanceof Error ? err.message : "Nieznany błąd przy ocenianiu.";
