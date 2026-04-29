@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
-    "prebuild": "sh scripts/sync-data.sh",
+    "prebuild": "node scripts/sync-data.js",
     "build": "next build --webpack",
-    "sync-data": "sh scripts/sync-data.sh",
+    "sync-data": "node scripts/sync-data.js",
     "start": "next start",
     "test": "vitest run",
     "lint": "eslint",

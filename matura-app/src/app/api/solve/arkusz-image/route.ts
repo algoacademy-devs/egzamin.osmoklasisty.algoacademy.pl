@@ -1,14 +1,21 @@
 import { NextResponse } from "next/server";
 
 import { getArkuszImageBytesFromDb } from "@/db/queries";
+import { readArkuszStemPng } from "@/lib/images/read-arkusz-png";
 
 export const runtime = "nodejs";
+
+/** Same stem rules as GET /api/arkusz-images/... */
+const STEM_PNG = /^\d{4}_task[^/\\<>:"|?*]+\.png$/;
 
 /**
  * GET /api/solve/arkusz-image?year=&level=pp|pr&problemNr=&page=
  *
  * `page` keeps URL aligned with task JSON; lookup uses (year, level, problemNr)
  * matching `image.task_nr` from the filename stem at sync time.
+ *
+ * Tries Postgres first; on failure or missing row falls back to scraper assets /
+ * `public/arkusz-images/` (covers local dev without `DATABASE_URL` / Postgres).
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -35,11 +42,24 @@ export async function GET(request: Request) {
     return new NextResponse("Not Found", { status: 404 });
   }
 
-  const buf = await getArkuszImageBytesFromDb(
-    String(yearNum),
-    levelLower,
-    problemNr,
-  );
+  const stemFileName = `${yearNum}_task${problemNr}_page${String(page).padStart(3, "0")}.png`;
+  if (!STEM_PNG.test(stemFileName)) {
+    return new NextResponse("Not Found", { status: 404 });
+  }
+
+  let buf: Buffer | null = null;
+  try {
+    buf = await getArkuszImageBytesFromDb(
+      String(yearNum),
+      levelLower,
+      problemNr,
+    );
+  } catch {
+    // E.g. ECONNREFUSED when Postgres is not running locally.
+  }
+  if (!buf) {
+    buf = await readArkuszStemPng(levelLower, yearNum, stemFileName);
+  }
   if (!buf) {
     return new NextResponse("Not Found", { status: 404 });
   }

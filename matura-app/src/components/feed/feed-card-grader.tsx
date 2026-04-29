@@ -55,6 +55,15 @@ export interface FeedCardGraderProps {
    * works for anon — it's purely client-side, no API quota.
    */
   userId: string | null;
+  /**
+   * Whether this card may rehydrate a stored grade result from
+   * localStorage on mount. Endless feed (`/trening`) passes `false`
+   * for Elo-picked entries so re-picks don't surface stale "Błąd…"
+   * suche info — only URL-base + HISTORY_PREFILL items keep the
+   * stored result ([HUMAN] 2026-04-29). Defaults to `true` so
+   * /zadania (finite list) behaviour is unchanged.
+   */
+  allowRestore?: boolean;
   onSolved?: (opts: { isMax: boolean }) => void;
   onAdvance?: () => void;
   /**
@@ -131,6 +140,7 @@ function isMaxResult(result: NormalizedGradeResult): boolean {
 export function FeedCardGrader({
   task,
   userId,
+  allowRestore = true,
   onSolved,
   onAdvance,
   onPhaseChange,
@@ -150,17 +160,25 @@ export function FeedCardGrader({
 
   // Post-hydration restore: read localStorage after mount so SSR and the
   // initial client render agree on "intro", then immediately correct if
+  // there's a stored result or a pending BG grade for this task.
+  // Guarded by `allowRestore` — endless mode passes `false` for
+  // Elo-picked entries so stale results don't reappear; URL-base +
+  // HISTORY_PREFILL items still rehydrate (scroll-back territory).
+  // BG-pending check is unconditional: an in-flight ai-photo grade
+  // belongs to the current session regardless of how the card got here.
   // there's a stored result or a pending BG grade for this task. The
   // setState-in-effect lint rule false-positives here — this IS the
   // legitimate "subscribe to external state on mount" pattern.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    const stored = getResult(task.id);
-    if (stored) {
-      setResult(stored.result);
-      setResultSource(stored.source);
-      setPhase("result");
-      return;
+    if (allowRestore) {
+      const stored = getResult(task.id);
+      if (stored) {
+        setResult(stored.result);
+        setResultSource(stored.source);
+        setPhase("result");
+        return;
+      }
     }
     const bg = bgGetState(task.id);
     if (bg?.status === "pending") {
@@ -426,13 +444,21 @@ export function FeedCardGrader({
   );
 
   if (phase === "result") {
-    if (result) {
+    // result and resultSource are set together in every code path that flips
+    // phase → "result" (handleAbcd / handleTf / handleThreeDigit /
+    // handleSelfGrade / BG-grading subscribe / hydration restore), so the
+    // pair-narrowing here just keeps TS honest about FeedCardResult's
+    // required `source` prop.
+    if (result && resultSource) {
       return (
         <FeedCardResult
           result={result}
+          source={resultSource}
           onContinue={onAdvance}
           isFresh={freshResult}
-          hideNavButtons={resultSource === "instant"}
+          hideNavButtons={
+            resultSource === "instant" || resultSource === "self-grade"
+          }
           onSelfGrade={
             resultSource === "ai-photo"
               ? () => {

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Copy task JSON from the scraper repo into the app's data directory.
 # Run: bash scripts/sync-data.sh
+# NPM / Windows: package.json runs scripts/sync-data.js (same behaviour).
 # Or automatically via: npm run prebuild
 
 SCRAPER_DATA="../matura-scraper/data/processed/matura"

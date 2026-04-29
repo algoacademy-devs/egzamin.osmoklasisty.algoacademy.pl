@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -30,6 +31,16 @@ export interface FeedListState {
   /** Append next selected task to the list. No-op in finite mode after exhaust. */
   extend(): void;
   canGoBack: boolean;
+  /**
+   * Task IDs whose stored grade result should be restored on card mount.
+   * Endless mode includes only HISTORY_PREFILL items + URL-base — these
+   * are scroll-back territory the user expects to "continue from". Elo
+   * picks (lookahead, extend, pickInitial-without-URL) are excluded so
+   * that "Elo wrzuca po raz drugi" surfaces as a fresh attempt instead
+   * of stale "Błąd…" suche info ([HUMAN] 2026-04-29). Finite mode
+   * (Baza zadań) includes every item — those are explicit user picks.
+   */
+  restorationAllowed: Set<string>;
 }
 
 const SHOWN_LIMIT = 60;
@@ -152,6 +163,13 @@ export function useFeedListEndless(
   const [recentSubTags, setRecentSubTags] = useState<SubTag[]>([]);
   const [shownIds, setShownIds] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  // Pre-seeded with the URL-base id so the first paint of FeedCardGrader
+  // (before the post-hydration seed effect runs) already reads the
+  // correct allowRestore=true for /trening/[id]. Other entries are
+  // appended after seed build.
+  const [restorationAllowed, setRestorationAllowed] = useState<Set<string>>(
+    () => (initialTaskId ? new Set([initialTaskId]) : new Set()),
+  );
 
   // Post-mount: build the real initial list (history prefill + lookahead).
   // Runs once. After this, currentIndex points to the original initialTaskId
@@ -196,9 +214,16 @@ export function useFeedListEndless(
       lastSubTag = next.sub_tag;
     }
 
+    // restorationAllowed: URL-base + HISTORY_PREFILL items only.
+    // Lookahead is Elo-picked → fresh on mount.
+    const allowed = new Set<string>();
+    if (initialTaskId) allowed.add(initialTaskId);
+    prefill.forEach((t) => allowed.add(t.id));
+
     setItems(seedItems);
     setCurrentIndexState(prefill.length);
     setShownIds(seedItems.map((t) => t.id));
+    setRestorationAllowed(allowed);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -271,6 +296,7 @@ export function useFeedListEndless(
     setCurrentIndex,
     extend,
     canGoBack,
+    restorationAllowed,
   };
 }
 
@@ -300,11 +326,20 @@ export function useFeedListFinite(
 
   const canGoBack = currentIndex > 0;
 
+  // Baza zadań queue — every card is an explicit user pick, so all are
+  // eligible for stored-result restoration (preserves /zadania flow's
+  // "see your previous attempt when you revisit a task").
+  const restorationAllowed = useMemo(
+    () => new Set(items.map((t) => t.id)),
+    [items],
+  );
+
   return {
     items,
     currentIndex,
     setCurrentIndex,
     extend,
     canGoBack,
+    restorationAllowed,
   };
 }

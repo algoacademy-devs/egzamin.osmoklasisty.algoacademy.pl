@@ -58,6 +58,14 @@ export interface FeedCardProps {
    * meaningless when the queue is open-ended.
    */
   position: { index: number; total: number } | null;
+  /**
+   * Whether this card is allowed to restore a previously-saved grade
+   * result from localStorage on mount. Endless mode passes `false` for
+   * Elo-picked re-entries so suche info doesn't reappear after the
+   * algorithm decides to bring a task back. Defaults to `true` to keep
+   * existing /zadania (finite) behaviour intact.
+   */
+  allowRestore?: boolean;
   onAdvance?: () => void;
   onSolved?: (opts: { isMax: boolean }) => void;
   onPhaseChange?: (
@@ -76,6 +84,7 @@ export function FeedCard({
   task,
   userId,
   position,
+  allowRestore = true,
   onAdvance,
   onSolved,
   onPhaseChange,
@@ -158,6 +167,7 @@ export function FeedCard({
         <FeedCardGrader
           task={task}
           userId={userId}
+          allowRestore={allowRestore}
           onAdvance={onAdvance}
           onSolved={onSolved}
           onPhaseChange={onPhaseChange}

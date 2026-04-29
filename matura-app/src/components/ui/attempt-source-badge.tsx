@@ -35,7 +35,7 @@ const VARIANTS = {
   },
   self: {
     icon: "✏️",
-    label: "Własna",
+    label: "Własna ocena",
     classes:
       "bg-[#fff4e6] text-[#c2410c] dark:bg-[rgba(255,159,10,0.18)] dark:text-[#ffb547]",
   },

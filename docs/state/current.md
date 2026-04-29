@@ -16,6 +16,20 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-29 — [`feed-elo-repick-no-restore`](../tasks/active/2026-04-29-feed-elo-repick-no-restore.md):
+  feed `/trening` przestał pokazywać archiwalną submisję ("Błąd, prawidłowa
+  to D") gdy Elo wrzuca już rozwiązane zadanie do feeda jako re-pick. Origin-aware
+  restoration: `FeedListState.restorationAllowed: Set<string>` populowany w
+  `useFeedListEndless` z URL-base + HISTORY_PREFILL (scroll-back territory),
+  Elo lookahead/extend/pickInitial-without-URL excluded → render jako fresh
+  intro. `useFeedListFinite` (Baza zadań) zachowuje status quo (wszystkie
+  items eligible). Nowy prop `allowRestore` na `FeedCard`/`FeedCardGrader`
+  (default `true`), guarduje jedynie blok `getResult()` — BG-pending reattach
+  niezmieniony. Reload `/trening/[id]=X` nadal preserwuje wynik X (URL-base
+  jest w Set od `useState` initial init, więc pierwszy mount nie widzi
+  pustego seta). tsc/build zielone, lint state niezmieniony. Doc:
+  [`matura-app/docs/FEED_RESULT_RESTORE.md`](../../matura-app/docs/FEED_RESULT_RESTORE.md).
+
 - 2026-04-29 — [`feed-as-default-task-view`](../tasks/active/2026-04-29-feed-as-default-task-view.md):
   branch `feat/feed-as-default-task-view`. Feed = jedyny widok zadania.
   `useFeedList` split na endless (z target_level subscribe) + finite;

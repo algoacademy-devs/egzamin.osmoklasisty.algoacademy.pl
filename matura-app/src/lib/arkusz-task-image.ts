@@ -39,7 +39,8 @@ export function getArkuszTaskImagePublicPath(
 }
 
 /**
- * Solve flow: stem PNG from `image` BYTEA row (UUID id, year TEXT, level pp|pr, task_nr from stem).
+ * Solve flow: stem PNG from `image` BYTEA when DB is available; otherwise same files as
+ * {@link ARKUSZ_TASK_IMAGES_PUBLIC_BASE} (scraper dir or `public/arkusz-images/`).
  * Query includes `page` so the filename matches CKE PDF page in task JSON.
  */
 export function getSolveArkuszImagePublicUrl(task: TaskArkuszImageFields): string {

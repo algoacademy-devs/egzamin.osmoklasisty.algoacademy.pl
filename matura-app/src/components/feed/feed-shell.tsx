@@ -437,6 +437,13 @@ export function FeedShell({ source, userId }: FeedShellProps) {
           const railHiddenForGrader =
             isActive && graderPhase !== "intro" && graderPhase !== "result";
           const showHintPill = !hintConsumed || unseenBg;
+          // Endless mode: only URL-base + HISTORY_PREFILL items get
+          // their stored grade restored on mount; Elo lookahead/extend
+          // picks render fresh so re-picked tasks don't surface as
+          // stale "Błąd…" suche info ([HUMAN] 2026-04-29). Finite mode
+          // (Baza zadań) lets every card restore — those are explicit
+          // user-driven picks.
+          const allowRestore = list.restorationAllowed.has(task.id);
           return (
             <div
               key={`${task.id}-${idx}`}
@@ -452,6 +459,7 @@ export function FeedShell({ source, userId }: FeedShellProps) {
                       ? { index: idx + 1, total: list.items.length }
                       : null
                   }
+                  allowRestore={allowRestore}
                   onSolved={isActive ? handleSolved : undefined}
                   onAdvance={isActive ? handleAdvance : undefined}
                   onPhaseChange={isActive ? setGraderPhase : undefined}

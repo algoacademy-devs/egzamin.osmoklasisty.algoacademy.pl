@@ -3,9 +3,29 @@
 import { useEffect, useState } from "react";
 import Confetti from "react-confetti";
 import type { NormalizedGradeResult } from "@/lib/grade-result-normalize";
+import type { FeedResultSource } from "@/lib/feed/feed-storage";
+import {
+  AttemptSourceBadge,
+  type AttemptSource,
+} from "@/components/ui/attempt-source-badge";
+
+// Mirrors the mapping in feed-card-grader.tsx — FeedResultSource uses
+// "self-grade"/"ai-photo" while AttemptSourceBadge takes "self"/"ai".
+const SOURCE_TO_ATTEMPT: Record<FeedResultSource, AttemptSource> = {
+  instant: "instant",
+  "self-grade": "self",
+  "ai-photo": "ai",
+};
 
 export interface FeedCardResultProps {
   result: NormalizedGradeResult;
+  /**
+   * Provenance of the displayed result — drives the badge in the score
+   * block's top-right. Critical on swipe-back / reload, where a stored
+   * self-grade result otherwise looks like a broken AI response (no
+   * model commentary). [HUMAN] 2026-04-29.
+   */
+  source: FeedResultSource;
   onContinue?: () => void;
   /**
    * `true` only on the mount where the result transitioned in from a fresh
@@ -23,8 +43,10 @@ export interface FeedCardResultProps {
    */
   onSelfGrade?: () => void;
   /**
-   * When true, hides the "Następne zadanie" button. Used for closed instant
-   * tasks (ABCD / T-F / three-digit) where swipe is the natural navigation.
+   * When true, hides the "Następne zadanie" button. Used whenever the result
+   * is terminal and non-AI — closed instant tasks (ABCD / T-F / three-digit)
+   * AND self-grade results — where swipe is the natural navigation and a
+   * button would just clutter the card.
    */
   hideNavButtons?: boolean;
 }
@@ -57,6 +79,7 @@ function useViewportSize() {
 
 export function FeedCardResult({
   result,
+  source,
   onContinue,
   isFresh = false,
   onSelfGrade,
@@ -91,12 +114,20 @@ export function FeedCardResult({
       <div
         className={`rounded-sm border border-border px-4 py-3 ${TONE_BG[t]}`}
       >
-        <div className="flex items-baseline gap-2">
-          <span className="font-serif text-3xl tabular-nums">
-            {awarded}
-            <span className="text-ink-subtle"> / {max}</span>
-          </span>
-          <span className="text-sm">pkt</span>
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            <span className="font-serif text-3xl tabular-nums">
+              {awarded}
+              <span className="text-ink-subtle"> / {max}</span>
+            </span>
+            <span className="text-sm">pkt</span>
+          </div>
+          {source === "self-grade" && (
+            <AttemptSourceBadge
+              source={SOURCE_TO_ATTEMPT[source]}
+              className="self-center"
+            />
+          )}
         </div>
         {result.summary && (
           <p className="mt-1 text-sm leading-relaxed">{result.summary}</p>
