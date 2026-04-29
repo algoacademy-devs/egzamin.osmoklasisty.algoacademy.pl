@@ -16,6 +16,18 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-29 — [`instant-result-show-solution-toggle`](../tasks/active/2026-04-29-instant-result-show-solution-toggle.md):
+  Karta wyniku dla instant-grade (ABCD / closed_tf / 3-cyfrowe „kratki")
+  ukrywa `result.summary` (które zawiera reveal poprawnej odpowiedzi)
+  domyślnie i wystawia toggle „Pokaż rozwiązanie" → osobna sub-card
+  z `Rozwiązanie` headerem i pełnym summary. Onboarding ABCD na
+  `/onboarding` (krok 2 we `OnboardingFlow`) używa tej samej `FeedCard`
+  → dziedziczy zachowanie. Drop'd `resultSource !== "instant"` gate na
+  `onRetry` w `feed-card-grader.tsx` — przycisk „Spróbuj jeszcze raz"
+  teraz renderuje się też dla instant gdy `!isMax`. Branch
+  `feat/abcd-pf-coding-show-solution-toggle`. tsc + build zielone.
+  PR pending.
+
 - 2026-04-29 — [`difficulty-stars-on-task-view`](../tasks/active/2026-04-29-difficulty-stars-on-task-view.md):
   reusable `<DifficultyStars>` ekstraktowany z `/zadania` i podpięty na
   `/task/[id]` (MetaCard "Trudność" + sidebar "Statystyki CKE") oraz w
