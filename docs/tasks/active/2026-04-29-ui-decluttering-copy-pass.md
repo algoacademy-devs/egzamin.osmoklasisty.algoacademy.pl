@@ -79,11 +79,14 @@ zbiorczy PDF). Workflow narzucony przez foundera; agent wykonuje 1:1.
   CLIP env support; locator helper `_locate.mjs` (jednoraz). Commit `7f329d6`.
 - ✅ **ZMIANA 3 done** — `task-browser.tsx`, commit `522a35c`. 3a top
   counter "Pokazujesz X-Y · strona K z N" → "X–Y z {filteredCount}"; 3b
-  footer counter wycięty; 3c mobile prev/next pokazane jako arrows-only
-  z `<span className="hidden sm:inline">Poprzednia</span>`. **3c
-  regression flag**: founder 2026-04-29 zauważył że na 390px szerokości
-  7 page buttons + 2 arrows + gaps fizycznie nie mieszczą się w 1
-  wierszu (~446px potrzebne). Poniżej rolloutowana decyzja A.
+  footer counter wycięty; 3c mobile prev/next pokazane jako arrows-only.
+  **3c rollback** — `[HUMAN]` 2026-04-29 wybrał decyzję A: 7×44 page
+  buttons + 2×44 arrows + gaps = ~446px > 390px mobile, dostawały 2
+  wiersze. Cofnięto `inline-flex` na `hidden sm:inline-flex` na obu
+  prev/next + restore "← Poprzednia" / "Następna →" tekstu. Mobile
+  wraca do status quo (sama lista numerów strony, brak prev/next).
+  Desktop 3a + 3b zostają. Decisions B/C odrzucone (B = scope creep
+  refaktor mobile/desktop layoutów; C = naruszenie 44px tap target rec).
 - ✅ **ZMIANA 4 done** — `matura-goal-toggle.tsx`. Header "Przygotuj
   się do" → "Poziom matury"; labels "Matura podstawowa/rozszerzona" →
   "Podstawowa/Rozszerzona". Comparison_zmiana_4.png zaakceptowane przez
