@@ -80,7 +80,7 @@ export function FeedRailActions({
 
       <IconButton
         ref={feedbackTriggerRef}
-        label="Daj znać, co możemy poprawić"
+        label="Co możemy poprawić?"
         caption="Co poprawić?"
         onClick={onOpenFeedback}
       >

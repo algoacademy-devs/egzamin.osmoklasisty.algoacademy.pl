@@ -40,7 +40,7 @@ const MIN_LEN = 3;
 const MAX_LEN = 2000;
 const TOAST_TTL_MS = 3000;
 const PLACEHOLDER =
-  "Coś nie działa, denerwuje Cię, jest nieintuicyjne? Daj nam znać, zależy nam na Twojej opinii :). A błędy naprawimy tak szybko jak to możliwe!";
+  "Coś nie działa, jest nieintuicyjne, albo czegoś brakuje? Daj nam znać, postaramy się naprawić tak szybko, jak tylko jest to możliwe! :)";
 
 export function FeedbackWidget() {
   const pathname = usePathname();
@@ -64,13 +64,13 @@ export function FeedbackWidget() {
       <button
         ref={triggerRef}
         type="button"
-        aria-label={open ? "Zamknij" : "Daj znać, co możemy poprawić"}
+        aria-label={open ? "Zamknij" : "Co możemy poprawić?"}
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-2 rounded-pill bg-info px-4 py-2.5 text-xs font-semibold text-surface shadow-modal transition-transform hover:scale-[1.04] active:scale-95 lg:bottom-4"
       >
         <ChatBubbleIcon />
-        <span>Daj znać, co możemy poprawić</span>
+        <span>Co możemy poprawić?</span>
       </button>
 
       <FeedbackPopover
@@ -216,7 +216,7 @@ export function FeedbackPopover({
             ref={popoverRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Daj znać, co możemy poprawić"
+            aria-label="Co możemy poprawić?"
             className="fixed right-4 left-4 z-61 rounded-md border-2 border-border-strong bg-surface shadow-2xl ring-1 ring-ink/5 motion-safe:animate-[fadeIn_140ms_ease-out] sm:left-auto sm:w-[380px]"
             style={{
               bottom: "calc(4.5rem + env(safe-area-inset-bottom) + 52px + 8px)",
@@ -225,7 +225,7 @@ export function FeedbackPopover({
             <form onSubmit={handleSubmit} className="flex flex-col gap-3 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif text-base text-ink">
-                  Daj znać, co możemy poprawić
+                  Co możemy poprawić?
                 </h3>
                 <button
                   type="button"
