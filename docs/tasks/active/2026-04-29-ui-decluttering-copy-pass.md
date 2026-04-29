@@ -77,18 +77,17 @@ zbiorczy PDF). Workflow narzucony przez foundera; agent wykonuje 1:1.
   Comparison_zmiana_2.png zaakceptowane przez [HUMAN] 2026-04-29
   ("zajebiscie"). Plus screenshot.mjs rozszerzony o VIEWPORT=desktop +
   CLIP env support; locator helper `_locate.mjs` (jednoraz). Commit `7f329d6`.
-- 🔄 **ZMIANA 3 in review** — `task-browser.tsx`. Trzy edycje:
-  3a top counter "Pokazujesz X-Y · strona K z N" → "X–Y z {filteredCount}"
-  (en-dash, filtered count zamiast page count); 3b footer counter
-  "Pokazuje X z Y zadań" wycięty całkowicie; 3c mobile prev/next
-  z `hidden sm:inline-flex` → `inline-flex` z tekstem "Poprzednia"/
-  "Następna" w `<span className="hidden sm:inline">` (arrows-only na
-  mobile, pełny label na desktop). Workflow gotcha: BEFORE+AFTER muszą
-  używać tego samego anchora dla porównywalnego framingu — wymaga
-  `git stash` dla BEFORE w HEAD state, pop dla AFTER. Anchor "Następna"
-  desktop, `nav[aria-label="Paginacja"]` selector dla mobile.
-  Screenshot.mjs dostał ANCHOR + ANCHOR_PAD env support. Awaiting
-  founder review.
+- ✅ **ZMIANA 3 done** — `task-browser.tsx`, commit `522a35c`. 3a top
+  counter "Pokazujesz X-Y · strona K z N" → "X–Y z {filteredCount}"; 3b
+  footer counter wycięty; 3c mobile prev/next pokazane jako arrows-only
+  z `<span className="hidden sm:inline">Poprzednia</span>`. **3c
+  regression flag**: founder 2026-04-29 zauważył że na 390px szerokości
+  7 page buttons + 2 arrows + gaps fizycznie nie mieszczą się w 1
+  wierszu (~446px potrzebne). Poniżej rolloutowana decyzja A.
+- ✅ **ZMIANA 4 done** — `matura-goal-toggle.tsx`. Header "Przygotuj
+  się do" → "Poziom matury"; labels "Matura podstawowa/rozszerzona" →
+  "Podstawowa/Rozszerzona". Comparison_zmiana_4.png zaakceptowane przez
+  [HUMAN].
 
 ## Edge cases / gotchas
 
