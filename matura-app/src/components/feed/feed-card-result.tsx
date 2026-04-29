@@ -129,7 +129,9 @@ export function FeedCardResult({
           width={w}
           height={h}
           recycle={false}
-          numberOfPieces={300}
+          numberOfPieces={180}
+          gravity={0.32}
+          initialVelocityY={{ min: 8, max: 22 }}
           onConfettiComplete={() => setConfettiActive(false)}
           style={{
             position: "fixed",
