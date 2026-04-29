@@ -104,7 +104,7 @@ export function OnboardingRegisterCard({
               href={buildRegisterUrl(redirectTo)}
               className="inline-flex h-12 w-full items-center justify-center rounded-md bg-accent px-5 text-base font-semibold text-surface transition hover:brightness-95"
             >
-              Załóż konto za darmo
+              Załóż konto
             </a>
             <p className="mt-1 text-center text-xs text-ink-subtle">
               Masz już konto?{" "}

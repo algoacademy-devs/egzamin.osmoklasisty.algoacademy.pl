@@ -55,6 +55,10 @@ new flow.
   `closeHref` props (default unchanged so existing /zadania + /trening
   callers don't break).
 - 2026-04-29 14:40 — landing CTA `/trening?onboarding=1` → `/onboarding`.
+- 2026-04-29 17:30 — third follow-up `[HUMAN]`: drop "za darmo" from
+  primary CTA — eyebrow "To wszystko jest za darmo" already carries it,
+  button stays just "Załóż konto". Branch
+  `fix/onboarding-register-cta-shorter`.
 - 2026-04-29 16:30 — follow-up `[HUMAN]` request: register card too
   busy on iOS. Trim — header → "Załóż konto, żeby otrzymać pełen
   dostęp.", drop sub-paragraph ("Bez konta widzisz tylko fragment…"),
