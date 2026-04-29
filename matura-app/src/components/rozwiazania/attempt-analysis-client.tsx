@@ -10,6 +10,7 @@ import { AttemptSourceBadge } from "@/components/ui/attempt-source-badge";
 import { CkeZasadyLink } from "@/components/ui/cke-zasady-link";
 import { ArkuszTaskStemImage } from "@/components/task-image/arkusz-task-stem-image";
 import { TaskDetailsModal } from "@/components/solve/task-details-modal";
+import { MathText } from "@/components/math-text";
 import { getInstantThreeDigitAcceptedAnswers } from "@/lib/instant-three-digit-answer";
 import type { Task } from "@/lib/types";
 
@@ -168,14 +169,18 @@ function AiCommentsSection({
       {summary ? (
         <div className="space-y-1">
           <p className="text-xs font-medium text-ink-muted">Podsumowanie</p>
-          <p className="text-sm text-ink">{summary}</p>
+          <p className="text-sm text-ink">
+            <MathText text={summary} />
+          </p>
         </div>
       ) : null}
 
       {keyMistake ? (
         <div className="space-y-1">
           <p className="text-xs font-medium text-ink-muted">Kluczowy błąd</p>
-          <p className="text-sm text-ink">{keyMistake}</p>
+          <p className="text-sm text-ink">
+            <MathText text={keyMistake} />
+          </p>
         </div>
       ) : null}
 
@@ -189,7 +194,9 @@ function AiCommentsSection({
                 className="rounded-sm border border-border bg-chip/40 px-3 py-2 text-sm"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-ink">{c.criterion ?? "—"}</span>
+                  <span className="text-ink">
+                    {c.criterion ? <MathText text={c.criterion} /> : "—"}
+                  </span>
                   {typeof c.points === "number" ? (
                     <span className="shrink-0 tabular-nums font-medium text-ink">
                       {c.points} pkt
@@ -197,7 +204,9 @@ function AiCommentsSection({
                   ) : null}
                 </div>
                 {c.explanation ? (
-                  <p className="mt-1 text-xs text-ink-muted">{c.explanation}</p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    <MathText text={c.explanation} />
+                  </p>
                 ) : null}
               </li>
             ))}
@@ -211,7 +220,7 @@ function AiCommentsSection({
           <ul className="list-disc list-inside space-y-0.5">
             {mistakesFound.map((m, i) => (
               <li key={i} className="text-sm text-ink">
-                {m}
+                <MathText text={m} />
               </li>
             ))}
           </ul>
@@ -224,7 +233,7 @@ function AiCommentsSection({
           <ul className="list-disc list-inside space-y-0.5">
             {strengths.map((s, i) => (
               <li key={i} className="text-sm text-ink">
-                {s}
+                <MathText text={s} />
               </li>
             ))}
           </ul>
@@ -236,7 +245,9 @@ function AiCommentsSection({
           <p className="text-xs font-medium text-ink-muted">
             Uzasadnienie punktacji
           </p>
-          <p className="text-sm text-ink">{scoreRationale}</p>
+          <p className="text-sm text-ink">
+            <MathText text={scoreRationale} />
+          </p>
         </div>
       ) : null}
     </div>
