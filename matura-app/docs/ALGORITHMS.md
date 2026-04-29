@@ -54,16 +54,39 @@ Strategy: find weakest topic, then best-difficulty unattempted task in that topi
    (`WEAK_TAG_COUNT`). Tiebreaker: least recently practiced.
 2. **Within weakest tag, prefer unattempted:** Filter tasks in chosen sub_tag to unattempted
    only. Pick the one closest to student's current Elo for that sub_tag (difficulty matching).
-3. **All attempted? Retry worst:** If every task in the sub_tag has been attempted, sort by
-   best score and pick the worst-scored task for retry.
+3. **All attempted? Retry worst non-mastered:** If every task in the sub_tag has been
+   attempted, sort by best score, filter out mastered (see below), and pick the worst-scored
+   task for retry. If every task in the sub_tag is mastered, fall through to the next weak
+   sub_tag rather than re-surface a perfect-score task.
 4. **Fallback chain:**
    - No unattempted in weakest 5 sub_tags → any unattempted task (any sub_tag)
-   - Everything attempted → worst overall score across all tasks
+   - Everything attempted but some non-mastered → worst non-mastered score across the pool
+   - Everything mastered → least-recently-attempted mastered task with reason
+     "Utrwalenie — wszystko już zaliczone" (refresher; ensures the feed is never empty)
+
+### Mastery threshold
+
+A task counts as **mastered** iff a previous attempt scored
+`points_awarded === max_points` (i.e. `bestScore === MASTERY_SCORE`, where
+`MASTERY_SCORE = 1.0`). Mastered tasks are demoted out of the normal retry
+rotation but not permanently excluded — they only resurface via the
+"Utrwalenie" last-resort branch when nothing else exists in the user's
+level-filtered pool. This is **demote-not-cooldown** — there is no
+time-windowed re-surfacing (true spaced repetition) yet; that is
+deferred until launch-traffic data shows whether power users hit pool
+exhaustion in practice. Bug context: 2026-04-30, founder's `/trening`
+served back a task already solved to max — see
+`docs/tasks/active/2026-04-30-trening-exclude-mastered.md`.
 
 ### Multiple suggestions (`selectNextTasks`)
 
 Returns up to 4 (`SUGGESTION_COUNT`) diverse tasks, one per different sub_tag. Same logic as
-single selection but ensures tag diversity across suggestions.
+single selection — including the skip-mastered filter — but ensures tag diversity across
+suggestions. If a sub_tag holds only mastered tasks, it contributes zero suggestions and the
+result list ends up shorter than `SUGGESTION_COUNT`. Both callsites
+(`next-task-button.tsx`, `recommended-task-card.tsx`) handle the shorter list via length
+checks. There is no "Utrwalenie" fallback in the multi-suggest path — power users with
+fully mastered pools simply see fewer cards.
 
 ### Cold start
 
