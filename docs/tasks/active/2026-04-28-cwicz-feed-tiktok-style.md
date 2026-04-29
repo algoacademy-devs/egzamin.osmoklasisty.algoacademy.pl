@@ -33,6 +33,29 @@ P2 a nie P1: nie blokuje launch'u (P0 to Dokploy + OpenRouter + geometry crops
 
 ## Stan pracy (rolling log — append, never rewrite history)
 
+- 2026-04-29 — [AGENT] **Audit merge'a `c604226` (origin/main → branch-line) po
+  pull'u przez user'a.** [HUMAN] zgłosił podejrzenie ze względu na rozjazd skali:
+  branch miał drobny "popup-PR" (bg-toast `c1eb579` + `8457465`, ~480 linii),
+  ale merge pokazał 1 054 ins / 6 518 del. Wytłumaczenie: PR #124
+  `feat/feed-as-default-task-view` (commit `8cdfdaa`) skasował
+  `solve-task-shell.tsx` (-2 931) + `solve-task-shell-trening.tsx` (-3 051),
+  zrobił feed domyślnym widokiem na `/trening`, dał `/cwicz/feed` 308 redirect,
+  przerobił `feed-shell.tsx` na discriminated union `source: endless | list`,
+  dodał `FeedEndCard` + `unseenBg` dot-indicator. Sumaryczny diff = oba PR-y.
+  **Audit zielony:** `<FeedBgToast>` rendered (`feed-shell.tsx:517-522`),
+  `bgConsumedEventRef` ordering fix zachowany (L.229), `unseenBg` useState
+  re-added po auto-merge drop (L.124), task lookup zmienione z
+  `findFeedTask(tasks,...)` na `list.items.find()` (L.249), dead `isOnEndCard`
+  usunięte (grep zero readerów), `crypto`/UUID-v5 derivation w
+  `get-user.ts` to wbudowany Node `crypto` pod `NODE_ENV !== "production"`
+  guard (duplikowany celowo w `middleware.ts:159-160`). **Intentional behavior
+  do uświadomienia:** w endless mode `MAX_LIST_LENGTH = 50` (rolling window)
+  → bg-event dla taska poza lookahead nie pokaże toasta (`feed-shell.tsx:250`),
+  smooth-scroll 50+ kart wstecz byłby gorszym UX niż brak toasta.
+  Verification gate: `tsc` clean, `lint` 0 errors (5 pre-existing warnings
+  niezwiązane), `build` success (2 183 stron). Plan auditu:
+  `~/.claude/plans/delightful-swimming-glade.md`. **E2E manual mobile (375px)
+  pending** — kroki w planie pkt 1.
 - 2026-04-28 (later) — [HUMAN] feedback: share na `/cwicz/feed` linkował do
   `/task/[id]` zamiast samego feed'a — "bez sensu" (link prowadził adresata do
   detail page, nie do feed UX który właśnie chcemy promować). Fix v1:
