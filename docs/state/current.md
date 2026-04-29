@@ -16,6 +16,13 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-29 — [`difficulty-stars-on-task-view`](../tasks/active/2026-04-29-difficulty-stars-on-task-view.md):
+  reusable `<DifficultyStars>` ekstraktowany z `/zadania` i podpięty na
+  `/task/[id]` (MetaCard "Trudność" + sidebar "Statystyki CKE") oraz w
+  `solve/TaskDetailsModal`. Number /100 wycofany — band już echem
+  podpisu ("średnie", "trudne"). Branch
+  `feat/difficulty-stars-on-task-view`, PR pending.
+
 - 2026-04-29 — [`grading-result-details-sheet`](../tasks/active/2026-04-29-grading-result-details-sheet.md):
   V1 (PR #132, in-card phase swap) zmergowany. V2 follow-up po
   `[HUMAN]` "wyjeżdża z dołu i scrollable" feedback: refactor na

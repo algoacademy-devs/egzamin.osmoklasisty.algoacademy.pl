@@ -24,12 +24,12 @@ import {
 import { getAllTaskIds, getTaskById } from "@/lib/tasks";
 import {
   difficultyLabel,
-  difficultyTo100,
   formatMegaTag,
   formatSubTag,
   formatTaskIdentity,
   stripTaskPrefix,
 } from "@/lib/task-presentation";
+import { DifficultyStars } from "@/components/ui/difficulty-stars";
 
 export const dynamicParams = false;
 
@@ -79,7 +79,6 @@ export default async function TaskDetailPage({
     : null;
 
   const arkuszHref = `${task.pdf_urls.arkusz}#page=${task.arkusz_pdf_page}`;
-  const difficultyScore = difficultyTo100(task.difficulty_rating);
   const difficultyName = difficultyLabel(task);
   const hasSolveRate =
     typeof task.cke_percent === "number" && task.cke_percent > 0;
@@ -189,11 +188,8 @@ export default async function TaskDetailPage({
               </MetaCard>
 
               <MetaCard label="Trudność">
-                <div className="mt-auto flex items-baseline gap-1 pt-2">
-                  <span className="font-serif text-3xl leading-none tabular-nums text-ink">
-                    {difficultyScore}
-                  </span>
-                  <span className="text-xs text-ink-subtle">/ 100</span>
+                <div className="mt-auto pt-2">
+                  <DifficultyStars task={task} size={22} gap={1} />
                 </div>
                 <div className="mt-1 text-xs font-medium text-ink-muted">
                   {difficultyName}
@@ -328,13 +324,10 @@ export default async function TaskDetailPage({
                   Statystyki CKE
                 </div>
                 <dl className="space-y-3 text-sm">
-                  <div className="flex items-baseline justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3">
                     <dt className="text-ink-muted">Trudność</dt>
-                    <dd className="font-serif text-lg leading-none tabular-nums text-ink">
-                      {difficultyScore}
-                      <span className="ml-1 text-xs text-ink-subtle">
-                        / 100
-                      </span>
+                    <dd>
+                      <DifficultyStars task={task} size={14} />
                     </dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">

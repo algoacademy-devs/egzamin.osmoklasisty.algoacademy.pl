@@ -2,20 +2,21 @@
 
 import { useEffect, useRef } from "react";
 
-import type { Task } from "@/lib/types";
+import type { DifficultyClass, Task } from "@/lib/types";
 import { CloseIcon } from "@/components/ui/icons";
 import {
-  difficultyTo100,
+  difficultyLabel,
   formatMegaTag,
   formatSubTag,
 } from "@/lib/task-presentation";
+import { DifficultyStars } from "@/components/ui/difficulty-stars";
 
 export function TaskDetailsModal({
   task,
   open,
   onClose,
 }: {
-  task: Task;
+  task: Task & { difficulty_class: DifficultyClass };
   open: boolean;
   onClose: () => void;
 }) {
@@ -91,12 +92,12 @@ export function TaskDetailsModal({
             <div className="text-[11px] uppercase tracking-[0.08em] text-ink-subtle">
               Trudność
             </div>
-            <p className="mt-1.5 text-sm text-ink">
-              <span className="font-serif tabular-nums">
-                {difficultyTo100(task.difficulty_rating)}
+            <div className="mt-1.5 flex items-center gap-2">
+              <DifficultyStars task={task} size={18} />
+              <span className="text-xs text-ink-muted">
+                {difficultyLabel(task)}
               </span>
-              <span className="ml-1 text-xs text-ink-subtle">/ 100</span>
-            </p>
+            </div>
           </div>
 
           <div>
