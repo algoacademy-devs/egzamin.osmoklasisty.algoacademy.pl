@@ -91,9 +91,6 @@ export function BetterModelSupportCard() {
             <h3 className="font-serif text-base font-semibold leading-snug text-ink">
               Chcesz dokładniejszą ocenę?
             </h3>
-            <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-              Wykup konto premium i uzyskaj:
-            </p>
           </div>
         </div>
 
@@ -196,12 +193,6 @@ export function BetterModelSupportCard() {
           </div>
         </div>
 
-        <p className="text-xs leading-relaxed text-ink">
-          Jesteśmy małą grupą pasjonatów edukacji — każda analiza działa dzięki
-          modelom AI, które finansujemy z własnej kieszeni. Jeśli podoba Ci się
-          nasz pomysł i chcesz nas wesprzeć, będziemy niezmiernie wdzięczni — to
-          dla nas również jasny sygnał, że warto dalej rozwijać ten projekt.
-        </p>
         <Button
           type="button"
           variant="primary"
@@ -211,10 +202,10 @@ export function BetterModelSupportCard() {
           leadingIcon={<SparkIcon width={18} height={18} />}
           onClick={() => void goToCheckout()}
         >
-          {busy ? "Przekierowanie…" : "Wesprzyj rozwój"}
+          {busy ? "Przekierowanie…" : "Aktywuj Premium · 50 zł / rok"}
         </Button>
         <p className="text-center text-[11px] text-ink">
-          Bezpieczna płatność Stripe
+          Bezpieczna płatność BLIK
         </p>
         {error ? (
           <p className="text-center text-xs text-bad" role="alert">

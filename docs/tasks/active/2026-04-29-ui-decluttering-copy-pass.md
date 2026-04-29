@@ -90,7 +90,19 @@ zbiorczy PDF). Workflow narzucony przez foundera; agent wykonuje 1:1.
 - ✅ **ZMIANA 4 done** — `matura-goal-toggle.tsx`. Header "Przygotuj
   się do" → "Poziom matury"; labels "Matura podstawowa/rozszerzona" →
   "Podstawowa/Rozszerzona". Comparison_zmiana_4.png zaakceptowane przez
-  [HUMAN].
+  [HUMAN]. Commit `24a6bcf`.
+- ✅ **ZMIANA 3c rollback** — commit `c677424`. Mobile pagination wraca
+  do statusu quo (sama lista numerów strony, brak prev/next). Decyzja A
+  potwierdzona przez [HUMAN] w realtime.
+- 🔄 **ZMIANA 5 in review** — `better-model-support-card.tsx`. 4 edycje
+  jednym commitem: 5a usunięto `<p>` "Wykup konto premium i uzyskaj:";
+  5b wycięto cały `<p>` "Jesteśmy małą grupą pasjonatów…" (4 linie);
+  5c CTA "Wesprzyj rozwój" → "Aktywuj Premium · 50 zł / rok"
+  ([HUMAN] potwierdził `/api/payment` aktywuje Premium na rok, więc CTA
+  legalne); 5d "Bezpieczna płatność Stripe" → "Bezpieczna płatność BLIK"
+  (BLIK jest payment method w Stripe Checkout w PL = produktowo prawda,
+  bardziej rozpoznawalne dla maturzystów). Karta krótsza ~150px.
+  Component teraz mounted TYLKO na `/profil`, nie w solve flow.
 
 ## Edge cases / gotchas
 
