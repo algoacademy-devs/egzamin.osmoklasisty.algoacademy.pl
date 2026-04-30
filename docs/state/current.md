@@ -16,6 +16,29 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-30 — [`onboarding-copy-pass`](../tasks/active/2026-04-30-onboarding-copy-pass.md):
+  cztery onboarding surfaces (`/onboarding` intro subhead + register
+  H2 + register feature #4 title + register feature #3 body)
+  tightened per Krug + Zinsser audit + founder voice. A/B/C aprobata
+  `[HUMAN]` 2026-04-30 → commit `512e52f`. D pierwsze odrzucony
+  ("nie ta wersja"), druga iteracja wariant C (tytuł nietknięty,
+  body w founder pitch voice „celuje w twoje słabe strony — żeby
+  jak najszybciej podbić wynik") zaaprobowany → commit `88e6a83`.
+  Następnie scope expand: anon na `/profil` widział "Wyloguj się"
+  (trust-killer). Fix swap Wyloguj↔Zaloguj zaaplikowany — `src/app/profil/page.tsx`
+  conditional render z lucide log-in iconem dla anon → commit `547ee4d`.
+  Po live-review na dev 3003 founder dorzucił dwa follow-upy:
+  (1) hide `BetterModelSupportCard` dla anon ("absurdalne kazac
+  niezalogowanemu placic"), (2) revert H2 "Załóż konto, żeby
+  zapisać postępy" → "Załóż konto, żeby otrzymać pełen dostęp"
+  (original "duzo lepsze" subiektywnie po przejściu flow). Voice
+  principle stoi, to punktowy `[HUMAN]` override, nie unfix. E (landing subhead rewrite)
+  odsunięte do osobnej landing redo. Zapis
+  `memory/feedback_landing_human_voice.md` (z pkt 7 o rejekcie ≠ close)
+  + verbatim founder pitch (`memory/project_founder_pitch_2026_04_30.md`)
+  + `feedback_polish_chat_no_anglicisms.md`. Branch
+  `fix/onboarding-copy-pass`, PR pending.
+
 - 2026-04-29 — [`landing-redirect-to-zadania`](../tasks/active/2026-04-29-landing-redirect-to-zadania.md):
   authed `/` middleware redirect target zmieniony z `/trening` na
   `/zadania` (Baza zadań). `[HUMAN]` request — Baza zadań to
@@ -95,7 +118,6 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   na mobile w /task/[id]. tsc/lint zielone.
 
 ## In progress (active work, parallelised across branches/worktrees)
-
 - [`trening-exclude-mastered`](../tasks/active/2026-04-30-trening-exclude-mastered.md) —
   **P1 2026-04-30**, branch `fix/trening-exclude-mastered-tasks`. Fix `/trening`
   re-surfacing tasks the user already maxed (founder Discord report 00:30,
@@ -108,6 +130,19 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   goes empty for power users. `MASTERY_SCORE = 1.0` strict (`[HUMAN]`
   2026-04-30). 3 new vitest cases. ALGORITHMS.md updated.
   Verification + commit pending.
+
+- [`kill-feed-autoscroll`](../tasks/active/2026-04-30-kill-feed-autoscroll.md) —
+  **P1 retention fix, 2026-04-30**, branch
+  `feedback-autoscroll-feed-frustruje-uytkownika`. `[HUMAN]` direct
+  feedback: "autoscroll w dół w tym feed STRASZLIWIE WKURWIA USERA".
+  Opcja A (kill switch) zatwierdzona — wycina cały auto-advance
+  4s-po-max-points mechanizm w `feed-shell.tsx` + kasuje dead
+  `feed-hud.tsx` (chip "Auto: ON/OFF" nigdy nie był renderowany,
+  `loadAutoAdvance` default ON, userzy bez UI do wyłączenia → frustracja).
+  `onSolved?` callback chain w `feed-card.tsx`/`feed-card-grader.tsx`
+  zachowany jako optional API bez konsumenta (5 ścieżek gradingu, łatwiej
+  dopisać konsumenta jutro niż wycinać+dopisywać). tsc + build zielone,
+  lint state niezmieniony (4 warnings + 2 errors pre-existing). PR pending.
 
 - [`feedback-screenshot-upload`](../tasks/active/2026-04-29-feedback-screenshot-upload.md) —
   **P2 2026-04-29 CEO request**: opcjonalny załącznik zdjęcia w widgecie

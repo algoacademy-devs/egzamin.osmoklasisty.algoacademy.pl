@@ -2,6 +2,8 @@ import "server-only";
 import { createHash } from "crypto";
 import { cache } from "react";
 import { headers } from "next/headers";
+import { upsertUser } from "@/db/queries";
+import { safeLogEvent, errorPayload } from "@/lib/events";
 
 export type MaturaUser = {
   id: string;
@@ -43,31 +45,73 @@ function mockUserIdFromEmail(email: string): string {
 }
 
 export const getUser = cache(async (): Promise<MaturaUser | null> => {
+  let user: MaturaUser | null = null;
+
   if (process.env.NODE_ENV !== "production" && DEV_MOCK_USER_EMAIL) {
     // Deterministic UUID v5 from email — change DEV_MOCK_USER_EMAIL to
     // rotate identity (and quota bucket). Same email = same DB row, so
     // attempt history persists across restarts within one identity.
-    return {
+    user = {
       id: mockUserIdFromEmail(DEV_MOCK_USER_EMAIL),
       email: DEV_MOCK_USER_EMAIL,
       name: DEV_MOCK_USER_EMAIL.split("@")[0] ?? "Dev",
       role: "Student",
       imageUrl: null,
     };
+  } else {
+    const cookieHeader = (await headers()).get("cookie") ?? "";
+    if (!cookieHeader.includes("better-auth")) return null;
+
+    const res = await fetch(`${AUTH_URL}/api/auth/matura-check`, {
+      headers: { cookie: cookieHeader },
+      cache: "no-store",
+    }).catch((e) => {
+      safeLogEvent(
+        "auth.session_check_fetch_failed",
+        null,
+        errorPayload(e),
+      );
+      return null;
+    });
+
+    if (!res) return null;
+    if (!res.ok) {
+      safeLogEvent("auth.session_check_not_ok", null, { status: res.status });
+      return null;
+    }
+
+    const data = (await res.json().catch((e) => {
+      safeLogEvent(
+        "auth.session_check_parse_failed",
+        null,
+        errorPayload(e),
+      );
+      return null;
+    })) as { user?: MaturaUser } | null;
+
+    if (!data?.user) {
+      // Reached only when matura-check returned 200 but body had no user
+      // — protocol drift from algoacademy.pl side. Worth knowing if it ever fires.
+      safeLogEvent("auth.session_check_missing_user", null, {
+        has_data: Boolean(data),
+      });
+      return null;
+    }
+    user = data.user;
   }
 
-  const cookieHeader = (await headers()).get("cookie") ?? "";
-  if (!cookieHeader.includes("better-auth")) return null;
-
-  const res = await fetch(`${AUTH_URL}/api/auth/matura-check`, {
-    headers: { cookie: cookieHeader },
-    cache: "no-store",
-  }).catch(() => null);
-
-  if (!res?.ok) return null;
-
-  const data = (await res.json().catch(() => null)) as
-    | { user?: MaturaUser }
-    | null;
-  return data?.user ?? null;
+  // Eager-upsert into local users cache so a logged-in user appears in
+  // matura.users on the first authed page load, not delayed until they
+  // grade / save attempt / set PP-PR / pay. Without this the lazy path in
+  // /api/{grade,attempts,payment,profile/target-level} keeps users out of
+  // matura.users for the entire "wszedł, popatrzył, wyszedł" cohort, which
+  // breaks retention metrics and customer-support correlation.
+  // Fire-and-forget: cache() above dedupes to ≤1 DB write per render tree.
+  // Covers BOTH dev-mock branch and SSO branch — without this the dev-mock
+  // user's deterministic UUID never lands in matura.users until their first
+  // content action, recreating the same race window we're fixing.
+  void upsertUser(user).catch((e) =>
+    safeLogEvent("auth.upsert_user_failed", user.id, errorPayload(e)),
+  );
+  return user;
 });
