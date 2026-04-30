@@ -17,14 +17,18 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 ## Recently done (7-day rolling window — additions)
 
 - 2026-04-30 — [`onboarding-copy-pass`](../tasks/active/2026-04-30-onboarding-copy-pass.md):
-  three onboarding surfaces (`/onboarding` intro subhead + register
-  H2 + register feature #4 title) tightened per Krug + Zinsser audit.
-  A/B/C aprobata `[HUMAN]` 2026-04-30, D (algorithm-card rewrite)
-  rejected ("nie podoba mi się wgl" — student-direct voice świadomie
-  zachowany), E (landing subhead rewrite) odsunięte do osobnej landing
-  redo. Zapis `memory/feedback_landing_human_voice.md` + verbatim
-  founder pitch (`memory/project_founder_pitch_2026_04_30.md`) jako
-  voice anchor na przyszłe landing iteracje. Branch
+  cztery onboarding surfaces (`/onboarding` intro subhead + register
+  H2 + register feature #4 title + register feature #3 body)
+  tightened per Krug + Zinsser audit + founder voice. A/B/C aprobata
+  `[HUMAN]` 2026-04-30 → commit `512e52f`. D pierwsze odrzucony
+  ("nie ta wersja"), druga iteracja wariant C (tytuł nietknięty,
+  body w founder pitch voice „celuje w twoje słabe strony — żeby
+  jak najszybciej podbić wynik") zaaprobowany i zacommitowany.
+  E (landing subhead rewrite) odsunięte do osobnej landing redo.
+  Zapis `memory/feedback_landing_human_voice.md` (z pkt 7 o
+  rejekcie ≠ close) + verbatim founder pitch
+  (`memory/project_founder_pitch_2026_04_30.md`) +
+  `feedback_polish_chat_no_anglicisms.md`. Branch
   `fix/onboarding-copy-pass`, PR pending.
 
 - 2026-04-29 — [`landing-redirect-to-zadania`](../tasks/active/2026-04-29-landing-redirect-to-zadania.md):

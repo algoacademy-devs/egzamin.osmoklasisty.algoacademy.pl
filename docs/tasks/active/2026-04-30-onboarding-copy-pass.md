@@ -42,6 +42,21 @@ fix, wysoka-readability win, wcześniej niż kolejny duży landing redo.
     "Postęp zapisany na zawsze" → "Postępy zapisane na koncie".
   - `onboarding-register-card.tsx:60` — H2 "otrzymać pełen dostęp"
     → "zapisać postępy".
+- 2026-04-30 01:30 — commit `512e52f` (A+B+C bez D), pre-commit zielony.
+- 2026-04-30 01:45 — founder doprecyzował: rejekt D na poprzednim kole
+  ≠ "feature #3 zostaje na zawsze", tylko "ta konkretna propozycja
+  była zła". Zaktualizowane `feedback_landing_human_voice.md` (pkt 7).
+  Plus zapis `feedback_polish_chat_no_anglicisms.md` po zgłoszeniu
+  niejasnego "sparkowane" w czacie.
+- 2026-04-30 01:50 — druga iteracja feature #3, wariant **C**
+  zatwierdzony przez foundera (`[HUMAN]`):
+  - `onboarding-register-card.tsx:25-28` — body
+    "Po każdej próbie wraca do tego, w czym jesteś słabszy — żeby
+    najszybciej podbić wynik." → "Po każdej próbie celuje w twoje
+    słabe strony — żeby jak najszybciej podbić wynik." Tytuł
+    "Algorytm dobiera kolejne zadania" niezmieniony. Frazy "celuje
+    w twoje słabe strony" + "jak najszybciej" zaimportowane wprost
+    z founder pitch (`memory/project_founder_pitch_2026_04_30.md`).
 
 ## Edge cases / gotchas odkryte podczas pracy
 - `/onboarding` jest skip-redirected dla zalogowanych w
@@ -55,29 +70,39 @@ fix, wysoka-readability win, wcześniej niż kolejny duży landing redo.
   tego copy. Dodano memory `feedback_landing_human_voice.md`.
 
 ## Decyzje podjęte w trakcie (inline)
-- `[HUMAN]` 2026-04-30 — A/B/C OK, D rejected, E (landing subhead) =
-  osobna sprawa większego redo. Zachować obecny landing copy ("Twój
-  prywatny korepetytor w kieszeni") aż do landing-page task pickup.
+- `[HUMAN]` 2026-04-30 — A/B/C OK, D (pierwsza wersja) rejected,
+  E (landing subhead) = osobna sprawa większego redo. Zachować
+  obecny landing copy ("Twój prywatny korepetytor w kieszeni") aż
+  do landing-page task pickup.
 - `[HUMAN]` 2026-04-30 — landing/marketing voice principle: short /
   personal / concrete / founder-named > EdTech clichés. Verbatim
   pitch saved jako voice anchor (`memory/project_founder_pitch_2026_04_30.md`).
+- `[HUMAN]` 2026-04-30 — D-rejekt znaczył "ta konkretna propozycja
+  zła", NIE "feature #3 zostaje". Druga iteracja, wariant C
+  (tytuł nietknięty + body w pitch voice) zatwierdzony.
+- `[AGENT]` 2026-04-30 — wariant C wybrany nad A (minimal fix
+  anaphor) i B (full restructure title-as-benefit) bo zachowuje
+  buy-in foundera na tytule "Algorytm dobiera kolejne zadania"
+  i jednocześnie podnosi voice w body przez import z pitcha.
 
 ## Acceptance criteria
-- [x] 3 edycje aplikowane w 2 plikach
-- [ ] `npx tsc --noEmit` zielone (verify before commit)
-- [ ] `npm run lint` zielone (verify before commit)
-- [ ] `npm run build` zielone (verify before commit)
-- [ ] Commit z conventional message `fix(onboarding): tighten subhead
-      + register copy (Krug+Zinsser pass)` na branchu
-      `fix/onboarding-copy-pass`
+- [x] 3 edycje aplikowane w 2 plikach (commit `512e52f`)
+- [x] tsc / eslint / build zielone na commit `512e52f`
+- [x] Commit `512e52f` z conventional message
+      `fix(onboarding): tighten subhead + register copy (Krug+Zinsser pass)`
+- [x] Druga iteracja feature #3 (wariant C) aplikowana
+- [ ] tsc / eslint na zmienionym pliku / build zielone na drugim commicie
+- [ ] Drugi commit z message
+      `fix(onboarding): rephrase feature #3 body in founder pitch voice`
 - [ ] Push + PR — pending founder zgody (do not push without explicit
       "push" / "PR" w czacie)
 
 ## Next concrete step (if I walked away right now)
-Run `cd matura-app && npx tsc --noEmit && npm run lint && npm run build`,
-jeśli zielone — `git branch -m fix/onboarding-copy-pass` w worktree
-`enchanted-vein`, then commit z message powyżej i `git status` żeby
-potwierdzić. NIE pushować przed explicit founder ack.
+Drugi commit gotowy na branchu `fix/onboarding-copy-pass` (rebase main
+nie potrzebny, branch siedzi na `e2d6392 = origin/main`). Founder ack
+na push wymagany — czekać na "push" lub "PR" w czacie. Po push:
+`git push -u origin fix/onboarding-copy-pass` + opcjonalnie
+`gh pr create` z conventional title.
 
 ## Open questions / needs user input
 - Czy feature #3 ("Algorytm dobiera kolejne zadania") wymaga w przyszłości

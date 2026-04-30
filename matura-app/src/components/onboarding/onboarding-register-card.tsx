@@ -24,7 +24,7 @@ const FEATURES: Array<{ title: string; body: string }> = [
   },
   {
     title: "Algorytm dobiera kolejne zadania",
-    body: "Po każdej próbie wraca do tego, w czym jesteś słabszy — żeby najszybciej podbić wynik.",
+    body: "Po każdej próbie celuje w twoje słabe strony — żeby jak najszybciej podbić wynik.",
   },
   {
     title: "Postępy zapisane na koncie",
