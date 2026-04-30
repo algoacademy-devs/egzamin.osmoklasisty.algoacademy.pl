@@ -19,7 +19,6 @@ import { useBackgroundGrading } from "@/lib/feed/use-background-grading";
 import { FeedCard } from "@/components/feed/feed-card";
 import { FeedBgToast } from "@/components/feed/feed-bg-toast";
 import { FeedEndCard } from "@/components/feed/feed-end-card";
-import { loadAutoAdvance } from "@/components/feed/feed-hud";
 import { FeedRailActions } from "@/components/feed/feed-rail-actions";
 import { FeedOnboardingOverlay } from "@/components/feed/feed-onboarding-overlay";
 import { FeedbackPopover } from "@/components/feedback/feedback-widget";
@@ -33,11 +32,6 @@ function ensureSessionInit(): void {
   _sessionInitialized = true;
   clearHistoryIfFreshEntry();
 }
-
-// Auto-advance dwell after a max-points result. 4s gives the student a
-// beat to register the score before the card sweeps off ([HUMAN]
-// dev-feedback 2026-04-29).
-const AUTO_ADVANCE_MS = 4000;
 
 // IntersectionObserver threshold for "this is the active card". snap-y
 // mandatory + snap-always guarantees only one card meets ≥0.6 at a time.
@@ -103,7 +97,6 @@ export function FeedShell({ source, userId }: FeedShellProps) {
   const list: FeedListState = source.mode === "endless" ? endlessList : finiteList;
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const autoTimerRef = useRef<number | null>(null);
   // Guards initial scroll: we want to jump to the URL-pointed card without
   // animation, but only on first paint after hydration.
   const initialScrollDoneRef = useRef(false);
@@ -267,7 +260,7 @@ export function FeedShell({ source, userId }: FeedShellProps) {
 
   // Clear the toast when the user navigates onto the freshly-graded card —
   // it's redundant once the result view is on screen. Also marks the card
-  // BG-seen and cancels any pending auto-advance from a previous card.
+  // BG-seen.
   useEffect(() => {
     if (!currentTask) return;
     if (!isBgSeen(currentTask.id)) markBgSeen(currentTask.id);
@@ -279,18 +272,11 @@ export function FeedShell({ source, userId }: FeedShellProps) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setBgDoneToast(null);
     }
-    if (autoTimerRef.current !== null) {
-      window.clearTimeout(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
   }, [currentTask, bgDoneToast?.taskId]);
 
   // Cleanup pending timers on unmount.
   useEffect(() => {
     return () => {
-      if (autoTimerRef.current !== null) {
-        window.clearTimeout(autoTimerRef.current);
-      }
       if (bgDoneTimerRef.current !== null) {
         window.clearTimeout(bgDoneTimerRef.current);
       }
@@ -340,10 +326,6 @@ export function FeedShell({ source, userId }: FeedShellProps) {
   }, [list, list.currentIndex, list.items.length, source.mode]);
 
   const handleAdvance = useCallback(() => {
-    if (autoTimerRef.current !== null) {
-      window.clearTimeout(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
     setHintConsumed(true);
     scrollToIndex(list.currentIndex + 1);
   }, [list.currentIndex, scrollToIndex]);
@@ -353,19 +335,6 @@ export function FeedShell({ source, userId }: FeedShellProps) {
     setHintConsumed(true);
     scrollToIndex(list.currentIndex - 1);
   }, [list.canGoBack, list.currentIndex, scrollToIndex]);
-
-  // Auto-advance policy [HUMAN] 2026-04-28: only advance when student
-  // hits max points. Anything below max = stay on the card.
-  const handleSolved = useCallback(
-    ({ isMax }: { isMax: boolean }) => {
-      if (!isMax) return;
-      if (!loadAutoAdvance()) return;
-      autoTimerRef.current = window.setTimeout(() => {
-        handleAdvance();
-      }, AUTO_ADVANCE_MS);
-    },
-    [handleAdvance],
-  );
 
   useKeyboardNavigation({
     onUp: handleAdvance,
@@ -460,7 +429,6 @@ export function FeedShell({ source, userId }: FeedShellProps) {
                       : null
                   }
                   allowRestore={allowRestore}
-                  onSolved={isActive ? handleSolved : undefined}
                   onAdvance={isActive ? handleAdvance : undefined}
                   onPhaseChange={isActive ? setGraderPhase : undefined}
                   onClose={handleClose}

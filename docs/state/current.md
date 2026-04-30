@@ -119,6 +119,19 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## In progress (active work, parallelised across branches/worktrees)
 
+- [`kill-feed-autoscroll`](../tasks/active/2026-04-30-kill-feed-autoscroll.md) —
+  **P1 retention fix, 2026-04-30**, branch
+  `feedback-autoscroll-feed-frustruje-uytkownika`. `[HUMAN]` direct
+  feedback: "autoscroll w dół w tym feed STRASZLIWIE WKURWIA USERA".
+  Opcja A (kill switch) zatwierdzona — wycina cały auto-advance
+  4s-po-max-points mechanizm w `feed-shell.tsx` + kasuje dead
+  `feed-hud.tsx` (chip "Auto: ON/OFF" nigdy nie był renderowany,
+  `loadAutoAdvance` default ON, userzy bez UI do wyłączenia → frustracja).
+  `onSolved?` callback chain w `feed-card.tsx`/`feed-card-grader.tsx`
+  zachowany jako optional API bez konsumenta (5 ścieżek gradingu, łatwiej
+  dopisać konsumenta jutro niż wycinać+dopisywać). tsc + build zielone,
+  lint state niezmieniony (4 warnings + 2 errors pre-existing). PR pending.
+
 - [`feedback-screenshot-upload`](../tasks/active/2026-04-29-feedback-screenshot-upload.md) —
   **P2 2026-04-29 CEO request**: opcjonalny załącznik zdjęcia w widgecie
   "Co możemy poprawić?". Klient: file picker + preview + clear, submit
