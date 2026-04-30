@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getUser } from "@/lib/auth/get-user";
-import { buildLogoutUrl } from "@/lib/auth/auth-urls";
+import { buildLoginUrl, buildLogoutUrl } from "@/lib/auth/auth-urls";
 import { isUserPremium } from "@/db/queries";
 import { MaturaGoalToggle } from "@/components/profil/matura-goal-toggle";
 import { BetterModelSupportCard } from "@/components/solve/better-model-support-card";
@@ -17,7 +17,6 @@ export default async function ProfilePage() {
   const user = await getUser();
   const displayName = user?.name?.trim() || user?.email || "Maturzysta";
   const initial = displayName.charAt(0).toUpperCase() || "M";
-  const logoutUrl = buildLogoutUrl();
   const isPremium = user
     ? await isUserPremium(user.id).catch(() => false)
     : false;
@@ -82,7 +81,7 @@ export default async function ProfilePage() {
             </span>
           </Link>
           <a
-            href={logoutUrl}
+            href={user ? buildLogoutUrl() : buildLoginUrl()}
             className="flex w-full items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-sm font-medium text-ink-muted transition hover:border-border-strong hover:text-ink"
           >
             <svg
@@ -98,11 +97,21 @@ export default async function ProfilePage() {
               aria-hidden="true"
               className="shrink-0 opacity-60"
             >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
+              {user ? (
+                <>
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </>
+              ) : (
+                <>
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </>
+              )}
             </svg>
-            Wyloguj się
+            {user ? "Wyloguj się" : "Zaloguj się"}
           </a>
         </div>
       </div>

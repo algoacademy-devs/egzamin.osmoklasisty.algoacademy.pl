@@ -57,6 +57,31 @@ fix, wysoka-readability win, wcześniej niż kolejny duży landing redo.
     "Algorytm dobiera kolejne zadania" niezmieniony. Frazy "celuje
     w twoje słabe strony" + "jak najszybciej" zaimportowane wprost
     z founder pitch (`memory/project_founder_pitch_2026_04_30.md`).
+- 2026-04-30 02:00 — commit `88e6a83` (feature #3 wariant C),
+  pre-commit zielony.
+- 2026-04-30 02:10 — odpalony dev server na porcie 3003 (3001 +
+  3002 zajęte przez perfect-rudbeckia + longing-move worktrees),
+  user testuje wizualnie. Note: `DEV_MOCK_USER_EMAIL` jest set
+  → `/onboarding` redirectuje na `/zadania` server-side. Anon
+  preview wymaga toggle envu lub innego sposobu.
+- 2026-04-30 02:20 — scope expand: founder odkrył edge case na
+  `/profil` — dla anon strona pokazuje placeholder ("Maturzysta",
+  pusty email, **"Wyloguj się"** CTA prowadzący do
+  algoacademy.pl/auth/logout który jest no-op dla nie-zalogowanego).
+  Audit: `nav-items.ts:92-100` ma "Profil" tab bez auth-gate'u,
+  middleware (`src/middleware.ts:20-22`) jawnie dopuszcza wszystkie
+  page routes dla anon. Trust-killer: "Wyloguj się" sygnalizuje
+  zalogowanie, gdy user nie jest zalogowany.
+- 2026-04-30 02:25 — `[HUMAN]` potwierdził scope minimum: tylko
+  swap "Wyloguj się" → "Zaloguj się" gdy `!user`. Nie ruszamy
+  avatar/heading/MaturaGoalToggle/BetterModelSupportCard/postępy —
+  wszystkie działają anon-friendly (localStorage-first, sync na
+  login). Aplikuję 3 edycje w `src/app/profil/page.tsx`:
+  - import `buildLoginUrl` obok `buildLogoutUrl`
+  - drop unused const `logoutUrl` (inline w JSX teraz)
+  - conditional render single `<a>` z ternaries dla href / icon paths
+    / label, lucide log-in icon (door-on-right + arrow-IN) dla
+    anon, log-out icon (door-on-left + arrow-OUT) dla zalogowanego.
 
 ## Edge cases / gotchas odkryte podczas pracy
 - `/onboarding` jest skip-redirected dla zalogowanych w
@@ -64,10 +89,25 @@ fix, wysoka-readability win, wcześniej niż kolejny duży landing redo.
   potrzeby dual-path testu (logged-in widzi tylko register card via
   direct URL, ale H2 i feature list są dla wszystkich).
 - Feature #3 ("Algorytm dobiera kolejne zadania" / "wraca do tego, w
-  czym jesteś słabszy") świadomie ZOSTAJE w istniejącej formie — to
-  student-direct conversational voice (Spotify/TikTok-vibe "Algorytm",
-  "podbić wynik" jako student-lingo). Future agents: NIE auto-formalizować
-  tego copy. Dodano memory `feedback_landing_human_voice.md`.
+  czym jesteś słabszy") początkowo zinterpretowane jako "świadomie
+  zachować" — błędny readout, founder później doprecyzował. Pkt 7
+  w `feedback_landing_human_voice.md` nowo dodany żeby przyszły agent
+  nie powtórzył tego błędu.
+- `/profil` jest dostępny dla anon (middleware `src/middleware.ts:20-22`
+  jawnie dopuszcza wszystkie page routes; nav `nav-items.ts:92-100`
+  pokazuje "Profil" tab bez gate'u). Anon ląduje na placeholderowej
+  stronie ze sztucznymi danymi. Po fixie:
+  - heading "Maturzysta" + initial "M" zostaje (placeholder OK do
+    momentu zalogowania, dane się zsynchronizują)
+  - email line nadal renderuje pusty `<p>` dla anon (kosmetyczny
+    defekt; explicitly NIE fixowane w tej iteracji per scope)
+  - `MaturaGoalToggle` działa anon-friendly (localStorage)
+  - `BetterModelSupportCard` renderuje się dla anon (w teorii Stripe
+    payment bez konta jest możliwy; explicitly NIE fixowane per scope)
+  - "Twoje postępy" link działa (desktop only, /progress czyta
+    localStorage attempts dla anon)
+  - "Wyloguj się" → "Zaloguj się" gdy `!user` (jedyna zmiana w tej
+    iteracji)
 
 ## Decyzje podjęte w trakcie (inline)
 - `[HUMAN]` 2026-04-30 — A/B/C OK, D (pierwsza wersja) rejected,
@@ -90,10 +130,11 @@ fix, wysoka-readability win, wcześniej niż kolejny duży landing redo.
 - [x] tsc / eslint / build zielone na commit `512e52f`
 - [x] Commit `512e52f` z conventional message
       `fix(onboarding): tighten subhead + register copy (Krug+Zinsser pass)`
-- [x] Druga iteracja feature #3 (wariant C) aplikowana
-- [ ] tsc / eslint na zmienionym pliku / build zielone na drugim commicie
-- [ ] Drugi commit z message
-      `fix(onboarding): rephrase feature #3 body in founder pitch voice`
+- [x] Druga iteracja feature #3 (wariant C) aplikowana, commit `88e6a83`
+- [x] Trzecia zmiana — `/profil` swap Wyloguj↔Zaloguj dla anon
+- [ ] tsc / eslint / build zielone na trzecim commicie (auto via pre-commit)
+- [ ] Trzeci commit z message
+      `fix(profil): show "Zaloguj się" to anon visitors`
 - [ ] Push + PR — pending founder zgody (do not push without explicit
       "push" / "PR" w czacie)
 

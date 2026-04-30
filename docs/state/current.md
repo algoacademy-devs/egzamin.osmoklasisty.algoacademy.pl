@@ -23,12 +23,17 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   `[HUMAN]` 2026-04-30 → commit `512e52f`. D pierwsze odrzucony
   ("nie ta wersja"), druga iteracja wariant C (tytuł nietknięty,
   body w founder pitch voice „celuje w twoje słabe strony — żeby
-  jak najszybciej podbić wynik") zaaprobowany i zacommitowany.
-  E (landing subhead rewrite) odsunięte do osobnej landing redo.
-  Zapis `memory/feedback_landing_human_voice.md` (z pkt 7 o
-  rejekcie ≠ close) + verbatim founder pitch
-  (`memory/project_founder_pitch_2026_04_30.md`) +
-  `feedback_polish_chat_no_anglicisms.md`. Branch
+  jak najszybciej podbić wynik") zaaprobowany → commit `88e6a83`.
+  Następnie scope expand: anon na `/profil` widział "Wyloguj się"
+  (trust-killer). Fix swap Wyloguj↔Zaloguj zaaplikowany — `src/app/profil/page.tsx`
+  conditional render z lucide log-in iconem dla anon. Reszta strony
+  (avatar/heading/MaturaGoalToggle/support card/postępy) zostaje
+  per `[HUMAN]` "no problem ogolnie" — localStorage-first model
+  zsynchronizuje dane przy zalogowaniu. E (landing subhead rewrite)
+  odsunięte do osobnej landing redo. Zapis
+  `memory/feedback_landing_human_voice.md` (z pkt 7 o rejekcie ≠ close)
+  + verbatim founder pitch (`memory/project_founder_pitch_2026_04_30.md`)
+  + `feedback_polish_chat_no_anglicisms.md`. Branch
   `fix/onboarding-copy-pass`, PR pending.
 
 - 2026-04-29 — [`landing-redirect-to-zadania`](../tasks/active/2026-04-29-landing-redirect-to-zadania.md):
