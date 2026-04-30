@@ -82,6 +82,22 @@ fix, wysoka-readability win, wcześniej niż kolejny duży landing redo.
   - conditional render single `<a>` z ternaries dla href / icon paths
     / label, lucide log-in icon (door-on-right + arrow-IN) dla
     anon, log-out icon (door-on-left + arrow-OUT) dla zalogowanego.
+- 2026-04-30 02:35 — commit `547ee4d` (`/profil` Wyloguj↔Zaloguj),
+  pre-commit zielony.
+- 2026-04-30 02:50 — founder testuje na dev 3003 (po toggle
+  `DEV_MOCK_USER_EMAIL` off + nuke `.next`): widzi Stripe support
+  card na anon /profil → "absolutnie absurdalne kazac niezalogowanemu
+  placic". Decyzja: scope expand x2 — hide `BetterModelSupportCard`
+  dla anon w `src/app/profil/page.tsx:67-71` (`{user && !isPremium ? ...`
+  zamiast `{!isPremium ? ...`). Plus founder rewija kontekst do
+  /onboarding i wraca z preferencją: H2 "Załóż konto, żeby zapisać
+  postępy" niech wróci do "Załóż konto, żeby otrzymać pełen dostęp"
+  — original był "duzo lepsze" w jego ocenie po teście live. Revert
+  B z copy pass aplikowany w `onboarding-register-card.tsx:60`.
+- 2026-04-30 03:00 — voice principle stoi (feedback memory bez
+  zmian); to NIE jest exception, tylko preferencja foundera po
+  faktycznym przejściu flow. Decyzja zarejestrowana jako
+  `[HUMAN]` override punktowy, nie unfix principle.
 
 ## Edge cases / gotchas odkryte podczas pracy
 - `/onboarding` jest skip-redirected dla zalogowanych w
@@ -131,10 +147,11 @@ fix, wysoka-readability win, wcześniej niż kolejny duży landing redo.
 - [x] Commit `512e52f` z conventional message
       `fix(onboarding): tighten subhead + register copy (Krug+Zinsser pass)`
 - [x] Druga iteracja feature #3 (wariant C) aplikowana, commit `88e6a83`
-- [x] Trzecia zmiana — `/profil` swap Wyloguj↔Zaloguj dla anon
-- [ ] tsc / eslint / build zielone na trzecim commicie (auto via pre-commit)
-- [ ] Trzeci commit z message
-      `fix(profil): show "Zaloguj się" to anon visitors`
+- [x] `/profil` swap Wyloguj↔Zaloguj dla anon, commit `547ee4d`
+- [x] BetterModelSupportCard hide for anon (post live-review)
+- [x] H2 revert "pełen dostęp" (post live-review)
+- [ ] Czwarty commit z message
+      `fix: post-pass tweaks per founder review (profil + onboarding H2)`
 - [ ] Push + PR — pending founder zgody (do not push without explicit
       "push" / "PR" w czacie)
 

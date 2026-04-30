@@ -57,7 +57,7 @@ export function OnboardingRegisterCard({
           To wszystko jest za darmo
         </p>
         <h2 className="font-serif text-3xl leading-[1.1] tracking-tight text-ink sm:text-4xl">
-          Załóż konto, żeby zapisać <span className="italic">postępy</span>.
+          Załóż konto, żeby otrzymać <span className="italic">pełen dostęp</span>.
         </h2>
       </header>
 

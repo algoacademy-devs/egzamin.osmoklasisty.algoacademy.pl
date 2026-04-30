@@ -26,10 +26,13 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   jak najszybciej podbić wynik") zaaprobowany → commit `88e6a83`.
   Następnie scope expand: anon na `/profil` widział "Wyloguj się"
   (trust-killer). Fix swap Wyloguj↔Zaloguj zaaplikowany — `src/app/profil/page.tsx`
-  conditional render z lucide log-in iconem dla anon. Reszta strony
-  (avatar/heading/MaturaGoalToggle/support card/postępy) zostaje
-  per `[HUMAN]` "no problem ogolnie" — localStorage-first model
-  zsynchronizuje dane przy zalogowaniu. E (landing subhead rewrite)
+  conditional render z lucide log-in iconem dla anon → commit `547ee4d`.
+  Po live-review na dev 3003 founder dorzucił dwa follow-upy:
+  (1) hide `BetterModelSupportCard` dla anon ("absurdalne kazac
+  niezalogowanemu placic"), (2) revert H2 "Załóż konto, żeby
+  zapisać postępy" → "Załóż konto, żeby otrzymać pełen dostęp"
+  (original "duzo lepsze" subiektywnie po przejściu flow). Voice
+  principle stoi, to punktowy `[HUMAN]` override, nie unfix. E (landing subhead rewrite)
   odsunięte do osobnej landing redo. Zapis
   `memory/feedback_landing_human_voice.md` (z pkt 7 o rejekcie ≠ close)
   + verbatim founder pitch (`memory/project_founder_pitch_2026_04_30.md`)
