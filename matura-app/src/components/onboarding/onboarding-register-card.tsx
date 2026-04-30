@@ -27,7 +27,7 @@ const FEATURES: Array<{ title: string; body: string }> = [
     body: "Po każdej próbie wraca do tego, w czym jesteś słabszy — żeby najszybciej podbić wynik.",
   },
   {
-    title: "Postęp zapisany na zawsze",
+    title: "Postępy zapisane na koncie",
     body: "Historia rozwiązań i statystyki po tematach, dostępne z każdego urządzenia.",
   },
 ];
@@ -57,7 +57,7 @@ export function OnboardingRegisterCard({
           To wszystko jest za darmo
         </p>
         <h2 className="font-serif text-3xl leading-[1.1] tracking-tight text-ink sm:text-4xl">
-          Załóż konto, żeby otrzymać <span className="italic">pełen dostęp</span>.
+          Załóż konto, żeby zapisać <span className="italic">postępy</span>.
         </h2>
       </header>
 

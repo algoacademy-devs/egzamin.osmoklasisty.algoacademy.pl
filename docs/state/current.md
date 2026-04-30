@@ -16,6 +16,17 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
 
 ## Recently done (7-day rolling window — additions)
 
+- 2026-04-30 — [`onboarding-copy-pass`](../tasks/active/2026-04-30-onboarding-copy-pass.md):
+  three onboarding surfaces (`/onboarding` intro subhead + register
+  H2 + register feature #4 title) tightened per Krug + Zinsser audit.
+  A/B/C aprobata `[HUMAN]` 2026-04-30, D (algorithm-card rewrite)
+  rejected ("nie podoba mi się wgl" — student-direct voice świadomie
+  zachowany), E (landing subhead rewrite) odsunięte do osobnej landing
+  redo. Zapis `memory/feedback_landing_human_voice.md` + verbatim
+  founder pitch (`memory/project_founder_pitch_2026_04_30.md`) jako
+  voice anchor na przyszłe landing iteracje. Branch
+  `fix/onboarding-copy-pass`, PR pending.
+
 - 2026-04-29 — [`landing-redirect-to-zadania`](../tasks/active/2026-04-29-landing-redirect-to-zadania.md):
   authed `/` middleware redirect target zmieniony z `/trening` na
   `/zadania` (Baza zadań). `[HUMAN]` request — Baza zadań to
