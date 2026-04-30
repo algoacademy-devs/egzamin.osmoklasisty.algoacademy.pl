@@ -118,6 +118,18 @@ list mode — branch `feat/feed-as-default-task-view` ready to PR)_
   na mobile w /task/[id]. tsc/lint zielone.
 
 ## In progress (active work, parallelised across branches/worktrees)
+- [`trening-exclude-mastered`](../tasks/active/2026-04-30-trening-exclude-mastered.md) —
+  **P1 2026-04-30**, branch `fix/trening-exclude-mastered-tasks`. Fix `/trening`
+  re-surfacing tasks the user already maxed (founder Discord report 00:30,
+  user 4c0a / mcj.mezyk@gmail.com after 129 attempts). Root cause:
+  `task-selection.ts:106-116` sorted attempted tasks ascending by score
+  without an upper bound, so `bestScore === 1.0` survived as a retry
+  candidate. Fix: skip-mastered filter in both `selectNextTask` and
+  `selectNextTasks` retry blocks, plus new "Utrwalenie — wszystko już
+  zaliczone" last-resort branch in `selectNextTask` so the feed never
+  goes empty for power users. `MASTERY_SCORE = 1.0` strict (`[HUMAN]`
+  2026-04-30). 3 new vitest cases. ALGORITHMS.md updated.
+  Verification + commit pending.
 
 - [`kill-feed-autoscroll`](../tasks/active/2026-04-30-kill-feed-autoscroll.md) —
   **P1 retention fix, 2026-04-30**, branch
