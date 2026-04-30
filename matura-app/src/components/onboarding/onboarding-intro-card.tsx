@@ -14,9 +14,9 @@ export function OnboardingIntroCard({ onAdvance }: OnboardingIntroCardProps) {
         Zaraz pokażemy Ci dwa zadania z arkuszy CKE.
       </h1>
       <p className="max-w-md text-sm leading-relaxed text-ink-muted">
-        Pierwsze zamknięte, które ocenia się natychmiast. Drugie otwarte, które
-        możesz ocenić samodzielnie lub przesłać zdjęcie rozwiązania do AI,
-        które oceni rozwiązanie według oficjalnych zasad CKE.
+        Pierwsze zamknięte — wynik od razu. Drugie otwarte — sprawdzisz
+        samodzielnie albo prześlesz zdjęcie do AI, która oceni je
+        zgodnie z rubryką CKE.
       </p>
 
       <button
