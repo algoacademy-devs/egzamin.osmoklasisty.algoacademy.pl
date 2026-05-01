@@ -34,9 +34,16 @@ ASSETS_DIR = SCRAPER_ROOT / "data" / "assets" / "osmoklasisty"
 YEARS = [2019, 2020, 2021, 2022]
 
 TARGET_WIDTH = 1052
+# The rendered images have content 45 px left of center after white-column trimming.
+# Shift the crop/pad window right by this amount so the gray band fills edge-to-edge.
+WIDTH_RIGHT_BIAS_PX = 45
 PADDING_ABOVE_BAND_PX = 6
 GRAY_FILL_RGB = (195, 195, 195)
 WHITE_THRESHOLD = 240
+# Pixel jest "tekstem" (zachowywanym w pasku) jeśli WSZYSTKIE kanały < 180.
+# Wszystko jaśniejsze (białe padding, anti-alias na krawędzi paska, sama szarość 195)
+# nadpisujemy GRAY_FILL_RGB — eliminuje to 1–3 px białą kreskę na styku padding↔pasek.
+TEXT_DARK_THRESHOLD = 180
 GRAY_LO = 180
 GRAY_HI = 220
 GRAY_CHANNEL_DELTA = 10
@@ -219,30 +226,51 @@ def find_krata_start(arr: np.ndarray, scan_from: int = 0) -> int | None:
     return None
 
 
+def measure_band_left_margin(arr: np.ndarray, band_top: int, band_bottom: int) -> int:
+    """Return how many pixels from the left edge of the band are gray fill (not ink).
+
+    Scans the middle row of the band from x=0 until the first dark text pixel
+    (all channels < TEXT_DARK_THRESHOLD).  That distance is the gray left margin
+    to trim from the full-height image.
+    """
+    mid = (band_top + band_bottom) // 2
+    row = arr[mid].astype(int)
+    for x in range(row.shape[0]):
+        if (
+            row[x, 0] < TEXT_DARK_THRESHOLD
+            and row[x, 1] < TEXT_DARK_THRESHOLD
+            and row[x, 2] < TEXT_DARK_THRESHOLD
+        ):
+            return x
+    return 0
+
+
 def pad_or_crop_width(arr: np.ndarray, target: int) -> np.ndarray:
     h, w, c = arr.shape
     if w == target:
         return arr
     if w < target:
+        # Cały padding po prawej — treść (z "Zadanie N." na lewej krawędzi paska)
+        # zawsze trzyma się lewej krawędzi obrazu.
         diff = target - w
-        left = diff // 2
-        right = diff - left
-        left_pad = np.full((h, left, c), 255, dtype=arr.dtype)
-        right_pad = np.full((h, right, c), 255, dtype=arr.dtype)
-        return np.concatenate([left_pad, arr, right_pad], axis=1)
+        right_pad = np.full((h, diff, c), 255, dtype=arr.dtype)
+        return np.concatenate([arr, right_pad], axis=1)
     diff = w - target
-    left = diff // 2
+    # Cropping (rzadkie dla osmoklasisty 2019–2022): zachowujemy right-bias.
+    left = min(diff, max(0, diff // 2 + WIDTH_RIGHT_BIAS_PX))
     return arr[:, left : left + target, :]
 
 
 def fill_white_in_band(arr: np.ndarray, band_top: int, band_bottom: int) -> np.ndarray:
     band = arr[band_top : band_bottom + 1].copy()
-    white_mask = (
-        (band[:, :, 0] > WHITE_THRESHOLD)
-        & (band[:, :, 1] > WHITE_THRESHOLD)
-        & (band[:, :, 2] > WHITE_THRESHOLD)
+    # Zachowaj pixele tekstu (wszystkie kanały < 180); nadpisz wszystko inne
+    # (białe, anti-alias, oryginalna szarość) jednolitą CKE-szarością 195.
+    text_mask = (
+        (band[:, :, 0] < TEXT_DARK_THRESHOLD)
+        & (band[:, :, 1] < TEXT_DARK_THRESHOLD)
+        & (band[:, :, 2] < TEXT_DARK_THRESHOLD)
     )
-    band[white_mask] = GRAY_FILL_RGB
+    band[~text_mask] = GRAY_FILL_RGB
     arr[band_top : band_bottom + 1] = band
     return arr
 
@@ -275,6 +303,12 @@ def enforce_constraints(png_path: Path) -> dict:
     band_top -= crop_top
     band_bottom -= crop_top
 
+    # Dynamic left trim: measure gray fill margin before "Zadanie N." text in the band,
+    # then leave a 5 px safety buffer so we never clip the first letter.
+    left_trim = max(0, measure_band_left_margin(arr, band_top, band_bottom) - 5)
+    if left_trim > 0:
+        arr = arr[:, left_trim:, :]
+
     # Detect and crop at krata boundary before adjusting width.
     krata_row = find_krata_start(arr, scan_from=band_bottom + KRATA_MIN_GAP_FROM_BAND_PX)
     if krata_row is not None:
@@ -302,6 +336,7 @@ def enforce_constraints(png_path: Path) -> dict:
         "band_top": int(band_top),
         "band_bottom": int(band_bottom),
         "krata_cropped": krata_row is not None,
+        "left_trimmed": int(left_trim),
     }
 
 
@@ -336,17 +371,19 @@ def process_year(year: int, urls: dict[str, str]) -> list[dict]:
     return reports
 
 
-def main() -> int:
+def main(years: list[int] | None = None) -> int:
+    if years is None:
+        years = YEARS
     pdf_links = json.loads(PDF_LINKS_JSON.read_text(encoding="utf-8"))
     all_reports: list[tuple[int, dict]] = []
 
-    for year in YEARS:
+    for year in years:
         urls = pdf_links.get(str(year), {})
         for r in process_year(year, urls):
             all_reports.append((year, r))
 
     print("\n=== Final report ===")
-    print(f"{'Year':6} {'File':45} {'Status':20} {'WxH':12} {'Band':10} {'Krata':5}")
+    print(f"{'Year':6} {'File':45} {'Status':20} {'WxH':12} {'Band':10} {'Krata':5} {'LTrim':5}")
     ok = skipped = failed = krata_count = 0
     for year, r in all_reports:
         status = r.get("status", "?")
@@ -357,7 +394,8 @@ def main() -> int:
             else "-"
         )
         krata = "YES" if r.get("krata_cropped") else "-"
-        print(f"{year:6} {r['file']:45} {status:20} {size:12} {band:10} {krata:5}")
+        ltrim = str(r.get("left_trimmed", "-"))
+        print(f"{year:6} {r['file']:45} {status:20} {size:12} {band:10} {krata:5} {ltrim:5}")
         if status == "ok":
             ok += 1
             if r.get("krata_cropped"):
@@ -371,4 +409,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    import sys
+    _years = [int(a) for a in sys.argv[1:]] or None
+    raise SystemExit(main(_years))
