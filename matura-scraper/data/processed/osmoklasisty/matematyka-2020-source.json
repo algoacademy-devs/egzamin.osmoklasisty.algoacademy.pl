@@ -1,0 +1,93 @@
+{
+  "year": 2020,
+  "level": "PP",
+  "pdf_urls": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2020-egzamin-osmoklasisty.pdf"
+  },
+  "tasks": [
+    {
+      "number": "1",
+      "arkusz_pdf_page": 4
+    },
+    {
+      "number": "2",
+      "arkusz_pdf_page": 4
+    },
+    {
+      "number": "3",
+      "arkusz_pdf_page": 4
+    },
+    {
+      "number": "4",
+      "arkusz_pdf_page": 6
+    },
+    {
+      "number": "5",
+      "arkusz_pdf_page": 6
+    },
+    {
+      "number": "6",
+      "arkusz_pdf_page": 8
+    },
+    {
+      "number": "7",
+      "arkusz_pdf_page": 8
+    },
+    {
+      "number": "8",
+      "arkusz_pdf_page": 8
+    },
+    {
+      "number": "9",
+      "arkusz_pdf_page": 10
+    },
+    {
+      "number": "10",
+      "arkusz_pdf_page": 10
+    },
+    {
+      "number": "11",
+      "arkusz_pdf_page": 10
+    },
+    {
+      "number": "12",
+      "arkusz_pdf_page": 12
+    },
+    {
+      "number": "13",
+      "arkusz_pdf_page": 12
+    },
+    {
+      "number": "14",
+      "arkusz_pdf_page": 14
+    },
+    {
+      "number": "15",
+      "arkusz_pdf_page": 14
+    },
+    {
+      "number": "16",
+      "arkusz_pdf_page": 16
+    },
+    {
+      "number": "17",
+      "arkusz_pdf_page": 16
+    },
+    {
+      "number": "18",
+      "arkusz_pdf_page": 16
+    },
+    {
+      "number": "19",
+      "arkusz_pdf_page": 17
+    },
+    {
+      "number": "20",
+      "arkusz_pdf_page": 17
+    },
+    {
+      "number": "21",
+      "arkusz_pdf_page": 17
+    }
+  ]
+}

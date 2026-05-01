@@ -1,0 +1,47 @@
+{
+  "Liczby ": "liczby_naturalne_i_calkowite",
+
+  "Ułamki i procenty": {
+    "Ułamki": "ulamki",
+    "Procenty": "procenty"
+  },
+
+  "Potęgi i pierwiastki": {
+    "Potęgi": {
+      "Potęgi": "potegi",
+      "Postać wykładnicza": "postac_wykladnicza"
+    },
+    "Pierwiastki": "pierwiastki"
+  },
+
+  "Inne": {
+    "Zamiana jednostek": "zamiana_jednostek",
+    "Oś liczbowa": "os_liczbowa",
+    "Zadania prędkość, droga, czas": "zadania_z_predkoscia_drogą_i_czasem"
+  },
+
+  "Wyrażenia algebraiczne": {
+    "Wyrażenia algebraiczne": "wyrazenia_algebraiczne",
+    "Równania": {
+      "Z jedną niewiadomą": "rownania_z_jedna_niewiadoma",
+      "Z dwiema niewiadomymi": "rownania_z_dwiema_niewiadomymi",
+      "Z większą liczbą niewiadomych": "rownania_z_wieksza_liczba_niewiadomych"
+    }
+  },
+  "Proporcjonalność prosta": "proporcjonalnosc_prosta",
+  "Geometria": {
+    "Symetrie": "symetrie",
+    "Kąty przy prostych równoległych": "katy_przy_prostych_rownoleglych",
+    "Trójkąty": "trojkaty",
+    "Czworokąty": "czworokaty",
+    "Okrąg i koło": "okrag_i_kolo",
+    "Wielokąty": "wielokaty"
+  },
+
+  "Geometria przestrzenna": {
+    "Graniastosłupy": "graniastoslupy",
+    "Ostrosłupy": "ostroslupy"
+  },
+  "Kombinatoryka i prawdopodobieństwo": "kombinatoryka_i_prawdopodobienstwo",
+  "Statystyka opisowa": "statystyka_opisowa"
+}

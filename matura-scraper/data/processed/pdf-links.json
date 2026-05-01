@@ -1,0 +1,39 @@
+{
+  "podstawa-programowa": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/2024/komunikaty/D20240996.pdf",
+
+  "2019": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2019-egzamin-osmoklasisty.pdf",
+    "zasady": "https://arkusze.pl/osmoklasisty/matematyka-2019-egzamin-osmoklasisty-odpowiedzi.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/Informacje_o_wynikach/2019/sprawozdania/egzamin%20osmoklasisty_matematyka_sprawozdanie%202019.pdf"
+  },
+  "2020": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2020-egzamin-osmoklasisty.pdf",
+    "zasady": "https://arkusze.pl/osmoklasisty/matematyka-2020-egzamin-osmoklasisty-odpowiedzi.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/Informacje_o_wynikach/2020/sprawozdania/E8_Matematyka_sprawozdanie.pdf"
+  },
+  "2021": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2021-egzamin-osmoklasisty.pdf",
+    "zasady": "https://arkusze.pl/osmoklasisty/matematyka-2021-egzamin-osmoklasisty-odpowiedzi.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/Informacje_o_wynikach/2021/sprawozdanie/EO_matematyka_sprawozdanie_2021.pdf"
+  },
+  "2022": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2022-egzamin-osmoklasisty.pdf",
+    "zasady": "https://arkusze.pl/osmoklasisty/matematyka-2022-egzamin-osmoklasisty-odpowiedzi.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/Informacje_o_wynikach/2022/sprawozdanie/EO_matematyka_sprawozdanie_2022.pdf"
+  },
+  "2023": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2023-egzamin-osmoklasisty.pdf",
+    "zasady": "https://arkusze.pl/osmoklasisty/matematyka-2023-egzamin-osmoklasisty-odpowiedzi.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/Informacje_o_wynikach/2023/sprawozdanie/EO_matematyka_sprawozdanie_2023.pdf"
+  },
+  "2024": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2024-egzamin-osmoklasisty.pdf",
+    "zasady": "https://arkusze.pl/osmoklasisty/matematyka-2024-egzamin-osmoklasisty-odpowiedzi.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/Informacje_o_wynikach/2024/sprawozdanie/egzamin_osmoklasisty_matematyka_sprawozdanie_2024.pdf"
+  },
+  "2025": {
+    "arkusz": "https://arkusze.pl/osmoklasisty/matematyka-2025-egzamin-osmoklasisty.pdf",
+    "zasady": "https://arkusze.pl/osmoklasisty/matematyka-2025-egzamin-osmoklasisty-odpowiedzi.pdf",
+    "sprawozdanie": "https://cke.gov.pl/images/_EGZAMIN_OSMOKLASISTY/Informacje_o_wynikach/2025/sprawozdanie/egzamin_osmoklasisty_matematyka_sprawozdanie_2025.pdf"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "source": "https://arkusze.pl/osmoklasisty/matematyka-2021-egzamin-osmoklasisty.pdf",
+  "total_tasks": 19,
+  "tasks": [
+    {
+      "number": "1",
+      "pdf_page": 4,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 1. (0–1) Na diagramie słupkowym przedstawiono liczby medali zdobytych na czterech letnich igrzyskach olimpijskich przez reprezentację Polski. 8 7 6 5 4 3 2 1 0 2004 2008 2012 2016 Oceń prawdziwość podanych zdań, dotyczących medali z",
+      "source_text": "Zadanie 1. (0–1)\nNa diagramie słupkowym przedstawiono liczby medali zdobytych na czterech letnich\nigrzyskach olimpijskich przez reprezentację Polski.\n8\n7\n6\n5\n4\n3\n2\n1\n0\n2004 2008 2012 2016\nOceń prawdziwość podanych zdań, dotyczących medali zdobytych przez reprezentację\nPolski podczas letnich igrzysk olimpijskich w latach 2004–2016. Wybierz P, jeśli zdanie\njest prawdziwe, albo F – jeśli jest fałszywe.\nLiczba zdobytych złotych medali stanowi więcej niż jedną trzecią liczby\nP F\nwszystkich zdobytych medali.\nPodczas letnich igrzysk olimpijskich średnio zdobywano 3 złote medale. P F"
+    },
+    {
+      "number": "2",
+      "pdf_page": 4,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 2. (0–1) Dane są cztery liczby 𝑥, 𝑦, 𝑡, 𝑢 zapisane za pomocą wyrażeń arytmetycznych: 𝑥 = –62,5 + 30 𝑦 = –14,4 – 12,6 𝑡 = –12 ∶ 0,3 𝑢 = –8,02 ∙ 6 Która z tych liczb jest największa? Wybierz właściwą odpowiedź spośród podanych. A. 𝑥 B",
+      "source_text": "Zadanie 2. (0–1)\nDane są cztery liczby 𝑥, 𝑦, 𝑡, 𝑢 zapisane za pomocą wyrażeń arytmetycznych:\n𝑥 = –62,5 + 30 𝑦 = –14,4 – 12,6 𝑡 = –12 ∶ 0,3 𝑢 = –8,02 ∙ 6\nKtóra z tych liczb jest największa? Wybierz właściwą odpowiedź spośród podanych.\nA. 𝑥 B. 𝑦 C. 𝑡 D. 𝑢"
+    },
+    {
+      "number": "3",
+      "pdf_page": 4,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 3. (0–1) Uzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D. 3 3 Wartość wyrażenia + jest liczbą A B . A. mniejszą od 1 B. większą od 1 7 5 3 3 Wartość wyrażenia",
+      "source_text": "Zadanie 3. (0–1)\nUzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz\nodpowiedź spośród oznaczonych literami C i D.\n3 3\nWartość wyrażenia + jest liczbą A B . A. mniejszą od 1 B. większą od 1\n7 5\n3 3\nWartość wyrażenia − jest liczbą C D . C. ujemną D. dodatnią\n7 5\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 4 z 18 OMAP-100-2105\niladem\nabzciL\nzłote\nsrebrne\nbrązowe\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "4",
+      "pdf_page": 6,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 4. (0–1) Z reguł działań na potęgach wynika, że: (200 000)3 = (2∙100 000)3 = (2∙105)3 = 23 ∙1015 Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Z tych samych reguł wynika, że liczba (60 000 000)3 jest równa A. 63 · 102",
+      "source_text": "Zadanie 4. (0–1)\nZ reguł działań na potęgach wynika, że:\n(200 000)3 = (2∙100 000)3 = (2∙105)3 = 23 ∙1015\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\nZ tych samych reguł wynika, że liczba (60 000 000)3 jest równa\nA. 63 · 1021 B. 6· 1021 C. 63 · 1010 D. 6· 1010"
+    },
+    {
+      "number": "5",
+      "pdf_page": 6,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 5. (0–1) Czy iloczyn dowolnych pięciu kolejnych liczb całkowitych jest podzielny przez 10? Wybierz odpowiedź A albo B i jej uzasadnienie spośród 1., 2. albo 3. 1. nie musi znajdować się liczba podzielna przez 10. A. Tak, ponieważ wś",
+      "source_text": "Zadanie 5. (0–1)\nCzy iloczyn dowolnych pięciu kolejnych liczb całkowitych jest podzielny przez 10?\nWybierz odpowiedź A albo B i jej uzasadnienie spośród 1., 2. albo 3.\n1. nie musi znajdować się liczba podzielna przez 10.\nA. Tak,\nponieważ\nwśród dowolnych jest co najmniej jedna liczba nieparzysta i co\n2.\npięciu kolejnych najmniej jedna liczba parzysta.\nliczb całkowitych\nB. Nie, jest co najmniej jedna liczba podzielna przez 5\n3.\ni co najmniej jedna liczba parzysta."
+    },
+    {
+      "number": "6",
+      "pdf_page": 6,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 6. (0–1) Podatek od dochodów za rok 2016 w Polsce był obliczany według sposobów przedstawionych w poniższej tabeli. Podstawa obliczenia Sposób obliczenia podatku podatku kwota mniejsza lub równa 18% podstawy obliczenia podatku pomni",
+      "source_text": "Zadanie 6. (0–1)\nPodatek od dochodów za rok 2016 w Polsce był obliczany według sposobów przedstawionych\nw poniższej tabeli.\nPodstawa obliczenia\nSposób obliczenia podatku\npodatku\nkwota mniejsza lub równa\n18% podstawy obliczenia podatku pomniejszone o 556,02 zł\n85 528 zł\nkwota większa niż\n14 839,02 zł plus 32% nadwyżki ponad 85 528 zł\n85 528 zł\nUzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz\nodpowiedź spośród oznaczonych literami C i D.\nW 2016 roku podstawa obliczenia podatku dla pana Jana wyniosła 84 500 zł. Wysokość\npodatku (w zł) od dochodu pana Jana opisuje wyrażenie A B .\nA. 0,18 ∙ 84 500 – 556,02 B. 0,18 ∙ (84 500 – 556,02)\nW 2016 roku podstawa obliczenia podatku dla pani Zofii wyniosła 97 300 zł. Wysokość podatku\n(w zł) od dochodu pani Zofii opisuje wyrażenie C D .\nC. 14 839,02 + 0,32 ּ 85 528 D. 14 839,02 + 0,32 ∙ (97 300 – 85 528)\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 6 z 18 OMAP-100-2105\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "7",
+      "pdf_page": 8,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 7. (0–1) Do liczby (− √10) dodajemy 5. Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Otrzymany wynik jest liczbą A. większą od 1. B. dodatnią mniejszą od 1. C. mniejszą od (–8). D. ujemną większą od (–8). Informacje d",
+      "source_text": "Zadanie 7. (0–1)\nDo liczby (− √10) dodajemy 5.\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\nOtrzymany wynik jest liczbą\nA. większą od 1.\nB. dodatnią mniejszą od 1.\nC. mniejszą od (–8).\nD. ujemną większą od (–8).\nInformacje do zadań 8. i 9.\nTrójki liczb naturalnych 𝑎, 𝑏 i 𝑐, które spełniają warunek 𝑎2 + 𝑏2 = 𝑐2, nazywamy trójkami\npitagorejskimi. Niektóre z nich znajdujemy z wykorzystaniem wzorów:\n𝑎 = 2𝑛 + 1 𝑏 = 2𝑛(𝑛 + 1) 𝑐 = 2𝑛2 + 2𝑛 + 1,\ngdzie 𝑛 oznacza dowolną liczbę naturalną (𝑛 ≥ 1). W zadaniach 8. i 9. liczby 𝑎, 𝑏 i 𝑐 są\nwyznaczone za pomocą tych wzorów."
+    },
+    {
+      "number": "8",
+      "pdf_page": 8,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 8. (0–1) Uzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D. Liczba 𝑎 zawsze będzie A B . A. parzysta B. nieparzysta Liczby 𝑏 i 𝑐 różnią się o C D . C. 1 D. 𝑛",
+      "source_text": "Zadanie 8. (0–1)\nUzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz\nodpowiedź spośród oznaczonych literami C i D.\nLiczba 𝑎 zawsze będzie A B . A. parzysta B. nieparzysta\nLiczby 𝑏 i 𝑐 różnią się o C D . C. 1 D. 𝑛"
+    },
+    {
+      "number": "9",
+      "pdf_page": 8,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 9. (0–1) Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych. Jeżeli najmniejsza z liczb 𝑎, 𝑏 i 𝑐 jest równa 9, to największa z tych liczb jest równa A. 41 B. 73 C. 145 D. 181 PRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!",
+      "source_text": "Zadanie 9. (0–1)\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\nJeżeli najmniejsza z liczb 𝑎, 𝑏 i 𝑐 jest równa 9, to największa z tych liczb jest równa\nA. 41 B. 73 C. 145 D. 181\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 8 z 18 OMAP-100-2105\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "10",
+      "pdf_page": 10,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 10. (0–1) Ala kupiła trzy zeszyty i blok rysunkowy. Średnia arytmetyczna cen tych czterech artykułów była równa 6 zł. Zeszyty kosztowały łącznie 15 zł. Ile kosztował blok rysunkowy? Wybierz właściwą odpowiedź spośród podanych. A. 4",
+      "source_text": "Zadanie 10. (0–1)\nAla kupiła trzy zeszyty i blok rysunkowy. Średnia arytmetyczna cen tych czterech artykułów\nbyła równa 6 zł. Zeszyty kosztowały łącznie 15 zł.\nIle kosztował blok rysunkowy? Wybierz właściwą odpowiedź spośród podanych.\nA. 4 zł B. 5 zł C. 8 zł D. 9 zł"
+    },
+    {
+      "number": "11",
+      "pdf_page": 10,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 11. (0–1) W pewnej loterii wśród 150 losów co szósty był wygrywający, a pozostałe losy były puste. Wyciągnięto 30 losów i żaden z nich nie był wygrywający. Uzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz",
+      "source_text": "Zadanie 11. (0–1)\nW pewnej loterii wśród 150 losów co szósty był wygrywający, a pozostałe losy były puste.\nWyciągnięto 30 losów i żaden z nich nie był wygrywający.\nUzupełnij zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz\nodpowiedź spośród oznaczonych literami C i D.\nNa loterię przygotowano A B losów wygrywających.\nA. 120 B. 25\nWyciągnięto jeszcze jeden los. Prawdopodobieństwo tego, że będzie to los wygrywający,\nwynosi C D .\n25 25\nC. D.\n120 125"
+    },
+    {
+      "number": "12",
+      "pdf_page": 10,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 12. (0–1) W trójkącie ABC narysowano dwie wysokości: CD i AE, jak na rysunku. Kąt rozwarty pomiędzy tymi wysokościami jest równy 138°. C E . 138° α . A D B Jaką miarę ma kąt α zaznaczony na rysunku? Wybierz właściwą odpowiedź spośró",
+      "source_text": "Zadanie 12. (0–1)\nW trójkącie ABC narysowano dwie wysokości: CD i AE, jak na rysunku. Kąt rozwarty pomiędzy\ntymi wysokościami jest równy 138°.\nC\nE\n.\n138°\nα .\nA D B\nJaką miarę ma kąt α zaznaczony na rysunku? Wybierz właściwą odpowiedź spośród\npodanych.\nA. 38° B. 42° C. 45° D. 48°\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 10 z 18 OMAP-100-2105\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "13",
+      "pdf_page": 12,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 13. (0–1) Listewkę o długości 50 cm planowano pociąć na równe części. Iwona zaproponowała podział na kawałki po 5 cm i zaznaczyła na listewce czerwonym kolorem linie cięcia. Agata chciała podzielić tę samą listewkę na części po 2 cm",
+      "source_text": "Zadanie 13. (0–1)\nListewkę o długości 50 cm planowano pociąć na równe części. Iwona zaproponowała podział\nna kawałki po 5 cm i zaznaczyła na listewce czerwonym kolorem linie cięcia. Agata chciała\npodzielić tę samą listewkę na części po 2 cm i linie cięcia zaznaczyła na zielono.\nIle razy linia czerwona pokrywała się z linią zieloną? Wybierz właściwą odpowiedź\nspośród podanych.\nA. 5 B. 4 C. 3 D. 2"
+    },
+    {
+      "number": "14",
+      "pdf_page": 12,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 14. (0–1) Skrzynia ma kształt prostopadłościanu. Podłoga skrzyni ma wymiary 1,5 m i 1,2 m, 3 a wysokość skrzyni jest równa 1 m. Piasek wsypany do skrzyni zajmuje jej pojemności. 4 Ile metrów sześciennych piasku wsypano do skrzyni? W",
+      "source_text": "Zadanie 14. (0–1)\nSkrzynia ma kształt prostopadłościanu. Podłoga skrzyni ma wymiary 1,5 m i 1,2 m,\n3\na wysokość skrzyni jest równa 1 m. Piasek wsypany do skrzyni zajmuje jej pojemności.\n4\nIle metrów sześciennych piasku wsypano do skrzyni? Wybierz właściwą odpowiedź\nspośród podanych.\nA. 1,8 m3 B. 0,45 m3 C. 1,35 m3 D. 2,4 m3"
+    },
+    {
+      "number": "15",
+      "pdf_page": 12,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 15. (0–1) Staś ma dwa jednakowe klocki w kształcie ostrosłupa prawidłowego czworokątnego, każdy o polu powierzchni całkowitej 80 cm2. Podstawa i ściana boczna klocka mają równe pola. Staś skleił oba klocki podstawami tak, jak na rys",
+      "source_text": "Zadanie 15. (0–1)\nStaś ma dwa jednakowe klocki w kształcie ostrosłupa prawidłowego czworokątnego, każdy\no polu powierzchni całkowitej 80 cm2. Podstawa i ściana boczna klocka mają równe pola. Staś\nskleił oba klocki podstawami tak, jak na rysunku.\nJakie pole powierzchni ma bryła otrzymana przez Stasia? Wybierz właściwą odpowiedź\nspośród podanych.\nA. 112 cm2 B. 128 cm2 C. 144 cm2 D. 160 cm2\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 12 z 18 OMAP-100-2105\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "16",
+      "pdf_page": 14,
+      "task_type": "otwarte",
+      "max_points": 2,
+      "stem_excerpt": "Zadanie 16. (0–2) Paweł powiedział, że podzieli tabliczkę czekolady w taki sposób, że bratu przypadnie 𝟏 𝟓 𝟏 całej tabliczki, siostrze całej tabliczki, a jemu całej tabliczki. Czy taki podział 𝟐 𝟏𝟐 𝟔 tabliczki czekolady jest możliwy? Uzasad",
+      "source_text": "Zadanie 16. (0–2)\nPaweł powiedział, że podzieli tabliczkę czekolady w taki sposób, że bratu przypadnie\n𝟏 𝟓 𝟏\ncałej tabliczki, siostrze całej tabliczki, a jemu całej tabliczki. Czy taki podział\n𝟐 𝟏𝟐 𝟔\ntabliczki czekolady jest możliwy? Uzasadnij swoją odpowiedź.\nStrona 14 z 18 OMAP-100-2105\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "17",
+      "pdf_page": 15,
+      "task_type": "otwarte",
+      "max_points": 3,
+      "stem_excerpt": "Zadanie 17. (0–3) Adam mieszka w miejscowości Bocianowo, Żabno a jego kolega Bartek – w miejscowości • Żabno. Adam umówił się z Bartkiem w Żabnie na godzinę 18:00. Wyjechał z Bocianowa 1 km na skuterze o godzinie 17:20. Średnia km prędkość",
+      "source_text": "Zadanie 17. (0–3)\nAdam mieszka w miejscowości Bocianowo,\nŻabno\na jego kolega Bartek – w miejscowości\n•\nŻabno. Adam umówił się z Bartkiem w Żabnie\nna godzinę 18:00. Wyjechał z Bocianowa 1 km\nna skuterze o godzinie 17:20. Średnia\nkm\nprędkość jazdy Adama była równa 25 .\nh\nNa kwadratowej siatce Adam przedstawił\nschemat trasy, którą jechał.\nO której godzinie Adam dotarł na spotkanie •\nBajorko\nz Bartkiem? Zapisz obliczenia.\n• •\nBocianowo Stawisko\nOMAP-100-2105 Strona 15 z 18\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "18",
+      "pdf_page": 16,
+      "task_type": "otwarte",
+      "max_points": 2,
+      "stem_excerpt": "Zadanie 18. (0–2) Ania chciała kupić 10 jednakowych puszek karmy dla psa, ale zabrakło jej 11 złotych. Kupiła 6 takich puszek karmy i zostało jej 3,40 złotych. Ile kosztuje jedna puszka karmy? Zapisz obliczenia. Strona 16 z 18 OMAP-100-2105",
+      "source_text": "Zadanie 18. (0–2)\nAnia chciała kupić 10 jednakowych puszek karmy dla psa, ale zabrakło jej 11 złotych.\nKupiła 6 takich puszek karmy i zostało jej 3,40 złotych. Ile kosztuje jedna puszka karmy?\nZapisz obliczenia.\nStrona 16 z 18 OMAP-100-2105\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    },
+    {
+      "number": "19",
+      "pdf_page": 17,
+      "task_type": "otwarte",
+      "max_points": 3,
+      "stem_excerpt": "Zadanie 19. (0–3) Dany jest prostokąt ABCD o wymiarach 12 cm i 16 cm. Odcinek AC jest przekątną tego prostokąta. Odcinek DS jest wysokością trójkąta ACD (patrz rysunek). D C S A B Oblicz długość odcinka DS. Zapisz obliczenia. OMAP-100-2105",
+      "source_text": "Zadanie 19. (0–3)\nDany jest prostokąt ABCD o wymiarach 12 cm i 16 cm. Odcinek AC jest przekątną tego\nprostokąta. Odcinek DS jest wysokością trójkąta ACD (patrz rysunek).\nD C\nS\nA B\nOblicz długość odcinka DS. Zapisz obliczenia.\nOMAP-100-2105 Strona 17 z 18\nlp.ezsukra\n:einorts\nan\nzseizdjanz\nyzsukra\njecęiW"
+    }
+  ]
+}
