@@ -1,0 +1,158 @@
+{
+  "source": "https://arkusze.pl/osmoklasisty/matematyka-2023-egzamin-osmoklasisty.pdf",
+  "total_tasks": 19,
+  "tasks": [
+    {
+      "number": "1",
+      "pdf_page": 4,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 1. (0–1) Poniżej przedstawiono składniki potrzebne do przygotowania ciasta na 8 gofrów. Gofry Składniki na 8 gofrów: 1 ✓ 1 szklanki mąki 2 1 ✓ 1 szklanki mleka 3 ✓ 2 jajka 1 ✓ 1 łyżeczki proszku do pieczenia 2 ✓ 2 łyżeczki cukru pud",
+      "source_text": "Zadanie 1. (0–1)\nPoniżej przedstawiono składniki potrzebne do przygotowania ciasta na 8 gofrów.\nGofry\nSkładniki na 8 gofrów:\n1\n✓ 1 szklanki mąki\n2\n1\n✓ 1 szklanki mleka\n3\n✓ 2 jajka\n1\n✓ 1 łyżeczki proszku do pieczenia\n2\n✓ 2 łyżeczki cukru pudru\n1\n✓ szklanki oleju\n2\n✓ szczypta soli\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F –\njeśli jest fałszywe.\nDo przygotowania ciasta na 40 gofrów, przy zachowaniu właściwych\nP F\nproporcji odpowiednich składników, potrzeba 10 jajek.\nDo przygotowania ciasta na 72 gofry, przy zachowaniu właściwych\nP F\nproporcji odpowiednich składników, potrzeba 12 szklanek mleka."
+    },
+    {
+      "number": "2",
+      "pdf_page": 4,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 2. (0–1) Dostęp do pliku jest chroniony hasłem ∗∗T∗∗ złożonym z dwóch liczb dwucyfrowych oddzielonych literą T. Pierwsza liczba hasła to sześcian liczby 4, a druga to najmniejszy 1 1 wspólny mianownik ułamków i . 15 25 Jakie jest ha",
+      "source_text": "Zadanie 2. (0–1)\nDostęp do pliku jest chroniony hasłem ∗∗T∗∗ złożonym z dwóch liczb dwucyfrowych\noddzielonych literą T. Pierwsza liczba hasła to sześcian liczby 4, a druga to najmniejszy\n1 1\nwspólny mianownik ułamków i .\n15 25\nJakie jest hasło do pliku? Wybierz właściwą odpowiedź spośród podanych.\nA. 24T45 B. 24T75 C. 64T45 D. 64T75\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 4 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "3",
+      "pdf_page": 6,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 3. (0–1) Dane są cztery wyrażenia: 𝐺 = 2𝑥2 +2 𝐻 = 2𝑥2 +2𝑥 𝐽 = 2𝑥2 −2 𝐾 = 2𝑥2 −2𝑥 Jedno z tych wyrażeń przyjmuje wartość 0 dla 𝑥 = 1 oraz dla 𝑥 = −1. Które to wyrażenie? Wybierz właściwą odpowiedź spośród podanych. A. 𝐺 B. 𝐻 C. 𝐽 D.",
+      "source_text": "Zadanie 3. (0–1)\nDane są cztery wyrażenia:\n𝐺 = 2𝑥2 +2 𝐻 = 2𝑥2 +2𝑥 𝐽 = 2𝑥2 −2 𝐾 = 2𝑥2 −2𝑥\nJedno z tych wyrażeń przyjmuje wartość 0 dla 𝑥 = 1 oraz dla 𝑥 = −1.\nKtóre to wyrażenie? Wybierz właściwą odpowiedź spośród podanych.\nA. 𝐺 B. 𝐻 C. 𝐽 D. 𝐾"
+    },
+    {
+      "number": "4",
+      "pdf_page": 6,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 4. (0–1) Marta układała książki na dwóch półkach o tych samych wymiarach wewnętrznych. Wszystkie książki były jednakowych rozmiarów. Pierwszą półkę (I) całkowicie wypełniła 12 książkami. Na drugiej półce (II) postanowiła ustawić ksi",
+      "source_text": "Zadanie 4. (0–1)\nMarta układała książki na dwóch półkach o tych samych wymiarach wewnętrznych.\nWszystkie książki były jednakowych rozmiarów.\nPierwszą półkę (I) całkowicie wypełniła 12 książkami.\nNa drugiej półce (II) postanowiła ustawić książki jedna przy drugiej na całej szerokości półki\ntak, aby zostało nad nimi wolne miejsce, w sposób pokazany na rysunku.\nUwaga: na rysunku przedstawiono całkowite wypełnienie książkami pierwszej półki (I) oraz\nczęściowe wypełnienie książkami drugiej półki (II).\nI II\n21 cm\n28 cm\nIle najwięcej książek Marta mogła zmieścić na drugiej półce (II) przy wskazanym\nsposobie ustawienia? Wybierz właściwą odpowiedź spośród podanych.\nA. 7 B. 8 C. 10 D. 11"
+    },
+    {
+      "number": "5",
+      "pdf_page": 6,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 5. (0–1) Uzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D. Wyrażenie √81−√49 jest równe A B . A. 2 B. √32 Wyrażenie √144+√25 jest równe C D . C. 13 D.",
+      "source_text": "Zadanie 5. (0–1)\nUzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B\noraz odpowiedź spośród oznaczonych literami C i D.\nWyrażenie √81−√49 jest równe A B .\nA. 2 B. √32\nWyrażenie √144+√25 jest równe C D .\nC. 13 D. 17\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 6 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "6",
+      "pdf_page": 8,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 6. (0–1) W sadzie rosną drzewa owocowe: grusze i jabłonie. Liczba grusz jest o 40% większa od liczby jabłoni. Jabłoni jest o 50 mniej niż grusz. Ile jabłoni rośnie w tym sadzie? Wybierz właściwą odpowiedź spośród podanych. A. 20 B.",
+      "source_text": "Zadanie 6. (0–1)\nW sadzie rosną drzewa owocowe: grusze i jabłonie. Liczba grusz jest o 40% większa od\nliczby jabłoni. Jabłoni jest o 50 mniej niż grusz.\nIle jabłoni rośnie w tym sadzie? Wybierz właściwą odpowiedź spośród podanych.\nA. 20 B. 30 C. 70 D. 125"
+    },
+    {
+      "number": "7",
+      "pdf_page": 8,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 7. (0–1) Uzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B oraz odpowiedź spośród oznaczonych literami C i D. 8 10 Iloraz jest równy A B . 8 5 A. 58 B. 28 Iloczyn 26 ∙253 jest równy C D . C. 509 D. 106",
+      "source_text": "Zadanie 7. (0–1)\nUzupełnij poniższe zdania. Wybierz odpowiedź spośród oznaczonych literami A i B\noraz odpowiedź spośród oznaczonych literami C i D.\n8\n10\nIloraz jest równy A B .\n8\n5\nA. 58 B. 28\nIloczyn 26 ∙253 jest równy C D .\nC. 509 D. 106"
+    },
+    {
+      "number": "8",
+      "pdf_page": 8,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 8. (0–1) Liczbę 𝑥 powiększono o 7, a następnie otrzymany wynik zwiększono 4-krotnie. Liczbę 𝑦 zwiększono 5-krotnie, a otrzymany wynik powiększono o 3. Która para wyrażeń algebraicznych poprawnie opisuje wykonane działania? Wybierz w",
+      "source_text": "Zadanie 8. (0–1)\nLiczbę 𝑥 powiększono o 7, a następnie otrzymany wynik zwiększono 4-krotnie.\nLiczbę 𝑦 zwiększono 5-krotnie, a otrzymany wynik powiększono o 3.\nKtóra para wyrażeń algebraicznych poprawnie opisuje wykonane działania?\nWybierz właściwą odpowiedź spośród podanych.\nA. 4(𝑥+7) oraz 5𝑦+3 B. 4𝑥 +7 oraz 5𝑦+3\nC. 4(𝑥+7) oraz 5(𝑦+3) D. 4𝑥 +7 oraz 5(𝑦+3)"
+    },
+    {
+      "number": "9",
+      "pdf_page": 8,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 9. (0–1) Pewien ostrosłup ma 16 wierzchołków. Ile wierzchołków ma graniastosłup o takiej samej podstawie, jaką ma ten ostrosłup? Wybierz właściwą odpowiedź spośród podanych. A. 17 B. 30 C. 32 D. 45 PPRRZZEENNIIEEŚŚ RROOZZWWIIĄĄZZAAN",
+      "source_text": "Zadanie 9. (0–1)\nPewien ostrosłup ma 16 wierzchołków.\nIle wierzchołków ma graniastosłup o takiej samej podstawie, jaką ma ten ostrosłup?\nWybierz właściwą odpowiedź spośród podanych.\nA. 17 B. 30 C. 32 D. 45\nPPRRZZEENNIIEEŚŚ RROOZZWWIIĄĄZZAANNIIAA ZZAADDAAŃŃ NNAA KKAARRTTĘĘ OODDPPOOWWIIEEDDZZII!!\nStrona 8 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "10",
+      "pdf_page": 10,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 10. (0–1) Na planie miasta odległość w linii prostej od punktu oznaczającego przystanek autobusowy Dworzec do punktu oznaczającego przystanek autobusowy Galeria jest równa 8 cm. Plan miasta został wykonany w skali 1 ∶ 4 000. Przysta",
+      "source_text": "Zadanie 10. (0–1)\nNa planie miasta odległość w linii prostej od punktu oznaczającego przystanek autobusowy\nDworzec do punktu oznaczającego przystanek autobusowy Galeria jest równa 8 cm.\nPlan miasta został wykonany w skali 1 ∶ 4 000.\nPrzystanek\nautobusowy\nDworzec\nPrzystanek\nautobusowy\nGaleria\n8 cm\nNa podstawie: www.vividmaps.com\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\nOdległość w linii prostej w terenie między tymi przystankami jest równa\nA. 320 m B. 500 m C. 3 200 m D. 5 000 m"
+    },
+    {
+      "number": "11",
+      "pdf_page": 10,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 11. (0–1) Z urny, w której jest wyłącznie 18 kul białych i 12 kul czarnych, losujemy 1 kulę. Oceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F – jeśli jest fałszywe. 3 Prawdopodobieństwo wylosowania kuli",
+      "source_text": "Zadanie 11. (0–1)\nZ urny, w której jest wyłącznie 18 kul białych i 12 kul czarnych, losujemy 1 kulę.\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F –\njeśli jest fałszywe.\n3\nPrawdopodobieństwo wylosowania kuli białej jest równe . P F\n5\n1\nPrawdopodobieństwo wylosowania kuli czarnej jest mniejsze od . P F\n3\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 10 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "12",
+      "pdf_page": 12,
+      "task_type": "closed_abcd",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 12. (0–1) W prostokącie 𝐴𝐵𝐶𝐷 punkty 𝐸 i 𝐹 są środkami boków 𝐵𝐶 i 𝐶𝐷 (zobacz rysunek). Długość odcinka 𝐸𝐶 jest równa 6 cm, a długość odcinka 𝐸𝐹 jest równa 10 cm. 𝐹 𝐷 𝐶 𝐸 𝐴 𝐵 Dokończ zdanie. Wybierz właściwą odpowiedź spośród podanych",
+      "source_text": "Zadanie 12. (0–1)\nW prostokącie 𝐴𝐵𝐶𝐷 punkty 𝐸 i 𝐹 są środkami boków 𝐵𝐶 i 𝐶𝐷 (zobacz rysunek).\nDługość odcinka 𝐸𝐶 jest równa 6 cm, a długość odcinka 𝐸𝐹 jest równa 10 cm.\n𝐹\n𝐷 𝐶\n𝐸\n𝐴 𝐵\nDokończ zdanie. Wybierz właściwą odpowiedź spośród podanych.\nObwód prostokąta 𝐴𝐵𝐶𝐷 jest równy\nA. 64 cm B. 56 cm C. 40 cm D. 28 cm"
+    },
+    {
+      "number": "13",
+      "pdf_page": 12,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 13. (0–1) Agata na dużej kartce w kratkę narysowała figurę złożoną z 40 połączonych odcinków, które kolejno ponumerowała liczbami naturalnymi od 1 do 40. Na rysunku przedstawiono fragment tej figury, złożony z ośmiu początkowych odc",
+      "source_text": "Zadanie 13. (0–1)\nAgata na dużej kartce w kratkę narysowała figurę złożoną z 40 połączonych odcinków,\nktóre kolejno ponumerowała liczbami naturalnymi od 1 do 40.\nNa rysunku przedstawiono fragment tej figury, złożony z ośmiu początkowych odcinków.\nKolejne odcinki tej figury Agata narysowała według tej samej reguły, którą zastosowała do\nnarysowania odcinków 1–8.\nUwaga: wszystkie komórki kratki są takimi samymi kwadratami.\n2 6\n1 3 5 7\n4 8\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F –\njeśli jest fałszywe.\nProste zawierające odcinki o numerach 1 oraz 7 są wzajemnie\nP F\nprostopadłe.\nProste zawierające odcinki o numerach 5 oraz 33 są wzajemnie\nP F\nrównoległe.\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 12 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "14",
+      "pdf_page": 14,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 14. (0–1) Na rysunku przedstawiono trzy figury: kwadrat 𝐹 , kwadrat 𝐹 i prostokąt 𝐹 , oraz podano 1 2 3 ich wymiary. 𝐹 1 5 cm 𝐹 2 3 cm 𝐹 3 3 cm 3 cm 5 cm 5 cm Czy z figur 𝑭 , 𝑭 , 𝑭 można ułożyć, bez rozcinania tych figur, kwadrat 𝑲",
+      "source_text": "Zadanie 14. (0–1)\nNa rysunku przedstawiono trzy figury: kwadrat 𝐹 , kwadrat 𝐹 i prostokąt 𝐹 , oraz podano\n1 2 3\nich wymiary.\n𝐹\n1 5 cm 𝐹\n2\n3 cm 𝐹\n3\n3 cm\n3 cm 5 cm\n5 cm\nCzy z figur 𝑭 , 𝑭 , 𝑭 można ułożyć, bez rozcinania tych figur, kwadrat 𝑲 o polu 𝟒𝟗 𝐜𝐦𝟐?\n𝟏 𝟐 𝟑\nWybierz odpowiedź A albo B i jej uzasadnienie spośród 1., 2. albo 3.\nsuma obwodów figur 𝐹 i 𝐹 jest równa obwodowi\n2 3\n1.\nA. Tak, kwadratu 𝐾.\nponieważ 2. suma pól figur 𝐹 , 𝐹 i 𝐹 jest równa 49 cm2.\n1 2 3\nB. Nie, suma długości dowolnych boków figur 𝐹 , 𝐹 i 𝐹\n1 2 3\n3.\nnie jest równa 7 cm."
+    },
+    {
+      "number": "15",
+      "pdf_page": 14,
+      "task_type": "otwarte",
+      "max_points": 1,
+      "stem_excerpt": "Zadanie 15. (0–1) W czworokącie 𝐴𝐵𝐶𝐷 boki 𝐴𝐵, 𝐶𝐷 i 𝐷𝐴 mają równe długości, a kąt 𝐵𝐶𝐷 ma miarę 131°. Przekątna 𝐴𝐶 dzieli ten czworokąt na trójkąt równoboczny i na trójkąt równoramienny (zobacz rysunek). 𝐶 𝐷 131° 𝐵 𝐴 Oceń prawdziwość podanych",
+      "source_text": "Zadanie 15. (0–1)\nW czworokącie 𝐴𝐵𝐶𝐷 boki 𝐴𝐵, 𝐶𝐷 i 𝐷𝐴 mają równe długości, a kąt 𝐵𝐶𝐷 ma miarę 131°.\nPrzekątna 𝐴𝐶 dzieli ten czworokąt na trójkąt równoboczny i na trójkąt równoramienny\n(zobacz rysunek).\n𝐶 𝐷\n131°\n𝐵\n𝐴\nOceń prawdziwość podanych zdań. Wybierz P, jeśli zdanie jest prawdziwe, albo F –\njeśli jest fałszywe.\nKąt 𝐴𝐵𝐶 ma miarę 60°. P F\nKąt 𝐷𝐴𝐵 ma miarę 98°. P F\nPRZENIEŚ ROZWIĄZANIA ZADAŃ NA KARTĘ ODPOWIEDZI!\nStrona 14 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "16",
+      "pdf_page": 16,
+      "task_type": "otwarte",
+      "max_points": 2,
+      "stem_excerpt": "Zadanie 16. (0–2) Cena biletu do teatru jest o 64 zł większa od ceny biletu do kina. Za 4 bilety do teatru i 5 biletów do kina zapłacono łącznie 400 zł. Oblicz cenę jednego biletu do teatru. Zapisz obliczenia. Strona 16 z 20 OMAP-100-2305",
+      "source_text": "Zadanie 16. (0–2)\nCena biletu do teatru jest o 64 zł większa od ceny biletu do kina. Za 4 bilety do teatru\ni 5 biletów do kina zapłacono łącznie 400 zł.\nOblicz cenę jednego biletu do teatru. Zapisz obliczenia.\nStrona 16 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "17",
+      "pdf_page": 17,
+      "task_type": "otwarte",
+      "max_points": 2,
+      "stem_excerpt": "Zadanie 17. (0–2) Pociąg przebył ze stałą prędkością drogę 700 metrów w czasie 50 sekund. Przy zachowaniu tej samej, stałej prędkości ten sam pociąg drogę równą jego długości przebył w czasie 15 sekund. Oblicz długość tego pociągu. Zapisz o",
+      "source_text": "Zadanie 17. (0–2)\nPociąg przebył ze stałą prędkością drogę 700 metrów w czasie 50 sekund.\nPrzy zachowaniu tej samej, stałej prędkości ten sam pociąg drogę równą jego długości przebył\nw czasie 15 sekund.\nOblicz długość tego pociągu. Zapisz obliczenia.\nOMAP-100-2305 Strona 17 z 20"
+    },
+    {
+      "number": "18",
+      "pdf_page": 18,
+      "task_type": "otwarte",
+      "max_points": 3,
+      "stem_excerpt": "Zadanie 18. (0–3) W czworokącie 𝐴𝐵𝐶𝐷 o polu 48 cm2 przekątna 𝐴𝐶 ma długość 8 cm i dzieli ten czworokąt na dwa trójkąty: 𝐴𝐵𝐶 i 𝐴𝐶𝐷 (zobacz rysunek). Wysokość trójkąta 𝐴𝐶𝐷 poprowadzona z wierzchołka 𝐷 do prostej 𝐴𝐶 jest równa 2 cm. 𝐶 𝐷 𝐴 𝐵 Ob",
+      "source_text": "Zadanie 18. (0–3)\nW czworokącie 𝐴𝐵𝐶𝐷 o polu 48 cm2 przekątna 𝐴𝐶 ma długość 8 cm i dzieli ten\nczworokąt na dwa trójkąty: 𝐴𝐵𝐶 i 𝐴𝐶𝐷 (zobacz rysunek). Wysokość trójkąta 𝐴𝐶𝐷\npoprowadzona z wierzchołka 𝐷 do prostej 𝐴𝐶 jest równa 2 cm.\n𝐶\n𝐷\n𝐴\n𝐵\nOblicz wysokość trójkąta 𝑨𝑩𝑪 poprowadzoną z wierzchołka 𝑩 do prostej 𝑨𝑪.\nZapisz obliczenia.\nStrona 18 z 20 OMAP-100-2305"
+    },
+    {
+      "number": "19",
+      "pdf_page": 19,
+      "task_type": "otwarte",
+      "max_points": 3,
+      "stem_excerpt": "Zadanie 19. (0–3) Z pięciu prostopadłościennych klocków o jednakowych wymiarach ułożono figurę. Kształt i wybrane wymiary tej figury przedstawiono na rysunku. 23 cm 20,5 cm 5 cm Oblicz objętość jednego klocka. Zapisz obliczenia. OMAP-100-23",
+      "source_text": "Zadanie 19. (0–3)\nZ pięciu prostopadłościennych klocków o jednakowych wymiarach ułożono figurę. Kształt\ni wybrane wymiary tej figury przedstawiono na rysunku.\n23 cm\n20,5 cm\n5 cm\nOblicz objętość jednego klocka. Zapisz obliczenia.\nOMAP-100-2305 Strona 19 z 20"
+    }
+  ]
+}

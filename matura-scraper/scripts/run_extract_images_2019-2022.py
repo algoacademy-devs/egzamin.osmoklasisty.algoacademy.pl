@@ -31,7 +31,7 @@ RAW_DIR = SCRAPER_ROOT / "data" / "raw" / "osmoklasisty"
 PROCESSED_DIR = SCRAPER_ROOT / "data" / "processed" / "osmoklasisty"
 ASSETS_DIR = SCRAPER_ROOT / "data" / "assets" / "osmoklasisty"
 
-YEARS = [2019, 2020, 2021, 2022]
+YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025]
 
 TARGET_WIDTH = 1052
 # The rendered images have content 45 px left of center after white-column trimming.
@@ -305,7 +305,7 @@ def enforce_constraints(png_path: Path) -> dict:
 
     # Dynamic left trim: measure gray fill margin before "Zadanie N." text in the band,
     # then leave a 5 px safety buffer so we never clip the first letter.
-    left_trim = max(0, measure_band_left_margin(arr, band_top, band_bottom) - 5)
+    left_trim = max(0, measure_band_left_margin(arr, band_top, band_bottom) - 10)
     if left_trim > 0:
         arr = arr[:, left_trim:, :]
 
